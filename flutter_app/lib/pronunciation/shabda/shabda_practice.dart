@@ -16,6 +16,7 @@ import 'audio_io.dart';
 import 'dsp.dart';
 import 'shabda_features.dart';
 import 'shabda_scorer.dart';
+import 'match_score.dart';
 
 /// Pass rule. Provisional until Ribon sends real learner attempts to
 /// calibrate on — change the numbers here (one place).
@@ -147,8 +148,12 @@ AttemptResult assessTake(ShabdaFeatures ref, Float64List take,
         'That was much longer than the recording (${usr.vad.speechDur.toStringAsFixed(1)} s against ${refSpeech.toStringAsFixed(1)} s). Say the word once, then stop.');
   }
 
-  final s = scorePair(ref, usr, adaptRegister: true);
-  final matched = calibratedScore(s.overall).round();
+  final s0 = scorePair(ref, usr, adaptRegister: true);
+  final ms = matchScore(ref, usr, s0);
+  // What the take is judged and explained on: the five measured parts,
+  // with Sounds and Pitch read on the same scale as the score shown.
+  final s = s0.withShown(sounds: ms.sounds, pitch: ms.pitch, overall: ms.overall);
+  final matched = ms.overall.round();
   // A pass needs the score and the whole word said. Rhythm, pitch and vowel
   // length vary too much between a fresh take and the recording (mic, room,
   // pace) to veto a pass on their own; they still show what to improve.

@@ -108,6 +108,27 @@ class ShabdaScore {
   final List<double> pathRefTimes;
   final List<bool> missing;
 
+  /// The same alignment with the shown Sounds / Pitch / overall replaced
+  /// (match_score.dart); everything measured stays as it was.
+  ShabdaScore withShown({required double sounds, required double pitch, required double overall}) => ShabdaScore(
+        overall: _r1(overall),
+        sounds: _r1(sounds),
+        rhythm: rhythm,
+        pitch: _r1(pitch),
+        vowel: vowel,
+        completeness: completeness,
+        raw: {...raw, 'mix_overall': this.overall, 'mix_sounds': this.sounds, 'mix_pitch': this.pitch},
+        errors: errors,
+        vowelCompares: vowelCompares,
+        path: path,
+        refStart: refStart,
+        refEnd: refEnd,
+        mfccLocal: mfccLocal,
+        tempo: tempo,
+        pathRefTimes: pathRefTimes,
+        missing: missing,
+      );
+
   double get durRatio => (raw['dur_ratio'] as double?) ?? 1.0;
   double get absCents => (raw['abs_cents'] as double?) ?? 999.0;
   double get shapeCents => (raw['shape_cents'] as double?) ?? 999.0;

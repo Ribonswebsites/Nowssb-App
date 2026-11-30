@@ -229,13 +229,21 @@ void main() {
     }
   });
 
-  test('a noisier room (18 dB SNR) is still scored, and the right stage wins clearly', () {
+  // Nov 30: fixture stages 2 and 3 are the same word said twice by the
+  // teacher (America's two takes, 2.84 s and 2.72 s, same four aksharas).
+  // A fresh take of the same word is what every user makes, so it must
+  // score high — the recorded take itself still scores at least as high,
+  // and a different recording (stage 1) stays clearly apart.
+  test('a noisier room (18 dB SNR) is still scored; the same word said again passes, another one does not', () {
     final r = assessTake(ref[2]!, _addNoise(_pad(refAudio[2]!), 18), stage: 2);
     expect(r.status, AttemptStatus.scored, reason: r.message);
     expect(r.passed, isTrue, reason: '${r.overall}');
-    final other = assessTake(ref[2]!, _addNoise(_pad(refAudio[3]!), 18), stage: 2);
+    final again = assessTake(ref[2]!, _addNoise(_pad(refAudio[3]!), 18), stage: 2);
+    expect(again.passed, isTrue, reason: '${again.overall}');
+    expect(r.overall, greaterThanOrEqualTo(again.overall));
+    final other = assessTake(ref[2]!, _addNoise(_pad(refAudio[1]!), 18), stage: 2);
     expect(other.passed, isFalse);
-    expect(r.overall, greaterThan(other.overall + 25));
+    expect(r.overall, greaterThan(other.overall + 50));
   });
 
   test('scoring time', () {

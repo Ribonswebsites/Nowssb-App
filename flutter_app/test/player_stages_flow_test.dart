@@ -418,7 +418,11 @@ void main() {
     await pumpSheet(t, _lib('america'), 1, mic);
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('practice-countdown')), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('practice-start')));
+    // Counting down: Cancel only.
+    expect(find.byKey(const ValueKey('practice-cancel')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-stop')), findsNothing);
+    expect(find.text('Replay'), findsNothing);
+    await t.tap(find.byKey(const ValueKey('practice-cancel')));
     await t.pump(const Duration(seconds: 3));
     expect(mic.starts, 0, reason: 'cancelled before recording');
     expect(find.text('Start'), findsOneWidget);

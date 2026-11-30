@@ -212,10 +212,11 @@ void main() {
     }
     expect(squareChecked, isTrue);
     expect(cdShots, containsAll(['cd-3', 'cd-2', 'cd-1', 'burst']));
-    // The glass bar spans exactly the Replay + main button row.
+    // The glass bar spans exactly the button row (while listening that row
+    // is the one Stop button).
     final bar = t.getRect(find.byKey(const ValueKey('practice-drop-intro')));
-    final replay = t.getRect(find.ancestor(of: find.text('Replay'), matching: find.byType(OutlinedButton)));
-    final main = t.getRect(find.ancestor(of: find.byKey(const ValueKey('practice-start')), matching: find.byType(FilledButton)));
+    final replay = t.getRect(find.byKey(const ValueKey('practice-stop')));
+    final main = replay;
     expect((bar.left - replay.left).abs(), lessThan(1));
     expect((bar.right - main.right).abs(), lessThan(1));
     expect(find.text('Listen to the word first'), findsOneWidget);

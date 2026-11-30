@@ -55,6 +55,12 @@ enum _PracticeStatus {
 
 const _sessionLength = 29;
 
+/// Where a teacher-stage take is. Exactly one at a time, always in this
+/// order: idle → countdown → opening (mic starting) → listening → scoring →
+/// result (and back to countdown on Try again). Replaying = the teacher's
+/// recording is playing.
+enum PracticeSheetPhase { idle, countdown, opening, listening, scoring, replaying, result }
+
 /// Still mode (or the phone's own "remove animations"): show the finished
 /// frame instead of playing an animation.
 bool motionHeld(BuildContext context) =>
@@ -144,6 +150,10 @@ class PracticeLabSheet extends StatefulWidget {
   /// Tests: stands in for the microphone.
   @visibleForTesting
   static StageMic Function()? debugMic;
+
+  /// Tests: every phase change, in order.
+  @visibleForTesting
+  static void Function(PracticeSheetPhase phase)? debugOnPhase;
   final Future<void> Function() onSpeak;
   final VoidCallback onClose;
 
@@ -158,7 +168,9 @@ class PracticeLabSheet extends StatefulWidget {
 
 class _PracticeLabSheetState extends State<PracticeLabSheet>
     with TickerProviderStateMixin {
-  final AudioRecorder _recorder = AudioRecorder();
+  // Plain word practice only (a teacher stage uses the shared StageMic).
+  AudioRecorder? _recorderInst;
+  AudioRecorder get _recorder => _recorderInst ??= AudioRecorder();
   late final AnimationController _entry;
   late final AnimationController _spin;
   late final CurvedAnimation _open;
@@ -255,10 +267,12 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
 
   @override
   void dispose() {
+    _gen++;
     _clock?.cancel();
     _countTimer?.cancel();
-    unawaited(_finishCapture());
+    unawaited(_finishCapture().whenComplete(() => _recorderInst?.dispose()));
     if (_mic != null) {
+      // The shared mic's cancel runs after any start still in flight.
       unawaited(_mic!.cancel());
       _mic!.dispose();
     }
@@ -266,7 +280,6 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     _punch.dispose();
     _entry.dispose();
     _spin.dispose();
-    _recorder.dispose();
     _sayClock.dispose();
     _drop.dispose();
     super.dispose();
@@ -280,37 +293,68 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   }
 
   // ── Teacher stage: 3-2-1, record, stop by itself, score ──
-  bool get _busy => _count != null || _holding || _status == _PracticeStatus.recording;
+  //
+  // One phase at a time, and only one take alive: every take gets a new
+  // [_gen], and anything that finishes late for an older take (a timer, the
+  // mic starting, the scorer) checks it and does nothing. That is what keeps
+  // the buttons in order on fast taps and when the sheet is reopened.
+  PracticeSheetPhase _phase = PracticeSheetPhase.idle;
+  int _gen = 0;
 
-  /// The main button: Cancel while counting down or listening, else a new take.
+  /// The phase the sheet is in (tests read it through the buttons shown).
+  PracticeSheetPhase get phase => _phase;
+
+  void _setPhase(PracticeSheetPhase p) {
+    if (_phase == p) return;
+    _phase = p;
+    PracticeLabSheet.debugOnPhase?.call(p);
+  }
+
+  bool get _busy =>
+      _phase == PracticeSheetPhase.countdown ||
+      _phase == PracticeSheetPhase.opening ||
+      _phase == PracticeSheetPhase.listening ||
+      _phase == PracticeSheetPhase.scoring;
+
+  /// The main button: Cancel while counting down / opening the mic, Stop
+  /// while listening, otherwise a new take.
   Future<void> _stageTap() async {
-    if (_count != null) {
-      await _cancelTake();
-    } else if (_busy) {
-      // Stop: score what was said so far.
-      await _endStageTake(silent: !(_vad?.heardSpeech ?? false));
-    } else if (_status != _PracticeStatus.processing) {
-      _startCountdown();
+    switch (_phase) {
+      case PracticeSheetPhase.countdown:
+      case PracticeSheetPhase.opening:
+        await _cancelTake();
+      case PracticeSheetPhase.listening:
+        // Stop: score what was said so far.
+        await _endStageTake(reason: 'stop');
+      case PracticeSheetPhase.scoring:
+        return;
+      case PracticeSheetPhase.idle:
+      case PracticeSheetPhase.replaying:
+      case PracticeSheetPhase.result:
+        _startCountdown();
     }
   }
 
   void _startCountdown() {
-    if (!mounted || _busy || _status == _PracticeStatus.processing) return;
+    if (!mounted || _busy) return;
+    final gen = ++_gen;
     _countTimer?.cancel();
+    if (_phase == PracticeSheetPhase.replaying) unawaited(WordVoice.instance.stop());
     setState(() {
       _take = null;
       _count = 3;
       _status = _PracticeStatus.ready;
+      _setPhase(PracticeSheetPhase.countdown);
     });
     _countTimer = Timer.periodic(const Duration(milliseconds: 450), (t) {
-      if (!mounted) return t.cancel();
+      if (!mounted || gen != _gen) return t.cancel();
       if ((_count ?? 0) <= 1) {
         t.cancel();
         setState(() {
           _count = null;
           _counted = true;
         });
-        unawaited(_beginStageTake());
+        unawaited(_beginStageTake(gen));
       } else {
         setState(() => _count = _count! - 1);
       }
@@ -318,23 +362,28 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   }
 
   Future<void> _cancelTake() async {
+    _gen++;
     _countTimer?.cancel();
     _clock?.cancel();
-    final wasRecording = _holding || _status == _PracticeStatus.recording;
+    final hadMic = _phase == PracticeSheetPhase.opening || _phase == PracticeSheetPhase.listening;
     if (!mounted) return;
     _sayClock.value = null;
     setState(() {
       _count = null;
       _holding = false;
       _status = _PracticeStatus.ready;
+      _setPhase(PracticeSheetPhase.idle);
     });
-    if (wasRecording) await _mic?.cancel();
+    if (hadMic) await _mic?.cancel();
   }
 
-  Future<void> _beginStageTake() async {
+  StageMic get _stageMic => _mic ??= PracticeLabSheet.debugMic?.call() ?? RecordStageMic.shared;
+
+  Future<void> _beginStageTake(int gen) async {
     final stage = widget.stage!;
     _clock?.cancel();
     _ending = false;
+    _passDone = null;
     final vad = _vad = StageVad.forStage(stage.seconds);
     setState(() {
       _holding = true;
@@ -342,65 +391,110 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       _take = null;
       _level = -60;
       _status = _PracticeStatus.listening;
+      _setPhase(PracticeSheetPhase.opening);
     });
     // Listening: every akshara dim until the voice starts.
     _hang = 0;
     _sayClock.value = const Duration(milliseconds: -1);
+    bool alive() => mounted && gen == _gen && _phase == PracticeSheetPhase.opening;
     try {
-      final mic = _mic ??= PracticeLabSheet.debugMic?.call() ?? RecordStageMic();
+      // The Player's recording must not play into the take. It was stopped
+      // when the sheet opened (and by the Player itself); a Replay since
+      // then is stopped here. Not awaited: a stuck player must never keep
+      // the mic from opening.
+      unawaited(WordVoice.instance.stop().then((_) {}, onError: (_) {}));
+      final mic = _stageMic;
       if (!await mic.hasPermission()) {
-        if (!mounted) return;
+        if (!alive()) return;
+        _sayClock.value = null;
         setState(() {
           _holding = false;
           _status = _PracticeStatus.ready;
+          _setPhase(PracticeSheetPhase.idle);
         });
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
             const SnackBar(content: Text('Allow the microphone in phone settings to practise.')));
         return;
       }
-      if (!_holding || !mounted) return;
+      if (!alive()) return;
       var heardLevel = false;
       // Time is counted in mic frames (the level stream runs every 50 ms),
       // so a busy UI thread cannot stretch or squeeze the take.
       var frames = 0;
       await mic.start('nwsb-stage-${widget.pack!.wordKey}-${stage.number}', (db) {
-        if (!mounted || !_holding || _ending || !identical(_vad, vad)) return;
+        if (!mounted || gen != _gen || _phase != PracticeSheetPhase.listening || _ending || !identical(_vad, vad)) return;
         heardLevel = true;
         frames++;
-        final d = vad.add(db, Duration(milliseconds: 50 * frames));
+        final t = Duration(milliseconds: 50 * frames);
+        final d = vad.add(db, t);
         if ((db - _level).abs() > 1.5) setState(() => _level = db);
-        _followVoice(db, vad);
-        if (d != VadDecision.keepGoing) unawaited(_endStageTake(silent: d == VadDecision.noSpeech));
+        _followVoice(db, vad, t);
+        if (d != VadDecision.keepGoing) {
+          unawaited(_endStageTake(reason: d.name));
+        } else if (_wordDone(vad, t)) {
+          unawaited(_endStageTake(reason: 'word'));
+        }
       });
       if (!mounted) return;
-      if (!_holding) {
-        await mic.cancel();
+      if (gen != _gen || _phase != PracticeSheetPhase.opening) {
+        // Cancelled (or closed) while the mic was starting.
+        if (gen != _gen) await mic.cancel();
         return;
       }
-      setState(() => _status = _PracticeStatus.recording);
+      setState(() {
+        _status = _PracticeStatus.recording;
+        _setPhase(PracticeSheetPhase.listening);
+      });
       // Back-stop when the level stream is late or absent: the take still
       // ends at the stage's max length.
       var ticks = 0;
       _clock = Timer.periodic(const Duration(milliseconds: 250), (_) {
-        if (!mounted || !_holding || _ending) return;
+        if (!mounted || gen != _gen || _phase != PracticeSheetPhase.listening || _ending) return;
         final t = Duration(milliseconds: 250 * ++ticks);
         if (t >= vad.maxLength || (!heardLevel && t >= vad.noSpeechTimeout + const Duration(seconds: 2))) {
-          unawaited(_endStageTake(silent: heardLevel && !vad.heardSpeech));
+          unawaited(_endStageTake(reason: 'limit'));
         }
       });
     } catch (_) {
-      if (mounted) {
-        setState(() {
-          _holding = false;
-          _status = _PracticeStatus.ready;
-        });
-      }
+      if (!mounted || gen != _gen) return;
+      // The mic could not open: say so, with Try again — never a sheet
+      // that silently sits there.
+      _sayClock.value = null;
+      setState(() {
+        _holding = false;
+        _status = _PracticeStatus.results;
+        _take = StageTake(
+            AttemptResult(
+                status: AttemptStatus.silent,
+                headline: 'The microphone didn’t open',
+                message: 'Another app may be using it. Tap Try again.'),
+            const [],
+            const []);
+        _setPhase(PracticeSheetPhase.result);
+      });
     }
   }
 
-  Future<void> _endStageTake({bool silent = false}) async {
+  /// When the white light has passed over the whole word: the moment the
+  /// voice drops after it, or [_afterWordGrace] after it at the latest.
+  Duration? _passDone;
+  static const _afterWordQuiet = Duration(milliseconds: 180);
+
+  /// A slower take than the teacher's still gets to finish its last sound.
+  Duration get _afterWordGrace =>
+      Duration(milliseconds: (600 + 150 * (widget.stage?.seconds ?? 2.5)).round());
+
+  bool _wordDone(StageVad vad, Duration t) {
+    final done = _passDone;
+    if (done == null || !vad.heardSpeech) return false;
+    if (t - done >= _afterWordGrace) return true;
+    return vad.quietFor(t) >= _afterWordQuiet;
+  }
+
+  Future<void> _endStageTake({String reason = 'stop'}) async {
     if (_ending) return;
-    if (!_holding && _status != _PracticeStatus.recording) return;
+    if (_phase != PracticeSheetPhase.listening) return;
+    final gen = _gen;
     _ending = true;
     _clock?.cancel();
     _sayClock.value = null;
@@ -408,6 +502,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     setState(() {
       _holding = false;
       _status = _PracticeStatus.processing;
+      _setPhase(PracticeSheetPhase.scoring);
     });
     final unheard = AttemptResult(
         status: AttemptStatus.silent,
@@ -415,20 +510,24 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         message: 'Say the word clearly after the 3-2-1. Tap Try again when you’re ready.');
     StageTake take;
     try {
-      if (silent) {
-        await _mic?.cancel();
-        throw StateError('no speech');
-      }
-      final bytes = await _mic?.stop();
+      // Always the real audio: the scorer itself decides whether anything
+      // was said (the level meter can miss a soft or very quick start).
+      final bytes = await _stageMic.stop();
       if (bytes == null) throw StateError('no take');
       final ref = (await rootBundle.load(stage.reference)).buffer.asUint8List();
       take = await scoreStageTakeWithContour(ref, bytes, stage: stage.number, passMark: pack.passMark);
-      if (!take.result.scored) take = StageTake(unheard, take.refTimes, take.refEnergyDb);
+      if (take.result.status == AttemptStatus.silent) take = StageTake(unheard, take.refTimes, take.refEnergyDb);
     } catch (_) {
       take = StageTake(unheard, const [], const []);
     }
+    if (!mounted || gen != _gen) {
+      _ending = false;
+      return;
+    }
     if (take.result.scored) {
-      await StageProgressStore.instance.addAttempt(pack.wordKey, stage.number, score: take.result.overall, passed: take.result.passed);
+      unawaited(StageProgressStore.instance
+          .addAttempt(pack.wordKey, stage.number, score: take.result.overall, passed: take.result.passed)
+          .then((_) {}, onError: (_) {}));
       // Practice Ring · say it aloud, and Pronunciation 80+ (server-capped).
       reportEarn('ring_say');
       if (take.result.overall >= 80) {
@@ -436,22 +535,29 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
             .then((_) {}, onError: (_) {}));
       }
     }
-    if (!mounted) return;
     setState(() {
       _take = take;
       _ending = false;
       _status = take.result.passed ? _PracticeStatus.complete : _PracticeStatus.results;
+      _setPhase(PracticeSheetPhase.result);
     });
   }
 
   /// Moves the word's light along with the voice: it starts on the first
   /// akshara when speech starts and walks through the recording's own
-  /// timings while the user keeps speaking (short pauses bridged).
-  void _followVoice(double db, StageVad vad) {
+  /// timings while the user keeps speaking (short pauses bridged). When it
+  /// has passed the last akshara the take ends by itself ([_wordDone]).
+  void _followVoice(double db, StageVad vad, Duration t) {
     final times = widget.stage?.akshara ?? const <List<double>>[];
-    if (times.isEmpty) return;
     final cur = _sayClock.value;
-    if (cur == null) return;
+    if (times.isEmpty || cur == null) {
+      // No akshara timings: the recording's own length stands in.
+      if (vad.speechStart != null && _passDone == null) {
+        final want = Duration(milliseconds: (widget.stage!.seconds * 1000).round());
+        if (t - vad.speechStart! >= want) _passDone = t;
+      }
+      return;
+    }
     final speaking = db.isFinite && db >= vad.threshold;
     if (speaking) _hang = 6;
     final first = Duration(milliseconds: (times.first[0] * 1000).round());
@@ -463,6 +569,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     if (speaking || _hang-- > 0) {
       final next = cur + const Duration(milliseconds: 50);
       _sayClock.value = next > last ? last : next;
+      if (next >= last) _passDone ??= t;
     }
   }
 
@@ -587,18 +694,24 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   }
 
   Future<void> _finishCapture() async {
+    final rec = _recorderInst;
+    if (rec == null) return;
     try {
-      if (await _recorder.isRecording()) await _recorder.stop();
+      if (await rec.isRecording()) await rec.stop();
     } catch (_) {}
   }
 
   Future<void> _replay() async {
+    if (_staged && (_phase == PracticeSheetPhase.scoring || _phase == PracticeSheetPhase.replaying)) return;
+    final gen = ++_gen;
     _clock?.cancel();
     _countTimer?.cancel();
     _count = null;
+    final hadMic = _phase == PracticeSheetPhase.opening || _phase == PracticeSheetPhase.listening;
+    _sayClock.value = null;
     await _finishCapture();
-    await _mic?.cancel();
-    if (!mounted) return;
+    if (hadMic) await _mic?.cancel();
+    if (!mounted || gen != _gen) return;
     setState(() {
       _takePath = null;
       _result = null;
@@ -606,15 +719,30 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       _elapsed = 0;
       _holding = false;
       _status = _PracticeStatus.ready;
+      if (_staged) _setPhase(PracticeSheetPhase.replaying);
     });
     _spin
       ..reset()
       ..forward();
     await _playReference();
+    if (mounted && gen == _gen && _phase == PracticeSheetPhase.replaying) {
+      setState(() => _setPhase(PracticeSheetPhase.idle));
+    }
   }
 
   String get _statusLabel {
-    if (_staged && _count != null) return 'Get ready';
+    if (_staged) {
+      switch (_phase) {
+        case PracticeSheetPhase.countdown:
+        case PracticeSheetPhase.opening:
+          return 'Get ready';
+        case PracticeSheetPhase.listening:
+          return 'Listening';
+        case PracticeSheetPhase.scoring:
+          return 'Scoring';
+        default:
+      }
+    }
     if (_holding || _status == _PracticeStatus.recording) return 'Listening';
     if (_staged) {
       final t = _take;
@@ -637,10 +765,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   /// Feedback line under the orb; null keeps the template copy.
   String? get _message {
     if (_staged) {
-      if (_count != null) return 'Recording starts in a moment.';
-      if (_holding || _status == _PracticeStatus.recording) return 'Say it now, then tap Stop.';
-      if (_status == _PracticeStatus.processing) return 'Comparing your take with the teacher’s recording…';
-      if (_take != null) return 'Tap Try again to say it once more, or Replay to hear the teacher.';
+      if (_phase == PracticeSheetPhase.countdown || _phase == PracticeSheetPhase.opening) return 'Recording starts in a moment.';
+      if (_phase == PracticeSheetPhase.listening) return 'Say it now. It stops by itself.';
+      if (_phase == PracticeSheetPhase.scoring) return 'Comparing your take with the teacher’s recording…';
+      if (_phase == PracticeSheetPhase.replaying) return 'Listen to the teacher, then tap Start.';
+      if (_take != null) return 'Tap Try again to say it once more.';
       final st = widget.stage!;
       return 'Tap Start, wait for 3-2-1, then say Stage ${st.number}${st.deva.isNotEmpty ? ' (${st.deva})' : ''}.';
     }
@@ -681,6 +810,32 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         clock: said != null ? _sayClock : null,
       ),
     );
+  }
+
+  /// The buttons for the phase, and only those: Cancel while counting down
+  /// (and while the mic opens), Stop while listening, nothing while
+  /// scoring, Try again and Done on the score.
+  List<PracticeAction> _stageActions() {
+    switch (_phase) {
+      case PracticeSheetPhase.countdown:
+      case PracticeSheetPhase.opening:
+        return [PracticeAction('practice-cancel', 'Cancel', () => unawaited(_cancelTake()), primary: true)];
+      case PracticeSheetPhase.listening:
+        return [PracticeAction('practice-stop', 'Stop', () => unawaited(_endStageTake(reason: 'stop')), primary: true)];
+      case PracticeSheetPhase.scoring:
+        return const [];
+      case PracticeSheetPhase.result:
+        return [
+          PracticeAction('practice-try-again', 'Try again', _startCountdown, primary: true),
+          PracticeAction('practice-done', 'Done', widget.onClose),
+        ];
+      case PracticeSheetPhase.replaying:
+      case PracticeSheetPhase.idle:
+        return [
+          PracticeAction('practice-replay', 'Replay', () => unawaited(_replay())),
+          PracticeAction('practice-start', 'Start', _startCountdown, primary: true),
+        ];
+    }
   }
 
   double _drag = 0;
@@ -787,14 +942,12 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                             intro: _staged ? _DropIntro(progress: _drop) : null,
                             message: _message,
                             holding: _holding,
-                            startLabel: _staged
-                                ? (_count != null ? 'Cancel' : _busy ? 'Stop' : (_take != null ? 'Try again' : 'Start'))
-                                : null,
+                            actions: _staged ? _stageActions() : null,
                             centre: !_staged
                                 ? null
                                 : _count != null
                                     ? _Countdown(n: _count!, tick: const Duration(milliseconds: 450))
-                                    : (_holding || _status == _PracticeStatus.recording)
+                                    : _phase == PracticeSheetPhase.listening
                                         ? Stack(
                                             key: const ValueKey('practice-listening-centre'),
                                             alignment: Alignment.center,
@@ -805,7 +958,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                             ],
                                           )
                                         : null,
-                            live: (_holding || _status == _PracticeStatus.recording) && _count == null
+                            live: (_staged ? _phase == PracticeSheetPhase.listening : (_holding || _status == _PracticeStatus.recording) && _count == null)
                                 ? const _OrbFilm(size: 26, key: ValueKey('practice-live-orb'))
                                 : null,
                             // The word card above carries the word once it is in.
@@ -965,7 +1118,12 @@ class _BlackTab extends StatelessWidget {
     this.header,
     this.live,
     this.intro,
+    this.actions,
   });
+
+  /// The bottom buttons for a teacher stage (by phase); null keeps the
+  /// Replay + Start pair of the plain word practice.
+  final List<PracticeAction>? actions;
 
   /// Two instructions under the PRACTICE header: a drop falls in, splashes
   /// and opens into a slim glass bar as wide as the buttons.
@@ -1163,54 +1321,57 @@ class _BlackTab extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 12),
+          if (actions != null)
+            _ActionRow(actions: actions!)
+          else
           Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 46,
-                  child: OutlinedButton(
-                    onPressed: onReplay,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.white, width: 1.2),
-                      backgroundColor: Colors.transparent,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: const EditableLabel(
-                      'practice_overlay.BlackTab',
-                      'Replay',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 46,
+                    child: OutlinedButton(
+                      onPressed: onReplay,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: const BorderSide(color: Colors.white, width: 1.2),
+                        backgroundColor: Colors.transparent,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: const EditableLabel(
+                        'practice_overlay.BlackTab',
+                        'Replay',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: SizedBox(
-                  height: 46,
-                  child: FilledButton(
-                    onPressed: onStart,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF08090D),
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Text(
-                      key: const ValueKey('practice-start'),
-                      startLabel ?? (holding ? 'Listening' : 'Start'),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: SizedBox(
+                    height: 46,
+                    child: FilledButton(
+                      onPressed: onStart,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF08090D),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(
+                        key: const ValueKey('practice-start'),
+                        startLabel ?? (holding ? 'Listening' : 'Start'),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           const SizedBox(height: 14),
           Container(
             width: 42,
@@ -1222,6 +1383,68 @@ class _BlackTab extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// One bottom button of the practice sheet.
+class PracticeAction {
+  const PracticeAction(this.key, this.label, this.onTap, {this.primary = false});
+  final String key;
+  final String label;
+  final VoidCallback onTap;
+
+  /// White filled (the main action) or white outline.
+  final bool primary;
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({required this.actions});
+  final List<PracticeAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    // Scoring: no buttons, the same height kept so nothing jumps.
+    if (actions.isEmpty) return const SizedBox(height: 46, key: ValueKey('practice-no-actions'));
+    return Row(
+      children: [
+        for (var i = 0; i < actions.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
+          Expanded(
+            child: SizedBox(
+              height: 46,
+              child: actions[i].primary
+                  ? FilledButton(
+                      key: ValueKey(actions[i].key),
+                      onPressed: actions[i].onTap,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF08090D),
+                        shape: const StadiumBorder(),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(actions[i].label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                      ),
+                    )
+                  : OutlinedButton(
+                      key: ValueKey(actions[i].key),
+                      onPressed: actions[i].onTap,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: const BorderSide(color: Colors.white, width: 1.2),
+                        backgroundColor: Colors.transparent,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(actions[i].label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

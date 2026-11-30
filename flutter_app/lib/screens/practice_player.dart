@@ -606,7 +606,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
         });
       }
     }
-    if (repeatAgain && mounted && (_loop || (_inRoutine && !_routineDone)) && _playGen == gen) {
+    if (repeatAgain && mounted && !_practiceOpen && (_loop || (_inRoutine && !_routineDone)) && _playGen == gen) {
       await _prepareAndPlay();
     }
   }
@@ -1221,6 +1221,21 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   void _openPracticeLab() {
     if (!mounted || _practiceOpen) return;
     _practiceOpen = true;
+    // Whatever the Player was doing ends here, for good: a recording still
+    // playing (or about to repeat, with Repeat on) would play into the
+    // microphone, hold the phone's audio and leave the Player "playing", so
+    // Replay inside practice did nothing. Listening first or not, practice
+    // starts from the same quiet state every time.
+    if (_playing || _ritual != null) {
+      _playGen++;
+      unawaited(_tts.stop());
+      unawaited(PlayerRitual.stop());
+      setState(() {
+        _playing = false;
+        _ritual = null;
+      });
+    }
+    unawaited(WordVoice.instance.stop());
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,

@@ -173,7 +173,7 @@ void main() {
 
   Finder inCard(Finder f) => find.descendant(of: find.byKey(const ValueKey('practice-word-card')), matching: f);
 
-  testWidgets('card after the 3-2-1, live bars by LISTENING, word lit as you speak, Stop scores', (t) async {
+  testWidgets('card after the 3-2-1, live bars by LISTENING, word lit as you speak, ends by itself and scores', (t) async {
     final mic = await pumpSheet(t);
     for (var i = 0; i < 20 && find.byKey(const ValueKey('practice-countdown')).evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 50));
@@ -209,9 +209,10 @@ void main() {
     expect(film.asset, 'assets/video/practice-orb.mp4');
     expect(film.loop, isTrue);
     expect(t.getSize(orb), const Size(26, 26));
-    expect(find.text('Say it now, then tap Stop.'), findsOneWidget);
-    expect(find.text('Stop'), findsOneWidget);
-    expect(find.text('Replay'), findsOneWidget);
+    expect(find.text('Say it now. It stops by itself.'), findsOneWidget);
+    // Listening: Stop only (Nov 30 — no Replay into an open mic).
+    expect(find.byKey(const ValueKey('practice-stop')), findsOneWidget);
+    expect(find.text('Replay'), findsNothing);
     await _shot(t, '1-card-after-countdown');
 
     // As the word is said the light travels across the aksharas.
@@ -234,8 +235,8 @@ void main() {
     expect(seen, containsAll([0, 1, 2, 3]), reason: 'light walks through every akshara');
     expect(midShot, isTrue);
 
-    // Stop ends the take and scores it.
-    await t.tap(find.byKey(const ValueKey('practice-start')));
+    // Once the light has passed the whole word the take ends by itself and
+    // is scored — no Stop needed.
     for (var i = 0; i < 200 && find.byKey(const ValueKey('stage-result')).evaluate().isEmpty; i++) {
       await _tick(t);
     }
@@ -244,7 +245,10 @@ void main() {
     for (var i = 0; i < 20; i++) {
       await _tick(t);
     }
-    await _shot(t, '4-after-stop-score');
+    await _shot(t, '4-after-auto-stop-score');
+    expect(find.byKey(const ValueKey('practice-try-again')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-done')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-stop')), findsNothing);
   });
 
   testWidgets('Still mode: the small orb film beside LISTENING still shows', (t) async {
