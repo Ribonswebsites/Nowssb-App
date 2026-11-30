@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_haptics.dart';
 import 'content.dart';
 import 'firebase.dart';
+import 'home_widget_sync.dart';
 import 'models.dart';
 import '../features/economy/economy_api.dart';
 import '../features/economy/reward_fx.dart';
@@ -320,6 +321,10 @@ class PracticeProgress extends ChangeNotifier {
         .then((_) {}, onError: (_) {}));
     // Practice Ring · listen: a full listen just finished.
     reportEarn('ring_listen');
+    // Word of the day: today's word (the same pick the home, widget and
+    // reminder use) was practised to the end.
+    final wod = HomeWidgetSync.wordFor(DateTime.now(), ContentStore.instance.library);
+    if (wod != null && wod.word.toLowerCase() == word.word.toLowerCase()) reportEarn('word_of_day');
   }
 
   /// Wipes this account's recorded sessions on this phone. Used by Settings.

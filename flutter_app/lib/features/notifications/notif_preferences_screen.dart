@@ -10,6 +10,7 @@ import '../../admin/template/editable.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/glass_wrap.dart';
 import '../../widgets/page_shell.dart';
+import '../economy/reward_fx.dart' show reportEarn;
 import 'notif_categories.dart';
 import 'notif_prefs.dart';
 import 'notif_scheduler.dart';
@@ -42,11 +43,26 @@ class _NotifPreferencesScreenState extends State<NotifPreferencesScreen> {
   @override
   void initState() {
     super.initState();
-    prefs.load(fresh: true);
+    prefs.load(fresh: true).then((_) {
+      _wasOn = prefs.master;
+      prefs.addListener(_earnIfTurnedOn);
+    });
+  }
+
+  bool _wasOn = true;
+
+  /// Turn on reminders (one-time coins): offered when the person switches
+  /// reminders on here. The server only pays when this phone is registered
+  /// for pushes.
+  void _earnIfTurnedOn() {
+    final on = prefs.master;
+    if (on && !_wasOn) reportEarn('reminders_on');
+    _wasOn = on;
   }
 
   @override
   void dispose() {
+    prefs.removeListener(_earnIfTurnedOn);
     NotifScheduler.instance.replanSoon();
     super.dispose();
   }

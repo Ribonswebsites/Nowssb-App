@@ -20,6 +20,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../data/models.dart';
+import '../features/economy/economy_api.dart';
+import '../features/economy/reward_fx.dart' show reportEarn;
 import '../data/word_devanagari.dart';
 import '../data/entitlements.dart';
 import '../features/stage_practice/stage_mic.dart';
@@ -381,6 +383,12 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     }
     if (take.result.scored) {
       await StageProgressStore.instance.addAttempt(pack.wordKey, stage.number, score: take.result.overall, passed: take.result.passed);
+      // Practice Ring · say it aloud, and Pronunciation 80+ (server-capped).
+      reportEarn('ring_say');
+      if (take.result.overall >= 80) {
+        unawaited(EconomyApi.call('reportPractice', {'score': take.result.overall.round(), 'wordId': widget.word.word})
+            .then((_) {}, onError: (_) {}));
+      }
     }
     if (!mounted) return;
     setState(() {
@@ -491,6 +499,15 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       result = await scoreInBackground(refs, take, widget.word.syllables);
     } catch (_) {
       result = const PronunciationResult(outcome: PronunciationOutcome.tooQuiet);
+    }
+    if (result.outcome == PronunciationOutcome.scored) {
+      // Practice Ring · say it aloud: a real take was heard and scored.
+      reportEarn('ring_say');
+      // Pronunciation 80+: the server pays it (capped per day) on reportPractice.
+      if (result.score >= 80) {
+        unawaited(EconomyApi.call('reportPractice', {'score': result.score.round(), 'wordId': widget.word.word})
+            .then((_) {}, onError: (_) {}));
+      }
     }
     if (!mounted) return;
     setState(() {

@@ -357,7 +357,11 @@ void main() {
   });
 
   test('only tasks and the daily check-in offer coins anywhere in the app', () {
-    const allowed = {'open', 'ring_listen', 'first_share', 'echo_first_post', 'profile_complete', 'referral_welcome', 'referral_friend'};
+    // Each is a finished task (a tap or a completed session), never a page visit.
+    const allowed = {
+      'open', 'ring_listen', 'ring_say', 'word_of_day', 'quote', 'reminders_on', 'first_share', 'echo_first_post',
+      'profile_complete', 'referral_welcome', 'referral_friend',
+    };
     final re = RegExp(r'''(?:reportEarn|PendingCoins\.instance\.offer)\(\s*'([a-z0-9_]+)''');
     final found = <String>{};
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {

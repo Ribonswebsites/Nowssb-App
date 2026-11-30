@@ -32,7 +32,7 @@ final summary = <String, dynamic>{
     'timeLadder': [{'minutes': 10, 'coins': 10}, {'minutes': 20, 'coins': 20}, {'minutes': 40, 'coins': 40}],
   },
   'recentCoins': [
-    {'delta': 20, 'reason': 'ladder'}, {'delta': 5, 'reason': 'action:open'}, {'delta': 10, 'reason': 'login'},
+    {'delta': 20, 'reason': 'ladder', 'at': 1764497400000}, {'delta': 5, 'reason': 'act:open', 'at': 1764490000000}, {'delta': 5, 'reason': 'fragment25', 'at': 1764480000000}, {'delta': -40, 'reason': 'checkout-hold', 'at': 1764470000000},
   ],
   'config': {'coinsPerRupee': 10, 'cart': {'noCouponCoinPct': 30, 'coinCapBands': [{'pct': 30}, {'pct': 35}, {'pct': 40}]}},
 };
@@ -61,30 +61,71 @@ void main() {
         ),
       );
 
-  testWidgets('Coins page shows today, caps, sources and the Store rule', (t) async {
+  testWidgets('Coins page: wallet, buttons, steps, spend, earn and plain history', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final key = GlobalKey();
     await t.pumpWidget(frame(key, CoinsBody(summary: summary)));
     expect(find.text('1240'), findsOneWidget);
-    expect(find.text('Earned today 63'), findsOneWidget);
-    expect(find.text('187 left to earn'), findsOneWidget);
-    expect(find.text('16 of 24 · 2 of 3 today'), findsOneWidget);
-    // Lucky draw links stay hidden until the remote flag is on.
-    expect(find.text('Enter today\u2019s draw'), findsNothing);
-    AppControl.instance.flags = const {'lucky_draw_enabled': true};
-    AppControl.instance.notifyListeners();
-    await t.pump();
-    expect(find.text('Enter today\u2019s draw'), findsOneWidget);
-    expect(find.text('Winners and reviews'), findsOneWidget);
-    AppControl.instance.flags = const {};
-    AppControl.instance.notifyListeners();
-    await t.pump();
+    expect(find.textContaining('off in the Store'), findsOneWidget);
+    expect(find.text('Spend coins'), findsOneWidget);
+    expect(find.text('Earn more'), findsOneWidget);
+    expect(find.text('Earned today 63 of 250'), findsOneWidget);
+    expect(find.text('You can still earn 187 coins today'), findsOneWidget);
     await shot(t, key, '1-top');
-    await t.scrollUntilVisible(find.textContaining('Store: up to 30%'), 300);
-    expect(find.textContaining('with a coupon, up to 40%'), findsOneWidget);
-    await shot(t, key, '2-use');
+    // Earn more scrolls to the earn list.
+    await t.tap(find.text('Earn more'));
+    await t.pumpAndSettle();
+    expect(find.text('Say a word aloud'), findsOneWidget);
+    // Activities the app cannot report are not offered.
+    expect(find.text('Sound Bath session'), findsNothing);
+    expect(find.textContaining('meaning to the end'), findsNothing);
+    await t.scrollUntilVisible(find.text('Where your coins came from'), 300, scrollable: find.byType(Scrollable).first);
+    await t.pumpAndSettle();
+    expect(find.text('Time in the app'), findsWidgets);
+    expect(find.text('Daily check-in'), findsWidgets);
+    await shot(t, key, '2-history');
+  });
+
+  test('Ledger reasons read as plain words', () {
+    expect(CoinsBody.reasonLabel('act:open'), 'Daily check-in');
+    expect(CoinsBody.reasonLabel('act:ring_listen'), 'Listened to a word to the end');
+    expect(CoinsBody.reasonLabel('act:explore'), 'Visited a program page');
+    expect(CoinsBody.reasonLabel('fragment25'), '25 minutes in the app: bonus draw');
+    expect(CoinsBody.reasonLabel('time-20'), '20 minutes in the app');
+    expect(CoinsBody.reasonLabel('daily-login'), 'Daily check-in');
+    expect(CoinsBody.reasonLabel('checkout-hold'), 'Used at Store checkout');
+    expect(CoinsBody.reasonLabel('quest:w_bath'), 'Finished a quest');
+    expect(CoinsBody.reasonLabel('mastery:prana'), 'Word mastery: Prana');
+  });
+
+  testWidgets('The ? pop-up opens and closes on an outside tap, a swipe and Back', (t) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(home: Scaffold(backgroundColor: Colors.black, body: SafeArea(child: Column(children: const [Padding(padding: EdgeInsets.all(12), child: CoinsHeader())])))));
+    Future<void> open() async {
+      await t.tap(find.byKey(const Key('coins-help')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('coins-howto-sheet')), findsOneWidget);
+    }
+    await open();
+    await t.tapAt(const Offset(195, 20));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('coins-howto-sheet')), findsNothing);
+    await open();
+    await t.fling(find.byKey(const Key('coins-howto-sheet')), const Offset(0, 600), 2000);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('coins-howto-sheet')), findsNothing);
+    await open();
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('coins-howto-sheet')), findsNothing);
+    await open();
+    await t.tap(find.byKey(const Key('coins-howto-close')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('coins-howto-sheet')), findsNothing);
   });
 
   testWidgets('Wallet pill: total, progress bar and glass wallet circle', (t) async {

@@ -1,6 +1,7 @@
 /// "Today quotes to live by" tab, the week page, and the admin editor.
 library;
 
+import '../features/economy/reward_fx.dart' show reportEarn;
 import '../shell/tablet.dart';
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
@@ -911,6 +912,8 @@ class _WeekQuotesBoxState extends State<_WeekQuotesBox> {
       set.remove(id);
     } else {
       set.add(id);
+      // Liked or saved today's quote: the daily quote task (server-capped).
+      reportEarn('quote');
     }
     await _writeMarks(_likes, _saves);
     if (mounted) setState(() {});
@@ -1548,6 +1551,8 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
   /// The same Save the Quotes page keeps for today.
   Future<void> _toggleSave() async {
     final on = !_saves.contains(_id);
+    // Saved today's quote: the daily quote task (server-capped).
+    if (on) reportEarn('quote');
     setState(() => on ? _saves.add(_id) : _saves.remove(_id));
     await _writeMarks(_likes, _saves);
   }
