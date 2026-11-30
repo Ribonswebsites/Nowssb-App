@@ -179,6 +179,15 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   double _level = -60;
   bool _ending = false;
 
+  // The word card comes in once the 3-2-1 has run, and its Devanagari
+  // lights up akshara by akshara as the user speaks (same light as the
+  // Player's recording pill). Null = not listening.
+  bool _counted = false;
+  final ValueNotifier<Duration?> _sayClock = ValueNotifier<Duration?>(null);
+  int _hang = 0;
+
+  bool get _cardShown => _staged && _counted && _count == null;
+
   bool get _staged => widget.pack != null && widget.stage != null;
 
   @override
@@ -235,6 +244,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     _entry.dispose();
     _spin.dispose();
     _recorder.dispose();
+    _sayClock.dispose();
     super.dispose();
   }
 
@@ -250,8 +260,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
 
   /// The main button: Cancel while counting down or listening, else a new take.
   Future<void> _stageTap() async {
-    if (_busy) {
+    if (_count != null) {
       await _cancelTake();
+    } else if (_busy) {
+      // Stop: score what was said so far.
+      await _endStageTake(silent: !(_vad?.heardSpeech ?? false));
     } else if (_status != _PracticeStatus.processing) {
       _startCountdown();
     }
@@ -269,7 +282,10 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       if (!mounted) return t.cancel();
       if ((_count ?? 0) <= 1) {
         t.cancel();
-        setState(() => _count = null);
+        setState(() {
+          _count = null;
+          _counted = true;
+        });
         unawaited(_beginStageTake());
       } else {
         setState(() => _count = _count! - 1);
@@ -282,6 +298,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     _clock?.cancel();
     final wasRecording = _holding || _status == _PracticeStatus.recording;
     if (!mounted) return;
+    _sayClock.value = null;
     setState(() {
       _count = null;
       _holding = false;
@@ -302,6 +319,9 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       _level = -60;
       _status = _PracticeStatus.listening;
     });
+    // Listening: every akshara dim until the voice starts.
+    _hang = 0;
+    _sayClock.value = const Duration(milliseconds: -1);
     try {
       final mic = _mic ??= PracticeLabSheet.debugMic?.call() ?? RecordStageMic();
       if (!await mic.hasPermission()) {
@@ -325,6 +345,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         frames++;
         final d = vad.add(db, Duration(milliseconds: 50 * frames));
         if ((db - _level).abs() > 1.5) setState(() => _level = db);
+        _followVoice(db, vad);
         if (d != VadDecision.keepGoing) unawaited(_endStageTake(silent: d == VadDecision.noSpeech));
       });
       if (!mounted) return;
@@ -358,6 +379,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     if (!_holding && _status != _PracticeStatus.recording) return;
     _ending = true;
     _clock?.cancel();
+    _sayClock.value = null;
     final pack = widget.pack!, stage = widget.stage!;
     setState(() {
       _holding = false;
@@ -396,6 +418,28 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       _ending = false;
       _status = take.result.passed ? _PracticeStatus.complete : _PracticeStatus.results;
     });
+  }
+
+  /// Moves the word's light along with the voice: it starts on the first
+  /// akshara when speech starts and walks through the recording's own
+  /// timings while the user keeps speaking (short pauses bridged).
+  void _followVoice(double db, StageVad vad) {
+    final times = widget.stage?.akshara ?? const <List<double>>[];
+    if (times.isEmpty) return;
+    final cur = _sayClock.value;
+    if (cur == null) return;
+    final speaking = db.isFinite && db >= vad.threshold;
+    if (speaking) _hang = 6;
+    final first = Duration(milliseconds: (times.first[0] * 1000).round());
+    final last = Duration(milliseconds: (times.last[1] * 1000).round() - 1);
+    if (cur < first) {
+      if (speaking) _sayClock.value = first;
+      return;
+    }
+    if (speaking || _hang-- > 0) {
+      final next = cur + const Duration(milliseconds: 50);
+      _sayClock.value = next > last ? last : next;
+    }
   }
 
   /// The next recorded stage, offered after a good take.
@@ -570,7 +614,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   String? get _message {
     if (_staged) {
       if (_count != null) return 'Recording starts in a moment.';
-      if (_holding || _status == _PracticeStatus.recording) return 'Say it now. It stops by itself when you finish.';
+      if (_holding || _status == _PracticeStatus.recording) return 'Say it now, then tap Stop.';
       if (_status == _PracticeStatus.processing) return 'Comparing your take with the teacher’s recording…';
       if (_take != null) return 'Tap Try again to say it once more, or Replay to hear the teacher.';
       final st = widget.stage!;
@@ -589,6 +633,34 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     }
     return null;
   }
+
+  /// The word as the recording writes it, for the card: Devanagari lit by
+  /// the voice while listening, by the teacher on Replay; English under it.
+  Widget? _cardKaraoke() {
+    final stage = widget.stage, pack = widget.pack;
+    if (stage == null || pack == null) return null;
+    final deva = stage.deva.isNotEmpty ? stage.deva : pack.deva;
+    if (deva.isEmpty) return null;
+    final times = hasKaraoke(stage, pack.deva) ? stage.akshara : const <List<double>>[];
+    return ValueListenableBuilder<Duration?>(
+      valueListenable: _sayClock,
+      builder: (_, said, __) => AksharaKaraoke(
+        key: ValueKey(said != null ? 'card-karaoke-voice' : 'card-karaoke'),
+        deva: deva,
+        times: times,
+        size: 34,
+        english: widget.word.word
+            .split(RegExp(r'\s+'))
+            .where((p) => p.isNotEmpty)
+            .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
+            .join(' '),
+        clock: said != null ? _sayClock : null,
+      ),
+    );
+  }
+
+  double _drag = 0;
+  double _pull = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -612,7 +684,20 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
           ),
           Align(
             alignment: const Alignment(0, 0.28),
-            child: Padding(
+            // Swipe down anywhere on the cards closes the pop-up.
+            child: GestureDetector(
+              onVerticalDragUpdate: (d) => setState(() => _drag = math.max(0, _drag + d.delta.dy)),
+              onVerticalDragEnd: (d) {
+                if (_drag > 70 || (d.primaryVelocity ?? 0) > 600) {
+                  widget.onClose();
+                } else {
+                  setState(() => _drag = 0);
+                }
+              },
+              onVerticalDragCancel: () => setState(() => _drag = 0),
+              child: Transform.translate(
+              offset: Offset(0, _drag),
+              child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: FadeTransition(
                 opacity: _open,
@@ -622,16 +707,55 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                     scale: _cardScale,
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .92),
+                      // When the cards are taller than the screen, pulling
+                      // down past the top closes it too.
+                      child: NotificationListener<ScrollNotification>(
+                      onNotification: (n) {
+                        if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0) {
+                          _pull -= n.overscroll;
+                        } else if (n is ScrollEndNotification) {
+                          if (_pull > 70) widget.onClose();
+                          _pull = 0;
+                        }
+                        return false;
+                      },
                       child: SingleChildScrollView(
                       key: const ValueKey('practice-sheet-scroll'),
                       child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Staged words: ONE pop-up only, no word card above it.
                         if (!_staged) ...[
                           _WordBreakTab(word: widget.word, result: _result, stages: null),
                           const SizedBox(height: 10),
                         ],
+                        // Staged words: the word card comes in after the
+                        // 3-2-1 (no stage pills here), Devanagari on top,
+                        // English under it, lit as you speak.
+                        if (_staged)
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 260),
+                            curve: Curves.easeOutCubic,
+                            alignment: Alignment.bottomCenter,
+                            child: !_cardShown
+                                ? const SizedBox(width: double.infinity)
+                                : TweenAnimationBuilder<double>(
+                                    tween: Tween(begin: 0, end: 1),
+                                    duration: const Duration(milliseconds: 320),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (_, v, child) => Opacity(
+                                      opacity: v,
+                                      child: Transform.translate(offset: Offset(0, 14 * (1 - v)), child: child),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(bottom: 10),
+                                      child: _WordBreakTab(
+                                        key: const ValueKey('practice-word-card'),
+                                        word: widget.word,
+                                        karaoke: _cardKaraoke(),
+                                      ),
+                                    ),
+                                  ),
+                          ),
                         GestureDetector(
                           onTap: () {},
                           child: _BlackTab(
@@ -639,7 +763,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                             message: _message,
                             holding: _holding,
                             startLabel: _staged
-                                ? (_busy ? 'Cancel' : (_take != null ? 'Try again' : 'Start'))
+                                ? (_count != null ? 'Cancel' : _busy ? 'Stop' : (_take != null ? 'Try again' : 'Start'))
                                 : null,
                             centre: !_staged
                                 ? null
@@ -648,7 +772,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                     : (_holding || _status == _PracticeStatus.recording)
                                         ? _ListeningRing(level: _level)
                                         : null,
-                            header: _staged && hasKaraoke(widget.stage, widget.pack!.deva)
+                            live: (_holding || _status == _PracticeStatus.recording) && _count == null
+                                ? _LiveBars(level: _level)
+                                : null,
+                            // The word card above carries the word once it is in.
+                            header: !_cardShown && _staged && hasKaraoke(widget.stage, widget.pack!.deva)
                                 ? (only) => AksharaKaraoke(
                                       key: const ValueKey('practice-karaoke'),
                                       deva: widget.stage!.deva.isNotEmpty ? widget.stage!.deva : widget.pack!.deva,
@@ -673,9 +801,12 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                     ),
                     ),
                     ),
+                    ),
                   ),
                 ),
               ),
+            ),
+            ),
             ),
           ),
         ],
@@ -685,7 +816,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
 }
 
 class _WordBreakTab extends StatelessWidget {
-  const _WordBreakTab({required this.word, this.result, this.stages});
+  const _WordBreakTab({super.key, required this.word, this.result, this.stages, this.karaoke});
+
+  /// Staged words: the Devanagari as the recording writes it (lit as it is
+  /// said) with the English word under it, in place of the title lines.
+  final Widget? karaoke;
 
   final Word word;
   final PronunciationResult? result;
@@ -727,6 +862,14 @@ class _WordBreakTab extends StatelessWidget {
               circlePad: 8,
             ),
             const SizedBox(width: 14),
+            if (karaoke != null)
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: karaoke),
+                ),
+              )
+            else
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -787,7 +930,11 @@ class _BlackTab extends StatelessWidget {
     this.next,
     this.centre,
     this.header,
+    this.live,
   });
+
+  /// Small live voice bars to the right of LISTENING.
+  final Widget? live;
 
   /// The word in Devanagari with the voiced akshara lit; the flag hides it
   /// unless the teacher's recording is playing (used over the score).
@@ -879,15 +1026,25 @@ class _BlackTab extends StatelessWidget {
           ),
           if (result == null) ...[
           const SizedBox(height: 4),
-          Text(
-            status.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFFD4D4D8),
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 4.6,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (live != null) const SizedBox(width: 22),
+              Flexible(
+                child: Text(
+                  status.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: const TextStyle(
+                    color: Color(0xFFD4D4D8),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 4.6,
+                  ),
+                ),
+              ),
+              if (live != null) ...[const SizedBox(width: 4), live!],
+            ],
           ),
           if (header != null) ...[
             const SizedBox(height: 10),
@@ -1208,4 +1365,61 @@ class _CountRing extends CustomPainter {
 
   @override
   bool shouldRepaint(_CountRing o) => o.v != v;
+}
+
+
+/// Four thin white bars beside LISTENING that bounce with the voice level.
+class _LiveBars extends StatefulWidget {
+  const _LiveBars({required this.level});
+  final double level;
+
+  @override
+  State<_LiveBars> createState() => _LiveBarsState();
+}
+
+class _LiveBarsState extends State<_LiveBars> with SingleTickerProviderStateMixin {
+  late final Ticker _ticker;
+  double _t = 0;
+  double _amp = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker((d) {
+      final target = ((widget.level + 55) / 40).clamp(0.0, 1.0);
+      _amp += (target - _amp) * (target > _amp ? .4 : .1);
+      setState(() => _t = d.inMicroseconds / 1e6);
+    })
+      ..start();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      key: const ValueKey('practice-live-bars'),
+      width: 18,
+      height: 14,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          for (var i = 0; i < 4; i++)
+            Container(
+              width: 2.4,
+              height: 3 + 11 * (.18 + .82 * _amp) * (.55 + .45 * math.sin(_t * (7 + i * 1.7) + i * 1.3).abs()),
+              decoration: BoxDecoration(
+                color: Color.fromRGBO(255, 255, 255, .55 + .45 * _amp),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

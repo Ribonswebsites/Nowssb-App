@@ -1,6 +1,7 @@
 // The word in Devanagari with the akshara being voiced lit up, in step with
 // the teacher's recording as it plays. Timings come from the recording
 // (tool/audio/akshara_times.py → "akshara" on each practice stage).
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 
 import '../../data/word_voice.dart';
@@ -55,7 +56,13 @@ class AksharaKaraoke extends StatelessWidget {
     this.size = 34,
     this.english,
     this.onlyWhilePlaying = false,
+    this.clock,
   });
+
+  /// Drives the light instead of the teacher's recording: seconds into the
+  /// stage's timings (no music lead-in). Practice uses it to follow the
+  /// user's own voice while they say the word.
+  final ValueListenable<Duration?>? clock;
 
   final String deva;
   final List<List<double>> times;
@@ -70,12 +77,12 @@ class AksharaKaraoke extends StatelessWidget {
     final parts = devaAksharas(deva);
     final voice = WordVoice.instance;
     return ValueListenableBuilder<Duration?>(
-      valueListenable: voice.position,
+      valueListenable: clock ?? voice.position,
       builder: (_, pos, __) {
         final playing = pos != null;
         if (onlyWhilePlaying && !playing) return const SizedBox.shrink(key: ValueKey('akshara-hidden'));
         final on = playing && times.length == parts.length
-            ? aksharaAt(times, pos.inMilliseconds / 1000, voice.currentAsset)
+            ? aksharaAt(times, pos.inMilliseconds / 1000, clock != null ? null : voice.currentAsset)
             : -1;
         final base = DefaultTextStyle.of(context).style;
         return Column(key: const ValueKey('akshara-karaoke'), mainAxisSize: MainAxisSize.min, children: [
