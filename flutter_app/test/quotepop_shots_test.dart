@@ -21,7 +21,7 @@ import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 
-const _out = '/workspace/team-plan/shots/quotepop2';
+const _out = '/workspace/team-plan/shots/quotepop3';
 const _key = ValueKey('quotepop-shot');
 final _day = DateTime(2026, 11, 30, 9);
 
@@ -72,6 +72,7 @@ void main() {
     String name, {
     double text = 1,
     bool thought = false,
+    bool thoughtsTab = false,
     EdgeInsets pad = const EdgeInsets.only(top: 47, bottom: 34),
   }) async {
     SharedPreferences.setMockInitialValues(_prefs(thought: thought));
@@ -120,8 +121,14 @@ void main() {
     await t.pump(const Duration(milliseconds: 50));
     expect(find.byKey(const ValueKey('daily-quote-popup')), findsOneWidget);
     expect(t.takeException(), isNull);
-    if (thought) {
-      expect(find.text('Kind words first, before every call today.'), findsOneWidget);
+    if (thoughtsTab) {
+      await t.tap(find.byKey(const ValueKey('daily-quote-tab-thoughts')));
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      if (thought) {
+        expect(find.text('Kind words first, before every call today.'), findsOneWidget);
+      }
     }
     await _write(t, name, size.width > 700 ? 1.5 : 2);
     await t.tap(find.byKey(const ValueKey('daily-quote-close')));
@@ -133,13 +140,18 @@ void main() {
   }
 
   testWidgets('phone portrait', (t) => shoot(t, const Size(390, 844), '1-phone-portrait'));
-  testWidgets('tablet portrait', (t) => shoot(t, const Size(820, 1180), '2-tablet-portrait',
-      pad: const EdgeInsets.only(top: 24, bottom: 20)));
-  testWidgets('tablet landscape', (t) => shoot(t, const Size(1180, 820), '3-tablet-landscape',
-      pad: const EdgeInsets.only(top: 24, bottom: 20)));
-  testWidgets('phone landscape', (t) => shoot(t, const Size(844, 390), '4-phone-landscape',
+  testWidgets('phone landscape', (t) => shoot(t, const Size(844, 390), '2-phone-landscape',
       pad: const EdgeInsets.only(left: 47, right: 47, bottom: 21)));
-  testWidgets('thought saved', (t) => shoot(t, const Size(390, 844), '5-thought-saved', thought: true));
   testWidgets('360 at 1.3x text',
-      (t) => shoot(t, const Size(360, 780), '6-360-text-1.3x', text: 1.3, thought: true));
+      (t) => shoot(t, const Size(360, 780), '3-phone-360-text-1.3x', text: 1.3));
+  testWidgets('tablet portrait, This week', (t) => shoot(t, const Size(820, 1180), '4-tablet-portrait-week',
+      pad: const EdgeInsets.only(top: 24, bottom: 20)));
+  testWidgets('tablet portrait, Your thoughts', (t) => shoot(t, const Size(820, 1180), '5-tablet-portrait-thoughts',
+      thought: true, thoughtsTab: true, pad: const EdgeInsets.only(top: 24, bottom: 20)));
+  testWidgets('tablet landscape, This week', (t) => shoot(t, const Size(1180, 820), '6-tablet-landscape-week',
+      pad: const EdgeInsets.only(top: 24, bottom: 20)));
+  testWidgets('tablet landscape, Your thoughts', (t) => shoot(t, const Size(1180, 820), '7-tablet-landscape-thoughts',
+      thoughtsTab: true, pad: const EdgeInsets.only(top: 24, bottom: 20)));
+  testWidgets('tablet landscape 1.3x text', (t) => shoot(t, const Size(1180, 820), '8-tablet-landscape-text-1.3x',
+      text: 1.3, thought: true, thoughtsTab: true, pad: const EdgeInsets.only(top: 24, bottom: 20)));
 }

@@ -1583,6 +1583,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
   var _editing = false;
   var _pull = 0.0;
   var _closing = false;
+  var _tab = 0;
 
   DateTime get _today => _dateOnly(widget.day);
   String get _id => _dayKey(_selected);
@@ -1728,110 +1729,91 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final size = mq.size;
-    final landscape = size.width > size.height && size.width >= 560;
     final tablet = size.shortestSide >= 600;
+    final landscape = size.width > size.height && size.width >= 560;
     final avail = math.max(0.0, size.width - mq.padding.horizontal - 32);
-    final w = landscape
-        ? math.min(avail, tablet ? 940.0 : 780.0)
-        : math.min(avail, tablet ? 560.0 : 400.0);
     final maxH = math.max(
       220.0,
       size.height - mq.padding.vertical - mq.viewInsets.bottom - 24,
     );
 
-    final Widget body;
-    if (landscape) {
-      body = Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final Widget content;
+    if (tablet) {
+      // Tablet, either way up: film and quote on the left, the extras in
+      // their own panel on the right.
+      const gap = 16.0;
+      final left = math.min(avail * 0.58, landscape ? 540.0 : 480.0);
+      final right = math.min(math.max(0.0, avail - left - gap), 380.0);
+      content = Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
-            flex: 5,
-            child: _scroll(
-              key: const ValueKey('daily-quote-left'),
-              padding: const EdgeInsets.fromLTRB(10, 10, 6, 14),
-              children: [
-                _film(),
-                const SizedBox(height: 14),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: _week(),
-                ),
-              ],
-            ),
+          _card(
+            key: const ValueKey('daily-quote-popup'),
+            width: left,
+            maxH: maxH,
+            child: _mainColumn(),
           ),
-          Expanded(
-            flex: 6,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(
-                  child: _scroll(
-                    key: const ValueKey('daily-quote-right'),
-                    padding: const EdgeInsets.fromLTRB(12, 18, 16, 12),
-                    children: [
-                      _header(),
-                      const SizedBox(height: 10),
-                      _quoteText(),
-                      const SizedBox(height: 16),
-                      _thoughtsBox(),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 16, 14),
-                  child: _buttons(),
-                ),
-              ],
-            ),
+          const SizedBox(width: gap),
+          _card(
+            key: const ValueKey('daily-quote-side'),
+            width: right,
+            maxH: maxH,
+            child: _sidePanel(),
           ),
         ],
       );
-    } else {
-      body = Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Flexible(
-            child: ShaderMask(
-              // A soft fade where the content runs under the buttons.
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (r) => LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                stops: [0, r.height <= 16 ? 0 : 1 - 14 / r.height, 1],
-              ).createShader(r),
+    } else if (landscape) {
+      // Phone on its side: film left, quote right, nothing else.
+      content = _card(
+        key: const ValueKey('daily-quote-popup'),
+        width: math.min(avail, 760.0),
+        maxH: maxH,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 5,
               child: _scroll(
-                key: const ValueKey('daily-quote-scroll'),
-                padding: const EdgeInsets.fromLTRB(10, 10, 10, 22),
+                key: const ValueKey('daily-quote-left'),
+                padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
+                children: [_film()],
+              ),
+            ),
+            Expanded(
+              flex: 6,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _film(),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 16, 10, 0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                  Flexible(
+                    child: _scroll(
+                      key: const ValueKey('daily-quote-right'),
+                      padding: const EdgeInsets.fromLTRB(12, 18, 16, 12),
                       children: [
                         _header(),
                         const SizedBox(height: 10),
                         _quoteText(),
-                        const SizedBox(height: 16),
-                        _week(),
-                        const SizedBox(height: 12),
-                        _thoughtsBox(),
                       ],
                     ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 16, 14),
+                    child: _buttons(),
                   ),
                 ],
               ),
             ),
-          ),
-          // Close and Open Quotes stay in reach, never scrolled away.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-            child: _buttons(),
-          ),
-        ],
+          ],
+        ),
+      );
+    } else {
+      // Phone: the film and the quote, as before.
+      content = _card(
+        key: const ValueKey('daily-quote-popup'),
+        width: math.min(avail, 400.0),
+        maxH: maxH,
+        child: _mainColumn(),
       );
     }
 
@@ -1856,42 +1838,167 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
               onVerticalDragCancel: () => setState(() => _pull = 0),
               child: Transform.translate(
                 offset: Offset(0, (_pull * 0.5).clamp(0.0, 60.0)),
-                child: SizedBox(
-                  key: const ValueKey('daily-quote-popup'),
-                  width: w,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: maxH),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: const [
-                          BoxShadow(
-                              color: Color(0x8C000000),
-                              blurRadius: 48,
-                              offset: Offset(0, 22)),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(28),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: const Color(0xE60A0A0F),
-                              borderRadius: BorderRadius.circular(28),
-                              border: Border.all(color: GlassWrap.line),
-                            ),
-                            child: NotificationListener<ScrollNotification>(
-                              onNotification: _onScroll,
-                              child: body,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _onScroll,
+                  child: content,
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// One dark glass card.
+  Widget _card({
+    required Key key,
+    required double width,
+    required double maxH,
+    required Widget child,
+  }) {
+    return SizedBox(
+      key: key,
+      width: width,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxH),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: const [
+              BoxShadow(
+                  color: Color(0x8C000000),
+                  blurRadius: 48,
+                  offset: Offset(0, 22)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: const Color(0xE60A0A0F),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: GlassWrap.line),
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Film, quote, and Close / Open Quotes pinned at the bottom.
+  Widget _mainColumn() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: ShaderMask(
+            // A soft fade where the content runs under the buttons.
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
+              stops: [0, r.height <= 16 ? 0 : 1 - 14 / r.height, 1],
+            ).createShader(r),
+            child: _scroll(
+              key: const ValueKey('daily-quote-scroll'),
+              padding: const EdgeInsets.fromLTRB(10, 10, 10, 22),
+              children: [
+                _film(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 16, 10, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _header(),
+                      const SizedBox(height: 10),
+                      _quoteText(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        // Close and Open Quotes stay in reach, never scrolled away.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          child: _buttons(),
+        ),
+      ],
+    );
+  }
+
+  /// Tablet only: This week and Your thoughts, each its own tab.
+  Widget _sidePanel() {
+    return _scroll(
+      key: const ValueKey('daily-quote-side-scroll'),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: const Color(0x0DFFFFFF),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0x1FFFFFFF)),
+          ),
+          child: Row(
+            children: [
+              Expanded(child: _tabChip(0, 'This week', 'daily-quote-tab-week')),
+              const SizedBox(width: 4),
+              Expanded(child: _tabChip(1, 'Your thoughts', 'daily-quote-tab-thoughts')),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: KeyedSubtree(
+            key: ValueKey('daily-quote-tab-body-$_tab'),
+            child: _tab == 0 ? _week() : _thoughtsBox(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _tabChip(int i, String label, String key) {
+    final on = _tab == i;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: GestureDetector(
+        key: ValueKey(key),
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          if (_tab == i) return;
+          AppHaptics.selection();
+          FocusScope.of(context).unfocus();
+          setState(() => _tab = i);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          constraints: const BoxConstraints(minHeight: 38),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: _dm(
+              size: 13.5,
+              weight: FontWeight.w700,
+              color: on ? const Color(0xFF07070C) : Colors.white,
             ),
           ),
         ),

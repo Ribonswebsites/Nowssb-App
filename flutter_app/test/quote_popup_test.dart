@@ -41,8 +41,8 @@ void main() {
 
   late BuildContext ctx;
 
-  Future<void> pumpHost(WidgetTester t) async {
-    t.view.physicalSize = const Size(390 * 3, 844 * 3);
+  Future<void> pumpHost(WidgetTester t, {Size size = const Size(390, 844)}) async {
+    t.view.physicalSize = size * 3;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(
@@ -203,10 +203,23 @@ void main() {
     expect(_popup, findsNothing, reason: 'back');
   });
 
-  testWidgets('a thought is saved with the day and shown on the next open',
-      (t) async {
+  testWidgets('phones show only the film and the quote', (t) async {
     await pumpHost(t);
     showTodayQuote(ctx, now: day1);
+    await settle(t);
+    expect(find.byKey(const ValueKey('daily-quote-side')), findsNothing);
+    expect(find.byKey(const ValueKey('daily-quote-week')), findsNothing);
+    expect(find.byKey(const ValueKey('daily-quote-thoughts')), findsNothing);
+    expect(find.byKey(const ValueKey('daily-quote-close')), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('a thought is saved with the day and shown on the next open',
+      (t) async {
+    await pumpHost(t, size: const Size(820, 1180));
+    showTodayQuote(ctx, now: day1);
+    await settle(t);
+    await t.tap(find.byKey(const ValueKey('daily-quote-tab-thoughts')));
     await settle(t);
     await t.enterText(find.byKey(const ValueKey('daily-quote-thought-field')), 'Words can heal.');
     await t.ensureVisible(find.byKey(const ValueKey('daily-quote-thought-save')));
@@ -216,6 +229,8 @@ void main() {
     await close(t);
 
     showTodayQuote(ctx, now: day1Late);
+    await settle(t);
+    await t.tap(find.byKey(const ValueKey('daily-quote-tab-thoughts')));
     await settle(t);
     expect(find.text('Words can heal.'), findsOneWidget);
     expect(find.byKey(const ValueKey('daily-quote-thought-field')), findsNothing);
@@ -228,7 +243,7 @@ void main() {
 
   testWidgets('the week strip marks opened days and brings back that day',
       (t) async {
-    await pumpHost(t);
+    await pumpHost(t, size: const Size(1180, 820));
     // Opened on the 17th...
     showTodayQuote(ctx, now: day1);
     await settle(t);
@@ -276,9 +291,19 @@ void main() {
       final r = t.getRect(_popup);
       expect(r.left >= 0 && r.right <= s.width && r.top >= 0 && r.bottom <= s.height, isTrue,
           reason: '$r inside $s');
-      if (s.width > s.height) {
+      final tablet = s.shortestSide >= 600;
+      expect(find.byKey(const ValueKey('daily-quote-side')), tablet ? findsOneWidget : findsNothing);
+      if (tablet) {
+        final side = t.getRect(find.byKey(const ValueKey('daily-quote-side')));
+        expect(side.left > r.right && side.right <= s.width, isTrue,
+            reason: 'extras on the right: $side');
+        await t.tap(find.byKey(const ValueKey('daily-quote-tab-thoughts')));
+        await settle(t);
+        expect(find.byKey(const ValueKey('daily-quote-thoughts')), findsOneWidget);
+        expect(t.takeException(), isNull);
+      } else if (s.width > s.height) {
         expect(find.byKey(const ValueKey('daily-quote-left')), findsOneWidget,
-            reason: 'two columns in landscape');
+            reason: 'film beside the quote on a phone on its side');
       }
       await t.tap(find.byKey(const ValueKey('daily-quote-x')));
       await settle(t);
