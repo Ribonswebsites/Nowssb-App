@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/entitlements.dart';
 import 'package:nowssb/data/models.dart';
+import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/data/word_photos.dart';
 import 'package:nowssb/data/word_voice.dart';
 import 'package:nowssb/features/stage_practice/stage_mic.dart';
@@ -198,9 +199,9 @@ void main() {
     expect(eng.top, greaterThan(deva.bottom - 4));
     expect(mic.starts, 1);
     expect(find.text('LISTENING'), findsOneWidget);
-    expect(find.byKey(const ValueKey('practice-live-bars')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-live-blob')), findsOneWidget);
     final label = t.getRect(find.text('LISTENING'));
-    expect(t.getRect(find.byKey(const ValueKey('practice-live-bars'))).left, greaterThan(label.right - 8));
+    expect(t.getRect(find.byKey(const ValueKey('practice-live-blob'))).left, greaterThan(label.right - 8));
     expect(find.text('Say it now, then tap Stop.'), findsOneWidget);
     expect(find.text('Stop'), findsOneWidget);
     expect(find.text('Replay'), findsOneWidget);
@@ -220,7 +221,7 @@ void main() {
           }
         }
       }
-      if (i == 14) await _shot(t, '2-listening-live-bars');
+      if (i == 14) await _shot(t, '2-listening-live-blob');
       if (seen.contains(3)) break;
     }
     expect(seen, containsAll([0, 1, 2, 3]), reason: 'light walks through every akshara');
@@ -237,6 +238,23 @@ void main() {
       await _tick(t);
     }
     await _shot(t, '4-after-stop-score');
+  });
+
+  testWidgets('Still mode: the small blob beside LISTENING still follows the voice', (t) async {
+    await t.runAsync(() => Settings.instance.setFashionPlus(false));
+    addTearDown(() => Settings.instance.setFashionPlus(true));
+    await pumpSheet(t);
+    var saw = false;
+    for (var i = 0; i < 80; i++) {
+      await _tick(t);
+      if (find.byKey(const ValueKey('practice-live-blob')).evaluate().isNotEmpty) {
+        saw = true;
+        if (i > 40) break;
+      }
+    }
+    expect(saw, isTrue);
+    expect(t.takeException(), isNull);
+    await _shot(t, '5-listening-still-mode');
   });
 
   testWidgets('swipe down closes the pop-up', (t) async {

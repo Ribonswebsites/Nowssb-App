@@ -20,6 +20,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../data/models.dart';
+import '../data/settings.dart';
 import '../features/economy/economy_api.dart';
 import '../features/economy/reward_fx.dart' show reportEarn;
 import '../data/word_devanagari.dart';
@@ -773,7 +774,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                         ? _ListeningRing(level: _level)
                                         : null,
                             live: (_holding || _status == _PracticeStatus.recording) && _count == null
-                                ? _LiveBars(level: _level)
+                                ? _ListeningRing(level: _level, small: true)
                                 : null,
                             // The word card above carries the word once it is in.
                             header: !_cardShown && _staged && hasKaraoke(widget.stage, widget.pack!.deva)
@@ -1202,8 +1203,13 @@ class _OrbFilm extends StatelessWidget {
 /// Live voice: a soft glass blob whose edge ripples with the real mic level,
 /// two echo rings that swell as you speak, and a white mic at the centre.
 class _ListeningRing extends StatefulWidget {
-  const _ListeningRing({required this.level});
+  const _ListeningRing({required this.level, this.small = false});
   final double level;
+
+  /// The same blob and echo rings, small, beside the LISTENING label. In
+  /// Still mode (or with system animations off) it only moves with the
+  /// voice: no idle drift.
+  final bool small;
 
   @override
   State<_ListeningRing> createState() => _ListeningRingState();
@@ -1225,7 +1231,8 @@ class _ListeningRingState extends State<_ListeningRing> with SingleTickerProvide
       _trail
         ..removeAt(0)
         ..add(_amp);
-      setState(() => _t = d.inMicroseconds / 1e6);
+      final hold = widget.small && mounted && (!Settings.instance.fashionPlus || MediaQuery.of(context).disableAnimations);
+      setState(() => _t = hold ? 0 : d.inMicroseconds / 1e6);
     })
       ..start();
   }
@@ -1238,6 +1245,26 @@ class _ListeningRingState extends State<_ListeningRing> with SingleTickerProvide
 
   @override
   Widget build(BuildContext context) {
+    if (widget.small) {
+      const side = 30.0, k = side / 170;
+      return SizedBox(
+        key: const ValueKey('practice-live-blob'),
+        width: side,
+        height: side,
+        child: Stack(alignment: Alignment.center, children: [
+          Positioned.fill(child: CustomPaint(painter: _VoiceBlob(_t, _amp, List.of(_trail), scale: k))),
+          Container(
+            width: 58 * k,
+            height: 58 * k,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              boxShadow: [BoxShadow(color: Color.fromRGBO(255, 255, 255, .25 + .35 * _amp), blurRadius: (18 + 24 * _amp) * k)],
+            ),
+          ),
+        ]),
+      );
+    }
     return SizedBox(
       key: const ValueKey('practice-listening'),
       width: 170,
@@ -1260,8 +1287,12 @@ class _ListeningRingState extends State<_ListeningRing> with SingleTickerProvide
 }
 
 class _VoiceBlob extends CustomPainter {
-  _VoiceBlob(this.t, this.amp, this.trail);
+  _VoiceBlob(this.t, this.amp, this.trail, {this.scale = 1});
   final double t;
+
+  /// 1 for the big blob; the small one beside LISTENING scales every size.
+  final double scale;
+  double _w(double w) => scale == 1 ? w : (w * scale * 2.5).clamp(.6, w);
   final double amp;
   final List<double> trail;
 
@@ -1272,13 +1303,13 @@ class _VoiceBlob extends CustomPainter {
     // Echo rings.
     for (var k = 0; k < 2; k++) {
       final g = ((t * .6 + k * .5) % 1);
-      final r = base + 10 + g * (size.shortestSide * .26) * (.4 + amp);
+      final r = base + 10 * scale + g * (size.shortestSide * .26) * (.4 + amp);
       canvas.drawCircle(
           c,
           r,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1
+            ..strokeWidth = _w(1)
             ..color = Color.fromRGBO(255, 255, 255, (1 - g) * (.10 + .30 * amp)));
     }
     // Fluid edge driven by the recent mic levels, layered twice.
@@ -1289,7 +1320,7 @@ class _VoiceBlob extends CustomPainter {
         final a = i / n * math.pi * 2;
         final h = trail[(i * trail.length ~/ n) % trail.length];
         final wob = math.sin(a * 3 + t * 2.2 + layer) * .5 + math.sin(a * 5 - t * 3.1) * .3 + math.sin(a * 7 + t * 1.3) * .2;
-        final r = base + 6 + (8 + 26 * h) * (.6 + .4 * wob) * (layer == 0 ? 1 : .7);
+        final r = base + (6 + (8 + 26 * h) * (.6 + .4 * wob) * (layer == 0 ? 1 : .7)) * scale;
         final p = c + Offset(math.cos(a), math.sin(a)) * r;
         i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
       }
@@ -1302,7 +1333,7 @@ class _VoiceBlob extends CustomPainter {
           path,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = layer == 0 ? 1.2 : 1.6
+            ..strokeWidth = _w(layer == 0 ? 1.2 : 1.6)
             ..color = Color.fromRGBO(255, 255, 255, layer == 0 ? .35 + .3 * amp : .55 + .4 * amp));
     }
   }
@@ -1365,61 +1396,4 @@ class _CountRing extends CustomPainter {
 
   @override
   bool shouldRepaint(_CountRing o) => o.v != v;
-}
-
-
-/// Four thin white bars beside LISTENING that bounce with the voice level.
-class _LiveBars extends StatefulWidget {
-  const _LiveBars({required this.level});
-  final double level;
-
-  @override
-  State<_LiveBars> createState() => _LiveBarsState();
-}
-
-class _LiveBarsState extends State<_LiveBars> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker;
-  double _t = 0;
-  double _amp = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _ticker = createTicker((d) {
-      final target = ((widget.level + 55) / 40).clamp(0.0, 1.0);
-      _amp += (target - _amp) * (target > _amp ? .4 : .1);
-      setState(() => _t = d.inMicroseconds / 1e6);
-    })
-      ..start();
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      key: const ValueKey('practice-live-bars'),
-      width: 18,
-      height: 14,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          for (var i = 0; i < 4; i++)
-            Container(
-              width: 2.4,
-              height: 3 + 11 * (.18 + .82 * _amp) * (.55 + .45 * math.sin(_t * (7 + i * 1.7) + i * 1.3).abs()),
-              decoration: BoxDecoration(
-                color: Color.fromRGBO(255, 255, 255, .55 + .45 * _amp),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }
