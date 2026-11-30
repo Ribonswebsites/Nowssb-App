@@ -170,10 +170,16 @@ void main() {
     expect(find.text('Your path'), findsOneWidget);
     expect(find.text('NowssB Earn'), findsOneWidget);
     // Exactly the four programmes; no Zen Plus membership row.
-    expect(find.text('PROGRAMME'), findsNWidgets(4));
+    expect(find.text('EARN'), findsNWidgets(4));
     expect(find.text('MEMBERSHIP'), findsNothing);
     expect(find.text('ZEN PLUS'), findsNothing);
-    expect(find.text('Earned today'), findsOneWidget);
+    expect(find.text('Free points for words'), findsOneWidget);
+    // Earning (the networking programme) leads, then Reference, Coins, Bonuses.
+    final order = ['Your network and sales', 'Invite friends with your link', 'Free points for words', 'Extra cash at each goal'].map((x) => t.getTopLeft(find.text(x)).dy).toList();
+    for (var i = 1; i < order.length; i++) {
+      expect(order[i], greaterThan(order[i - 1]));
+    }
+    expect(find.text('Your network and sales'), findsOneWidget);
     // No stray highlight line along the top edge.
     expect(find.byWidgetPredicate((w) => w is Container && w.constraints?.maxHeight == 1.2), findsNothing);
   });

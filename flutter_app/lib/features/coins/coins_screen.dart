@@ -27,6 +27,7 @@ import '../economy/reward_fx.dart' show reportEarn, runReward;
 import '../notifications/notif_preferences_screen.dart';
 import '../notifications/notif_prefs.dart';
 import '../social/echo_wall_screen.dart';
+import '../earn/earn_start.dart' show EarnIntro;
 
 const _coinAsset = 'assets/icons/nwsb-coin.webp';
 const _dim = Color(0xB3FFFFFF);
@@ -46,6 +47,10 @@ class _CoinsScreenState extends State<CoinsScreen> {
     super.initState();
     if (EconomyMirror.instance.uid != null) EconomyMirror.instance.refresh();
     PendingCoins.instance.ensureLoaded();
+    // A short picture intro, once per person.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) EarnIntro.once(context, 'coins');
+    });
   }
 
   @override

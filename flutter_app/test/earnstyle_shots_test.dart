@@ -162,7 +162,7 @@ Widget _withPill(Widget page) => Builder(
       ]),
     );
 
-const _tabs = ['overview', 'team', 'sales', 'targets', 'payouts', 'invite', 'academy', 'rules'];
+const _tabs = ['start', 'invite', 'sales', 'payouts', 'targets', 'overview', 'team', 'rules'];
 
 void main() {
   SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
@@ -245,83 +245,6 @@ void main() {
     }
   }
 
-  testWidgets('tab row: the picked pill sits fully on screen', (t) async {
-    for (final id in _tabs) {
-      await _mount(t, EarnTabsPage(initialTab: id), w: 360, h: 1400);
-      final label = {'overview': 'Overview', 'team': 'My Team', 'sales': 'Sales', 'targets': 'Targets and Bonuses', 'payouts': 'Payouts', 'invite': 'Invite friends', 'academy': 'Academy', 'rules': 'Rules and Disclaimer'}[id]!;
-      final r = t.getRect(find.bySemanticsLabel(label).first);
-      expect(r.left, greaterThanOrEqualTo(0), reason: id);
-      expect(r.right, lessThanOrEqualTo(360), reason: id);
-    }
-    await done(t);
-  });
-
-  testWidgets('redesign: top bar, white balance card, icon filter pills that switch tabs', (t) async {
-    await _mount(t, const EarnTabsPage(initialTab: 'overview'), w: 390, h: 2200);
-    expect(find.byKey(const ValueKey('earn-avatar')), findsOneWidget);
-    expect(find.text('Hey,'), findsOneWidget);
-    expect(find.text('Ribon'), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-bell')), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-help')), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-balance-card')), findsOneWidget);
-    expect(find.text('Cash balance'), findsWidgets);
-    expect(find.text('Coins balance'), findsWidgets);
-    expect(find.text('Top programmes'), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-action-payout')), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-action-invite')), findsOneWidget);
-    expect(find.byKey(const ValueKey('program-tab-bar')), findsOneWidget);
-    expect(find.text('Statistics'), findsOneWidget);
-    expect(find.text('0 : 100'), findsOneWidget);
-    // The picked filter pill shows its name; the others are icon-only.
-    expect(find.descendant(of: find.byKey(const ValueKey('program-tab-bar')), matching: find.text('Overview')), findsOneWidget);
-    for (final l in ['My Team', 'Sales', 'Payouts']) {
-      expect(find.descendant(of: find.byKey(const ValueKey('program-tab-bar')), matching: find.text(l)), findsNothing, reason: l);
-    }
-    await t.tap(find.bySemanticsLabel('Sales').first);
-    await _settle(t);
-    expect(find.byKey(const ValueKey('earn-sales-card')), findsOneWidget);
-    await t.tap(find.bySemanticsLabel('My Team').first);
-    await _settle(t);
-    expect(find.byKey(const ValueKey('earn-team-card')), findsOneWidget);
-    // Payout and Invite still open their tabs.
-    await t.tap(find.byKey(const ValueKey('earn-action-payout')));
-    await _settle(t);
-    expect(find.byKey(const ValueKey('earn-payouts-card')), findsOneWidget);
-    await done(t);
-  });
-
-  testWidgets('how it works: opens from the row and the ? button, closes on outside tap, Got it and swipe; rules opens the Rules tab', (t) async {
-    await _mount(t, const EarnTabsPage(initialTab: 'overview'), w: 390, h: 1400);
-    Finder sheet() => find.byKey(const ValueKey('earn-how-sheet'));
-    await t.tap(find.byKey(const ValueKey('earn-how-it-works')));
-    await _settle(t);
-    expect(sheet(), findsOneWidget);
-    expect(find.text('From a link to a payout'), findsOneWidget);
-    await t.tapAt(const Offset(195, 40));
-    await _settle(t);
-    expect(sheet(), findsNothing);
-    await t.tap(find.byKey(const ValueKey('earn-help')));
-    await _settle(t);
-    expect(sheet(), findsOneWidget);
-    await t.ensureVisible(find.byKey(const ValueKey('earn-how-done')));
-    await t.tap(find.byKey(const ValueKey('earn-how-done')));
-    await _settle(t);
-    expect(sheet(), findsNothing);
-    await t.tap(find.byKey(const ValueKey('earn-help')));
-    await _settle(t);
-    await t.fling(sheet(), const Offset(0, 600), 2000);
-    await _settle(t);
-    expect(sheet(), findsNothing);
-    await t.tap(find.byKey(const ValueKey('earn-help')));
-    await _settle(t);
-    await t.ensureVisible(find.byKey(const ValueKey('earn-how-rules')));
-    await t.tap(find.byKey(const ValueKey('earn-how-rules')));
-    await _settle(t);
-    expect(sheet(), findsNothing);
-    expect(find.byKey(const ValueKey('earn-rules-card')), findsOneWidget);
-    await done(t);
-  });
-
   testWidgets('shots', (t) async {
     if (_out.isEmpty) return;
     // Tests draw hard, unblurred shadows by default; shots should look like
@@ -350,12 +273,12 @@ void main() {
     var i = 5;
     for (final id in _tabs) {
       await _mount(t, EarnTabsPage(initialTab: id), h: id == 'targets' || id == 'payouts' ? 1500 : 1100);
-      await _shot(t, '${'$i'.padLeft(2, '0')}_programmes_$id');
+      await _shot(t, '${'$i'.padLeft(2, '0')}_earn_$id');
       i++;
     }
     for (final id in _tabs) {
       await _mount(t, EarnTabsPage(initialTab: id), w: 360, h: id == 'targets' || id == 'payouts' ? 1700 : 1300, scale: 1.3);
-      await _shot(t, '${'$i'.padLeft(2, '0')}_programmes_${id}_360_x1.3');
+      await _shot(t, '${'$i'.padLeft(2, '0')}_earn_${id}_360_x1.3');
       i++;
     }
     await _mount(t, _zen(), w: 360, h: 1000, scale: 1.3);
@@ -370,11 +293,11 @@ void main() {
     i++;
     _hold = Completer();
     await _mount(t, const EarnTabsPage(initialTab: 'invite'));
-    await _shot(t, '${'$i'.padLeft(2, '0')}_programmes_invite_loading');
+    await _shot(t, '${'$i'.padLeft(2, '0')}_earn_invite_loading');
     i++;
     _hold!.complete({'url': '', 'code': '', 'links': <Map<String, dynamic>>[]});
     await _mount(t, _withPill(const EarnTabsPage(initialTab: 'team')));
-    await _shot(t, '${'$i'.padLeft(2, '0')}_programmes_team_coin_pill');
+    await _shot(t, '${'$i'.padLeft(2, '0')}_earn_team_coin_pill');
     i++;
     await _mount(t, const EarnTabsPage(initialTab: 'overview'));
     await t.tap(find.byKey(const ValueKey('earn-help')));

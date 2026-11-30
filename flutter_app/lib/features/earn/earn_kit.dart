@@ -1023,10 +1023,8 @@ class EarnStatCard extends StatelessWidget {
         if (odds.isNotEmpty) ...[const SizedBox(height: 14), EarnOddsRow(odds)],
       ]),
     );
-    return EarnEnter(
-      order: 2,
-      child: onTap == null ? card : Semantics(button: true, child: EarnPress(onTap: onTap, child: card)),
-    );
+    // No fade-in: mid-fade it read as a greyed-out, disabled card.
+    return onTap == null ? card : Semantics(button: true, child: EarnPress(onTap: onTap, child: card));
   }
 }
 
@@ -1141,18 +1139,19 @@ class EarnStatGrid extends StatelessWidget {
 
 // ─── how it works ───────────────────────────────────────────────────────────
 
-/// The steps of NowssB Earn, plainly (no figures: those live in the tabs).
+/// The steps of NowssB Earn, plainly. The Start tab ("How to use Earn")
+/// shows the same five steps, each with a button to the real place.
 const kEarnHowSteps = <(String, String, String)>[
-  (NwsbMarks.reference, 'Share your link', 'Make a link for a word, a meaning or a plan in Invite friends. Each link counts its opens, installs and buyers.'),
-  (NwsbMarks.cart, 'A friend buys', 'When someone buys through your link, the words count toward your rank. Your own purchases never count.'),
-  (NwsbMarks.hourglass, 'The sale clears', 'A sale waits out the refund window first. A refund or chargeback reverses it.'),
-  (NwsbMarks.earn, 'You earn commission', 'Your rank\u2019s rate on each cleared sale after tax and store fees. It needs your own active paid plan.'),
-  (NwsbMarks.piggy, 'Request a payout', 'Add your payout details in Payouts, then request what is available.'),
+  (NwsbMarks.reference, 'Get your code', 'You have your own NowssB code. Anyone who joins or buys with it is linked to you.'),
+  (NwsbMarks.people, 'Share it with Invite', 'Tap Invite to send your link to friends on WhatsApp, Instagram or anywhere.'),
+  (NwsbMarks.cart, 'Friends buy words', 'When a friend buys words with your link, the sale shows in Sales. Your own buys never count.'),
+  (NwsbMarks.earn, 'Earn cash and coins', 'You get a share of each sale in cash. It waits 30 days in case of a refund, then it is yours. Goals give extra cash and coins.'),
+  (NwsbMarks.piggy, 'Request a payout', 'When your cash reaches the minimum, tap Payout and we send it to your bank, PayPal or Wise.'),
 ];
 
 /// Opens the how-it-works pop-up. It closes on a tap outside, a swipe down
 /// or back. [onRules] adds a "Read the rules" button.
-Future<void> showEarnHowItWorks(BuildContext context, {VoidCallback? onRules}) {
+Future<void> showEarnHowItWorks(BuildContext context, {VoidCallback? onRules, VoidCallback? onStart}) {
   return showModalBottomSheet<void>(
     context: context,
     isDismissible: true,
@@ -1161,17 +1160,26 @@ Future<void> showEarnHowItWorks(BuildContext context, {VoidCallback? onRules}) {
     showDragHandle: false,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0xA6000000),
-    builder: (ctx) => EarnHowItWorks(onRules: onRules == null ? null : () {
-      Navigator.of(ctx).pop();
-      onRules();
-    }),
+    builder: (ctx) => EarnHowItWorks(
+      onRules: onRules == null ? null : () {
+        Navigator.of(ctx).pop();
+        onRules();
+      },
+      onStart: onStart == null ? null : () {
+        Navigator.of(ctx).pop();
+        onStart();
+      },
+    ),
   );
 }
 
 /// The how-it-works pop-up's body.
 class EarnHowItWorks extends StatelessWidget {
-  const EarnHowItWorks({super.key, this.onRules});
+  const EarnHowItWorks({super.key, this.onRules, this.onStart});
   final VoidCallback? onRules;
+
+  /// Adds an "Open Start" button that jumps to the Start tab.
+  final VoidCallback? onStart;
   @override
   Widget build(BuildContext context) {
     final maxH = MediaQuery.sizeOf(context).height * 0.86;
@@ -1191,14 +1199,17 @@ class EarnHowItWorks extends StatelessWidget {
                 const SizedBox(height: 16),
                 const Text('HOW IT WORKS', style: kEarnEyebrow),
                 const SizedBox(height: 4),
-                const Text('From a link to a payout', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.5)),
+                const Text('How to use Earn', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.5)),
                 const SizedBox(height: 18),
                 for (var i = 0; i < kEarnHowSteps.length; i++) _step(i),
                 const SizedBox(height: 8),
                 const Text('Earnings depend on your own verified sales and are not guaranteed.', style: TextStyle(color: kEarnMuted, fontSize: 12, height: 1.35)),
                 const SizedBox(height: 16),
                 Row(children: [
-                  if (onRules != null) ...[
+                  if (onStart != null) ...[
+                    Expanded(child: EarnActionButton(key: const ValueKey('earn-how-start'), label: 'Open Start', icon: Icons.flag_outlined, onTap: onStart!, primary: false)),
+                    const SizedBox(width: 10),
+                  ] else if (onRules != null) ...[
                     Expanded(child: EarnActionButton(key: const ValueKey('earn-how-rules'), label: 'Read the rules', icon: Icons.gavel_rounded, onTap: onRules!, primary: false)),
                     const SizedBox(width: 10),
                   ],
@@ -1262,12 +1273,47 @@ class EarnHowItWorksRow extends StatelessWidget {
               const Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Text('How Earn works', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800)),
-                  Text('Five steps from a link to a payout', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: kEarnMuted, fontSize: 12, height: 1.3)),
+                  Text('5 easy steps, from your code to cash', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: kEarnMuted, fontSize: 12, height: 1.3)),
                 ]),
               ),
               const SizedBox(width: 8),
               const Icon(Icons.chevron_right_rounded, size: 20, color: kEarnSoft),
             ]),
+          ),
+        ),
+      );
+}
+
+/// The big white "How Earn works" button near the top of Earn.
+class EarnHowButton extends StatelessWidget {
+  const EarnHowButton({super.key, required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'How Earn works',
+        excludeSemantics: true,
+        child: EarnPress(
+          key: const ValueKey('earn-how-button'),
+          onTap: onTap,
+          child: DecoratedBox(
+            decoration: earnGlossyWhite(radius: 24),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
+              child: Row(children: [
+                const EarnIconSquare(icon: Icons.question_mark_rounded, size: 44, dark: true),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text('How Earn works', style: TextStyle(color: kEarnInk, fontSize: 17, fontWeight: FontWeight.w800, height: 1.2)),
+                    SizedBox(height: 2),
+                    Text('5 easy steps, from your link to cash', style: TextStyle(color: kEarnGrey, fontSize: 12.5, height: 1.3)),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.arrow_forward_rounded, size: 22, color: kEarnInk),
+              ]),
+            ),
           ),
         ),
       );

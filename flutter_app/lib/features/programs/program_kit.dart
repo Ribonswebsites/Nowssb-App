@@ -712,8 +712,12 @@ class PDisclaimer extends StatelessWidget {
 /// Loads a server view (earnSummary, linkHub, partnerSummary, league…) with
 /// an orb loader and a calm error.
 class ServerView extends StatefulWidget {
-  const ServerView({super.key, required this.action, this.data = const {}, required this.builder, this.reloadKey});
+  const ServerView({super.key, required this.action, this.data = const {}, required this.builder, this.reloadKey, this.placeholder});
   final String action;
+
+  /// Drawn (through [builder]) while the first answer loads or after a
+  /// failed load, so the page is never blank or a long loader.
+  final Map<String, dynamic>? placeholder;
   final Map<String, dynamic> data;
   final Widget Function(BuildContext context, Map<String, dynamic> r, VoidCallback reload) builder;
   final Object? reloadKey;
@@ -853,6 +857,19 @@ class _ServerViewState extends State<ServerView> {
     final r = _r;
     if (r != null) return widget.builder(context, r, _reload);
     final e = _error;
+    final ph = widget.placeholder;
+    if (ph != null) {
+      final body = widget.builder(context, ph, _reload);
+      if (e == null || _busy) return body;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        PCard(children: [
+          Text(e is EconomyException ? e.message : 'Could not update just now.', style: const TextStyle(color: kEarnSoft, height: 1.4)),
+          const SizedBox(height: 8),
+          Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: _reload, style: earnButtonStyle(filled: false), child: const Text('Try again', style: TextStyle(fontWeight: FontWeight.w800)))),
+        ]),
+        body,
+      ]);
+    }
     if (e == null || _busy) return const Center(child: EarnLoading());
     return PCard(children: [
       Text(e is EconomyException ? e.message : 'That did not load. Pull to try again.', style: const TextStyle(color: kEarnSoft, height: 1.4)),

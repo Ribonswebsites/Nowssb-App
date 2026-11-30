@@ -187,8 +187,6 @@ class _EarningsScreenState extends State<EarningsScreen> {
   @override
   Widget build(BuildContext context) {
     return EconomyPage(
-      goodToKnow: kEarnDisclaimer,
-      goodToKnowLine: kEarnDisclaimerLine,
       title: 'Your Earnings',
       mark: NwsbMarks.bars,
       child: ListenableBuilder(

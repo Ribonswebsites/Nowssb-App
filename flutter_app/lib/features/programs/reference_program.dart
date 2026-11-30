@@ -99,7 +99,7 @@ List<Widget> referenceHubTab(BuildContext context, Map<String, dynamic> s) => [
           ]);
         },
       )),
-      const LSection('enter', 'Enter a friend\u2019s code', _EnterCode()),
+      const LSection('enter', 'Enter a friend\u2019s code', ReferenceEnterCode()),
     ];
 
 class _MakeLink extends StatefulWidget {
@@ -161,13 +161,13 @@ class _MakeLinkState extends State<_MakeLink> {
       ]);
 }
 
-class _EnterCode extends StatefulWidget {
-  const _EnterCode();
+class ReferenceEnterCode extends StatefulWidget {
+  const ReferenceEnterCode({super.key});
   @override
-  State<_EnterCode> createState() => _EnterCodeState();
+  State<ReferenceEnterCode> createState() => _ReferenceEnterCodeState();
 }
 
-class _EnterCodeState extends State<_EnterCode> {
+class _ReferenceEnterCodeState extends State<ReferenceEnterCode> {
   final _c = TextEditingController();
   @override
   void dispose() {

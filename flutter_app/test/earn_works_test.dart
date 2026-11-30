@@ -97,42 +97,25 @@ void main() {
     expect(tester.widget<TextButton>(send).onPressed, isNotNull);
   });
 
-  testWidgets('Payouts: global form, no UPI/PAN/KYC, saves country+email', (tester) async {
-    final calls = await _open(tester, 'payouts');
+  testWidgets('Payouts: one details row, no UPI/PAN/KYC, Withdraw opens the sheet', (tester) async {
+    await _open(tester, 'payouts');
     final text = _allText(tester);
     for (final bad in ['UPI', 'PAN', 'KYC', 'TDS', '\u20b9']) {
       expect(text.contains(bad), isFalse, reason: bad);
     }
-    final save = find.widgetWithText(TextButton, 'Save payout details');
-    await tester.ensureVisible(save);
-    expect(tester.widget<TextButton>(save).onPressed, isNull);
-    await tester.enterText(find.byKey(const ValueKey('earn.payout.email')), 'me@example.com');
-    await tester.enterText(find.byKey(const ValueKey('earn.payout.name')), 'Ana Ray');
-    await tester.pump();
-    final country = find.byKey(const ValueKey('earn.payout.country'));
-    final hasCountry = tester.widget<DropdownButtonFormField<String>>(country).initialValue != 'XX';
-    if (!hasCountry) {
-      await tester.ensureVisible(country);
-      await tester.tap(country);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Canada').last);
-      await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('earn.payout.bank')), findsOneWidget);
+    expect(find.byKey(const ValueKey('earn.payout.email')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('earn-payouts-withdraw')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
     }
-    await tester.ensureVisible(save);
-    await tester.tap(save);
-    await tester.pump(const Duration(milliseconds: 300));
-    final saved = calls.where((c) => c.$1 == 'savePayoutAccount').single.$2;
-    expect(saved['email'], 'me@example.com');
-    expect(saved.containsKey('pan'), isFalse);
-    expect(saved.containsKey('upi'), isFalse);
+    expect(find.byKey(const ValueKey('earn-payout-sheet')), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('Payouts: Request explains why it is off', (tester) async {
+  testWidgets('Payouts: says how much is needed to withdraw', (tester) async {
     await _open(tester, 'payouts', ready: true, available: 100);
-    expect(_allText(tester), contains('once '));
-    final req = find.widgetWithText(TextButton, 'Request payout');
-    expect(tester.widget<TextButton>(req).onPressed, isNull);
+    expect(_allText(tester), contains('when you reach'));
   });
 
   test('Helpers', () {

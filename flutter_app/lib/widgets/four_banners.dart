@@ -343,38 +343,39 @@ class _GlassCards extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget gap() => const SizedBox(height: 10);
     return Column(children: [
+      // Earning is the networking programme (invite, team, sales), so it leads.
+      _ProgBanner(
+        art: 'assets/banners/promo/earn-earning.webp',
+        kicker: 'Earn',
+        title: 'Earning',
+        line: 'Your network and sales',
+        glass: true,
+        onOpen: (c) => Programmes.open(c, Programme.earn),
+      ),
+      gap(),
       _ProgBanner(
         art: 'assets/banners/promo/earn-reference.webp',
-        kicker: 'Programme',
+        kicker: 'Earn',
         title: 'Reference',
-        line: 'Your links',
+        line: 'Invite friends with your link',
         glass: true,
         onOpen: (c) => Programmes.open(c, Programme.reference),
       ),
       gap(),
       _ProgBanner(
-        art: 'assets/banners/promo/earn-earning.webp',
-        kicker: 'Programme',
-        title: 'Earning',
-        line: 'What you have earned',
-        glass: true,
-        onOpen: (c) => Programmes.open(c, Programme.earnings),
-      ),
-      gap(),
-      _ProgBanner(
         art: 'assets/banners/promo/earn-coins.webp',
-        kicker: 'Programme',
+        kicker: 'Earn',
         title: 'Coins',
-        line: 'Earned today',
+        line: 'Free points for words',
         glass: true,
         onOpen: openCoinsPage,
       ),
       gap(),
       _ProgBanner(
         art: 'assets/banners/promo/earn-bonuses.webp',
-        kicker: 'Programme',
+        kicker: 'Earn',
         title: 'Bonuses',
-        line: 'Targets and rewards',
+        line: 'Extra cash at each goal',
         glass: true,
         onOpen: (c) => Programmes.open(c, Programme.earn, tab: 'targets'),
       ),
@@ -407,27 +408,27 @@ class _ProgrammeBanners extends StatelessWidget {
     return Column(
       children: [
         _ProgBanner(
+          art: 'assets/banners/promo/earn-earning.webp',
+          kicker: 'Earn',
+          title: 'Earning',
+          line: 'Your network and sales',
+          programme: Programme.earn,
+        ),
+        const SizedBox(height: 10),
+        _ProgBanner(
           art: 'assets/banners/promo/earn-reference.webp',
-          kicker: 'Programme',
+          kicker: 'Earn',
           title: 'Reference',
-          line: 'Your links',
+          line: 'Invite friends with your link',
           programme: Programme.reference,
         ),
         const SizedBox(height: 10),
-        _ProgBanner(
-          art: 'assets/banners/promo/earn-earning.webp',
-          kicker: 'Programme',
-          title: 'Earning',
-          line: 'What you have earned',
-          programme: Programme.earnings,
-        ),
-        const SizedBox(height: 10),
-        _ProgBanner(
+        const _ProgBanner(
           art: 'assets/banners/promo/earn-coins.webp',
-          kicker: 'Programme',
+          kicker: 'Earn',
           title: 'Coins',
-          line: 'Earned today',
-          programme: Programme.earn,
+          line: 'Free points for words',
+          onOpen: openCoinsPage,
         ),
       ],
     );
