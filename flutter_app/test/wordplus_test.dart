@@ -196,10 +196,12 @@ void main() {
     }
     expect(wordPageBackgrounds('shield').first, equals(wordBackgroundFor('shield')));
     expect(wordPageBackgrounds('clan').first, equals(wordBackgroundFor('clan')));
-    // Concept art not bundled yet for these banned words: default art only.
-    expect(wordPageBackgrounds('honor'), equals([kNowssbWordFallback]));
-    expect(wordPageBackgrounds('sovereign'), equals([kNowssbWordFallback]));
-    expect(wordPageBackgrounds('space'), equals([kNowssbWordFallback]));
+    expect(wordPageBackgrounds('honor').first, equals(wordBackgroundFor('honor')));
+    expect(wordPageBackgrounds('sovereign').first, equals(wordBackgroundFor('sovereign')));
+    expect(wordPageBackgrounds('space').first, equals(wordBackgroundFor('space')));
+    expect(wordPageBackgrounds('honor'), isNot(contains(kNowssbWordFallback)));
+    expect(wordPageBackgrounds('sovereign'), isNot(contains(kNowssbWordFallback)));
+    expect(wordPageBackgrounds('space'), isNot(contains(kNowssbWordFallback)));
   });
 }
 
