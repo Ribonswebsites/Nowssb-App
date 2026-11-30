@@ -10,6 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/profile_photo.dart';
 import 'package:nowssb/features/account/complete_profile_page.dart';
+import 'package:nowssb/features/account/earn_setup_page.dart';
+import 'package:nowssb/features/account/payout_methods.dart';
 import 'package:nowssb/features/account/profile_details.dart';
 import 'package:nowssb/features/account/referral_capture.dart';
 import 'package:nowssb/features/economy/coin_collect.dart';
@@ -78,6 +80,18 @@ Widget _filled() => CompleteProfilePage(
       onSkip: () {},
     );
 
+const _india = EarnSetupNeeds(country: 'IN', methods: [PayoutMethod.upi], payout: true, friendCode: true);
+const _abroad = EarnSetupNeeds(country: 'FR', methods: [PayoutMethod.paypal, PayoutMethod.wise], payout: true, friendCode: true);
+Widget _earn(EarnSetupNeeds n, {VoidCallback? onFinish}) => EarnSetupFlow(uid: 'u1', needs: n, name: 'Ribon Patil', onFinish: onFinish ?? () {});
+Widget _more({bool pan = true, bool code = true}) => EarnMorePage(
+      uid: 'u1',
+      askPan: pan,
+      askCode: code,
+      payout: const {'country': 'IN', 'method': 'upi', 'upi': 'ribon@okhdfcbank', 'legalName': 'Ribon Patil'},
+      onDone: () {},
+      onSkip: () {},
+    );
+
 List<String> _cut(WidgetTester t) {
   final out = <String>[];
   void visit(RenderObject r) {
@@ -119,15 +133,19 @@ void main() {
   for (final (w, h) in const [(360.0, 780.0), (390.0, 844.0), (1024.0, 768.0), (768.0, 1024.0)]) {
     for (final s in const [1.0, 1.3]) {
       testWidgets('fits at ${w.toInt()}x${h.toInt()}@$s', (t) async {
-        for (final page in [_empty(), _filled()]) {
+        for (final page in [_empty(), _filled(), _earn(_india), _earn(_abroad), _more(), _more(pan: false)]) {
           await _mount(t, page, w: w, h: h, scale: s);
           expect(t.takeException(), isNull);
           expect(_cut(t), isEmpty);
         }
-        await t.tap(find.byKey(const Key('profile-save')));
-        await _settle(t);
-        expect(t.takeException(), isNull, reason: 'errors shown');
-        expect(_cut(t), isEmpty, reason: 'errors shown');
+        for (final (page, button) in [(_empty(), 'profile-save'), (_earn(_india), 'earn-payout-continue'), (_more(), 'earn-more-continue')]) {
+          await _mount(t, page, w: w, h: h, scale: s);
+          if (button == 'earn-more-continue') await t.enterText(find.byKey(const Key('earn-friend-code')), 'AB');
+          await t.tap(find.byKey(Key(button)));
+          await _settle(t);
+          expect(t.takeException(), isNull, reason: 'errors shown on $button');
+          expect(_cut(t), isEmpty, reason: 'errors shown on $button');
+        }
       });
     }
   }
@@ -201,6 +219,132 @@ void main() {
     expect(phone.bottom, lessThanOrEqualTo(700 - 300), reason: 'phone field above the keyboard');
   });
 
+  group('Set up NowssB Earn', () {
+    late List<(String, Map<String, dynamic>)> calls;
+    setUp(() {
+      calls = [];
+      EconomyApi.debugHandler = (name, data) async {
+        calls.add((name, Map<String, dynamic>.from(data)));
+        if (name == 'attachReferral') return {'attached': true};
+        return {'saved': true};
+      };
+    });
+
+    testWidgets('India: UPI and name, then PAN and friend’s code, all saved on the account', (t) async {
+      var done = 0;
+      await _mount(t, _earn(_india, onFinish: () => done++));
+      expect(find.text('Set up NowssB Earn'), findsOneWidget);
+      expect(find.text('UPI ID'), findsOneWidget);
+      expect(find.byKey(const Key('setup-choice-PayPal')), findsNothing);
+      expect(find.text('Ribon Patil'), findsOneWidget, reason: 'name filled from the profile');
+      await t.tap(find.byKey(const Key('earn-payout-continue')));
+      await _settle(t);
+      expect(find.text('UPI IDs look like name@okhdfcbank.'), findsOneWidget);
+      expect(calls, isEmpty);
+      await t.enterText(find.byKey(const Key('earn-account')), 'ribon@okhdfcbank');
+      await t.runAsync(() async {
+        await t.tap(find.byKey(const Key('earn-payout-continue')));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await _settle(t);
+      expect(calls.single.$1, 'savePayoutAccount');
+      expect(calls.single.$2, {'country': 'IN', 'method': 'upi', 'legalName': 'Ribon Patil', 'upi': 'ribon@okhdfcbank'});
+      expect(find.text('Almost done'), findsOneWidget);
+      await t.enterText(find.byKey(const Key('earn-pan')), 'abcde1234f');
+      await t.enterText(find.byKey(const Key('earn-friend-code')), 'AB12CD34');
+      await t.runAsync(() async {
+        await t.tap(find.byKey(const Key('earn-more-continue')));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await _settle(t);
+      expect(calls[1].$1, 'savePayoutAccount');
+      expect(calls[1].$2['pan'], 'ABCDE1234F');
+      expect(calls[1].$2['upi'], 'ribon@okhdfcbank');
+      expect(calls.where((c) => c.$1 == 'attachReferral').single.$2['code'], 'AB12CD34');
+      expect(done, 1);
+      await t.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('outside India: PayPal or Wise email; with a friend’s link already, one page only', (t) async {
+      var done = 0;
+      await _mount(t, _earn(const EarnSetupNeeds(country: 'FR', methods: [PayoutMethod.paypal, PayoutMethod.wise], payout: true, friendCode: false), onFinish: () => done++));
+      expect(find.text('PayPal email'), findsOneWidget);
+      await t.tap(find.byKey(const Key('setup-choice-Wise')));
+      await _settle(t, 3);
+      expect(find.text('Wise email'), findsOneWidget);
+      await t.enterText(find.byKey(const Key('earn-account')), 'Ana@Mail.com');
+      await t.runAsync(() async {
+        await t.tap(find.byKey(const Key('earn-payout-continue')));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await _settle(t);
+      expect(calls.single.$2, {'country': 'FR', 'method': 'wise', 'legalName': 'Ribon Patil', 'email': 'ana@mail.com'});
+      expect(done, 1);
+    });
+
+    testWidgets('payout already set: only the friend’s code page; Skip for now is remembered per account', (t) async {
+      var done = 0;
+      await _mount(t, _earn(const EarnSetupNeeds(country: 'IN', methods: [PayoutMethod.upi], payout: false, friendCode: true), onFinish: () => done++));
+      expect(find.text('Invited by a friend?'), findsOneWidget);
+      expect(find.byKey(const Key('earn-pan')), findsNothing);
+      await t.runAsync(() async {
+        await t.tap(find.byKey(const Key('earn-more-skip')));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await t.pump();
+      expect(done, 1);
+      expect(await t.runAsync(() => EarnSetupStore.snoozed('u1')), isTrue);
+      expect(await t.runAsync(() => EarnSetupStore.snoozed('someone-else')), isFalse);
+    });
+
+    testWidgets('needs come from the account', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      EconomyApi.debugHandler = (name, data) async => {
+            'enabled': true,
+            'payoutAccount': {'country': '', 'upi': '', 'legalName': '', 'kyc': false},
+          };
+      final n = await t.runAsync(() => EarnSetupNeeds.load('fresh', country: 'IN'));
+      expect(n!.payout, isTrue);
+      expect(n.methods, [PayoutMethod.upi]);
+      expect(n.friendCode, isTrue);
+      EconomyApi.debugHandler = (name, data) async => {
+            'enabled': true,
+            'payoutAccount': {'country': 'IN', 'upi': 'ri•••@okhdfcbank', 'legalName': 'Ribon', 'kyc': true},
+          };
+      EconomyMirror.instance.referredBy = 'X';
+      expect(await t.runAsync(() => EarnSetupNeeds.load('fresh')), isNull, reason: 'nothing missing');
+      EconomyMirror.instance.referredBy = '';
+      EconomyApi.debugHandler = (name, data) async => {'enabled': false};
+      expect(await t.runAsync(() => EarnSetupNeeds.load('fresh')), isNull, reason: 'Earn off');
+    });
+
+    testWidgets('the gate goes from the profile to Earn, then into the app', (t) async {
+      ProfileSetupGate.enabled = true;
+      ProfileDetailsStore.debugLoad = (uid) async => {'displayName': 'Ribon Patil'};
+      ProfileDetailsStore.debugSave = (uid, d) async {};
+      EconomyApi.debugHandler = (name, data) async => name == 'earnSummary'
+          ? {'enabled': true, 'payoutAccount': {'country': '', 'kyc': false}}
+          : {'saved': true};
+      await t.pumpWidget(const MaterialApp(home: ProfileSetupGate(uid: 'g1', child: Text('HOME'))));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await t.pump();
+      expect(find.text('Set up your profile'), findsOneWidget);
+      await t.runAsync(() async {
+        await t.tap(find.byKey(const Key('profile-skip')));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await t.pump();
+      expect(find.text('Set up NowssB Earn'), findsOneWidget);
+      await t.runAsync(() async {
+        await t.tap(find.byKey(const Key('earn-payout-skip')));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await t.pump();
+      expect(find.text('HOME'), findsOneWidget);
+      ProfileDetailsStore.debugLoad = null;
+    });
+  });
+
   testWidgets('shots', (t) async {
     if (_out.isEmpty) return;
     debugDisableShadows = false;
@@ -232,6 +376,26 @@ void main() {
     await _shot(t, '09_tablet_landscape');
     await _mount(t, _filled(), w: 768, h: 1024);
     await _shot(t, '10_tablet_portrait');
+    await _mount(t, _earn(_india));
+    await _shot(t, '11_earn_payout_india');
+    await _mount(t, _earn(_abroad));
+    await _shot(t, '12_earn_payout_paypal_wise');
+    await _mount(t, _more());
+    await _shot(t, '13_earn_pan_and_friend_code');
+    await _mount(t, _more(pan: false));
+    await _shot(t, '14_earn_friend_code_only');
+    await _mount(t, _earn(_india));
+    await t.tap(find.byKey(const Key('earn-payout-continue')));
+    await _settle(t);
+    await _shot(t, '15_earn_payout_errors');
+    await _mount(t, _earn(_india), w: 360, h: 800, scale: 1.3);
+    await _shot(t, '16_earn_payout_india_360_x1.3');
+    await _mount(t, _earn(_abroad), w: 360, h: 800, scale: 1.3);
+    await _shot(t, '17_earn_payout_paypal_360_x1.3');
+    await _mount(t, _more(), w: 360, h: 800, scale: 1.3);
+    await _shot(t, '18_earn_pan_and_code_360_x1.3');
+    await _mount(t, _earn(_india), w: 1024, h: 768);
+    await _shot(t, '19_earn_tablet_landscape');
     debugDisableShadows = true;
   });
 }

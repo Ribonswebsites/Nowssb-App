@@ -19,18 +19,23 @@ import 'countries.dart';
 import 'profile_details.dart';
 import 'profile_photo_chooser.dart';
 import 'referral_capture.dart';
+import 'setup_kit.dart';
+import 'earn_setup_page.dart';
 
 /// The calm picture at the top of the page.
-const kProfileSetupArt = 'assets/banners/promo/prog-bowl.webp';
+const kProfileSetupArt = 'assets/banners/promo/setup-profile-silk.webp';
 
 class CompleteProfilePage extends StatefulWidget {
-  const CompleteProfilePage({super.key, required this.uid, this.initial, this.onDone, this.onSkip, this.editing = false});
+  const CompleteProfilePage({super.key, required this.uid, this.initial, this.onDone, this.onSkip, this.onSaved, this.editing = false});
 
   final String uid;
   final ProfileDetails? initial;
 
   /// Called after a successful save (the gate lets the app through).
   final VoidCallback? onDone;
+
+  /// The details just saved (the gate uses the country for the Earn step).
+  final ValueChanged<ProfileDetails>? onSaved;
 
   /// "Skip for now"; null hides the button.
   final VoidCallback? onSkip;
@@ -102,7 +107,6 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
   }
 
   Future<void> _save() async {
-    AppHaptics.light();
     FocusScope.of(context).unfocus();
     setState(() {
       _tried = true;
@@ -128,6 +132,7 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
       } catch (_) {}
       if (_serverPaysProfileCoins()) unawaited(PendingCoins.instance.offer('profile_complete'));
       if (!mounted) return;
+      widget.onSaved?.call(details);
       widget.onDone?.call();
     } catch (_) {
       if (mounted) setState(() => _saveError = 'Could not save right now. Check your connection and try again.');
@@ -138,332 +143,113 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    final pad = MediaQuery.paddingOf(context).bottom;
-    final kb = MediaQuery.viewInsetsOf(context).bottom;
-    return Scaffold(
+    return SetupScaffold(
       key: const Key('profile-setup-page'),
-      backgroundColor: Colors.black,
-      resizeToAvoidBottomInset: true,
-      body: Stack(fit: StackFit.expand, children: [
-        // A faint white light from the top: the black glass look.
-        const IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0, -1.1),
-                radius: 1.1,
-                colors: [Color(0x1FFFFFFF), Color(0x00FFFFFF)],
-              ),
-            ),
-          ),
-        ),
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.fromLTRB(18, top + 12, 18, 20),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    _Hero(onBack: widget.editing ? () => Navigator.maybePop(context) : null, onPhoto: _pickPhoto),
-                    const SizedBox(height: 18),
-                    Text(
-                      widget.editing ? 'Your details' : 'Set up your profile',
-                      key: const Key('profile-title'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 28, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.6),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      widget.editing ? 'Change your photo, name or phone number.' : 'Add your name and phone number so your rewards reach you.',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 14.5, height: 1.4),
-                    ),
-                    const SizedBox(height: 22),
-                    _GlassBox(children: [
-                      _Field(
-                        key: const Key('profile-name'),
-                        label: 'Full name',
-                        error: _nameError,
-                        child: TextField(
-                          controller: _name,
-                          style: _inputStyle,
-                          cursorColor: Colors.white,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                          autocorrect: false,
-                          autofillHints: const [AutofillHints.name],
-                          scrollPadding: const EdgeInsets.only(bottom: 160),
-                          onSubmitted: (_) => _phoneFocus.requestFocus(),
-                          onChanged: (_) => setState(() {}),
-                          decoration: _inputDecoration('Your name'),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      _Field(
-                        key: const Key('profile-phone'),
-                        label: 'Phone number',
-                        error: _phoneError,
-                        leading: _DialButton(key: const Key('profile-dial'), country: _dial, onTap: _pickDial),
-                        child: TextField(
-                          controller: _phone,
-                          focusNode: _phoneFocus,
-                          style: _inputStyle,
-                          cursorColor: Colors.white,
-                          keyboardType: TextInputType.phone,
-                          textInputAction: TextInputAction.done,
-                          autofillHints: const [AutofillHints.telephoneNumberNational],
-                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')), LengthLimitingTextInputFormatter(17)],
-                          scrollPadding: const EdgeInsets.only(bottom: 160),
-                          onSubmitted: (_) => _save(),
-                          onChanged: (_) => setState(() {}),
-                          decoration: _inputDecoration('Mobile number'),
-                        ),
-                      ),
-                    ]),
-                    const SizedBox(height: 12),
-                    const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(Icons.lock_outline_rounded, size: 14, color: Color(0x8CFFFFFF)),
-                      SizedBox(width: 6),
-                      Flexible(child: Text('Your phone number stays private.', style: TextStyle(color: Color(0x8CFFFFFF), fontSize: 12.5))),
-                    ]),
-                  ]),
-                ),
-              ),
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.fromLTRB(18, 12, 18, 10 + (kb > 0 ? 0 : pad)),
-            decoration: const BoxDecoration(
-              color: Color(0xE6000000),
-              border: Border(top: BorderSide(color: Color(0x14FFFFFF))),
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (_saveError != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: FieldError(_saveError!)),
-                  PrimaryBar(key: const Key('profile-save'), label: widget.editing ? 'Save' : 'Continue', busy: _busy, onTap: _save),
-                  if (widget.onSkip != null)
-                    QuietAction(
-                      key: const Key('profile-skip'),
-                      label: 'Skip for now',
-                      onTap: _busy
-                          ? null
-                          : () {
-                              AppHaptics.selection();
-                              widget.onSkip!();
-                            },
-                    ),
-                ]),
-              ),
-            ),
-          ),
-        ]),
-      ]),
-    );
-  }
-}
-
-const _inputStyle = TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600);
-
-InputDecoration _inputDecoration(String hint) => InputDecoration(
-      isDense: true,
-      isCollapsed: true,
-      border: InputBorder.none,
-      contentPadding: const EdgeInsets.symmetric(vertical: 4),
-      hintText: hint,
-      hintStyle: const TextStyle(color: Color(0x59FFFFFF), fontSize: 16, fontWeight: FontWeight.w500),
-    );
-
-/// The picture with the profile photo sitting on its lower edge and a small
-/// camera button that opens the photo chooser.
-class _Hero extends StatelessWidget {
-  const _Hero({required this.onPhoto, this.onBack});
-  final VoidCallback onPhoto;
-  final VoidCallback? onBack;
-
-  static const _avatar = 96.0;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final h = (c.maxWidth * 0.56).clamp(150.0, 250.0);
-      return SizedBox(
-        height: h + _avatar / 2,
-        child: Stack(children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: h,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: Stack(fit: StackFit.expand, children: [
-                Image.asset(kProfileSetupArt, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF0A0A0A))),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0x33000000), Color(0xCC000000)],
-                      stops: [0, .55, 1],
-                    ),
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: const Color(0x24FFFFFF)),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-          if (onBack != null)
-            Positioned(top: 12, left: 12, child: AccountBackButton(onTap: onBack!)),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Center(
-              child: SizedBox(
-                width: _avatar + 8,
-                height: _avatar,
-                child: Stack(clipBehavior: Clip.none, children: [
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    child: UserAvatar(
-                      key: const Key('profile-photo'),
-                      size: _avatar,
-                      onTap: onPhoto,
-                      semanticLabel: 'Change profile photo',
-                      border: Border.all(color: Colors.white, width: 3),
-                      shadows: const [BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 8))],
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    bottom: 2,
-                    child: Semantics(
-                      button: true,
-                      label: 'Change profile photo',
-                      child: GestureDetector(
-                        key: const Key('profile-photo-edit'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onPhoto,
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.black, width: 2),
-                          ),
-                          child: const Icon(Icons.photo_camera_rounded, size: 17, color: Colors.black),
-                        ),
-                      ),
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-          ),
-        ]),
-      );
-    });
-  }
-}
-
-/// The frosted box the fields sit in.
-class _GlassBox extends StatelessWidget {
-  const _GlassBox({required this.children});
-  final List<Widget> children;
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: const Color(0x24FFFFFF)),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0x1AFFFFFF), Color(0x0AFFFFFF), Color(0x05FFFFFF)],
-        ),
+      titleKey: const Key('profile-title'),
+      actionKey: const Key('profile-save'),
+      skipKey: const Key('profile-skip'),
+      hero: SetupHero(
+        asset: kProfileSetupArt,
+        onBack: widget.editing ? () => Navigator.maybePop(context) : null,
+        avatar: _PhotoButton(onTap: _pickPhoto),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      title: widget.editing ? 'Your details' : 'Set up your profile',
+      sentence: widget.editing ? 'Change your photo, name or phone number.' : 'Add your name and phone number so your rewards reach you.',
+      note: 'Your phone number stays private.',
+      error: _saveError,
+      actionLabel: widget.editing ? 'Save' : 'Continue',
+      busy: _busy,
+      onAction: _save,
+      onSkip: widget.onSkip,
+      children: [
+        SetupField(
+          key: const Key('profile-name'),
+          label: 'Full name',
+          error: _nameError,
+          child: TextField(
+            controller: _name,
+            style: setupInputStyle,
+            cursorColor: Colors.white,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            autocorrect: false,
+            autofillHints: const [AutofillHints.name],
+            scrollPadding: const EdgeInsets.only(bottom: 160),
+            onSubmitted: (_) => _phoneFocus.requestFocus(),
+            onChanged: (_) => setState(() {}),
+            decoration: setupInputDecoration('Your name'),
+          ),
+        ),
+        SetupField(
+          key: const Key('profile-phone'),
+          label: 'Phone number',
+          error: _phoneError,
+          leading: SetupDialButton(key: const Key('profile-dial'), country: _dial, onTap: _pickDial),
+          child: TextField(
+            controller: _phone,
+            focusNode: _phoneFocus,
+            style: setupInputStyle,
+            cursorColor: Colors.white,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.telephoneNumberNational],
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')), LengthLimitingTextInputFormatter(17)],
+            scrollPadding: const EdgeInsets.only(bottom: 160),
+            onSubmitted: (_) => _save(),
+            onChanged: (_) => setState(() {}),
+            decoration: setupInputDecoration('Mobile number'),
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// One field: a small grey label over the input, on a black row.
-class _Field extends StatelessWidget {
-  const _Field({super.key, required this.label, required this.child, this.leading, this.error});
-  final String label;
-  final Widget child;
-  final Widget? leading;
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final bad = error != null;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Container(
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-        decoration: BoxDecoration(
-          color: const Color(0xB3000000),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: bad ? AccountColors.errorEdge : const Color(0x1FFFFFFF)),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(label, style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.2)),
-          const SizedBox(height: 6),
-          if (leading == null)
-            child
-          else
-            Row(children: [
-              leading!,
-              Container(width: 1, height: 22, margin: const EdgeInsets.symmetric(horizontal: 12), color: const Color(0x33FFFFFF)),
-              Expanded(child: child),
-            ]),
-        ]),
-      ),
-      if (bad) FieldError(error!),
-    ]);
-  }
-}
-
-/// The calling code ("+91") that opens the country list. Text only.
-class _DialButton extends StatelessWidget {
-  const _DialButton({super.key, required this.country, required this.onTap});
-  final NwsbCountry? country;
+/// The profile photo on the picture's lower edge, with a small camera
+/// button; both open the photo chooser.
+class _PhotoButton extends StatelessWidget {
+  const _PhotoButton({required this.onTap});
   final VoidCallback onTap;
+  static const _size = SetupHero.avatarSize;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Calling code',
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
-          decoration: BoxDecoration(
-            color: const Color(0x1AFFFFFF),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0x29FFFFFF)),
+    return SizedBox(
+      width: _size + 8,
+      height: _size,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned(
+          left: 0,
+          top: 0,
+          child: UserAvatar(
+            key: const Key('profile-photo'),
+            size: _size,
+            onTap: onTap,
+            semanticLabel: 'Change profile photo',
+            border: Border.all(color: Colors.white, width: 3),
+            shadows: const [BoxShadow(color: Color(0x99000000), blurRadius: 18, offset: Offset(0, 8))],
           ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(country == null ? 'Code' : '+${country!.dial}', style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
-            const Icon(Icons.expand_more_rounded, size: 18, color: Color(0xB3FFFFFF)),
-          ]),
         ),
-      ),
+        Positioned(
+          right: 0,
+          bottom: 2,
+          child: Semantics(
+            button: true,
+            label: 'Change profile photo',
+            child: GestureDetector(
+              key: const Key('profile-photo-edit'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: Colors.black, width: 2)),
+                child: const Icon(Icons.photo_camera_rounded, size: 17, color: Colors.black),
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -483,9 +269,13 @@ class ProfileSetupGate extends StatefulWidget {
   State<ProfileSetupGate> createState() => _ProfileSetupGateState();
 }
 
+enum _GateStep { none, profile, earnCheck, earn }
+
 class _ProfileSetupGateState extends State<ProfileSetupGate> {
   ProfileDetails? _details;
-  bool _show = false;
+  ProfileDetails? _saved;
+  EarnSetupNeeds? _needs;
+  var _step = _GateStep.none;
 
   @override
   void initState() {
@@ -509,23 +299,56 @@ class _ProfileSetupGateState extends State<ProfileSetupGate> {
     if (!mounted) return;
     setState(() {
       _details = d;
-      _show = true;
+      _step = _GateStep.profile;
+    });
+  }
+
+  /// After the profile step: Set up NowssB Earn when the account still
+  /// needs anything for it.
+  Future<void> _toEarn() async {
+    final uid = widget.uid;
+    setState(() => _step = _GateStep.earnCheck);
+    final country = (_saved?.country ?? '').isNotEmpty ? _saved!.country : (_details?.country ?? '');
+    final needs = await EarnSetupNeeds.load(uid, country: country);
+    if (!mounted || uid != widget.uid) return;
+    setState(() {
+      _needs = needs;
+      _step = needs == null ? _GateStep.none : _GateStep.earn;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_show) return widget.child;
-    return CompleteProfilePage(
-      key: const Key('profile-setup-gate'),
-      uid: widget.uid,
-      initial: _details,
-      onDone: () => setState(() => _show = false),
-      onSkip: () async {
-        await ProfileDetailsStore.instance.snooze(widget.uid);
-        if (mounted) setState(() => _show = false);
-      },
-    );
+    switch (_step) {
+      case _GateStep.none:
+        return widget.child;
+      case _GateStep.earnCheck:
+        return const Scaffold(
+          key: Key('earn-setup-loading'),
+          backgroundColor: Colors.black,
+          body: Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))),
+        );
+      case _GateStep.earn:
+        return EarnSetupFlow(
+          key: const Key('earn-setup-gate'),
+          uid: widget.uid,
+          needs: _needs!,
+          name: _saved?.name ?? _details?.name ?? '',
+          onFinish: () => setState(() => _step = _GateStep.none),
+        );
+      case _GateStep.profile:
+        return CompleteProfilePage(
+          key: const Key('profile-setup-gate'),
+          uid: widget.uid,
+          initial: _details,
+          onSaved: (d) => _saved = d,
+          onDone: _toEarn,
+          onSkip: () async {
+            await ProfileDetailsStore.instance.snooze(widget.uid);
+            if (mounted) await _toEarn();
+          },
+        );
+    }
   }
 }
 
