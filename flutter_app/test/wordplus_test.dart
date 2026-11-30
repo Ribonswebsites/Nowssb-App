@@ -152,7 +152,7 @@ void main() {
     expect(find.text('Practice once to see this'), findsNothing);
   });
 
-  testWidgets('My progress shows the same two mind rows', (t) async {
+  testWidgets('My progress stays simple: the mind rows live on Profile only', (t) async {
     t.view.physicalSize = const Size(390, 2600);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -171,10 +171,7 @@ void main() {
     ));
     await t.pump();
     await t.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('progress-mind-rows')), findsOneWidget);
-    expect(find.byKey(const ValueKey('mind-rhythm')), findsOneWidget);
-    expect(find.byKey(const ValueKey('mind-week')), findsOneWidget);
-    expect(find.byKey(const ValueKey('mind-strip')), findsOneWidget);
+    expect(find.byKey(const ValueKey('progress-mind-rows')), findsNothing);
     expect(t.takeException(), isNull);
   });
 

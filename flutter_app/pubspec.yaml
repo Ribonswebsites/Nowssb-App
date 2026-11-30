@@ -73,6 +73,9 @@ dependencies:
   cryptography: ^2.7.0
   app_links: ^7.2.2
   play_install_referrer: ^0.6.0
+  # Progress page hero: the profile photo's person cut out on the phone
+  # (lib/data/photo_cutout.dart), cached once per photo.
+  google_mlkit_selfie_segmentation: ^1.0.3
 
 dependency_overrides:
   # record 5.2.1's broad Linux constraint otherwise resolves to 0.7.2,

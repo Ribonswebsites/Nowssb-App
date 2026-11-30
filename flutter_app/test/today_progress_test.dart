@@ -225,49 +225,32 @@ void main() {
     expect(c.popup.value?.kind, ProgressKind.tasks);
   });
 
-  testWidgets('View all opens Today\u2019s progress; every card and button works', (t) async {
+  testWidgets('View all opens My progress; its boxes and buttons work', (t) async {
     await _mount(t, home, h: 1400);
     await _openPanel(t);
     await t.tap(find.byKey(const ValueKey('progress-view-all')));
     await _settle(t);
     expect(find.byType(TodayProgressScreen), findsOneWidget);
-    expect(find.text('0 of 5 goals done'), findsOneWidget);
-    // My progress: four goal cards; check-in is the circle by the heading.
-    for (final k in ProgressKind.values.where((k) => k != ProgressKind.checkin)) {
-      expect(find.byKey(ValueKey('today-goal-${k.name}')), findsOneWidget);
+    expect(find.text('0 of 5 done today'), findsOneWidget);
+    for (final k in ['streak', 'time', 'words', 'coins']) {
+      expect(find.byKey(ValueKey('progress-tile-$k')), findsOneWidget);
     }
-    // Check in from the page.
-    await t.ensureVisible(find.byKey(const ValueKey('today-action-checkin')));
+    // Words today → Practice tab.
+    await t.ensureVisible(find.byKey(const ValueKey('progress-tile-words')));
     await _settle(t);
-    await t.tap(find.byKey(const ValueKey('today-action-checkin')));
-    await _settle(t);
-    expect(ProgressCenter.instance.items.firstWhere((e) => e.kind == ProgressKind.checkin).complete, isTrue);
-    expect(find.text('1 of 5 goals done'), findsOneWidget);
-    // Practice card → Practice tab.
-    await t.ensureVisible(find.byKey(const ValueKey('today-goal-routine')));
-    await _settle(t);
-    await t.tap(find.byKey(const ValueKey('today-goal-routine')));
+    await t.tap(find.byKey(const ValueKey('progress-tile-words')));
     await _settle(t);
     expect(_tabs, [1]);
-    // Tasks card → tasks page, tick one, back: count moved.
-    await t.ensureVisible(find.byKey(const ValueKey('today-goal-tasks')));
-    await t.tap(find.byKey(const ValueKey('today-goal-tasks')));
+    // Daily tasks → tasks page.
+    await t.ensureVisible(find.byKey(const ValueKey('progress-tasks')));
+    await t.tap(find.byKey(const ValueKey('progress-tasks')));
     await _settle(t);
     expect(find.byType(DailyTasksPage), findsOneWidget);
-    await t.runAsync(() => DailyTasks.setDone('player', true));
     t.state<NavigatorState>(find.byType(Navigator).first).pop();
     await _settle(t);
-    expect(_count(t, 'today-count-tasks'), '1/3');
-    // Quest card → Quests.
-    await t.ensureVisible(find.byKey(const ValueKey('today-goal-quest')));
-    await t.tap(find.byKey(const ValueKey('today-goal-quest')));
-    await _settle(t);
-    expect(find.byType(QuestsScreen), findsOneWidget);
-    t.state<NavigatorState>(find.byType(Navigator).first).pop();
-    await _settle(t);
-    // Coins card → Coins.
-    await t.ensureVisible(find.byKey(const ValueKey('today-goal-coins')));
-    await t.tap(find.byKey(const ValueKey('today-goal-coins')));
+    // Coins box → Coins.
+    await t.ensureVisible(find.byKey(const ValueKey('progress-tile-coins')));
+    await t.tap(find.byKey(const ValueKey('progress-tile-coins')));
     await _settle(t);
     expect(find.byType(CoinsScreen), findsOneWidget);
   });

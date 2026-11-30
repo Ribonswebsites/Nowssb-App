@@ -1,5 +1,8 @@
-// My progress in the CliniQ layout: shots at 390x844 (and 360, tablet).
+// My progress, kept simple (Nov 30): shots of the page with the default
+// photo, with a custom photo cut out, the soft-fade fallback, and 360 wide
+// at 1.3x text.
 // flutter test test/myprogress_shots_test.dart --dart-define=MYPROGRESS_SHOTS=<dir>
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -8,24 +11,18 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/content.dart';
+import 'package:nowssb/data/photo_cutout.dart';
 import 'package:nowssb/data/practice_progress.dart';
-import 'package:nowssb/features/progress/my_progress_kit.dart';
-import 'package:nowssb/features/progress/today_progress_screen.dart';
+import 'package:nowssb/data/profile_photo.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
+import 'package:nowssb/features/progress/my_progress_kit.dart' show dayKey;
 import 'package:nowssb/features/progress/progress_center.dart';
-import 'package:nowssb/features/progress/progress_popup.dart';
 import 'package:nowssb/features/progress/progress_sources.dart';
-import 'package:nowssb/features/progress/quests_screen.dart';
+import 'package:nowssb/features/progress/today_progress_screen.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/daily_tasks.dart';
-import 'package:nowssb/screens/fashion/sections_top.dart';
-import 'package:nowssb/screens/normal/sections_top.dart';
-import 'package:nowssb/screens/practice.dart';
 import 'package:nowssb/theme/theme.dart';
-import 'package:nowssb/theme/tokens.dart';
-import 'package:nowssb/widgets/faint_film.dart';
-import 'package:nowssb/widgets/page_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
@@ -35,12 +32,13 @@ import 'support/test_fonts.dart';
 
 const _out = String.fromEnvironment('MYPROGRESS_SHOTS');
 final _key = GlobalKey();
+var _sessions = <String, Map<String, dynamic>>{};
 
 Future<void> _settle(WidgetTester t, [int n = 10]) async {
   for (var i = 0; i < n; i++) {
     await t.pump(const Duration(milliseconds: 100));
   }
-  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
   await t.pump(const Duration(milliseconds: 50));
 }
 
@@ -57,7 +55,7 @@ Future<void> _shot(WidgetTester t, String name) async {
   });
 }
 
-Future<void> _app(WidgetTester t, Widget home, {double w = 390, double h = 844, bool dark = true}) async {
+Future<void> _app(WidgetTester t, {double w = 390, double h = 1180, double scale = 1}) async {
   t.view.physicalSize = Size(w, h);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -67,20 +65,25 @@ Future<void> _app(WidgetTester t, Widget home, {double w = 390, double h = 844, 
     debugShowCheckedModeBanner: false,
     builder: (c, child) => RepaintBoundary(
       key: _key,
-      child: Stack(children: [
-        Positioned.fill(child: ColoredBox(color: dark ? Colors.black : NwsbColors.surface)),
-        if (dark) const Positioned.fill(child: FaintFilm()),
-        child ?? const SizedBox(),
-      ]),
+      child: MediaQuery(
+        data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
+        child: child ?? const SizedBox(),
+      ),
     ),
-    home: home,
+    home: const TodayProgressScreen(),
   ));
   await _settle(t);
+  // The page re-reads practice from disk on open; put the test days back.
+  PracticeProgress.instance.debugSetSessionsForTest(_sessions);
+  ProgressSources.instance.sync();
+  await _settle(t, 3);
+  // Let file / asset images decode, then draw again.
+  await precacheAll(t);
+  await _settle(t, 4);
 }
 
-
 void main() {
-  SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
+  SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1', 'nowssb_name': 'Ribon'});
   setUpAll(() async {
     await setUpHomeRender();
     await loadRoboto();
@@ -89,6 +92,11 @@ void main() {
     VideoPool.debugDeadlines = false;
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (c) async => 1);
+  });
+
+  tearDown(() {
+    PhotoCutout.debugCut = null;
+    ProfilePhoto.instance.resetForTest();
   });
 
   testWidgets('my progress shots', (t) async {
@@ -102,87 +110,89 @@ void main() {
     ProgressCenter.instance.reset();
     ProgressRoutes.goTab = (_, __) {};
     EconomyMirror.instance.summary = const {};
-    PracticeProgress.instance.debugSetSessionsForTest({});
+
+    // Some practice so the boxes show numbers (test data on real words).
+    final lib = ContentStore.instance.library;
+    final now = DateTime.now();
+    final s = <String, Map<String, dynamic>>{};
+    final names = [for (final w in lib) w.word, 'Prana', 'Ocean', 'Serenity', 'Calm'];
+    void add(int daysAgo, int i, int secs) {
+      final d = DateTime(now.year, now.month, now.day - daysAgo, 8, 10 + i);
+      final k = dayKey(d);
+      s['${k}_${names[i]}'] = {'date': k, 'word': names[i], 'completedAt': d.toIso8601String(), 'durationSec': secs};
+    }
+    add(0, 0, 240);
+    add(0, 1, 300);
+    add(1, 2, 300);
+    add(2, 3, 260);
+    _sessions = s;
+    PracticeProgress.instance.debugSetSessionsForTest(s);
     ProgressSources.instance.sync();
+
+    // File pictures must start loading outside the fake clock, before any
+    // widget asks for them, or they never finish in a test.
+    final sample = File('test/fixtures/cutout_sample.webp').absolute.path;
+    final mine = File('assets/profile/rails/avatar_b.jpg').absolute.path;
+    await t.runAsync(() async {
+      for (final f in [sample, mine]) {
+        final done = Completer<void>();
+        FileImage(File(f)).resolve(ImageConfiguration.empty).addListener(ImageStreamListener((_, __) {
+          if (!done.isCompleted) done.complete();
+        }, onError: (_, __) {
+          if (!done.isCompleted) done.complete();
+        }));
+        await done.future.timeout(const Duration(seconds: 10), onTimeout: () {});
+      }
+    });
+
     final warm = FlutterError.onError;
     FlutterError.onError = (d) {
       if (!d.exceptionAsString().contains('overflowed')) warm?.call(d);
     };
-    await _app(t, const TodayProgressScreen());
+    ProfilePhoto.debugUrl = '';
+    ProfilePhoto.debugPath = '';
+    await _app(t);
     await _shot(t, '00_warmup');
     FlutterError.onError = warm;
     File('$_out/00_warmup.png').deleteSync();
 
-    Future<void> page(String name, {double w = 390, double h = 844}) async {
-      await t.pumpWidget(const SizedBox());
-      await _app(t, const TodayProgressScreen(), w: w, h: h);
-      await _settle(t, 6);
-      await _shot(t, '${name}_1_top');
-      final s = t.state<ScrollableState>(find.byType(Scrollable).hitTestable().first);
-      if (s.position.maxScrollExtent > 0) {
-        s.position.jumpTo((s.position.maxScrollExtent / 2).roundToDouble());
-        await _settle(t, 4);
-        await _shot(t, '${name}_2_middle');
-        s.position.jumpTo(s.position.maxScrollExtent);
-        await _settle(t, 4);
-        await _shot(t, '${name}_3_end');
-      }
-    }
+    // 1. Default photo (already cut).
+    await _app(t);
+    expect(find.byKey(const ValueKey('progress-cutout-default')), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await _shot(t, '01_default_avatar_390');
 
-    // New account: empty states, real zeros.
-    await page('after_01_new_user_390');
-    await page('after_02_new_user_360', w: 360, h: 800);
+    // 2. A custom photo: the phone's cut-out (here the same cut made ahead).
+    PhotoCutout.debugCut = ({String? filePath, String? url}) async => sample;
+    ProfilePhoto.debugUrl = '';
+    ProfilePhoto.debugPath = mine;
+    ProfilePhoto.instance.bind(path: mine);
+    await _app(t);
+    expect(find.byKey(const ValueKey('progress-cutout-photo')), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await _shot(t, '02_custom_photo_cutout_390');
 
-    // Some practice (test sessions on real library words) to show the data.
-    final lib = ContentStore.instance.library;
-    final now = DateTime.now();
-    final s = <String, Map<String, dynamic>>{};
-    void add(int daysAgo, int hour, int minute, int i, int secs) {
-      if (lib.length <= i) return;
-      final d = DateTime(now.year, now.month, now.day - daysAgo, hour, minute);
-      final k = dayKey(d);
-      s['${k}_${lib[i].word}'] = {'date': k, 'word': lib[i].word, 'completedAt': d.toIso8601String(), 'durationSec': secs};
-    }
-    add(0, 7, 15, 0, 240);
-    add(0, 7, 40, 1, 180);
-    add(1, 9, 5, 2, 300);
-    add(1, 21, 30, 3, 200);
-    add(2, 6, 50, 4, 260);
-    add(3, 18, 10, 5, 220);
-    add(30, 8, 20, 6, 210);
-    PracticeProgress.instance.debugSetSessionsForTest(s);
-    await t.runAsync(() => DailyCheckIn.instance.checkIn());
-    ProgressSources.instance.sync();
-    await page('after_03_with_practice_390');
+    // 3. When a photo cannot be cut: soft round fade.
+    PhotoCutout.debugCut = ({String? filePath, String? url}) async => null;
+    ProfilePhoto.debugUrl = '';
+    ProfilePhoto.debugPath = 'assets/profile/rails/avatar_b.jpg';
+    ProfilePhoto.instance.bind(path: 'assets/profile/rails/avatar_b.jpg');
+    await _app(t);
+    expect(find.byKey(const ValueKey('progress-cutout-fade')), findsOneWidget);
+    await _shot(t, '03_fallback_soft_fade_390');
 
-    // Pick yesterday on the strip.
-    await t.pumpWidget(const SizedBox());
-    await _app(t, const TodayProgressScreen());
-    final y = DateTime(now.year, now.month, now.day - 1);
-    final f = find.byKey(ValueKey('today-day-${dayKey(y)}'));
-    await t.ensureVisible(f);
-    await _settle(t, 3);
-    await t.tap(f);
-    await _settle(t, 4);
-    await _shot(t, 'after_04_yesterday_picked');
-    // Details sheet.
-    final sc = t.state<ScrollableState>(find.byType(Scrollable).hitTestable().first);
-    sc.position.jumpTo(0);
-    await _settle(t, 3);
-    await t.tap(find.byKey(const ValueKey('today-details')));
+    // 4. 360 wide, text at 1.3x, with the custom cut-out.
+    PhotoCutout.debugCut = ({String? filePath, String? url}) async => sample;
+    ProfilePhoto.debugPath = mine;
+    ProfilePhoto.instance.bind(path: mine);
+    await _app(t, w: 360, h: 1320, scale: 1.3);
+    expect(t.takeException(), isNull);
+    await _shot(t, '04_360_text_1_3x');
+
+    // 5. How this page works.
+    await _app(t, h: 844);
+    await t.tap(find.byKey(const ValueKey('progress-how')));
     await _settle(t, 6);
-    await _shot(t, 'after_05_word_details_sheet');
-    await t.tapAt(const Offset(195, 40));
-    await _settle(t, 6);
-    expect(find.byKey(const ValueKey('mp-sheet')), findsNothing);
-    // Swipe-able month switcher: back one month.
-    await t.tap(find.byKey(const ValueKey('mp-month-prev')));
-    await _settle(t, 4);
-    await t.ensureVisible(find.byKey(const ValueKey('mp-month-label')));
-    await _settle(t, 3);
-    await _shot(t, 'after_06_previous_month');
-
-    // Tablet.
-    await page('after_07_tablet_1024', w: 1024, h: 1366);
+    await _shot(t, '05_how_it_works');
   });
 }

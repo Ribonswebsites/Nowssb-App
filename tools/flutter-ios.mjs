@@ -101,10 +101,11 @@ if (!pbx.includes('GoogleService-Info.plist')) {
 }
 pbx = pbx.replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, `PRODUCT_BUNDLE_IDENTIFIER = ${appId};`);
 // home_widget (home-screen streak / word-of-the-day widget) ships an iOS pod
-// that needs iOS 14. CocoaPods infers the platform from the Runner target's
+// that needs iOS 14; ML Kit selfie segmentation (the Progress photo
+// cut-out) needs iOS 15. CocoaPods infers the platform from the Runner target's
 // deployment target when the Podfile leaves it commented, so raise it here
 // (never lower a newer default) and pin an existing Podfile the same way.
-const minIos = 14.0;
+const minIos = 15.0;
 pbx = pbx.replace(/IPHONEOS_DEPLOYMENT_TARGET = ([0-9.]+);/g, (m, v) =>
   parseFloat(v) < minIos ? `IPHONEOS_DEPLOYMENT_TARGET = ${minIos.toFixed(1)};` : m);
 const podfile = join(ios, 'Podfile');
@@ -117,4 +118,4 @@ if (existsSync(podfile)) {
 }
 writeFileSync(project, pbx);
 
-console.log('configured Flutter iOS: canonical icon, NowssB, Firebase, Google callback, Practice audio permissions, iOS 14+ for the home widget');
+console.log('configured Flutter iOS: canonical icon, NowssB, Firebase, Google callback, Practice audio permissions, iOS 15+ for the home widget and ML Kit');
