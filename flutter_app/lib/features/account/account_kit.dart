@@ -606,13 +606,15 @@ Future<T?> showAccountSheet<T>(BuildContext context, {required WidgetBuilder bui
 }
 
 /// Searchable country sheet (all ISO countries with calling codes).
-Future<NwsbCountry?> pickCountry(BuildContext context, {String? selected}) {
-  return showAccountSheet<NwsbCountry>(context, tall: true, builder: (_) => _CountrySheet(selected: selected));
+/// [flags] false shows the calling code in the circle instead of a flag.
+Future<NwsbCountry?> pickCountry(BuildContext context, {String? selected, bool flags = true}) {
+  return showAccountSheet<NwsbCountry>(context, tall: true, builder: (_) => _CountrySheet(selected: selected, flags: flags));
 }
 
 class _CountrySheet extends StatefulWidget {
-  const _CountrySheet({this.selected});
+  const _CountrySheet({this.selected, this.flags = true});
   final String? selected;
+  final bool flags;
   @override
   State<_CountrySheet> createState() => _CountrySheetState();
 }
@@ -683,8 +685,18 @@ class _CountrySheetState extends State<_CountrySheet> {
                       final on = c.code == widget.selected;
                       return TileRow(
                         key: Key('country-${c.code}'),
-                        leading: FlagBadge(c),
-                        label: '+${c.dial}',
+                        leading: widget.flags
+                            ? FlagBadge(c)
+                            : TileBadge(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                                    child: Text('+${c.dial}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                                  ),
+                                ),
+                              ),
+                        label: widget.flags ? '+${c.dial}' : 'Calling code',
                         onTap: () => Navigator.pop(context, c),
                         body: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: accountFieldStyle),
                         trailing: on ? const CurrentPill() : tileArrow,

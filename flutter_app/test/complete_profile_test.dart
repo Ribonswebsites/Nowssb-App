@@ -100,15 +100,21 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('the friend’s code from the link is prefilled', (tester) async {
-      await tester.runAsync(() async {
-        await ReferralCapture.instance.start();
-        await Future<void>.delayed(const Duration(milliseconds: 20));
-      });
+    testWidgets('only photo, name and phone: no birthday, friend’s code or country field', (tester) async {
       await pumpPage(tester);
-      expect(find.text('AB12CD34'), findsOneWidget);
-      expect(find.byKey(const Key('profile-ref-from-link')), findsOneWidget);
-      expect(find.text('Not now'), findsOneWidget);
+      expect(find.text('Set up your profile'), findsOneWidget);
+      expect(find.byKey(const Key('profile-photo')), findsOneWidget);
+      expect(find.byKey(const Key('profile-photo-edit')), findsOneWidget);
+      expect(find.byKey(const Key('profile-name')), findsOneWidget);
+      expect(find.byKey(const Key('profile-phone')), findsOneWidget);
+      expect(find.text('+91'), findsOneWidget);
+      expect(find.text('Skip for now'), findsOneWidget);
+      expect(find.text('Continue'.toUpperCase()), findsOneWidget);
+      for (final gone in ['Date of birth', 'Friend’s code', 'Country', 'WELCOME TO NOWSSB', 'Not now']) {
+        expect(find.textContaining(gone), findsNothing, reason: gone);
+      }
+      expect(find.byKey(const Key('profile-dob')), findsNothing);
+      expect(find.byKey(const Key('profile-ref')), findsNothing);
     });
 
     testWidgets('Save checks the fields, then saves and attaches once', (tester) async {
@@ -154,8 +160,8 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: ProfileSetupGate(key: Key('g2'), uid: 'new', child: Text('HOME'))));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
-      expect(find.text('Complete your profile'), findsOneWidget);
-      // Not now lets the app through and is remembered for three days.
+      expect(find.text('Set up your profile'), findsOneWidget);
+      // Skip for now lets the app through and is remembered for three days.
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('profile-skip')));
         await Future<void>.delayed(const Duration(milliseconds: 50));
