@@ -23,6 +23,7 @@ import 'package:nowssb/data/word_voice.dart';
 import 'package:nowssb/features/stage_practice/stage_mic.dart';
 import 'package:nowssb/features/stage_practice/stage_pack.dart';
 import 'package:nowssb/features/stage_practice/stage_progress.dart';
+import 'package:nowssb/media/nwsb_video.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/practice_overlay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -199,9 +200,15 @@ void main() {
     expect(eng.top, greaterThan(deva.bottom - 4));
     expect(mic.starts, 1);
     expect(find.text('LISTENING'), findsOneWidget);
-    expect(find.byKey(const ValueKey('practice-live-blob')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-live-orb')), findsOneWidget);
     final label = t.getRect(find.text('LISTENING'));
-    expect(t.getRect(find.byKey(const ValueKey('practice-live-blob'))).left, greaterThan(label.right - 8));
+    expect(t.getRect(find.byKey(const ValueKey('practice-live-orb'))).left, greaterThan(label.right - 8));
+    final orb = find.byKey(const ValueKey('practice-live-orb'));
+    expect(find.descendant(of: orb, matching: find.byType(ClipOval)), findsOneWidget);
+    final film = t.widget<NwsbVideo>(find.descendant(of: orb, matching: find.byType(NwsbVideo)));
+    expect(film.asset, 'assets/video/practice-orb.mp4');
+    expect(film.loop, isTrue);
+    expect(t.getSize(orb), const Size(26, 26));
     expect(find.text('Say it now, then tap Stop.'), findsOneWidget);
     expect(find.text('Stop'), findsOneWidget);
     expect(find.text('Replay'), findsOneWidget);
@@ -221,7 +228,7 @@ void main() {
           }
         }
       }
-      if (i == 14) await _shot(t, '2-listening-live-blob');
+      if (i == 14) await _shot(t, '2-listening-live-orb');
       if (seen.contains(3)) break;
     }
     expect(seen, containsAll([0, 1, 2, 3]), reason: 'light walks through every akshara');
@@ -240,14 +247,14 @@ void main() {
     await _shot(t, '4-after-stop-score');
   });
 
-  testWidgets('Still mode: the small blob beside LISTENING still follows the voice', (t) async {
+  testWidgets('Still mode: the small orb film beside LISTENING still shows', (t) async {
     await t.runAsync(() => Settings.instance.setFashionPlus(false));
     addTearDown(() => Settings.instance.setFashionPlus(true));
     await pumpSheet(t);
     var saw = false;
     for (var i = 0; i < 80; i++) {
       await _tick(t);
-      if (find.byKey(const ValueKey('practice-live-blob')).evaluate().isNotEmpty) {
+      if (find.byKey(const ValueKey('practice-live-orb')).evaluate().isNotEmpty) {
         saw = true;
         if (i > 40) break;
       }

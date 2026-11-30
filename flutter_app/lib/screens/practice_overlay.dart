@@ -20,7 +20,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../data/models.dart';
-import '../data/settings.dart';
 import '../features/economy/economy_api.dart';
 import '../features/economy/reward_fx.dart' show reportEarn;
 import '../data/word_devanagari.dart';
@@ -774,7 +773,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                         ? _ListeningRing(level: _level)
                                         : null,
                             live: (_holding || _status == _PracticeStatus.recording) && _count == null
-                                ? _ListeningRing(level: _level, small: true)
+                                ? const _OrbFilm(size: 26, key: ValueKey('practice-live-orb'))
                                 : null,
                             // The word card above carries the word once it is in.
                             header: !_cardShown && _staged && hasKaraoke(widget.stage, widget.pack!.deva)
@@ -1168,14 +1167,17 @@ class _BlackTab extends StatelessWidget {
 
 /// Glowing sphere loop. Circular clip, no chrome, black plate matches the tab.
 class _OrbFilm extends StatelessWidget {
-  const _OrbFilm();
+  const _OrbFilm({super.key, this.size = 112});
+
+  /// 112 in the sheet's centre; a small copy loops beside LISTENING.
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
       child: SizedBox(
-        width: 112,
-        height: 112,
+        width: size,
+        height: size,
         child: ClipOval(
           child: ColoredBox(
             color: Colors.black,
@@ -1203,13 +1205,8 @@ class _OrbFilm extends StatelessWidget {
 /// Live voice: a soft glass blob whose edge ripples with the real mic level,
 /// two echo rings that swell as you speak, and a white mic at the centre.
 class _ListeningRing extends StatefulWidget {
-  const _ListeningRing({required this.level, this.small = false});
+  const _ListeningRing({required this.level});
   final double level;
-
-  /// The same blob and echo rings, small, beside the LISTENING label. In
-  /// Still mode (or with system animations off) it only moves with the
-  /// voice: no idle drift.
-  final bool small;
 
   @override
   State<_ListeningRing> createState() => _ListeningRingState();
@@ -1231,8 +1228,7 @@ class _ListeningRingState extends State<_ListeningRing> with SingleTickerProvide
       _trail
         ..removeAt(0)
         ..add(_amp);
-      final hold = widget.small && mounted && (!Settings.instance.fashionPlus || MediaQuery.of(context).disableAnimations);
-      setState(() => _t = hold ? 0 : d.inMicroseconds / 1e6);
+      setState(() => _t = d.inMicroseconds / 1e6);
     })
       ..start();
   }
@@ -1245,26 +1241,6 @@ class _ListeningRingState extends State<_ListeningRing> with SingleTickerProvide
 
   @override
   Widget build(BuildContext context) {
-    if (widget.small) {
-      const side = 30.0, k = side / 170;
-      return SizedBox(
-        key: const ValueKey('practice-live-blob'),
-        width: side,
-        height: side,
-        child: Stack(alignment: Alignment.center, children: [
-          Positioned.fill(child: CustomPaint(painter: _VoiceBlob(_t, _amp, List.of(_trail), scale: k))),
-          Container(
-            width: 58 * k,
-            height: 58 * k,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              boxShadow: [BoxShadow(color: Color.fromRGBO(255, 255, 255, .25 + .35 * _amp), blurRadius: (18 + 24 * _amp) * k)],
-            ),
-          ),
-        ]),
-      );
-    }
     return SizedBox(
       key: const ValueKey('practice-listening'),
       width: 170,
@@ -1287,12 +1263,8 @@ class _ListeningRingState extends State<_ListeningRing> with SingleTickerProvide
 }
 
 class _VoiceBlob extends CustomPainter {
-  _VoiceBlob(this.t, this.amp, this.trail, {this.scale = 1});
+  _VoiceBlob(this.t, this.amp, this.trail);
   final double t;
-
-  /// 1 for the big blob; the small one beside LISTENING scales every size.
-  final double scale;
-  double _w(double w) => scale == 1 ? w : (w * scale * 2.5).clamp(.6, w);
   final double amp;
   final List<double> trail;
 
@@ -1303,13 +1275,13 @@ class _VoiceBlob extends CustomPainter {
     // Echo rings.
     for (var k = 0; k < 2; k++) {
       final g = ((t * .6 + k * .5) % 1);
-      final r = base + 10 * scale + g * (size.shortestSide * .26) * (.4 + amp);
+      final r = base + 10 + g * (size.shortestSide * .26) * (.4 + amp);
       canvas.drawCircle(
           c,
           r,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = _w(1)
+            ..strokeWidth = 1
             ..color = Color.fromRGBO(255, 255, 255, (1 - g) * (.10 + .30 * amp)));
     }
     // Fluid edge driven by the recent mic levels, layered twice.
@@ -1320,7 +1292,7 @@ class _VoiceBlob extends CustomPainter {
         final a = i / n * math.pi * 2;
         final h = trail[(i * trail.length ~/ n) % trail.length];
         final wob = math.sin(a * 3 + t * 2.2 + layer) * .5 + math.sin(a * 5 - t * 3.1) * .3 + math.sin(a * 7 + t * 1.3) * .2;
-        final r = base + (6 + (8 + 26 * h) * (.6 + .4 * wob) * (layer == 0 ? 1 : .7)) * scale;
+        final r = base + 6 + (8 + 26 * h) * (.6 + .4 * wob) * (layer == 0 ? 1 : .7);
         final p = c + Offset(math.cos(a), math.sin(a)) * r;
         i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
       }
@@ -1333,7 +1305,7 @@ class _VoiceBlob extends CustomPainter {
           path,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = _w(layer == 0 ? 1.2 : 1.6)
+            ..strokeWidth = layer == 0 ? 1.2 : 1.6
             ..color = Color.fromRGBO(255, 255, 255, layer == 0 ? .35 + .3 * amp : .55 + .4 * amp));
     }
   }
