@@ -20,6 +20,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../data/models.dart';
+import '../data/settings.dart';
 import '../features/economy/economy_api.dart';
 import '../features/economy/reward_fx.dart' show reportEarn;
 import '../data/word_devanagari.dart';
@@ -53,6 +54,11 @@ enum _PracticeStatus {
 }
 
 const _sessionLength = 29;
+
+/// Still mode (or the phone's own "remove animations"): show the finished
+/// frame instead of playing an animation.
+bool motionHeld(BuildContext context) =>
+    !Settings.instance.fashionPlus || (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
 
 const _practiceOrbClip = 'assets/video/practice-orb.mp4';
 const _storeMark = 'assets/store/nowssb-bag-headphones.webp';
@@ -188,6 +194,23 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
 
   bool get _cardShown => _staged && _counted && _count == null;
 
+  // The instruction drop at the top of the sheet: plays once per opening.
+  late final AnimationController _drop =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1150));
+  bool _dropStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_dropStarted) return;
+    _dropStarted = true;
+    if (motionHeld(context)) {
+      _drop.value = 1;
+    } else {
+      _drop.forward();
+    }
+  }
+
   bool get _staged => widget.pack != null && widget.stage != null;
 
   @override
@@ -245,6 +268,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     _spin.dispose();
     _recorder.dispose();
     _sayClock.dispose();
+    _drop.dispose();
     super.dispose();
   }
 
@@ -760,6 +784,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                           onTap: () {},
                           child: _BlackTab(
                             status: _statusLabel,
+                            intro: _staged ? _DropIntro(progress: _drop) : null,
                             message: _message,
                             holding: _holding,
                             startLabel: _staged
@@ -770,7 +795,15 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                 : _count != null
                                     ? _Countdown(n: _count!, tick: const Duration(milliseconds: 450))
                                     : (_holding || _status == _PracticeStatus.recording)
-                                        ? _ListeningRing(level: _level)
+                                        ? Stack(
+                                            key: const ValueKey('practice-listening-centre'),
+                                            alignment: Alignment.center,
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              _ListeningRing(level: _level),
+                                              const Positioned.fill(child: _CountBurst()),
+                                            ],
+                                          )
                                         : null,
                             live: (_holding || _status == _PracticeStatus.recording) && _count == null
                                 ? const _OrbFilm(size: 26, key: ValueKey('practice-live-orb'))
@@ -931,7 +964,12 @@ class _BlackTab extends StatelessWidget {
     this.centre,
     this.header,
     this.live,
+    this.intro,
   });
+
+  /// Two instructions under the PRACTICE header: a drop falls in, splashes
+  /// and opens into a slim glass bar as wide as the buttons.
+  final Widget? intro;
 
   /// Small live voice bars to the right of LISTENING.
   final Widget? live;
@@ -1025,6 +1063,11 @@ class _BlackTab extends StatelessWidget {
             ],
           ),
           if (result == null) ...[
+          if (intro != null) ...[
+            const SizedBox(height: 10),
+            intro!,
+            const SizedBox(height: 10),
+          ],
           const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1051,7 +1094,25 @@ class _BlackTab extends StatelessWidget {
             header!(false),
           ],
           const SizedBox(height: 8),
-          SizedBox(height: 132, child: Center(child: centre ?? const _OrbFilm())),
+          SizedBox(
+            height: 132,
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: Duration(milliseconds: motionHeld(context) ? 0 : 320),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                // The countdown leaves by bursting outwards.
+                transitionBuilder: (child, a) => FadeTransition(
+                  opacity: a,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: child is _Countdown ? 1.3 : .86, end: 1).animate(a),
+                    child: child,
+                  ),
+                ),
+                child: centre ?? const _OrbFilm(),
+              ),
+            ),
+          ),
           const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -1314,58 +1375,496 @@ class _VoiceBlob extends CustomPainter {
   bool shouldRepaint(_VoiceBlob o) => true;
 }
 
-/// 3-2-1: each number pops in, and a thin ring runs down around it.
-class _Countdown extends StatelessWidget {
+/// 3-2-1: a perfect circle. Each number flips in while a white arc sweeps
+/// round with a glowing tip, a soft ripple pulses out on every count,
+/// silver specks orbit the ring and a faint glow breathes behind it. Still
+/// mode shows the plain ring and number.
+class _Countdown extends StatefulWidget {
   const _Countdown({required this.n, required this.tick});
   final int n;
   final Duration tick;
 
   @override
+  State<_Countdown> createState() => _CountdownState();
+}
+
+class _CountdownState extends State<_Countdown> with TickerProviderStateMixin {
+  late final AnimationController _beat = AnimationController(vsync: this, duration: widget.tick);
+  late final AnimationController _loop =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+  bool _held = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _held = motionHeld(context);
+    if (_held) {
+      _beat.value = 1;
+      _loop.stop();
+    } else {
+      if (!_beat.isAnimating && _beat.value == 0) _beat.forward();
+      if (!_loop.isAnimating) _loop.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(_Countdown old) {
+    super.didUpdateWidget(old);
+    if (old.n != widget.n && !_held) _beat.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _beat.dispose();
+    _loop.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      key: const ValueKey('practice-countdown'),
-      width: 150,
-      height: 150,
-      child: TweenAnimationBuilder<double>(
-        key: ValueKey('cd-ring-$n'),
-        tween: Tween(begin: 1, end: 0),
-        duration: tick,
-        builder: (_, v, child) => CustomPaint(painter: _CountRing(v), child: child),
-        child: Center(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            transitionBuilder: (child, a) => FadeTransition(
-              opacity: a,
-              child: ScaleTransition(scale: Tween(begin: 1.6, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
+    return LayoutBuilder(builder: (context, c) {
+      // Always square, whatever room the sheet gives it.
+      final side = math.min(124.0, math.min(c.maxWidth, c.maxHeight));
+      return SizedBox.square(
+        key: const ValueKey('practice-countdown'),
+        dimension: side,
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: _CountFx(beat: _beat, loop: _loop, held: _held),
+            child: Center(
+              child: SizedBox.square(
+                dimension: side * .62,
+                child: FittedBox(
+                  child: AnimatedSwitcher(
+                    duration: Duration(milliseconds: _held ? 0 : 300),
+                    switchInCurve: Curves.easeOutBack,
+                    switchOutCurve: Curves.easeIn,
+                    transitionBuilder: (child, a) => AnimatedBuilder(
+                      animation: a,
+                      child: child,
+                      builder: (_, child) {
+                        final v = a.value;
+                        return Opacity(
+                          opacity: v.clamp(0.0, 1.0),
+                          child: Transform(
+                            alignment: Alignment.center,
+                            transform: Matrix4.identity()
+                              ..setEntry(3, 2, .002)
+                              ..rotateX((1 - v) * -1.1)
+                              ..scale(.7 + .3 * v, .7 + .3 * v),
+                            child: child,
+                          ),
+                        );
+                      },
+                    ),
+                    child: Text('${widget.n}',
+                        key: ValueKey('cd-${widget.n}'),
+                        textScaler: TextScaler.noScaling,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 64,
+                          fontWeight: FontWeight.w200,
+                          height: 1,
+                          shadows: [Shadow(color: Color(0x66FFFFFF), blurRadius: 18)],
+                        )),
+                  ),
+                ),
+              ),
             ),
-            child: Text('$n',
-                key: ValueKey('cd-$n'),
-                style: const TextStyle(color: Colors.white, fontSize: 76, fontWeight: FontWeight.w200, height: 1)),
           ),
         ),
+      );
+    });
+  }
+}
+
+class _CountFx extends CustomPainter {
+  _CountFx({required this.beat, required this.loop, required this.held}) : super(repaint: Listenable.merge([beat, loop]));
+  final Animation<double> beat;
+  final Animation<double> loop;
+  final bool held;
+
+  static const _silver = Color(0xFFD9D9DE);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2 - 12;
+    final b = held ? 1.0 : beat.value;
+    final l = held ? 0.0 : loop.value;
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = const Color(0x1FFFFFFF);
+    if (held) {
+      canvas.drawCircle(c, r, track..color = const Color(0xCCFFFFFF));
+      return;
+    }
+    // Breathing glow behind the ring.
+    final breath = .5 + .5 * math.sin(l * math.pi * 2);
+    canvas.drawCircle(
+        c,
+        r * 1.05,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            Color.fromRGBO(255, 255, 255, .07 + .06 * breath),
+            const Color(0x00FFFFFF),
+          ]).createShader(Rect.fromCircle(center: c, radius: r * 1.05)));
+    canvas.drawCircle(c, r, track);
+    // Ripples on each count: one out, one in.
+    final e = Curves.easeOutCubic.transform(b);
+    canvas.drawCircle(
+        c,
+        r + 4 + 12 * e,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6 * (1 - b) + .4
+          ..color = Color.fromRGBO(255, 255, 255, .42 * (1 - b)));
+    canvas.drawCircle(
+        c,
+        r * (1 - .22 * e),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = Color.fromRGBO(255, 255, 255, .16 * (1 - b)));
+    // The sweep, with a soft glow under it.
+    final sweep = math.pi * 2 * Curves.easeInOut.transform(b);
+    final arcRect = Rect.fromCircle(center: c, radius: r);
+    canvas.drawArc(
+        arcRect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6
+          ..strokeCap = StrokeCap.round
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5)
+          ..color = const Color(0x59FFFFFF));
+    canvas.drawArc(
+        arcRect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.4
+          ..strokeCap = StrokeCap.round
+          ..shader = SweepGradient(
+            transform: const GradientRotation(-math.pi / 2),
+            colors: const [Color(0x33FFFFFF), _silver, Colors.white],
+            stops: [0, .55 * math.max(.01, sweep / (math.pi * 2)), math.max(.02, sweep / (math.pi * 2))],
+          ).createShader(arcRect));
+    // Glowing tip.
+    final a = -math.pi / 2 + sweep;
+    final tip = c + Offset(math.cos(a), math.sin(a)) * r;
+    canvas.drawCircle(
+        tip,
+        9,
+        Paint()
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7)
+          ..color = const Color(0x99FFFFFF));
+    canvas.drawCircle(tip, 3.2, Paint()..color = Colors.white);
+    // Orbiting silver specks.
+    for (var i = 0; i < 16; i++) {
+      final dir = i.isEven ? 1.0 : -.6;
+      final ang = i / 16 * math.pi * 2 + l * math.pi * 2 * dir;
+      final wob = math.sin(l * math.pi * 6 + i * 1.7);
+      final pr = r + 7 + 3 * wob;
+      final tw = .5 + .5 * math.sin(l * math.pi * 2 * 3 + i * .37 * math.pi * 2);
+      canvas.drawCircle(
+          c + Offset(math.cos(ang), math.sin(ang)) * pr,
+          .7 + .9 * tw,
+          Paint()..color = _silver.withValues(alpha: .12 + .5 * tw));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CountFx o) => o.held != held;
+}
+
+/// The last count bursting into the listening state: a ring flies out and
+/// silver sparks scatter, once.
+class _CountBurst extends StatefulWidget {
+  const _CountBurst();
+
+  @override
+  State<_CountBurst> createState() => _CountBurstState();
+}
+
+class _CountBurstState extends State<_CountBurst> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (motionHeld(context)) {
+      _c.value = 1;
+    } else if (_c.value == 0 && !_c.isAnimating) {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: CustomPaint(key: const ValueKey('practice-burst'), painter: _BurstFx(_c)),
+      );
+}
+
+class _BurstFx extends CustomPainter {
+  _BurstFx(this.t) : super(repaint: t);
+  final Animation<double> t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = t.value;
+    if (v >= 1) return;
+    final c = size.center(Offset.zero);
+    final e = Curves.easeOutCubic.transform(v);
+    final r0 = size.shortestSide / 2 - 12;
+    canvas.drawCircle(
+        c,
+        r0 + 30 * e,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5 * (1 - v) + .3
+          ..color = Color.fromRGBO(255, 255, 255, .7 * (1 - v)));
+    canvas.drawCircle(
+        c,
+        r0 * (.6 + .9 * e),
+        Paint()
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 8
+          ..color = Color.fromRGBO(255, 255, 255, .18 * (1 - v)));
+    for (var i = 0; i < 18; i++) {
+      final a = i / 18 * math.pi * 2 + (i.isEven ? .1 : -.08);
+      final d0 = r0 * (.9 + .25 * e), d1 = d0 + 6 + 10 * (1 - v) * (i % 3 == 0 ? 1.6 : 1);
+      final dir = Offset(math.cos(a), math.sin(a));
+      canvas.drawLine(
+          c + dir * d0,
+          c + dir * d1,
+          Paint()
+            ..strokeWidth = 1.4
+            ..strokeCap = StrokeCap.round
+            ..color = const Color(0xFFE4E4E8).withValues(alpha: (1 - v) * .9));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BurstFx o) => false;
+}
+
+/// Two plain instructions at the top of the sheet. When it opens a drop
+/// falls in, splashes, and opens out into a slim glass bar as wide as the
+/// buttons; the two lines then take turns inside it.
+class _DropIntro extends StatefulWidget {
+  const _DropIntro({required this.progress});
+  final Animation<double> progress;
+
+  static const lines = ['Listen to the word first', 'Say it when the circle ends'];
+
+  @override
+  State<_DropIntro> createState() => _DropIntroState();
+}
+
+class _DropIntroState extends State<_DropIntro> {
+  int _line = 0;
+  Timer? _swap;
+
+  @override
+  void initState() {
+    super.initState();
+    _swap = Timer.periodic(const Duration(milliseconds: 2600), (_) {
+      if (mounted && widget.progress.value >= 1) setState(() => _line = (_line + 1) % _DropIntro.lines.length);
+    });
+  }
+
+  @override
+  void dispose() {
+    _swap?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const h = 44.0;
+    return SizedBox(
+      key: const ValueKey('practice-drop-intro'),
+      width: double.infinity,
+      height: h,
+      child: AnimatedBuilder(
+        animation: widget.progress,
+        builder: (context, _) {
+          final t = widget.progress.value;
+          final o = ((t - .72) / .2).clamp(0.0, 1.0);
+          return Stack(clipBehavior: Clip.none, children: [
+            if (o < 1) Positioned.fill(child: CustomPaint(painter: _DropFx(t, 1 - o))),
+            if (o > 0)
+              Positioned.fill(
+                child: Opacity(
+                  opacity: o,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          color: const Color(0x1AFFFFFF),
+                          border: Border.all(color: const Color(0x38FFFFFF)),
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0x26FFFFFF), Color(0x08FFFFFF)],
+                          ),
+                        ),
+                        child: Container(
+                          key: const ValueKey('practice-drop-bar'),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xB3000000),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0x14FFFFFF)),
+                          ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 380),
+                            transitionBuilder: (child, a) => FadeTransition(
+                              opacity: a,
+                              child: SlideTransition(
+                                position: Tween<Offset>(begin: const Offset(0, .5), end: Offset.zero).animate(a),
+                                child: child,
+                              ),
+                            ),
+                            child: _InstructionLine(key: ValueKey('practice-tip-$_line'), n: _line + 1, text: _DropIntro.lines[_line]),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ]);
+        },
       ),
     );
   }
 }
 
-class _CountRing extends CustomPainter {
-  _CountRing(this.v);
-  final double v;
+class _InstructionLine extends StatelessWidget {
+  const _InstructionLine({super.key, required this.n, required this.text});
+  final int n;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      Container(
+        width: 18,
+        height: 18,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+        child: Text('$n',
+            textScaler: TextScaler.noScaling,
+            style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w800, height: 1)),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(text,
+              maxLines: 1,
+              style: const TextStyle(color: Color(0xF2FFFFFF), fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: .2)),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _DropFx extends CustomPainter {
+  _DropFx(this.t, this.fade);
+  final double t;
+  final double fade;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final r = (Offset.zero & size).deflate(6);
-    canvas.drawArc(r, 0, math.pi * 2, false, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = const Color(0x1AFFFFFF));
-    canvas.drawArc(r, -math.pi / 2, math.pi * 2 * v, false, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round
-      ..color = Colors.white);
+    final c = Offset(size.width / 2, size.height / 2);
+    final fall = (t / .32).clamp(0.0, 1.0);
+    final splash = ((t - .32) / .22).clamp(0.0, 1.0);
+    final morph = Curves.easeOutCubic.transform(((t - .4) / .4).clamp(0.0, 1.0));
+    // 1. The drop falls in and squashes as it lands.
+    if (t < .42) {
+      final y = -34 + (c.dy + 34) * Curves.easeIn.transform(fall);
+      final squash = Curves.easeOut.transform(splash);
+      final sx = (1 - .25 * fall * (1 - splash)) * (1 + .7 * squash);
+      final sy = (1 + .35 * fall * (1 - splash)) * (1 - .55 * squash);
+      final op = 1 - ((t - .34) / .08).clamp(0.0, 1.0);
+      canvas.save();
+      canvas.translate(c.dx, y);
+      canvas.scale(sx, sy);
+      const rr = 7.0;
+      final drop = Path()
+        ..moveTo(0, -rr * 2.1)
+        ..cubicTo(rr * .5, -rr * 1.2, rr, -rr * .4, rr, rr * .1)
+        ..arcToPoint(const Offset(-rr, rr * .1), radius: const Radius.circular(rr), clockwise: true)
+        ..cubicTo(-rr, -rr * .4, -rr * .5, -rr * 1.2, 0, -rr * 2.1)
+        ..close();
+      canvas.drawPath(
+          drop,
+          Paint()
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
+            ..color = Color.fromRGBO(255, 255, 255, .35 * op));
+      canvas.drawPath(
+          drop,
+          Paint()
+            ..shader = const RadialGradient(
+              center: Alignment(-.35, -.2),
+              colors: [Colors.white, Color(0xFFBDBDC4), Color(0xFF6E6E76)],
+              stops: [0, .55, 1],
+            ).createShader(Rect.fromCircle(center: Offset.zero, radius: rr * 1.6))
+            ..color = Colors.white.withValues(alpha: op));
+      canvas.drawCircle(const Offset(-rr * .35, -rr * .2), 1.6, Paint()..color = Color.fromRGBO(255, 255, 255, .9 * op));
+      canvas.restore();
+    }
+    // 2. Splash: a ripple and a few droplets.
+    if (splash > 0 && splash < 1) {
+      final e = Curves.easeOutCubic.transform(splash);
+      canvas.drawOval(
+          Rect.fromCenter(center: c, width: 16 + 120 * e, height: (16 + 120 * e) * .26),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.4
+            ..color = Color.fromRGBO(255, 255, 255, .55 * (1 - splash) * fade));
+      for (var i = 0; i < 6; i++) {
+        final dx = (i - 2.5) * 9 * e;
+        final dy = -18 * math.sin(math.pi * splash) * (1 - (i - 2.5).abs() / 4);
+        canvas.drawCircle(c + Offset(dx, dy), 1.8 * (1 - splash) + .4,
+            Paint()..color = Color.fromRGBO(230, 230, 235, (1 - splash) * fade));
+      }
+    }
+    // 3. It opens out into the slim bar.
+    if (morph > 0) {
+      final w = 14 + (size.width - 14) * morph;
+      final h = 14 + (size.height - 14) * morph;
+      final rect = RRect.fromRectAndRadius(Rect.fromCenter(center: c, width: w, height: h), Radius.circular(7 + 9 * morph));
+      canvas.drawRRect(rect, Paint()..color = Color.fromRGBO(255, 255, 255, (.18 - .08 * morph) * fade));
+      canvas.drawRRect(
+          rect,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1
+            ..color = Color.fromRGBO(255, 255, 255, .6 * fade));
+    }
   }
 
   @override
-  bool shouldRepaint(_CountRing o) => o.v != v;
+  bool shouldRepaint(_DropFx o) => o.t != t || o.fade != fade;
 }
