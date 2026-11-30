@@ -20,6 +20,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../widgets/user_avatar.dart';
+
 import '../data/app_haptics.dart';
 import '../data/content.dart';
 import '../data/firebase.dart';
@@ -553,6 +555,7 @@ class _ProfileInfo extends ChangeNotifier {
         photo = p;
         notifyListeners();
       }
+      unawaited(ProfilePhoto.instance.refresh());
     } catch (_) {}
   }
 }
@@ -655,38 +658,14 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _ProfileInfo.instance,
-      builder: (context, _) {
-        final info = _ProfileInfo.instance;
-        final letter =
-            info.name.isEmpty ? 'N' : info.name.characters.first.toUpperCase();
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(size * 0.28),
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: info.photo.startsWith('http')
-                ? Image.network(info.photo,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _letter(letter))
-                : _letter(letter),
-          ),
-        );
-      },
+    return UserAvatar(
+      size: size,
+      openProfile: false,
+      backgroundColor: Colors.white,
+      borderRadius: BorderRadius.circular(size * 0.28),
+      semanticLabel: 'Profile photo',
     );
   }
-
-  Widget _letter(String l) => ColoredBox(
-        color: Colors.white,
-        child: Center(
-          child: Text(l,
-              style: TextStyle(
-                  color: const Color(0xFF0B0B10),
-                  fontSize: size * 0.44,
-                  fontWeight: FontWeight.w800)),
-        ),
-      );
 }
 
 /// Rounded-square avatar, "Hi!" and the name in bold.

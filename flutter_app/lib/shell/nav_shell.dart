@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/tokens.dart';
 import 'shell_back.dart';
+import 'open_profile.dart';
 import 'tablet_frame.dart';
 import '../data/settings.dart';
 import '../data/content.dart';
@@ -49,7 +50,20 @@ class NavShell extends StatefulWidget {
 /// Lets any screen move the shell to another destination without knowing how
 /// the shell is built. The home's sections use it: pressing "Enter the Store"
 /// goes to the Store tab rather than nowhere.
+bool _installOpenUserProfile() {
+  kOpenUserProfile ??= (context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ProfileScreen()),
+    );
+  };
+  return true;
+}
+
+// ignore: unused_element
+final _openProfileInstalled = _installOpenUserProfile();
+
 class NavScope extends InheritedWidget {
+
   const NavScope({super.key, required this.go, required super.child});
 
   /// 0 Connect · 1 Practice · 2 Library · 3 Store · 4 Profile

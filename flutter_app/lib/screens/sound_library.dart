@@ -41,6 +41,7 @@ import 'notifications_sheet.dart';
 import 'practice.dart';
 import 'practice_player.dart';
 import 'profile.dart';
+import '../widgets/user_avatar.dart';
 import 'store.dart';
 import 'store/meaning_store.dart';
 import 'currently_playing_album.dart';
@@ -1687,17 +1688,11 @@ class _SlmHead extends StatelessWidget {
                 GestureDetector(
                   onTap: onProfile,
                   behavior: HitTestBehavior.opaque,
-                  child: CircleAvatar(
-                    radius: 14,
-                    backgroundColor: const Color(0x33FFFFFF),
-                    child: EditableLabel('sound_library.SlmHead',
-                      'N',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                  child: const UserAvatar(
+                    key: ValueKey('library-avatar'),
+                    size: 28,
+                    openProfile: false,
+                    semanticLabel: 'Profile photo',
                   ),
                 ),
                 const SizedBox(width: 8),

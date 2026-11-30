@@ -30,6 +30,7 @@ import '../../data/firebase.dart';
 import '../../screens/notifications_sheet.dart' show showNotificationsSheet;
 import '../../widgets/nwsb_coin_fly.dart' show NwsbCoinDisc;
 import '../../widgets/nwsb_icon.dart';
+import '../../widgets/user_avatar.dart';
 
 // ─── tokens (lifted from GlassWrap / HeroGlassRecipe / restyle_kit) ────────
 
@@ -74,13 +75,6 @@ String? earnFirstName() {
 String earnHey() {
   final n = earnFirstName();
   return n == null ? 'Hey there' : 'Hey, $n';
-}
-
-String? _photo() {
-  if (debugEarnPhoto != null) return debugEarnPhoto!.isEmpty ? null : debugEarnPhoto;
-  if (!NwsbFirebase.ready) return null;
-  final p = FirebaseAuth.instance.currentUser?.photoURL ?? '';
-  return p.isEmpty ? null : p;
 }
 
 // ─── circles and the top bar ───────────────────────────────────────────────
@@ -177,32 +171,23 @@ class EarnBackSquare extends StatelessWidget {
   Widget build(BuildContext context) => EarnCircleButton(icon: Icons.arrow_back_rounded, label: 'Back', onTap: onTap);
 }
 
-/// The round avatar: the account photo, else the initial, on white.
+/// The round avatar: the Profile photo, or the default picture, on white.
+/// Tapping it opens Profile so the photo can be changed.
 class EarnAvatar extends StatelessWidget {
   const EarnAvatar({super.key, this.size = 42, this.name});
   final double size;
   final String? name;
   @override
   Widget build(BuildContext context) {
-    final n = (name ?? earnFirstName() ?? '').trim();
-    final initial = Text(n.isEmpty ? 'N' : n.characters.first.toUpperCase(),
-        style: TextStyle(color: kEarnInk, fontSize: size * 0.42, fontWeight: FontWeight.w800, height: 1));
-    final url = _photo();
-    return Container(
+    final who = (name ?? earnFirstName() ?? '').trim();
+    return UserAvatar(
       key: const ValueKey('earn-avatar'),
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0x66FFFFFF), width: 2),
-        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 6))],
-      ),
-      child: url == null
-          ? initial
-          : Image.network(url, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => initial),
+      size: size,
+      semanticLabel: who.isEmpty ? 'Profile photo' : 'Profile photo, $who',
+      overrideUrl: debugEarnPhoto,
+      border: Border.all(color: const Color(0x66FFFFFF), width: 2),
+      backgroundColor: Colors.white,
+      shadows: const [BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 6))],
     );
   }
 }

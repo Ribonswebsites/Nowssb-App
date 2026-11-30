@@ -23,6 +23,7 @@ import '../media/video_pool.dart';
 import '../data/firebase.dart';
 import '../data/settings.dart';
 import '../data/app_haptics.dart';
+import '../widgets/user_avatar.dart';
 
 import '../data/cart_bag.dart';
 import '../data/content.dart';
@@ -199,6 +200,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _avatarUrl = _prefs.getString('nwsb_local_photo');
     final localPath = _prefs.getString('nwsb_photo_path');
     if (localPath != null && File(localPath).existsSync()) _photo = File(localPath);
+    ProfilePhoto.instance.bind(
+      path: _photo?.path,
+      url: (_avatarUrl != null && _avatarUrl!.startsWith('http')) ? _avatarUrl : null,
+    );
     if (mounted) setState(() => _loading = false);
   }
 
@@ -368,6 +373,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final local = File(picked.path);
     setState(() => _photo = local);
     await _prefs.setString('nwsb_photo_path', local.path);
+    await ProfilePhoto.instance.setLocalFile(local.path, writePrefs: false);
     _showToast('Profile photo set');
     await _persistPhoto(local);
   }
@@ -445,21 +451,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _avatarUrl = publicUrl;
         // Keep the local File preview until the next load; network URL is the source of truth.
       });
-      try {
-        await user.updatePhotoURL(publicUrl);
-        final db = FirebaseFirestore.instance;
-        await db.doc('users/${user.uid}').set({'photoURL': publicUrl}, SetOptions(merge: true));
-        await db.doc('publicProfiles/${user.uid}').set({
-          'uid': user.uid,
-          'photoURL': publicUrl,
-          'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-      } catch (e) {
-        debugPrint('NowssB profile photo account write: $e');
-        if (mounted) {
-          _showToast('Saved on this phone. Your account photo will update when you are online.');
-        }
-      }
+      await ProfilePhoto.instance.setNetworkUrl(publicUrl, writePrefs: false);
+      // Keep showing the local file until the next load; bind path back.
+      if (_photo != null) ProfilePhoto.instance.bind(path: _photo!.path, url: publicUrl);
+      await _writePhotoToAccount(user, publicUrl);
     } catch (e) {
       debugPrint('NowssB profile photo upload: $e');
       if (mounted) {
@@ -470,7 +465,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  /// Remember the photo URL on the signed-in account (Auth + Firestore).
+  Future<void> _writePhotoToAccount(User user, String publicUrl) async {
+    try {
+      await user.updatePhotoURL(publicUrl);
+      final db = FirebaseFirestore.instance;
+      await db.doc('users/${user.uid}').set({'photoURL': publicUrl}, SetOptions(merge: true));
+      await db.doc('publicProfiles/${user.uid}').set({
+        'uid': user.uid,
+        'photoURL': publicUrl,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint('NowssB profile photo account write: $e');
+      if (mounted) {
+        _showToast('Saved on this phone. Your account photo will update when you are online.');
+      }
+    }
+  }
+
   Future<void> _pickReminder() async {
+
     final value = await showTimePicker(
       context: context,
       initialTime: _reminder,
@@ -629,7 +644,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String get _photoSrc {
     if (_photo != null) return 'file:${_photo!.path}';
     if (_avatarUrl != null && _avatarUrl!.startsWith('http')) return _avatarUrl!;
-    return kPrebuiltAvatars.first;
+    return 'asset:$kDefaultAvatarAsset';
   }
 
   Widget _progressCard({required int streak, required int score, required int words, required int coins, required String photo}) {
@@ -727,16 +742,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _avatarBubble() {
-    final url = (_avatarUrl != null && _avatarUrl!.startsWith('http')) ? _avatarUrl! : kPrebuiltAvatars.first;
-    return Container(
-      width: 52,
-      height: 52,
-      padding: const EdgeInsets.all(2),
-      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-      child: ClipOval(
-        child: _photo != null
-            ? Image.file(_photo!, fit: BoxFit.cover)
-            : CachedNetworkImage(imageUrl: url, fit: BoxFit.cover),
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          UserAvatar(
+            key: const ValueKey('profile-avatar'),
+            size: 52,
+            openProfile: false,
+            onTap: _openPhotoChoices,
+            semanticLabel: 'Change profile photo',
+            backgroundColor: Colors.white,
+            border: Border.all(color: Colors.white, width: 2),
+          ),
+          const Positioned(
+            right: 0,
+            bottom: 0,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: Padding(
+                  padding: EdgeInsets.all(3),
+                  child: Icon(Icons.photo_camera_outlined, size: 12, color: Colors.black),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -819,7 +853,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   height: circle ? 96 : 120,
                   child: preview.startsWith('file:')
                       ? Image.file(File(preview.substring(5)), fit: BoxFit.cover)
-                      : CachedNetworkImage(imageUrl: preview, fit: BoxFit.cover),
+                      : preview.startsWith('asset:')
+                          ? Image.asset(preview.substring(6), fit: BoxFit.cover)
+                          : CachedNetworkImage(imageUrl: preview, fit: BoxFit.cover),
                 ),
               ),
               const SizedBox(height: 14),
@@ -937,7 +973,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _avatarUrl = url;
       _photo = null;
     });
-    _showToast('Avatar set');
+    await ProfilePhoto.instance.setNetworkUrl(url, writePrefs: false);
+    if (NwsbFirebase.ready) {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null && !user.isAnonymous) {
+        await _writePhotoToAccount(user, url);
+      }
+    }
+    _showToast('Profile photo set');
   }
 
   Widget _banner() {
@@ -1034,29 +1077,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Positioned(
                     top: 18,
                     right: 17,
-                    child: GestureDetector(
-                      onTap: _pickPhoto,
-                      child: Container(
-                        width: 76,
-                        height: 76,
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFF0A0A0A),
-                          border: Border.all(color: const Color(0x99E8D5A3), width: 1.2),
-                          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(2, 3))],
-                        ),
-                        child: _photo != null
-                            ? Image.file(_photo!, fit: BoxFit.cover)
-                            : CachedNetworkImage(
-                                imageUrl: (_avatarUrl != null && _avatarUrl!.startsWith('http')) ? _avatarUrl! : kDefaultAvatar,
-                                fit: BoxFit.cover,
-                                errorWidget: (_, __, ___) => Center(child: Text((_nameController.text.trim().isEmpty ? 'P' : _nameController.text.trim().substring(0, 1)).toUpperCase(), style: const TextStyle(fontFamily: _mono, fontSize: 24, fontWeight: FontWeight.w600, color: _text))),
-                              ),
-                      ),
+                    child: UserAvatar(
+                      size: 76,
+                      openProfile: false,
+                      onTap: _openPhotoChoices,
+                      semanticLabel: 'Change profile photo',
+                      backgroundColor: const Color(0xFF0A0A0A),
+                      border: Border.all(color: const Color(0x99E8D5A3), width: 1.2),
+                      shadows: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(2, 3))],
                     ),
                   ),
-                  Positioned(right: 10, bottom: 8, child: _circleButton(asset: 'assets/icons/icon_02.svg', size: 28, onTap: _pickPhoto)),
+                  Positioned(right: 10, bottom: 8, child: _circleButton(asset: 'assets/icons/icon_02.svg', size: 28, onTap: _openPhotoChoices)),
                   const Positioned(left: 8, bottom: 10, child: Text('Set photo', style: TextStyle(color: _accent, fontSize: 11, fontWeight: FontWeight.w700))),
                 ]),
               ),
