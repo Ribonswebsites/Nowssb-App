@@ -1,5 +1,5 @@
 // My progress as the CliniQ profile screen (Ribon, Nov 30): the person cut
-// out on the hero (a prebuilt avatar by default), streak chip, name, Details
+// out on the hero (a neutral portrait by default), streak chip, name, Details
 // pill and three round buttons, three real stats, Select Date with this
 // week's days, a tick ruler of when you practised, Start practice. No fake
 // numbers, sheets close on an outside tap / swipe / back, nothing is cut
@@ -30,7 +30,7 @@ import 'support/test_fonts.dart';
 final _tabs = <int>[];
 var _profileOpened = 0;
 
-Future<void> _mount(WidgetTester t, {double w = 390, double h = 1400, double scale = 1, bool shell = false}) async {
+Future<void> _mount(WidgetTester t, {double w = 390, double h = 1400, double scale = 1, bool shell = false, ProgressLook look = ProgressLook.clinic}) async {
   t.view.physicalSize = Size(w, h);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -38,7 +38,7 @@ Future<void> _mount(WidgetTester t, {double w = 390, double h = 1400, double sca
     theme: ThemeData(fontFamily: 'DM Sans'),
     builder: (c, child) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: child!),
     home: shell
-        ? const TodayProgressScreen()
+        ? TodayProgressScreen(look: look)
         : const Scaffold(backgroundColor: Colors.black, body: SingleChildScrollView(child: TodayProgressBody())),
   ));
   await t.pump();
@@ -107,12 +107,12 @@ void main() {
     ProgressSources.instance.sync();
   }
 
-  testWidgets('new account: prebuilt avatar, real zeros, CliniQ parts', (t) async {
+  testWidgets('new account: default portrait, real zeros, CliniQ parts', (t) async {
     await _mount(t);
     expect(find.byKey(const ValueKey('progress-cutout-default')), findsOneWidget);
     final img = t.widget<Image>(find.byKey(const ValueKey('progress-cutout-default')));
     expect((img.image as AssetImage).assetName, kDefaultAvatarCutAsset);
-    expect(kDefaultAvatarCutAsset, contains('prebuilt_avatar'));
+    expect(kDefaultAvatarCutAsset, contains('progress_default_portrait'));
     expect(_text(t, 'progress-name'), 'Practitioner');
     expect(_text(t, 'progress-status'), contains('0 of 5 done today'));
     expect(_tileText(t, 'progress-streak-chip'), '0');
@@ -219,13 +219,34 @@ void main() {
     expect(find.byKey(const ValueKey('progress-how-sheet')), findsNothing);
   });
 
-  for (final (w, scale) in [(360.0, 1.0), (360.0, 1.3), (390.0, 1.3)]) {
-    testWidgets('fits at $w wide with ${scale}x text (no overflow)', (t) async {
-      await practise(t);
-      EconomyMirror.instance.uid = 'u1';
-      EconomyMirror.instance.coins = 123456;
-      await _mount(t, w: w, h: 1600, scale: scale, shell: true);
-      expect(t.takeException(), isNull);
-    });
+  testWidgets('glass look: black page, white button, no teal or navy', (t) async {
+    await practise(t);
+    await _mount(t, shell: true, look: ProgressLook.glass);
+    final ctx = t.element(find.byKey(const ValueKey('progress-hero')));
+    final p = CqPalette.of(ctx);
+    expect(p.look, ProgressLook.glass);
+    expect(p.button, Colors.white);
+    expect(p.pageBottom, const Color(0xFF000000));
+    for (final c in [p.navy, p.teal, p.lit, p.selFg, p.aqua, p.button]) {
+      expect(c, isNot(CqPalette.clinic.teal));
+      expect(c, isNot(CqPalette.clinic.navy));
+      expect(c, isNot(CqPalette.clinic.button));
+    }
+    // The Details sheet wears the same look.
+    await t.tap(find.byKey(const ValueKey('progress-details')));
+    await _settle(t);
+    expect(CqPalette.of(t.element(find.byKey(const ValueKey('progress-how-sheet')))).look, ProgressLook.glass);
+  });
+
+  for (final look in ProgressLook.values) {
+    for (final (w, scale) in [(360.0, 1.0), (360.0, 1.3), (390.0, 1.3)]) {
+      testWidgets('${look.name}: fits at $w wide with ${scale}x text (no overflow)', (t) async {
+        await practise(t);
+        EconomyMirror.instance.uid = 'u1';
+        EconomyMirror.instance.coins = 123456;
+        await _mount(t, w: w, h: 1600, scale: scale, shell: true, look: look);
+        expect(t.takeException(), isNull);
+      });
+    }
   }
 }

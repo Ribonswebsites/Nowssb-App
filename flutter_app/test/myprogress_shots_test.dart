@@ -55,7 +55,7 @@ Future<void> _shot(WidgetTester t, String name) async {
   });
 }
 
-Future<void> _app(WidgetTester t, {double w = 390, double h = 1240, double scale = 1}) async {
+Future<void> _app(WidgetTester t, {double w = 390, double h = 1240, double scale = 1, ProgressLook look = ProgressLook.clinic}) async {
   t.view.physicalSize = Size(w, h);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -70,7 +70,7 @@ Future<void> _app(WidgetTester t, {double w = 390, double h = 1240, double scale
         child: child ?? const SizedBox(),
       ),
     ),
-    home: const TodayProgressScreen(),
+    home: TodayProgressScreen(look: look),
   ));
   await _settle(t);
   // The page re-reads practice from disk on open; put the test days back.
@@ -162,7 +162,7 @@ void main() {
     await _app(t);
     expect(find.byKey(const ValueKey('progress-cutout-default')), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _shot(t, '01_default_avatar_390');
+    await _shot(t, 'clinic_01_default_portrait_390');
 
     // 2. A custom photo: the phone's cut-out (here the same cut made ahead).
     PhotoCutout.debugCut = ({String? filePath, String? url}) async => sample;
@@ -172,7 +172,7 @@ void main() {
     await _app(t);
     expect(find.byKey(const ValueKey('progress-cutout-photo')), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _shot(t, '02_custom_photo_cutout_390');
+    await _shot(t, 'clinic_02_custom_photo_cutout_390');
 
     // 3. When a photo cannot be cut: soft round fade.
     PhotoCutout.debugCut = ({String? filePath, String? url}) async => null;
@@ -181,7 +181,7 @@ void main() {
     ProfilePhoto.instance.bind(path: 'assets/profile/rails/avatar_b.jpg');
     await _app(t);
     expect(find.byKey(const ValueKey('progress-cutout-fade')), findsOneWidget);
-    await _shot(t, '03_fallback_soft_fade_390');
+    await _shot(t, 'clinic_03_fallback_soft_fade_390');
 
     // 4. 360 wide, text at 1.3x, with the custom cut-out.
     PhotoCutout.debugCut = ({String? filePath, String? url}) async => sample;
@@ -189,12 +189,37 @@ void main() {
     ProfilePhoto.instance.bind(path: mine);
     await _app(t, w: 360, h: 1500, scale: 1.3);
     expect(t.takeException(), isNull);
-    await _shot(t, '04_360_text_1_3x');
+    await _shot(t, 'clinic_04_360_text_1_3x');
 
     // 5. How this page works.
     await _app(t, h: 844);
     await t.tap(find.byKey(const ValueKey('progress-details')));
     await _settle(t, 6);
-    await _shot(t, '05_details_sheet');
+    await _shot(t, 'clinic_05_details_sheet');
+
+    // NowssB Fashion home: the same layout in NowssB glass.
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await _settle(t, 4);
+    PhotoCutout.debugCut = null;
+    ProfilePhoto.debugPath = '';
+    ProfilePhoto.debugUrl = '';
+    ProfilePhoto.instance.resetForTest();
+    ProfilePhoto.debugPath = '';
+    ProfilePhoto.debugUrl = '';
+    await _app(t, look: ProgressLook.glass);
+    expect(t.takeException(), isNull);
+    await _shot(t, 'glass_01_default_portrait_390');
+    PhotoCutout.debugCut = ({String? filePath, String? url}) async => sample;
+    ProfilePhoto.debugPath = mine;
+    ProfilePhoto.instance.bind(path: mine);
+    await _app(t, look: ProgressLook.glass);
+    await _shot(t, 'glass_02_custom_photo_cutout_390');
+    await _app(t, w: 360, h: 1500, scale: 1.3, look: ProgressLook.glass);
+    expect(t.takeException(), isNull);
+    await _shot(t, 'glass_03_360_text_1_3x');
+    await _app(t, h: 844, look: ProgressLook.glass);
+    await t.tap(find.byKey(const ValueKey('progress-details')));
+    await _settle(t, 6);
+    await _shot(t, 'glass_04_details_sheet');
   });
 }

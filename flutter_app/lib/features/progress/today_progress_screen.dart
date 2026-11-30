@@ -14,6 +14,7 @@ library;
 
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -43,42 +44,154 @@ String goalMark(ProgressKind k) => switch (k) {
       ProgressKind.checkin => GoalMarks.checkin,
     };
 
-/// The reference's palette.
-abstract final class CqColors {
-  static const pageTop = Color(0xFFE3ECF1);
-  static const pageBottom = Color(0xFFF8FAFB);
-  static const heroTop = Color(0xFFE4EDF2);
-  static const heroBottom = Color(0xFFC6D6DF);
-  static const navy = Color(0xFF12293A);
-  static const grey = Color(0xFF8A97A3);
-  static const teal = Color(0xFF1B8A9C);
-  static const aqua = Color(0xFFCDEAF0);
-  static const pill = Color(0xFFDCEBF2);
-  static const tile = Color(0xFFF2F6F8);
-  static const tick = Color(0xFFC9D3DA);
-  static const button = Color(0xFF0F3A4A);
-  static const line = Color(0xFFE6ECF0);
+/// Which look My progress wears, chosen by the home that opens it: the
+/// simple (normal) home opens the CliniQ copy, the NowssB Fashion home the
+/// same layout in NowssB glassmorphism.
+enum ProgressLook { clinic, glass }
+
+/// The page's colours for one [ProgressLook].
+class CqPalette {
+  const CqPalette({
+    required this.look,
+    required this.pageTop,
+    required this.pageBottom,
+    required this.heroTop,
+    required this.heroBottom,
+    required this.navy,
+    required this.grey,
+    required this.teal,
+    required this.aqua,
+    required this.selFg,
+    required this.pill,
+    required this.tile,
+    required this.tick,
+    required this.lit,
+    required this.bar,
+    required this.button,
+    required this.buttonFg,
+    required this.line,
+    required this.card,
+    required this.round,
+    required this.edge,
+    required this.sheet,
+    required this.barrier,
+    required this.neo,
+    required this.neoSm,
+  });
+  final ProgressLook look;
+  final Color pageTop, pageBottom, heroTop, heroBottom;
+
+  /// Main text (navy / white), muted text, the accent (teal / white).
+  final Color navy, grey, teal;
+
+  /// Selected date tile and its text.
+  final Color aqua, selFg;
+  final Color pill, tile, tick, lit, bar, button, buttonFg, line;
+
+  /// Card and round-button fill, and their light edge (glass only).
+  final Color card, round;
+  final Color? edge;
+  final Color sheet, barrier;
+  final List<BoxShadow> neo, neoSm;
+
+  bool get glass => look == ProgressLook.glass;
+
+  /// The CliniQ reference's own colours.
+  static const clinic = CqPalette(
+    look: ProgressLook.clinic,
+    pageTop: Color(0xFFE3ECF1),
+    pageBottom: Color(0xFFF8FAFB),
+    heroTop: Color(0xFFE4EDF2),
+    heroBottom: Color(0xFFC6D6DF),
+    navy: Color(0xFF12293A),
+    grey: Color(0xFF8A97A3),
+    teal: Color(0xFF1B8A9C),
+    aqua: Color(0xFFCDEAF0),
+    selFg: Color(0xFF1B8A9C),
+    pill: Color(0xFFDCEBF2),
+    tile: Color(0xFFF2F6F8),
+    tick: Color(0xFFC9D3DA),
+    lit: Color(0xFF1B8A9C),
+    bar: Color(0xFFCDEAF0),
+    button: Color(0xFF0F3A4A),
+    buttonFg: Colors.white,
+    line: Color(0xFFE6ECF0),
+    card: Colors.white,
+    round: Colors.white,
+    edge: null,
+    sheet: Colors.white,
+    barrier: Color(0x6612293A),
+    neo: [
+      BoxShadow(color: Color(0xE6FFFFFF), offset: Offset(-4, -4), blurRadius: 12),
+      BoxShadow(color: Color(0x1F2B4556), offset: Offset(6, 8), blurRadius: 20),
+    ],
+    neoSm: [
+      BoxShadow(color: Color(0xF2FFFFFF), offset: Offset(-2, -2), blurRadius: 6),
+      BoxShadow(color: Color(0x262B4556), offset: Offset(3, 4), blurRadius: 10),
+    ],
+  );
+
+  /// NowssB glassmorphism: black, frosted panes with a light edge, white.
+  static const glassLook = CqPalette(
+    look: ProgressLook.glass,
+    pageTop: Color(0xFF161618),
+    pageBottom: Color(0xFF000000),
+    heroTop: Color(0x2EFFFFFF),
+    heroBottom: Color(0x0DFFFFFF),
+    navy: Colors.white,
+    grey: Color(0xA6FFFFFF),
+    teal: Colors.white,
+    aqua: Color(0xFFE6E7EA),
+    selFg: Color(0xFF0B0B0D),
+    pill: Color(0x24FFFFFF),
+    tile: Color(0x14FFFFFF),
+    tick: Color(0x40FFFFFF),
+    lit: Colors.white,
+    bar: Color(0x33FFFFFF),
+    button: Colors.white,
+    buttonFg: Color(0xFF0B0B0D),
+    line: Color(0x24FFFFFF),
+    card: Color(0x17FFFFFF),
+    round: Color(0x1FFFFFFF),
+    edge: Color(0x38FFFFFF),
+    sheet: Color(0xF2141416),
+    barrier: Color(0x99000000),
+    neo: [
+      BoxShadow(color: Color(0x14FFFFFF), offset: Offset(-3, -3), blurRadius: 10),
+      BoxShadow(color: Color(0xCC000000), offset: Offset(6, 8), blurRadius: 18),
+    ],
+    neoSm: [
+      BoxShadow(color: Color(0x1AFFFFFF), offset: Offset(-2, -2), blurRadius: 6),
+      BoxShadow(color: Color(0xB3000000), offset: Offset(3, 4), blurRadius: 9),
+    ],
+  );
+
+  static CqPalette forLook(ProgressLook l) => l == ProgressLook.glass ? glassLook : clinic;
+
+  static CqPalette of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<CqScope>()?.palette ?? clinic;
+
+  Border? get border => edge == null ? null : Border.all(color: edge!);
 }
 
-/// Soft white neumorphism on the light page.
-const List<BoxShadow> _neo = [
-  BoxShadow(color: Color(0xE6FFFFFF), offset: Offset(-4, -4), blurRadius: 12),
-  BoxShadow(color: Color(0x1F2B4556), offset: Offset(6, 8), blurRadius: 20),
-];
-const List<BoxShadow> _neoSm = [
-  BoxShadow(color: Color(0xF2FFFFFF), offset: Offset(-2, -2), blurRadius: 6),
-  BoxShadow(color: Color(0x262B4556), offset: Offset(3, 4), blurRadius: 10),
-];
+class CqScope extends InheritedWidget {
+  const CqScope({super.key, required this.palette, required super.child});
+  final CqPalette palette;
+  @override
+  bool updateShouldNotify(CqScope old) => old.palette != palette;
+}
 
 const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 class TodayProgressScreen extends StatefulWidget {
-  const TodayProgressScreen({super.key, this.center});
+  const TodayProgressScreen({super.key, this.center, this.look = ProgressLook.clinic});
   final ProgressCenter? center;
 
-  static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TodayProgressScreen()));
+  /// Set by the entry point: the Fashion home passes [ProgressLook.glass].
+  final ProgressLook look;
+
+  static Future<void> open(BuildContext context, {ProgressLook look = ProgressLook.clinic}) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TodayProgressScreen(look: look)));
 
   @override
   State<TodayProgressScreen> createState() => _TodayProgressScreenState();
@@ -94,13 +207,18 @@ class _TodayProgressScreenState extends State<TodayProgressScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => CqScope(
+        palette: CqPalette.forLook(widget.look),
+        child: Builder(builder: _page),
+      );
+
+  Widget _page(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: CqColors.pageBottom,
+      backgroundColor: CqPalette.of(context).pageBottom,
       body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [CqColors.pageTop, CqColors.pageBottom]),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [CqPalette.of(context).pageTop, CqPalette.of(context).pageBottom]),
         ),
         child: SafeArea(
           bottom: false,
@@ -129,15 +247,17 @@ class _TodayProgressScreenState extends State<TodayProgressScreen> {
 
 /// "How this page works" / Details, in plain words. Closes on an outside
 /// tap, a swipe down and back.
-Future<void> showProgressHowItWorks(BuildContext context, {List<(String, String)> numbers = const []}) => showModalBottomSheet<void>(
+Future<void> showProgressHowItWorks(BuildContext context, {List<(String, String)> numbers = const []}) {
+  final pal = CqPalette.of(context);
+  return showModalBottomSheet<void>(
       context: context,
       isDismissible: true,
       enableDrag: true,
       useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: const Color(0x6612293A),
-      builder: (context) {
+      barrierColor: pal.barrier,
+      builder: (context) => CqScope(palette: pal, child: Builder(builder: (context) {
         final bottom = MediaQuery.paddingOf(context).bottom;
         const rows = [
           ('Your photo', 'Your Profile photo with the background taken out. Change it on Profile.'),
@@ -149,28 +269,29 @@ Future<void> showProgressHowItWorks(BuildContext context, {List<(String, String)
         return Container(
           key: const ValueKey('progress-how-sheet'),
           padding: EdgeInsets.fromLTRB(22, 10, 22, 22 + bottom),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          decoration: BoxDecoration(
+            color: CqPalette.of(context).sheet,
+            border: CqPalette.of(context).glass ? Border(top: BorderSide(color: CqPalette.of(context).edge!)) : null,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: CqColors.tick, borderRadius: BorderRadius.circular(2)))),
+              Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: CqPalette.of(context).tick, borderRadius: BorderRadius.circular(2)))),
               const SizedBox(height: 16),
-              const Text('Details', style: TextStyle(color: CqColors.navy, fontSize: 20, fontWeight: FontWeight.w800)),
+              Text('Details', style: TextStyle(color: CqPalette.of(context).navy, fontSize: 20, fontWeight: FontWeight.w800)),
               const SizedBox(height: 6),
-              const Text('Your practice at a glance. The numbers fill in by themselves as you practise.',
-                  style: TextStyle(color: CqColors.grey, fontSize: 13, height: 1.4)),
+              Text('Your practice at a glance. The numbers fill in by themselves as you practise.',
+                  style: TextStyle(color: CqPalette.of(context).grey, fontSize: 13, height: 1.4)),
               if (numbers.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 for (final n in numbers)
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CqColors.line))),
+                    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: CqPalette.of(context).line))),
                     child: Row(children: [
-                      Expanded(child: Text(n.$1, style: const TextStyle(color: CqColors.grey, fontSize: 13))),
+                      Expanded(child: Text(n.$1, style: TextStyle(color: CqPalette.of(context).grey, fontSize: 13))),
                       const SizedBox(width: 10),
-                      Flexible(child: Text(n.$2, textAlign: TextAlign.right, style: const TextStyle(color: CqColors.navy, fontSize: 13.5, fontWeight: FontWeight.w700))),
+                      Flexible(child: Text(n.$2, textAlign: TextAlign.right, style: TextStyle(color: CqPalette.of(context).navy, fontSize: 13.5, fontWeight: FontWeight.w700))),
                     ]),
                   ),
               ],
@@ -179,16 +300,17 @@ Future<void> showProgressHowItWorks(BuildContext context, {List<(String, String)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(r.$1, style: const TextStyle(color: CqColors.navy, fontSize: 14, fontWeight: FontWeight.w700)),
+                    Text(r.$1, style: TextStyle(color: CqPalette.of(context).navy, fontSize: 14, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 3),
-                    Text(r.$2, style: const TextStyle(color: CqColors.grey, fontSize: 13, height: 1.4)),
+                    Text(r.$2, style: TextStyle(color: CqPalette.of(context).grey, fontSize: 13, height: 1.4)),
                   ]),
                 ),
             ]),
           ),
         );
-      },
+      })),
     );
+}
 
 /// The page content (split out so tests can render it without the button).
 class TodayProgressBody extends StatefulWidget {
@@ -366,11 +488,11 @@ class _TodayProgressBodyState extends State<TodayProgressBody> {
           key: const ValueKey('progress-date-card'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              const Expanded(child: Text('Select Date', style: TextStyle(color: CqColors.navy, fontSize: 16, fontWeight: FontWeight.w700))),
+              Expanded(child: Text('Select Date', style: TextStyle(color: CqPalette.of(context).navy, fontSize: 16, fontWeight: FontWeight.w700))),
               _Chevron(key: const ValueKey('progress-days-prev'), left: true, onTap: () => _shiftWindow(-4)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Text(_months[_day.month - 1], key: const ValueKey('progress-month'), style: const TextStyle(color: CqColors.navy, fontSize: 13.5, fontWeight: FontWeight.w600)),
+                child: Text(_months[_day.month - 1], key: ValueKey('progress-month'), style: TextStyle(color: CqPalette.of(context).navy, fontSize: 13.5, fontWeight: FontWeight.w600)),
               ),
               _Chevron(key: const ValueKey('progress-days-next'), left: false, onTap: _windowEnd.isBefore(today) ? () => _shiftWindow(4) : null),
             ]),
@@ -393,7 +515,7 @@ class _TodayProgressBodyState extends State<TodayProgressBody> {
               ],
             ]),
             const SizedBox(height: 12),
-            Text(daySummary, key: const ValueKey('progress-day-summary'), style: const TextStyle(color: CqColors.grey, fontSize: 12.5, fontWeight: FontWeight.w600)),
+            Text(daySummary, key: ValueKey('progress-day-summary'), style: TextStyle(color: CqPalette.of(context).grey, fontSize: 12.5, fontWeight: FontWeight.w600)),
           ]),
         );
 
@@ -401,9 +523,9 @@ class _TodayProgressBodyState extends State<TodayProgressBody> {
           key: const ValueKey('progress-time-card'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              const Expanded(child: Text('Select Time', style: TextStyle(color: CqColors.navy, fontSize: 16, fontWeight: FontWeight.w700))),
+              Expanded(child: Text('Select Time', style: TextStyle(color: CqPalette.of(context).navy, fontSize: 16, fontWeight: FontWeight.w700))),
               Text(dayMins > 0 || dayWords > 0 ? '$dayMins min practised' : 'Nothing yet',
-                  key: const ValueKey('progress-time-total'), style: const TextStyle(color: CqColors.teal, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  key: ValueKey('progress-time-total'), style: TextStyle(color: CqPalette.of(context).teal, fontSize: 12.5, fontWeight: FontWeight.w700)),
             ]),
             const SizedBox(height: 14),
             CqTickRuler(
@@ -452,13 +574,14 @@ class CqHero extends StatelessWidget {
       return Container(
         key: const ValueKey('progress-hero'),
         height: h,
-        decoration: BoxDecoration(borderRadius: r, boxShadow: _neo),
+        decoration: BoxDecoration(borderRadius: r, boxShadow: CqPalette.of(context).neo),
+        foregroundDecoration: BoxDecoration(borderRadius: r, border: CqPalette.of(context).border),
         child: ClipRRect(
           borderRadius: r,
           child: Stack(fit: StackFit.expand, children: [
-            const DecoratedBox(
+            DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [CqColors.heroTop, CqColors.heroBottom]),
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [CqPalette.of(context).heroTop, CqPalette.of(context).heroBottom]),
               ),
             ),
             Positioned(
@@ -486,12 +609,12 @@ class CqHero extends StatelessWidget {
                 Container(
                   key: const ValueKey('progress-streak-chip'),
                   padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999), boxShadow: _neoSm),
+                  decoration: BoxDecoration(color: CqPalette.of(context).round, border: CqPalette.of(context).border, borderRadius: BorderRadius.circular(999), boxShadow: CqPalette.of(context).neoSm),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.star_rounded, size: 15, color: CqColors.teal),
+                    Icon(Icons.star_rounded, size: 15, color: CqPalette.of(context).teal),
                     const SizedBox(width: 3),
                     Flexible(
-                      child: Text('$streak', maxLines: 1, style: const TextStyle(color: CqColors.navy, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      child: Text('$streak', maxLines: 1, style: TextStyle(color: CqPalette.of(context).navy, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     ),
                   ]),
                 ),
@@ -501,13 +624,13 @@ class CqHero extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(name,
                       key: const ValueKey('progress-name'),
-                      style: const TextStyle(color: CqColors.navy, fontSize: 28, fontWeight: FontWeight.w800, height: 1.12)),
+                      style: TextStyle(color: CqPalette.of(context).navy, fontSize: 28, fontWeight: FontWeight.w800, height: 1.12)),
                 ),
                 const SizedBox(height: 6),
                 Text(subtitle,
                     key: const ValueKey('progress-status'),
                     maxLines: 3,
-                    style: const TextStyle(color: CqColors.grey, fontSize: 12, fontWeight: FontWeight.w500, height: 1.3)),
+                    style: TextStyle(color: CqPalette.of(context).grey, fontSize: 12, fontWeight: FontWeight.w500, height: 1.3)),
               ]),
             ),
           ]),
@@ -640,11 +763,11 @@ class CqPill extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(color: CqColors.pill, borderRadius: BorderRadius.circular(999), boxShadow: _neoSm),
-            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.info_outline_rounded, size: 18, color: CqColors.navy),
+            decoration: BoxDecoration(color: CqPalette.of(context).pill, border: CqPalette.of(context).border, borderRadius: BorderRadius.circular(999), boxShadow: CqPalette.of(context).neoSm),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(Icons.info_outline_rounded, size: 18, color: CqPalette.of(context).navy),
               SizedBox(width: 8),
-              Flexible(child: Text('Details', maxLines: 1, style: TextStyle(color: CqColors.navy, fontSize: 14, fontWeight: FontWeight.w700))),
+              Flexible(child: Text('Details', maxLines: 1, style: TextStyle(color: CqPalette.of(context).navy, fontSize: 14, fontWeight: FontWeight.w700))),
             ]),
           ),
         ),
@@ -687,8 +810,8 @@ class _CqRoundButtonState extends State<CqRoundButton> {
             child: Container(
               width: widget.size,
               height: widget.size,
-              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: _neoSm),
-              child: Icon(widget.icon, size: widget.size * 0.46, color: CqColors.navy),
+              decoration: BoxDecoration(color: CqPalette.of(context).round, border: CqPalette.of(context).border, shape: BoxShape.circle, boxShadow: CqPalette.of(context).neoSm),
+              child: Icon(widget.icon, size: widget.size * 0.46, color: CqPalette.of(context).navy),
             ),
           ),
         ),
@@ -701,7 +824,7 @@ class CqCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), boxShadow: _neo),
+        decoration: BoxDecoration(color: CqPalette.of(context).card, border: CqPalette.of(context).border, borderRadius: BorderRadius.circular(26), boxShadow: CqPalette.of(context).neo),
         child: child,
       );
 }
@@ -723,11 +846,11 @@ class CqStatStrip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         key: const ValueKey('progress-stats'),
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: _neo),
+        decoration: BoxDecoration(color: CqPalette.of(context).card, border: CqPalette.of(context).border, borderRadius: BorderRadius.circular(24), boxShadow: CqPalette.of(context).neo),
         child: IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (var i = 0; i < stats.length; i++) ...[
-              if (i > 0) const VerticalDivider(width: 1, thickness: 1, color: CqColors.line, indent: 4, endIndent: 4),
+              if (i > 0) VerticalDivider(width: 1, thickness: 1, color: CqPalette.of(context).line, indent: 4, endIndent: 4),
               Expanded(
                 child: Semantics(
                   button: true,
@@ -742,14 +865,14 @@ class CqStatStrip extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(stats[i].icon, size: 22, color: CqColors.navy),
+                        Icon(stats[i].icon, size: 22, color: CqPalette.of(context).navy),
                         const SizedBox(height: 6),
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(stats[i].value, maxLines: 1, style: const TextStyle(color: CqColors.teal, fontSize: 18, fontWeight: FontWeight.w800)),
+                          child: Text(stats[i].value, maxLines: 1, style: TextStyle(color: CqPalette.of(context).teal, fontSize: 18, fontWeight: FontWeight.w800)),
                         ),
                         const SizedBox(height: 2),
-                        Text(stats[i].label, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(color: CqColors.grey, fontSize: 11.5, fontWeight: FontWeight.w500, height: 1.25)),
+                        Text(stats[i].label, textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: CqPalette.of(context).grey, fontSize: 11.5, fontWeight: FontWeight.w500, height: 1.25)),
                       ]),
                     ),
                   ),
@@ -777,7 +900,7 @@ class _Chevron extends StatelessWidget {
         child: SizedBox(
           width: 32,
           height: 32,
-          child: Icon(left ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, size: 22, color: onTap == null ? CqColors.tick : CqColors.navy),
+          child: Icon(left ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, size: 22, color: onTap == null ? CqPalette.of(context).tick : CqPalette.of(context).navy),
         ),
       );
 }
@@ -791,7 +914,7 @@ class CqDateTile extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? CqColors.teal : CqColors.navy;
+    final fg = selected ? CqPalette.of(context).selFg : CqPalette.of(context).navy;
     return Semantics(
       button: true,
       selected: selected,
@@ -806,15 +929,15 @@ class CqDateTile extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? CqColors.aqua : CqColors.tile,
+            color: selected ? CqPalette.of(context).aqua : CqPalette.of(context).tile,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('${day.day}', style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w800, height: 1.1)),
             const SizedBox(height: 3),
-            Text(_weekdays[day.weekday - 1], maxLines: 1, style: TextStyle(color: selected ? CqColors.teal : CqColors.grey, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(_weekdays[day.weekday - 1], maxLines: 1, style: TextStyle(color: selected ? CqPalette.of(context).selFg : CqPalette.of(context).grey, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: 5),
-            Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: practised ? CqColors.teal : Colors.transparent)),
+            Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: practised ? (selected ? CqPalette.of(context).selFg : CqPalette.of(context).teal) : Colors.transparent)),
           ]),
         ),
       ),
@@ -873,7 +996,7 @@ class CqTickRuler extends StatelessWidget {
                   bottom: 4,
                   child: Container(
                     key: const ValueKey('progress-ruler-bar'),
-                    decoration: BoxDecoration(color: CqColors.aqua, borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: CqPalette.of(context).bar, borderRadius: BorderRadius.circular(10)),
                   ),
                 ),
               Positioned.fill(
@@ -883,7 +1006,7 @@ class CqTickRuler extends StatelessWidget {
                       width: 2,
                       height: i % 10 == 0 ? 36 : (i % 5 == 0 ? 28 : 20),
                       decoration: BoxDecoration(
-                        color: _lit(start + i * step) ? CqColors.teal : CqColors.tick,
+                        color: _lit(start + i * step) ? CqPalette.of(context).lit : CqPalette.of(context).tick,
                         borderRadius: BorderRadius.circular(1),
                       ),
                     ),
@@ -900,7 +1023,7 @@ class CqTickRuler extends StatelessWidget {
                   alignment: Alignment(-1 + 2 * i / 3, 0),
                   child: Text(_clock(start + i * 30),
                       maxLines: 1,
-                      style: const TextStyle(color: CqColors.grey, fontSize: 12, fontWeight: FontWeight.w600)),
+                      style: TextStyle(color: CqPalette.of(context).grey, fontSize: 12, fontWeight: FontWeight.w600)),
                 ),
             ]),
           ),
@@ -930,11 +1053,11 @@ class CqStartButton extends StatelessWidget {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             decoration: BoxDecoration(
-              color: CqColors.button,
+              color: CqPalette.of(context).button,
               borderRadius: BorderRadius.circular(999),
-              boxShadow: const [BoxShadow(color: Color(0x400F3A4A), offset: Offset(0, 10), blurRadius: 22)],
+              boxShadow: [BoxShadow(color: CqPalette.of(context).glass ? const Color(0x33FFFFFF) : const Color(0x400F3A4A), offset: const Offset(0, 10), blurRadius: 22)],
             ),
-            child: const Text('Start practice', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+            child: Text('Start practice', style: TextStyle(color: CqPalette.of(context).buttonFg, fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
       );

@@ -249,6 +249,21 @@ void main() {
     expect(find.byType(CoinsScreen), findsOneWidget);
   });
 
+  testWidgets('the simple home opens My progress in the CliniQ look, Fashion in glass', (t) async {
+    await _mount(t, const Scaffold(backgroundColor: Colors.black, body: NmGreeting(name: 'Healer')), h: 1400);
+    await _openPanel(t);
+    await t.tap(find.byKey(const ValueKey('progress-view-all')));
+    await _settle(t);
+    expect(t.widget<TodayProgressScreen>(find.byType(TodayProgressScreen)).look, ProgressLook.clinic);
+
+    await t.pumpWidget(const SizedBox());
+    await _mount(t, const Scaffold(backgroundColor: Colors.black, body: FashGreeting()), h: 1400);
+    await _openPanel(t);
+    await t.tap(find.byKey(const ValueKey('progress-view-all')));
+    await _settle(t);
+    expect(t.widget<TodayProgressScreen>(find.byType(TodayProgressScreen)).look, ProgressLook.glass);
+  });
+
   testWidgets('Quests list real quests and only finished ones can be claimed', (t) async {
     await _mount(t, const Scaffold(backgroundColor: Colors.black, body: SingleChildScrollView(child: QuestsBody(signedIn: true, summary: {
       'quests': {

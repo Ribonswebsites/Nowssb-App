@@ -5,7 +5,7 @@
 /// (google_mlkit_selfie_segmentation), once per photo: the cut-out PNG is
 /// kept in the app's support folder under a hash of the photo's file
 /// (path + size + date) or URL, so later opens read the saved file. The
-/// default prebuilt avatar ships already cut ([kDefaultAvatarCutAsset]).
+/// default portrait ships already cut ([kDefaultAvatarCutAsset]).
 /// When segmentation is not possible (no person found, no ML Kit), [cutout]
 /// returns null and the page shows the photo in a soft round fade instead.
 library;
@@ -24,10 +24,9 @@ import 'package:path_provider/path_provider.dart';
 
 import 'profile_photo.dart';
 
-/// The default person on My progress: prebuilt NowssB avatar 4 (the fourth
-/// of the faces Profile offers, [kPrebuiltAvatars]) with its background
-/// already removed.
-const kDefaultAvatarCutAsset = 'assets/profile/rails/prebuilt_avatar_4_cut.webp';
+/// The default person on My progress: a neutral, softly lit half-body
+/// portrait made for this page, with its background already removed.
+const kDefaultAvatarCutAsset = 'assets/profile/rails/progress_default_portrait_cut.webp';
 
 class PhotoCutout {
   PhotoCutout._();

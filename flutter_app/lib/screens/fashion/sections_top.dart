@@ -16,6 +16,7 @@ import '../../media/nwsb_image.dart';
 import '../../media/nwsb_video.dart';
 import '../../media/video_pool.dart';
 import '../../features/progress/progress_popup.dart';
+import '../../features/progress/today_progress_screen.dart' show ProgressLook;
 import '../../theme/tokens.dart';
 import '../../widgets/auto_cycle.dart';
 import '../../widgets/black_glass_banner.dart';
@@ -74,7 +75,8 @@ class FashGreeting extends StatelessWidget {
           ),
           SizedBox(width: 10),
           // Today's goals, same pop-up as the normal home (Ribon, Nov 12).
-          TodayProgressButton(light: false, compact: true),
+          // My progress opens in NowssB glass from here (Ribon, Nov 30).
+          TodayProgressButton(light: false, compact: true, look: ProgressLook.glass),
         ],
       ),
     );

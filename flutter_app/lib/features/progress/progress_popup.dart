@@ -436,10 +436,13 @@ class _ProgressPillButtonState extends State<ProgressPillButton> with SingleTick
 /// Glass sheet: notification-glance header + Quick Access style grid of
 /// black tiles, each with its own bar.
 class ProgressPanel extends StatelessWidget {
-  const ProgressPanel({super.key, this.center});
+  const ProgressPanel({super.key, this.center, this.look = ProgressLook.clinic});
   final ProgressCenter? center;
 
-  static Future<void> open(BuildContext context) {
+  /// The look View all opens My progress in, from the home that opened this.
+  final ProgressLook look;
+
+  static Future<void> open(BuildContext context, {ProgressLook look = ProgressLook.clinic}) {
     ProgressSources.instance.sync();
     unawaited(ProgressSources.instance.refresh());
     return showGeneralDialog<void>(
@@ -448,10 +451,10 @@ class ProgressPanel extends StatelessWidget {
       barrierLabel: 'Progress',
       barrierColor: const Color(0x66000000),
       transitionDuration: const Duration(milliseconds: 360),
-      pageBuilder: (ctx, _, __) => const SafeArea(
+      pageBuilder: (ctx, _, __) => SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
-          child: Padding(padding: EdgeInsets.fromLTRB(12, 8, 12, 0), child: ProgressPanel()),
+          child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: ProgressPanel(look: look)),
         ),
       ),
       transitionBuilder: (ctx, a, _, child) => SlideTransition(
@@ -489,7 +492,7 @@ class ProgressPanel extends StatelessWidget {
                   _ViewAll(onTap: () {
                     final nav = Navigator.of(context);
                     if (ModalRoute.of(context) is PopupRoute) nav.pop();
-                    nav.push(MaterialPageRoute<void>(builder: (_) => const TodayProgressScreen()));
+                    nav.push(MaterialPageRoute<void>(builder: (_) => TodayProgressScreen(look: look)));
                   }),
                 ]),
               ),
@@ -601,8 +604,12 @@ class _ViewAll extends StatelessWidget {
 /// raised white neumorphic pill of the normal home; otherwise it is the
 /// Zen home's dark glass (GlassWrap tokens). Presses in on touch.
 class TodayProgressButton extends StatefulWidget {
-  const TodayProgressButton({super.key, this.light = true, this.compact = false, this.center});
+  const TodayProgressButton({super.key, this.light = true, this.compact = false, this.center, this.look = ProgressLook.clinic});
   final bool light;
+
+  /// The look My progress opens in: the Fashion home passes
+  /// [ProgressLook.glass], the simple home keeps the CliniQ copy.
+  final ProgressLook look;
 
   /// Stacked tile (mark over "Today" over the count) for tight spots such
   /// as the right side of the Zen home's Begin Your Healing Path banner.
@@ -699,7 +706,7 @@ class _TodayProgressButtonState extends State<TodayProgressButton> {
             onTapUp: (_) => _set(false),
             onTap: () {
               AppHaptics.medium();
-              ProgressPanel.open(context);
+              ProgressPanel.open(context, look: widget.look);
             },
             child: AnimatedScale(scale: _down ? 0.94 : 1, duration: const Duration(milliseconds: 110), child: glass),
           ),
