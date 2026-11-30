@@ -17,6 +17,7 @@ import 'practice_progress.dart';
 import 'settings.dart';
 import 'word_art.dart';
 import 'word_voice.dart';
+import 'recently_played.dart';
 
 enum HearingTier { quiet, loud, danger }
 
@@ -47,6 +48,7 @@ class PlaybackSession extends ChangeNotifier {
   String _doseDay = '';
   Timer? _doseTimer;
   DateTime? _startedAt;
+  Duration _pausedPos = Duration.zero;
 
   bool get active => _active;
   bool get minimized => _minimized;
@@ -129,6 +131,28 @@ class PlaybackSession extends ChangeNotifier {
       case HearingTier.danger:
         return 'DANGER';
     }
+  }
+
+
+  /// Elapsed time in the current word, from when [play] last started.
+  Duration get position {
+    if (_startedAt == null) return _pausedPos;
+    if (!_playing) return _pausedPos;
+    final elapsed = DateTime.now().difference(_startedAt!);
+    final cap = duration;
+    if (cap > Duration.zero && elapsed > cap) return cap;
+    return elapsed;
+  }
+
+  /// How long the current word is expected to last.
+  Duration get duration {
+    final w = word;
+    if (w == null) return Duration.zero;
+    if (w.parts.isNotEmpty) {
+      final sec = w.parts.fold<double>(0, (a, p) => a + p.hold);
+      if (sec > 0) return Duration(milliseconds: (sec * 1000).round());
+    }
+    return const Duration(minutes: 2, seconds: 30);
   }
 
   Future<void> ensureLoaded() async {
@@ -268,6 +292,9 @@ class PlaybackSession extends ChangeNotifier {
       await _tts.stop();
       unawaited(WordVoice.instance.stop());
     } catch (_) {}
+    if (_startedAt != null) {
+      _pausedPos = DateTime.now().difference(_startedAt!);
+    }
     _playing = false;
     _stopDoseClock();
     notifyListeners();
@@ -290,8 +317,10 @@ class PlaybackSession extends ChangeNotifier {
     bool alive() => _gen == gen && _playing;
     _playing = true;
     _startedAt = DateTime.now();
+    _pausedPos = Duration.zero;
     _startDoseClock();
     notifyListeners();
+    unawaited(RecentlyPlayed.instance.record(w));
     try {
       await _tts.awaitSpeakCompletion(true);
       await _tts.setLanguage('en-US');

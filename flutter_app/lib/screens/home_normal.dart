@@ -52,6 +52,7 @@ import '../widgets/four_banners.dart';
 import '../widgets/meditation_flip_banner.dart';
 import 'normal/calm_v3.dart';
 import 'normal/home_v4.dart';
+import 'normal/playlist_section.dart';
 import 'normal/new_releases.dart';
 import 'normal/picked_for_you.dart';
 import 'normal/home_v5.dart';
@@ -383,7 +384,7 @@ class _HomeNormalState extends State<HomeNormal> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              V4SoundLibrary(onTap: () => _go(2), onPlay: _openDashboardSession),
+              HomePlaylistSection(onSeeMorePlaylists: () => _push(const SoundLibraryScreen())),
               V4Doors(onOpen: _openGrid),
             ],
           )
