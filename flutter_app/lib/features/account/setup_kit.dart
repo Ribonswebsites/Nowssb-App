@@ -1,5 +1,5 @@
 /// The look shared by the setup pages (Set up your profile, Set up NowssB
-/// Earn): pure black, a calm picture at the top, a big white title with one
+/// Earn): pure black, the Today's Trending banner at the top, a big white title with one
 /// plain sentence, the fields in one frosted box, a white main button and a
 /// quiet "Skip for now".
 library;
@@ -7,6 +7,8 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
+import '../../media/nwsb_video.dart';
+import '../../widgets/home_parts.dart' show TrendBannerLockup;
 import 'account_kit.dart';
 import 'countries.dart';
 
@@ -22,12 +24,12 @@ InputDecoration setupInputDecoration(String hint) => InputDecoration(
       hintStyle: const TextStyle(color: Color(0x59FFFFFF), fontSize: 16, fontWeight: FontWeight.w500),
     );
 
-/// The whole page. [hero] sits on top (usually [SetupHero]).
+/// The whole page. [hero] sits on top (usually [SetupBanner]).
 class SetupScaffold extends StatelessWidget {
   const SetupScaffold({
     super.key,
     required this.hero,
-    required this.title,
+    this.title,
     required this.sentence,
     required this.children,
     required this.actionLabel,
@@ -43,7 +45,9 @@ class SetupScaffold extends StatelessWidget {
   });
 
   final Widget hero;
-  final String title;
+
+  /// Big title under [hero]; null when the hero already carries it.
+  final String? title;
   final String sentence;
 
   /// Inside the frosted box.
@@ -91,11 +95,13 @@ class SetupScaffold extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     hero,
                     const SizedBox(height: 18),
-                    Text(title,
-                        key: titleKey,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 28, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-                    const SizedBox(height: 8),
+                    if (title != null) ...[
+                      Text(title!,
+                          key: titleKey,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white, fontSize: 28, height: 1.1, fontWeight: FontWeight.w800, letterSpacing: -0.6)),
+                      const SizedBox(height: 8),
+                    ],
                     Text(sentence, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 14.5, height: 1.4)),
                     const SizedBox(height: 22),
                     SetupGlassBox(children: children),
@@ -150,52 +156,113 @@ class SetupScaffold extends StatelessWidget {
   }
 }
 
-/// The calm picture at the top. [avatar] sits on its lower edge.
-class SetupHero extends StatelessWidget {
-  const SetupHero({super.key, required this.asset, this.avatar, this.onBack});
-  final String asset;
-  final Widget? avatar;
+/// The Fashion home's Today's Trending banner, for a setup page: the same
+/// colour-changing liquid wave film, the NowssB mark top left, the page
+/// title in the banner's silver gradient on the left and a short white word
+/// with the NowssB bag on the wave.
+class SetupBanner extends StatelessWidget {
+  const SetupBanner({super.key, required this.top, required this.bottom, required this.word, this.onBack});
+
+  /// The two title lines ("Set up" / "your profile").
+  final String top;
+  final String bottom;
+
+  /// The word on the wave ("PROFILE").
+  final String word;
   final VoidCallback? onBack;
 
-  static const avatarSize = 96.0;
+  /// Today's Trending's film (its own NowssB mark, divider and wave).
+  static const film = 'assets/video/7e4d709136dc254a_grok_video_2026-07-18-15-53-02_ubjx5b.mp4';
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final h = (c.maxWidth * 0.56).clamp(150.0, 250.0);
-      return SizedBox(
-        height: h + (avatar == null ? 0 : avatarSize / 2),
-        child: Stack(children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: h,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: Stack(fit: StackFit.expand, children: [
-                Image.asset(asset, key: const Key('setup-hero-art'), fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF0A0A0A))),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0x1F000000), Color(0xB3000000)],
-                      stops: [0, .55, 1],
+    final banner = Semantics(
+      header: true,
+      label: '$top $bottom',
+      child: ClipRRect(
+        key: const Key('setup-banner'),
+        borderRadius: BorderRadius.circular(24),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: LayoutBuilder(builder: (context, c) {
+            final w = c.maxWidth;
+            final h = c.maxHeight;
+            return Stack(fit: StackFit.expand, children: [
+              const ColoredBox(color: Colors.black),
+              const NwsbVideo(asset: film, fit: BoxFit.cover, slot: 'setup_kit.SetupBanner'),
+              // The film's own words sit here; the page title takes their place.
+              Positioned(
+                left: 0,
+                top: h * 0.30,
+                width: w * 0.49,
+                bottom: 0,
+                child: ColoredBox(
+                  color: Colors.black,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(w * 0.06, h * 0.02, w * 0.03, h * 0.10),
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.topLeft,
+                        child: MediaQuery.withNoTextScaling(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                            _SilverLine(top, size: w * 0.088, light: true),
+                            _SilverLine(bottom, size: w * 0.088, light: false),
+                          ]),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: const Color(0x24FFFFFF))),
+              ),
+              Positioned(
+                left: w * 0.51,
+                right: 0,
+                top: 0,
+                bottom: 0,
+                child: MediaQuery.withNoTextScaling(
+                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: TrendBannerLockup(word: word)),
                 ),
-              ]),
-            ),
-          ),
-          if (onBack != null) Positioned(top: 12, left: 12, child: AccountBackButton(onTap: onBack!)),
-          if (avatar != null) Positioned(left: 0, right: 0, bottom: 0, child: Center(child: avatar!)),
-        ]),
-      );
-    });
+              ),
+            ]);
+          }),
+        ),
+      ),
+    );
+    if (onBack == null) return banner;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      AccountBackButton(onTap: onBack!),
+      const SizedBox(height: 12),
+      banner,
+    ]);
+  }
+}
+
+/// One title line in the Trending banner's silver: bright on top, a darker
+/// fade on the second line.
+class _SilverLine extends StatelessWidget {
+  const _SilverLine(this.text, {required this.size, required this.light});
+  final String text;
+  final double size;
+  final bool light;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (r) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: light ? const [Color(0xFFFFFFFF), Color(0xFFBDBDBD)] : const [Color(0xFFA6A6A6), Color(0xFF4D4D4D)],
+      ).createShader(r),
+      child: Text(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        style: TextStyle(color: Colors.white, fontSize: size, height: 1.12, fontWeight: FontWeight.w500, letterSpacing: -0.4),
+      ),
+    );
   }
 }
 

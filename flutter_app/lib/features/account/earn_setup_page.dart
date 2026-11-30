@@ -26,8 +26,6 @@ import 'profile_details.dart';
 import 'referral_capture.dart';
 import 'setup_kit.dart';
 
-const kEarnSetupArt = 'assets/banners/promo/setup-earn-stones.webp';
-
 /// What still has to be asked, worked out from the account.
 class EarnSetupNeeds {
   const EarnSetupNeeds({required this.country, required this.methods, required this.payout, required this.friendCode, this.legalName = ''});
@@ -234,11 +232,9 @@ class _EarnPayoutPageState extends State<EarnPayoutPage> {
   Widget build(BuildContext context) {
     final methods = widget.needs.methods;
     return SetupScaffold(
-      titleKey: const Key('earn-setup-title'),
       actionKey: const Key('earn-payout-continue'),
       skipKey: const Key('earn-payout-skip'),
-      hero: const SetupHero(asset: kEarnSetupArt),
-      title: 'Set up NowssB Earn',
+      hero: const SetupBanner(key: Key('earn-setup-title'), top: 'Set up', bottom: 'NowssB Earn', word: 'EARN'),
       sentence: 'When friends buy words with your link, you earn money. Tell us where to send it.',
       note: 'Only used to pay you. Never shown to anyone.',
       error: _error,
@@ -370,11 +366,14 @@ class _EarnMorePageState extends State<EarnMorePage> {
   Widget build(BuildContext context) {
     final onlyCode = !widget.askPan;
     return SetupScaffold(
-      titleKey: const Key('earn-more-title'),
       actionKey: const Key('earn-more-continue'),
       skipKey: const Key('earn-more-skip'),
-      hero: const SetupHero(asset: kEarnSetupArt),
-      title: onlyCode ? 'Invited by a friend?' : 'Almost done',
+      hero: SetupBanner(
+        key: const Key('earn-more-title'),
+        top: onlyCode ? 'Invited by' : 'Almost',
+        bottom: onlyCode ? 'a friend?' : 'done',
+        word: 'EARN',
+      ),
       sentence: onlyCode
           ? 'Add their code to get your welcome gift. You can only add one, once.'
           : 'In India we need your PAN before we can send you money.',

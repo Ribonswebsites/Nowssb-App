@@ -163,7 +163,7 @@ void main() {
         onDone: () => done++,
       ),
     );
-    expect(find.text('Your details'), findsOneWidget);
+    expect(find.text('details'), findsOneWidget);
     expect(find.byKey(const Key('profile-skip')), findsNothing);
     await t.runAsync(() async {
       await t.tap(find.byKey(const Key('profile-save')));
@@ -233,7 +233,7 @@ void main() {
     testWidgets('India: UPI and name, then PAN and friend’s code, all saved on the account', (t) async {
       var done = 0;
       await _mount(t, _earn(_india, onFinish: () => done++));
-      expect(find.text('Set up NowssB Earn'), findsOneWidget);
+      expect(find.text('NowssB Earn'), findsOneWidget);
       expect(find.text('UPI ID'), findsOneWidget);
       expect(find.byKey(const Key('setup-choice-PayPal')), findsNothing);
       expect(find.text('Ribon Patil'), findsOneWidget, reason: 'name filled from the profile');
@@ -249,7 +249,7 @@ void main() {
       await _settle(t);
       expect(calls.single.$1, 'savePayoutAccount');
       expect(calls.single.$2, {'country': 'IN', 'method': 'upi', 'legalName': 'Ribon Patil', 'upi': 'ribon@okhdfcbank'});
-      expect(find.text('Almost done'), findsOneWidget);
+      expect(find.text('done'), findsOneWidget);
       await t.enterText(find.byKey(const Key('earn-pan')), 'abcde1234f');
       await t.enterText(find.byKey(const Key('earn-friend-code')), 'AB12CD34');
       await t.runAsync(() async {
@@ -285,7 +285,7 @@ void main() {
     testWidgets('payout already set: only the friend’s code page; Skip for now is remembered per account', (t) async {
       var done = 0;
       await _mount(t, _earn(const EarnSetupNeeds(country: 'IN', methods: [PayoutMethod.upi], payout: false, friendCode: true), onFinish: () => done++));
-      expect(find.text('Invited by a friend?'), findsOneWidget);
+      expect(find.text('a friend?'), findsOneWidget);
       expect(find.byKey(const Key('earn-pan')), findsNothing);
       await t.runAsync(() async {
         await t.tap(find.byKey(const Key('earn-more-skip')));
@@ -328,13 +328,13 @@ void main() {
       await t.pumpWidget(const MaterialApp(home: ProfileSetupGate(uid: 'g1', child: Text('HOME'))));
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await t.pump();
-      expect(find.text('Set up your profile'), findsOneWidget);
+      expect(find.text('your profile'), findsOneWidget);
       await t.runAsync(() async {
         await t.tap(find.byKey(const Key('profile-skip')));
         await Future<void>.delayed(const Duration(milliseconds: 100));
       });
       await t.pump();
-      expect(find.text('Set up NowssB Earn'), findsOneWidget);
+      expect(find.text('NowssB Earn'), findsOneWidget);
       await t.runAsync(() async {
         await t.tap(find.byKey(const Key('earn-payout-skip')));
         await Future<void>.delayed(const Duration(milliseconds: 50));

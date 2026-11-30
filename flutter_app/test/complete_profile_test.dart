@@ -102,7 +102,7 @@ void main() {
 
     testWidgets('only photo, name and phone: no birthday, friend’s code or country field', (tester) async {
       await pumpPage(tester);
-      expect(find.text('Set up your profile'), findsOneWidget);
+      expect(find.text('your profile'), findsOneWidget);
       expect(find.byKey(const Key('profile-photo')), findsOneWidget);
       expect(find.byKey(const Key('profile-photo-edit')), findsOneWidget);
       expect(find.byKey(const Key('profile-name')), findsOneWidget);
@@ -160,7 +160,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: ProfileSetupGate(key: Key('g2'), uid: 'new', child: Text('HOME'))));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
-      expect(find.text('Set up your profile'), findsOneWidget);
+      expect(find.text('your profile'), findsOneWidget);
       // Skip for now lets the app through and is remembered for three days.
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('profile-skip')));

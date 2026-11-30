@@ -22,9 +22,6 @@ import 'referral_capture.dart';
 import 'setup_kit.dart';
 import 'earn_setup_page.dart';
 
-/// The calm picture at the top of the page.
-const kProfileSetupArt = 'assets/banners/promo/setup-profile-silk.webp';
-
 class CompleteProfilePage extends StatefulWidget {
   const CompleteProfilePage({super.key, required this.uid, this.initial, this.onDone, this.onSkip, this.onSaved, this.editing = false});
 
@@ -148,12 +145,17 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
       titleKey: const Key('profile-title'),
       actionKey: const Key('profile-save'),
       skipKey: const Key('profile-skip'),
-      hero: SetupHero(
-        asset: kProfileSetupArt,
-        onBack: widget.editing ? () => Navigator.maybePop(context) : null,
-        avatar: _PhotoButton(onTap: _pickPhoto),
-      ),
-      title: widget.editing ? 'Your details' : 'Set up your profile',
+      hero: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SetupBanner(
+          key: const Key('profile-title'),
+          top: widget.editing ? 'Your' : 'Set up',
+          bottom: widget.editing ? 'details' : 'your profile',
+          word: 'PROFILE',
+          onBack: widget.editing ? () => Navigator.maybePop(context) : null,
+        ),
+        const SizedBox(height: 18),
+        Center(child: _PhotoButton(onTap: _pickPhoto)),
+      ]),
       sentence: widget.editing ? 'Change your photo, name or phone number.' : 'Add your name and phone number so your rewards reach you.',
       note: 'Your phone number stays private.',
       error: _saveError,
@@ -205,12 +207,12 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
   }
 }
 
-/// The profile photo on the picture's lower edge, with a small camera
-/// button; both open the photo chooser.
+/// The profile photo under the banner, with a small camera button; both
+/// open the photo chooser.
 class _PhotoButton extends StatelessWidget {
   const _PhotoButton({required this.onTap});
   final VoidCallback onTap;
-  static const _size = SetupHero.avatarSize;
+  static const _size = 96.0;
 
   @override
   Widget build(BuildContext context) {
