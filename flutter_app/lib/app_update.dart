@@ -672,6 +672,7 @@ class NwsbApkFetch {
       if (offset > 0) request.headers.set(HttpHeaders.rangeHeader, 'bytes=$offset-');
       final response = await request.close().timeout(const Duration(seconds: 45));
       var append = false;
+      var skip = 0;
       if (response.statusCode == HttpStatus.requestedRangeNotSatisfiable) {
         await _drain(response);
         if (size > 0 && offset == size) return;
@@ -689,7 +690,19 @@ class NwsbApkFetch {
         }
         append = true;
       } else if (response.statusCode == HttpStatus.ok) {
-        offset = 0; // The server ignored Range: start this file over.
+        // Some proxies drop Range on a redirect and send the whole file as
+        // 200. Keep the bytes already on disk and skip that prefix, so a
+        // dropped 650 MB download can still finish. If the length is
+        // ambiguous, start over rather than risk a corrupt splice.
+        final incoming = response.contentLength;
+        if (offset > 0 && size > 0 && incoming == size) {
+          append = true;
+          skip = offset;
+        } else if (offset > 0 && size > 0 && incoming == size - offset) {
+          append = true;
+        } else {
+          offset = 0;
+        }
       } else if (response.statusCode == HttpStatus.notFound) {
         await _drain(response);
         throw const _Gone();
@@ -705,8 +718,17 @@ class NwsbApkFetch {
         // A socket that goes silent without closing used to freeze the old
         // download for good. [stallTimeout] without a byte is a retry.
         await for (final chunk in response.timeout(stallTimeout)) {
-          sink.add(chunk);
-          received += chunk.length;
+          var data = chunk;
+          if (skip > 0) {
+            if (data.length <= skip) {
+              skip -= data.length;
+              continue;
+            }
+            data = data.sublist(skip);
+            skip = 0;
+          }
+          sink.add(data);
+          received += data.length;
           onProgress?.call(received, total);
         }
         await sink.flush();

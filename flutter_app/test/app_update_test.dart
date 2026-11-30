@@ -16,7 +16,7 @@ void main() {
   final random = Random(7);
   final payload = Uint8List.fromList(List.generate(3 * 1024 * 1024, (_) => random.nextInt(256)));
   final ranges = <String?>[];
-  var mode = 'drop'; // drop | stall | ignoreRange | ok
+  var mode = 'drop'; // drop | stall | ignoreRange | ignoreRangeDrop | ok
   var requests = 0;
 
   setUp(() async {
@@ -37,7 +37,7 @@ void main() {
       }
       var start = 0;
       final match = RegExp(r'bytes=(\d+)-').firstMatch(range ?? '');
-      if (match != null && mode != 'ignoreRange') start = int.parse(match.group(1)!);
+      if (match != null && mode != 'ignoreRange' && mode != 'ignoreRangeDrop') start = int.parse(match.group(1)!);
       final res = request.response;
       if (start > 0) {
         res.statusCode = HttpStatus.partialContent;
@@ -45,7 +45,7 @@ void main() {
       }
       res.contentLength = payload.length - start;
       final firstAttempt = requests == 1;
-      if (firstAttempt && mode == 'drop') {
+      if (firstAttempt && (mode == 'drop' || mode == 'ignoreRangeDrop')) {
         final socket = await res.detachSocket();
         socket.add(payload.sublist(start, start + 1024 * 1024));
         await socket.flush();
@@ -109,10 +109,21 @@ void main() {
     expect(await part.readAsBytes(), payload);
   });
 
-  test('a server that ignores Range restarts the file instead of corrupting it', () async {
+  test('a server that ignores Range keeps the prefix and skips it in the 200 body', () async {
     mode = 'ignoreRange';
     final part = File('${dir.path}/d.apk.part');
     await part.writeAsBytes(payload.sublist(0, 4096));
+    await fetch(part).run();
+    expect(await part.readAsBytes(), payload);
+  });
+
+  test('a dropped download still finishes when every response ignores Range', () async {
+    mode = 'ignoreRangeDrop';
+    final part = File('${dir.path}/d2.apk.part');
+    await part.writeAsBytes(payload.sublist(0, 4096));
+    await expectLater(fetch(part).run(), throwsA(anything));
+    final kept = await part.length();
+    expect(kept, 1024 * 1024);
     await fetch(part).run();
     expect(await part.readAsBytes(), payload);
   });

@@ -15,8 +15,9 @@
 //   • Authorized redirect URIs:       https://nowssb.com/__/auth/handler
 // and nowssb.com must be in Firebase Auth → Settings → Authorized domains.
 
+import { FLUTTER_APK_UPSTREAM, apkDownloadHeaders, fetchApkUpstream } from './_lib/flutter_apk.js';
+
 const FIREBASE_HOST = 'nowssb-34f1b.firebaseapp.com';
-const FLUTTER_APK_UPSTREAM = 'https://github.com/Ribonswebsites/Nowssb-App/releases/download/nowssb-flutter-android/NowssB-Flutter-Android.apk';
 
 // Hosts the same-origin image proxy below is allowed to fetch — keeps it
 // from becoming an open proxy for arbitrary URLs.
@@ -35,30 +36,17 @@ export async function onRequest(context) {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
-    const upstreamHeaders = new Headers();
     const range = request.headers.get('Range');
-    if (range) upstreamHeaders.set('Range', range);
-    upstreamHeaders.set('Accept-Encoding', 'identity');
-    const upstream = await fetch(FLUTTER_APK_UPSTREAM, {
-      headers: upstreamHeaders,
-      redirect: 'follow',
-      cf: range ? undefined : { cacheTtl: 300, cacheEverything: true },
-    });
+    const upstream = await fetchApkUpstream(FLUTTER_APK_UPSTREAM, request);
     if (!upstream.ok && upstream.status !== 206) {
       return new Response('Flutter APK is temporarily unavailable', {
         status: 502,
         headers: { 'Cache-Control': 'no-store' },
       });
     }
-    const headers = new Headers(upstream.headers);
-    headers.set('Content-Type', 'application/vnd.android.package-archive');
-    headers.set('Content-Disposition', 'attachment; filename="NowssB-Flutter-Android.apk"');
-    headers.set('Accept-Ranges', 'bytes');
-    headers.set('Cache-Control', range ? 'no-store' : 'public, max-age=300, s-maxage=300');
-    headers.delete('content-encoding');
     return new Response(request.method === 'HEAD' ? null : upstream.body, {
       status: upstream.status,
-      headers,
+      headers: apkDownloadHeaders(upstream, { hasRange: Boolean(range) }),
     });
   }
 
