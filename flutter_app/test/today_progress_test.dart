@@ -225,32 +225,26 @@ void main() {
     expect(c.popup.value?.kind, ProgressKind.tasks);
   });
 
-  testWidgets('View all opens My progress; its boxes and buttons work', (t) async {
+  testWidgets('View all opens My progress; its stats and buttons work', (t) async {
     await _mount(t, home, h: 1400);
     await _openPanel(t);
     await t.tap(find.byKey(const ValueKey('progress-view-all')));
     await _settle(t);
     expect(find.byType(TodayProgressScreen), findsOneWidget);
-    expect(find.text('0 of 5 done today'), findsOneWidget);
-    for (final k in ['streak', 'time', 'words', 'coins']) {
-      expect(find.byKey(ValueKey('progress-tile-$k')), findsOneWidget);
+    expect(find.textContaining('0 of 5 done today'), findsOneWidget);
+    for (final k in ['streak', 'words', 'coins']) {
+      expect(find.byKey(ValueKey('progress-stat-$k')), findsOneWidget);
     }
-    // Words today → Practice tab.
-    await t.ensureVisible(find.byKey(const ValueKey('progress-tile-words')));
-    await _settle(t);
-    await t.tap(find.byKey(const ValueKey('progress-tile-words')));
+    await t.tap(find.byKey(const ValueKey('progress-practice')));
     await _settle(t);
     expect(_tabs, [1]);
-    // Daily tasks → tasks page.
-    await t.ensureVisible(find.byKey(const ValueKey('progress-tasks')));
     await t.tap(find.byKey(const ValueKey('progress-tasks')));
     await _settle(t);
     expect(find.byType(DailyTasksPage), findsOneWidget);
     t.state<NavigatorState>(find.byType(Navigator).first).pop();
     await _settle(t);
-    // Coins box → Coins.
-    await t.ensureVisible(find.byKey(const ValueKey('progress-tile-coins')));
-    await t.tap(find.byKey(const ValueKey('progress-tile-coins')));
+    await t.ensureVisible(find.byKey(const ValueKey('progress-stat-coins')));
+    await t.tap(find.byKey(const ValueKey('progress-stat-coins')));
     await _settle(t);
     expect(find.byType(CoinsScreen), findsOneWidget);
   });

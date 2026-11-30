@@ -1,6 +1,6 @@
-// My progress, kept simple (Nov 30): shots of the page with the default
-// photo, with a custom photo cut out, the soft-fade fallback, and 360 wide
-// at 1.3x text.
+// My progress as the CliniQ profile screen (Nov 30): shots with the
+// prebuilt-avatar default, a custom photo cut out, the soft-fade fallback,
+// 360 wide at 1.3x text, and the Details sheet.
 // flutter test test/myprogress_shots_test.dart --dart-define=MYPROGRESS_SHOTS=<dir>
 import 'dart:async';
 import 'dart:io';
@@ -55,7 +55,7 @@ Future<void> _shot(WidgetTester t, String name) async {
   });
 }
 
-Future<void> _app(WidgetTester t, {double w = 390, double h = 1180, double scale = 1}) async {
+Future<void> _app(WidgetTester t, {double w = 390, double h = 1240, double scale = 1}) async {
   t.view.physicalSize = Size(w, h);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -83,7 +83,7 @@ Future<void> _app(WidgetTester t, {double w = 390, double h = 1180, double scale
 }
 
 void main() {
-  SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1', 'nowssb_name': 'Ribon'});
+  SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1', 'nowssb_name': 'Ribon Patil'});
   setUpAll(() async {
     await setUpHomeRender();
     await loadRoboto();
@@ -126,6 +126,8 @@ void main() {
     add(1, 2, 300);
     add(2, 3, 260);
     _sessions = s;
+    EconomyMirror.instance.uid = 'shot';
+    EconomyMirror.instance.coins = 240;
     PracticeProgress.instance.debugSetSessionsForTest(s);
     ProgressSources.instance.sync();
 
@@ -185,14 +187,14 @@ void main() {
     PhotoCutout.debugCut = ({String? filePath, String? url}) async => sample;
     ProfilePhoto.debugPath = mine;
     ProfilePhoto.instance.bind(path: mine);
-    await _app(t, w: 360, h: 1320, scale: 1.3);
+    await _app(t, w: 360, h: 1500, scale: 1.3);
     expect(t.takeException(), isNull);
     await _shot(t, '04_360_text_1_3x');
 
     // 5. How this page works.
     await _app(t, h: 844);
-    await t.tap(find.byKey(const ValueKey('progress-how')));
+    await t.tap(find.byKey(const ValueKey('progress-details')));
     await _settle(t, 6);
-    await _shot(t, '05_how_it_works');
+    await _shot(t, '05_details_sheet');
   });
 }

@@ -1,7 +1,9 @@
-// My progress, kept simple (Ribon, Nov 30): a photo card (you, background
-// taken out), "Your progress today" and four real boxes, each going to its
-// page. No fake numbers, sheets close on an outside tap / back, and nothing
-// is cut off at 360 wide with 1.3x text.
+// My progress as the CliniQ profile screen (Ribon, Nov 30): the person cut
+// out on the hero (a prebuilt avatar by default), streak chip, name, Details
+// pill and three round buttons, three real stats, Select Date with this
+// week's days, a tick ruler of when you practised, Start practice. No fake
+// numbers, sheets close on an outside tap / swipe / back, nothing is cut
+// off at 360 wide with 1.3x text.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,10 +19,12 @@ import 'package:nowssb/features/progress/progress_sources.dart';
 import 'package:nowssb/features/progress/today_progress_screen.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/daily_tasks.dart';
+import 'package:nowssb/screens/saved_words.dart';
 import 'package:nowssb/shell/open_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
+import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
 
 final _tabs = <int>[];
@@ -58,6 +62,7 @@ void main() {
   setUpAll(() async {
     await loadDmSans();
     await loadMaterialIcons();
+    await setUpOfflineGoogleFonts();
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -102,41 +107,56 @@ void main() {
     ProgressSources.instance.sync();
   }
 
-  testWidgets('new account: default photo, real zeros, only the simple parts', (t) async {
+  testWidgets('new account: prebuilt avatar, real zeros, CliniQ parts', (t) async {
     await _mount(t);
     expect(find.byKey(const ValueKey('progress-cutout-default')), findsOneWidget);
+    final img = t.widget<Image>(find.byKey(const ValueKey('progress-cutout-default')));
+    expect((img.image as AssetImage).assetName, kDefaultAvatarCutAsset);
+    expect(kDefaultAvatarCutAsset, contains('prebuilt_avatar'));
     expect(_text(t, 'progress-name'), 'Practitioner');
-    expect(_text(t, 'progress-status'), '0 of 5 done today');
-    expect(find.text('Your progress today'), findsOneWidget);
-    expect(_tileText(t, 'progress-tile-streak'), contains('0 days in a row'));
-    expect(_tileText(t, 'progress-tile-time'), contains('0m'));
-    expect(_tileText(t, 'progress-tile-words'), contains('0/3'));
-    expect(_tileText(t, 'progress-tile-coins'), contains('0 sign in to collect'));
-    // The old busy parts are gone.
-    expect(find.byKey(const ValueKey('progress-mind-rows')), findsNothing);
-    expect(find.byKey(const ValueKey('mp-month-prev')), findsNothing);
-    expect(find.byKey(const ValueKey('today-tick-scale')), findsNothing);
+    expect(_text(t, 'progress-status'), contains('0 of 5 done today'));
+    expect(_tileText(t, 'progress-streak-chip'), '0');
+    expect(_tileText(t, 'progress-stat-streak'), '0 Days Streak');
+    expect(_tileText(t, 'progress-stat-words'), '0 Words Learnt');
+    expect(_tileText(t, 'progress-stat-coins'), '0 Coins');
+    expect(_text(t, 'progress-day-summary'), 'Today \u00b7 no practice yet');
+    expect(find.text('Select Date'), findsOneWidget);
+    expect(find.text('Select Time'), findsOneWidget);
+    expect(find.byKey(const ValueKey('progress-ruler-bar')), findsNothing);
+    // Next is off on today's window.
+    final next = t.widget<GestureDetector>(find.descendant(of: find.byKey(const ValueKey('progress-days-next')), matching: find.byType(GestureDetector)));
+    expect(next.onTap, isNull);
   });
 
-  testWidgets('practice and coins show their real values', (t) async {
+  testWidgets('practice and coins show their real values; days switch', (t) async {
     await practise(t);
     EconomyMirror.instance.uid = 'u1';
     EconomyMirror.instance.coins = 125;
     await _mount(t);
-    expect(_tileText(t, 'progress-tile-streak'), contains('2 days in a row'));
-    expect(_tileText(t, 'progress-tile-time'), contains('7m'));
-    expect(_tileText(t, 'progress-tile-words'), contains('2/3'));
-    expect(_tileText(t, 'progress-tile-coins'), contains('125 your balance'));
+    expect(_tileText(t, 'progress-stat-streak'), '2 Days Streak');
+    expect(_tileText(t, 'progress-stat-words'), '3 Words Learnt');
+    expect(_tileText(t, 'progress-stat-coins'), '125 Coins Balance');
+    expect(_text(t, 'progress-day-summary'), 'Today \u00b7 2 words \u00b7 7 min');
+    expect(find.byKey(const ValueKey('progress-ruler-bar')), findsOneWidget);
+    final now = DateTime.now();
+    final y = DateTime(now.year, now.month, now.day - 1);
+    await t.tap(find.byKey(ValueKey('progress-day-${dayKey(y)}')));
+    await _settle(t);
+    expect(_text(t, 'progress-day-summary'), endsWith('1 word \u00b7 5 min'));
+    // Back four days, then forward again.
+    await t.tap(find.byKey(const ValueKey('progress-days-prev')));
+    await _settle(t);
+    expect(find.byKey(ValueKey('progress-day-${dayKey(now)}')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('progress-days-next')));
+    await _settle(t);
+    expect(find.byKey(ValueKey('progress-day-${dayKey(now)}')), findsOneWidget);
   });
 
-  testWidgets('saved name shows on the photo card; arrow opens Profile', (t) async {
-    SharedPreferences.setMockInitialValues({'nowssb_name': 'Ribon'});
+  testWidgets('saved name shows in two lines on the hero', (t) async {
+    SharedPreferences.setMockInitialValues({'nowssb_name': 'Ribon Patil'});
     await _mount(t);
     await _settle(t);
-    expect(_text(t, 'progress-name'), 'Ribon');
-    await t.tap(find.byKey(const ValueKey('progress-open-profile')));
-    await _settle(t);
-    expect(_profileOpened, 1);
+    expect(_text(t, 'progress-name'), 'Ribon\nPatil');
   });
 
   testWidgets('a custom photo is cut out; when it cannot be, it fades softly', (t) async {
@@ -153,19 +173,26 @@ void main() {
     expect(find.byKey(const ValueKey('progress-cutout-fade')), findsOneWidget);
   });
 
-  testWidgets('each box goes to its page', (t) async {
+  testWidgets('each button and stat goes to its page', (t) async {
     await _mount(t);
-    await t.tap(find.byKey(const ValueKey('progress-tile-streak')));
+    await t.tap(find.byKey(const ValueKey('progress-stat-streak')));
     await _settle(t);
-    await t.tap(find.byKey(const ValueKey('progress-tile-words')));
+    await t.tap(find.byKey(const ValueKey('progress-practice')));
     await _settle(t);
-    expect(_tabs, [1, 1]);
+    await t.tap(find.byKey(const ValueKey('progress-listen')));
+    await _settle(t);
+    expect(_tabs, [1, 1, 2]);
     await t.tap(find.byKey(const ValueKey('progress-tasks')));
     await _settle(t);
     expect(find.byType(DailyTasksPage), findsOneWidget);
     t.state<NavigatorState>(find.byType(Navigator).first).pop();
     await _settle(t);
-    await t.tap(find.byKey(const ValueKey('progress-tile-coins')));
+    await t.tap(find.byKey(const ValueKey('progress-heart')));
+    await _settle(t);
+    expect(find.byType(SavedWordsScreen), findsOneWidget);
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await _settle(t);
+    await t.tap(find.byKey(const ValueKey('progress-stat-coins')));
     await _settle(t);
     expect(find.byType(CoinsScreen), findsOneWidget);
   });
@@ -173,7 +200,7 @@ void main() {
   testWidgets('How this page works closes on an outside tap, a swipe and back', (t) async {
     await _mount(t, h: 900, shell: true);
     Future<void> open() async {
-      await t.tap(find.byKey(const ValueKey('progress-how')));
+      await t.tap(find.byKey(const ValueKey('progress-details')));
       await _settle(t);
       expect(find.byKey(const ValueKey('progress-how-sheet')), findsOneWidget);
     }
