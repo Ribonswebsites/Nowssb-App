@@ -14,7 +14,6 @@ import 'package:nowssb/data/cart_bag.dart';
 import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/media/video_pool.dart';
-import 'package:nowssb/screens/fashion/drop_studio.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:nowssb/widgets/concept/ritual_card.dart';
 import 'package:nowssb/widgets/concept/stillwater.dart';
@@ -75,7 +74,6 @@ final specs = <ShotSpec>[
   ShotSpec('item4-ritual-morning-meditation', () => _ritual(RitualTime.morning)),
   ShotSpec('item6-ritual-evening-meditation', () => _ritual(RitualTime.evening)),
   ShotSpec('item6-enter-curve-candle', () => _light(const AspectRatio(aspectRatio: 16 / 10, child: EnterCurveStage(embedded: true)))),
-  ShotSpec('item6-drop-studio-meditation', () => const DropStudioScreen(), scrollShots: 1),
 ];
 
 void main() {

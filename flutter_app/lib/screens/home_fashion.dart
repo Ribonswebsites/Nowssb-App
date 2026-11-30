@@ -49,7 +49,6 @@ import '../widgets/earth_day_film.dart';
 import '../widgets/promo_color_grid.dart';
 import 'quotes_live.dart';
 import 'player_settings.dart';
-import 'fashion/drop_studio.dart';
 import 'fashion/header.dart';
 import '../features/earn/your_earnings_section.dart';
 import 'fashion/hero_quick_row.dart';
@@ -656,12 +655,9 @@ class _HomeFashionState extends State<HomeFashion> {
           'trendwd',
           FashTrending(onTap: () => posterPush(context, const TrendingScreen()))
         ),
-        // "Make this home yours" and "Today's offers" now live in Drop
-        // Studio; this card is the one way in.
-        (
-          'custom',
-          DropStudioEntry(onTap: () => _push(const DropStudioScreen()))
-        ),
+        // The hourly word card and the studio pages it opened
+        // were removed (Ribon, 30 Nov 2026).
+        ('custom', const SizedBox.shrink()),
         // EXPERIENCE · Zen Plus banner removed from the home (Ribon, Nov 18).
         // The page stays: Settings, the menu and the Quick shortcuts open it.
         ('fashplus', const SizedBox.shrink()),

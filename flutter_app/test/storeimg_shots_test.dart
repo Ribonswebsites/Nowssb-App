@@ -1,4 +1,4 @@
-// Store art: the shelf thumbnails and Drop Studio show the NowssB Store box /
+// Store art: the shelf thumbnails show the NowssB Store box /
 // word frames only, never a person cut-out.
 // STOREIMG_SHOTS=<dir> also writes the shots.
 import 'dart:io';
@@ -12,7 +12,6 @@ import 'package:nowssb/data/cart_bag.dart';
 import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/media/video_pool.dart';
-import 'package:nowssb/screens/fashion/drop_studio.dart';
 import 'package:nowssb/screens/normal/home_v5.dart';
 import 'package:nowssb/screens/store/store_art.dart';
 import 'package:nowssb/shell/nav_shell.dart';
@@ -92,23 +91,5 @@ void main() {
     await boot(t, Scaffold(backgroundColor: const Color(0xFFEFF1F8), body: Center(child: V5Own(onCart: () {}, onWishlist: () {}, onOrders: () {}))), h: 330, dark: false);
     await shot(t, 'on-one-shelf');
     expect(find.byType(V5Own), findsOneWidget);
-  });
-
-  testWidgets('Drop Studio top', (t) async {
-    SharedPreferences.setMockInitialValues({});
-    await boot(t, const DropStudioScreen());
-    await shot(t, 'drop-studio-top');
-  });
-
-  testWidgets('Drop Studio word deck', (t) async {
-    SharedPreferences.setMockInitialValues({});
-    await boot(t, const DropStudioScreen());
-    await t.drag(find.byType(Scrollable).first, const Offset(0, -560));
-    await t.pump(const Duration(milliseconds: 300));
-    for (var i = 0; i < 6; i++) {
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await t.pump(const Duration(milliseconds: 100));
-    }
-    await shot(t, 'drop-studio-deck');
   });
 }

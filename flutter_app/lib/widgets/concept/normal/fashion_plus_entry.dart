@@ -495,7 +495,7 @@ class _NFashionPlusEntryState extends State<NFashionPlusEntry> with TickerProvid
                     alignment: Alignment.centerLeft,
                     decoration: const BoxDecoration(border: Border(top: BorderSide(color: Color(0x26E0B04C)))),
                     child: const GentleMarqueeText(
-                      'MOVING BACKGROUNDS  ·  5 SESSIONS  ·  GOLDEN BREATH  ·  WORD OF THE HOUR  ·  DIMMABLE LOOK  ·  ',
+                      'MOVING BACKGROUNDS  ·  5 SESSIONS  ·  GOLDEN BREATH  ·  DIMMABLE LOOK  ·  ',
                       style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: _gold, height: 1.2),
                     ),
                   ),

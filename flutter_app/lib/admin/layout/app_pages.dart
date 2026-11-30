@@ -11,7 +11,6 @@ import '../../data/models.dart';
 import '../../features/notifications/notif_preferences_screen.dart';
 import '../../features/circle/circle_screen.dart';
 import '../../screens/app_settings.dart';
-import '../../screens/fashion/drop_studio.dart';
 import '../../screens/fashion_plus.dart';
 import '../../screens/home_fashion.dart';
 import '../../screens/home_normal.dart';
@@ -76,7 +75,6 @@ final List<AppPage> kAppPages = [
   AppPage('settings', 'Settings', 'You', Icons.settings_rounded, () => const AppSettingsScreen()),
   AppPage('notifications', 'Notification settings', 'You', Icons.notifications_rounded, () => const NotificationsSettingsPage()),
   AppPage('notifications.preferences', 'Notification preferences', 'You', Icons.tune_rounded, () => const NotifPreferencesScreen()),
-  AppPage('fashion.dropstudio', 'Drop Studio', 'Explore', Icons.local_mall_rounded, () => const DropStudioScreen()),
   AppPage('fashionplus', 'Zen Plus', 'Explore', Icons.checkroom_rounded, () => const FashionPlusScreen()),
   AppPage('earn', 'Earn', 'Explore', Icons.toll_rounded, () => const CircleScreen()),
   AppPage('coach', 'Personal coach', 'Explore', Icons.support_agent_rounded, () => const PersonalCoachScreen()),

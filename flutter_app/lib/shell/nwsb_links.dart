@@ -9,7 +9,6 @@ import '../features/notifications/inbox_screen.dart';
 import '../features/programs/program_router.dart';
 import '../features/social/connect_screen.dart';
 import '../screens/daily_tasks.dart';
-import '../screens/fashion/drop_studio.dart';
 import '../screens/personal_coach.dart';
 import '../screens/saved_words.dart';
 import '../screens/store/cart_pages.dart';
@@ -36,7 +35,6 @@ abstract final class NwsbLinks {
   static void coach(BuildContext context) => push(context, const PersonalCoachScreen());
   static void saved(BuildContext context) => push(context, const SavedWordsScreen());
   static void tasks(BuildContext context) => push(context, const DailyTasksPage());
-  static void dropStudio(BuildContext context) => push(context, const DropStudioScreen());
 
   /// Links to removed pages (Gifts, Coupons, Rewards, Partner, Reader,
   /// Healing Path, Routines, Daily Streak). Rails and tiles drop any
@@ -45,7 +43,8 @@ abstract final class NwsbLinks {
     final c = (link ?? '').toLowerCase();
     return c.contains('gift') || c.contains('coupon') || c.contains('scratch') || c.contains('redeem') ||
         c.contains('reward') || c.contains('partner') || c.contains('reader') || c.contains('healing') ||
-        c.contains('routine') || c.contains('streak') || c.contains('vault') || c.contains('quest');
+        c.contains('routine') || c.contains('streak') || c.contains('vault') || c.contains('quest') ||
+        c.contains('dropstudio') || c.contains('drop studio');
   }
 
   /// The destination a banner's own button text promises.

@@ -17,8 +17,6 @@ import 'package:nowssb/screens/app_settings.dart';
 import 'package:nowssb/screens/aura_sound_library.dart';
 import 'package:nowssb/screens/concept/drop_v4_concepts.dart';
 import 'package:nowssb/screens/daily_tasks.dart';
-import 'package:nowssb/screens/fashion/door_screens.dart';
-import 'package:nowssb/screens/fashion/drop_studio.dart';
 import 'package:nowssb/screens/fashion/sections_mid.dart';
 import 'package:nowssb/screens/fashion_plus.dart';
 import 'package:nowssb/screens/home_fashion.dart';
@@ -60,11 +58,6 @@ final btScreens = <String, Widget Function()>{
   'CircleScreen': () => const CircleScreen(),
   'ConnectScreen': () => const ConnectScreen(),
   'DailyTasksPage': () => const DailyTasksPage(),
-  'DoorAccessScreen': () => const DoorAccessScreen(),
-  'DoorBackgroundScreen': () => const DoorBackgroundScreen(),
-  'DoorCheckoutScreen': () => const DoorCheckoutScreen(),
-  'DoorStartArtScreen': () => const DoorStartArtScreen(),
-  'DropStudioScreen': () => const DropStudioScreen(),
   'EarningsScreen': () => const EarningsScreen(),
   'EbooksStoreScreen': () => const EbooksStoreScreen(),
   'EchoWallScreen': () => const EchoWallScreen(),

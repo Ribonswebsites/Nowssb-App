@@ -20,7 +20,6 @@ import 'package:nowssb/screens/store/store_drift_banners.dart';
 import 'package:nowssb/widgets/app_destinations.dart';
 import 'package:nowssb/widgets/app_thinking_loader.dart';
 import 'package:nowssb/widgets/home_menu_drawer.dart';
-import 'package:nowssb/screens/fashion/drop_studio.dart' show DropStudioEntry;
 import 'package:nowssb/screens/home_fashion.dart';
 import 'package:nowssb/screens/store.dart';
 import 'package:nowssb/shell/nav_shell.dart';
@@ -148,11 +147,12 @@ void main() {
     };
     addTearDown(() => FlutterError.onError = old);
     await _app(t, const HomeFashion());
-    await t.scrollUntilVisible(find.byType(DropStudioEntry), 400, scrollable: down());
+    await t.scrollUntilVisible(find.text("Today's Trending"), 400, scrollable: down());
     await t.drag(down(), const Offset(0, -600));
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byType(FashPlusMini), findsNothing);
     expect(find.text('Zen Plus'), findsNothing);
+    expect(find.text('Word of the hour'), findsNothing);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
   });
@@ -235,13 +235,14 @@ void main() {
     await _shot(t, 'signup_busy');
     await t.pumpWidget(const SizedBox());
     await _app(t, const HomeFashion());
-    // The Zen Plus banner sat right under the Drop Studio card.
-    await t.scrollUntilVisible(find.byType(DropStudioEntry), 400, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
-    await t.ensureVisible(find.byType(DropStudioEntry));
+    // The Word of the hour / Drop Studio card sat under Today's Trending.
+    await t.scrollUntilVisible(find.text("Today's Trending"), 400, scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+    await t.ensureVisible(find.text("Today's Trending"));
     for (var i = 0; i < 8; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
-    await _shot(t, 'zen_home_around_drop_studio');
+    expect(find.text('Word of the hour'), findsNothing);
+    await _shot(t, 'zen_home_around_trending');
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
   });
