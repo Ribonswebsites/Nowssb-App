@@ -841,6 +841,26 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   double _drag = 0;
   double _pull = 0;
 
+  /// The instruction in the glass bar, from the take's real state; null
+  /// hides the bar (the score is showing).
+  String? get _tipText {
+    switch (_phase) {
+      case PracticeSheetPhase.countdown:
+      case PracticeSheetPhase.opening:
+        return 'Get ready, say it when the circle ends';
+      case PracticeSheetPhase.listening:
+        return 'Say it now, it stops by itself';
+      case PracticeSheetPhase.scoring:
+        return 'Checking your voice';
+      case PracticeSheetPhase.replaying:
+        return 'Listen to the teacher first';
+      case PracticeSheetPhase.idle:
+        return 'Tap Start when you are ready';
+      case PracticeSheetPhase.result:
+        return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     assert(widget.video.isNotEmpty || widget.video.isEmpty);
@@ -939,7 +959,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                           onTap: () {},
                           child: _BlackTab(
                             status: _statusLabel,
-                            intro: _staged ? _DropIntro(progress: _drop) : null,
+                            intro: _staged && _tipText != null ? _DropIntro(progress: _drop, text: _tipText!) : null,
                             message: _message,
                             holding: _holding,
                             actions: _staged ? _stageActions() : null,
@@ -1884,36 +1904,13 @@ class _BurstFx extends CustomPainter {
   bool shouldRepaint(_BurstFx o) => false;
 }
 
-/// Two plain instructions at the top of the sheet. When it opens a drop
-/// falls in, splashes, and opens out into a slim glass bar as wide as the
-/// buttons; the two lines then take turns inside it.
-class _DropIntro extends StatefulWidget {
-  const _DropIntro({required this.progress});
+/// One plain instruction at the top of the sheet that follows the take:
+/// get ready, say it now, checking. When the sheet opens a drop falls in,
+/// splashes and opens out into a slim glass bar as wide as the buttons.
+class _DropIntro extends StatelessWidget {
+  const _DropIntro({required this.progress, required this.text});
   final Animation<double> progress;
-
-  static const lines = ['Listen to the word first', 'Say it when the circle ends'];
-
-  @override
-  State<_DropIntro> createState() => _DropIntroState();
-}
-
-class _DropIntroState extends State<_DropIntro> {
-  int _line = 0;
-  Timer? _swap;
-
-  @override
-  void initState() {
-    super.initState();
-    _swap = Timer.periodic(const Duration(milliseconds: 2600), (_) {
-      if (mounted && widget.progress.value >= 1) setState(() => _line = (_line + 1) % _DropIntro.lines.length);
-    });
-  }
-
-  @override
-  void dispose() {
-    _swap?.cancel();
-    super.dispose();
-  }
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -1923,9 +1920,9 @@ class _DropIntroState extends State<_DropIntro> {
       width: double.infinity,
       height: h,
       child: AnimatedBuilder(
-        animation: widget.progress,
+        animation: progress,
         builder: (context, _) {
-          final t = widget.progress.value;
+          final t = progress.value;
           final o = ((t - .72) / .2).clamp(0.0, 1.0);
           return Stack(clipBehavior: Clip.none, children: [
             if (o < 1) Positioned.fill(child: CustomPaint(painter: _DropFx(t, 1 - o))),
@@ -1957,16 +1954,14 @@ class _DropIntroState extends State<_DropIntro> {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: const Color(0x14FFFFFF)),
                           ),
+                          // Clean crossfade: the old line is fully gone
+                          // before the new one fades in; never two at once.
                           child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 380),
-                            transitionBuilder: (child, a) => FadeTransition(
-                              opacity: a,
-                              child: SlideTransition(
-                                position: Tween<Offset>(begin: const Offset(0, .5), end: Offset.zero).animate(a),
-                                child: child,
-                              ),
-                            ),
-                            child: _InstructionLine(key: ValueKey('practice-tip-$_line'), n: _line + 1, text: _DropIntro.lines[_line]),
+                            duration: Duration(milliseconds: motionHeld(context) ? 0 : 360),
+                            switchInCurve: const Interval(.5, 1, curve: Curves.easeOut),
+                            switchOutCurve: const Interval(.5, 1, curve: Curves.easeIn),
+                            transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
+                            child: _InstructionLine(key: ValueKey('practice-tip-$text'), text: text),
                           ),
                         ),
                       ),
@@ -1982,21 +1977,16 @@ class _DropIntroState extends State<_DropIntro> {
 }
 
 class _InstructionLine extends StatelessWidget {
-  const _InstructionLine({super.key, required this.n, required this.text});
-  final int n;
+  const _InstructionLine({super.key, required this.text});
   final String text;
 
   @override
   Widget build(BuildContext context) {
     return Row(children: [
       Container(
-        width: 18,
-        height: 18,
-        alignment: Alignment.center,
+        width: 6,
+        height: 6,
         decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-        child: Text('$n',
-            textScaler: TextScaler.noScaling,
-            style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w800, height: 1)),
       ),
       const SizedBox(width: 10),
       Expanded(

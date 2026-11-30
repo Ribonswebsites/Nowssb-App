@@ -219,15 +219,9 @@ void main() {
     final main = replay;
     expect((bar.left - replay.left).abs(), lessThan(1));
     expect((bar.right - main.right).abs(), lessThan(1));
-    expect(find.text('Listen to the word first'), findsOneWidget);
+    expect(find.text('Say it now, it stops by itself'), findsOneWidget);
+    expect(find.text('Listen to the word first'), findsNothing);
     await _shot(t, 'listening-with-instructions');
-    // Second instruction takes its turn.
-    for (var i = 0; i < 70 && find.text('Say it when the circle ends').evaluate().isEmpty; i++) {
-      await t.pump(const Duration(milliseconds: 50));
-    }
-    expect(find.text('Say it when the circle ends'), findsOneWidget);
-    await t.pump(const Duration(milliseconds: 400));
-    await _shot(t, 'instruction-2');
     expect(t.takeException(), isNull);
   });
 
