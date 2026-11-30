@@ -4,6 +4,8 @@ library;
 import '../features/economy/reward_fx.dart' show reportEarn;
 import '../shell/tablet.dart';
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:cloud_firestore/cloud_firestore.dart' hide Settings;
@@ -13,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/app_haptics.dart';
 import '../data/firebase.dart';
 import '../data/settings.dart';
 import '../media/quote_film.dart';
@@ -1458,9 +1461,10 @@ Future<void> showTodayQuote(BuildContext context, {DateTime? now}) async {
       barrierColor: const Color(0xC8000000),
       transitionDuration: const Duration(milliseconds: 320),
       pageBuilder: (dialogContext, _, __) {
-        return TabletSheet(child: _DailyQuotePopup(
+        return _DailyQuotePopup(
           quote: line,
           day: now ?? DateTime.now(),
+          uid: _quoteUid(),
           onClose: () => Navigator.of(dialogContext).pop(),
           onQuotes: () {
             Navigator.of(dialogContext).pop();
@@ -1471,7 +1475,7 @@ Future<void> showTodayQuote(BuildContext context, {DateTime? now}) async {
               );
             });
           },
-        ));
+        );
       },
       transitionBuilder: (context, anim, _, child) {
         final a = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
@@ -1509,15 +1513,58 @@ TextStyle _dm({
       decoration: TextDecoration.none,
     );
 
+/// Per account (or per device when signed out): which quote was shown on
+/// each day, so the week strip can bring back the exact same line.
+String quoteSeenKey([String? uid]) => (uid == null || uid.isEmpty)
+    ? 'nwsb_quote_seen_v1'
+    : 'nwsb_quote_seen_v1_$uid';
+
+/// Per account (or per device when signed out): the person's own short note
+/// on each day's quote.
+String quoteThoughtsKey([String? uid]) => (uid == null || uid.isEmpty)
+    ? 'nwsb_quote_thoughts_v1'
+    : 'nwsb_quote_thoughts_v1_$uid';
+
+Future<Map<String, String>> _readDayMap(String key) async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    final raw = p.getString(key);
+    if (raw == null || raw.isEmpty) return <String, String>{};
+    final m = jsonDecode(raw);
+    if (m is! Map) return <String, String>{};
+    return {
+      for (final e in m.entries)
+        if (e.key is String && e.value is String)
+          e.key as String: e.value as String,
+    };
+  } catch (_) {
+    return <String, String>{};
+  }
+}
+
+/// Keeps the newest 90 days so the store never grows without end.
+Future<void> _writeDayMap(String key, Map<String, String> m) async {
+  final keys = m.keys.toList()..sort();
+  final keep = keys.length > 90 ? keys.sublist(keys.length - 90) : keys;
+  final p = await SharedPreferences.getInstance();
+  await p.setString(key, jsonEncode({for (final k in keep) k: m[k]}));
+}
+
+DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+const _kThoughtMax = 160;
+
 class _DailyQuotePopup extends StatefulWidget {
   const _DailyQuotePopup({
     required this.quote,
     required this.day,
+    required this.uid,
     required this.onClose,
     required this.onQuotes,
   });
   final String quote;
   final DateTime day;
+  final String? uid;
   final VoidCallback onClose;
   final VoidCallback onQuotes;
 
@@ -1528,8 +1575,24 @@ class _DailyQuotePopup extends StatefulWidget {
 class _DailyQuotePopupState extends State<_DailyQuotePopup> {
   Set<String> _likes = {};
   Set<String> _saves = {};
+  Map<String, String> _seen = {};
+  Map<String, String> _thoughts = {};
+  late DateTime _selected = _dateOnly(widget.day);
+  final _note = TextEditingController();
+  final _noteFocus = FocusNode();
+  var _editing = false;
+  var _pull = 0.0;
+  var _closing = false;
 
-  String get _id => _dayKey(widget.day);
+  DateTime get _today => _dateOnly(widget.day);
+  String get _id => _dayKey(_selected);
+  bool get _isToday => _id == _dayKey(_today);
+
+  /// Today: the live line. A past day: the line that was shown that day, or
+  /// that day's line when the app was not opened.
+  String get _quote => _isToday
+      ? widget.quote
+      : (_seen[_id] ?? Settings.instance.quoteFor(_selected));
 
   @override
   void initState() {
@@ -1537,24 +1600,117 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _note.dispose();
+    _noteFocus.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     try {
       final m = await _readMarks();
+      final seen = await _readDayMap(quoteSeenKey(widget.uid));
+      final thoughts = await _readDayMap(quoteThoughtsKey(widget.uid));
+      final today = _dayKey(_today);
+      if (seen[today] != widget.quote) {
+        seen[today] = widget.quote;
+        await _writeDayMap(quoteSeenKey(widget.uid), seen);
+      }
       if (!mounted) return;
       setState(() {
         _likes = m.likes;
         _saves = m.saves;
+        _seen = seen;
+        _thoughts = thoughts;
+        _syncNote();
       });
     } catch (_) {}
   }
 
-  /// The same Save the Quotes page keeps for today.
+  void _syncNote() {
+    _note.text = _thoughts[_id] ?? '';
+    _editing = false;
+  }
+
+  void _pickDay(DateTime d) {
+    if (_dayKey(d) == _id) return;
+    AppHaptics.selection();
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _selected = d;
+      _syncNote();
+    });
+  }
+
+  /// The same Save the Quotes page keeps for the day.
   Future<void> _toggleSave() async {
+    AppHaptics.selection();
     final on = !_saves.contains(_id);
     // Saved today's quote: the daily quote task (server-capped).
-    if (on) reportEarn('quote');
+    if (on && _isToday) reportEarn('quote');
     setState(() => on ? _saves.add(_id) : _saves.remove(_id));
     await _writeMarks(_likes, _saves);
+  }
+
+  Future<void> _saveThought() async {
+    AppHaptics.light();
+    FocusScope.of(context).unfocus();
+    final text = _note.text.trim();
+    setState(() {
+      if (text.isEmpty) {
+        _thoughts.remove(_id);
+      } else {
+        _thoughts[_id] = text;
+      }
+      _note.text = text;
+      _editing = false;
+    });
+    await _writeDayMap(quoteThoughtsKey(widget.uid), _thoughts);
+  }
+
+  void _edit() {
+    AppHaptics.selection();
+    setState(() => _editing = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _noteFocus.requestFocus();
+    });
+  }
+
+  void _close() {
+    if (_closing) return;
+    _closing = true;
+    widget.onClose();
+  }
+
+  void _tapClose() {
+    AppHaptics.selection();
+    _close();
+  }
+
+  void _tapQuotes() {
+    AppHaptics.selection();
+    if (_closing) return;
+    _closing = true;
+    widget.onQuotes();
+  }
+
+  /// Pulling down past the top of the card closes it (no buzz: not a tap).
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    if (n is OverscrollNotification &&
+        n.dragDetails != null &&
+        n.overscroll < 0) {
+      _pull += -n.overscroll;
+      if (_pull > 70) _close();
+    } else if (n is ScrollUpdateNotification &&
+        n.dragDetails != null &&
+        n.metrics.pixels < n.metrics.minScrollExtent - 70) {
+      _close();
+    } else if (n is ScrollEndNotification) {
+      _pull = 0;
+    }
+    return false;
   }
 
   double _quoteSize(String q) {
@@ -1565,158 +1721,651 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
     return 16.5;
   }
 
+  String _dateLine(DateTime d) =>
+      '${_days[d.weekday - 1].substring(0, 3)}, ${d.day} ${_kMonths[d.month - 1]}';
+
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
-    final w = (mq.size.width - 32).clamp(0.0, 400.0);
-    final d = widget.day;
-    final dateLine = '${_days[d.weekday - 1].substring(0, 3)}, ${d.day} ${_kMonths[d.month - 1]}';
-    final saved = _saves.contains(_id);
-    return Material(
-      type: MaterialType.transparency,
-      child: SafeArea(
-        child: Center(
-          child: SizedBox(
-            key: const ValueKey('daily-quote-popup'),
-            width: w,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x8C000000), blurRadius: 48, offset: Offset(0, 22)),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: const Color(0xE60A0A0F),
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: GlassWrap.line),
-                    ),
+    final size = mq.size;
+    final landscape = size.width > size.height && size.width >= 560;
+    final tablet = size.shortestSide >= 600;
+    final avail = math.max(0.0, size.width - mq.padding.horizontal - 32);
+    final w = landscape
+        ? math.min(avail, tablet ? 940.0 : 780.0)
+        : math.min(avail, tablet ? 560.0 : 400.0);
+    final maxH = math.max(
+      220.0,
+      size.height - mq.padding.vertical - mq.viewInsets.bottom - 24,
+    );
+
+    final Widget body;
+    if (landscape) {
+      body = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 5,
+            child: _scroll(
+              key: const ValueKey('daily-quote-left'),
+              padding: const EdgeInsets.fromLTRB(10, 10, 6, 14),
+              children: [
+                _film(),
+                const SizedBox(height: 14),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: _week(),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            flex: 6,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: _scroll(
+                    key: const ValueKey('daily-quote-right'),
+                    padding: const EdgeInsets.fromLTRB(12, 18, 16, 12),
+                    children: [
+                      _header(),
+                      const SizedBox(height: 10),
+                      _quoteText(),
+                      const SizedBox(height: 16),
+                      _thoughtsBox(),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 16, 14),
+                  child: _buttons(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    } else {
+      body = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: ShaderMask(
+              // A soft fade where the content runs under the buttons.
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (r) => LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                stops: [0, r.height <= 16 ? 0 : 1 - 14 / r.height, 1],
+              ).createShader(r),
+              child: _scroll(
+                key: const ValueKey('daily-quote-scroll'),
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 22),
+                children: [
+                  _film(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 16, 10, 0),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: TabletAspectRatio(
-                              aspectRatio: 1.62,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  const QuoteFilmBand(),
-                                  const DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        stops: [0, 0.45, 1],
-                                        colors: [Color(0x33000000), Color(0x00000000), Color(0xB3000000)],
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 10,
-                                    right: 10,
-                                    child: _GlassRound(
-                                      key: const ValueKey('daily-quote-x'),
-                                      icon: Icons.close_rounded,
-                                      label: 'Close',
-                                      onTap: widget.onClose,
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 10,
-                                    left: 10,
-                                    child: _GlassRound(
-                                      key: const ValueKey('daily-quote-save'),
-                                      icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                                      label: saved ? 'Saved' : 'Save',
-                                      onTap: _toggleSave,
-                                    ),
-                                  ),
-                                  Positioned(
-                                    left: 12,
-                                    bottom: 10,
-                                    child: Image.asset(
-                                      'assets/icons/quote-headphones.webp',
-                                      width: 58,
-                                      height: 52,
-                                      fit: BoxFit.contain,
-                                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                          child: Row(
-                            children: [
-                              Text("TODAY'S QUOTE",
-                                  style: _dm(size: 11.5, weight: FontWeight.w800, color: const Color(0xFFE8D5A3), spacing: 1.6)),
-                              const Spacer(),
-                              Flexible(
-                                child: Text(dateLine,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: _dm(size: 12, weight: FontWeight.w500, color: const Color(0x8CFFFFFF))),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(maxHeight: mq.size.height * 0.34),
-                            child: SingleChildScrollView(
-                              child: Text(
-                                widget.quote,
-                                style: _dm(
-                                  size: _quoteSize(widget.quote),
-                                  weight: FontWeight.w600,
-                                  height: 1.32,
-                                  spacing: -0.2,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 20, 14, 14),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: _PopPill(
-                                  key: const ValueKey('daily-quote-close'),
-                                  label: 'Close',
-                                  onTap: widget.onClose,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _PopPill(
-                                  key: const ValueKey('daily-quote-open'),
-                                  label: 'Open Quotes',
-                                  white: true,
-                                  onTap: widget.onQuotes,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        _header(),
+                        const SizedBox(height: 10),
+                        _quoteText(),
+                        const SizedBox(height: 16),
+                        _week(),
+                        const SizedBox(height: 12),
+                        _thoughtsBox(),
                       ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Close and Open Quotes stay in reach, never scrolled away.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            child: _buttons(),
+          ),
+        ],
+      );
+    }
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
+        child: SafeArea(
+          child: Center(
+            child: GestureDetector(
+              // Swipe down on a card that does not scroll: close.
+              onVerticalDragUpdate: (d) {
+                if (d.delta.dy > 0) setState(() => _pull += d.delta.dy);
+              },
+              onVerticalDragEnd: (d) {
+                if (_pull > 70 || (d.primaryVelocity ?? 0) > 700) {
+                  _close();
+                } else {
+                  setState(() => _pull = 0);
+                }
+              },
+              onVerticalDragCancel: () => setState(() => _pull = 0),
+              child: Transform.translate(
+                offset: Offset(0, (_pull * 0.5).clamp(0.0, 60.0)),
+                child: SizedBox(
+                  key: const ValueKey('daily-quote-popup'),
+                  width: w,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: maxH),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: const [
+                          BoxShadow(
+                              color: Color(0x8C000000),
+                              blurRadius: 48,
+                              offset: Offset(0, 22)),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: const Color(0xE60A0A0F),
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(color: GlassWrap.line),
+                            ),
+                            child: NotificationListener<ScrollNotification>(
+                              onNotification: _onScroll,
+                              child: body,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _scroll({
+    required Key key,
+    required EdgeInsets padding,
+    required List<Widget> children,
+  }) {
+    return SingleChildScrollView(
+      key: key,
+      padding: padding,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+  }
+
+  Widget _film() {
+    final saved = _saves.contains(_id);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const QuoteFilmBand(),
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _GlassRound(
+                    key: const ValueKey('daily-quote-save'),
+                    icon: saved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    label: saved ? 'Saved' : 'Save',
+                    onTap: _toggleSave,
+                  ),
+                  const SizedBox(width: 8),
+                  _GlassRound(
+                    key: const ValueKey('daily-quote-x'),
+                    icon: Icons.close_rounded,
+                    label: 'Close',
+                    onTap: _tapClose,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _header() {
+    return Row(
+      children: [
+        Flexible(
+          child: Text(
+            _isToday ? "TODAY'S QUOTE" : _dateLine(_selected).toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _dm(
+                size: 11.5,
+                weight: FontWeight.w800,
+                color: Colors.white,
+                spacing: 1.6),
+          ),
+        ),
+        const SizedBox(width: 10),
+        if (_isToday)
+          Text(
+            _dateLine(_today),
+            maxLines: 1,
+            style: _dm(
+                size: 12,
+                weight: FontWeight.w500,
+                color: const Color(0x8CFFFFFF)),
+          )
+        else
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              key: const ValueKey('daily-quote-back-today'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _pickDay(_today),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  'Back to today',
+                  maxLines: 1,
+                  style: _dm(
+                      size: 12.5, weight: FontWeight.w700, color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _quoteText() {
+    final q = _quote;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      child: Text(
+        q,
+        key: ValueKey('daily-quote-text-$_id'),
+        style: _dm(
+          size: _quoteSize(q),
+          weight: FontWeight.w600,
+          height: 1.32,
+          spacing: -0.2,
+        ),
+      ),
+    );
+  }
+
+  /// This week: the last seven days. A ring marks a day you opened the
+  /// quote, a bookmark a day you saved it. Tap a day to read its quote.
+  Widget _week() {
+    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final days = [
+      for (var i = 6; i >= 0; i--)
+        DateTime(_today.year, _today.month, _today.day - i)
+    ];
+    return Container(
+      key: const ValueKey('daily-quote-week'),
+      padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+      decoration: BoxDecoration(
+        color: const Color(0x0DFFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x1FFFFFFF)),
+        boxShadow: const [
+          BoxShadow(
+              color: Color(0x14FFFFFF), blurRadius: 10, offset: Offset(-3, -3)),
+          BoxShadow(
+              color: Color(0x99000000), blurRadius: 12, offset: Offset(4, 5)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 2,
+              children: [
+                Text('This week',
+                    style: _dm(size: 14, weight: FontWeight.w700)),
+                Text('Tap a day to read it',
+                    style: _dm(size: 11.5, color: const Color(0x8CFFFFFF))),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (final d in days)
+                Expanded(child: _dayCell(d, letters[d.weekday - 1])),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dayCell(DateTime d, String letter) {
+    final id = _dayKey(d);
+    final on = id == _id;
+    final seen = _seen.containsKey(id);
+    final saved = _saves.contains(id);
+    final noted = _thoughts.containsKey(id);
+    return Semantics(
+      button: true,
+      selected: on,
+      label:
+          '${_days[d.weekday - 1]} ${d.day}${seen ? ', opened' : ''}${saved ? ', saved' : ''}',
+      child: GestureDetector(
+        key: ValueKey('daily-quote-day-$id'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _pickDay(d),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(letter,
+                  maxLines: 1,
+                  style: _dm(
+                      size: 11,
+                      weight: FontWeight.w600,
+                      color: const Color(0x8CFFFFFF))),
+              const SizedBox(height: 6),
+              LayoutBuilder(
+                builder: (context, c) {
+                  final size = math.min(40.0, c.maxWidth);
+                  return Container(
+                  width: size,
+                  height: size,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: on
+                        ? Colors.white
+                        : (seen ? const Color(0x1AFFFFFF) : Colors.transparent),
+                    border: Border.all(
+                      color: on
+                          ? Colors.white
+                          : (seen
+                              ? const Color(0x8CFFFFFF)
+                              : const Color(0x24FFFFFF)),
+                      width: seen && !on ? 1.4 : 1,
+                    ),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Text(
+                        '${d.day}',
+                        maxLines: 1,
+                        style: _dm(
+                          size: 13,
+                          weight: FontWeight.w800,
+                          color: on
+                              ? const Color(0xFF07070C)
+                              : (seen ? Colors.white : const Color(0x73FFFFFF)),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+                },
+              ),
+              const SizedBox(height: 5),
+              SizedBox(
+                height: 12,
+                child: saved
+                    ? const Icon(Icons.bookmark_rounded,
+                        size: 12, color: Colors.white)
+                    : (noted
+                        ? const Icon(Icons.edit_note_rounded,
+                            size: 12, color: Colors.white)
+                        : (seen
+                            ? Center(
+                                child: Container(
+                                  width: 4,
+                                  height: 4,
+                                  decoration: const BoxDecoration(
+                                      color: Color(0xB3FFFFFF),
+                                      shape: BoxShape.circle),
+                                ),
+                              )
+                            : null)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// "Your thoughts": a short note kept with the day's quote.
+  Widget _thoughtsBox() {
+    final saved = _thoughts[_id];
+    final showField = _editing || saved == null;
+    return Container(
+      key: const ValueKey('daily-quote-thoughts'),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: const Color(0xFF0B0B10),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x1FFFFFFF)),
+        boxShadow: const [
+          BoxShadow(
+              color: Color(0x14FFFFFF), blurRadius: 10, offset: Offset(-3, -3)),
+          BoxShadow(
+              color: Color(0x99000000), blurRadius: 12, offset: Offset(4, 5)),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Opacity(
+              opacity: 0.55,
+              child: Image.asset(
+                'assets/images/img-quote.jpeg',
+                fit: BoxFit.cover,
+                alignment: Alignment.centerRight,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Color(0xF00B0B10),
+                    Color(0xB30B0B10),
+                    Color(0x330B0B10)
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _isToday ? 'Add your thoughts' : 'Your thoughts that day',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _dm(size: 14, weight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                if (showField)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0x99000000),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0x29FFFFFF)),
+                          ),
+                          child: TextField(
+                            key: const ValueKey('daily-quote-thought-field'),
+                            controller: _note,
+                            focusNode: _noteFocus,
+                            minLines: 1,
+                            maxLines: 4,
+                            maxLength: _kThoughtMax,
+                            textCapitalization: TextCapitalization.sentences,
+                            cursorColor: Colors.white,
+                            style: _dm(size: 14.5, height: 1.35),
+                            scrollPadding: const EdgeInsets.only(bottom: 120),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              border: InputBorder.none,
+                              counterText: '',
+                              contentPadding:
+                                  const EdgeInsets.fromLTRB(12, 11, 12, 11),
+                              hintText: 'What does it mean to you?',
+                              hintMaxLines: 2,
+                              hintStyle:
+                                  _dm(size: 14, color: const Color(0x73FFFFFF)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _SmallPill(
+                        key: const ValueKey('daily-quote-thought-save'),
+                        label: 'Save',
+                        white: true,
+                        onTap: _saveThought,
+                      ),
+                    ],
+                  )
+                else ...[
+                  Text(
+                    saved,
+                    key: const ValueKey('daily-quote-thought-text'),
+                    style: _dm(
+                        size: 14.5,
+                        height: 1.4,
+                        color: const Color(0xE6FFFFFF)),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Saved for you',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              _dm(size: 11.5, color: const Color(0x8CFFFFFF)),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _SmallPill(
+                        key: const ValueKey('daily-quote-thought-edit'),
+                        label: 'Edit',
+                        onTap: _edit,
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buttons() {
+    return Row(
+      children: [
+        Expanded(
+          child: _PopPill(
+            key: const ValueKey('daily-quote-close'),
+            label: 'Close',
+            onTap: _tapClose,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _PopPill(
+            key: const ValueKey('daily-quote-open'),
+            label: 'Open Quotes',
+            white: true,
+            onTap: _tapQuotes,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A small pill for the thoughts box.
+class _SmallPill extends StatelessWidget {
+  const _SmallPill(
+      {super.key,
+      required this.label,
+      required this.onTap,
+      this.white = false});
+  final String label;
+  final VoidCallback onTap;
+  final bool white;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: white ? Colors.white : const Color(0x14FFFFFF),
+            borderRadius: BorderRadius.circular(19),
+            border: white ? null : Border.all(color: const Color(0x29FFFFFF)),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            style: _dm(
+              size: 13.5,
+              weight: FontWeight.w700,
+              color: white ? const Color(0xFF07070C) : Colors.white,
             ),
           ),
         ),

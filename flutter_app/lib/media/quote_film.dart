@@ -1,4 +1,4 @@
-/// The Today's Quote wave, opened before the pop-up needs it.
+/// The Today's Quote film, opened before the pop-up needs it.
 ///
 /// The pop-up used to ask the shared [VideoPool] for a decoder at the moment
 /// it appeared, then open a 12 MB clip from cold — a visible wait on a black
@@ -17,14 +17,15 @@ import 'package:video_player/video_player.dart';
 class QuoteFilm {
   QuoteFilm._();
 
-  /// 1272×840 H.264 High, 15 s, ~4.6 MB, no audio, faststart. The wave is
-  /// 636×420 in the source film, so it is upscaled 2× with Real-ESRGAN
-  /// (general-x4v3) from the 6.5 Mbps original rather than stretched on the
-  /// phone.
-  static const asset = 'assets/video/quote-wave.mp4';
+  /// Ribon's own Today's Quote film (headphone mark, "Today's Quote" and the
+  /// colour-changing liquid wave), 1280×720 H.264 High, 15 s, ~5.6 MB, no
+  /// audio, faststart. Restored from before 07a85186; the "Quate" typo that
+  /// was baked into every frame is repainted as "Quote" from the film's own
+  /// letter "o", so the lettering matches exactly.
+  static const asset = 'assets/video/todays-quote.mp4';
 
   /// The clip's own first frame.
-  static const poster = 'assets/video/quote-wave-poster.webp';
+  static const poster = 'assets/video/todays-quote-poster.webp';
 
   static VideoPlayerController? _c;
   static Future<VideoPlayerController?>? _opening;

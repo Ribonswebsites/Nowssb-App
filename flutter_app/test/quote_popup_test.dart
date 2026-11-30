@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/media/quote_film.dart';
@@ -176,4 +177,111 @@ void main() {
     }
     await close(t);
   });
+
+  testWidgets('closes on an outside tap, a swipe down and back', (t) async {
+    await pumpHost(t);
+    showTodayQuote(ctx, now: day1);
+    await settle(t);
+    await t.tapAt(const Offset(4, 4));
+    await settle(t);
+    expect(_popup, findsNothing, reason: 'outside tap');
+
+    showTodayQuote(ctx, now: day1);
+    await settle(t);
+    await t.fling(find.byKey(const ValueKey('daily-quote-save')), const Offset(0, 400), 1500);
+    await settle(t);
+    expect(_popup, findsNothing, reason: 'swipe down');
+
+    showTodayQuote(ctx, now: day1);
+    await settle(t);
+    await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'flutter/navigation',
+      const JSONMethodCodec().encodeMethodCall(const MethodCall('popRoute')),
+      (_) {},
+    );
+    await settle(t);
+    expect(_popup, findsNothing, reason: 'back');
+  });
+
+  testWidgets('a thought is saved with the day and shown on the next open',
+      (t) async {
+    await pumpHost(t);
+    showTodayQuote(ctx, now: day1);
+    await settle(t);
+    await t.enterText(find.byKey(const ValueKey('daily-quote-thought-field')), 'Words can heal.');
+    await t.ensureVisible(find.byKey(const ValueKey('daily-quote-thought-save')));
+    await t.tap(find.byKey(const ValueKey('daily-quote-thought-save')));
+    await settle(t);
+    expect(find.byKey(const ValueKey('daily-quote-thought-text')), findsOneWidget);
+    await close(t);
+
+    showTodayQuote(ctx, now: day1Late);
+    await settle(t);
+    expect(find.text('Words can heal.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('daily-quote-thought-field')), findsNothing);
+    await close(t);
+
+    // Per account.
+    final p = await SharedPreferences.getInstance();
+    expect(p.getString(quoteThoughtsKey()), contains('2026-11-17'));
+  });
+
+  testWidgets('the week strip marks opened days and brings back that day',
+      (t) async {
+    await pumpHost(t);
+    // Opened on the 17th...
+    showTodayQuote(ctx, now: day1);
+    await settle(t);
+    await close(t);
+    // ...and again on the 18th: the 17th is marked and opens its own line.
+    showTodayQuote(ctx, now: day2);
+    await settle(t);
+    final seen = await SharedPreferences.getInstance()
+        .then((p) => p.getString(quoteSeenKey()) ?? '');
+    expect(seen, contains('2026-11-17'));
+    expect(seen, contains('2026-11-18'));
+    expect(find.byKey(const ValueKey('daily-quote-day-2026-11-12')), findsOneWidget);
+    expect(find.byKey(const ValueKey('daily-quote-day-2026-11-19')), findsNothing,
+        reason: 'no future days');
+    await t.tap(find.byKey(const ValueKey('daily-quote-day-2026-11-17')));
+    await settle(t);
+    expect(find.text('TUE, 17 NOV'), findsOneWidget);
+    expect(find.byKey(const ValueKey('daily-quote-text-2026-11-17')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('daily-quote-back-today')));
+    await settle(t);
+    expect(find.text("TODAY'S QUOTE"), findsOneWidget);
+    await close(t);
+  });
+
+  for (final s in const [Size(390, 844), Size(844, 390), Size(820, 1180), Size(1180, 820)]) {
+    testWidgets('fits without overflow at ${s.width.toInt()}x${s.height.toInt()} and 1.3x text',
+        (t) async {
+      t.view.physicalSize = s * 2;
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(MaterialApp(
+        builder: (c, child) => MediaQuery(
+          data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(1.3)),
+          child: child!,
+        ),
+        home: Builder(builder: (c) {
+          ctx = c;
+          return const Scaffold(body: SizedBox.expand());
+        }),
+      ));
+      showTodayQuote(ctx, now: day1);
+      await settle(t);
+      expect(_popup, findsOneWidget);
+      expect(t.takeException(), isNull);
+      final r = t.getRect(_popup);
+      expect(r.left >= 0 && r.right <= s.width && r.top >= 0 && r.bottom <= s.height, isTrue,
+          reason: '$r inside $s');
+      if (s.width > s.height) {
+        expect(find.byKey(const ValueKey('daily-quote-left')), findsOneWidget,
+            reason: 'two columns in landscape');
+      }
+      await t.tap(find.byKey(const ValueKey('daily-quote-x')));
+      await settle(t);
+    });
+  }
 }
