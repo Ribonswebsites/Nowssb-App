@@ -123,6 +123,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('coins-howto-sheet')), findsNothing);
     await open();
+    // With large text the steps scroll; Got it sits at the end of them.
+    await t.ensureVisible(find.byKey(const Key('coins-howto-close')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('coins-howto-close')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('coins-howto-sheet')), findsNothing);

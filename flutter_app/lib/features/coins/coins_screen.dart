@@ -173,7 +173,19 @@ class _HowToSheet extends StatelessWidget {
         border: Border(top: BorderSide(color: Color(0x33FFFFFF))),
       ),
       padding: EdgeInsets.fromLTRB(20, 10, 20, 16 + bottom),
-      child: SingleChildScrollView(
+      // When the steps are taller than the sheet (large text, small phone)
+      // the scroll view takes the drag, so a swipe down from the top of the
+      // list would never reach the sheet. Pulling down past the top closes it.
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          final pulledDown = (n is OverscrollNotification && n.overscroll < 0 && n.dragDetails != null) ||
+              (n is ScrollUpdateNotification && n.dragDetails != null && n.metrics.pixels < -24);
+          if (pulledDown && (ModalRoute.of(context)?.isCurrent ?? false)) {
+            Navigator.of(context).maybePop();
+          }
+          return false;
+        },
+        child: SingleChildScrollView(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Center(
             child: Container(width: 40, height: 4, decoration: BoxDecoration(color: const Color(0x55FFFFFF), borderRadius: BorderRadius.circular(9))),
@@ -187,11 +199,12 @@ class _HowToSheet extends StatelessWidget {
           const SizedBox(height: 10),
           step('1', 'Earn', 'Practise in the app: listen to a word, say it aloud, do the word of the day. Each activity on this page has a Do it button that takes you there.'),
           step('2', 'Collect', 'When you finish one, a Collect card pops up. Tap Collect and the coins go into your wallet.'),
-          step('3', 'Spend', 'Open the Store and add something to your cart. Coins come off the price by themselves at checkout: up to 30%, or 40% with a coupon. 10 coins take \u20b91 off.'),
+          step('3', 'Spend', 'Open the Store and add something to your cart. Coins come off the price by themselves at checkout: up to 30%, or 40% with a coupon. 10 coins take ${FxBook.instance.formatPrice(1, whole: true)} off.'),
           step('4', 'Good to know', 'Coins are not money. They can\u2019t be cashed out or sent, and there is a daily limit on how many you can earn.'),
           const SizedBox(height: 14),
           KitActionPill('Got it', key: const Key('coins-howto-close'), onTap: () => Navigator.of(context).maybePop()),
         ]),
+        ),
       ),
     );
   }
@@ -788,7 +801,14 @@ class _SmallButton extends StatelessWidget {
                 shape: StadiumBorder(side: primary ? BorderSide.none : const BorderSide(color: Color(0x40FFFFFF))),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(label, style: TextStyle(color: primary ? _ink : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                // Long labels or large text shrink to an ellipsis instead of
+                // pushing the arrow off the pill.
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: primary ? _ink : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                ),
                 const SizedBox(width: 4),
                 Icon(Icons.arrow_forward_rounded, size: 15, color: primary ? _ink : Colors.white),
               ]),
@@ -865,10 +885,20 @@ class _PictureCard extends StatelessWidget {
               _CoinsBodyState._bar(progress!),
             ],
             const SizedBox(height: 8),
-            Row(children: [
-              Expanded(child: Text(count ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _faint, fontSize: 11.5))),
-              if (done) const _DoneTag('Done') else _SmallButton(button, onTap: onTap),
-            ]),
+            LayoutBuilder(
+              builder: (context, box) => Row(children: [
+                Expanded(child: Text(count ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _faint, fontSize: 11.5))),
+                if (done)
+                  const _DoneTag('Done')
+                else
+                  // Never wider than the card: with large text the label
+                  // ellipsizes instead of overflowing.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.7),
+                    child: _SmallButton(button, onTap: onTap),
+                  ),
+              ]),
+            ),
           ]),
         ),
       ]),
