@@ -56,8 +56,6 @@ import '../data/playback_session.dart';
 import '../data/word_voice.dart';
 import '../shell/nav_shell.dart';
 import 'store/request_words.dart';
-import '../admin/admin_mode.dart';
-import '../admin/admin_state.dart';
 import '../admin/template/editable.dart';
 import '../player/frequency_ritual.dart';
 import '../widgets/content_lock.dart';
@@ -1941,12 +1939,6 @@ class _TabletPlayerDashboard extends StatelessWidget {
   /// before it scrolls inside its panel).
   double get _queueH => 60 + 54.0 * queueCount.clamp(3, 6);
 
-  /// For admins the gold Admin pill and the Edit pencil float at the right
-  /// edge; the dashboard leaves them their own gutter so they never sit on
-  /// the queue or the controls.
-  static double _adminGutter() =>
-      AdminState.instance.isAdmin && !AdminMode.instance.inAdmin ? 76.0 : 0.0;
-
   Widget _panel(Widget child, {EdgeInsets padding = const EdgeInsets.all(14), Key? key}) => RepaintBoundary(
         child: DecoratedBox(
           key: key,
@@ -1991,7 +1983,9 @@ class _TabletPlayerDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = _adminGutter();
+    // The Admin pill and Edit pencil sit in the side menu on a tablet
+    // (edit_fab.dart), so the dashboard keeps the full width.
+    const gutter = 0.0;
     final w = constraints.maxWidth - gutter;
     final h = constraints.maxHeight;
     final landscape = w >= h * 1.05;

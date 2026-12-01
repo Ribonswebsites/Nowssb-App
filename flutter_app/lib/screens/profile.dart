@@ -545,7 +545,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(20, 0, 20, 120 + MediaQuery.paddingOf(context).bottom),
                   // Server-driven order (Admin → UI Editor); bundled order by default.
-      children: layoutChildren(context, 'profile', [
+      // Tablet: the sections two by two under the profile card.
+      children: tabletPairs(context, idOf: (w) => w is LSection ? w.id : '', gap: 16, minWidth: 660, pairs: const [
+        ('earn', 'progress'), ('mind', 'quick'), ('recent', 'week'), ('prefs', 'shop'), ('account', 'signout'),
+      ], layoutChildren(context, 'profile', [
                     // Clear air under the tab card so it never touches the
                     // NowssB Earn wrapper below.
                     LSection('face', 'Profile', Padding(padding: const EdgeInsets.only(bottom: 24), child: _courseFace())),
@@ -564,7 +567,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     LSection('shop', 'Shop', _shop()),
                     LSection('account', 'Account', _account()),
                     LSection('signout', 'Sign out', _signOut()),
-                  ]),
+                  ])),
                 ),
               ),
             ),

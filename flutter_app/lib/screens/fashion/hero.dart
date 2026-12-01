@@ -29,8 +29,10 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../shell/tablet.dart' show isTablet;
 
 import '../../media/video_pool.dart';
 import '../../theme/tokens.dart';
@@ -209,7 +211,14 @@ class _FashionHeroState extends State<FashionHero> {
       builder: (context, c) {
         // GlassWrap's margin, then its padding, then its border.
         final inner = c.maxWidth - (16 * 2) - (12 * 2) - 2;
-        final tv = inner / DeviceFrame.tvLandscape.aspect;
+        var tv = inner / DeviceFrame.tvLandscape.aspect;
+        // On a tablet the set keeps its shape under a height cap (see
+        // TabletAspectRatio keepShape); the deck follows it, so no empty
+        // glass under the set.
+        if (isTablet(context)) {
+          final cap = math.max(420.0, MediaQuery.sizeOf(context).height * 0.45);
+          tv = math.min(tv, cap);
+        }
         // padding, strip, gap, set, gap, strip, padding, the pane's own
         // vertical margin, and its 1px border top and bottom — which was
         // taken off the width and forgotten on the height.

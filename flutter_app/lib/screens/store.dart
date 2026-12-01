@@ -241,6 +241,7 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
       ),
       const _StoreDepartmentLabel('SUBSCRIPTION PLANS'),
       _StoreGlassSection(
+        rowOnTablet: true,
         children: [
           HomeKeepAlive(
             child: _StoreVideoBanner(
@@ -293,6 +294,11 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
             LSection('disclaimer', 'Disclaimer', items[16]),
             LSection('credits', 'Credits', items[17]),
           ]);
+    // Tablet: the picture rotator beside the Deal of the Day, and the
+    // departments two by two, so the page fills the width with no bars.
+    // Only over the bundled order; a layout saved in the UI Editor is drawn
+    // as saved.
+    final laid = _tabletStore(context, items, shown);
     return Scaffold(
       backgroundColor: NwsbColors.deep,
       body: Stack(
@@ -352,10 +358,54 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
               bottom: true,
               child: ListView(
                   padding: const EdgeInsets.only(bottom: 120),
-                  children: shown)),
+                  children: laid)),
         ],
       ),
     );
+  }
+
+  List<Widget> _tabletStore(BuildContext context, List<Widget> items, List<Widget> shown) {
+    final w = MediaQuery.sizeOf(context).width;
+    final bundled = shown.length == 13 && shown.every((x) => x is LSection || identical(x, items[4]));
+    if (!isTablet(context) || w < 660 || _resell || !bundled || items.length < 19) return shown;
+    Widget row(Widget a, Widget b, {int fa = 1, int fb = 1, String? key}) => Row(
+          key: key == null ? null : ValueKey(key),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [Expanded(flex: fa, child: a), Expanded(flex: fb, child: b)],
+        );
+    return [
+      items[0],
+      items[1],
+      if (w >= 860)
+        // The hero beside the Deal of the Day and the session bar.
+        Row(
+          key: const ValueKey('store-tablet-hero'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 3, child: items[2]),
+            Expanded(
+              flex: 2,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8, right: 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [items[3], items[5]]),
+              ),
+            ),
+          ],
+        )
+      else ...[
+        items[2],
+        items[3],
+        items[5],
+      ],
+      items[4],
+      items[6], // WORD ATELIER
+      row(items[7], items[9], key: 'store-tablet-atelier-meaning'),
+      items[11], // NOWSSB CONNECT
+      row(items[12], items[14], key: 'store-tablet-connect-ebooks'),
+      items[15], // SUBSCRIPTION PLANS
+      items[16],
+      items[18],
+    ];
   }
 
   static void _push(BuildContext context, Widget page) {
@@ -480,16 +530,34 @@ class _StoreImageRotatorState extends State<_StoreImageRotator>
 class _StoreGlassSection extends StatelessWidget {
   const _StoreGlassSection(
       {required this.children,
-      this.margin = const EdgeInsets.fromLTRB(12, 4, 12, 10)});
+      this.margin = const EdgeInsets.fromLTRB(12, 4, 12, 10),
+      this.rowOnTablet = false});
   final List<Widget> children;
   final EdgeInsets margin;
+
+  /// On a wide tablet: the first child (the film) and the rest side by side.
+  final bool rowOnTablet;
 
   @override
   Widget build(BuildContext context) => HeavyGlassPanel(
         margin: margin,
         radius: 24,
         padding: const EdgeInsets.all(10),
-        child: Column(
+        child: rowOnTablet && isTablet(context) && MediaQuery.sizeOf(context).width >= 860 && children.length > 1
+            ? Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                Expanded(flex: 3, child: children.first),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (var i = 1; i < children.length; i++) ...[
+                      children[i],
+                      if (i != children.length - 1) const SizedBox(height: 10),
+                    ],
+                  ]),
+                ),
+              ])
+            : Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < children.length; i++) ...[

@@ -10,6 +10,8 @@ import '../data/fashion_bg_dim.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../shell/tablet.dart' show isTablet;
 import '../shell/nav_shell.dart';
 
 import '../data/settings.dart';
@@ -178,7 +180,10 @@ class _PageShellState extends State<PageShell> {
           SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 860),
+                // Tablet: fill the width beside the side menu (Ribon, Dec 1);
+                // phones are narrower than 860 anyway.
+                constraints: BoxConstraints(
+                    maxWidth: isTablet(context) ? double.infinity : 860),
                 child: CustomScrollView(
                   slivers: [
                     SliverToBoxAdapter(

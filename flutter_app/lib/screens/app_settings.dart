@@ -9,6 +9,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../shell/tablet.dart' show isTablet, TabletTiles;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -489,7 +490,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Color(0x99FFFFFF))),
           ),
-        ...cards,
+        // Tablet: the setting groups side by side (two or three across).
+        if (isTablet(context) && cards.length > 1)
+          TabletTiles(minTile: 330, children: cards)
+        else
+          ...cards,
         for (final d in pages)
           GlassItemCard(
             icon: d.icon,

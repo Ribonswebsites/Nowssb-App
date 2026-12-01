@@ -11,6 +11,7 @@
 /// with its live blur, word breakdown, and sound-ripple experience intact.
 library;
 
+import '../shell/tablet.dart' show tabletPairs;
 import 'package:nowssb/data/day_part.dart';
 import 'package:flutter/material.dart';
 
@@ -88,7 +89,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
             if (all.isEmpty)
               const _Empty()
             // Server-driven order (Admin → UI Editor); bundled order by default.
-            else ...layoutChildren(context, 'practice', [
+            else ...tabletPairs(context, idOf: (w) => w is LSection ? w.id : '', minWidth: 860, pairs: const [('session', 'now')], layoutChildren(context, 'practice', [
               LSection('session', 'Session card', _SessionCard(
                 words: sessionWords,
                 slot: slot,
@@ -133,7 +134,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       _row(rest[i], openWord, index: now.length + i),
                   ]),
                 )),
-            ]),
+            ])),
           ]),
         ),
       ],

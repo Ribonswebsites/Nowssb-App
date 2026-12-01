@@ -41,6 +41,18 @@ import 'tablet.dart';
 export 'tablet.dart';
 
 /// What the frame needs to know from the shell and the player.
+/// Width of the side menu (sidebar or rail) while it is on screen for a
+/// window of [size], else null. The admin's floating buttons use it to sit
+/// in the menu instead of over a page.
+double? tabletMenuWidth(Size size) {
+  final kind = tabletWidthFor(size.width);
+  if (kind == TabletWidth.phone) return null;
+  if (!(TabletShellGate.live.value && SplashGate.done.value)) return null;
+  return kind == TabletWidth.wide
+      ? (size.width * 0.2).clamp(232.0, 280.0)
+      : TabletBp.railWidth;
+}
+
 class TabletShellGate {
   TabletShellGate._();
 
@@ -238,9 +250,7 @@ class _TabletFrameState extends State<TabletFrame> {
     // Ribon's reference: sidebar about a fifth of the screen, then one big
     // rounded panel holding the page and (homes, Library, player) a right
     // column about a quarter wide.
-    final side = kind == TabletWidth.wide
-        ? (w * 0.2).clamp(232.0, 280.0)
-        : TabletBp.railWidth;
+    final side = tabletMenuWidth(mq.size)!;
     final panelW = (w * 0.25).clamp(TabletBp.panelWidth - 20, 340.0);
     const gap = 12.0;
     var panel = _panelFor();
@@ -265,8 +275,11 @@ class _TabletFrameState extends State<TabletFrame> {
     // fill a 1900-wide pane. The player lays itself out for the full width.
     final playerTop =
         pl != null && pl.route == TabletShellGate.observer.top.value;
-    final pageW =
-        upWide || playerTop ? centreW : math.min(centreW, TabletBp.page);
+    // Every page fills the panel beside the menu (Ribon, Dec 1: no narrow
+    // column with empty bars). Pages lay themselves out for the width with
+    // grids and side-by-side panes instead of a stretched phone column.
+    final pageW = centreW;
+    assert(upWide || playerTop || pageW == centreW);
     final lightHome = !Settings.instance.fashionHome &&
         TabletShellGate.observer.top.value == TabletShellGate.shellRoute &&
         TabletShellGate.tab.value == 0;
@@ -519,12 +532,8 @@ class _FrameBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF0D1424), NwsbColors.deep, Color(0xFF04060B)],
-            stops: [0, 0.45, 1],
-          ),
+          // Solid black behind the side menu / rail (Ribon, Dec 1).
+          color: Color(0xFF000000),
         ),
         child: child,
       );

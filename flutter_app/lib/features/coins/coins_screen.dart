@@ -9,6 +9,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import '../../shell/tablet.dart' show isTablet, TabletTiles;
 
 import '../../data/content.dart';
 import '../../data/home_widget_sync.dart';
@@ -355,6 +356,18 @@ class _CoinsBodyState extends State<CoinsBody> {
 
   void _openStore() => NwsbLinks.tab(context, 3);
 
+  /// Phone: one column, as always. Tablet with room: the wallet across the
+  /// top, then the panes two by two.
+  Widget _tabletPanes(BuildContext context, List<Widget> panes) {
+    if (!isTablet(context) || MediaQuery.sizeOf(context).width < 860 || panes.length < 3) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: panes);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      panes.first,
+      TabletTiles(minTile: 380, max: 2, gap: 0, children: panes.sublist(1)),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final acts = [for (final a in (_today['actions'] as List? ?? const [])) if (a is Map && _earnSpecs.containsKey(a['id'])) a];
@@ -366,7 +379,7 @@ class _CoinsBodyState extends State<CoinsBody> {
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(0, 0, 0, 32),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      child: _tabletPanes(context, [
         _wallet(),
         if (waiting.isNotEmpty) _waiting(waiting),
         _howItWorks(waiting.isNotEmpty),

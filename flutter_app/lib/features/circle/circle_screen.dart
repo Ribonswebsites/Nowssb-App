@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shell/tablet.dart' show isTablet;
 
 import '../../screens/nwsb_sign_in_sheet.dart';
 import '../../widgets/app_backdrop.dart';
@@ -59,18 +60,58 @@ class _CircleScreenState extends State<CircleScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const EarnBalances(),
-            const SizedBox(height: 12),
-            EarnActions(onPayout: () => showEarnPayoutSheet(context), onInvite: () => shareEarnInvite(context)),
-            const SizedBox(height: 12),
-            EarnHowButton(onTap: () => _open('start')),
+            LayoutBuilder(builder: (context, c) {
+              final actions = EarnActions(onPayout: () => showEarnPayoutSheet(context), onInvite: () => shareEarnInvite(context));
+              final how = EarnHowButton(onTap: () => _open('start'));
+              // Tablet with room: balances beside the actions, one row.
+              if (isTablet(context) && c.maxWidth >= 860) {
+                return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  const Expanded(flex: 5, child: EarnBalances()),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 4,
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [actions, const SizedBox(height: 12), how]),
+                  ),
+                ]);
+              }
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                const EarnBalances(),
+                const SizedBox(height: 12),
+                actions,
+                const SizedBox(height: 12),
+                how,
+              ]);
+            }),
             const SizedBox(height: 24),
             const Text('Explore Earn', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
           ]),
         ),
         const SizedBox(height: 4),
-        for (final s in kEarnSections)
-          EarnImageCard(key: ValueKey('earn-card-${s.id}'), section: s, onTap: () => _open(s.id)),
+        if (isTablet(context))
+          // Tablet: a grid of picture cards at the photos' own near-square
+          // shape (they are square or portrait), so each shows its subject
+          // instead of a thin strip cropped from the middle.
+          LayoutBuilder(builder: (context, c) {
+            final w = c.maxWidth - 32;
+            final cols = w >= 1300 ? 4 : w >= 860 ? 3 : 2;
+            const gap = 14.0;
+            final tile = (w - gap * (cols - 1)) / cols;
+            return Padding(
+              key: const ValueKey('earn-grid'),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Wrap(spacing: gap, runSpacing: gap, children: [
+                for (final s in kEarnSections)
+                  SizedBox(
+                    width: tile,
+                    height: tile * 1.05,
+                    child: EarnImageCard(key: ValueKey('earn-card-${s.id}'), section: s, onTap: () => _open(s.id), inGrid: true),
+                  ),
+              ]),
+            );
+          })
+        else
+          for (final s in kEarnSections)
+            EarnImageCard(key: ValueKey('earn-card-${s.id}'), section: s, onTap: () => _open(s.id)),
       ],
     );
   }
@@ -205,9 +246,9 @@ class _EarnTabsPageState extends State<EarnTabsPage> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(22),
                 child: SizedBox(
-                  height: 150,
+                  height: isTablet(context) ? 280 : 150,
                   child: Stack(fit: StackFit.expand, children: [
-                    earnArt(sec.art),
+                    isTablet(context) ? Image.asset(sec.art, fit: BoxFit.cover, alignment: const Alignment(0, -0.3), errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1A1E))) : earnArt(sec.art),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0xCC000000)]),
@@ -248,13 +289,16 @@ class _EarnTabsPageState extends State<EarnTabsPage> {
 /// One big picture card on the Earn home: the section's photo across the
 /// card, its name and one plain line over a dark fade, a white arrow.
 class EarnImageCard extends StatelessWidget {
-  const EarnImageCard({super.key, required this.section, required this.onTap});
+  const EarnImageCard({super.key, required this.section, required this.onTap, this.inGrid = false});
   final EarnSection section;
   final VoidCallback onTap;
 
+  /// A tablet grid tile: fills its cell, no own margin.
+  final bool inGrid;
+
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+        padding: inGrid ? EdgeInsets.zero : const EdgeInsets.fromLTRB(16, 6, 16, 6),
         child: Semantics(
           button: true,
           label: section.title,
@@ -273,7 +317,9 @@ class EarnImageCard extends StatelessWidget {
                 border: Border.all(color: const Color(0x33FFFFFF)),
               ),
               child: Stack(children: [
-                Positioned.fill(child: earnArt(section.art)),
+                // Tablet tiles are near-square: keep the subject (upper
+                // middle of these photos) in frame.
+                Positioned.fill(child: inGrid ? Image.asset(section.art, fit: BoxFit.cover, alignment: const Alignment(0, -0.2), errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1A1E))) : earnArt(section.art)),
                 const Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(

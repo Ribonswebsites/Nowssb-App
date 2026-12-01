@@ -220,8 +220,13 @@ class TabletAspectRatio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!isTablet(context)) return AspectRatio(aspectRatio: aspectRatio, child: child);
+    // The cap grows with the screen: on a big tablet a fixed 420 turned a
+    // full-width picture into a thin strip cropped from its middle.
+    final screenH = MediaQuery.sizeOf(context).height;
+    final base = math.max(maxHeight ?? (aspectRatio < 1 ? 560 : 420),
+        screenH * (aspectRatio < 1 ? 0.62 : 0.45));
     if (keepShape) {
-      final cap = maxHeight ?? (aspectRatio < 1 ? 560 : 420);
+      final cap = base;
       return LayoutBuilder(builder: (context, c) {
         final w = c.hasBoundedWidth ? c.maxWidth : cap * aspectRatio;
         final width = math.min(w, cap * aspectRatio);
@@ -232,7 +237,7 @@ class TabletAspectRatio extends StatelessWidget {
     }
     return _CappedAspect(
       aspectRatio: aspectRatio,
-      maxHeight: maxHeight ?? (aspectRatio < 1 ? 560 : 420),
+      maxHeight: base,
       child: child,
     );
   }
@@ -351,3 +356,74 @@ int tabletColumnsOf(BuildContext context,
         {required int phone, double minTile = 180, int max = 6}) =>
     tabletColumns(context, MediaQuery.sizeOf(context).width,
         phone: phone, minTile: minTile, max: max);
+
+
+/// Tablet: lays named sections side by side.
+///
+/// [shown] is a page's list of sections (LSection widgets, as the UI Editor
+/// lays them out). Each pair in [pairs] whose two ids follow each other in
+/// [shown] becomes one row of two columns (flex from [flex], default 1:1),
+/// once the pane is at least [minWidth] wide. Anything else, and every phone,
+/// is returned as it was, so nothing is removed or reordered.
+List<Widget> tabletPairs(
+  BuildContext context,
+  List<Widget> shown, {
+  required String Function(Widget w) idOf,
+  required List<(String, String)> pairs,
+  Map<String, int> flex = const {},
+  double minWidth = 860,
+  double gap = 0,
+}) {
+  if (!isTablet(context) || MediaQuery.sizeOf(context).width < minWidth) return shown;
+  final out = <Widget>[];
+  for (var i = 0; i < shown.length; i++) {
+    final a = idOf(shown[i]);
+    if (i + 1 < shown.length) {
+      final b = idOf(shown[i + 1]);
+      if (pairs.contains((a, b))) {
+        out.add(Row(
+          key: ValueKey('tablet-pair-$a-$b'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: flex[a] ?? 1, child: shown[i]),
+            if (gap > 0) SizedBox(width: gap),
+            Expanded(flex: flex[b] ?? 1, child: shown[i + 1]),
+          ],
+        ));
+        i++;
+        continue;
+      }
+    }
+    out.add(shown[i]);
+  }
+  return out;
+}
+
+/// Tablet: [children] as a grid of equal-width tiles, as many columns as
+/// fit [minTile] (at most [max]), in reading order. Rows keep each tile's
+/// own height. Use on a tablet only; a phone keeps its own column.
+class TabletTiles extends StatelessWidget {
+  const TabletTiles({super.key, required this.children, this.minTile = 400, this.max = 3, this.gap = 12});
+  final List<Widget> children;
+  final double minTile;
+  final int max;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final cols = math.max(1, math.min(max, ((c.maxWidth + gap) / (minTile + gap)).floor()));
+        if (cols == 1) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+        }
+        final rows = <Widget>[];
+        for (var i = 0; i < children.length; i += cols) {
+          rows.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (var k = 0; k < cols; k++) ...[
+              if (k > 0) SizedBox(width: gap),
+              Expanded(child: i + k < children.length ? children[i + k] : const SizedBox.shrink()),
+            ],
+          ]));
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+      });
+}

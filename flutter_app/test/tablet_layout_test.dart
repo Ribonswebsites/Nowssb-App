@@ -109,13 +109,14 @@ void main() {
     expect(find.text('Hi!'), findsOneWidget);
     expect(find.byKey(const ValueKey('tablet-mini-player')), findsOneWidget);
 
-    // Store: no right panel, the centre keeps a reading width.
+    // Store: no right panel, the page fills the panel beside the menu.
     await t.tap(find.byKey(const ValueKey('tablet-side-store')));
     await _settle(t, 8);
     expect(TabletShellGate.tab.value, 3);
     expect(find.byType(TabletRightPanel), findsNothing);
     final centre = t.getSize(find.byKey(const ValueKey('tablet-centre')));
-    expect(centre.width, lessThanOrEqualTo(TabletBp.page + 0.5));
+    final panel = t.getSize(find.byKey(const ValueKey('tablet-panel')));
+    expect(centre.width, closeTo(panel.width, 0.5));
 
     await t.tap(find.byKey(const ValueKey('tablet-side-library')));
     await _settle(t, 8);

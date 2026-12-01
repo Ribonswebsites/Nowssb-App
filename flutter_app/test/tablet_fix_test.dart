@@ -53,6 +53,8 @@ import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
 
 const _out = String.fromEnvironment('TABLET_FIX_SHOTS');
+// 2 renders the 800x1280 tablet as the device draws it (1600x2560 pixels).
+const _ratio = int.fromEnvironment('TABLET_FIX_SHOT_RATIO', defaultValue: 1);
 final _shotKey = GlobalKey();
 
 Future<void> _settle(WidgetTester t, [int n = 12]) async {
@@ -90,7 +92,7 @@ Future<void> _shot(WidgetTester t, String name) async {
   await _precache(t);
   final ro = _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await t.runAsync(() async {
-    final img = await ro.toImage(pixelRatio: 1);
+    final img = await ro.toImage(pixelRatio: _ratio.toDouble());
     final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
     File('$_out/$name.png')
       ..createSync(recursive: true)
@@ -155,6 +157,21 @@ Future<void> _end(WidgetTester t) async {
   await t.pumpWidget(const SizedBox());
   await t.pump(const Duration(minutes: 5));
 }
+
+const _coinsSample = <String, dynamic>{
+  'wallet': {'coins': 1240},
+  'today': {
+    'freeCoins': 40, 'ceiling': 250, 'ceilingNow': 250,
+    'actions': [
+      {'id': 'open', 'title': 'Open the app', 'coins': 5, 'per': 'day', 'limit': 1, 'done': 1, 'free': true},
+      {'id': 'ring_listen', 'title': 'Practice Ring · listen', 'coins': 5, 'per': 'day', 'limit': 1, 'done': 0, 'free': true},
+    ],
+  },
+  'recentCoins': [
+    {'delta': 5, 'label': 'Daily check-in', 'at': 1764547200000},
+    {'delta': -40, 'label': 'Unlocked a word', 'at': 1764460800000},
+  ],
+};
 
 const _sizes = {
   'tablet-portrait': Size(800, 1280),
@@ -228,19 +245,19 @@ void main() {
           await _shot(t, '$tag/${zen ? 'zen' : 'normal'}-home');
         }
         await Settings.instance.setFashionHome(false);
-        for (final tab in const {'store': 3, 'library': 2, 'profile': 4}.entries) {
+        for (final tab in const {'practice': 1, 'store': 3, 'library': 2, 'profile': 4}.entries) {
           NavScope.goTo(nav.currentState!.overlay!.context, tab.value);
           await _settle(t, 10);
           if (!phone) {
             final w = t.getSize(find.byKey(const ValueKey('tablet-centre'))).width;
-            expect(w, lessThanOrEqualTo(TabletBp.page + 0.5), reason: '${tab.key} column');
+            expect(w, greaterThan(size.width * 0.5), reason: '${tab.key} fills the panel');
           }
           await _shot(t, '$tag/${tab.key}');
         }
         nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => const EarnTabsPage(initialTab: 'overview')));
         await _settle(t, 16);
         if (!phone) {
-          expect(t.getSize(find.byKey(const ValueKey('tablet-centre'))).width, lessThanOrEqualTo(TabletBp.page + 0.5));
+          expect(t.getSize(find.byKey(const ValueKey('tablet-centre'))).width, greaterThan(size.width * 0.5));
         }
         await _shot(t, '$tag/earn-overview');
         nav.currentState!.pop();
@@ -249,6 +266,8 @@ void main() {
         for (final p in <String, Widget>{
           'earn': const CircleScreen(),
           'coins': const CoinsScreen(),
+          // The wallet as a signed-in person sees it (sample numbers).
+          'coins-wallet': Scaffold(backgroundColor: Colors.black, body: SafeArea(child: CoinsBody(summary: _coinsSample))),
           'settings': const AppSettingsScreen(),
         }.entries) {
           nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => p.value));
@@ -261,7 +280,7 @@ void main() {
             }
           }
           if (!phone) {
-            expect(t.getSize(find.byKey(const ValueKey('tablet-centre'))).width, lessThanOrEqualTo(TabletBp.page + 0.5), reason: '${p.key} column');
+            expect(t.getSize(find.byKey(const ValueKey('tablet-centre'))).width, greaterThan(size.width * 0.5), reason: '${p.key} fills the panel');
           }
           await _shot(t, '$tag/${p.key}');
           nav.currentState!.pop();

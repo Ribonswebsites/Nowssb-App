@@ -6,12 +6,14 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'admin_home.dart';
 import 'admin_mode.dart';
 import 'admin_state.dart';
 import 'admin_ui.dart';
 import 'template/ui_overrides.dart';
+import '../shell/tablet_frame.dart' show tabletMenuWidth, TabletShellGate;
 
 class AdminEditFab extends StatefulWidget {
   const AdminEditFab({super.key, required this.navigatorKey, required this.child});
@@ -30,16 +32,26 @@ class _AdminEditFabState extends State<AdminEditFab> {
   void initState() {
     super.initState();
     AdminMode.instance.addListener(_changed);
+    TabletShellGate.live.addListener(_changed);
   }
 
   @override
   void dispose() {
     AdminMode.instance.removeListener(_changed);
+    TabletShellGate.live.removeListener(_changed);
     super.dispose();
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle ||
+        SchedulerBinding.instance.schedulerPhase == SchedulerPhase.postFrameCallbacks) {
+      setState(() {});
+    } else {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    }
   }
 
   void _toAdmin() {
@@ -54,10 +66,23 @@ class _AdminEditFabState extends State<AdminEditFab> {
     if (!AdminState.instance.isAdmin || AdminMode.instance.inAdmin) return widget.child;
     final size = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
-    final pos = _pos ?? Offset(size.width - 64, size.height - pad.bottom - 170);
+    // Tablet: both live in the side menu (never over a page's content):
+    // the sidebar's top right beside the avatar, or low in the rail above
+    // its mini player.
+    final menu = tabletMenuWidth(size);
+    final rail = menu != null && menu < 200;
+    final pos = _pos ??
+        (menu == null
+            ? Offset(size.width - 64, size.height - pad.bottom - 170)
+            : rail
+                ? Offset((menu - 50) / 2, size.height - pad.bottom - 160)
+                : Offset(menu - 62, pad.top + 22));
+    final pillAt = menu != null && _pos == null
+        ? (rail ? Offset(2, pos.dy - 40) : Offset(pos.dx - 92, pos.dy + 11))
+        : Offset(edit.fabVisible ? pos.dx - 14 : size.width - 92, edit.fabVisible ? pos.dy - 42 : size.height - pad.bottom - 150);
     final pill = Positioned(
-      left: (edit.fabVisible ? pos.dx - 14 : size.width - 92).clamp(4, size.width - 82),
-      top: (edit.fabVisible ? pos.dy - 42 : size.height - pad.bottom - 150).clamp(pad.top + 4, size.height - 100),
+      left: pillAt.dx.clamp(2, size.width - 82),
+      top: pillAt.dy.clamp(pad.top + 4, size.height - 100),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
