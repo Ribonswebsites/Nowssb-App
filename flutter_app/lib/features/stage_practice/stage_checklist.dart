@@ -64,7 +64,9 @@ List<StageCheck> buildChecklist(AttemptResult r) {
   // Timing and pace
   final wt = _worst(s, (e) => e.kind == 'timing');
   final tooFast = s.durRatio < 1 / kTempoTolerance, tooSlow = s.durRatio > kTempoTolerance;
-  final paceOk = !tooFast && !tooSlow && s.rhythm >= 30;
+  // Only a clearly uneven take gets a timing cross: any two takes of a word
+  // (the teacher's own) differ a little in pace.
+  final paceOk = !tooFast && !tooSlow && s.rhythm >= 20;
   out.add(StageCheck('pace', kCheckLabels['pace']!, paceOk,
       paceOk
           ? 'Your pace matches the teacher.'
@@ -99,7 +101,7 @@ List<StageCheck> buildChecklist(AttemptResult r) {
 
   // Whole word
   final wm = _worst(s, (e) => e.kind == 'missing');
-  final wholeOk = s.completeness >= kPracticeConfig.minCompleteness && s.rhythm >= kMinAlignedRhythm && wholeWordSaid(s);
+  final wholeOk = s.completeness >= kPracticeConfig.minCompleteness && wholeWordSaid(s);
   out.add(StageCheck('whole', kCheckLabels['whole']!, wholeOk,
       wholeOk
           ? 'You said every part of the word.'

@@ -1,4 +1,83 @@
-# Scorer robustness — Nov 24, 2026
+# Scorer accuracy — Dec 1, 2026
+
+## Why the teacher got 44 on a real phone
+
+The old overall score was one DTW distance passed through a very steep
+curve (a cliff about 0.06 wide), multiplied by a "shape" factor that was 65 %
+rhythm, with a rhythm veto that capped the score at 60. It was tuned by
+scoring each recording against a degraded copy of the *same* waveform. A
+real take is a new performance: the timing and the held sounds differ, so
+it landed on the steep part of the curve. Simulated here, the teacher's
+other take of the same word through a phone scored 4–51 (mean 77) on the
+old scorer. Two capture problems made it worse. First, the take stopped
+after only 180 ms of quiet once the light passed the word, which cut slower
+takes. Second, hum and rumble counted as "voice" when the take was trimmed.
+
+## What the score is now
+
+`lib/pronunciation/shabda/match_score.dart` and `word_match.dart`:
+
+* Spoken part only (trimmed on the 250 Hz–3.8 kHz speech band; level and
+  SNR also measured there), spectral noise gate (now starting closed and
+  without the edge click), peak level normalised.
+* MFCC c1–c12 with per-take mean/variance normalisation (removes the
+  phone's microphone colour and the level), with and without deltas.
+* Symmetric DTW, normalised by path weight, band 0.5, up to 12 frames free
+  at each end (a late start or an early stop is not punished).
+* Each distance is divided by the distance to the recording played
+  backwards (same sounds, wrong order). This makes the number mean "the
+  same sounds in the same order", independent of voice and room.
+* Match value z = 63.4 − 20.7·d − 20.1·(d/d_back) − 30.4·(d′/d′_back)
+  (logistic fit, checked leave-one-word-out), mapped to 0–100 by a fixed
+  monotone curve. Pace only costs points outside 0.7–1.45× the recording.
+  No rhythm veto.
+* A voice clearly higher or lower than the teacher's (a woman or a child) is
+  also tried with the mel bank warped part of the way towards his. This
+  happens only when the plain take already shows the recording's sounds in
+  order, so a warp cannot turn another word into this one.
+* Deterministic, on device, no network. Each take is about 50 ms (median),
+  91 ms at worst on the CI-class VM (so roughly 150–270 ms on a mid phone).
+* Take auto-stop: 350 ms of quiet after the light has passed the word
+  (it was 180 ms). There is a hard limit of 1 s + 0.7 × the recording's
+  length, so a take up to about 1.7× slower is not cut.
+
+## Evaluation (simulated phone takes; real app takes were not available)
+
+Made with `/workspace/score-fix-eval` (Praat PSOLA, kept off the repo
+because it holds copies of the recordings). Each recording is scored
+against its own `_ref_clean.wav`.
+
+* **channel** is the brief's set: the teacher's raw take, ±10 % tempo,
+  ±1 semitone, an 8–16 kHz phone band, AGC/compressor, room reverb
+  (DRR 2–12 dB), pink noise + hum at 10–30 dB SNR, gain −12…+10 dB, and
+  clipped ends.
+* **fresh** is new performances made with Praat (a duration tier, a new
+  pitch contour, ±6 % formants), then the same phone channel.
+* **retake** is the teacher's *other* take of America through the phone.
+
+The fitted constants were checked on a holdout set made with a different
+random seed.
+
+| set | brief set (channel) | fresh kinds (plain/slow/fast/8 kHz/clipped/hot) | retake | other words (812 pairs) | noise / silence |
+|---|---|---|---|---|---|
+| train   | mean 98.8, min 75 | mean 97.9–99.5 per kind, min 86 | mean 89.4, min 57 | max 19, 0 over 40 | 0 |
+| holdout | mean 99.5, min 90 | mean 94.4–99.4 per kind, min 57 (one clipped Ram Ram take) | mean 91.8, min 69 | max 33, 0 over 40 | 0 |
+
+The app-side CI check is `test/practice_live_take_test.dart`. It does the
+phone channel in Dart (deterministic) on every shipped recording: 70
+teacher takes have mean 99.7 and min 92, and 96 different-word takes have
+max 17. Silence, noise and hum are never scored, and it also checks that
+the tips are truthful.
+
+Weak spots (honest): a take that is both clipped hard at the start and end
+*and* noisy can drop to the 50s–60s, and the teacher's own second take of
+America scores 57–100 (a genuinely different performance). Stages 2 and 3
+of America are the same word, so they score each other high on purpose.
+
+---
+
+# Older numbers (Nov 24, old scorer)
+
 
 Each stage is scored against its **clean** recording
 (`assets/words/<word>/<word>_stage<N>_ref_clean.wav`, 16 kHz, made from the

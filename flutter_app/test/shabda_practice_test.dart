@@ -217,12 +217,21 @@ void main() {
     });
   });
 
-  test('a busy room (10 dB SNR) is still scored and passes; 5 dB asks for a quieter place', () {
+  // Dec 1: the voice is now measured against the noise in the speech band
+  // (250 Hz–3.8 kHz), where white hiss is weaker than across the whole
+  // band, so a 5 dB hiss is still scored, and scored right: the same word
+  // passes and a different word does not. Only hiss as loud as the voice
+  // asks for a quieter place.
+  test('a busy room (10 dB and 5 dB SNR) is still scored right; 0 dB asks for a quieter place', () {
     for (var n = 1; n <= 3; n++) {
-      final ok = assessTake(ref[n]!, _addNoise(_pad(refAudio[n]!), 10), stage: n);
-      expect(ok.status, AttemptStatus.scored, reason: ok.message);
-      expect(ok.passed, isTrue, reason: '${ok.overall} ${ok.fixes}');
-      final r = assessTake(ref[n]!, _addNoise(_pad(refAudio[n]!), 5), stage: n);
+      for (final db in [10.0, 5.0]) {
+        final ok = assessTake(ref[n]!, _addNoise(_pad(refAudio[n]!), db), stage: n);
+        expect(ok.status, AttemptStatus.scored, reason: ok.message);
+        expect(ok.passed, isTrue, reason: '${ok.overall} ${ok.fixes}');
+        final other = assessTake(ref[n]!, _addNoise(_pad(refAudio[n == 1 ? 2 : 1]!), db), stage: n);
+        expect(other.passed, isFalse, reason: '$db dB other word: ${other.overall}');
+      }
+      final r = assessTake(ref[n]!, _addNoise(_pad(refAudio[n]!), 0), stage: n);
       expect(r.status, AttemptStatus.tooNoisy);
       expect(r.message, contains('quieter'));
       expect(r.scored, isFalse);

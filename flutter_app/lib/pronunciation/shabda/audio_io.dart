@@ -198,7 +198,9 @@ Float64List spectralGate(Float64List x, {double floorDb = -20}) {
   final gFloor = math.pow(10, floorDb / 20).toDouble();
   final out = Float64List(x.length);
   final norm = Float64List(x.length);
-  final prevGain = Float64List(bins)..fillRange(0, bins, 1.0);
+  // Starts closed: the first frame is gated like any other (starting open
+  // let a burst of noise through at the very start of every take).
+  final prevGain = Float64List(bins);
   for (var f = 0; f < frames; f++) {
     for (var k = 0; k < bins; k++) {
       final p = mags[f][k];
@@ -221,7 +223,9 @@ Float64List spectralGate(Float64List x, {double floorDb = -20}) {
     }
   }
   for (var i = 0; i < x.length; i++) {
-    out[i] = norm[i] > 1e-6 ? out[i] / norm[i] : 0.0;
+    // The first and last few ms have almost no window weight; dividing by
+    // it there turned the noise into a click.
+    out[i] = out[i] / math.max(norm[i], 0.5);
   }
   return out;
 }
@@ -258,14 +262,18 @@ InputLevels measureLevels(Float64List x) {
   const w = 320;
   final n = x.length ~/ w;
   if (n < 3) return InputLevels(peakDb: -120, loudDb: -120, floorDb: -120, voicedSeconds: 0);
+  // Voice against background is measured in the speech band: the hum of a
+  // fan or an air conditioner below 250 Hz does not drown a voice.
+  final band = speechBand(x);
   final db = <double>[];
   var peak = 0.0;
   for (var f = 0; f < n; f++) {
     var s = 0.0;
     for (var i = 0; i < w; i++) {
-      final v = x[f * w + i];
+      final v = band[f * w + i];
       s += v * v;
-      if (v.abs() > peak) peak = v.abs();
+      final a = x[f * w + i].abs();
+      if (a > peak) peak = a;
     }
     db.add(10 * log10(s / w + 1e-12));
   }

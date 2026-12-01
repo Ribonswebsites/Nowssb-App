@@ -478,11 +478,16 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   /// When the white light has passed over the whole word: the moment the
   /// voice drops after it, or [_afterWordGrace] after it at the latest.
   Duration? _passDone;
-  static const _afterWordQuiet = Duration(milliseconds: 180);
 
-  /// A slower take than the teacher's still gets to finish its last sound.
+  /// Quiet that ends the take once the light has passed the word. Longer
+  /// than the pause inside a word (the closure before "ka", the gap between
+  /// "Ram" and "Ram"), which used to end a slower take before its last sound.
+  static const _afterWordQuiet = Duration(milliseconds: 350);
+
+  /// A slower take than the teacher's still gets to finish its last sound:
+  /// up to about 1.7× the recording's length.
   Duration get _afterWordGrace =>
-      Duration(milliseconds: (600 + 150 * (widget.stage?.seconds ?? 2.5)).round());
+      Duration(milliseconds: (1000 + 700 * (widget.stage?.seconds ?? 2.5)).round());
 
   bool _wordDone(StageVad vad, Duration t) {
     final done = _passDone;

@@ -182,3 +182,36 @@ int searchRight(List<double> a, double v) {
 
 double log2(double x) => math.log(x) / math.ln2;
 double log10(double x) => math.log(x) / math.ln10;
+
+/// One RBJ biquad section over [x] (direct form I).
+Float64List _biquad(Float64List x, double b0, double b1, double b2, double a1, double a2) {
+  final y = Float64List(x.length);
+  var x1 = 0.0, x2 = 0.0, y1 = 0.0, y2 = 0.0;
+  for (var i = 0; i < x.length; i++) {
+    final v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x[i];
+    y2 = y1;
+    y1 = v;
+    y[i] = v;
+  }
+  return y;
+}
+
+/// The speech band only (about 250–3800 Hz, 2nd-order Butterworth each
+/// side) at [sr]. Used to find WHERE the voice is: fan and traffic rumble,
+/// mains hum and a phone's low-frequency handling noise sit below it, so a
+/// noisy room no longer stretches the "spoken part" of a take.
+Float64List speechBand(Float64List x, {int sr = 16000, double lo = 250, double hi = 3800}) {
+  const q = 0.7071067811865476;
+  var w = 2 * math.pi * lo / sr;
+  var al = math.sin(w) / (2 * q);
+  var c = math.cos(w);
+  var a0 = 1 + al;
+  final h = _biquad(x, (1 + c) / 2 / a0, -(1 + c) / a0, (1 + c) / 2 / a0, -2 * c / a0, (1 - al) / a0);
+  w = 2 * math.pi * hi / sr;
+  al = math.sin(w) / (2 * q);
+  c = math.cos(w);
+  a0 = 1 + al;
+  return _biquad(h, (1 - c) / 2 / a0, (1 - c) / a0, (1 - c) / 2 / a0, -2 * c / a0, (1 - al) / a0);
+}

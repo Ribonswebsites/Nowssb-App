@@ -154,15 +154,12 @@ AttemptResult assessTake(ShabdaFeatures ref, Float64List take,
   // with Sounds and Pitch read on the same scale as the score shown.
   final s = s0.withShown(sounds: ms.sounds, pitch: ms.pitch, overall: ms.overall);
   final matched = ms.overall.round();
-  // A pass needs the score and the whole word said. Rhythm, pitch and vowel
-  // length vary too much between a fresh take and the recording (mic, room,
-  // pace) to veto a pass on their own; they still show what to improve.
-  // The one exception: a take whose timing cannot be lined up with the
-  // recording at all (rhythm near 0, e.g. a word cut off mid-way and
-  // stretched) is not the same word said again.
-  final inOrder = s.rhythm >= kMinAlignedRhythm && wholeWordSaid(s);
-  // A part left out keeps the score under the pass mark too, so the number
-  // and the verdict never disagree.
+  // A pass needs the score and the whole word said. Pace, pitch and vowel
+  // length vary between any two takes (the teacher's own included), so they
+  // are tips, not vetoes; the order of the sounds is already in the match.
+  // A part left out keeps the score under the pass mark, so the number and
+  // the verdict never disagree.
+  final inOrder = wholeWordSaid(s);
   final overall = inOrder ? matched : math.min(matched, 60);
   final passed = overall >= config.passMark && s.completeness >= config.minCompleteness && inOrder;
   final fb = buildFeedback(s, passed: passed, stage: stage, config: config);
@@ -209,8 +206,8 @@ AttemptResult assessTake(ShabdaFeatures ref, Float64List take,
 /// added silence): the same word lands at raw 60–100, a different word at
 /// raw 25–45. Below 45 the score is unchanged; 45–65 opens up so a fresh
 /// re-take reads as a pass; above 65 it rises gently to 100.
-/// Rhythm below this means the take could not be lined up with the
-/// recording (see the pass rule in [assessTake]).
+/// Kept for older callers; timing no longer vetoes a pass (see
+/// [assessTake]).
 const double kMinAlignedRhythm = 5;
 
 double calibratedScore(double raw) {
@@ -226,11 +223,14 @@ Float64List _trimToSpeech(Float64List x) {
   const w = 320;
   final n = x.length ~/ w;
   if (n < 5) return x;
+  // Measured on the speech band, so fan rumble or mains hum before and
+  // after the word is not kept as part of it.
+  final band = speechBand(x);
   final db = <double>[];
   for (var f = 0; f < n; f++) {
     var s = 0.0;
     for (var i = 0; i < w; i++) {
-      final v = x[f * w + i];
+      final v = band[f * w + i];
       s += v * v;
     }
     db.add(10 * log10(s / w + 1e-12));
