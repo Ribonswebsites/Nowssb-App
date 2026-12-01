@@ -1,7 +1,8 @@
 /// Normal Home "Your essentials": the signed-in account's own daily routine.
 ///
-/// The top card is a colourful auto-rotating carousel — one card per step —
-/// and the timeline under it stays in the original plain, neutral style.
+/// The top card is a black auto-rotating carousel — one photograph per step,
+/// floating directly on the page with no wrapper panel — and the timeline
+/// under it stays in the original plain, neutral style.
 /// Each step ticks itself from the real action ([DailyTasks.markEvent]):
 /// finishing a word in the player, opening the player, opening a word's
 /// meaning. The list resets at local midnight and is kept per account
@@ -27,32 +28,18 @@ import '../word_detail.dart';
 import 'glassmorphism_theme.dart';
 import 'home_v4.dart' show V4Lottie, kMeditateLottie;
 
-/// One step's soft colour: [accent] for the chip and [fill] for the
-/// carousel card's tinted gradient. Timeline rows under the carousel
-/// stay plain.
-@immutable
-class EssentialTint {
-  const EssentialTint(this.accent, this.fill);
-  final Color accent;
-  final List<Color> fill;
+/// Per-step photograph on the black essentials banners. The cards
+/// themselves are black with white type; the image sits in the card,
+/// not in a second wrapper around the carousel.
+class EssentialArt {
+  static const sit = 'assets/banners/essentials/sit.webp';
+  static const player = 'assets/banners/essentials/player.webp';
+  static const read = 'assets/banners/essentials/read.webp';
 
-  static const word =
-      EssentialTint(Color(0xFF7E57C2), [Color(0xFFF1E9FC), Color(0xFFDCCBF5)]);
-  static const player =
-      EssentialTint(Color(0xFF1D93A3), [Color(0xFFE4F5F6), Color(0xFFC6EAEE)]);
-  static const read =
-      EssentialTint(Color(0xFFDB7448), [Color(0xFFFDEEE4), Color(0xFFF7D7C3)]);
-  static const _pool = <EssentialTint>[
-    EssentialTint(Color(0xFFC8558A), [Color(0xFFFCE9F1), Color(0xFFF5D0E1)]),
-    EssentialTint(Color(0xFF3C9466), [Color(0xFFE6F5EC), Color(0xFFC9E9D5)]),
-    EssentialTint(Color(0xFF4A6FD6), [Color(0xFFE8EEFC), Color(0xFFCCDAF7)]),
-  ];
-
-  static EssentialTint of(String id, int index) => switch (id) {
-        'word' => word,
+  static String of(String id) => switch (id) {
         'player' => player,
         'read' => read,
-        _ => _pool[index % _pool.length],
+        _ => sit,
       };
 }
 
@@ -65,7 +52,7 @@ class NmSuppliedEssentials extends StatefulWidget {
   static const glide = Duration(milliseconds: 600);
   static const curve = Curves.easeInOutCubic;
 
-  /// The colourful top carousel, so tests can jump to a card.
+  /// The black top carousel, so tests can jump to a card.
   @visibleForTesting
   static final carousel = GlobalKey<EssentialsCarouselState>();
 
@@ -343,7 +330,7 @@ class _NmSuppliedEssentialsState extends State<NmSuppliedEssentials>
   }
 }
 
-/// Colourful auto-rotating top cards: one per routine step.
+/// Black auto-rotating top cards: one photograph per routine step.
 class EssentialsCarouselState extends State<EssentialsCarousel> {
   PageController? _page;
   final _pageHaptic = UserPageHapticGate();
@@ -479,7 +466,10 @@ class EssentialsCarouselState extends State<EssentialsCarousel> {
     final room = (narrow ? 216.0 : 200.0) * scale;
     final page = _page;
     if (page == null || _length == 0) return const SizedBox.shrink();
+    // No wrapping panel or background plate — the black cards sit
+    // directly on the page.
     return Column(
+      key: const ValueKey('essentials-carousel-shell'),
       mainAxisSize: MainAxisSize.min,
       children: [
         // The day's word changes the card text ('The meaning of ...'), so
@@ -518,7 +508,7 @@ class EssentialsCarouselState extends State<EssentialsCarousel> {
                         key: ValueKey('essential-${t.id}'),
                         step: i + 1,
                         total: _length,
-                        tint: EssentialTint.of(t.id, i),
+                        image: EssentialArt.of(t.id),
                         icon: widget.iconFor(t.id),
                         title: t.title,
                         info: widget.infoFor(t.id),
@@ -536,10 +526,7 @@ class EssentialsCarouselState extends State<EssentialsCarousel> {
           _DashIndicators(
             count: _length,
             index: _index,
-            accent: EssentialTint.of(
-                    widget.tasks[_index.clamp(0, _length - 1)].id,
-                    _index.clamp(0, _length - 1))
-                .accent,
+            accent: const Color(0xFF111111),
             onSelect: (i) {
               AppHaptics.selection();
               _hold();
@@ -720,7 +707,7 @@ class _HeroEssential extends StatelessWidget {
     super.key,
     required this.step,
     required this.total,
-    required this.tint,
+    required this.image,
     required this.icon,
     required this.title,
     required this.info,
@@ -728,14 +715,18 @@ class _HeroEssential extends StatelessWidget {
   });
   final int step;
   final int total;
-  final EssentialTint tint;
+  final String image;
   final IconData icon;
   final String title;
   final String info;
   final bool done;
 
-  static const _ink = Color(0xFF1E2233);
-  static const _inkSoft = Color(0xFF4A4E63);
+  static const _ink = Color(0xFFFFFFFF);
+  static const _inkSoft = Color(0xCCFFFFFF);
+  static const _black = Color(0xFF000000);
+  static const _radius = 26.0;
+
+  static double _reserve(bool narrow) => narrow ? 56.0 : 88.0;
 
   /// Height [build] needs at [width] for the tallest of [cards]
   /// (title, info, done), measured with the same styles, so the carousel's
@@ -758,8 +749,8 @@ class _HeroEssential extends StatelessWidget {
       return out;
     }
 
-    // Padding 20 plus the 1px border on each side.
-    final inner = width - 42 - (narrow ? 0 : 84);
+    // Padding 20 on each side, plus room on the right for the photograph.
+    final inner = width - 40 - _reserve(narrow);
     final pill = h('Step 9 of 9',
             const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
             inner) +
@@ -776,64 +767,104 @@ class _HeroEssential extends StatelessWidget {
       final d = h(done ? 'Done' : 'To do',
           const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
           inner);
-      final col = math.max(pill, narrow ? 48.0 : 0.0) +
+      final col = pill +
           14 +
           math.max(38.0, t) +
           12 +
           math.max(16.0, i) +
           6 +
           math.max(16.0, d);
-      tallest = math.max(tallest, math.max(148.0, col + 42));
+      tallest = math.max(tallest, math.max(148.0, col + 40));
     }
     return tallest;
   }
 
   @override
-  Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minHeight: 148),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: tint.fill),
-          border: Border.all(color: const Color(0xB3FFFFFF)),
-          boxShadow: NwsbShadows.raised,
-        ),
-        child: Builder(builder: (context) {
-          final narrow = _narrow(context);
-          return Stack(
+  Widget build(BuildContext context) {
+    final narrow = _narrow(context);
+    final reserve = _reserve(narrow);
+    // Soft dark drop shadow only — no border, no pale plate, no
+    // neomorphic halo that would read as a wrapper box around the banner.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_radius),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x29000000),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_radius),
+        child: ColoredBox(
+          color: _black,
+          child: Stack(
+            fit: StackFit.expand,
             children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (rect) => const LinearGradient(
+                    colors: [Color(0x00000000), Color(0xFF000000)],
+                    stops: [0, 0.28],
+                  ).createShader(rect),
+                  child: Image.asset(
+                    image,
+                    fit: BoxFit.fitHeight,
+                    height: double.infinity,
+                    filterQuality: FilterQuality.medium,
+                    gaplessPlayback: true,
+                  ),
+                ),
+              ),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      Color(0xFF000000),
+                      Color(0xF2000000),
+                      Color(0xA6000000),
+                      Color(0x59000000),
+                      Color(0x24000000),
+                    ],
+                    stops: [0, 0.34, 0.55, 0.76, 1],
+                  ),
+                ),
+              ),
               Padding(
-                padding: EdgeInsets.only(right: narrow ? 0 : 84),
+                padding: EdgeInsets.fromLTRB(20, 20, 20 + reserve, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                            color: const Color(0xCCFFFFFF),
-                            borderRadius: BorderRadius.circular(20)),
-                        child: Text('Step $step of $total',
-                            style: TextStyle(
-                                fontSize: 12.5,
-                                color: tint.accent,
-                                fontWeight: FontWeight.w800)),
-                      ),
-                      const Spacer(),
-                      if (narrow) const V4Lottie(kMeditateLottie, size: 48),
-                    ]),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                          color: const Color(0x33FFFFFF),
+                          borderRadius: BorderRadius.circular(20)),
+                      child: Text('Step $step of $total',
+                          style: const TextStyle(
+                              fontSize: 12.5,
+                              color: _ink,
+                              fontWeight: FontWeight.w800)),
+                    ),
                     const SizedBox(height: 14),
                     Row(children: [
-                      _IconChip(
-                          icon: icon,
-                          color: Colors.white,
-                          fill: tint.accent,
-                          size: 38),
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: const Color(0x33FFFFFF),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(icon, color: _ink, size: 18),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(title,
@@ -847,8 +878,8 @@ class _HeroEssential extends StatelessWidget {
                     ]),
                     const SizedBox(height: 12),
                     Row(children: [
-                      Icon(Icons.graphic_eq_rounded,
-                          size: 16, color: tint.accent),
+                      const Icon(Icons.graphic_eq_rounded,
+                          size: 16, color: _inkSoft),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(info,
@@ -862,31 +893,27 @@ class _HeroEssential extends StatelessWidget {
                     Row(children: [
                       const SizedBox(width: 22),
                       Text(done ? 'Done' : 'To do',
-                          style: TextStyle(
+                          style: const TextStyle(
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
-                              color: tint.accent)),
+                              color: _ink)),
                       const SizedBox(width: 6),
                       Icon(
                           done
                               ? Icons.check_rounded
                               : Icons.arrow_forward_rounded,
                           size: 16,
-                          color: tint.accent),
+                          color: _ink),
                     ]),
                   ],
                 ),
               ),
-              if (!narrow)
-                const Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: V4Lottie(kMeditateLottie, size: 64),
-                ),
             ],
-          );
-        }),
-      );
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _IconChip extends StatelessWidget {

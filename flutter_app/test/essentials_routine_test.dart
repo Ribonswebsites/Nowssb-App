@@ -1,7 +1,8 @@
-// Normal home "Your essentials" (Ribon, Nov 17): the top card is a colourful
-// auto-rotating carousel, one card per step; the timeline under it stays
-// plain. Each step ticks from the real action, it resets at local midnight
-// and every account keeps its own routine. Shots at 390 wide with
+// Normal home "Your essentials" (Ribon, Nov 17, banners Dec 1): the top
+// card is a black auto-rotating carousel, one photograph per step, with
+// no wrapper panel around it; the timeline under it stays plain. Each
+// step ticks from the real action, it resets at local midnight and every
+// account keeps its own routine. Shots at 390 wide with
 // --dart-define=ESSENTIALS_SHOTS=<dir>.
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -248,7 +249,7 @@ void main() {
     await t.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('each top card can be shown, with its own colour and info',
+  testWidgets('each top card is black with its own photograph, no wrapper panel',
       (t) async {
     await _run(t, () async {
       await ContentStore.instance
@@ -259,12 +260,36 @@ void main() {
     await _mount(t);
     const ids = ['word', 'player', 'read'];
     const steps = ['Step 1 of 3', 'Step 2 of 3', 'Step 3 of 3'];
+    const arts = {
+      'word': EssentialArt.sit,
+      'player': EssentialArt.player,
+      'read': EssentialArt.read,
+    };
+    // The carousel itself has no background plate — banners float on the page.
+    final shell = t.widget<Column>(
+        find.byKey(const ValueKey('essentials-carousel-shell')));
+    expect(shell, isNotNull);
+
+    Finder imageOf(String asset) => find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName == asset,
+        );
+
     for (var i = 0; i < ids.length; i++) {
       NmSuppliedEssentials.carousel.currentState!.jumpTo(i);
       await _settle(t);
       expect(_page(), i);
       expect(_inCard(ids[i], find.text(steps[i])), findsOneWidget);
       expect(_inCard(ids[i], find.text('To do')), findsOneWidget);
+      expect(_inCard(ids[i], imageOf(arts[ids[i]]!)), findsOneWidget);
+      // The card is a black plate, not a peach / coloured gradient.
+      final fill = t.widget<ColoredBox>(find.descendant(
+        of: find.byKey(ValueKey('essential-${ids[i]}')),
+        matching: find.byType(ColoredBox),
+      ));
+      expect(fill.color, const Color(0xFF000000));
       await _shot(t, 'essentials2-card-${ids[i]}');
     }
     await t.pumpWidget(const SizedBox());

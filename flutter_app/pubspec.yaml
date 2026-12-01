@@ -288,6 +288,7 @@ flutter:
     - assets/banners/gyro/
     - assets/banners/earn/
     - assets/banners/programs/
+    - assets/banners/essentials/
     - assets/gifts/
     - assets/rails/
     - assets/footer/
