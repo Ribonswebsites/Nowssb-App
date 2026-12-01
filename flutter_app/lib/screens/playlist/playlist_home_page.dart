@@ -16,7 +16,7 @@ import '../fashion/header.dart' show showDestinationSearchSheet;
 import 'playlist_menu.dart';
 import 'playlist_style.dart';
 import 'playlist_tiles.dart';
-import 'playlist_track_page.dart';
+import 'playlist_open.dart';
 
 class PlaylistHomePage extends StatefulWidget {
   const PlaylistHomePage({super.key, this.words, this.startWithMenu = false});
@@ -334,7 +334,7 @@ class _PlaylistHomePageState extends State<PlaylistHomePage>
                         PlaylistSheetTrackRow(
                           word: recents[i],
                           art: arts[recents[i].key] ?? '',
-                          onPlay: () => openPlaylistTrackPage(
+                          onPlay: () => openPlaylistInPlayer(
                             context,
                             words: recents,
                             title: 'Recently Played',
@@ -343,7 +343,7 @@ class _PlaylistHomePageState extends State<PlaylistHomePage>
                           onMenu: () => showPlaylistTrackMenu(
                             context,
                             word: recents[i],
-                            onPlay: () => openPlaylistTrackPage(
+                            onPlay: () => openPlaylistInPlayer(
                               context,
                               words: recents,
                               title: 'Recently Played',
@@ -362,7 +362,7 @@ class _PlaylistHomePageState extends State<PlaylistHomePage>
   }
 
   Widget _card(BuildContext context, SoundPlaylist l, double size) {
-    void open() => openPlaylistTrackPage(context, words: l.words, title: l.name);
+    void open() => openPlaylistInPlayer(context, words: l.words, title: l.name);
     return PlaylistSquareCard(
       playlist: l,
       size: size,

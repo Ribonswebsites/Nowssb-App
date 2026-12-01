@@ -10,7 +10,7 @@ import '../../data/models.dart';
 import '../../data/playback_session.dart';
 import '../../data/sound_playlists.dart';
 import 'playlist_style.dart';
-import 'playlist_track_page.dart';
+import 'playlist_open.dart';
 
 /// Unique cover paths for [words], never repeating when another picture exists.
 Map<String, String> playlistArtMap(List<Word> words) {
@@ -328,12 +328,12 @@ class PlaylistMiniPill extends StatelessWidget {
               child: InkWell(
                 onTap: () {
                   AppHaptics.selection();
-                  openPlaylistTrackPage(
+                  openPlaylistInPlayer(
                     context,
                     words: s.words,
                     title: s.title,
                     start: s.index,
-                    restart: false,
+                    fromPill: true,
                   );
                 },
                 child: Padding(

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/playback_session.dart';
-import 'package:nowssb/data/sound_playlists.dart' show formatPlaylistTime;
 
 void main() {
   test('NIOSH safeSeconds: 85 dB is 8 hours', () {
@@ -16,14 +15,5 @@ void main() {
   test('below 85 dB is unlimited', () {
     expect(PlaybackSession.safeSeconds(55).isInfinite, isTrue);
     expect(PlaybackSession.safeSeconds(84.9).isInfinite, isTrue);
-  });
-
-  test('an unknown length is unknown, never a made-up 2:30', () {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    // Nothing loaded: no length to report.
-    expect(PlaybackSession.instance.word, isNull);
-    expect(PlaybackSession.instance.duration, isNull);
-    expect(formatPlaylistTime(null), '--:--');
-    expect(formatPlaylistTime(const Duration(seconds: 75)), '1:15');
   });
 }

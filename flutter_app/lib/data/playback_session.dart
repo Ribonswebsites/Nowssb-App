@@ -48,7 +48,6 @@ class PlaybackSession extends ChangeNotifier {
   String _doseDay = '';
   Timer? _doseTimer;
   DateTime? _startedAt;
-  Duration _pausedPos = Duration.zero;
 
   bool get active => _active;
   bool get minimized => _minimized;
@@ -133,26 +132,6 @@ class PlaybackSession extends ChangeNotifier {
     }
   }
 
-
-  /// Elapsed time in the current word, from when [play] last started.
-  /// Capped at [duration] when the length is known.
-  Duration get position {
-    if (_startedAt == null) return _pausedPos;
-    if (!_playing) return _pausedPos;
-    final elapsed = DateTime.now().difference(_startedAt!);
-    final cap = duration;
-    if (cap != null && cap > Duration.zero && elapsed > cap) return cap;
-    return elapsed;
-  }
-
-  /// How long the current word lasts, from its timed parts. Null when that
-  /// is not known: callers show '--:--' rather than a made-up length.
-  Duration? get duration {
-    final w = word;
-    if (w == null || w.parts.isEmpty) return null;
-    final sec = w.parts.fold<double>(0, (a, p) => a + p.hold);
-    return sec > 0 ? Duration(milliseconds: (sec * 1000).round()) : null;
-  }
 
   Future<void> ensureLoaded() async {
     final prefs = await SharedPreferences.getInstance();
@@ -291,9 +270,6 @@ class PlaybackSession extends ChangeNotifier {
       await _tts.stop();
       unawaited(WordVoice.instance.stop());
     } catch (_) {}
-    if (_startedAt != null) {
-      _pausedPos = DateTime.now().difference(_startedAt!);
-    }
     _playing = false;
     _stopDoseClock();
     notifyListeners();
@@ -316,7 +292,6 @@ class PlaybackSession extends ChangeNotifier {
     bool alive() => _gen == gen && _playing;
     _playing = true;
     _startedAt = DateTime.now();
-    _pausedPos = Duration.zero;
     _startDoseClock();
     notifyListeners();
     unawaited(RecentlyPlayed.instance.record(w));
