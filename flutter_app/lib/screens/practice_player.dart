@@ -56,6 +56,8 @@ import '../data/playback_session.dart';
 import '../data/word_voice.dart';
 import '../shell/nav_shell.dart';
 import 'store/request_words.dart';
+import '../admin/admin_mode.dart';
+import '../admin/admin_state.dart';
 import '../admin/template/editable.dart';
 import '../player/frequency_ritual.dart';
 import '../widgets/content_lock.dart';
@@ -1776,24 +1778,15 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                                         unawaited(_handlePracticeTap()),
                                     onStore: _goStore,
                                   ),
-                        nextUp: _NextUpCard(
-                                    words: widget.words,
-                                    index: _index,
-                                    themes: _playerThemes,
-                                    onPlayAt: (i) async {
-                                      if (i == _index) {
-                                        if (_playing) return;
-                                        await _prepareAndPlay();
-                                        return;
-                                      }
-                                      await _playAt(i);
-                                    },
-                                    onOpenSoundLibrary: () =>
-                                        _openSoundLibrary(context),
-                                    onOpenQueue: () => _openQueueSheet(context),
-                                  ),
+                        // One queue on a tablet: the full list (current
+                        // row lit, tap to play). Its head keeps the small
+                        // Up Next card's two buttons (Sound Library and
+                        // the full queue sheet), so nothing is lost.
+                        queueCount: widget.words.length,
                         queue: TabletPlayerPanel(
                           embedded: true,
+                          onOpenSoundLibrary: () => _openSoundLibrary(context),
+                          onOpenQueue: () => _openQueueSheet(context),
                           state: TabletPlayerState(
                             _tabletRoute ?? ModalRoute.of(context)!,
                             widget.words,
@@ -1898,13 +1891,14 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
 ///
 ///   landscape   header
 ///               [ big artwork ]  [ title · line · seek · transport ]
-///                                [ actions ]  [ next up ]
-///                                [ queue ······················· ]
-///   portrait    header, a big artwork, the controls under it, then the
-///               actions and next-up cards side by side and the queue.
+///               [ actions     ]  [ Up next: the whole queue ········ ]
+///   portrait    header, the artwork sized so everything fits, the
+///               controls, the actions pill, then the queue filling the
+///               rest of the height.
 ///
-/// Every piece is the phone player's own widget (same buttons, same
-/// handlers); only where they sit changes.
+/// There is one queue on a tablet (the full list, current row lit); the
+/// phone keeps its small Up Next card. Every piece is the phone player's own
+/// widget (same buttons, same handlers); only where they sit changes.
 class _TabletPlayerDashboard extends StatelessWidget {
   const _TabletPlayerDashboard({
     required this.constraints,
@@ -1917,8 +1911,8 @@ class _TabletPlayerDashboard extends StatelessWidget {
     required this.transport,
     required this.status,
     required this.actions,
-    required this.nextUp,
     required this.queue,
+    required this.queueCount,
   });
 
   final BoxConstraints constraints;
@@ -1931,10 +1925,27 @@ class _TabletPlayerDashboard extends StatelessWidget {
   final Widget transport;
   final List<Widget> status;
   final Widget actions;
-  final Widget nextUp;
   final Widget queue;
 
+  /// Rows in the queue: a short queue lets the artwork grow instead of
+  /// leaving an empty panel.
+  final int queueCount;
+
   static const _gap = 16.0;
+  static const _headerH = 46.0 + 12;
+
+  /// Rough height of the controls panel (title row, line, seek, transport).
+  static const _controlsH = 240.0;
+
+  /// The queue shows its head and its rows (at least three, at most six,
+  /// before it scrolls inside its panel).
+  double get _queueH => 60 + 54.0 * queueCount.clamp(3, 6);
+
+  /// For admins the gold Admin pill and the Edit pencil float at the right
+  /// edge; the dashboard leaves them their own gutter so they never sit on
+  /// the queue or the controls.
+  static double _adminGutter() =>
+      AdminState.instance.isAdmin && !AdminMode.instance.inAdmin ? 76.0 : 0.0;
 
   Widget _panel(Widget child, {EdgeInsets padding = const EdgeInsets.all(14), Key? key}) => RepaintBoundary(
         child: DecoratedBox(
@@ -1963,8 +1974,8 @@ class _TabletPlayerDashboard extends StatelessWidget {
         ],
       );
 
-  /// The actions strip and the next-up card are drawn for a ~340 wide
-  /// phone strip: they keep that size (never squeezed or stretched).
+  /// The actions pill is drawn for a ~340 wide phone strip: it keeps that
+  /// size (never squeezed or stretched).
   Widget _card(Widget child) => Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
@@ -1972,34 +1983,26 @@ class _TabletPlayerDashboard extends StatelessWidget {
         ),
       );
 
-  Widget _cards(double width) => width >= 2 * 330 + _gap
-      ? Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: _card(actions)),
-            const SizedBox(width: _gap),
-            Expanded(child: _card(nextUp)),
-          ],
-        )
-      : Column(children: [
-          _card(actions),
-          const SizedBox(height: _gap),
-          _card(nextUp),
-        ]);
+  Widget _queue({double? minHeight}) => _panel(
+        minHeight == null ? queue : ConstrainedBox(constraints: BoxConstraints(minHeight: minHeight), child: queue),
+        key: const ValueKey('player-tablet-queue'),
+        padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+      );
 
   @override
   Widget build(BuildContext context) {
-    final w = constraints.maxWidth;
+    final gutter = _adminGutter();
+    final w = constraints.maxWidth - gutter;
     final h = constraints.maxHeight;
     final landscape = w >= h * 1.05;
+    final pad = EdgeInsets.fromLTRB(20, 8, 20 + gutter, 16);
     if (landscape) {
-      // Artwork as big as the height allows, the rest on the right.
-      const headerH = 46.0 + 12;
-      // The actions strip sits under the artwork, so leave it room.
-      final art = math.min(w * 0.52, h - headerH - 24 - 128 - _gap);
+      // Artwork as big as the height allows (the actions pill sits under
+      // it); controls and the whole queue on the right.
+      final art = math.min(w * 0.5, h - _headerH - pad.vertical - 128 - _gap);
       return Padding(
         key: const ValueKey('player-tablet-landscape'),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        padding: pad,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -2024,13 +2027,7 @@ class _TabletPlayerDashboard extends StatelessWidget {
                       children: [
                         _panel(_controls(), padding: const EdgeInsets.fromLTRB(18, 16, 18, 10)),
                         const SizedBox(height: _gap),
-                        _card(nextUp),
-                        const SizedBox(height: _gap),
-                        Expanded(
-                          child: _panel(queue,
-                              key: const ValueKey('player-tablet-queue'),
-                              padding: const EdgeInsets.fromLTRB(6, 4, 6, 4)),
-                        ),
+                        Expanded(child: _queue()),
                       ],
                     ),
                   ),
@@ -2041,31 +2038,39 @@ class _TabletPlayerDashboard extends StatelessWidget {
         ),
       );
     }
-    // Portrait: the artwork takes about half the height, the controls sit
-    // under it and the cards and queue fill the rest.
-    final art = math.min(w - 40, h * 0.5);
+    // Portrait: the artwork gets what is left once the controls, the
+    // actions pill and at least three queue rows fit on the screen, so the
+    // queue is never pushed off it; the queue then fills the rest.
+    final fixed = _headerH + pad.vertical + _gap + _controlsH + _gap + 128 + _gap + _queueH;
+    final art = (h - fixed).clamp(260.0, math.min(w - 40, h * 0.55)).toDouble();
+    final fits = h >= fixed + art;
+    final children = <Widget>[
+      header,
+      const SizedBox(height: 12),
+      Center(child: SizedBox(width: art, child: stageAt(art))),
+      const SizedBox(height: _gap),
+      _panel(_controls(), padding: const EdgeInsets.fromLTRB(18, 16, 18, 10)),
+      const SizedBox(height: _gap),
+      _card(actions),
+      const SizedBox(height: _gap),
+    ];
+    if (fits) {
+      return Padding(
+        key: const ValueKey('player-tablet-portrait'),
+        padding: pad,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [...children, Expanded(child: _queue())],
+        ),
+      );
+    }
     return SingleChildScrollView(
       key: const ValueKey('player-tablet-portrait'),
       controller: scroll,
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: math.max(0, h - 28)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            const SizedBox(height: 12),
-            stageAt(art),
-            const SizedBox(height: 20),
-            _panel(_controls(), padding: const EdgeInsets.fromLTRB(18, 16, 18, 10)),
-            const SizedBox(height: _gap),
-            _cards(w - 40),
-            const SizedBox(height: _gap),
-            _panel(queue,
-                key: const ValueKey('player-tablet-queue'),
-                padding: const EdgeInsets.fromLTRB(6, 4, 6, 4)),
-          ],
-        ),
+      padding: pad,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [...children, _queue()],
       ),
     );
   }

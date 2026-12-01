@@ -279,11 +279,12 @@ class PendingCoins extends ChangeNotifier {
     return c.future;
   }
 
-  void _retryLater() {
+  void _retryLater({bool includeSnoozed = false, bool asked = false}) {
     if (RewardOverlay.quiet || _retries >= 40) return;
     _retries++;
     _retry?.cancel();
-    _retry = Timer(const Duration(milliseconds: 600), () => unawaited(show()));
+    _retry = Timer(const Duration(milliseconds: 600),
+        () => unawaited(show(includeSnoozed: includeSnoozed, asked: asked)));
   }
 
   /// Loads what is waiting on this phone (the Coins wallet lists it).
@@ -301,7 +302,8 @@ class PendingCoins extends ChangeNotifier {
   }
 
   /// The Coins wallet's Collect: everything waiting, Later or not.
-  Future<void> showWaiting() => show(includeSnoozed: true);
+  /// Admins get it too: only the automatic cards stay off for them.
+  Future<void> showWaiting() => show(includeSnoozed: true, asked: true);
 
   /// Shows the Collect card for everything waiting (no-op when empty).
   /// Rewards put away with Later this run are left out unless
@@ -311,11 +313,14 @@ class PendingCoins extends ChangeNotifier {
   /// (no navigator yet, splash or the daily quote still up) it waits and
   /// tries again instead of silently giving up. Coins move only on the
   /// Collect tap; Later and a dismissed card leave them waiting.
-  Future<void> show({bool includeSnoozed = false}) async {
+  ///
+  /// Admin accounts get no automatic card (launch, a new reward); only
+  /// [asked] (the wallet's Collect button) shows it for them.
+  Future<void> show({bool includeSnoozed = false, bool asked = false}) async {
     await _load();
     List<PendingEarn> due() => [for (final e in items) if (includeSnoozed || !_snoozed.contains(e.id)) e];
     // Widget tests switch plays off: no gate waits or retries to leave behind.
-    if (due().isEmpty || _showing || RewardOverlay.quiet || RewardOverlay.adminSilenced) return;
+    if (due().isEmpty || _showing || RewardOverlay.quiet || (RewardOverlay.adminSilenced && !asked)) return;
     _showing = true;
     Future<int>? collecting;
     List<PendingEarn> shown = const [];
@@ -366,7 +371,7 @@ class PendingCoins extends ChangeNotifier {
     }
     if (!played) {
       // The overlay could not play (no navigator yet): try again soon.
-      _retryLater();
+      _retryLater(includeSnoozed: includeSnoozed, asked: asked);
       return;
     }
     _retries = 0;

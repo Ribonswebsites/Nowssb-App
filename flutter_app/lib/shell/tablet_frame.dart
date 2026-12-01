@@ -1600,8 +1600,13 @@ class _TopRow extends StatelessWidget {
 /// The right column beside the player: the queue, with the playing word
 /// marked. Tapping a word plays it.
 class TabletPlayerPanel extends StatelessWidget {
-  const TabletPlayerPanel({super.key, required this.state, this.embedded = false});
+  const TabletPlayerPanel({super.key, required this.state, this.embedded = false, this.onOpenSoundLibrary, this.onOpenQueue});
   final TabletPlayerState state;
+
+  /// In the player's dashboard: the Sound Library and the full queue sheet
+  /// (the phone's Up Next card buttons), shown in the panel's head.
+  final VoidCallback? onOpenSoundLibrary;
+  final VoidCallback? onOpenQueue;
 
   /// Inside the player's own tablet dashboard (a glass panel there): no
   /// screen padding, and in a scrolling page it sizes to its rows.
@@ -1611,8 +1616,35 @@ class TabletPlayerPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     final words = state.words;
+    final head = embedded && (onOpenSoundLibrary != null || onOpenQueue != null)
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 0, 6),
+            child: Row(children: [
+              const Expanded(
+                child: Text('Up next',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+              ),
+              if (onOpenSoundLibrary != null)
+                IconButton(
+                  key: const ValueKey('tablet-queue-sound-library'),
+                  tooltip: 'Sound Library',
+                  onPressed: onOpenSoundLibrary,
+                  icon: const Icon(Icons.queue_music_rounded, color: Color(0xFFCFCFD2), size: 20),
+                ),
+              if (onOpenQueue != null)
+                IconButton(
+                  key: const ValueKey('tablet-queue-open-sheet'),
+                  tooltip: 'Open the queue',
+                  onPressed: onOpenQueue,
+                  icon: const Icon(Icons.open_in_full_rounded, color: Color(0xFFCFCFD2), size: 18),
+                ),
+            ]),
+          )
+        : _PanelHead('Up next');
     final rows = [
-      _PanelHead('Up next'),
+      head,
       for (var k = 0; k < words.length; k++)
         _TopRow(
           key: ValueKey('tablet-queue-${words[k].key}-$k'),

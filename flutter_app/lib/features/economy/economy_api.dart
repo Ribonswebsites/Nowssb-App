@@ -489,7 +489,19 @@ class EconomyMirror extends ChangeNotifier {
     });
   }
 
+  DateTime? _refreshedAt;
+
+  /// For page opens: a summary fetched in the last [maxAge] is kept as is
+  /// (the wallet docs are watched live anyway), so going back and forth
+  /// between pages does not ask the server again every time.
+  Future<void> refreshIfStale({Duration maxAge = const Duration(seconds: 45)}) {
+    final at = _refreshedAt;
+    if (at != null && summary['today'] is Map && DateTime.now().difference(at) < maxAge) return Future<void>.value();
+    return refresh();
+  }
+
   Future<void> refresh() async {
+    _refreshedAt = DateTime.now();
     try {
       await EconomyApi.call('summary');
     } catch (_) {

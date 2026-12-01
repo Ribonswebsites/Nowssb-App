@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nowssb/admin/admin_state.dart';
 import 'package:nowssb/data/content.dart';
 import 'package:nowssb/features/coins/coins_screen.dart';
 import 'package:nowssb/data/practice_progress.dart';
@@ -39,7 +40,9 @@ final _card = find.byKey(const Key('coin-collect-button'));
 Map<String, dynamic> _summary({int openDone = 0, int listenDone = 0}) => {
       'wallet': {'coins': 1240},
       'today': {
-        'freeCoins': 40, 'ceiling': 250, 'ceilingNow': 250,
+        'freeCoins': 40,
+        'ceiling': 250,
+        'ceilingNow': 250,
         'actions': [
           {'id': 'open', 'title': 'Open the app', 'coins': 5, 'per': 'day', 'limit': 1, 'done': openDone, 'free': true},
           {'id': 'ring_listen', 'title': 'Practice Ring · listen', 'coins': 5, 'per': 'day', 'limit': 1, 'done': listenDone, 'free': true},
@@ -359,8 +362,17 @@ void main() {
   test('only tasks and the daily check-in offer coins anywhere in the app', () {
     // Each is a finished task (a tap or a completed session), never a page visit.
     const allowed = {
-      'open', 'ring_listen', 'ring_say', 'word_of_day', 'quote', 'reminders_on', 'first_share', 'echo_first_post',
-      'profile_complete', 'referral_welcome', 'referral_friend',
+      'open',
+      'ring_listen',
+      'ring_say',
+      'word_of_day',
+      'quote',
+      'reminders_on',
+      'first_share',
+      'echo_first_post',
+      'profile_complete',
+      'referral_welcome',
+      'referral_friend',
     };
     final re = RegExp(r'''(?:reportEarn|PendingCoins\.instance\.offer)\(\s*'([a-z0-9_]+)''');
     final found = <String>{};
@@ -373,5 +385,40 @@ void main() {
     expect(found, contains('open'));
     expect(found, isNot(contains('explore')));
     expect(File('lib/features/programs/program_kit.dart').readAsStringSync(), isNot(contains('reportExplore')));
+  });
+  testWidgets('admin: no automatic coin card, but the wallet Collect still opens and credits', (t) async {
+    t.view.physicalSize = const Size(390 * 2, 844 * 2);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    AdminState.instance.debugSetAdmin(true);
+    addTearDown(() => AdminState.instance.debugSetAdmin(false));
+    await t.pumpWidget(MaterialApp(
+      navigatorKey: RewardOverlay.navigatorKey,
+      home: const Scaffold(backgroundColor: Color(0xFF05070D), body: SizedBox.expand()),
+    ));
+    Future<void> run(Future<void> Function() f) async {
+      RewardOverlay.debugReset();
+      unawaited(f());
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+      await t.pump(const Duration(milliseconds: 900));
+      await t.pump(const Duration(milliseconds: 600));
+    }
+
+    // The daily check-in and a launch: nothing pops up for an admin.
+    await run(() => PendingCoins.instance.offer('open'));
+    expect(_card, findsNothing);
+    await run(() => PendingCoins.instance.showOnLaunch());
+    expect(_card, findsNothing);
+    expect(PendingCoins.instance.total, 5, reason: 'the reward still waits in the wallet');
+    // The Coins wallet's Collect is the admin's own choice: it opens.
+    await run(() => PendingCoins.instance.showWaiting());
+    expect(_card, findsOneWidget);
+    await t.tap(_card);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    expect(calls.where((c) => c.startsWith('reportAction')), isNotEmpty, reason: 'Collect credits the coins');
+    expect(PendingCoins.instance.items, isEmpty);
   });
 }

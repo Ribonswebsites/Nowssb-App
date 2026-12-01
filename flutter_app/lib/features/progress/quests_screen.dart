@@ -20,7 +20,7 @@ class _QuestsScreenState extends State<QuestsScreen> {
   @override
   void initState() {
     super.initState();
-    if (EconomyMirror.instance.uid != null) EconomyMirror.instance.refresh();
+    if (EconomyMirror.instance.uid != null) EconomyMirror.instance.refreshIfStale();
   }
 
   @override

@@ -42,23 +42,26 @@ class _Live<T> {
   final _out = StreamController<T>.broadcast();
   T? last;
   var _has = false;
-  Object? _error;
 
   Stream<T> get stream {
     _sub ??= _open().listen((v) {
       last = v;
       _has = true;
-      _error = null;
       _out.add(v);
     }, onError: (Object e, StackTrace s) {
-      _error = e;
+      // Hand the error to whoever is listening now, then drop the dead
+      // query: the next listener (the page opened again) reopens it
+      // instead of replaying the error or stale data forever.
+      final dead = _sub;
+      _sub = null;
       _out.addError(e, s);
+      unawaited(dead?.cancel());
+    }, onDone: () {
+      _sub = null;
     });
     return Stream<T>.multi((c) {
       if (_has) {
         c.add(last as T);
-      } else if (_error != null) {
-        c.addError(_error!);
       }
       final s = _out.stream.listen(c.add, onError: c.addError, onDone: c.close);
       c.onCancel = s.cancel;

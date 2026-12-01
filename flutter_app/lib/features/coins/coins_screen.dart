@@ -45,7 +45,7 @@ class _CoinsScreenState extends State<CoinsScreen> {
   @override
   void initState() {
     super.initState();
-    if (EconomyMirror.instance.uid != null) EconomyMirror.instance.refresh();
+    if (EconomyMirror.instance.uid != null) EconomyMirror.instance.refreshIfStale();
     PendingCoins.instance.ensureLoaded();
     // A short picture intro, once per person.
     WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -10,6 +10,7 @@
 //   * Admin accounts never get a coin pop-up; no in-app notification row.
 //
 // Screenshots: --dart-define=TABLET_FIX_SHOTS=<dir>.
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -17,17 +18,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nowssb/admin/admin_mode.dart';
 import 'package:nowssb/admin/admin_state.dart';
+import 'package:nowssb/admin/edit_fab.dart';
 import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/live_cache.dart';
 import 'package:nowssb/data/notifications.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/features/circle/circle_screen.dart';
+import 'package:nowssb/features/coins/coins_screen.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
 import 'package:nowssb/features/economy/reward_overlay.dart';
 import 'package:nowssb/features/programs/program_kit.dart';
 import 'package:nowssb/media/video_pool.dart';
+import 'package:nowssb/screens/app_settings.dart';
 import 'package:nowssb/screens/home_normal.dart';
 import 'package:nowssb/screens/practice_player.dart';
 import 'package:nowssb/screens/quotes_live.dart';
@@ -75,6 +81,10 @@ Future<void> _precache(WidgetTester t) async {
 Future<void> _shot(WidgetTester t, String name) async {
   if (_out.isEmpty) return;
   await _precache(t);
+  // Late font loads land first; a load started in the test's fake clock
+  // never finishes in real time, so do not wait on it for ever.
+  await t.runAsync(() => GoogleFonts.pendingFonts().timeout(const Duration(seconds: 3), onTimeout: () => const []));
+  await t.pump(const Duration(milliseconds: 50));
   await _precache(t);
   final ro = _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await t.runAsync(() async {
@@ -104,7 +114,7 @@ Future<List<String>> _errorsDuring(Future<void> Function() body) async {
   return errs;
 }
 
-Future<GlobalKey<NavigatorState>> _app(WidgetTester t, Size s) async {
+Future<GlobalKey<NavigatorState>> _app(WidgetTester t, Size s, {bool adminFab = false}) async {
   t.view.physicalSize = s;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -120,7 +130,10 @@ Future<GlobalKey<NavigatorState>> _app(WidgetTester t, Size s) async {
           child: Stack(children: [
             const Positioned.fill(child: ColoredBox(color: Colors.black)),
             const Positioned.fill(child: FaintFilm()),
-            TabletFrame(navigatorKey: nav, child: child ?? const SizedBox()),
+            if (adminFab)
+              Positioned.fill(child: AdminEditFab(navigatorKey: nav, child: TabletFrame(navigatorKey: nav, child: child ?? const SizedBox())))
+            else
+              TabletFrame(navigatorKey: nav, child: child ?? const SizedBox()),
           ])),
       home: const NavShell()));
   await _settle(t, 15);
@@ -155,6 +168,26 @@ void main() {
     await setUpHomeRender();
     await setUpOfflineGoogleFonts();
     await loadRoboto();
+    await loadMaterialIcons();
+    await loadDmSans();
+    await loadAnton();
+    await loadTestFont('SF Pro Display', ['test/fonts/DMSans.ttf']);
+    await loadTestFont('CormorantGaramond', ['assets/fonts/CormorantGaramond-Variable.ttf']);
+    // Load every google_fonts face the pages use now, in real time, so text
+    // in the renders is real text (a load first asked for inside a test's
+    // fake clock never lands and the render falls back to square glyphs).
+    for (final w in FontWeight.values) {
+      for (final st in FontStyle.values) {
+        GoogleFonts.dmSans(fontWeight: w, fontStyle: st);
+        GoogleFonts.outfit(fontWeight: w, fontStyle: st);
+        GoogleFonts.oswald(fontWeight: w, fontStyle: st);
+        GoogleFonts.libreBaskerville(fontWeight: w, fontStyle: st);
+        GoogleFonts.anton(fontWeight: w, fontStyle: st);
+      }
+    }
+    try {
+      await GoogleFonts.pendingFonts().timeout(const Duration(seconds: 20));
+    } catch (_) {}
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
     await ContentStore.instance.start();
@@ -207,7 +240,31 @@ void main() {
         if (!phone) {
           expect(t.getSize(find.byKey(const ValueKey('tablet-centre'))).width, lessThanOrEqualTo(TabletBp.page + 0.5));
         }
-        await _shot(t, '$tag/earn');
+        await _shot(t, '$tag/earn-overview');
+        nav.currentState!.pop();
+        await _settle(t, 6);
+        // The Earn home, Coins and Settings pages (each over the shell).
+        for (final p in <String, Widget>{
+          'earn': const CircleScreen(),
+          'coins': const CoinsScreen(),
+          'settings': const AppSettingsScreen(),
+        }.entries) {
+          nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => p.value));
+          await _settle(t, 16);
+          for (var i = 0; i < 3; i++) {
+            // First-visit intro cards (once per person) are not the page.
+            if (nav.currentState!.canPop() && find.byType(p.value.runtimeType).evaluate().isNotEmpty && ModalRoute.of(t.element(find.byType(p.value.runtimeType)))?.isCurrent == false) {
+              nav.currentState!.pop();
+              await _settle(t, 6);
+            }
+          }
+          if (!phone) {
+            expect(t.getSize(find.byKey(const ValueKey('tablet-centre'))).width, lessThanOrEqualTo(TabletBp.page + 0.5), reason: '${p.key} column');
+          }
+          await _shot(t, '$tag/${p.key}');
+          nav.currentState!.pop();
+          await _settle(t, 6);
+        }
       });
       expect(errs.where((s) => s.contains('overflowed')), isEmpty);
       await _end(t);
@@ -216,9 +273,7 @@ void main() {
     testWidgets('$tag: player', (t) async {
       final errs = await _errorsDuring(() async {
         final nav = await _app(t, size);
-        nav.currentState!.push(MaterialPageRoute<void>(
-            builder: (_) => PracticePlayerScreen(
-                words: ContentStore.instance.library.take(6).toList(), title: 'Morning Ritual', showIntro: false)));
+        nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => PracticePlayerScreen(words: ContentStore.instance.library.take(6).toList(), title: 'Morning Ritual', showIntro: false)));
         await _settle(t, 18);
         if (phone) {
           expect(find.byKey(const ValueKey('player-tablet-landscape')), findsNothing);
@@ -229,8 +284,27 @@ void main() {
           // The dashboard uses the panel's whole width (no reading cap).
           final w = t.getSize(find.byKey(const ValueKey('tablet-centre'))).width;
           expect(w, greaterThan(TabletBp.page - 40));
+          // One queue: the full list, never the small Up Next card as well.
+          expect(find.text('UP NEXT'), findsNothing);
+          expect(find.text('Up next'), findsOneWidget);
+          expect(find.byKey(const ValueKey('tablet-queue-sound-library')), findsOneWidget);
+          expect(find.byKey(const ValueKey('tablet-queue-open-sheet')), findsOneWidget);
+          // The queue is on screen with room for rows (not pushed off it).
+          final q = t.getRect(find.byKey(const ValueKey('player-tablet-queue')));
+          expect(q.top, lessThan(size.height - 200), reason: 'queue starts on screen');
+          expect(q.bottom, lessThanOrEqualTo(size.height + 0.5));
+          // No dead space under the queue.
+          expect(size.height - q.bottom, lessThan(40));
         }
         await _shot(t, '$tag/player');
+        if (!phone) {
+          // Tap a row to play it (the queue's own function is kept).
+          final rows = find.byWidgetPredicate((w) => w.key is ValueKey && '${(w.key as ValueKey).value}'.startsWith('tablet-queue-') && '${(w.key as ValueKey).value}'.endsWith('-1'));
+          expect(rows, findsOneWidget);
+          await t.tap(rows, warnIfMissed: false);
+          await _settle(t, 6);
+          expect(find.textContaining(RegExp('ram', caseSensitive: false)), findsWidgets);
+        }
       });
       expect(errs.where((s) => s.contains('overflowed')), isEmpty);
       await _end(t);
@@ -243,32 +317,32 @@ void main() {
       final id = TextEditingController();
       final secret = TextEditingController();
       Widget login() => MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: NwsbTheme.light,
-          home: RepaintBoundary(
-            key: _shotKey,
-            child: Scaffold(
-              backgroundColor: Colors.black,
-              body: LoginStage(
-                id: id,
-                secret: secret,
-                busy: false,
-                obscure: true,
-                remember: true,
-                createAccount: false,
-                codeSent: false,
-                onSubmit: () {},
-                onGoogle: () {},
-                onApple: () {},
-                onForgot: () {},
-                onToggleCreate: () {},
-                onToggleObscure: () {},
-                onToggleRemember: () {},
-                onExplore: () {},
+            debugShowCheckedModeBanner: false,
+            theme: NwsbTheme.light,
+            home: RepaintBoundary(
+              key: _shotKey,
+              child: Scaffold(
+                backgroundColor: Colors.black,
+                body: LoginStage(
+                  id: id,
+                  secret: secret,
+                  busy: false,
+                  obscure: true,
+                  remember: true,
+                  createAccount: false,
+                  codeSent: false,
+                  onSubmit: () {},
+                  onGoogle: () {},
+                  onApple: () {},
+                  onForgot: () {},
+                  onToggleCreate: () {},
+                  onToggleObscure: () {},
+                  onToggleRemember: () {},
+                  onExplore: () {},
+                ),
               ),
             ),
-          ),
-        );
+          );
       // Fonts load on first use: draw once, let them land, then measure.
       await _errorsDuring(() async {
         await t.pumpWidget(login());
@@ -296,6 +370,49 @@ void main() {
       await t.pumpWidget(const SizedBox());
       id.dispose();
       secret.dispose();
+    });
+  }
+
+  for (final size in const [Size(1600, 2560), Size(2560, 1600), Size(412, 915)]) {
+    testWidgets('splash ${size.width.toInt()}x${size.height.toInt()}: the film at its own shape on a tablet', (t) async {
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(MaterialApp(home: Splash(onDone: () {})));
+      await t.pump(const Duration(milliseconds: 100));
+      final tablet = size.shortestSide >= 600;
+      expect(find.byKey(const ValueKey('splash-tablet')), tablet ? findsOneWidget : findsNothing);
+      if (tablet) {
+        final r = t.getRect(find.descendant(of: find.byKey(const ValueKey('splash-tablet')), matching: find.byType(AspectRatio)).first);
+        // Contained at the clip's own shape (never zoomed to cover).
+        expect(r.width, lessThanOrEqualTo(size.width + 0.5));
+        expect(r.height, lessThanOrEqualTo(size.height + 0.5));
+        expect(r.width >= size.width - 0.5 || r.height >= size.height - 0.5, isTrue);
+      }
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 10));
+    });
+  }
+
+  for (final size in const [Size(1600, 2560), Size(2560, 1600), Size(800, 1280), Size(1280, 800)]) {
+    testWidgets('admin player ${size.width.toInt()}x${size.height.toInt()}: Admin pill and Edit pencil stay off the queue', (t) async {
+      AdminState.instance.debugSetAdmin(true);
+      await t.runAsync(() => AdminMode.instance.set(AppSide.member)); // the member app, as an admin sees it
+      addTearDown(() => AdminState.instance.debugSetAdmin(false));
+      final errs = await _errorsDuring(() async {
+        final nav = await _app(t, size, adminFab: true);
+        nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => PracticePlayerScreen(words: ContentStore.instance.library.take(6).toList(), title: 'Morning Ritual', showIntro: false)));
+        await _settle(t, 18);
+        final pencil = t.getRect(find.byWidgetPredicate((w) => w is Tooltip && (w.message ?? '').startsWith('Edit layout')).last);
+        final pill = t.getRect(find.text('Admin').last);
+        final queue = t.getRect(find.byKey(const ValueKey('player-tablet-queue')));
+        expect(pencil.overlaps(queue), isFalse, reason: 'pencil $pencil vs queue $queue');
+        expect(pill.overlaps(queue), isFalse, reason: 'pill $pill vs queue $queue');
+        await _shot(t, 'admin-${size.width.toInt()}x${size.height.toInt()}/player');
+      });
+      expect(errs.where((s) => s.contains('overflowed')), isEmpty);
+      AdminState.instance.debugSetAdmin(false);
+      await _end(t);
     });
   }
 
@@ -354,7 +471,10 @@ void main() {
       var opened = 0;
       Stream<int> open() {
         opened++;
-        return Stream<int>.fromIterable([7]);
+        // A live query (Firestore snapshots) stays open.
+        final c = StreamController<int>();
+        c.add(7);
+        return c.stream;
       }
 
       final a = await LiveCache.of('t:x', open).first;
@@ -363,6 +483,32 @@ void main() {
       expect(b, 7);
       expect(opened, 1);
       expect(LiveCache.latest<int>('t:x'), 7);
+    });
+
+    test('a live query that failed is reopened by the next visit', () async {
+      var opened = 0;
+      Stream<int> open() {
+        opened++;
+        if (opened == 1) return Stream<int>.error(StateError('offline'));
+        final c = StreamController<int>();
+        c.add(9);
+        return c.stream;
+      }
+
+      Object? err;
+      try {
+        await LiveCache.of('t:err', open).first;
+      } catch (e) {
+        err = e;
+      }
+      expect(err, isA<StateError>());
+      // The page opens again: a fresh query, a real value, not the old error.
+      final v = await LiveCache.of('t:err', open).first;
+      expect(v, 9);
+      expect(opened, 2);
+      // And from then on it is shared again.
+      expect(await LiveCache.of('t:err', open).first, 9);
+      expect(opened, 2);
     });
   });
 
