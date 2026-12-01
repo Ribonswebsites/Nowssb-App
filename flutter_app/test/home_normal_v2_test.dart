@@ -78,8 +78,8 @@ void main() {
             e.renderObject! as RenderParagraph
       ];
 
-  test('the registry still holds 33 keys', () {
-    expect(kNormalSectionOrder, hasLength(33));
+  test('the registry still holds 34 keys (getStarted under greet)', () {
+    expect(kNormalSectionOrder, hasLength(34));
   });
 
   testWidgets('each section and each heading appears once', (t) async {

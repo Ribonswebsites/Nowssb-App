@@ -46,10 +46,11 @@ void main() {
       return b.localToGlobal(Offset.zero) & b.size;
     }
 
-    // The first two sections on screen: drag the first onto the second.
+    // The first two sections fully on the 915 px screen: drag the first onto
+    // the second. (Get Started under the greeting is a tall one.)
     final onScreen = [
       for (final s in c.sections)
-        if (rect(s.id) case final r? when r.height > 40 && r.bottom < 800) s.id,
+        if (rect(s.id) case final r? when r.height > 40 && r.bottom <= 915) s.id,
     ];
     expect(onScreen.length, greaterThanOrEqualTo(2));
     final first = onScreen[0];

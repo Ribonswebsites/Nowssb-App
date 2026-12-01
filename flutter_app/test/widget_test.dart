@@ -165,6 +165,10 @@ void main() {
       }
       expect(today, findsOneWidget,
           reason: 'the home needs a reachable primary section action');
+      // Built is not the same as on screen: Get Started sits above it, so
+      // bring the card into view before tapping it.
+      await tester.ensureVisible(today);
+      await tester.pump(const Duration(milliseconds: 16));
       // Begin on a fresh account has no routine yet, so the shell must send
       // the user to Practice with a hint instead of an empty player.
       await tester.tap(find
@@ -189,17 +193,21 @@ void main() {
     await tester.pumpWidget(_testShell());
     await tester.pump(const Duration(milliseconds: 50));
 
-    // Switching homes is Settings-only. The nav chip and header shortcut
-    // are gone; Settings.fashionHome still moves the shell between homes.
-    expect(find.byKey(const ValueKey('home-mode-pill')), findsNothing);
-    expect(find.text('Zen home'), findsNothing);
-    await Settings.instance.setFashionHome(true);
+    // The Normal/NowssB switch sits on the left above the nav bar (restored
+    // Nov 17, 0e59bb8). Tapping it moves the shell to the other home, and
+    // Settings.fashionHome follows it.
+    final pill = find.byKey(const ValueKey('home-mode-pill'));
+    expect(pill, findsOneWidget);
+    expect(find.descendant(of: pill, matching: find.text('NowssB')),
+        findsOneWidget);
+    await tester.tap(pill);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
     expect(tester.takeException(), isNull);
+    expect(Settings.instance.fashionHome, isTrue);
     expect(find.byType(HomeFashion), findsOneWidget);
-    expect(find.byKey(const ValueKey('home-mode-pill')), findsNothing);
-    expect(find.text('Normal home'), findsNothing);
+    expect(find.descendant(of: pill, matching: find.text('Normal')),
+        findsOneWidget);
   });
 }

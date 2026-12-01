@@ -56,9 +56,12 @@ void main() {
   }
 
   test('the registry is complete', () {
-    expect(kNormalSectionOrder, hasLength(33));
-    expect(kNormalSectionOrder.toSet(), hasLength(33),
+    expect(kNormalSectionOrder, hasLength(34));
+    expect(kNormalSectionOrder.toSet(), hasLength(34),
         reason: 'two sections share a key');
+    expect(kNormalSectionOrder.indexOf('getStarted'),
+        kNormalSectionOrder.indexOf('greet') + 1,
+        reason: 'Get Started sits directly under the greeting');
     expect(kNormalSectionOrder.indexOf('herovid'),
         kNormalSectionOrder.indexOf('streak') - 1,
         reason: 'Streak+Store video carousel must sit directly above streak text');
@@ -91,7 +94,7 @@ void main() {
         .where((k) => !kNormalNoMarkup.contains(k))
         .where((k) => !kNormalDefOff.contains(k))
         .length;
-    expect(shown, 29);
+    expect(shown, 30);
     expect(
       kNormalSectionOrder.indexOf('catTiles'),
       kNormalSectionOrder.indexOf('actionbar') + 1,

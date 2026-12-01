@@ -108,6 +108,7 @@ import 'poster/poster_pages.dart' show TrendingScreen;
 /// `REG.norm.items` — app/js/part062.js:41-100, key for key and in order.
 const kNormalSectionOrder = <String>[
   'greet',
+  'getStarted',
   'search',
   'heroCurve',
   'promoRail',
@@ -157,6 +158,7 @@ const kNormalDefOff = <String>{};
 /// Plain-words names for the UI Editor.
 const kNormalSectionTitles = <String, String>{
   'greet': 'Quote & greeting',
+  'getStarted': 'Get started cards',
   'search': 'Search bar',
   'heroCurve': 'Hero curve',
   'promoRail': 'Promo rail',
@@ -334,13 +336,10 @@ class _HomeNormalState extends State<HomeNormal> {
   /// no markup on this home; it keeps its place in the list so the two can
   /// be diffed by eye against part062.js.
   List<(String, Widget?)> _sections() => [
-        ('greet', Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            NmGreeting(name: widget.name),
-            const NmHorizontalRoutineCards(black: true),
-          ],
-        )),
+        ('greet', NmGreeting(name: widget.name)),
+        // Get Started sits directly under the greeting, as its own section so
+        // the UI Editor can pick, move and hide it like every other row.
+        ('getStarted', const NmHorizontalRoutineCards(black: true)),
         ('search', NmSearch(onSearch: (_) => _go(2))),
         ('promoRail', const SizedBox.shrink()),
         (
@@ -531,6 +530,8 @@ class _HomeNormalState extends State<HomeNormal> {
       'edition',
       'condisc',
     };
+    // The greeting and Get Started read as one block, with no gap between.
+    const tight = {'greet'};
     // Server-driven order (Admin → UI Editor). Each row is a section with a
     // stable id; the two empty rows stay as glue so the spacing is exactly
     // what it was. With no saved layout this is the bundled order, as is.
@@ -548,7 +549,12 @@ class _HomeNormalState extends State<HomeNormal> {
                 k,
                 kNormalSectionTitles[k] ?? k,
                 Padding(
-                  padding: EdgeInsets.only(bottom: air.contains(k) ? 26 : 8),
+                  padding: EdgeInsets.only(
+                      bottom: air.contains(k)
+                          ? 26
+                          : tight.contains(k)
+                              ? 0
+                              : 8),
                   child: KeyedSubtree(key: ValueKey('nm-$k'), child: w),
                 ),
                 // No server-side duplicates of a Normal section.
