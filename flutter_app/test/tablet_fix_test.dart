@@ -5,7 +5,9 @@
 //
 //   * Normal home is the full home on a tablet (not one banner and a void).
 //   * Pages keep a readable centre column; the player is a full dashboard.
-//   * Login: the film at its own shape beside the form, never behind it.
+//   * Login: tablet only — form on the left in landscape with image
+//     columns filling the right; portrait is a mosaic wall and a glass
+//     card on the lower half, so the phone film is never stretched.
 //   * Earn data is kept in memory: a revisit draws at once, no refetch.
 //   * Admin accounts never get a coin pop-up; no in-app notification row.
 //
@@ -354,13 +356,32 @@ void main() {
         await _settle(t, 8);
         if (phone) {
           expect(find.byKey(const ValueKey('login-tablet')), findsNothing);
+          expect(find.byKey(const ValueKey('login-tablet-mosaic')), findsNothing);
         } else {
-          final film = t.getRect(find.byKey(const ValueKey('login-tablet-film')));
+          expect(find.byKey(const ValueKey('login-tablet')), findsOneWidget);
+          expect(find.byKey(const ValueKey('login-tablet-film')), findsNothing);
+          final mosaic = t.getRect(find.byKey(const ValueKey('login-tablet-mosaic')));
           final form = t.getRect(find.byKey(const ValueKey('login-tablet-form')));
-          // Side by side: the form never sits over the film (her face).
-          expect(film.right, lessThanOrEqualTo(form.left));
-          expect(film.width / film.height, closeTo(624 / 1456, 0.01));
-          expect(film.bottom, lessThanOrEqualTo(size.height));
+          expect(mosaic.left, closeTo(0, 0.5));
+          expect(mosaic.top, closeTo(0, 0.5));
+          expect(mosaic.width, closeTo(size.width, 0.5));
+          expect(mosaic.height, closeTo(size.height, 0.5));
+          expect(find.text('Log In'), findsOneWidget);
+          expect(find.text('Continue with Google'), findsOneWidget);
+          expect(find.text('Continue with Apple'), findsOneWidget);
+          expect(find.text('Explore without account'), findsOneWidget);
+          expect(form.bottom, lessThanOrEqualTo(size.height + 0.5));
+          expect(form.right, lessThanOrEqualTo(size.width + 0.5));
+          final landscape = size.width > size.height;
+          if (landscape) {
+            // Form is pushed left; the right side is the image wall.
+            expect(form.left, lessThan(size.width * 0.12));
+            expect(form.right, lessThan(size.width * 0.55));
+          } else {
+            // Glass card sits on the lower half, mosaic fills the top.
+            expect(form.center.dy, greaterThan(size.height * 0.40));
+            expect(form.bottom, greaterThan(size.height * 0.70));
+          }
         }
         await _shot(t, '$tag/login');
       });
