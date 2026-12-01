@@ -20,8 +20,9 @@ import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = '/workspace/team-plan/shots/wordart';
+final _out = shotDir('wordart');
 
 const _sessions = <(int, String, List<String>)>[
   (22, 'Night Restoration', ['SOMA', 'PITTA', 'KAPHA', 'CHANDRA']),

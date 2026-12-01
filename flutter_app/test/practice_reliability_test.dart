@@ -35,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
 import 'support/test_fonts.dart';
+import 'support/shot_dir.dart';
 
 List<double> _levels(Uint8List wav) {
   final d = ByteData.sublistView(wav);
@@ -256,7 +257,7 @@ void main() {
       final b = t.renderObject<RenderRepaintBoundary>(find.byKey(shotKey));
       final img = await b.toImage(pixelRatio: 2);
       final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-      const out = '/workspace/team-plan/shots/practicefix';
+      final out = shotDir('practicefix');
       Directory(out).createSync(recursive: true);
       File('$out/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
     });

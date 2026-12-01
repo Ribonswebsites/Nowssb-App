@@ -16,6 +16,7 @@ import 'package:nowssb/media/video_pool.dart';
 
 import 'fake_video_platform.dart';
 import 'support/home_render.dart';
+import 'support/shot_dir.dart';
 
 Widget _app(Widget child, {double scale = 1, bool reduced = false}) => MaterialApp(
       theme: ThemeData(fontFamily: 'DM Sans'),
@@ -154,7 +155,7 @@ void main() {
         final img = await b.toImage(pixelRatio: 2);
         final bytes = await img.toByteData(format: ImageByteFormat.png);
         // Screenshots are optional: only written where the shots folder exists.
-        final dir = Directory('/workspace/team-plan/shots');
+        final dir = Directory(shotDir(''));
         if (dir.existsSync()) {
           File('${dir.path}/fpentry-build-$name-dim$d.png').writeAsBytesSync(bytes!.buffer.asUint8List());
         }

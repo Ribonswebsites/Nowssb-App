@@ -17,11 +17,10 @@ import 'package:nowssb/media/video_pool.dart';
 import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/test_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = String.fromEnvironment(
-  'AVATAR_SHOTS',
-  defaultValue: '/workspace/team-plan/shots/avatar',
-);
+const _outDefine = String.fromEnvironment('AVATAR_SHOTS');
+final _out = _outDefine.isNotEmpty ? _outDefine : shotDir('avatar');
 final _key = GlobalKey();
 
 Future<void> _settle(WidgetTester t, [int n = 10]) async {

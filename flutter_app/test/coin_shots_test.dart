@@ -16,8 +16,9 @@ import 'package:nowssb/widgets/nwsb_coin_fly.dart';
 
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/shot_dir.dart';
 
-final _shots = Directory('/workspace/team-plan/shots/coin')
+final _shots = Directory(shotDir('coin'))
   ..createSync(recursive: true);
 
 const _prefix =

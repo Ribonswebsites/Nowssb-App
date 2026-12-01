@@ -34,8 +34,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
 import 'support/test_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = '/workspace/team-plan/shots/practicecard3';
+final _out = shotDir('practicecard3');
 final _shotKey = GlobalKey();
 
 List<double> _levels(Uint8List wav) {

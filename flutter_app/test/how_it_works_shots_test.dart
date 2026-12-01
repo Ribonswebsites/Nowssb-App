@@ -19,8 +19,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = '/workspace/team-plan/shots/howitworks';
+final _out = shotDir('howitworks');
 
 Future<void> _writePng(ui.Image img, String name) async {
   final bytes = await img.toByteData(format: ui.ImageByteFormat.png);

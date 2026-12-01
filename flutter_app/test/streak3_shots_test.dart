@@ -15,8 +15,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = '/workspace/team-plan/shots/streak3/raw';
+final _out = shotDir('streak3/raw');
 const _introMs = 1900;
 const _loopMs = 3200;
 

@@ -16,8 +16,9 @@ import 'package:nowssb/shell/nav_shell.dart';
 import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = '/workspace/team-plan/shots/gsleft';
+final _out = shotDir('gsleft');
 
 Future<void> _write(WidgetTester t, Finder f, String name) async {
   await precacheAll(t);

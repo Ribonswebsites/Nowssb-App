@@ -18,8 +18,9 @@ import 'package:nowssb/widgets/black_glass_banner.dart';
 
 import 'fake_video_platform.dart';
 import 'support/test_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _shots = '/workspace/team-plan/shots/textfit';
+final _shots = shotDir('textfit');
 const _prefix = String.fromEnvironment('SHOT_PREFIX', defaultValue: 'after');
 
 final _bannerPool = [

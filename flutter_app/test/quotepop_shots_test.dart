@@ -20,8 +20,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = '/workspace/team-plan/shots/quotepop3';
+final _out = shotDir('quotepop3');
 const _key = ValueKey('quotepop-shot');
 final _day = DateTime(2026, 11, 30, 9);
 

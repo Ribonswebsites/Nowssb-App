@@ -24,6 +24,7 @@ import 'package:nowssb/widgets/app_backdrop.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
+import 'support/shot_dir.dart';
 
 const _bg = 'assets/video/subscription-bg.mp4';
 const _poster = 'assets/video/subscription-bg-poster.webp';
@@ -233,7 +234,7 @@ void main() {
     );
     await settle(t);
     expect(_leaseCountFor(_bg), 0);
-    await _shot(t, key, '/workspace/tm-motionstop/shots/zen-home-still.png');
+    await _shot(t, key, '${shotDir('tm-motionstop')}/zen-home-still.png');
   });
 
   testWidgets('Profile backdrop pauses on Still and resumes on Moving',

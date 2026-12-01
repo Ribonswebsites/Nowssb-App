@@ -26,11 +26,10 @@ import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = String.fromEnvironment(
-  'MOBPLAYLIST2_SHOTS',
-  defaultValue: '/workspace/team-plan/shots/mobplaylist2',
-);
+const _outDefine = String.fromEnvironment('MOBPLAYLIST2_SHOTS');
+final _out = _outDefine.isNotEmpty ? _outDefine : shotDir('mobplaylist2');
 final _shotKey = GlobalKey();
 
 Future<void> _settle(WidgetTester t, [int n = 10]) async {
@@ -99,7 +98,12 @@ Future<void> _pump(
 
 Future<void> _end(WidgetTester t) async {
   await t.pumpWidget(const SizedBox());
+  // Fonts the home asked for finish loading in real time; let the engine's
+  // fonts-changed message land and its relayout frame run before the test
+  // ends, or it is reported as an animation left running.
+  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
   await t.pump(const Duration(minutes: 5));
+  await t.pump();
 }
 
 Future<void> _seedRecents() async {

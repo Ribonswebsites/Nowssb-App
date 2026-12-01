@@ -16,8 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = '/workspace/team-plan/shots/streak4/raw';
+final _out = shotDir('streak4/raw');
 
 Map<String, Map<String, dynamic>> _days(int n) {
   final now = DateTime.now();

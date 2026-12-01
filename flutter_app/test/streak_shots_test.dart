@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/shot_dir.dart';
 
 Map<String, Map<String, dynamic>> _days(int n) {
   final now = DateTime.now();
@@ -58,7 +59,7 @@ Future<void> _shot(WidgetTester t, String name) async {
   await t.runAsync(() async {
     final img = await b.toImage(pixelRatio: 2);
     final bytes = await img.toByteData(format: ImageByteFormat.png);
-    final dir = Directory('/workspace/team-plan/shots/streak')
+    final dir = Directory(shotDir('streak'))
       ..createSync(recursive: true);
     File('${dir.path}/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
   });

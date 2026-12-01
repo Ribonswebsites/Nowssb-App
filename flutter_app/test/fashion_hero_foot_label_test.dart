@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
 import 'support/home_render.dart';
+import 'support/shot_dir.dart';
 
 const _labels = ['EXPLORE', 'APP GUIDE', 'LEARN'];
 
@@ -113,7 +114,7 @@ void main() {
             Canvas(rec).drawImageRect(img, src, Offset.zero & src.size, Paint());
             final out = await rec.endRecording().toImage(src.width.round(), src.height.round());
             final png = await out.toByteData(format: ui.ImageByteFormat.png);
-            File('/workspace/bugfix-shots/$name-${w.toInt()}.png').writeAsBytesSync(png!.buffer.asUint8List());
+            File('${shotDir('bugfix-shots')}/$name-${w.toInt()}.png').writeAsBytesSync(png!.buffer.asUint8List());
           });
         }
       }, skip: !homeFontsReady);

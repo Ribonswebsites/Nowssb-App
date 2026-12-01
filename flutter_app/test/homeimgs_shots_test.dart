@@ -19,9 +19,10 @@ import 'package:nowssb/theme/tokens.dart';
 import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/shot_dir.dart';
 
 final _tag = Platform.environment['SHOT_TAG'] ?? 'after';
-final _shots = Directory(Platform.environment['SHOT_DIR'] ?? '/workspace/team-plan/shots/homeimgs')..createSync(recursive: true);
+final _shots = Directory(Platform.environment['SHOT_DIR'] ?? shotDir('homeimgs'))..createSync(recursive: true);
 
 Future<void> _png(WidgetTester t, Finder finder, String name) async {
   await precacheAll(t);

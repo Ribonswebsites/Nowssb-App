@@ -20,6 +20,7 @@ import 'package:nowssb/widgets/sound_glass.dart';
 
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/shot_dir.dart';
 
 class _FakePlayer extends ChangeNotifier implements SlPlayer {
   _FakePlayer({this.active = false, this.playing = false, this.word});
@@ -59,7 +60,7 @@ Future<void> _shot(WidgetTester t, String name, {String folder = 'homecards'}) a
   await t.runAsync(() async {
     final img = await b.toImage(pixelRatio: 2);
     final bytes = await img.toByteData(format: ImageByteFormat.png);
-    final dir = Directory('/workspace/team-plan/shots/$folder');
+    final dir = Directory(shotDir(folder));
     if (dir.existsSync()) File('${dir.path}/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
   });
 }
@@ -91,7 +92,13 @@ void main() {
     final frames = <String, Uint8List>{};
     NFashionPlusEntry.debugFrame = (clip) {
       final k = clip.split('zp-').last.replaceAll('.mp4', '');
-      return MemoryImage(frames.putIfAbsent(k, () => File('/workspace/zp-work/frames/$k.png').readAsBytesSync()));
+      // Real film frames when they have been extracted locally; otherwise
+      // the clip's own poster from the repo (CI has no /workspace).
+      final frame = File('/workspace/zp-work/frames/$k.png');
+      return MemoryImage(frames.putIfAbsent(
+          k,
+          () => (frame.existsSync() ? frame : File('assets/video/zp-$k-poster.webp'))
+              .readAsBytesSync()));
     };
     addTearDown(() => NFashionPlusEntry.debugFrame = null);
     NormalMotion.freeze = .35;

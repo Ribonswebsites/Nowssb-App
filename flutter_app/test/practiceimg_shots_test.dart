@@ -17,8 +17,9 @@ import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
+import 'support/shot_dir.dart';
 
-const _out = '/workspace/team-plan/shots/practiceimg';
+final _out = shotDir('practiceimg');
 
 const _words = ['SOMA', 'PITTA', 'KAPHA', 'CHANDRA'];
 

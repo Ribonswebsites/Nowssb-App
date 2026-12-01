@@ -13,8 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
 import 'support/home_render.dart';
+import 'support/shot_dir.dart';
 
-const _out = '/workspace/team-plan/shots/pickers';
+final _out = shotDir('pickers');
 
 final _key = GlobalKey();
 
