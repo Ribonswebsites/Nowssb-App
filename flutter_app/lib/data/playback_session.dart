@@ -135,24 +135,23 @@ class PlaybackSession extends ChangeNotifier {
 
 
   /// Elapsed time in the current word, from when [play] last started.
+  /// Capped at [duration] when the length is known.
   Duration get position {
     if (_startedAt == null) return _pausedPos;
     if (!_playing) return _pausedPos;
     final elapsed = DateTime.now().difference(_startedAt!);
     final cap = duration;
-    if (cap > Duration.zero && elapsed > cap) return cap;
+    if (cap != null && cap > Duration.zero && elapsed > cap) return cap;
     return elapsed;
   }
 
-  /// How long the current word is expected to last.
-  Duration get duration {
+  /// How long the current word lasts, from its timed parts. Null when that
+  /// is not known: callers show '--:--' rather than a made-up length.
+  Duration? get duration {
     final w = word;
-    if (w == null) return Duration.zero;
-    if (w.parts.isNotEmpty) {
-      final sec = w.parts.fold<double>(0, (a, p) => a + p.hold);
-      if (sec > 0) return Duration(milliseconds: (sec * 1000).round());
-    }
-    return const Duration(minutes: 2, seconds: 30);
+    if (w == null || w.parts.isEmpty) return null;
+    final sec = w.parts.fold<double>(0, (a, p) => a + p.hold);
+    return sec > 0 ? Duration(milliseconds: (sec * 1000).round()) : null;
   }
 
   Future<void> ensureLoaded() async {

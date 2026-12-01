@@ -236,7 +236,8 @@ class _PlaylistTrackPageState extends State<PlaylistTrackPage> {
         final words = _s.words;
         final word = _s.word;
         final dur = _s.duration;
-        final pos = _s.position > dur ? dur : _s.position;
+        final pos =
+            dur != null && _s.position > dur ? dur : _s.position;
         final top = MediaQuery.paddingOf(context).top;
         final tall = isTablet(context);
         final artH = MediaQuery.sizeOf(context).height * (tall ? 0.46 : 0.42);
@@ -498,12 +499,17 @@ class _Progress extends StatelessWidget {
   const _Progress({required this.pos, required this.dur});
 
   final Duration pos;
-  final Duration dur;
+
+  /// Null when the length is not known: the bar stays empty and the total
+  /// reads '--:--'.
+  final Duration? dur;
 
   @override
   Widget build(BuildContext context) {
-    final total = dur.inMilliseconds <= 0 ? 1.0 : dur.inMilliseconds.toDouble();
-    final t = (pos.inMilliseconds / total).clamp(0.0, 1.0);
+    final d = dur;
+    final t = d == null || d.inMilliseconds <= 0
+        ? 0.0
+        : (pos.inMilliseconds / d.inMilliseconds).clamp(0.0, 1.0);
     return Column(
       children: [
         ClipRRect(

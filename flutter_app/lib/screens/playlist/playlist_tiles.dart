@@ -244,12 +244,13 @@ class PlaylistSheetTrackRow extends StatelessWidget {
   }
 }
 
-/// "Artist · Popular Song" style line under a track title.
+/// "Artist · category" line under a track title. A word with no category
+/// or time says Word, not a made-up label.
 String _rowSub(Word word) {
   final artist = playlistArtist(word);
   final kind = word.categories.isNotEmpty
       ? word.categories.first.trim()
-      : (word.time.trim().isNotEmpty ? word.time.trim() : 'Popular Song');
+      : (word.time.trim().isNotEmpty ? word.time.trim() : 'Word');
   if (kind.isEmpty) return artist;
   return '$artist  ·  $kind';
 }

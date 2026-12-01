@@ -242,10 +242,9 @@ class _PlaylistHomePageState extends State<PlaylistHomePage>
       builder: (context, _) {
         final lib = widget.words ?? ContentStore.instance.library;
         final lists = soundPlaylists(lib, limit: 12);
-        final recents = RecentlyPlayed.instance.wordsFrom(
-          lib,
-          limit: _allRecent ? 30 : 4,
-        );
+        final allRecents = RecentlyPlayed.instance.wordsFrom(lib, limit: 30);
+        final recents =
+            _allRecent ? allRecents : allRecents.take(4).toList();
         final arts = playlistArtMap(recents);
         final tablet = isTablet(context);
         return DecoratedBox(
@@ -308,7 +307,12 @@ class _PlaylistHomePageState extends State<PlaylistHomePage>
               const SizedBox(height: 24),
               _Head(
                 title: 'Recently Played',
-                more: _allRecent ? 'Show less' : 'See more',
+                // Only when there is more than the first four to show.
+                more: allRecents.length <= 4
+                    ? null
+                    : _allRecent
+                        ? 'Show less'
+                        : 'See more',
                 moreKey: const ValueKey('playlist-recent-more'),
                 onMore: () => setState(() => _allRecent = !_allRecent),
               ),
@@ -377,7 +381,9 @@ class _Head extends StatelessWidget {
   });
 
   final String title;
-  final String more;
+
+  /// Null hides the link (nothing more to show).
+  final String? more;
   final Key moreKey;
   final VoidCallback onMore;
 
@@ -399,6 +405,7 @@ class _Head extends StatelessWidget {
               ),
             ),
           ),
+          if (more != null)
           GestureDetector(
             key: moreKey,
             behavior: HitTestBehavior.opaque,
@@ -409,7 +416,7 @@ class _Head extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
               child: Text(
-                more,
+                more!,
                 style: const TextStyle(
                   color: kPlaylistMuted,
                   fontSize: 13,

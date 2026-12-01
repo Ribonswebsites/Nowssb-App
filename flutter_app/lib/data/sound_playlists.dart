@@ -144,16 +144,19 @@ String playlistTrackSub(Word word) {
   return '$cat  ·  $kind';
 }
 
-/// How long this word's recording (or its spoken parts) lasts.
-Duration playlistDurationOf(Word word) {
+/// How long this word's spoken parts last, or null when the app does not
+/// know (no timed parts). Never a made-up length.
+Duration? playlistDurationOf(Word word) {
   if (word.parts.isNotEmpty) {
     final sec = word.parts.fold<double>(0, (a, p) => a + p.hold);
     if (sec > 0) return Duration(milliseconds: (sec * 1000).round());
   }
-  return const Duration(minutes: 2, seconds: 30);
+  return null;
 }
 
-String formatPlaylistTime(Duration d) {
+/// m:ss, or '--:--' for a length nobody knows.
+String formatPlaylistTime(Duration? d) {
+  if (d == null) return '--:--';
   final total = d.inSeconds;
   final m = total ~/ 60;
   final s = total % 60;
