@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/admin/layout/template_sections.dart';
 import 'package:nowssb/admin/layout/ui_layouts.dart';
+import 'support/fonts_settle.dart';
+import 'support/offline_google_fonts.dart';
 
 Widget _host(Widget child) => MaterialApp(
       home: Scaffold(
@@ -11,6 +13,10 @@ Widget _host(Widget child) => MaterialApp(
     );
 
 void main() {
+  // Banner faces (Anton, Libre Baskerville) come from test/fonts, not the
+  // network, so they load at once instead of at some random later moment.
+  setUpAll(setUpOfflineGoogleFonts);
+
   test('every section and banner is in the gallery, named, with a starter', () {
     expect(kTemplateGallery.toSet(), kTemplateKinds.toSet());
     for (final k in kTemplateKinds) {
@@ -44,6 +50,7 @@ void main() {
       expect(find.byType(TemplateThumb), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
+      await letFontsLand(tester);
     });
   }
 }

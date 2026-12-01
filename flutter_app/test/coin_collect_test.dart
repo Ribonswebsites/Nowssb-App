@@ -12,6 +12,7 @@ import 'package:nowssb/features/economy/economy_api.dart';
 import 'package:nowssb/features/economy/reward_fx.dart' show reportEarn;
 import 'package:nowssb/widgets/nwsb_coin_fly.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/fonts_settle.dart';
 
 Future<void> _font(String family, String path) async {
   final f = File(path);
@@ -131,6 +132,7 @@ void main() {
     ));
     expect(find.text('today 55 · 26 left'), findsOneWidget);
     await shot(t, key, 'bar');
+    await letFontsLand(t);
   });
 
   testWidgets('Collect animation: coins fly into the wallet', (t) async {
