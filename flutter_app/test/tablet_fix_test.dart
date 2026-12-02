@@ -5,9 +5,9 @@
 //
 //   * Normal home is the full home on a tablet (not one banner and a void).
 //   * Pages keep a readable centre column; the player is a full dashboard.
-//   * Login: tablet only — form on the left in landscape with image
-//     columns filling the right; portrait is a mosaic wall and a glass
-//     card on the lower half, so the phone film is never stretched.
+//   * Login: tablet only — the film covers the left half in landscape
+//     and the top in portrait (cover, on the subject, no phone card);
+//     the form fills the rest. Phone login is unchanged.
 //   * Earn data is kept in memory: a revisit draws at once, no refetch.
 //   * Admin accounts never get a coin pop-up; no in-app notification row.
 //
@@ -375,16 +375,13 @@ void main() {
         await _settle(t, 8);
         if (phone) {
           expect(find.byKey(const ValueKey('login-tablet')), findsNothing);
+          expect(find.byKey(const ValueKey('login-tablet-film')), findsNothing);
           expect(find.byKey(const ValueKey('login-tablet-mosaic')), findsNothing);
         } else {
           expect(find.byKey(const ValueKey('login-tablet')), findsOneWidget);
-          expect(find.byKey(const ValueKey('login-tablet-film')), findsNothing);
-          final mosaic = t.getRect(find.byKey(const ValueKey('login-tablet-mosaic')));
+          expect(find.byKey(const ValueKey('login-tablet-mosaic')), findsNothing);
+          final film = t.getRect(find.byKey(const ValueKey('login-tablet-film')));
           final form = t.getRect(find.byKey(const ValueKey('login-tablet-form')));
-          expect(mosaic.left, closeTo(0, 0.5));
-          expect(mosaic.top, closeTo(0, 0.5));
-          expect(mosaic.width, closeTo(size.width, 0.5));
-          expect(mosaic.height, closeTo(size.height, 0.5));
           expect(find.text('Log In'), findsOneWidget);
           expect(find.text('Continue with Google'), findsOneWidget);
           expect(find.text('Continue with Apple'), findsOneWidget);
@@ -393,13 +390,25 @@ void main() {
           expect(form.right, lessThanOrEqualTo(size.width + 0.5));
           final landscape = size.width > size.height;
           if (landscape) {
-            // Form is pushed left; the right side is the image wall.
-            expect(form.left, lessThan(size.width * 0.12));
-            expect(form.right, lessThan(size.width * 0.55));
+            // Film fills the left half, edge to edge; form fills the right.
+            expect(film.left, closeTo(0, 0.5));
+            expect(film.top, closeTo(0, 0.5));
+            expect(film.bottom, closeTo(size.height, 0.5));
+            expect(film.width, closeTo(size.width / 2, 0.5));
+            expect(form.left, closeTo(size.width / 2, 0.5));
+            expect(form.top, closeTo(0, 0.5));
+            expect(form.bottom, closeTo(size.height, 0.5));
+            expect(form.right, closeTo(size.width, 0.5));
           } else {
-            // Glass card sits on the lower half, mosaic fills the top.
-            expect(form.center.dy, greaterThan(size.height * 0.40));
-            expect(form.bottom, greaterThan(size.height * 0.70));
+            // Film fills the top, full width; form sits under it to the bottom.
+            expect(film.left, closeTo(0, 0.5));
+            expect(film.top, closeTo(0, 0.5));
+            expect(film.width, closeTo(size.width, 0.5));
+            expect(form.left, closeTo(0, 0.5));
+            expect(form.right, closeTo(size.width, 0.5));
+            expect(form.top, closeTo(film.bottom, 0.5));
+            expect(form.bottom, closeTo(size.height, 0.5));
+            expect(film.bottom, greaterThan(size.height * 0.30));
           }
         }
         await _shot(t, '$tag/login');

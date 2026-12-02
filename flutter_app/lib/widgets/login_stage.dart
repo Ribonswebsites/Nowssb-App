@@ -1,6 +1,7 @@
 /// Full-screen NowssB login. On a phone the neon portrait is the
-/// background. On a tablet the form sits on a packed wall of stills
-/// (Hunter Gamers login: drifting columns of rounded pictures).
+/// background. On a tablet the same film fills one half of the
+/// screen (cover, on the subject, never stretched) and the form
+/// fills the other, so there is no empty frame.
 /// Every pill is glass — no fill colour, no gradient.
 library;
 
@@ -14,8 +15,6 @@ import 'package:video_player/video_player.dart';
 
 import '../admin/template/editable.dart';
 import '../data/settings.dart';
-import 'glass_wrap.dart';
-import 'login_mosaic.dart';
 
 class LoginStage extends StatelessWidget {
   const LoginStage({
@@ -98,10 +97,9 @@ class LoginStage extends StatelessWidget {
     );
   }
 
-  /// Tablet: packed image columns (Hunter Gamers login wall). Landscape
-  /// puts the form on the left and fills the right with stills. Portrait
-  /// keeps a different layout — a mosaic behind a glass card on the
-  /// lower half — so the phone film is never stretched.
+  /// Tablet: the same login film, covering its half (left in
+  /// landscape, top in portrait) edge to edge, form filling the rest.
+  /// Cropped with cover on her face — never stretched, no phone card.
   Widget _tablet(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final landscape = size.width > size.height;
@@ -112,117 +110,90 @@ class LoginStage extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final w = MediaQuery.sizeOf(context).width;
     final h = MediaQuery.sizeOf(context).height;
-    final formW = (w * 0.38).clamp(380.0, 460.0);
-    return Stack(
+    final half = w / 2;
+    final formW = (half - 56).clamp(440.0, 720.0);
+    final faceGap = (h * 0.07).clamp(32.0, 80.0);
+    return ColoredBox(
       key: const ValueKey('login-tablet'),
-      fit: StackFit.expand,
-      clipBehavior: Clip.hardEdge,
-      children: [
-        const ColoredBox(color: Color(0xFF000000)),
-        const Positioned.fill(
-          key: ValueKey('login-tablet-mosaic'),
-          child: RepaintBoundary(child: LoginMosaic()),
-        ),
-        Positioned(
-          left: 0,
-          top: 0,
-          bottom: 0,
-          width: formW + 180,
-          child: const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  Color(0xFF000000),
-                  Color(0xF2000000),
-                  Color(0x99000000),
-                  Color(0x00000000),
-                ],
-                stops: [0, 0.46, 0.78, 1],
-              ),
-            ),
+      color: const Color(0xFF000000),
+      child: Row(
+        children: [
+          SizedBox(
+            key: const ValueKey('login-tablet-film'),
+            width: half,
+            height: h,
+            child: const RepaintBoundary(child: _LoginFilm()),
           ),
-        ),
-        Positioned(
-          left: pad.left + 28,
-          top: pad.top + 20,
-          bottom: pad.bottom + 20,
-          width: formW,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: SizedBox(
-              width: formW,
-              child: _TabletFormCard(
-                key: const ValueKey('login-tablet-form'),
-                maxHeight: h - pad.vertical - 40,
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(children: _form(context, faceGap: 28)),
+          SizedBox(
+            key: const ValueKey('login-tablet-form'),
+            width: half,
+            height: h,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                28,
+                pad.top + 20,
+                pad.right + 28,
+                pad.bottom + 20,
+              ),
+              child: Center(
+                child: SizedBox(
+                  width: formW,
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      children: _form(context, faceGap: faceGap),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _tabletPortrait(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     final size = MediaQuery.sizeOf(context);
-    final formW = math.min(460.0, size.width - 48);
-    final formMaxH = (size.height - pad.vertical) * 0.62;
-    return Stack(
+    final formW = math.min(560.0, size.width - 48);
+    final faceGap = (size.height * 0.025).clamp(24.0, 48.0);
+    return ColoredBox(
       key: const ValueKey('login-tablet'),
-      fit: StackFit.expand,
-      clipBehavior: Clip.hardEdge,
-      children: [
-        const ColoredBox(color: Color(0xFF000000)),
-        const Positioned.fill(
-          key: ValueKey('login-tablet-mosaic'),
-          child: RepaintBoundary(child: LoginMosaic()),
-        ),
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x33000000),
-                  Color(0x14000000),
-                  Color(0x99000000),
-                  Color(0xF2000000),
-                ],
-                stops: [0, 0.32, 0.58, 1],
-              ),
+      color: const Color(0xFF000000),
+      child: Column(
+        children: [
+          const Expanded(
+            child: SizedBox.expand(
+              key: ValueKey('login-tablet-film'),
+              child: RepaintBoundary(child: _LoginFilm()),
             ),
           ),
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              24,
-              0,
-              24,
-              math.max(20.0, pad.bottom + 16),
-            ),
-            child: SizedBox(
-              width: formW,
-              child: _TabletFormCard(
-                key: const ValueKey('login-tablet-form'),
-                maxHeight: formMaxH,
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(children: _form(context, faceGap: 22)),
+          SizedBox(
+            key: const ValueKey('login-tablet-form'),
+            width: size.width,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                24,
+                20,
+                24,
+                math.max(16.0, pad.bottom + 12),
+              ),
+              child: Center(
+                child: SizedBox(
+                  width: formW,
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      children: _form(context, faceGap: faceGap),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -500,53 +471,6 @@ class LoginStage extends StatelessWidget {
           ),
         ),
       ];
-}
-
-class _TabletFormCard extends StatelessWidget {
-  const _TabletFormCard({
-    super.key,
-    required this.child,
-    required this.maxHeight,
-  });
-
-  final Widget child;
-  final double maxHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    const radius = 28.0;
-    final r = BorderRadius.circular(radius);
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
-      child: ClipRRect(
-        borderRadius: r,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: GlassWrap.blurSigma,
-            sigmaY: GlassWrap.blurSigma,
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xE6080808),
-              borderRadius: r,
-              border: Border.all(color: GlassWrap.line),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x99000000),
-                  blurRadius: 40,
-                  offset: Offset(0, 16),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-              child: child,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _RememberMark extends StatelessWidget {
