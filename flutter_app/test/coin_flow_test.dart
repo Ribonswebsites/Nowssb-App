@@ -84,6 +84,8 @@ void main() {
     NwsbCoinFly.debugPlayInTests = true;
     PendingCoins.debugIgnoreGates = true;
     await PendingCoins.instance.debugReset();
+    EconomyMirror.instance.debugResetWallet();
+    EconomyMirror.instance.applyServerCoins(1240);
     EconomyMirror.instance.summary = _summary();
     calls = [];
     EconomyApi.debugHandler = (name, data) async {
@@ -201,7 +203,7 @@ void main() {
     expect(p!.getString('nwsb_pending_coins_v1'), contains('"open"'));
   });
 
-  testWidgets('Collect does not fly or count up until the credit is confirmed', (t) async {
+  testWidgets('Collect updates the wallet immediately, even if the server is slow', (t) async {
     final slow = Completer<void>();
     EconomyApi.debugHandler = (name, data) async {
       calls.add('$name:${data['action'] ?? ''}');
@@ -217,26 +219,21 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     await t.tap(_card);
     await t.pump(); // the tap's own frame
-    for (var i = 0; i < 10; i++) {
-      await t.pump(const Duration(milliseconds: 30)); // real frames, 300 ms in all
-    }
-    expect(find.byType(CoinWalletPill), findsNothing, reason: 'no fly-in before the credit is confirmed');
-    expect(find.text('today 45 · 10 left'), findsNothing, reason: 'the wallet must not count up early');
-    expect(find.text('1245'), findsNothing);
-    expect(calls, ['reportAction:open'], reason: 'the server call is in flight, nothing credited yet');
-    expect(PendingCoins.instance.total, 5, reason: 'still waiting for the server');
-    expect(_card, findsOneWidget, reason: 'the card stays up while it waits');
-    // The server answers late: then the fly-in and count-up run, once.
+    // The dialog's close animation is 420 ms; the fly-in starts after it.
+    await t.pump(const Duration(milliseconds: 600));
+    expect(PendingCoins.instance.total, 0, reason: 'the offer left the list at once');
+    expect(_card, findsNothing, reason: 'the card closes without waiting for the server');
+    expect(find.byType(CoinWalletPill), findsOneWidget, reason: 'the bar appears at once');
+    expect(find.text('today 45 · 10 left'), findsOneWidget);
+    expect(calls, contains('reportAction:open'), reason: 'the write is already in flight');
+    await _snap(t, '2-bar-after-credit');
+    // The late server answer must not credit a second time.
     slow.complete();
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 30));
     }
-    expect(PendingCoins.instance.total, 0);
-    expect(find.byType(CoinWalletPill), findsOneWidget, reason: 'the bar appears only after the credit');
-    expect(find.text('today 45 · 10 left'), findsOneWidget, reason: 'with the confirmed coins counted');
-    await _snap(t, '2-bar-after-credit');
     expect(calls.where((c) => c.startsWith('reportAction')).length, 1);
     await t.pump(const Duration(seconds: 4));
     await t.pump(const Duration(seconds: 1));
@@ -271,7 +268,7 @@ void main() {
     expect(calls.where((c) => c.startsWith('reportAction')).length, 1);
   });
 
-  testWidgets('offline: Collect does not fly or count up; coins stay pending; saved state is shown', (t) async {
+  testWidgets('offline: Collect still credits locally and keeps the write for a retry', (t) async {
     EconomyApi.debugHandler = (name, data) async {
       calls.add('$name:${data['action'] ?? ''}');
       throw EconomyException('offline', code: 'offline');
@@ -287,15 +284,15 @@ void main() {
       await t.pump(const Duration(milliseconds: 30));
     }
     await t.pump(const Duration(milliseconds: 200));
-    expect(find.byType(CoinWalletPill), findsNothing, reason: 'no fly-in when the credit never happened');
-    expect(find.text('1245'), findsNothing, reason: 'the wallet must not count up');
-    expect(find.text('today 45 · 10 left'), findsNothing);
-    expect(PendingCoins.instance.total, 5, reason: 'nothing lost; still pending');
-    expect(find.byKey(const Key('coin-collect-saved')), findsOneWidget);
-    expect(find.text('Saved, will collect when online'), findsOneWidget);
-    // The offer card's today bar is unchanged: no optimistic collected count.
-    expect(find.text('40 collected · 15 left'), findsOneWidget);
+    expect(find.byType(CoinWalletPill), findsOneWidget, reason: 'the bar appears at once, even offline');
+    expect(PendingCoins.instance.total, 0, reason: 'the offer left the list; the write is retried in the background');
+    expect(_card, findsNothing);
+    final p = await t.runAsync(SharedPreferences.getInstance);
+    expect(p!.getString('nwsb_collect_outbox_v1'), contains('"open"'), reason: 'the write is kept for a retry');
     await _snap(t, '3-saved-offline');
+    // Cancel the 3 s outbox retry so the test binding does not see a
+    // pending Timer (pumping past it would just schedule the next one).
+    await PendingCoins.instance.debugReset();
   });
 
   testWidgets('a reward that arrives while the card is open is not collected by that tap', (t) async {

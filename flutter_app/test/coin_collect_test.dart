@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 // Coins are offered, never credited silently: Collect card → server → bar.
 // Set COINS_SHOTS=<dir> to write coin-collect-*.png renders.
 import 'dart:io';
@@ -38,8 +39,8 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await PendingCoins.instance.debugReset();
+    EconomyMirror.instance.debugResetWallet();
     EconomyMirror.instance.summary = summary();
-    EconomyMirror.instance.applyServerCoins(0);
   });
   tearDown(() => EconomyApi.debugHandler = null);
 
@@ -147,6 +148,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     finish.complete(8);
     await t.pump();
+    await letFontsLand(t);
   });
 
   test('today bar: collected vs left from real daily sources and the cap', () {
@@ -237,6 +239,41 @@ void main() {
     await t.pump(const Duration(seconds: 4));
     await t.pumpAndSettle();
     await done;
+  });
+
+  test('a refused Collect takes the optimistic coins back', () async {
+    EconomyMirror.instance.applyServerCoins(100);
+    EconomyApi.debugHandler = (name, data) async {
+      if (name == 'reportAction') throw EconomyException('Already collected today.', code: 'already');
+      return summary();
+    };
+    await PendingCoins.instance.offer('word_of_day');
+    expect(await PendingCoins.instance.collect(), 10);
+    expect(EconomyMirror.instance.coins, 110);
+    await PendingCoins.instance.flushOutbox();
+    expect(EconomyMirror.instance.coins, 100, reason: 'refused credit must not stick');
+    expect(PendingCoins.instance.items, isEmpty);
+  });
+
+  test('a Collect written yesterday is still sent today', () async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('nwsb_collect_outbox_v1', jsonEncode({
+      'day': '2020-01-01',
+      'items': [
+        const PendingEarn(action: 'ring_say', coins: 8, title: 'Practice Ring · say it aloud').toJson(),
+      ],
+    }));
+    await PendingCoins.instance.debugReset();
+    var tries = 0;
+    EconomyApi.debugHandler = (name, data) async {
+      if (name == 'reportAction') {
+        tries++;
+        return {'coins': 8, 'action': data['action']};
+      }
+      return summary();
+    };
+    await PendingCoins.instance.flushOutbox();
+    expect(tries, 1, reason: 'the outbox must outlive midnight');
   });
 }
 

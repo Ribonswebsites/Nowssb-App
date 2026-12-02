@@ -213,6 +213,20 @@ class EconomyMirror extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Take back an optimistic Collect the server refused (already earned, or
+  /// over today's cap). Pending credits must not stick after a refusal.
+  void revertLocal(int amount) {
+    if (amount <= 0) return;
+    creditLocal(-amount);
+  }
+
+  /// Tests: drop any leftover optimistic credit.
+  void debugResetWallet() {
+    _pendingCredit = 0;
+    _serverCoins = 0;
+    coins = 0;
+  }
+
   /// The server's wallet total. Pending Collect credits stay on top
   /// until this number has caught up with what we already showed.
   void applyServerCoins(int server) {
@@ -230,7 +244,7 @@ class EconomyMirror extends ChangeNotifier {
     final today = summary['today'];
     if (today is! Map) return;
     final next = Map<String, dynamic>.from(today);
-    next['freeCoins'] = ((next['freeCoins'] as num?)?.toInt() ?? 0) + delta;
+    next['freeCoins'] = (((next['freeCoins'] as num?)?.toInt() ?? 0) + delta).clamp(0, 1 << 30);
     summary = Map<String, dynamic>.from(summary)..['today'] = next;
   }
 

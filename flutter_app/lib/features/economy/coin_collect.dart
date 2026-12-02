@@ -31,7 +31,7 @@ import '../../screens/splash.dart' show SplashGate;
 import '../../widgets/nwsb_coin_fly.dart' show NwsbCoinDisc;
 import '../../widgets/swipe_away.dart';
 import 'economy_api.dart';
-import 'reward_fx.dart' show balanceIn, playCoins;
+import 'reward_fx.dart' show balanceIn, coinsIn, playCoins;
 import 'reward_overlay.dart';
 import '../../widgets/restyle_kit.dart' show KitActionPill, kKitMuted;
 import 'package:nowssb/data/app_haptics.dart';
@@ -188,10 +188,13 @@ class PendingCoins extends ChangeNotifier {
           _handled.addAll(((m['handled'] as List?) ?? const []).map((e) => '$e'));
         }
       }
+      // In-flight Collect writes are kept until the server accepts or
+      // refuses them, even if midnight has passed — they are not a
+      // "today's offer".
       final rawOut = p.getString(_outboxKey);
       if (rawOut != null) {
         final m = jsonDecode(rawOut);
-        if (m is Map && m['day'] == d) {
+        if (m is Map) {
           for (final i in (m['items'] as List?) ?? const []) {
             if (i is Map) {
               final e = PendingEarn.fromJson(i);
@@ -209,7 +212,7 @@ class PendingCoins extends ChangeNotifier {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(_prefsKey, jsonEncode({'day': _day, 'items': items.map((e) => e.toJson()).toList(), 'handled': _handled.toList()}));
-      await p.setString(_outboxKey, jsonEncode({'day': _day, 'items': _outbox.map((e) => e.toJson()).toList()}));
+      await p.setString(_outboxKey, jsonEncode({'items': _outbox.map((e) => e.toJson()).toList()}));
     } catch (_) {}
   }
 
@@ -445,7 +448,8 @@ class PendingCoins extends ChangeNotifier {
   @visibleForTesting
   Future<void> flushOutbox() => _flushOutbox();
 
-  Future<void> _flushOutbox() {
+  Future<void> _flushOutbox() async {
+    await _load();
     return _flushing ??= _doFlushOutbox().whenComplete(() => _flushing = null);
   }
 
@@ -455,8 +459,14 @@ class PendingCoins extends ChangeNotifier {
       final e = _outbox[i];
       try {
         final r = await EconomyApi.call('reportAction', {'action': e.action, if (e.key.isNotEmpty) 'key': e.key});
-        final bal = balanceIn(r);
-        if (bal != null) EconomyMirror.instance.applyServerCoins(bal);
+        final gained = coinsIn(r);
+        if (r['already'] == true || gained <= 0) {
+          // Already earned or over today's cap: take the optimistic coins back.
+          EconomyMirror.instance.revertLocal(e.coins);
+        } else {
+          final bal = balanceIn(r);
+          if (bal != null) EconomyMirror.instance.applyServerCoins(bal);
+        }
         _outbox.removeAt(i);
         await _save();
       } on EconomyException catch (x) {
@@ -466,10 +476,9 @@ class PendingCoins extends ChangeNotifier {
           i++;
           continue;
         }
-        // Already earned, or the server refused: drop the write. The
-        // optimistic coins stay (already earned) unless this is a hard
-        // unknown with no coins granted — still keep them, the day cap
-        // is the server's, and the next summary will settle the wallet.
+        // Already earned, over the cap, or otherwise refused: drop the
+        // write and undo the optimistic credit so fake coins cannot stick.
+        EconomyMirror.instance.revertLocal(e.coins);
         _outbox.removeAt(i);
         await _save();
       } catch (_) {
