@@ -67,6 +67,9 @@ class FakeMic implements StageMic {
   String? get lastPath => null;
   @override
   Future<bool> hasPermission() async => permitted;
+
+  @override
+  Future<void> prepare() async {}
   @override
   Future<void> start(String name, void Function(double dbfs) level) async {
     starts++;

@@ -632,4 +632,38 @@ void main() {
     expect(phone.failedStarts, 0, reason: phone.log.join(' '));
     expect(phone.open, isFalse);
   });
+
+  testWidgets('ten Try again takes on the same sheet: the mic opens every time, and fast after the first', (t) async {
+    final phone = PhoneMic();
+    final opened = <int>[];
+    final mic = RecordStageMic(recorder: () {
+      final started = DateTime.now();
+      return _TimedRecorder(phone, take, onStart: () => opened.add(DateTime.now().difference(started).inMilliseconds));
+    });
+    PracticeLabSheet.debugMic = () => mic;
+    final nav = await host(t);
+    watchPhases();
+    open(nav);
+    await until(t, () => current() == PracticeSheetPhase.result, max: 600);
+    expect(find.byKey(const ValueKey('stage-score')), findsOneWidget);
+    for (var i = 0; i < 9; i++) {
+      await t.tap(find.byKey(const ValueKey('practice-try-again')));
+      await until(t, () => current() == PracticeSheetPhase.result, max: 600);
+      expect(find.byKey(const ValueKey('stage-score')), findsOneWidget, reason: 'take ${i + 2}');
+      expect(phone.open, isFalse, reason: 'mic released after take ${i + 2}');
+    }
+    expect(phone.starts, 10);
+    expect(phone.failedStarts, 0, reason: phone.log.join(' '));
+    await closeSheet(t);
+  });
+}
+
+class _TimedRecorder extends FakeRecorder {
+  _TimedRecorder(super.mic, super.take, {required this.onStart});
+  final VoidCallback onStart;
+  @override
+  Future<void> start(RecordConfig config, {required String path}) async {
+    onStart();
+    await super.start(config, path: path);
+  }
 }

@@ -188,6 +188,11 @@ class EconomyMirror extends ChangeNotifier {
   String? uid;
   int _serverCoins = 0;
 
+  /// Coins shown on top of the last server balance, while a Collect is
+  /// still being written. The wallet watch must not wipe these or the
+  /// pill jumps back until the write lands.
+  int _pendingCredit = 0;
+
   /// Last `summary` from the server (program pages read from it).
   Map<String, dynamic> summary = const {};
   int partnerPending = 0;
@@ -197,6 +202,37 @@ class EconomyMirror extends ChangeNotifier {
 
   StreamSubscription<User?>? _auth;
   final List<StreamSubscription<dynamic>> _docs = [];
+
+  /// Show [delta] coins right away (Collect). A later wallet snapshot
+  /// that has already counted them clears the pending amount.
+  void creditLocal(int delta) {
+    if (delta == 0) return;
+    _pendingCredit = (_pendingCredit + delta).clamp(0, 1 << 30);
+    _applyTodayCoins(delta);
+    coins = _serverCoins + _pendingCredit;
+    notifyListeners();
+  }
+
+  /// The server's wallet total. Pending Collect credits stay on top
+  /// until this number has caught up with what we already showed.
+  void applyServerCoins(int server) {
+    final optimistic = _serverCoins + _pendingCredit;
+    _serverCoins = server;
+    if (_pendingCredit > 0 && server >= optimistic) {
+      _pendingCredit = 0;
+    }
+    coins = _serverCoins + _pendingCredit;
+    notifyListeners();
+  }
+
+  void _applyTodayCoins(int delta) {
+    if (delta == 0) return;
+    final today = summary['today'];
+    if (today is! Map) return;
+    final next = Map<String, dynamic>.from(today);
+    next['freeCoins'] = ((next['freeCoins'] as num?)?.toInt() ?? 0) + delta;
+    summary = Map<String, dynamic>.from(summary)..['today'] = next;
+  }
 
   Future<void> start() async {
     if (!NwsbFirebase.ready || _auth != null) return;
@@ -214,6 +250,7 @@ class EconomyMirror extends ChangeNotifier {
   void _clearAccount() {
     coins = 0;
     _serverCoins = 0;
+    _pendingCredit = 0;
     cash = 0;
     plan = 'Free';
     streak = 0;
@@ -288,7 +325,7 @@ class EconomyMirror extends ChangeNotifier {
     final id = user.uid;
     _watch('users/$id/wallet/main', (data) {
       _serverCoins = (data['coins'] as num?)?.toInt() ?? 0;
-      coins = _serverCoins;
+      applyServerCoins(_serverCoins);
       holds = (data['holds'] as num?)?.toInt() ?? 0;
       freezes = (data['freezes'] as num?)?.toInt() ?? 0;
       restores = (data['restores'] as num?)?.toInt() ?? 0;

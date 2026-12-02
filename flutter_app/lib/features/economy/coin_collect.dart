@@ -3,10 +3,10 @@
 /// profile, a friend's link) and the daily check-in (the first launch of
 /// the IST day, once). Opening or visiting a page never earns coins. A
 /// reward only *offers* its coins: a frosted glass card asks "Collect".
-/// Only that tap calls the server (reportAction). The coins fly into the wallet and today's bar counts
-/// up only after that credit is confirmed. If the phone is offline, the
-/// coins stay pending and the card shows they will collect when online;
-/// the balance does not change.
+/// Only that tap calls the server (reportAction). The balance and today's
+/// bar update immediately; the server write runs in the background and
+/// retries if the phone is offline. The same reward is never collected
+/// twice. The Collect button always keeps its label.
 ///
 /// Later (or tapping outside) puts the card away for the rest of this run:
 /// it does not come back when another page opens. Waiting coins can be
@@ -31,7 +31,7 @@ import '../../screens/splash.dart' show SplashGate;
 import '../../widgets/nwsb_coin_fly.dart' show NwsbCoinDisc;
 import '../../widgets/swipe_away.dart';
 import 'economy_api.dart';
-import 'reward_fx.dart' show coinsIn, playCoins;
+import 'reward_fx.dart' show balanceIn, playCoins;
 import 'reward_overlay.dart';
 import '../../widgets/restyle_kit.dart' show KitActionPill, kKitMuted;
 import 'package:nowssb/data/app_haptics.dart';
@@ -94,6 +94,7 @@ class PendingCoins extends ChangeNotifier {
   static final instance = PendingCoins._();
 
   static const _prefsKey = 'nwsb_pending_coins_v1';
+  static const _outboxKey = 'nwsb_collect_outbox_v1';
 
   /// The server's default amounts (functions/_lib/economy/config.js), used
   /// only for the card's label until the summary loads. The flight always
@@ -119,6 +120,9 @@ class PendingCoins extends ChangeNotifier {
 
   final List<PendingEarn> items = [];
   final Set<String> _handled = {}; // collected (or offered) today
+  /// Tapped Collect, waiting to be written (or retried) on the server.
+  final List<PendingEarn> _outbox = [];
+  Future<void>? _flushing;
   String _day = '';
   bool _loaded = false;
   Future<void>? _loading;
@@ -184,14 +188,28 @@ class PendingCoins extends ChangeNotifier {
           _handled.addAll(((m['handled'] as List?) ?? const []).map((e) => '$e'));
         }
       }
+      final rawOut = p.getString(_outboxKey);
+      if (rawOut != null) {
+        final m = jsonDecode(rawOut);
+        if (m is Map && m['day'] == d) {
+          for (final i in (m['items'] as List?) ?? const []) {
+            if (i is Map) {
+              final e = PendingEarn.fromJson(i);
+              if (_outbox.every((x) => x.id != e.id)) _outbox.add(e);
+            }
+          }
+        }
+      }
     } catch (_) {}
     _loaded = true;
+    if (_outbox.isNotEmpty) unawaited(_flushOutbox());
   }
 
   Future<void> _save() async {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(_prefsKey, jsonEncode({'day': _day, 'items': items.map((e) => e.toJson()).toList(), 'handled': _handled.toList()}));
+      await p.setString(_outboxKey, jsonEncode({'day': _day, 'items': _outbox.map((e) => e.toJson()).toList()}));
     } catch (_) {}
   }
 
@@ -199,6 +217,8 @@ class PendingCoins extends ChangeNotifier {
   Future<void> debugReset() async {
     items.clear();
     _handled.clear();
+    _outbox.clear();
+    _flushing = null;
     _loaded = false;
     _loading = null;
     _showing = false;
@@ -228,7 +248,7 @@ class PendingCoins extends ChangeNotifier {
     await _load();
     final k = key ?? '';
     final id = '$action:$k';
-    if (_handled.contains(id) || items.any((e) => e.id == id)) return;
+    if (_handled.contains(id) || items.any((e) => e.id == id) || _outbox.any((e) => e.id == id)) return;
     var server = _serverAction(action);
     if (server == null && action == 'open' && EconomyMirror.instance.uid != null) {
       // A fresh install has no record of today's check-in on the phone:
@@ -237,7 +257,7 @@ class PendingCoins extends ChangeNotifier {
         await EconomyApi.call('summary').timeout(const Duration(seconds: 5));
       } catch (_) {}
       server = _serverAction(action);
-      if (_handled.contains(id) || items.any((e) => e.id == id)) return;
+      if (_handled.contains(id) || items.any((e) => e.id == id) || _outbox.any((e) => e.id == id)) return;
     }
     if (server != null) {
       final limit = (server['limit'] as num?)?.toInt() ?? 1;
@@ -394,64 +414,76 @@ class PendingCoins extends ChangeNotifier {
   /// Credits everything waiting. Tests and the card's tap both land here.
   Future<int> collect() => collectBatch(List.of(items));
 
-  /// The user tapped Collect for [batch]: credit them on the server first.
-  /// The fly-in and the wallet count-up run only after that credit is
-  /// confirmed, and only for the coins the server actually granted.
-  /// When [animate] is false (the Collect card), the caller plays the
-  /// flight after the card has closed. Returns the coins credited.
+  /// The user tapped Collect for [batch]: the wallet and today's bar
+  /// update immediately, the card can close, and the server write runs
+  /// in the background (with a retry if the phone is offline).
   Future<int> collectBatch(List<PendingEarn> batch, {bool animate = true}) async {
-    final gained = await _creditBatch(batch);
-    if (animate && gained > 0) await _playConfirmed(gained);
-    return gained;
-  }
-
-  Future<int> _creditBatch(List<PendingEarn> batch) async {
     await _load();
-    final todo = [for (final e in batch) if (items.any((x) => x.id == e.id)) e];
-    if (busy || todo.isEmpty) return 0;
-    busy = true;
-    notifyListeners();
+    final todo = [
+      for (final e in batch)
+        if (items.any((x) => x.id == e.id) && _outbox.every((x) => x.id != e.id)) e
+    ];
+    if (todo.isEmpty) return 0;
     final offered = todo.fold(0, (s, e) => s + e.coins);
     final mirror = EconomyMirror.instance;
     _balanceBefore = mirror.coins;
     _dayBefore = CoinDay.fromSummary(mirror.summary, pending: offered);
-    var gained = 0;
-    var kept = 0;
-    try {
-      for (final e in todo) {
-        try {
-          final r = await EconomyApi.call('reportAction', {'action': e.action, if (e.key.isNotEmpty) 'key': e.key});
-          gained += coinsIn(r);
-          items.removeWhere((x) => x.id == e.id);
-        } on EconomyException catch (x) {
-          // Offline / switching on: keep it waiting. Anything else (already
-          // earned, limit, unknown) is settled by the server: drop it.
-          if (x.code == 'offline' || x.code == 'timeout' || x.code == 'not-configured' || x.code == 'unauthenticated') {
-            kept += e.coins;
-            continue;
-          }
-          items.removeWhere((x) => x.id == e.id);
-        }
-      }
-      await _save();
-      if (gained > 0) {
-        // Refresh today's numbers in the background; the bar uses the
-        // confirmed gain, not this round-trip.
-        unawaited(EconomyApi.call('summary').then((_) {}, onError: (_) {}));
-      }
-      if (gained == 0 && kept > 0) {
-        // The card shows the saved state itself while it is still up.
-        if (!_showing) _tell('Saved, will collect when online.');
-      } else if (gained > 0 && kept > 0) {
-        _tell('Saved, $kept will collect when online.');
-      } else if (gained < offered) {
-        _tell('Those coins were already collected today.');
-      }
-    } finally {
-      busy = false;
-      notifyListeners();
+    for (final e in todo) {
+      items.removeWhere((x) => x.id == e.id);
+      _handled.add(e.id);
+      _outbox.add(e);
     }
-    return gained;
+    await _save();
+    if (offered > 0) mirror.creditLocal(offered);
+    notifyListeners();
+    if (animate && offered > 0) unawaited(_playConfirmed(offered));
+    unawaited(_flushOutbox());
+    return offered;
+  }
+
+  /// Tests: wait until the background write (or retry) finishes a pass.
+  @visibleForTesting
+  Future<void> flushOutbox() => _flushOutbox();
+
+  Future<void> _flushOutbox() {
+    return _flushing ??= _doFlushOutbox().whenComplete(() => _flushing = null);
+  }
+
+  Future<void> _doFlushOutbox() async {
+    var i = 0;
+    while (i < _outbox.length) {
+      final e = _outbox[i];
+      try {
+        final r = await EconomyApi.call('reportAction', {'action': e.action, if (e.key.isNotEmpty) 'key': e.key});
+        final bal = balanceIn(r);
+        if (bal != null) EconomyMirror.instance.applyServerCoins(bal);
+        _outbox.removeAt(i);
+        await _save();
+      } on EconomyException catch (x) {
+        if (x.code == 'offline' || x.code == 'timeout' || x.code == 'not-configured' || x.code == 'unauthenticated') {
+          // Stay in the outbox and try again shortly. The coins already
+          // show in the wallet.
+          i++;
+          continue;
+        }
+        // Already earned, or the server refused: drop the write. The
+        // optimistic coins stay (already earned) unless this is a hard
+        // unknown with no coins granted — still keep them, the day cap
+        // is the server's, and the next summary will settle the wallet.
+        _outbox.removeAt(i);
+        await _save();
+      } catch (_) {
+        i++;
+      }
+    }
+    if (_outbox.isEmpty) {
+      unawaited(EconomyApi.call('summary').then((_) {}, onError: (_) {}));
+    } else {
+      _retry?.cancel();
+      _retry = Timer(const Duration(seconds: 3), () {
+        if (_outbox.isNotEmpty) unawaited(_flushOutbox());
+      });
+    }
   }
 
   /// Fly-in and wallet count-up for a confirmed credit only. Never called
@@ -584,7 +616,7 @@ class _CoinOfferCardState extends State<CoinOfferCard> {
                             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15, height: 1.3)),
                       )
                     else
-                      KitActionPill('Collect', key: const Key('coin-collect-button'), busy: _tapped, onTap: _tapped ? null : _collect),
+                      KitActionPill('Collect', key: const Key('coin-collect-button'), onTap: _tapped ? null : _collect),
                     if (widget.onLater != null && (!_tapped || _saved)) ...[
                       const SizedBox(height: 10),
                       KitActionPill(_saved ? 'Close' : 'Later', primary: false, onTap: widget.onLater),

@@ -625,17 +625,15 @@ class KitActionPill extends StatelessWidget {
               shape: StadiumBorder(side: primary ? BorderSide.none : const BorderSide(color: Color(0x40FFFFFF))),
             ),
             child: Center(
-              child: busy
-                  ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
-                  : Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 8)],
-                      Flexible(
-                        child: Text(label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: fg, fontWeight: FontWeight.w800, fontSize: 14.5)),
-                      ),
-                    ]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 8)],
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: fg, fontWeight: FontWeight.w800, fontSize: 14.5)),
+                ),
+              ]),
             ),
           ),
         ),

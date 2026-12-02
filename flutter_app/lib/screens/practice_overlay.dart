@@ -167,7 +167,7 @@ class PracticeLabSheet extends StatefulWidget {
 }
 
 class _PracticeLabSheetState extends State<PracticeLabSheet>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   // Plain word practice only (a teacher stage uses the shared StageMic).
   AudioRecorder? _recorderInst;
   AudioRecorder get _recorder => _recorderInst ??= AudioRecorder();
@@ -228,6 +228,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _entry = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 160),
@@ -252,7 +253,10 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       }
     });
     // The Player's recording must not play into the microphone.
-    if (_staged) unawaited(WordVoice.instance.stop());
+    // Prepare the mic while the sheet is opening so the first take does
+    // not sit on "Recording starts in a moment" while the recorder is
+    // created and permission is checked.
+    if (_staged) unawaited(_prewarmMic());
     _entry.forward();
     _spin.forward();
     if (!_staged) unawaited(_loadRefs());
@@ -266,7 +270,30 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   bool get _noReference => !_staged && _refs != null && _refs!.isEmpty;
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive || state == AppLifecycleState.paused) {
+      if (_phase == PracticeSheetPhase.countdown ||
+          _phase == PracticeSheetPhase.opening ||
+          _phase == PracticeSheetPhase.listening) {
+        unawaited(_cancelTake());
+      } else {
+        unawaited(_mic?.cancel() ?? Future<void>.value());
+      }
+    }
+  }
+
+  Future<void> _prewarmMic() async {
+    try {
+      await WordVoice.instance.stop();
+    } catch (_) {}
+    try {
+      await _stageMic.prepare();
+    } catch (_) {}
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _gen++;
     _clock?.cancel();
     _countTimer?.cancel();
@@ -340,6 +367,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     final gen = ++_gen;
     _countTimer?.cancel();
     if (_phase == PracticeSheetPhase.replaying) unawaited(WordVoice.instance.stop());
+    unawaited(_prewarmMic());
     setState(() {
       _take = null;
       _count = 3;
@@ -456,9 +484,13 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         }
       });
     } catch (_) {
+      try {
+        await _stageMic.cancel();
+      } catch (_) {}
       if (!mounted || gen != _gen) return;
       // The mic could not open: say so, with Try again — never a sheet
-      // that silently sits there.
+      // that silently sits there. The recorder was released above so a
+      // retry actually gets a fresh start.
       _sayClock.value = null;
       setState(() {
         _holding = false;
@@ -978,12 +1010,12 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                             alignment: Alignment.center,
                                             clipBehavior: Clip.none,
                                             children: [
-                                              _ListeningRing(level: _level),
+                                              _ListeningOrb(level: _level),
                                               const Positioned.fill(child: _CountBurst()),
                                             ],
                                           )
                                         : null,
-                            live: (_staged ? _phase == PracticeSheetPhase.listening : (_holding || _status == _PracticeStatus.recording) && _count == null)
+                            live: (!_staged && (_holding || _status == _PracticeStatus.recording) && _count == null)
                                 ? const _OrbFilm(size: 26, key: ValueKey('practice-live-orb'))
                                 : null,
                             // The word card above carries the word once it is in.
@@ -1278,7 +1310,7 @@ class _BlackTab extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           SizedBox(
-            height: 132,
+            height: 168,
             child: Center(
               child: AnimatedSwitcher(
                 duration: Duration(milliseconds: motionHeld(context) ? 0 : 320),
@@ -1510,34 +1542,30 @@ class _OrbFilm extends StatelessWidget {
 }
 
 
-/// Listening: a white ring that swells with the voice.
-/// Live voice: a soft glass blob whose edge ripples with the real mic level,
-/// two echo rings that swell as you speak, and a white mic at the centre.
-class _ListeningRing extends StatefulWidget {
-  const _ListeningRing({required this.level});
+/// Listening: the same glossy orb as the idle sheet (the practice film
+/// in a dark circle), large and centred, swelling smoothly with the voice.
+/// No microphone icon, no blob around a button.
+class _ListeningOrb extends StatefulWidget {
+  const _ListeningOrb({required this.level});
   final double level;
 
   @override
-  State<_ListeningRing> createState() => _ListeningRingState();
+  State<_ListeningOrb> createState() => _ListeningOrbState();
 }
 
-class _ListeningRingState extends State<_ListeningRing> with SingleTickerProviderStateMixin {
+class _ListeningOrbState extends State<_ListeningOrb> with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
-  double _t = 0;
-  double _amp = 0; // smoothed 0..1
-  final List<double> _trail = List<double>.filled(48, 0, growable: true);
+  double _amp = 0;
 
   @override
   void initState() {
     super.initState();
-    _ticker = createTicker((d) {
+    _ticker = createTicker((_) {
       final target = ((widget.level + 55) / 40).clamp(0.0, 1.0);
       // Rise fast, fall slowly: feels alive without jitter.
-      _amp += (target - _amp) * (target > _amp ? .35 : .08);
-      _trail
-        ..removeAt(0)
-        ..add(_amp);
-      setState(() => _t = d.inMicroseconds / 1e6);
+      final next = _amp + (target - _amp) * (target > _amp ? .35 : .08);
+      if ((next - _amp).abs() < 0.004) return;
+      setState(() => _amp = next);
     })
       ..start();
   }
@@ -1550,77 +1578,33 @@ class _ListeningRingState extends State<_ListeningRing> with SingleTickerProvide
 
   @override
   Widget build(BuildContext context) {
+    final glow = 0.12 + 0.38 * _amp;
     return SizedBox(
       key: const ValueKey('practice-listening'),
-      width: 170,
-      height: 170,
-      child: Stack(alignment: Alignment.center, children: [
-        Positioned.fill(child: CustomPaint(painter: _VoiceBlob(_t, _amp, List.of(_trail)))),
-        Container(
-          width: 58,
-          height: 58,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-            boxShadow: [BoxShadow(color: Color.fromRGBO(255, 255, 255, .25 + .35 * _amp), blurRadius: 18 + 24 * _amp)],
+      width: 168,
+      height: 168,
+      child: Center(
+        child: Transform.scale(
+          scale: 1.0 + 0.10 * _amp,
+          child: Container(
+            width: 148,
+            height: 148,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Color.fromRGBO(180, 200, 255, glow),
+                  blurRadius: 22 + 36 * _amp,
+                  spreadRadius: 2 + 8 * _amp,
+                ),
+              ],
+            ),
+            child: const _OrbFilm(size: 148, key: ValueKey('practice-live-orb')),
           ),
-          child: const Icon(Icons.mic_rounded, color: Colors.black, size: 26),
         ),
-      ]),
+      ),
     );
   }
-}
-
-class _VoiceBlob extends CustomPainter {
-  _VoiceBlob(this.t, this.amp, this.trail);
-  final double t;
-  final double amp;
-  final List<double> trail;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final base = size.shortestSide * .22;
-    // Echo rings.
-    for (var k = 0; k < 2; k++) {
-      final g = ((t * .6 + k * .5) % 1);
-      final r = base + 10 + g * (size.shortestSide * .26) * (.4 + amp);
-      canvas.drawCircle(
-          c,
-          r,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1
-            ..color = Color.fromRGBO(255, 255, 255, (1 - g) * (.10 + .30 * amp)));
-    }
-    // Fluid edge driven by the recent mic levels, layered twice.
-    for (var layer = 0; layer < 2; layer++) {
-      final path = Path();
-      const n = 96;
-      for (var i = 0; i <= n; i++) {
-        final a = i / n * math.pi * 2;
-        final h = trail[(i * trail.length ~/ n) % trail.length];
-        final wob = math.sin(a * 3 + t * 2.2 + layer) * .5 + math.sin(a * 5 - t * 3.1) * .3 + math.sin(a * 7 + t * 1.3) * .2;
-        final r = base + 6 + (8 + 26 * h) * (.6 + .4 * wob) * (layer == 0 ? 1 : .7);
-        final p = c + Offset(math.cos(a), math.sin(a)) * r;
-        i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-      }
-      path.close();
-      canvas.drawPath(
-          path,
-          Paint()
-            ..color = Color.fromRGBO(255, 255, 255, layer == 0 ? .07 + .10 * amp : .10 + .12 * amp));
-      canvas.drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = layer == 0 ? 1.2 : 1.6
-            ..color = Color.fromRGBO(255, 255, 255, layer == 0 ? .35 + .3 * amp : .55 + .4 * amp));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_VoiceBlob o) => true;
 }
 
 /// 3-2-1: a perfect circle. Each number flips in while a white arc sweeps

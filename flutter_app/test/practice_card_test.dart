@@ -60,6 +60,9 @@ class _Mic implements StageMic {
   String? get lastPath => null;
   @override
   Future<bool> hasPermission() async => true;
+
+  @override
+  Future<void> prepare() async {}
   @override
   Future<void> start(String name, void Function(double dbfs) level) async {
     starts++;
@@ -201,15 +204,19 @@ void main() {
     expect(eng.top, greaterThan(deva.bottom - 4));
     expect(mic.starts, 1);
     expect(find.text('LISTENING'), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-listening')), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-live-orb')), findsOneWidget);
     final label = t.getRect(find.text('LISTENING'));
-    expect(t.getRect(find.byKey(const ValueKey('practice-live-orb'))).left, greaterThan(label.right - 8));
     final orb = find.byKey(const ValueKey('practice-live-orb'));
+    // The glossy orb sits large and centred under LISTENING, not a tiny
+    // copy beside the word and not a mic in a blob.
+    expect(t.getRect(orb).top, greaterThan(label.bottom - 4));
+    expect(t.getSize(orb).shortestSide, greaterThanOrEqualTo(140));
+    expect(find.byIcon(Icons.mic_rounded), findsNothing);
     expect(find.descendant(of: orb, matching: find.byType(ClipOval)), findsOneWidget);
     final film = t.widget<NwsbVideo>(find.descendant(of: orb, matching: find.byType(NwsbVideo)));
     expect(film.asset, 'assets/video/practice-orb.mp4');
     expect(film.loop, isTrue);
-    expect(t.getSize(orb), const Size(26, 26));
     expect(find.text('Say it now. It stops by itself.'), findsOneWidget);
     // Listening: Stop only (Nov 30 — no Replay into an open mic).
     expect(find.byKey(const ValueKey('practice-stop')), findsOneWidget);
@@ -252,7 +259,7 @@ void main() {
     expect(find.byKey(const ValueKey('practice-stop')), findsNothing);
   });
 
-  testWidgets('Still mode: the small orb film beside LISTENING still shows', (t) async {
+  testWidgets('Still mode: the large listening orb still shows', (t) async {
     await t.runAsync(() => Settings.instance.setFashionPlus(false));
     addTearDown(() => Settings.instance.setFashionPlus(true));
     await pumpSheet(t);

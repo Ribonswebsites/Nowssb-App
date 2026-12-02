@@ -1,3 +1,4 @@
+import 'dart:async';
 // Coins are offered, never credited silently: Collect card → server → bar.
 // Set COINS_SHOTS=<dir> to write coin-collect-*.png renders.
 import 'dart:io';
@@ -38,6 +39,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await PendingCoins.instance.debugReset();
     EconomyMirror.instance.summary = summary();
+    EconomyMirror.instance.applyServerCoins(0);
   });
   tearDown(() => EconomyApi.debugHandler = null);
 
@@ -57,10 +59,14 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('nwsb_pending_coins_v1'), contains('"open"'));
 
+    final sw = Stopwatch()..start();
     final got = await PendingCoins.instance.collect();
+    final ms = sw.elapsedMilliseconds;
     expect(got, 5);
-    expect(calls.first, 'reportAction:open');
+    expect(ms, lessThan(50), reason: 'Collect must update before the server returns (took ${ms}ms)');
     expect(PendingCoins.instance.items, isEmpty);
+    await PendingCoins.instance.flushOutbox();
+    expect(calls.first, 'reportAction:open');
   });
 
   test('already earned today on the server: no offer', () async {
@@ -69,11 +75,78 @@ void main() {
     expect(PendingCoins.instance.items, isEmpty);
   });
 
-  test('offline keeps the coins waiting', () async {
+  test('offline still credits locally and retries the write', () async {
+    EconomyMirror.instance.applyServerCoins(100);
     EconomyApi.debugHandler = (name, data) async => throw EconomyException('offline', code: 'offline');
     await PendingCoins.instance.offer('word_of_day');
+    expect(await PendingCoins.instance.collect(), 10);
+    expect(PendingCoins.instance.items, isEmpty);
+    expect(EconomyMirror.instance.coins, 110);
+    await PendingCoins.instance.flushOutbox(); // stays in the outbox
+    var tries = 0;
+    EconomyApi.debugHandler = (name, data) async {
+      if (name == 'reportAction') tries++;
+      return name == 'reportAction' ? {'coins': 10, 'action': data['action']} : summary();
+    };
+    await PendingCoins.instance.flushOutbox();
+    expect(tries, 1);
+    expect(PendingCoins.instance.items, isEmpty);
+  });
+
+  test('a slow server does not hold Collect: the wallet moves in a few ms', () async {
+    EconomyMirror.instance.applyServerCoins(200);
+    EconomyMirror.instance.summary = summary();
+    final started = DateTime.now();
+    EconomyApi.debugHandler = (name, data) async {
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      return name == 'reportAction' ? {'coins': 8, 'action': data['action']} : summary(free: 48);
+    };
+    await PendingCoins.instance.offer('ring_say');
+    final sw = Stopwatch()..start();
+    expect(await PendingCoins.instance.collect(), 8);
+    final localMs = sw.elapsedMilliseconds;
+    expect(localMs, lessThan(80), reason: 'UI wait was ${localMs}ms; must not wait for the 1500ms write');
+    expect(EconomyMirror.instance.coins, 208);
+    expect(CoinDay.fromSummary(EconomyMirror.instance.summary)!.collected, 48);
+    // A second tap must not credit again.
     expect(await PendingCoins.instance.collect(), 0);
-    expect(PendingCoins.instance.total, 10);
+    expect(EconomyMirror.instance.coins, 208);
+    await PendingCoins.instance.flushOutbox();
+    expect(DateTime.now().difference(started).inMilliseconds, greaterThanOrEqualTo(1500));
+  });
+
+  testWidgets('Collect card button keeps the Collect label, never a lone spinner', (t) async {
+    await _font('DMSans', '${Directory.current.path}/test/fonts/DMSans.ttf');
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    var started = Completer<void>();
+    var finish = Completer<int>();
+    final items = const [PendingEarn(action: 'ring_say', coins: 8, title: 'Practice Ring · say it aloud')];
+    await t.pumpWidget(MaterialApp(
+      home: Scaffold(
+        backgroundColor: const Color(0xFF05070D),
+        body: Center(
+          child: CoinOfferCard(
+            items: items,
+            day: CoinDay(collected: 10, left: 240, ceiling: 250),
+            onCollect: () {
+              started.complete();
+              return finish.future;
+            },
+            onLater: () {},
+          ),
+        ),
+      ),
+    ));
+    await t.pump();
+    expect(find.text('Collect'), findsOneWidget);
+    await t.tap(find.byKey(const Key('coin-collect-button')));
+    await t.pump();
+    expect(find.text('Collect'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    finish.complete(8);
+    await t.pump();
   });
 
   test('today bar: collected vs left from real daily sources and the cap', () {
