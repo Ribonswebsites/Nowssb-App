@@ -2563,21 +2563,14 @@ class StoreHalfOffRail extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            SizedBox(
-              height: 184,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: deals.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (context, i) {
-                  final word = deals[i];
-                  return GestureDetector(
+            LayoutBuilder(builder: (context, box) {
+              Widget tile(DailyDeal word, {double? width}) => GestureDetector(
                     key: ValueKey('deal-${word.word}'),
                     onTap: () => onOpenWord != null
                         ? onOpenWord!(word.word, word.root)
                         : openAtelierWord(context, word: word.word, root: word.root, img: kNowssbStoreMark),
                     child: Container(
-                      width: 124,
+                      width: width ?? 124,
                       decoration: BoxDecoration(
                         color: const Color(0x14FFFFFF),
                         borderRadius: BorderRadius.circular(16),
@@ -2643,9 +2636,31 @@ class StoreHalfOffRail extends StatelessWidget {
                       ),
                     ),
                   );
-                },
-              ),
-            ),
+              if (isTablet(context) && deals.isNotEmpty) {
+                final cols = [box.maxWidth >= 900 ? 4 : box.maxWidth >= 560 ? 3 : 2, deals.length].reduce((a, b) => a < b ? a : b);
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: deals.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 0.78,
+                  ),
+                  itemBuilder: (context, i) => tile(deals[i]),
+                );
+              }
+              return SizedBox(
+                height: 184,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: deals.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
+                  itemBuilder: (context, i) => tile(deals[i]),
+                ),
+              );
+            }),
           ],
         ),
       ),

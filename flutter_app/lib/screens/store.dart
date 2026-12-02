@@ -26,6 +26,7 @@ import 'store/product_detail.dart';
 import 'store/store_art.dart';
 import 'store/bag_ui.dart';
 import 'store/store_home_sections.dart';
+import 'store/store_tablet_dash.dart';
 
 export 'store/ebooks_store.dart';
 export 'store/meaning_store.dart';
@@ -368,26 +369,64 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
     final w = MediaQuery.sizeOf(context).width;
     final bundled = shown.length == 13 && shown.every((x) => x is LSection || identical(x, items[4]));
     if (!isTablet(context) || w < 660 || _resell || !bundled || items.length < 19) return shown;
-    Widget row(Widget a, Widget b, {int fa = 1, int fb = 1, String? key}) => Row(
-          key: key == null ? null : ValueKey(key),
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Expanded(flex: fa, child: a), Expanded(flex: fb, child: b)],
-        );
+    final wide = w >= 860;
+    final cols = w >= 1300 ? 4 : w >= 860 ? 3 : 2;
+    final trending = StoreDashWordGrid(
+      key: const ValueKey('store-dash-trending'),
+      title: 'Trending words',
+      words: storeTabletWords(take: wide ? 6 : 4, seed: 0),
+      columns: wide ? 3 : 2,
+      onSeeAll: () => _push(context, const WordAtelierScreen()),
+    );
+    final atelierGrid = StoreDashWordGrid(
+      key: const ValueKey('store-tablet-atelier-grid'),
+      title: 'In the Word Atelier',
+      words: storeTabletWords(take: wide ? 8 : 6, seed: 11),
+      columns: cols,
+      onSeeAll: () => _push(context, const WordAtelierScreen()),
+    );
+    final newWeek = StoreDashWordGrid(
+      key: const ValueKey('store-dash-new'),
+      title: 'New this week',
+      words: storeTabletWords(take: wide ? 6 : 4, seed: 21),
+      columns: cols,
+      onSeeAll: () => _push(context, const WordAtelierScreen()),
+    );
+    final meanings = StoreDashMeaningGrid(
+      key: const ValueKey('store-dash-meanings'),
+      title: 'Top meanings',
+      meanings: storeTabletMeanings(take: wide ? 6 : 4),
+      columns: cols,
+    );
+    final collections = StoreDashCollections(columns: cols);
+    final continueCard = const StoreContinueCard();
+    final shortcuts = const StoreDashShortcuts();
     return [
       items[0],
       items[1],
-      if (w >= 860)
-        // The hero beside the Deal of the Day and the session bar.
+      if (wide)
+        // Banner beside Deal of the Day; trending word cards fill the
+        // space under the banner. The right column holds the deal, the
+        // session bar, continue-listening and shortcuts (Ribon, Dec 2).
         Row(
           key: const ValueKey('store-tablet-hero'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(flex: 3, child: items[2]),
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [items[2], trending],
+              ),
+            ),
             Expanded(
               flex: 2,
               child: Padding(
-                padding: const EdgeInsets.only(top: 8, right: 0),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [items[3], items[5]]),
+                padding: const EdgeInsets.only(top: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [items[3], items[5], continueCard, shortcuts],
+                ),
               ),
             ),
           ],
@@ -396,12 +435,21 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
         items[2],
         items[3],
         items[5],
+        trending,
+        continueCard,
+        shortcuts,
       ],
       items[4],
-      items[6], // WORD ATELIER
-      row(items[7], items[9], key: 'store-tablet-atelier-meaning'),
+      items[6], // WORD ATELIER label
+      items[7], // atelier door (video is height-capped on tablet)
+      atelierGrid,
+      newWeek,
+      items[9], // meaning door
+      meanings,
+      collections,
       items[11], // NOWSSB CONNECT
-      row(items[12], items[14], key: 'store-tablet-connect-ebooks'),
+      items[12],
+      items[14], // ebooks, full width, not a giant pair
       items[15], // SUBSCRIPTION PLANS
       items[16],
       items[18],
@@ -796,6 +844,7 @@ class _StoreCompactVideoBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           child: TabletAspectRatio(
             aspectRatio: 16 / 6.4,
+            maxHeight: isTablet(context) ? 200 : null,
             child: NwsbVideo(
               asset: asset,
               priority: ClipPriority.feature,
@@ -832,6 +881,9 @@ class _StoreVideoBanner extends StatelessWidget {
         child: TabletAspectRatio(
           // Subscription film is 720×406, so a 16:9 box shows the whole frame.
           aspectRatio: tall ? 16 / 9 : 16 / 6.4,
+          maxHeight: tall
+              ? (isTablet(context) ? 280 : null)
+              : (isTablet(context) ? 200 : null),
           child: EditMedia(
             child: NwsbVideo(
               asset: asset,

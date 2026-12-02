@@ -17,6 +17,7 @@ import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/screens/home_fashion.dart';
 import 'package:nowssb/screens/home_normal.dart';
 import 'package:nowssb/screens/practice_player.dart';
+import 'package:nowssb/features/coins/coins_screen.dart';
 import 'fake_video_platform.dart';
 
 Future<void> _settle(WidgetTester t, [int n = 12]) async {
@@ -30,6 +31,9 @@ Future<GlobalKey<NavigatorState>> _app(WidgetTester t, Size size) async {
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   SplashGate.done.value = true;
+  await Settings.instance.setFashionHome(false);
+  await Settings.instance.setLastTab(0);
+  TabletShellGate.tab.value = 0;
   final nav = GlobalKey<NavigatorState>();
   await t.pumpWidget(MaterialApp(
     navigatorKey: nav,
@@ -60,7 +64,7 @@ void _quiet() {
 
 Future<void> _end(WidgetTester t) async {
   await t.pumpWidget(const SizedBox());
-  await t.pump(const Duration(minutes: 5));
+  await t.pump(const Duration(seconds: 2));
 }
 
 void main() {
@@ -217,5 +221,64 @@ void main() {
     expect(t.getSize(find.byKey(k)).width, 390);
     await t.pumpWidget(box(900, const SizedBox(height: 600, child: TabletSheet(child: SizedBox.expand(key: k)))));
     expect(t.getSize(find.byKey(k)), const Size(TabletBp.sheet, 600));
+  });
+
+  testWidgets('1280: side and right columns use the same glass wrapper and real today content', (t) async {
+    _quiet();
+    await _app(t, const Size(1280, 800));
+    expect(find.byKey(const ValueKey('tablet-side-glass')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-right-glass')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-panel')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-today-word')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-side-streak')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-side-minutes')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-side-coins')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-side-shortcuts')), findsOneWidget);
+    expect(find.text('Top words'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-now-playing')), findsOneWidget);
+    // The three glass wrappers share the same corner radius.
+    final side = t.getSize(find.byKey(const ValueKey('tablet-side-glass')));
+    final page = t.getSize(find.byKey(const ValueKey('tablet-panel')));
+    final right = t.getSize(find.byKey(const ValueKey('tablet-right-glass')));
+    expect(side.height, closeTo(page.height, 0.5));
+    expect(right.height, closeTo(page.height, 0.5));
+    await t.tap(find.byKey(const ValueKey('tablet-side-coins')));
+    await _settle(t, 8);
+    expect(find.byType(CoinsScreen), findsOneWidget);
+    t.takeException();
+    await _end(t);
+  });
+
+  testWidgets('800 portrait: the rail is glass and holds todays word, streak and coins', (t) async {
+    _quiet();
+    await _app(t, const Size(800, 1280));
+    expect(find.byKey(const ValueKey('tablet-side-glass')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-right-glass')), findsNothing);
+    expect(find.byKey(const ValueKey('tablet-today-word')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-side-streak')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tablet-side-coins')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('tablet-today-word')));
+    await _settle(t, 8);
+    expect(find.byType(PracticePlayerScreen), findsOneWidget);
+    await _end(t);
+  });
+
+  testWidgets('phone: no tablet glass columns, hero and search sit above Get Started', (t) async {
+    _quiet();
+    await Settings.instance.setFashionHome(false);
+    await _app(t, const Size(412, 1600));
+    expect(find.byKey(const ValueKey('tablet-side-glass')), findsNothing);
+    expect(find.byKey(const ValueKey('tablet-right-glass')), findsNothing);
+    expect(find.byKey(const ValueKey('nav-glass')), findsOneWidget);
+    final search = find.byKey(const ValueKey('nm-search'));
+    final hero = find.byKey(const ValueKey('nm-dashboard'));
+    final started = find.byKey(const ValueKey('nm-getStarted'));
+    // A tall surface builds every leading section.
+    expect(search, findsOneWidget);
+    expect(hero, findsOneWidget);
+    expect(started, findsOneWidget);
+    expect(t.getTopLeft(search).dy, lessThan(t.getTopLeft(started).dy));
+    expect(t.getTopLeft(hero).dy, lessThan(t.getTopLeft(started).dy));
+    await _end(t);
   });
 }

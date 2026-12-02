@@ -101,7 +101,6 @@ import 'store/meaning_store.dart';
 import 'about_page.dart';
 import '../shell/nwsb_links.dart';
 import '../widgets/home_keep_alive.dart';
-import '../shell/tablet.dart' show isTablet;
 import '../admin/layout/layout_sections.dart';
 import '../admin/template/editable.dart';
 import 'poster/poster_pages.dart' show TrendingScreen;
@@ -521,16 +520,14 @@ class _HomeNormalState extends State<HomeNormal> {
       return true;
     }());
 
-    // Tablet (Ribon, Dec 1): the greeting, search and the Morning Ritual
-    // hero lead the page as the header; the Get Started cards sit lower, in
-    // the middle of the page, after the hero. The phone keeps its order.
-    if (isTablet(context)) {
-      final gs = built.indexWhere((e) => e.$1 == 'getStarted');
-      if (gs >= 0) {
-        final item = built.removeAt(gs);
-        final at = built.indexWhere((e) => e.$1 == 'dashboard');
-        built.insert(at < 0 ? gs : at + 1, item);
-      }
+    // Every size (Ribon, Dec 2): the greeting, search and the Morning
+    // Ritual / Afternoon Session hero lead the page, right under the app
+    // bar; the Get Started cards sit lower, in the middle, after the hero.
+    final gs = built.indexWhere((e) => e.$1 == 'getStarted');
+    if (gs >= 0) {
+      final item = built.removeAt(gs);
+      final at = built.indexWhere((e) => e.$1 == 'dashboard');
+      built.insert(at < 0 ? gs : at + 1, item);
     }
 
     const air = {
@@ -544,7 +541,7 @@ class _HomeNormalState extends State<HomeNormal> {
       'condisc',
     };
     // The greeting and Get Started read as one block, with no gap between.
-    final tight = isTablet(context) ? const <String>{} : const {'greet'};
+    const tight = <String>{};
     // Server-driven order (Admin → UI Editor). Each row is a section with a
     // stable id; the two empty rows stay as glue so the spacing is exactly
     // what it was. With no saved layout this is the bundled order, as is.

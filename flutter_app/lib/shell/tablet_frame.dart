@@ -25,10 +25,17 @@ import '../widgets/user_avatar.dart';
 import '../data/app_haptics.dart';
 import '../data/content.dart';
 import '../data/firebase.dart';
+import '../data/home_widget_sync.dart';
 import '../data/models.dart';
 import '../data/playback_session.dart';
+import '../data/practice_progress.dart';
 import '../data/settings.dart';
 import '../data/word_art.dart';
+import '../features/coins/coins_screen.dart';
+import '../features/economy/economy_api.dart';
+import '../features/progress/today_progress_screen.dart';
+import '../screens/daily_tasks.dart';
+import '../screens/sound_library.dart';
 import '../screens/practice.dart' show nwsbSlot;
 import '../screens/practice_player.dart';
 import '../screens/splash.dart';
@@ -256,13 +263,15 @@ class _TabletFrameState extends State<TabletFrame> {
     var panel = _panelFor();
     // Room for a right column: the page keeps at least 460 (a 1024 landscape
     // tablet gets one, like the reference).
-    if (kind != TabletWidth.wide || w - side - gap - panelW < 460)
+    if (kind != TabletWidth.wide || w - side - gap * 2 - panelW < 460)
       panel = _Panel.none;
     final hasPanel = panel != _Panel.none;
     final top = mq.padding.top + gap;
     final bottom = mq.padding.bottom + gap;
-    final big = w - side - gap - mq.padding.right;
-    final centreW = big - (hasPanel ? panelW : 0);
+    // side | gap | page | [gap | right column] | trailing inset.
+    // Each column is its own glass wrapper (Ribon, Dec 2).
+    final centreW =
+        w - side - gap - mq.padding.right - (hasPanel ? gap + panelW : 0);
     // Pages without a right column keep a reading width in the middle.
     // The swipe-up view lays out its own Up next and now-playing card side by
     // side, so it gets the whole panel.
@@ -290,7 +299,6 @@ class _TabletFrameState extends State<TabletFrame> {
       viewInsets: mq.viewInsets.copyWith(
           bottom: (mq.viewInsets.bottom - bottom).clamp(0.0, double.infinity)),
     );
-    const r = 28.0;
     return TabletScope(
       width: kind,
       framed: true,
@@ -301,79 +309,66 @@ class _TabletFrameState extends State<TabletFrame> {
           children: [
             SizedBox(
               width: side,
-              child: Material(
-                type: MaterialType.transparency,
-                child: kind == TabletWidth.wide
-                    ? TabletSidebar(navigatorKey: widget.navigatorKey)
-                    : TabletRail(navigatorKey: widget.navigatorKey),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                    kind == TabletWidth.wide ? 10 : 6, top, 0, bottom),
+                child: _FrameGlass(
+                  key: const ValueKey('tablet-side-glass'),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: kind == TabletWidth.wide
+                        ? TabletSidebar(
+                            navigatorKey: widget.navigatorKey,
+                            fillToday: !hasPanel,
+                          )
+                        : TabletRail(
+                            navigatorKey: widget.navigatorKey,
+                            fillToday: !hasPanel,
+                          ),
+                  ),
+                ),
               ),
             ),
+            const SizedBox(width: gap),
             SizedBox(
-              width: big,
+              width: centreW,
               child: Padding(
                 padding: EdgeInsets.only(top: top, bottom: bottom),
-                // One big rounded glass panel: the page, then the right column.
-                child: DecoratedBox(
+                // The page's glass wrapper is unchanged (Ribon: do not
+                // change the page glassmorphism backdrop).
+                child: _FrameGlass(
                   key: const ValueKey('tablet-panel'),
-                  position: DecorationPosition.foreground,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(r),
-                    border: Border.all(color: HeroGlassRecipe.line),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(r),
-                    child: DecoratedBox(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFF111A2E),
-                            Color(0xFF0A0F1C),
-                            Color(0xFF0C0E16)
-                          ],
-                        ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        textDirection: TextDirection.ltr,
-                        children: [
-                          SizedBox(
-                            width: centreW,
-                            child: ColoredBox(
-                              // The Normal home is a light page: its column
-                              // and the space beside it are one surface.
-                              color: lightHome
-                                  ? NwsbColors.surface
-                                  : Colors.transparent,
-                              child: Center(
-                                child: SizedBox(
-                                  key: const ValueKey('tablet-centre'),
-                                  width: pageW,
-                                  child: MediaQuery(data: inner, child: host),
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (hasPanel)
-                            SizedBox(
-                              width: panelW,
-                              child: Material(
-                                type: MaterialType.transparency,
-                                child: panel == _Panel.player
-                                    ? TabletPlayerPanel(
-                                        state: TabletShellGate.player.value!)
-                                    : TabletRightPanel(
-                                        navigatorKey: widget.navigatorKey),
-                              ),
-                            ),
-                        ],
-                      ),
+                  light: lightHome,
+                  child: Center(
+                    child: SizedBox(
+                      key: const ValueKey('tablet-centre'),
+                      width: pageW,
+                      child: MediaQuery(data: inner, child: host),
                     ),
                   ),
                 ),
               ),
             ),
+            if (hasPanel) ...[
+              const SizedBox(width: gap),
+              SizedBox(
+                width: panelW,
+                child: Padding(
+                  padding: EdgeInsets.only(top: top, bottom: bottom),
+                  child: _FrameGlass(
+                    key: const ValueKey('tablet-right-glass'),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: panel == _Panel.player
+                          ? TabletPlayerPanel(
+                              state: TabletShellGate.player.value!)
+                          : TabletRightPanel(
+                              navigatorKey: widget.navigatorKey),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -524,7 +519,7 @@ class TabletPane extends StatelessWidget {
 
 // ─────────────────────────────── sidebar ───────────────────────────────
 
-/// The frame's backdrop: NowssB deep with a faint navy wash.
+/// The frame's backdrop: solid black behind the glass columns.
 class _FrameBackdrop extends StatelessWidget {
   const _FrameBackdrop({required this.child});
   final Widget child;
@@ -532,11 +527,51 @@ class _FrameBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: const BoxDecoration(
-          // Solid black behind the side menu / rail (Ribon, Dec 1).
           color: Color(0xFF000000),
         ),
         child: child,
       );
+}
+
+/// The same rounded glass wrapper the page sits in: 28px corners, the
+/// hairline, and the deep gradient (or the light Normal-home fill).
+class _FrameGlass extends StatelessWidget {
+  const _FrameGlass({super.key, required this.child, this.light = false});
+  final Widget child;
+  final bool light;
+  static const double radius = 28;
+
+  @override
+  Widget build(BuildContext context) {
+    const r = radius;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(r),
+        border: Border.all(color: HeroGlassRecipe.line),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(r),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: light ? NwsbColors.surface : null,
+            gradient: light
+                ? null
+                : const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF111A2E),
+                      Color(0xFF0A0F1C),
+                      Color(0xFF0C0E16)
+                    ],
+                  ),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
 }
 
 class _ProfileInfo extends ChangeNotifier {
@@ -570,8 +605,11 @@ class _ProfileInfo extends ChangeNotifier {
 }
 
 class TabletSidebar extends StatefulWidget {
-  const TabletSidebar({super.key, required this.navigatorKey});
+  const TabletSidebar({super.key, required this.navigatorKey, this.fillToday = false});
   final GlobalKey<NavigatorState> navigatorKey;
+  /// When there is no right column, the leftover height under the nav
+  /// holds today's word, streak, coins and shortcuts.
+  final bool fillToday;
 
   @override
   State<TabletSidebar> createState() => _TabletSidebarState();
@@ -605,36 +643,50 @@ class _TabletSidebarState extends State<TabletSidebar> {
           _ProfileHead(onTap: () => _open(key, _tabs.last)),
           const SizedBox(height: 18),
           Expanded(
-            child: ListView(
+            child: CustomScrollView(
               key: const ValueKey('tablet-sidebar-list'),
-              padding: EdgeInsets.zero,
-              children: [
-                const _Eyebrow('Menu'),
-                ValueListenableBuilder<int>(
-                  valueListenable: TabletShellGate.tab,
-                  builder: (_, tab, __) => Column(children: [
-                    for (final t in _tabs)
-                      _SideRow(
-                        key: ValueKey('tablet-side-${t.id}'),
-                        icon: t.icon,
-                        label: t.label,
-                        active: t.tab == tab,
-                        onTap: () => _open(key, t),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _Eyebrow('Menu'),
+                      ValueListenableBuilder<int>(
+                        valueListenable: TabletShellGate.tab,
+                        builder: (_, tab, __) => Column(children: [
+                          for (final t in _tabs)
+                            _SideRow(
+                              key: ValueKey('tablet-side-${t.id}'),
+                              icon: t.icon,
+                              label: t.label,
+                              active: t.tab == tab,
+                              onTap: () => _open(key, t),
+                            ),
+                        ]),
                       ),
-                  ]),
-                ),
-                const SizedBox(height: 14),
-                const _Eyebrow('Library'),
-                for (final t in _libraryItems().where((i) =>
-                    const {'sound', 'science', 'settings'}.contains(i.id)))
-                  _SideRow(
-                    key: ValueKey('tablet-side-${t.id}'),
-                    icon: t.icon,
-                    label: t.label,
-                    onTap: () => _open(key, t),
+                      const SizedBox(height: 14),
+                      const _Eyebrow('Library'),
+                      for (final t in _libraryItems().where((i) =>
+                          const {'sound', 'science', 'settings'}.contains(i.id)))
+                        _SideRow(
+                          key: ValueKey('tablet-side-${t.id}'),
+                          icon: t.icon,
+                          label: t.label,
+                          onTap: () => _open(key, t),
+                        ),
+                      // Ribon has both homes: the Normal / NowssB switch stays.
+                      const _HomeModeSwitch(),
+                    ],
                   ),
-                // Ribon has both homes: the Normal / NowssB switch stays.
-                const _HomeModeSwitch(),
+                ),
+                if (widget.fillToday)
+                  SliverPadding(
+                    padding: const EdgeInsets.only(top: 14),
+                    sliver: SliverToBoxAdapter(
+                      child: _TabletTodayColumn(
+                          navigatorKey: key, compact: true),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -1076,8 +1128,9 @@ class _SideMiniPlayer extends StatelessWidget {
 // ─────────────────────────────── rail ───────────────────────────────
 
 class TabletRail extends StatelessWidget {
-  const TabletRail({super.key, required this.navigatorKey});
+  const TabletRail({super.key, required this.navigatorKey, this.fillToday = false});
   final GlobalKey<NavigatorState> navigatorKey;
+  final bool fillToday;
 
   @override
   Widget build(BuildContext context) {
@@ -1097,35 +1150,46 @@ class TabletRail extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Expanded(
-          child: ListView(
+          child: CustomScrollView(
             key: const ValueKey('tablet-rail-list'),
-            padding: EdgeInsets.zero,
-            children: [
-              ValueListenableBuilder<int>(
-                valueListenable: TabletShellGate.tab,
-                builder: (_, tab, __) => Column(children: [
-                  for (final t in _tabs)
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(children: [
+                  ValueListenableBuilder<int>(
+                    valueListenable: TabletShellGate.tab,
+                    builder: (_, tab, __) => Column(children: [
+                      for (final t in _tabs)
+                        _RailButton(
+                          key: ValueKey('tablet-side-${t.id}'),
+                          icon: t.icon,
+                          label: t.label,
+                          active: t.tab == tab,
+                          onTap: () => _open(key, t),
+                        ),
+                    ]),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                    child: Divider(height: 1, color: Color(0x22FFFFFF)),
+                  ),
+                  for (final t in lib)
                     _RailButton(
                       key: ValueKey('tablet-side-${t.id}'),
                       icon: t.icon,
-                      label: t.label,
-                      active: t.tab == tab,
+                      label: t.id == 'sound' ? 'Sounds' : 'Settings',
                       onTap: () => _open(key, t),
                     ),
+                  const _HomeModeSwitch(compact: true),
                 ]),
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                child: Divider(height: 1, color: Color(0x22FFFFFF)),
-              ),
-              for (final t in lib)
-                _RailButton(
-                  key: ValueKey('tablet-side-${t.id}'),
-                  icon: t.icon,
-                  label: t.id == 'sound' ? 'Sounds' : 'Settings',
-                  onTap: () => _open(key, t),
+              if (fillToday)
+                SliverPadding(
+                  padding: const EdgeInsets.only(top: 8),
+                  sliver: SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _TabletTodayRail(navigatorKey: key),
+                  ),
                 ),
-              const _HomeModeSwitch(compact: true),
             ],
           ),
         ),
@@ -1223,7 +1287,490 @@ class _RailMiniPlayer extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────── right panel ───────────────────────────────
+// ─────────────────────────────── today pane ───────────────────────────────
+
+void _pushPage(GlobalKey<NavigatorState> key, Widget page) {
+  final nav = key.currentState;
+  if (nav == null) return;
+  AppHaptics.selection();
+  nav.push(MaterialPageRoute<void>(builder: (_) => page));
+}
+
+void _goTab(GlobalKey<NavigatorState> key, int tab) {
+  final ctx = key.currentState?.overlay?.context ?? key.currentContext;
+  if (ctx == null) return;
+  AppHaptics.selection();
+  NavScope.goTo(ctx, tab);
+}
+
+int _todayMinutes() {
+  final today = DateTime.now();
+  final ymd =
+      '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+  var seconds = 0;
+  for (final session in PracticeProgress.instance.sessionsSnapshot) {
+    if (session['date'] != ymd) continue;
+    final duration = session['durationSec'];
+    if (duration is num && duration > 0) seconds += duration.round();
+  }
+  return (seconds / 60).round();
+}
+
+Word? _todaysWord() =>
+    HomeWidgetSync.wordFor(DateTime.now(), ContentStore.instance.library);
+
+final _todayDeps = Listenable.merge([
+  _nowDeps,
+  PracticeProgress.instance,
+  EconomyMirror.instance,
+]);
+
+/// Today's word, streak, minutes, coins, optional top words / now playing,
+/// and shortcuts. All figures are live; empty values show as zero, not
+/// made-up numbers. Used in the right glass column and, when that column
+/// is off, under the nav in the side menu.
+class _TabletTodayColumn extends StatelessWidget {
+  const _TabletTodayColumn({
+    super.key,
+    required this.navigatorKey,
+    this.compact = false,
+    this.includeTopWords = false,
+    this.includeNowPlaying = false,
+  });
+  final GlobalKey<NavigatorState> navigatorKey;
+  final bool compact;
+  final bool includeTopWords;
+  final bool includeNowPlaying;
+
+  @override
+  Widget build(BuildContext context) {
+    final key = navigatorKey;
+    return ListenableBuilder(
+      listenable: _todayDeps,
+      builder: (context, _) {
+        final n = _NowState.read();
+        final lead = n.word;
+        final top = includeTopWords ? _topWords().take(3).toList() : const <Word>[];
+        final today = _todaysWord();
+        final streak = PracticeProgress.instance.streak;
+        final minutes = _todayMinutes();
+        final sessions = PracticeProgress.instance.todaySessions;
+        final coins = EconomyMirror.instance.coins;
+        final pad = compact
+            ? const EdgeInsets.fromLTRB(8, 4, 8, 8)
+            : const EdgeInsets.fromLTRB(10, 12, 10, 12);
+        return Padding(
+          padding: pad,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _TodayWordTile(word: today, navigatorKey: key),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: _StatTile(
+                    key: const ValueKey('tablet-side-streak'),
+                    icon: Icons.local_fire_department_rounded,
+                    value: '$streak',
+                    label: 'Day streak',
+                    hint: streak == 0 ? 'Start today' : 'In a row',
+                    onTap: () => _pushPage(key, const TodayProgressScreen()),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _StatTile(
+                    key: const ValueKey('tablet-side-minutes'),
+                    icon: Icons.schedule_rounded,
+                    value: '${minutes}m',
+                    label: 'Minutes today',
+                    hint: sessions == 0
+                        ? 'No session yet'
+                        : '$sessions ${sessions == 1 ? 'session' : 'sessions'}',
+                    onTap: () => _goTab(key, 1),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              _CoinsTile(coins: coins, onTap: () => _pushPage(key, const CoinsScreen())),
+              if (includeNowPlaying && lead != null) ...[
+                const SizedBox(height: 10),
+                _NowPlayingCard(
+                  key: const ValueKey('tablet-now-playing'),
+                  word: lead,
+                  art: playerCoverArtFor(lead, n.index),
+                  line: n.title,
+                  index: n.index,
+                  count: n.words.length,
+                  playing: n.playing,
+                  onOpen: () => _openPlayer(key),
+                  onPrev: () => _sessionPrev(key, n),
+                  onToggle: () => _sessionToggle(key, n),
+                  onNext: () => _sessionNext(key, n),
+                ),
+              ],
+              const SizedBox(height: 10),
+              _QuickShortcuts(navigatorKey: key),
+              if (top.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const _PanelHead('Top words'),
+                for (var i = 0; i < top.length; i++)
+                  _TopRow(
+                    key: ValueKey('tablet-top-${top[i].key}'),
+                    word: top[i],
+                    art: playerCoverArtFor(top[i], i),
+                    stat: '',
+                    stats: _topStats(top[i]),
+                    onTap: () {
+                      final nav = key.currentState;
+                      if (nav == null) return;
+                      AppHaptics.selection();
+                      nav.push(MaterialPageRoute<void>(
+                        builder: (_) => PracticePlayerScreen(
+                            words: [top[i]], title: top[i].word, showIntro: false),
+                      ));
+                    },
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    key: const ValueKey('tablet-top-more'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _goTab(key, 1),
+                    child: const Padding(
+                      padding: EdgeInsets.fromLTRB(6, 2, 6, 4),
+                      child: Text('See more',
+                          style: TextStyle(
+                              color: Color(0x8CFFFFFF),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Narrow rail: today's word cover, streak and coins, each a real control.
+class _TabletTodayRail extends StatelessWidget {
+  const _TabletTodayRail({required this.navigatorKey});
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final key = navigatorKey;
+    return ListenableBuilder(
+      listenable: _todayDeps,
+      builder: (context, _) {
+        final today = _todaysWord();
+        final streak = PracticeProgress.instance.streak;
+        final coins = EconomyMirror.instance.coins;
+        return Column(
+          children: [
+            if (today != null)
+              GestureDetector(
+                key: const ValueKey('tablet-today-word'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  AppHaptics.selection();
+                  key.currentState?.push(MaterialPageRoute<void>(
+                    builder: (_) => PracticePlayerScreen(
+                        words: [today], title: "Today's word", showIntro: false),
+                  ));
+                },
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: TabletArt(playerCoverArtFor(today, 0)),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(today.word,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700)),
+                ]),
+              ),
+            const SizedBox(height: 10),
+            _RailStat(
+              key: const ValueKey('tablet-side-streak'),
+              icon: Icons.local_fire_department_rounded,
+              value: '$streak',
+              onTap: () => _pushPage(key, const TodayProgressScreen()),
+            ),
+            const SizedBox(height: 8),
+            _RailStat(
+              key: const ValueKey('tablet-side-coins'),
+              icon: Icons.monetization_on_outlined,
+              value: '$coins',
+              onTap: () => _pushPage(key, const CoinsScreen()),
+            ),
+            const Spacer(),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _RailStat extends StatelessWidget {
+  const _RailStat({super.key, required this.icon, required this.value, required this.onTap});
+  final IconData icon;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: TabletPane(
+        radius: 12,
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 16, color: Colors.white),
+          const SizedBox(height: 2),
+          Text(value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _TodayWordTile extends StatelessWidget {
+  const _TodayWordTile({required this.word, required this.navigatorKey});
+  final Word? word;
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = word;
+    return GestureDetector(
+      key: const ValueKey('tablet-today-word'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (w == null) {
+          _goTab(navigatorKey, 2);
+          return;
+        }
+        AppHaptics.selection();
+        navigatorKey.currentState?.push(MaterialPageRoute<void>(
+          builder: (_) => PracticePlayerScreen(
+              words: [w], title: "Today's word", showIntro: false),
+        ));
+      },
+      child: TabletPane(
+        radius: 16,
+        padding: const EdgeInsets.all(8),
+        child: Row(children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 56,
+              height: 56,
+              child: w == null
+                  ? const ColoredBox(
+                      color: Color(0x22FFFFFF),
+                      child: Icon(Icons.menu_book_rounded, color: Colors.white))
+                  : TabletArt(playerCoverArtFor(w, 0)),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text("Today's word",
+                    style: TextStyle(
+                        color: Color(0x8CFFFFFF),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(
+                  w?.word ?? 'Open the Library',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800),
+                ),
+                if (w != null && HomeWidgetSync.lineFor(w).isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(HomeWidgetSync.lineFor(w),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: Color(0x8CFFFFFF), fontSize: 11)),
+                ],
+              ],
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    super.key,
+    required this.icon,
+    required this.value,
+    required this.label,
+    required this.hint,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String value;
+  final String label;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: TabletPane(
+        radius: 16,
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: Colors.white),
+            const SizedBox(height: 6),
+            Text(value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 1),
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: Color(0xB3FFFFFF), fontSize: 10.5, fontWeight: FontWeight.w600)),
+            Text(hint,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Color(0x8CFFFFFF), fontSize: 10)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CoinsTile extends StatelessWidget {
+  const _CoinsTile({required this.coins, required this.onTap});
+  final int coins;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: const ValueKey('tablet-side-coins'),
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: TabletPane(
+        radius: 16,
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        child: Row(children: [
+          const Icon(Icons.monetization_on_outlined, color: Colors.white, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('$coins',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                const Text('Coins',
+                    style: TextStyle(
+                        color: Color(0x8CFFFFFF),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: Color(0x8CFFFFFF), size: 20),
+        ]),
+      ),
+    );
+  }
+}
+
+class _QuickShortcuts extends StatelessWidget {
+  const _QuickShortcuts({required this.navigatorKey});
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget chip(String id, IconData icon, String label, VoidCallback onTap) =>
+        Expanded(
+          child: GestureDetector(
+            key: ValueKey('tablet-shortcut-$id'),
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: TabletPane(
+              radius: 14,
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon, size: 16, color: Colors.white),
+                const SizedBox(height: 4),
+                Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          ),
+        );
+    final key = navigatorKey;
+    return Row(
+      key: const ValueKey('tablet-side-shortcuts'),
+      children: [
+        chip('practice', Icons.self_improvement_rounded, 'Practice',
+            () => _goTab(key, 1)),
+        const SizedBox(width: 6),
+        chip('tasks', Icons.check_circle_outline_rounded, 'Tasks',
+            () => _pushPage(key, const DailyTasksPage())),
+        const SizedBox(width: 6),
+        chip('sounds', Icons.graphic_eq_rounded, 'Sounds',
+            () => _pushPage(key, const SoundLibraryScreen())),
+        const SizedBox(width: 6),
+        chip('coins', Icons.monetization_on_outlined, 'Coins',
+            () => _pushPage(key, const CoinsScreen())),
+      ],
+    );
+  }
+}
+
 
 class _PanelHead extends StatelessWidget {
   const _PanelHead(this.title, {this.onMore});
@@ -1273,83 +1820,18 @@ class TabletRightPanel extends StatelessWidget {
   const TabletRightPanel({super.key, required this.navigatorKey});
   final GlobalKey<NavigatorState> navigatorKey;
 
-  void _playWord(Word w) {
-    final nav = navigatorKey.currentState;
-    if (nav == null) return;
-    AppHaptics.selection();
-    nav.push(MaterialPageRoute<void>(
-      builder: (_) =>
-          PracticePlayerScreen(words: [w], title: w.word, showIntro: false),
-    ));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
-    final key = navigatorKey;
-    return ListenableBuilder(
-      listenable: _nowDeps,
-      builder: (context, _) {
-        final n = _NowState.read();
-        final lead = n.word;
-        final top = _topWords().take(3).toList();
-        return LayoutBuilder(builder: (context, c) {
-          return ListView(
-            key: const ValueKey('tablet-right-panel'),
-            padding: EdgeInsets.fromLTRB(
-                4, pad.top + 20, 18 + pad.right, pad.bottom + 18),
-            children: [
-              if (top.isNotEmpty) ...[
-                const _PanelHead('Top words'),
-                for (var i = 0; i < top.length; i++)
-                  _TopRow(
-                    key: ValueKey('tablet-top-${top[i].key}'),
-                    word: top[i],
-                    art: playerCoverArtFor(top[i], i),
-                    stat: '',
-                    stats: _topStats(top[i]),
-                    onTap: () => _playWord(top[i]),
-                  ),
-                // The reference's "See More" sits under the list.
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: GestureDetector(
-                    key: const ValueKey('tablet-top-more'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      final ctx = key.currentState?.overlay?.context;
-                      if (ctx != null) NavScope.goTo(ctx, 1);
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.fromLTRB(6, 2, 6, 4),
-                      child: Text('See more',
-                          style: TextStyle(
-                              color: Color(0x8CFFFFFF),
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-              ],
-              if (lead != null)
-                _NowPlayingCard(
-                  key: const ValueKey('tablet-now-playing'),
-                  word: lead,
-                  art: playerCoverArtFor(lead, n.index),
-                  line: n.title,
-                  index: n.index,
-                  count: n.words.length,
-                  playing: n.playing,
-                  onOpen: () => _openPlayer(key),
-                  onPrev: () => _sessionPrev(key, n),
-                  onToggle: () => _sessionToggle(key, n),
-                  onNext: () => _sessionNext(key, n),
-                ),
-            ],
-          );
-        });
-      },
+    return ListView(
+      key: const ValueKey('tablet-right-panel'),
+      padding: EdgeInsets.zero,
+      children: [
+        _TabletTodayColumn(
+          navigatorKey: navigatorKey,
+          includeTopWords: true,
+          includeNowPlaying: true,
+        ),
+      ],
     );
   }
 }
