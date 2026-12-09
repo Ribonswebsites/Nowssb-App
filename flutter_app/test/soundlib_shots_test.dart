@@ -136,7 +136,7 @@ void main() {
     await shotHost(
         t,
         GlassSection(
-          title: 'Trending songs for you',
+          title: 'Trending words for you',
           subline: 'Pick up where you left off',
           trailing: GlassPill(label: 'Play all', onTap: () {}),
           child: GlassNowPlayingGrid(

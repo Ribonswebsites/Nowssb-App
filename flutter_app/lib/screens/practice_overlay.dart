@@ -21,6 +21,7 @@ import 'dart:typed_data';
 
 import '../data/models.dart';
 import '../data/settings.dart';
+import '../features/economy/coin_collect.dart' show PendingCoins;
 import '../features/economy/economy_api.dart';
 import '../features/economy/reward_fx.dart' show reportEarn;
 import '../data/word_devanagari.dart';
@@ -181,6 +182,8 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   Timer? _clock;
   String? _takePath;
   bool _holding = false;
+  bool _taking = false;
+  bool _holdSyncQueued = false;
   // Client reference takes (WAV bytes). null = still loading.
   List<Uint8List>? _refs;
   PronunciationResult? _result;
@@ -309,6 +312,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     _spin.dispose();
     _sayClock.dispose();
     _drop.dispose();
+    PendingCoins.instance.releasePopup(this);
     super.dispose();
   }
 
@@ -900,6 +904,25 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
 
   @override
   Widget build(BuildContext context) {
+    // While a recording take is running (3-2-1 to the result), the +coins
+    // card waits. The hold is applied after this frame, never inside build.
+    _taking = _busy ||
+        _holding ||
+        _status == _PracticeStatus.listening ||
+        _status == _PracticeStatus.recording ||
+        _status == _PracticeStatus.processing;
+    if (!_holdSyncQueued) {
+      _holdSyncQueued = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _holdSyncQueued = false;
+        if (!mounted) return;
+        if (_taking) {
+          PendingCoins.instance.holdPopup(this);
+        } else {
+          PendingCoins.instance.releasePopup(this);
+        }
+      });
+    }
     assert(widget.video.isNotEmpty || widget.video.isEmpty);
     return Material(
       color: Colors.transparent,
@@ -1099,11 +1122,7 @@ class _WordBreakTab extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const AppThinkingLoader(
-              size: 48,
-              state: OrbState.composing,
-              circlePad: 8,
-            ),
+            const _SilverWaves(size: 56),
             const SizedBox(width: 14),
             if (karaoke != null)
               Expanded(
@@ -1324,7 +1343,13 @@ class _BlackTab extends StatelessWidget {
                     child: child,
                   ),
                 ),
-                child: centre ?? const _OrbFilm(),
+                child: centre ??
+                    const AppThinkingLoader(
+                      key: ValueKey('practice-idle-composing'),
+                      size: 100,
+                      state: OrbState.composing,
+                      circlePad: 6,
+                    ),
               ),
             ),
           ),
@@ -1506,7 +1531,7 @@ class _ActionRow extends StatelessWidget {
   }
 }
 
-/// Glowing sphere loop. Circular clip, no chrome, black plate matches the tab.
+/// Glowing sphere loop (the Listening orb). Circular clip, no chrome, no disc.
 class _OrbFilm extends StatelessWidget {
   const _OrbFilm({super.key, this.size = 112});
 
@@ -1522,8 +1547,10 @@ class _OrbFilm extends StatelessWidget {
         child: ClipOval(
           child: ColoredBox(
             color: Colors.black,
+            // The clip has a wide black margin round the sphere: scale up so
+            // the sphere fills the circle edge to edge, no black ring.
             child: Transform.scale(
-              scale: 1.16,
+              scale: 1.72,
               child: const NwsbVideo(
                 asset: _practiceOrbClip,
                 fit: BoxFit.cover,
@@ -1578,7 +1605,7 @@ class _ListeningOrbState extends State<_ListeningOrb> with SingleTickerProviderS
 
   @override
   Widget build(BuildContext context) {
-    final glow = 0.12 + 0.38 * _amp;
+    // Same size and look as the idle orb: no disc, no glow, no shadow.
     return SizedBox(
       key: const ValueKey('practice-listening'),
       width: 168,
@@ -1586,20 +1613,38 @@ class _ListeningOrbState extends State<_ListeningOrb> with SingleTickerProviderS
       child: Center(
         child: Transform.scale(
           scale: 1.0 + 0.10 * _amp,
-          child: Container(
-            width: 148,
-            height: 148,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Color.fromRGBO(180, 200, 255, glow),
-                  blurRadius: 22 + 36 * _amp,
-                  spreadRadius: 2 + 8 * _amp,
-                ),
-              ],
+          child: const _OrbFilm(size: 112, key: ValueKey('practice-live-orb')),
+        ),
+      ),
+    );
+  }
+}
+
+/// Small silver-waves loop (CC0, ImmerGround) in a round black plate for the
+/// word card's left slot. Still mode shows the poster frame.
+class _SilverWaves extends StatelessWidget {
+  const _SilverWaves({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: SizedBox(
+        key: const ValueKey('practice-card-silver-waves'),
+        width: size,
+        height: size,
+        child: ClipOval(
+          child: ColoredBox(
+            color: Colors.black,
+            child: const NwsbVideo(
+              asset: 'assets/video/silver-waves.mp4',
+              fit: BoxFit.cover,
+              priority: ClipPriority.feature,
+              loop: true,
+              autoplay: true,
+              showPoster: true,
+              slot: 'practice_overlay.SilverWaves',
             ),
-            child: const _OrbFilm(size: 148, key: ValueKey('practice-live-orb')),
           ),
         ),
       ),

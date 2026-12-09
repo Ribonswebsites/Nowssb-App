@@ -473,3 +473,9 @@ One photograph per Store word / meaning page, chosen so it shows what the word m
 | `word_photos/woman.webp` | [Portrait of Woman with Short Hair in Black and White](https://www.pexels.com/photo/18890524/) | Alexander Krivitskiy |
 | `word_photos/worship.webp` | [Priest Performing Aarti at Pashupatinath Temple](https://www.pexels.com/photo/40911285/) | Govind Rai |
 | `word_photos/zenith.webp` | [Sunrise Over Clouds in Gomi, Guria, Georgia](https://www.pexels.com/photo/37564202/) | MuffinLand |
+
+## Practice word-card animation — `assets/video/silver-waves.mp4` (Dec 4 2026)
+
+| Asset | Source | Licence |
+|---|---|---|
+| `video/silver-waves.mp4` and `silver-waves-poster.webp` | "Waves, Arctic" free VJ loop by ImmerGround, [immerground.com/loops](https://immerground.com/loops) (file `immerground-thermal-waves-arctic-1080p.mp4`). Cropped to the centre, scaled to 288 px, turned to silver-white on black with a soft glow, re-encoded H.264 (about 530 KB) | CC0 1.0 (no credit needed; credited anyway) |

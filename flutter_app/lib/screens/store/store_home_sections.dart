@@ -336,8 +336,8 @@ class _RecommendedCard extends StatelessWidget {
         width: 220,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0x22FFFFFF)),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0x22FFFFFF)),),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           fit: StackFit.expand,

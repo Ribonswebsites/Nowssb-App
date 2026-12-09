@@ -417,7 +417,7 @@ void main() {
         // Every other section is still there.
         for (final title in [
           'Quick picks',
-          'Trending songs for you',
+          'Trending words for you',
           'Browse by category',
           'Collections',
           "Today's Global Hits",

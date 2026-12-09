@@ -42,3 +42,9 @@ Lottie gallery, added in c5564e52 as "NowssB gold recolor") have no source
 URL or licence on record. They are not part of the editor's animation
 library. Trace their origin and licence and record them here, or replace
 them.
+
+## Practice word-card animation (`assets/video/silver-waves.mp4`)
+
+| What | Source | Licence |
+|---|---|---|
+| Silver waves loop on the Practice word card | "Waves, Arctic" free VJ loop by ImmerGround, [immerground.com/loops](https://immerground.com/loops), cropped and re-encoded | CC0 1.0 |

@@ -723,13 +723,12 @@ class _Avatar extends StatelessWidget {
       size: size,
       openProfile: false,
       backgroundColor: Colors.white,
-      borderRadius: BorderRadius.circular(size * 0.28),
       semanticLabel: 'Profile photo',
     );
   }
 }
 
-/// Rounded-square avatar, "Hi!" and the name in bold.
+/// Round avatar, "Hi!" and the name in bold.
 class _ProfileHead extends StatelessWidget {
   const _ProfileHead({required this.onTap});
   final VoidCallback onTap;

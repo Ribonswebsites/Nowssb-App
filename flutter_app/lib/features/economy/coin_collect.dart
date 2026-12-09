@@ -128,6 +128,21 @@ class PendingCoins extends ChangeNotifier {
   Future<void>? _loading;
   bool _showing = false;
   bool busy = false;
+
+  /// Screens that are in the middle of a recording take ask for the collect
+  /// popup to wait. Coins are still earned and kept; only the popup is held
+  /// until every holder lets go (the take has finished).
+  final Set<Object> _holders = {};
+  bool get popupHeld => _holders.isNotEmpty;
+
+  void holdPopup(Object who) => _holders.add(who);
+
+  void releasePopup(Object who) {
+    if (!_holders.remove(who) || _holders.isNotEmpty) return;
+    if (items.isEmpty) return;
+    // The take is over: the card may come now.
+    scheduleMicrotask(() => unawaited(show()));
+  }
   /// Snapshot taken at the start of a credit, used only after it confirms.
   int? _balanceBefore;
   CoinDay? _dayBefore;
@@ -303,7 +318,7 @@ class PendingCoins extends ChangeNotifier {
   }
 
   void _retryLater({bool includeSnoozed = false, bool asked = false}) {
-    if (RewardOverlay.quiet || _retries >= 40) return;
+    if (RewardOverlay.quiet || popupHeld || _retries >= 40) return;
     _retries++;
     _retry?.cancel();
     _retry = Timer(const Duration(milliseconds: 600),
@@ -343,14 +358,14 @@ class PendingCoins extends ChangeNotifier {
     await _load();
     List<PendingEarn> due() => [for (final e in items) if (includeSnoozed || !_snoozed.contains(e.id)) e];
     // Widget tests switch plays off: no gate waits or retries to leave behind.
-    if (due().isEmpty || _showing || RewardOverlay.quiet || (RewardOverlay.adminSilenced && !asked)) return;
+    if (due().isEmpty || _showing || popupHeld || RewardOverlay.quiet || (RewardOverlay.adminSilenced && !asked)) return;
     _showing = true;
     Future<int>? collecting;
     List<PendingEarn> shown = const [];
     var played = false;
     try {
       await _whenClear();
-      if (due().isEmpty) return;
+      if (due().isEmpty || popupHeld) return;
       shown = due();
       await RewardOverlay.enqueue((nav) async {
         played = true;

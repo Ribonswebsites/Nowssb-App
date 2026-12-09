@@ -291,7 +291,8 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    EditableLabel('enter_curve_stage.EnterCurveStage',
+                    EditableLabel(
+                      'enter_curve_stage.EnterCurveStage',
                       "Today's offer",
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -302,7 +303,8 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
                       ),
                     ),
                     SizedBox(height: 4),
-                    EditableLabel('enter_curve_stage.EnterCurveStage',
+                    EditableLabel(
+                      'enter_curve_stage.EnterCurveStage',
                       'A featured healing word for mind and body.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -313,7 +315,8 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
                       ),
                     ),
                     SizedBox(height: 6),
-                    EditableLabel('enter_curve_stage.EnterCurveStage',
+                    EditableLabel(
+                      'enter_curve_stage.EnterCurveStage',
                       'Tap Shop Now to claim today’s frequency.',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -333,7 +336,8 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
         Expanded(
           child: words.isEmpty
               ? const Center(
-                  child: EditableLabel('enter_curve_stage.EnterCurveStage',
+                  child: EditableLabel(
+                    'enter_curve_stage.EnterCurveStage',
                     'Words will appear here in a moment.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 13),
@@ -461,7 +465,8 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
                       Icon(Icons.shopping_cart_outlined,
                           size: 14, color: Color(0xFF1A1A2E)),
                       SizedBox(width: 6),
-                      EditableLabel('enter_curve_stage.EnterCurveStage',
+                      EditableLabel(
+                        'enter_curve_stage.EnterCurveStage',
                         'Shop Now',
                         style: TextStyle(
                           fontSize: 12,
@@ -488,7 +493,8 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
           child: Column(
             children: [
-              const EditableLabel('enter_curve_stage.EnterCurveStage',
+              const EditableLabel(
+                'enter_curve_stage.EnterCurveStage',
                 'NowssB.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -797,7 +803,6 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
       height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0x66FFFFFF), width: 1.1),
         boxShadow: const [
           BoxShadow(
             color: Color(0x88000000),
@@ -806,6 +811,10 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
           ),
         ],
       ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0x66FFFFFF), width: 1.1),
+      ),
       clipBehavior: Clip.antiAlias,
       child: EditableImage.asset(
         asset,
@@ -813,7 +822,7 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
         filterQuality: FilterQuality.medium,
         errorBuilder: (_, __, ___) =>
             const ColoredBox(color: Color(0xFF111111)),
-            slot: 'enter_curve_stage.EnterCurveStage',
+        slot: 'enter_curve_stage.EnterCurveStage',
       ),
     );
   }
@@ -827,7 +836,6 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
         height: height,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0x66FFFFFF), width: 1.1),
           boxShadow: const [
             BoxShadow(
               color: Color(0x88000000),
@@ -835,6 +843,10 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
               offset: Offset(0, 8),
             ),
           ],
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: const Color(0x66FFFFFF), width: 1.1),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -847,7 +859,7 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
               filterQuality: FilterQuality.medium,
               errorBuilder: (_, __, ___) =>
                   const ColoredBox(color: Color(0xFF111111)),
-                  slot: 'enter_curve_stage.EnterCurveStage',
+              slot: 'enter_curve_stage.EnterCurveStage',
             ),
             Positioned(
               top: 6,
@@ -922,7 +934,8 @@ class _WhiteEnter extends StatelessWidget {
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            EditableLabel('enter_curve_stage.WhiteEnter',
+            EditableLabel(
+              'enter_curve_stage.WhiteEnter',
               'Enter',
               style: TextStyle(
                 color: Colors.black,

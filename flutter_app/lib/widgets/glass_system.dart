@@ -206,8 +206,8 @@ class GlassCardD extends StatelessWidget {
         margin: const EdgeInsets.only(right: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white24),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white24),),
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [

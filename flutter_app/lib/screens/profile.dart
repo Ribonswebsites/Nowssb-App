@@ -674,30 +674,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           child: Column(
             children: [
-              Container(
+              // The picture fills its circle edge to edge: no ring, no gap.
+              SizedBox(
+                key: const ValueKey('profile-progress-art'),
                 width: 148,
                 height: 148,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0x88FFFFFF), width: 2),
+                child: ClipOval(
+                  child: slide.art.startsWith('http') || slide.art.startsWith('file:')
+                      ? (slide.art.startsWith('file:')
+                          ? Image.file(File(slide.art.substring(5)), fit: BoxFit.cover, width: 148, height: 148)
+                          : CachedNetworkImage(imageUrl: slide.art, fit: BoxFit.cover, width: 148, height: 148))
+                      : Image.asset(slide.art, fit: BoxFit.cover, width: 148, height: 148),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: slide.art.startsWith('http') || slide.art.startsWith('file:')
-                    ? (slide.art.startsWith('file:')
-                        ? Image.file(File(slide.art.substring(5)), fit: BoxFit.cover)
-                        : CachedNetworkImage(imageUrl: slide.art, fit: BoxFit.cover))
-                    : Image.asset(slide.art, fit: BoxFit.cover),
               ),
               const SizedBox(height: 16),
               Expanded(
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0x22FFFFFF),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0x44FFFFFF)),
-                  ),
+                  padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1967,8 +1961,8 @@ class _ProfileTabCard extends StatelessWidget {
                 height: 120,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0x30E3BD7D)),
                 ),
+                foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0x30E3BD7D))),
                 clipBehavior: Clip.antiAlias,
                 child: Image.asset(spec.art, key: ValueKey('profile-tab-art-$index'), fit: BoxFit.cover),
               ),

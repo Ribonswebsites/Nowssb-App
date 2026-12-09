@@ -370,7 +370,7 @@ const kSlotManifest = <List<String>>[
   ['sound_library.SoundCategoryScreen.currently-playing', 'text', 'Currently Playing', 'screens/sound_library.dart'],
   ['sound_library.SoundCategoryScreen.no-words-in-this-category-yet', 'text', 'No words in this category yet.', 'screens/sound_library.dart'],
   ['sound_library.SoundCategoryScreen.subscribe', 'text', 'Subscribe', 'screens/sound_library.dart'],
-  ['sound_library.SoundCategoryScreen.top-songs', 'text', 'Top songs', 'screens/sound_library.dart'],
+  ['sound_library.SoundCategoryScreen.top-songs', 'text', 'Top words', 'screens/sound_library.dart'],
   ['sound_library.StoreFilmReel.from-the-store', 'text', 'From the Store', 'screens/sound_library.dart'],
   ['sound_settings_sheet.SoundSettingsSheet.boost-sound', 'text', 'Boost sound', 'screens/sound_settings_sheet.dart'],
   ['sound_settings_sheet.SoundSettingsSheet.flat-bass-vocal-bright-and-wide-are-star-f047ad5d', 'text', 'Flat, Bass, Vocal, Bright, and Wide are starting points. Drag a fader to shape that band. Boost makes the voice louder and deeper. Spatial plays the word, then a softer reflection on this phone.', 'screens/sound_settings_sheet.dart'],

@@ -46,11 +46,12 @@ class UserAvatar extends StatefulWidget {
   /// Tests or a one-off local file. An empty string means no file.
   final String? overridePath;
 
+  /// Ignored: a ring around the picture left a gap, so none is drawn.
   final Border? border;
   final Color? backgroundColor;
   final List<BoxShadow>? shadows;
 
-  /// When set, a rounded rectangle instead of a circle (tablet sidebar).
+  /// Ignored: the avatar is always a full circle (kept so old callers compile).
   final BorderRadius? borderRadius;
 
   final String semanticLabel;
@@ -83,8 +84,10 @@ class _UserAvatarState extends State<UserAvatar> {
   @override
   Widget build(BuildContext context) {
     final size = widget.size;
-    final rounded = widget.borderRadius;
-    final shape = rounded == null ? BoxShape.circle : BoxShape.rectangle;
+    // Always a circle, picture edge to edge: no ring inset and no
+    // rounded-square (a border or a radius used to leave a gap round it).
+    const BorderRadius? rounded = null;
+    const shape = BoxShape.circle;
     Widget avatar = ListenableBuilder(
       listenable: ProfilePhoto.instance,
       builder: (context, _) => Container(
@@ -101,10 +104,9 @@ class _UserAvatarState extends State<UserAvatar> {
           alignment: Alignment.center,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: widget.backgroundColor ?? const Color(0xFF1A1A1A),
+            color: const Color(0xFF1A1A1A),
             shape: shape,
             borderRadius: rounded,
-            border: widget.border,
           ),
           child: _photo(),
         ),

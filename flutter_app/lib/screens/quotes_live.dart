@@ -2281,11 +2281,11 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
     final showField = _editing || saved == null;
     return Container(
       key: const ValueKey('daily-quote-thoughts'),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0x1FFFFFFF)),),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: const Color(0xFF0B0B10),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x1FFFFFFF)),
         boxShadow: const [
           BoxShadow(
               color: Color(0x14FFFFFF), blurRadius: 10, offset: Offset(-3, -3)),

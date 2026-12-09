@@ -64,6 +64,7 @@ import 'daily_tasks.dart';
 import 'fashion/hero.dart';
 import 'fashion/sections_bottom.dart';
 import 'shared_sections.dart';
+import 'home_library_sections.dart';
 import 'normal/home_v4.dart' show kCoinsLottie, kSpeakerLottie, kPlayLottie;
 import 'fashion/sections_mid.dart';
 import 'fashion/sections_top.dart';
@@ -653,7 +654,11 @@ class _HomeFashionState extends State<HomeFashion> {
         ('store', const SizedBox.shrink()),
         (
           'trendwd',
-          FashTrending(onTap: () => posterPush(context, const TrendingScreen()))
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            FashTrending(onTap: () => posterPush(context, const TrendingScreen())),
+            // The Library's Trending words and Browse by category.
+            const HomeLibrarySections(),
+          ])
         ),
         // The hourly word card and the studio pages it opened
         // were removed (Ribon, 30 Nov 2026).

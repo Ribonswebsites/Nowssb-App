@@ -174,9 +174,9 @@ class _RitualCardState extends State<RitualCard> with TickerProviderStateMixin {
           decoration: BoxDecoration(
             color: _base,
             borderRadius: BorderRadius.circular(25),
-            border: Border.all(color: Colors.white.withValues(alpha: .10)),
             boxShadow: const [BoxShadow(color: Color(0x40000000), offset: Offset(-2, -2), blurRadius: 4)],
           ),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(25), border: Border.all(color: Colors.white.withValues(alpha: .10)),),
           clipBehavior: Clip.antiAlias,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             GestureDetector(

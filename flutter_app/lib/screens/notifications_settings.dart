@@ -236,8 +236,8 @@ class _FeedList extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0x0AFFFFFF),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x17FFFFFF)),
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0x17FFFFFF)),),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
@@ -377,8 +377,8 @@ class _IconBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.black,
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: const Color(0x29FFFFFF)),
       ),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(11), border: Border.all(color: const Color(0x29FFFFFF)),),
       clipBehavior: Clip.antiAlias,
       child: CachedNetworkImage(
         imageUrl: url,

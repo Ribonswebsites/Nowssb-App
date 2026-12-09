@@ -314,7 +314,6 @@ class EarnImageCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: const Color(0xF0111114),
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0x33FFFFFF)),
               ),
               child: Stack(children: [
                 // Tablet tiles are near-square: keep the subject (upper

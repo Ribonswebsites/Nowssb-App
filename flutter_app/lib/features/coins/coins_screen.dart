@@ -936,8 +936,8 @@ class _StepCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0x0FFFFFFF),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0x1FFFFFFF)),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0x1FFFFFFF)),),
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(

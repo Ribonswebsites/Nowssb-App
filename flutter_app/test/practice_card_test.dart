@@ -208,10 +208,12 @@ void main() {
     expect(find.byKey(const ValueKey('practice-live-orb')), findsOneWidget);
     final label = t.getRect(find.text('LISTENING'));
     final orb = find.byKey(const ValueKey('practice-live-orb'));
-    // The glossy orb sits large and centred under LISTENING, not a tiny
-    // copy beside the word and not a mic in a blob.
+    // The glossy orb sits centred under LISTENING at the idle orb's size
+    // (112, Ribon Dec 3: smaller, no black disc), not a tiny copy beside the
+    // word and not a mic in a blob.
     expect(t.getRect(orb).top, greaterThan(label.bottom - 4));
-    expect(t.getSize(orb).shortestSide, greaterThanOrEqualTo(140));
+    expect(t.getSize(orb).shortestSide, greaterThanOrEqualTo(112));
+    expect(t.getSize(orb).shortestSide, lessThan(140));
     expect(find.byIcon(Icons.mic_rounded), findsNothing);
     expect(find.descendant(of: orb, matching: find.byType(ClipOval)), findsOneWidget);
     final film = t.widget<NwsbVideo>(find.descendant(of: orb, matching: find.byType(NwsbVideo)));

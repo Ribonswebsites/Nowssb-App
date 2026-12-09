@@ -1316,12 +1316,12 @@ class MsCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color:
-                  signature ? const Color(0x55E8D5A3) : const Color(0x12FFFFFF),
-            ),
             color: const Color(0x08FFFFFF),
           ),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(
+              color:
+                  signature ? const Color(0x55E8D5A3) : const Color(0x12FFFFFF),
+            ),),
           clipBehavior: Clip.antiAlias,
           child: Stack(
             fit: StackFit.expand,

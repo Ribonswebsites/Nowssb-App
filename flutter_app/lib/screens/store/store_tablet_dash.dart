@@ -397,8 +397,8 @@ class _WordTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0x14FFFFFF),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: HeroGlassRecipe.line),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: HeroGlassRecipe.line),),
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
@@ -464,8 +464,8 @@ class _MeaningTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0x14FFFFFF),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: HeroGlassRecipe.line),
         ),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: HeroGlassRecipe.line),),
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(

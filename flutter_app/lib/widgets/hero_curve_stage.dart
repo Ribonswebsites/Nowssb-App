@@ -512,7 +512,6 @@ class _HeroCurveStageState extends State<HeroCurveStage> {
               height: widget.embedded ? 84 : 86,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0x66FFFFFF), width: 1.2),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x66000000),
@@ -520,6 +519,10 @@ class _HeroCurveStageState extends State<HeroCurveStage> {
                     offset: Offset(0, 10),
                   ),
                 ],
+              ),
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0x66FFFFFF), width: 1.2),
               ),
               clipBehavior: Clip.antiAlias,
               child: EditableImage.asset(

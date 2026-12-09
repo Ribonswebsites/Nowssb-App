@@ -486,7 +486,7 @@ class _SlmFeed extends StatelessWidget {
                         _empty()
                       else
                         _ytmPlainSection(
-                          'Trending songs for you',
+                          'Trending words for you',
                           trailing: _pill('Play all', () => onPlayWord(words.first)),
                           child: _YtmTrackList(
                             words: words,
@@ -1079,7 +1079,7 @@ class _SlmFeed extends StatelessWidget {
   // card rail (Global Hits, Collections, Not practised yet, Browse by
   // category, Listen again). Three of them now get their own glass style:
   //   Quick picks             → GlassQuickGrid      (2-column compact rows)
-  //   Trending songs for you  → GlassNowPlayingGrid (now playing + tile grid)
+  //   Trending words for you  → GlassNowPlayingGrid (now playing + tile grid)
   //   Browse by category      → GlassStationRow     (station cards)
   // Every item still shows and still plays / opens the same page.
 
@@ -1136,7 +1136,7 @@ class _SlmFeed extends StatelessWidget {
         ),
     ];
     return GlassSection(
-      title: 'Trending songs for you',
+      title: 'Trending words for you',
       subline: 'Pick up where you left off',
       trailing: GlassPill(
         label: 'Play all',
@@ -1178,7 +1178,7 @@ class _SlmFeed extends StatelessWidget {
     }
     return GlassSection(
       title: 'Browse by category',
-      subline: 'Pick a mood, open its sounds',
+      subline: 'Pick a mood, open its words',
       child: GlassStationRow(stations: stations),
     );
   }
@@ -2932,7 +2932,7 @@ class _SoundCategoryScreenState extends State<SoundCategoryScreen> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
                 child: EditableLabel('sound_library.SoundCategoryScreen',
-                  'Top songs',
+                  'Top words',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 22,
