@@ -131,6 +131,11 @@ void main() {
         for (final f in [s.audio, s.music, s.reference]) {
           expect(File(f).existsSync(), isTrue, reason: f);
         }
+        // all six music versions (Soft chords, Drone, Warm pad, Singing bowl, Bansuri, Tanpura)
+        for (final suffix in ['', '2', '3', '4', '5', '6']) {
+          final f = s.music.replaceFirst('_music.m4a', '_music$suffix.m4a');
+          expect(File(f).existsSync(), isTrue, reason: f);
+        }
       }
       expect(File(wordPhotoFor(e.key)!).existsSync(), isTrue, reason: e.key);
       expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/words/${e.key}/'));
@@ -215,7 +220,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(find.byType(SelectLevelScreen), findsNothing, reason: 'the list closes and the Player plays');
-    expect(WordVoice.debugPlayed, contains('assets/words/america/america_stage1_music.m4a'));
+    expect(WordVoice.debugPlayed, contains('assets/words/america/america_stage1_music6.m4a'));
     expect(WordVoice.debugPlayed.where((a) => a.contains('_ref') || a.contains('/recs/')), isEmpty);
     await t.runAsync(() => Settings.instance.setStageMusic(false));
     WordVoice.debugPlayed.clear();

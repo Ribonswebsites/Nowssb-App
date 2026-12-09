@@ -184,11 +184,12 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       'bowl' => st.music.replaceFirst('_music.m4a', '_music3.m4a'),
       'bansuri' => st.music.replaceFirst('_music.m4a', '_music4.m4a'),
       'tanpura' => st.music.replaceFirst('_music.m4a', '_music5.m4a'),
+      'chords' => st.music.replaceFirst('_music.m4a', '_music6.m4a'),
       _ => st.music,
     };
   }
 
-  /// Music under the teacher's recordings: three beds or the voice only.
+  /// Music under the teacher's recordings: six beds or the voice only.
   void _openMusicPicker() {
     final cur = Settings.instance.stageMusic ? Settings.instance.stageBed : 'voice';
     unawaited(showMusicPicker(

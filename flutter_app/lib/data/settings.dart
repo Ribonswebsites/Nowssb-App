@@ -115,7 +115,7 @@ class Settings extends ChangeNotifier {
   String _quality = 'Normal';
   bool _bassBoost = false;
   bool _stageMusic = true;
-  String _stageBed = 'drone';
+  String _stageBed = 'chords';
   int _voiceBoost = 0;
   double _speed = 1.0;
   String _crossfade = 'Off';
@@ -183,8 +183,9 @@ class Settings extends ChangeNotifier {
   /// voice (on), or as the cleaned voice alone (off).
   bool get stageMusic => _stageMusic;
 
-  /// Background under the teacher's stage recordings: 'drone', 'pad' or
-  /// 'bowl' ([stageMusic] false = voice only).
+  /// Background under the teacher's stage recordings: 'chords' (the
+  /// default), 'drone', 'pad', 'bowl', 'bansuri' or 'tanpura'
+  /// ([stageMusic] false = voice only).
   String get stageBed => _stageBed;
 
   /// Extra loudness for the teacher's recordings, in dB: 0, 6 or 12.
@@ -451,8 +452,8 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Picks the stage background: 'drone', 'pad', 'bowl', 'bansuri',
-  /// 'tanpura', or 'voice' (none).
+  /// Picks the stage background: 'chords', 'drone', 'pad', 'bowl',
+  /// 'bansuri', 'tanpura', or 'voice' (none).
   Future<void> setStageBed(String bed) async {
     if (bed == 'voice') {
       _stageMusic = false;

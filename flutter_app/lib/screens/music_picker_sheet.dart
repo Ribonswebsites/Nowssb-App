@@ -14,6 +14,7 @@ class MusicBed {
 }
 
 const kMusicBeds = <MusicBed>[
+  MusicBed('chords', 'Soft chords', 'Slow, warm chords'),
   MusicBed('drone', 'Drone', 'A deep, steady hum'),
   MusicBed('pad', 'Warm pad', 'A soft chord that breathes'),
   MusicBed('bowl', 'Singing bowl', 'A gentle bell, now and then'),
@@ -126,23 +127,42 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
                 const Text('Plays softly under your teacher’s voice',
                     style: TextStyle(color: Color(0x99FFFFFF), fontSize: 13)),
                 const SizedBox(height: 16),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: 1.02,
-                  children: [
-                    for (final b in kMusicBeds)
-                      _BedCard(
-                        bed: b,
-                        selected: _sel == b.id,
-                        playing: _playing == b.id,
-                        eq: _eq,
-                        onTap: () => _tap(b.id),
-                      ),
-                  ],
+                Flexible(
+                  child: LayoutBuilder(builder: (context, c) {
+                    // Two cards a row; an odd last card takes the whole row.
+                    // The cards keep their size; the list scrolls on a short phone.
+                    final cell = (c.maxWidth - 10) / 2;
+                    final h = cell / 1.12;
+                    Widget card(MusicBed b) => _BedCard(
+                          bed: b,
+                          selected: _sel == b.id,
+                          playing: _playing == b.id,
+                          eq: _eq,
+                          onTap: () => _tap(b.id),
+                        );
+                    final rows = <Widget>[];
+                    for (var i = 0; i < kMusicBeds.length; i += 2) {
+                      final last = i == kMusicBeds.length - 1;
+                      rows.add(Padding(
+                        padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+                        child: SizedBox(
+                          height: last ? h * .72 : h,
+                          child: last
+                              ? card(kMusicBeds[i])
+                              : Row(children: [
+                                  Expanded(child: card(kMusicBeds[i])),
+                                  const SizedBox(width: 10),
+                                  Expanded(child: card(kMusicBeds[i + 1])),
+                                ]),
+                        ),
+                      ));
+                    }
+                    return SingleChildScrollView(
+                      key: const ValueKey('music-list'),
+                      physics: const ClampingScrollPhysics(),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+                    );
+                  }),
                 ),
                 const SizedBox(height: 14),
                 GestureDetector(

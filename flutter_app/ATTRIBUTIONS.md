@@ -33,6 +33,8 @@ client's recording only; nothing synthetic.
 | Sound picker photo “Bansuri” (`bansuri.webp`) | [All scales of Bansuris in a set](https://commons.wikimedia.org/wiki/File:All_scales_of_Bansuris_in_a_set.jpg) by Vamsivadrevu, cropped | CC BY-SA 4.0 |
 | Sound picker photo “Tanpura” (`tanpura.webp`) | [A pair of female vocal tanpuras](https://commons.wikimedia.org/wiki/File:A_pair_of_female_vocal_tanpuras.jpg) by Martin spaink, cropped | CC BY-SA 3.0 |
 | Sound picker photo “Voice only” (`voice.webp`) | [Studio microphone with pop-shield crop](https://commons.wikimedia.org/wiki/File:Studio_microphone_with_pop-shield_crop.jpg) by Galak76, cropped | CC BY-SA 3.0 |
+| Sound picker bed “Soft chords” (stage `_music6` versions) | Ribon Patil's own supplied track with the spoken word cut out (demucs vocal separation, loop made by `tool/audio/mix_chords.py`) | Supplied by the owner for NowssB |
+| Sound picker photo “Soft chords” (`chords.webp`) | [Mount Fuji (morgenrot)](https://commons.wikimedia.org/wiki/File:Mount_Fuji_(morgenrot).jpg) by Alpsdake, cropped to the sky | CC BY-SA 3.0 |
 | Voice noise reduction (build time only, not shipped) | ffmpeg `arnndn` with `std.rnnn` from [richardpl/arnndn-models](https://github.com/richardpl/arnndn-models) | BSD-3-Clause |
 
 ## Not yet traced

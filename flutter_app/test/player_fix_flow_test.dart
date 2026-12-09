@@ -110,7 +110,7 @@ void main() {
     WordVoice.debugPlayed.clear();
     for (final n in [2, 1, 2, 2, 1]) {
       await pickStage(t, n);
-      expect(WordVoice.debugPlayed.last, 'assets/words/america/america_stage${n}_music.m4a');
+      expect(WordVoice.debugPlayed.last, 'assets/words/america/america_stage${n}_music6.m4a');
       // The artwork stays: no black caption box over it, just the small badge.
       expect(find.textContaining('Stage $n ·'), findsNothing);
       final badge = t.widget<Container>(find.byKey(ValueKey('player-stage-badge-$n')));
@@ -123,9 +123,9 @@ void main() {
     WordVoice.debugPlayed.clear();
     await t.tap(find.byIcon(Icons.skip_next_rounded).first);
     await run(t, 4);
-    expect(WordVoice.debugPlayed.last, 'assets/words/ramram/ramram_stage1_music.m4a');
+    expect(WordVoice.debugPlayed.last, 'assets/words/ramram/ramram_stage1_music6.m4a');
     await pickStage(t, 3);
-    expect(WordVoice.debugPlayed.last, 'assets/words/ramram/ramram_stage3_music.m4a');
+    expect(WordVoice.debugPlayed.last, 'assets/words/ramram/ramram_stage3_music6.m4a');
     await run(t, 10);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));
@@ -153,16 +153,19 @@ void main() {
     await t.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('Music: Drone, Warm pad, Singing bowl, Bansuri, Tanpura or Voice only, remembered and played', (t) async {
+  testWidgets('Music: Soft chords (the default), Drone, Warm pad, Singing bowl, Bansuri, Tanpura or Voice only, remembered and played', (t) async {
     await openPlayer(t, [_lib('america')]);
     await run(t, 10);
+    expect(Settings.instance.stageBed, 'chords', reason: 'Soft chords plays until another is picked');
     for (final (opt, file) in [
+      ('chords', 'america_stage1_music6.m4a'),
       ('pad', 'america_stage1_music2.m4a'),
       ('bowl', 'america_stage1_music3.m4a'),
       ('bansuri', 'america_stage1_music4.m4a'),
       ('tanpura', 'america_stage1_music5.m4a'),
       ('voice', 'america_stage1_clean.m4a'),
       ('drone', 'america_stage1_music.m4a'),
+      ('chords', 'america_stage1_music6.m4a'),
     ]) {
       await t.tap(find.byKey(const ValueKey('player-music-btn')));
       await run(t, 5);
@@ -174,8 +177,33 @@ void main() {
       await run(t, 8);
       expect(find.byKey(const ValueKey('music-sheet')), findsNothing);
     }
-    expect(Settings.instance.stageBed, 'drone');
+    expect(Settings.instance.stageBed, 'chords');
     expect(Settings.instance.stageMusic, isTrue);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('Sound picker: seven options, Soft chords first and selected, scrolls on a short phone, no overflow', (t) async {
+    await openPlayer(t, [_lib('america')]);
+    await run(t, 10);
+    t.view.physicalSize = const Size(360 * 2, 600 * 2);
+    t.view.devicePixelRatio = 2;
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('player-music-btn')));
+    await run(t, 8);
+    expect(find.text('Soft chords'), findsOneWidget);
+    expect(find.text('Slow, warm chords'), findsOneWidget);
+    for (final id in ['chords', 'drone', 'pad', 'bowl', 'bansuri', 'tanpura']) {
+      expect(find.byKey(ValueKey('music-opt-$id')), findsOneWidget, reason: id);
+    }
+    // The sheet fits the screen; the last card (Voice only) is reached by scrolling.
+    expect(t.getRect(find.byKey(const ValueKey('music-sheet'))).bottom, lessThanOrEqualTo(600));
+    await t.drag(find.byKey(const ValueKey('music-list')), const Offset(0, -400));
+    await run(t, 3);
+    await t.tap(find.byKey(const ValueKey('music-opt-voice')));
+    await run(t, 5);
+    expect(Settings.instance.stageMusic, isFalse);
+    expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));
   });
