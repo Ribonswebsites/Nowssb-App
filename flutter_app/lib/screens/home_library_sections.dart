@@ -119,21 +119,17 @@ class _HomeLibrarySectionsState extends State<HomeLibrarySections> {
           ),
       ],
     );
-    // Same dark, purple glass look as the Library, kept inside its own panel so
-    // the rest of the (light) home is untouched.
+    // Black glass, like the Sound Library's glass panes, on a plain black
+    // plate so the glass reads black on the light Normal home and on the
+    // Fashion home alike (no purple). Kept inside this panel; the rest of
+    // the home and the backdrop are untouched.
     return Container(
       key: const ValueKey('home-library-panel'),
+      clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF2A1450), Color(0xFF120A26), Color(0xFF1F0F3D)],
-        ),
-        boxShadow: const [
-          BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 10)),
-        ],
+        color: Colors.black,
       ),
       child: sections,
     );
