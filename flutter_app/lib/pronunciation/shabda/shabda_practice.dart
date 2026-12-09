@@ -108,12 +108,14 @@ Float64List conditionTake(Float64List x) => addComfortNoise(_trimToSpeech(normal
 
 /// Scores a microphone take (WAV bytes) against [ref].
 AttemptResult assessTakeBytes(ShabdaFeatures ref, Uint8List takeWav,
-        {PracticeConfig config = kPracticeConfig, int stage = 1}) =>
-    assessTake(ref, wavTo16k(takeWav), config: config, stage: stage);
+        {PracticeConfig config = kPracticeConfig, int stage = 1, List<ShabdaFeatures> otherWords = const []}) =>
+    assessTake(ref, wavTo16k(takeWav), config: config, stage: stage, otherWords: otherWords);
 
-/// Scores a 16 kHz mono take against [ref].
+/// Scores a 16 kHz mono take against [ref]. [otherWords] are the
+/// recordings of the library's other words (every stage): a take that
+/// matches one of them better than [ref] is that word, not this one.
 AttemptResult assessTake(ShabdaFeatures ref, Float64List take,
-    {PracticeConfig config = kPracticeConfig, int stage = 1}) {
+    {PracticeConfig config = kPracticeConfig, int stage = 1, List<ShabdaFeatures> otherWords = const []}) {
   final sw = Stopwatch()..start();
   AttemptResult fail(AttemptStatus st, String head, String msg) =>
       AttemptResult(status: st, headline: head, message: msg, elapsedMs: sw.elapsedMilliseconds);
@@ -149,7 +151,7 @@ AttemptResult assessTake(ShabdaFeatures ref, Float64List take,
   }
 
   final s0 = scorePair(ref, usr, adaptRegister: true);
-  final ms = matchScore(ref, usr, s0);
+  final ms = matchScore(ref, usr, s0, otherWords: otherWords);
   // What the take is judged and explained on: the five measured parts,
   // with Sounds and Pitch read on the same scale as the score shown.
   final s = s0.withShown(sounds: ms.sounds, pitch: ms.pitch, overall: ms.overall);

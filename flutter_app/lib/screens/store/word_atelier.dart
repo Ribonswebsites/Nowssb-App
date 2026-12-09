@@ -145,7 +145,7 @@ class _WordAtelierBodyState extends State<_WordAtelierBody> {
           if (StagePack.forWord(w) != null) w,
       ];
 
-  static String _cap(String w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}';
+  static String _cap(String w) => w.split(' ').map((p) => p.isEmpty ? p : '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}').join(' ');
 
   /// The word's origin for its Store page (the stage count is on the card).
   static String _stageRoot(Word w) => w.origin.trim().isNotEmpty ? w.origin.trim() : 'Natural Origin';

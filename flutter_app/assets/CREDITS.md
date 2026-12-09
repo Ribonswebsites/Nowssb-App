@@ -486,3 +486,17 @@ One photograph per Store word / meaning page, chosen so it shows what the word m
 |---|---|---|
 | `words/*/*_music6.m4a` (the “Soft chords” version of every teacher stage) | Supplied by Ribon Patil (NowssB owner), Dec 9 2026: his own background-music track with the spoken word cut out (demucs vocal separation, 3.06 s seamless loop built by `tool/audio/mix_chords.py`) | Plays under the teacher's voice; it is the default Sound |
 | `images/sound_beds/chords.webp` | [Mount Fuji (morgenrot)](https://commons.wikimedia.org/wiki/File:Mount_Fuji_(morgenrot).jpg) by Alpsdake, cropped to the sky, CC BY-SA 3.0 | Photo on the “Soft chords” card in the Sound picker (full credit in `../ATTRIBUTIONS.md`) |
+
+## Word photos — konnichiwa, namaskar, ohayo, kudasai, arigatou, ragazzo, abu_dhabi (Dec 9, 2026)
+
+| Asset | Source | Licence |
+|---|---|---|
+| `word_photos/konnichiwa.webp` | Senbon torii path at Fushimi Inari-taisha, by Josep M. Gracia (Wikimedia Commons) | CC BY-SA 4.0 |
+| `word_photos/namaskar.webp` | Ancient Lotus, by Buchio Takano (Wikimedia Commons) | CC BY-SA 3.0 |
+| `word_photos/ohayo.webp` | Mount Fuji (morgenrot), by Alpsdake (Wikimedia Commons) | CC BY-SA 3.0 |
+| `word_photos/kudasai.webp` | Japanese tea tray with two cups of matcha, by WorldContributor (Wikimedia Commons) | CC BY-SA 4.0 |
+| `word_photos/arigatou.webp` | Spring is here, by Pavlina Jane (Wikimedia Commons) | CC BY-SA 2.0 |
+| `word_photos/ragazzo.webp` | 1963 Venice, Robert feeding pigeons, by Donald Judge (Wikimedia Commons) | CC BY 2.0 |
+| `word_photos/abu_dhabi.webp` | Sheikh Zayed Mosque Silhouette (Sheikh Zayed Grand Mosque, Abu Dhabi, at sunset), by PotatoWitch (Wikimedia Commons) | CC BY-SA 4.0 |
+
+All cropped to 4:5 and re-encoded as 720 px WebP. Authors and licences are listed in `../ATTRIBUTIONS.md`.

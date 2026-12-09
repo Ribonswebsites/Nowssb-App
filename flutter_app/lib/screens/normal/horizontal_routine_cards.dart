@@ -187,8 +187,7 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
 
   static String _cap(String s) {
     final t = s.trim();
-    if (t.isEmpty) return t;
-    return t[0].toUpperCase() + t.substring(1).toLowerCase();
+    return t.split(' ').map((p) => p.isEmpty ? p : p[0].toUpperCase() + p.substring(1).toLowerCase()).join(' ');
   }
 
   List<_EssentialCardData> _cards() {

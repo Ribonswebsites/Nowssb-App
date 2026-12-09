@@ -30,6 +30,7 @@ import '../features/stage_practice/stage_mic.dart';
 import '../features/stage_practice/akshara_karaoke.dart';
 import '../features/stage_practice/stage_vad.dart';
 import '../data/word_voice.dart';
+import '../features/stage_practice/other_words.dart';
 import '../features/stage_practice/stage_pack.dart';
 import '../features/stage_practice/stage_progress.dart';
 import '../features/stage_practice/stage_scoring.dart';
@@ -230,6 +231,8 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // The other words' recordings, so the first take is not kept waiting.
+    if (_staged) OtherWordRecordings.instance.warmUp();
     _entry = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 160),
@@ -581,7 +584,9 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       final bytes = await _stageMic.stop();
       if (bytes == null) throw StateError('no take');
       final ref = (await rootBundle.load(stage.reference)).buffer.asUint8List();
-      take = await scoreStageTakeWithContour(ref, bytes, stage: stage.number, passMark: pack.passMark);
+      final others = OtherWordRecordings.instance.readyFor(pack.wordKey);
+      take = await scoreStageTakeWithContour(ref, bytes,
+          stage: stage.number, passMark: pack.passMark, otherWords: others);
       if (take.result.status == AttemptStatus.silent) take = StageTake(unheard, take.refTimes, take.refEnergyDb);
     } catch (_) {
       take = StageTake(unheard, const [], const []);

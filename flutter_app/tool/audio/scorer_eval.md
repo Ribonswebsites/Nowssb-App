@@ -116,3 +116,36 @@ records the full band, so this is the worst case.
 The committed CI check is `test/scorer_robustness_test.dart` (the same idea,
 degradations made in Dart: gain ±12 dB, noise 15 dB, echo, silence,
 speed 0.9×/1.1×, plus all cross-word pairs).
+
+## Dec 9, 2026 — ten words: checked against the other words
+
+Seven more words in the teacher's voice (Konnichiwa, Namaskar, Ohayo,
+Kudasai, Arigatou, Ragazzo, Abu Dhabi; 27 stages in all). One speaker's
+words can sit as close to each other as two of his takes of one word, so
+the plain match let some pairs through: Abu Dhabi stage 1 against Arigatou
+stage 2, Konnichiwa 3 against Arigatou 3, Abu Dhabi 1 against America 2
+scored up to 96. No re-weighting of the match fixed that without failing
+his own phone takes (checked by logistic and LP fits, also with a tight-band
+order ratio and with a per-recording offset).
+
+What fixed it is the library itself: a take is also matched against every
+other word's recordings (all stages). If one of them matches better, the
+take is that word, and its match drops by 3× the margin plus 2
+(`libraryZ` in `match_score.dart`). With that check in place the plain match
+gives a take of this word 3.5 more (a poor phone, a noisy room). The app
+loads the other recordings once per session in the background
+(`OtherWordRecordings`); scoring a take against all of them adds about
+0.2 s.
+
+The teacher's own recording also read as "part left out" against itself
+for Ohayo 1 and Ragazzo 3 (breathy, quiet stretches the voice detector
+still calls speech). "Missing" now only counts where the recording itself
+is within 24 dB of its own peak (`shabda_scorer.dart`).
+
+Results (Dart, same simulations as the CI tests):
+
+* teacher through a phone, 27 stages × 10 phones: mean 99.7, min 76;
+* the accuracy table (all 27 stages): own take 97–100 in every condition,
+  America 1↔2 96–100, a different word (1308 pairs) 0;
+* a different word through the same phone: see the CI log
+  (`practice_live_take_test.dart`).

@@ -47,6 +47,20 @@ const double kZDist = 20.7;
 const double kZOrder = 20.1;
 const double kZOrderDelta = 30.4;
 
+/// The other words in the library. One speaker's words can sit as close to
+/// each other as two of his takes of one word, so on its own the match
+/// cannot always tell "Arigatou said a bit differently" from "Abu Dhabi".
+/// When the take is also matched against every other word's recordings
+/// (all stages), a take that matches another word better than this one is
+/// that other word: its match drops by [kLibraryPenalty] times the margin,
+/// plus [kLibraryDrop]. With that check in place the plain match can give
+/// a real take of this word through a poor phone [kLibraryLeeway] more.
+/// Checked on all ten words (Dec 9, 2026): the teacher's own phone takes
+/// stay at 75+, another word's takes stay under 30.
+const double kLibraryLeeway = 3.5;
+const double kLibraryPenalty = 3.0;
+const double kLibraryDrop = 2.0;
+
 /// z → shown score. In the phone simulation a different word sits at
 /// z ≤ -1.4 (≤ 32) bar one case in 800, the teacher's own word through a
 /// phone at z ≥ 0.3 (≥ 75) bar his other take of a word in a bad room, and
@@ -164,9 +178,10 @@ const double kWarpNeedsOrder = 0.95;
   return best!;
 }
 
-MatchScore matchScore(ShabdaFeatures ref, ShabdaFeatures usr, ShabdaScore s) {
+MatchScore matchScore(ShabdaFeatures ref, ShabdaFeatures usr, ShabdaScore s,
+    {List<ShabdaFeatures> otherWords = const []}) {
   final m = matchDistances(ref, usr);
-  final z = m.z;
+  final z = libraryZ(m.z, usr, otherWords);
   final sounds = zToScore(z);
   final overall = (sounds - pacePenalty(s.durRatio)).clamp(0.0, 100.0).toDouble();
   final shapeCents = s.shapeCents;
@@ -179,4 +194,15 @@ MatchScore matchScore(ShabdaFeatures ref, ShabdaFeatures usr, ShabdaScore s) {
     orderRatio: m.order,
     z: z,
   );
+}
+
+/// [z] for this word, checked against the library's [otherWords] (see
+/// [kLibraryLeeway]). Without other words it is [z] unchanged.
+double libraryZ(double z, ShabdaFeatures usr, List<ShabdaFeatures> otherWords) {
+  if (otherWords.isEmpty || !z.isFinite) return z;
+  var best = -99.0;
+  for (final o in otherWords) {
+    best = math.max(best, matchDistances(o, usr).z);
+  }
+  return best > z ? z + kLibraryLeeway - kLibraryPenalty * (best - z) - kLibraryDrop : z + kLibraryLeeway;
 }

@@ -220,9 +220,18 @@ void main() {
   final raws = [for (final (_, _, raw) in stages) wavTo16k(File(raw).readAsBytesSync())];
   final refs = [for (final (_, ref, _) in stages) referenceFeatures(File(ref).readAsBytesSync())];
   const conditions = 10;
+  // As in the app: every other word's recordings, so a take that matches
+  // another word better is that word.
+  final others = [
+    for (var s = 0; s < stages.length; s++)
+      [
+        for (var t = 0; t < stages.length; t++)
+          if (stages[t].$1 != stages[s].$1) refs[t],
+      ],
+  ];
 
   int score(int ref, Float64List take) {
-    final r = assessTakeBytes(refs[ref], _wav(take));
+    final r = assessTakeBytes(refs[ref], _wav(take), otherWords: others[ref]);
     return r.scored ? r.overall : 0;
   }
 
@@ -277,9 +286,9 @@ void main() {
 
   test('the same take always gets the same score, quickly', () {
     final take = _wav(phoneTake(raws[0], 4));
-    final a = assessTakeBytes(refs[0], take);
+    final a = assessTakeBytes(refs[0], take, otherWords: others[0]);
     final sw = Stopwatch()..start();
-    final b = assessTakeBytes(refs[0], take);
+    final b = assessTakeBytes(refs[0], take, otherWords: others[0]);
     final ms = sw.elapsedMilliseconds;
     expect(b.overall, a.overall);
     expect(b.subs.map((s) => s.value).toList(), a.subs.map((s) => s.value).toList());
@@ -291,18 +300,18 @@ void main() {
 
   test('the tips say what actually differs', () {
     // Said a third faster: the pace row says to slow down.
-    final fast = assessTakeBytes(refs[0], _wav(_padRoom(_speed(_clip(raws[0], 0, 0), 1.6), .5, .8)));
+    final fast = assessTakeBytes(refs[0], _wav(_padRoom(_speed(_clip(raws[0], 0, 0), 1.6), .5, .8)), otherWords: others[0]);
     final fc = buildChecklist(fast);
     expect(fc.firstWhere((c) => c.id == 'pace').ok, isFalse);
     expect(fc.firstWhere((c) => c.id == 'pace').line.toLowerCase(), contains('slow down'));
     // The last part left out: the whole-word row is crossed and the score
     // stays under the pass mark.
     final half = _clip(raws[0], 0, 0);
-    final cut = assessTakeBytes(refs[0], _wav(_padRoom(Float64List.sublistView(half, 0, (half.length * 0.55).round()), .5, .8)));
+    final cut = assessTakeBytes(refs[0], _wav(_padRoom(Float64List.sublistView(half, 0, (half.length * 0.55).round()), .5, .8)), otherWords: others[0]);
     expect(cut.passed, isFalse);
     expect(buildChecklist(cut).firstWhere((c) => c.id == 'whole').ok, isFalse);
     // The teacher's own take: sounds and whole word ticked, passed.
-    final own = assessTakeBytes(refs[0], _wav(phoneTake(raws[0], 0)));
+    final own = assessTakeBytes(refs[0], _wav(phoneTake(raws[0], 0)), otherWords: others[0]);
     final oc = buildChecklist(own);
     expect(own.passed, isTrue);
     expect(oc.firstWhere((c) => c.id == 'sounds').ok, isTrue);

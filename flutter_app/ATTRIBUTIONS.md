@@ -50,3 +50,17 @@ them.
 | What | Source | Licence |
 |---|---|---|
 | Silver waves loop on the Practice word card | "Waves, Arctic" free VJ loop by ImmerGround, [immerground.com/loops](https://immerground.com/loops), cropped and re-encoded | CC0 1.0 |
+
+## Word photos for the newer teacher words (`assets/word_photos/`)
+
+Cropped to 4:5 and re-encoded as 720 px WebP. The voices are the teacher's own recordings (hiss removed with `arnndn`, see above); built by `tool/audio/build_words_dec9.py`.
+
+| Word | Source | Licence |
+|---|---|---|
+| `konnichiwa.webp` | [Senbon torii path at Fushimi Inari-taisha](https://commons.wikimedia.org/wiki/File:FUS_-_Senbon_torii_path_at_Fushimi_Inari-taisha,_Kyoto,_Japan,_2015.jpg) by Josep M. Gracia | CC BY-SA 4.0 |
+| `namaskar.webp` | [Ancient Lotus](https://commons.wikimedia.org/wiki/File:Ancient_Lotus_(158111077).jpeg) by Buchio Takano | CC BY-SA 3.0 |
+| `ohayo.webp` | [Mount Fuji (morgenrot)](https://commons.wikimedia.org/wiki/File:Mount_Fuji_(morgenrot).jpg) by Alpsdake | CC BY-SA 3.0 |
+| `kudasai.webp` | [Japanese tea tray with two cups of matcha](https://commons.wikimedia.org/wiki/File:Japanese_tea_tray_with_two_cups_of_matcha_along_with_some_sweets_during_a_tea_ceremony.jpg) by WorldContributor | CC BY-SA 4.0 |
+| `arigatou.webp` | [Spring is here](https://commons.wikimedia.org/wiki/File:Spring_is_here_-_Flickr_-_pavlinajane.jpg) by Pavlina Jane | CC BY-SA 2.0 |
+| `ragazzo.webp` | [1963 Venice, Robert feeding pigeons](https://commons.wikimedia.org/wiki/File:1963_Venice_Robert_feeding_pigeons_Granmas_in_background_(50874992613).jpg) by Donald Judge | CC BY 2.0 |
+| `abu_dhabi.webp` | [Sheikh Zayed Mosque Silhouette](https://commons.wikimedia.org/wiki/File:Sheikh_Zayed_Mosque_Silhouette.jpg) (Sheikh Zayed Grand Mosque, Abu Dhabi, at sunset) by PotatoWitch | CC BY-SA 4.0 |

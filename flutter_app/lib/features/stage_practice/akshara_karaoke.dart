@@ -86,7 +86,8 @@ class AksharaKaraoke extends StatelessWidget {
             : -1;
         final base = DefaultTextStyle.of(context).style;
         return Column(key: const ValueKey('akshara-karaoke'), mainAxisSize: MainAxisSize.min, children: [
-          Row(mainAxisSize: MainAxisSize.min, children: [
+          // A long word (five letters or more) shrinks to fit the width instead of overflowing.
+          FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
             for (var i = 0; i < parts.length; i++)
               AnimatedDefaultTextStyle(
                 key: ValueKey(i == on ? 'akshara-on-$i' : 'akshara-$i'),
@@ -108,7 +109,7 @@ class AksharaKaraoke extends StatelessWidget {
                 )),
                 child: Text(parts[i]),
               ),
-          ]),
+          ])),
           if (english != null && english!.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(english!,

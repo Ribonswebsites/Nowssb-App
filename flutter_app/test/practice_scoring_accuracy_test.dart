@@ -137,10 +137,20 @@ void main() {
   final raws = {for (final (n, _, raw) in stages) n: wavTo16k(File(raw).readAsBytesSync())};
   final refs = {for (final (n, ref, _) in stages) n: referenceFeatures(File(ref).readAsBytesSync())};
   final refAudio = {for (final (n, ref, _) in stages) n: wavTo16k(File(ref).readAsBytesSync())};
+  // As in the app: every other word's recordings, so a take that matches
+  // another word better is that word.
+  String word(String n) => n.replaceFirst(RegExp(r'\d+$'), '');
+  final others = {
+    for (final (n, _, _) in stages)
+      n: [
+        for (final (m, _, _) in stages)
+          if (word(m) != word(n)) refs[m]!,
+      ],
+  };
 
   /// (before on the old scale, after).
   (int, int) score(String ref, Float64List take) {
-    final r = assessTakeBytes(refs[ref]!, _wav(take));
+    final r = assessTakeBytes(refs[ref]!, _wav(take), otherWords: others[ref]!);
     if (!r.scored) return (0, 0);
     final mix = (r.score!.raw['mix_overall'] as double?) ?? r.overall.toDouble();
     var before = calibratedScore(mix).round();
@@ -159,7 +169,7 @@ void main() {
 
   test('the recording against itself scores 98+', () {
     final v = [for (final (n, _, _) in stages) score(n, refAudio[n]!)];
-    row('recording vs itself (7 stages)', v);
+    row('recording vs itself (${stages.length} stages)', v);
     for (final s in v) {
       expect(s.$2, greaterThanOrEqualTo(98));
     }

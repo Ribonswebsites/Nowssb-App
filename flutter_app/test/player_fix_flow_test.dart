@@ -215,7 +215,7 @@ void main() {
       ContentStore.recordedWordsOnly = false;
       ContentStore.instance.debugRecompute();
     });
-    expect(ContentStore.instance.library.map((w) => w.key).toSet(), {'america', 'ramram', 'washington'});
+    expect(ContentStore.instance.library.map((w) => w.key).toSet(), {'america', 'ramram', 'washington', 'konnichiwa', 'namaskar', 'ohayo', 'kudasai', 'arigatou', 'ragazzo', 'abu_dhabi'});
     t.view.physicalSize = const Size(412 * 2, 915 * 2);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
@@ -231,7 +231,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey('routine-start')));
     await run(t, 10);
     final p = t.widget<PracticePlayerScreen>(find.byType(PracticePlayerScreen));
-    expect(p.words.map((w) => w.key), ['america', 'ramram', 'washington']);
+    expect(p.words.map((w) => w.key), ['america', 'ramram', 'washington', 'konnichiwa', 'namaskar', 'ohayo', 'kudasai', 'arigatou', 'ragazzo', 'abu_dhabi']);
     expect(find.text('NOW PLAYING'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));

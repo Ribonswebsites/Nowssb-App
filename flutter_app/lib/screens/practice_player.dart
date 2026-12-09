@@ -80,11 +80,13 @@ double _wordSecs(Word word) {
 
 String _wordClock(Word word) => _fmtClock(_wordSecs(word));
 
-String _prettyTitle(String title) {
-  final t = title.trim();
-  if (t.isEmpty) return t;
-  return '${t[0].toUpperCase()}${t.substring(1).toLowerCase()}';
-}
+/// "ABU DHABI" → "Abu Dhabi", "AMERICA" → "America".
+String _prettyTitle(String title) => title
+    .trim()
+    .split(RegExp(r'\s+'))
+    .where((w) => w.isNotEmpty)
+    .map((w) => '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+    .join(' ');
 
 const _kPlayerBoxFilm = kPlayerBoxFilm;
 

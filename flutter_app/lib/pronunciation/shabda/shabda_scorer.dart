@@ -432,9 +432,15 @@ ShabdaScore scorePair(ShabdaFeatures ref, ShabdaFeatures usr, {bool adaptRegiste
   final rBg = [for (final d in ref.energyDb) if (d > -90) d];
   final rFloor = rBg.length >= 10 ? percentile(rBg, 10) : -90.0;
   final rVoiced = [for (var k = 0; k < np; k++) rSp[k] && rDbAl[k] > rFloor + 12];
+  // Nor where the recording itself is that quiet (a breathy "h", a soft
+  // gap between two parts of the word): a take quiet there is following
+  // the recording, not leaving part of it out. Without this the teacher's
+  // own recording read as "part left out" against itself.
+  final rSpDb = [for (var k = 0; k < np; k++) if (rSp[k]) rDbAl[k]];
+  final rPeak = rSpDb.isNotEmpty ? percentile(rSpDb, 90) : (rDbAl.isEmpty ? 0.0 : rDbAl.reduce(math.max));
   var missing = [
     for (var k = 0; k < np; k++)
-      rSp[k] && (uDbAl[k] < peakSp - 24.0 || (rVoiced[k] && uDbAl[k] < missLine))
+      rSp[k] && rDbAl[k] > rPeak - 24.0 && (uDbAl[k] < peakSp - 24.0 || (rVoiced[k] && uDbAl[k] < missLine))
   ];
   final active = [for (final m in missing) !m];
   final activeCount = active.where((a) => a).length;

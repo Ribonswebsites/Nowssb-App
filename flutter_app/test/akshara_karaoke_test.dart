@@ -93,13 +93,37 @@ void main() {
         expect(hasKaraoke(st, pack.deva), isTrue);
       }
     }
-    expect(n, 5, reason: 'America 1-2, Ram Ram 1-3');
+    expect(n, 25, reason: 'America 1-2, Ram Ram 1-3, Konnichiwa, Namaskar, Ohayo, Kudasai, Arigatou and Ragazzo 1-3, Abu Dhabi 1-2');
   });
 
   test('the music versions start the voice 2.5 s in', () {
     expect(voiceOffsetFor('assets/words/america/america_stage1_music.m4a'), 2.5);
     expect(voiceOffsetFor('assets/words/america/america_stage1_music3.m4a'), 2.5);
     expect(voiceOffsetFor('assets/words/america/america_stage1_clean.m4a'), 0);
+  });
+
+  testWidgets('a five-letter word shrinks to fit a narrow card instead of overflowing', (t) async {
+    t.view.physicalSize = const Size(320 * 2, 640 * 2);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 150,
+            child: AksharaKaraoke(
+              deva: 'कोन्निचिवा',
+              times: [[0.0, 0.5], [0.5, 1.0], [1.0, 1.5], [1.5, 2.0]],
+              size: 40,
+            ),
+          ),
+        ),
+      ),
+    ));
+    await t.pump();
+    expect(t.takeException(), isNull);
+    final box = t.getSize(find.byType(FittedBox));
+    expect(box.width, lessThanOrEqualTo(150));
   });
 
   group('in the Player', () {
@@ -123,7 +147,7 @@ void main() {
       WordVoice.debugPlay = null;
     });
 
-    for (final key in ['ramram', 'america']) {
+    for (final key in ['ramram', 'america', 'konnichiwa', 'namaskar', 'ohayo', 'kudasai', 'arigatou', 'ragazzo', 'abu_dhabi']) {
       testWidgets('$key: the pill shows only while playing and lights every akshara in step', (t) async {
         // A recording "plays" like the real one: its position moves 50 ms at a time.
         var lengthMs = 0;
@@ -160,7 +184,7 @@ void main() {
         }
         // The default Sound is now Soft chords (the _music6 version of the stage).
         expect(WordVoice.instance.currentAsset, st.music.replaceFirst('_music.m4a', '_music6.m4a'));
-        expect(seen, [0, 1, 2, 3], reason: 'the highlight moves across every akshara in order');
+        expect(seen, List<int>.generate(st.akshara.length, (i) => i), reason: 'the highlight moves across every akshara in order');
         expect(checked, greaterThan(100));
         for (var i = 0; i < 6; i++) {
           await t.pump(const Duration(milliseconds: 100));

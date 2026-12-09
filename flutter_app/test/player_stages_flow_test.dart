@@ -97,7 +97,11 @@ Word _lib(String key) => ContentStore.instance.library.firstWhere((w) => w.key =
 /// The teacher's Ram Ram stage 3 take (ळामन्ळाम): a different word from America.
 Uint8List _ramRam3() => File('assets/words/ramram/ramram_stage3_ref.wav').readAsBytesSync();
 
-const _expected = {'america': [1, 2], 'ramram': [1, 2, 3], 'washington': [1, 2]};
+const _expected = {
+  'america': [1, 2], 'ramram': [1, 2, 3], 'washington': [1, 2],
+  'konnichiwa': [1, 2, 3], 'namaskar': [1, 2, 3], 'ohayo': [1, 2, 3], 'kudasai': [1, 2, 3], 'arigatou': [1, 2, 3],
+  'ragazzo': [1, 2, 3], 'abu_dhabi': [1, 2],
+};
 
 void main() {
   setUpAll(() {

@@ -89,7 +89,7 @@ String hourLabel(int h) {
 }
 
 /// "AAROGYA" → "Aarogya".
-String wordTitle(String w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1).toLowerCase();
+String wordTitle(String w) => w.split(' ').map((p) => p.isEmpty ? p : p[0].toUpperCase() + p.substring(1).toLowerCase()).join(' ');
 
 /// One finished word from the practice log.
 class DaySession {

@@ -97,7 +97,7 @@ void main() {
   }
 
   test('every stage is scored against its own clean recording', () {
-    expect(stages, hasLength(7));
+    expect(stages, hasLength(27));
     for (final (key, n, ref, _) in stages) {
       expect(ref, 'assets/words/$key/${key}_stage${n}_ref_clean.wav');
       expect(File(ref).existsSync(), isTrue, reason: ref);
@@ -108,12 +108,19 @@ void main() {
     final lines = <String>[];
     final same = <int>[];
     final notPassed = <String>[];
-    for (final (key, n, ref, raw) in stages) {
-      final feats = referenceFeatures(File(ref).readAsBytesSync());
+    final all = [for (final (_, _, ref, _) in stages) referenceFeatures(File(ref).readAsBytesSync())];
+    for (var i = 0; i < stages.length; i++) {
+      final (key, n, ref, raw) = stages[i];
+      final feats = all[i];
+      // As in the app: every other word's recordings.
+      final others = [
+        for (var j = 0; j < stages.length; j++)
+          if (stages[j].$1 != key) all[j],
+      ];
       final take = wavTo16k(File(raw).readAsBytesSync());
       final row = <String>[];
       for (final e in _deg.entries) {
-        final r = assessTakeBytes(feats, _wav(e.value(take)));
+        final r = assessTakeBytes(feats, _wav(e.value(take)), otherWords: others);
         expect(r.status, AttemptStatus.scored, reason: '$key $n ${e.key}');
         row.add('${e.key} ${r.overall}');
         same.add(r.overall);
@@ -124,7 +131,7 @@ void main() {
       }
       for (final (k2, n2, _, raw2) in stages) {
         if (k2 == key) continue;
-        final r = assessTakeBytes(feats, File(raw2).readAsBytesSync());
+        final r = assessTakeBytes(feats, File(raw2).readAsBytesSync(), otherWords: others);
         expect(r.overall, lessThan(50), reason: '$key $n vs $k2 $n2: ${r.overall}');
         expect(r.passed, isFalse);
         row.add('$k2$n2 ${r.overall}');
@@ -133,16 +140,16 @@ void main() {
     }
     // ignore: avoid_print
     print(lines.join('\n'));
-    // 56 degraded takes. Known weak spot: Washington stage 2 (the long
+    // 216 degraded takes (27 stages × 8 conditions). Known weak spot: Washington stage 2 (the long
     // version) slowed AND lowered together (speed 0.9x) and under 15 dB
     // noise; everything else is 75+.
     final under = same.where((s) => s < 75).length;
-    expect(same.length, 56);
+    expect(same.length, 216);
     expect(under, lessThanOrEqualTo(2), reason: lines.join('\n'));
     expect(notPassed.length, lessThanOrEqualTo(2), reason: notPassed.join('\n'));
     // ignore: avoid_print
     print('not passed: $notPassed');
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  }, timeout: const Timeout(Duration(minutes: 15)));
 
   test('the score shown is calibrated, monotonic and unchanged below 50', () {
     expect(calibratedScore(30), 30);

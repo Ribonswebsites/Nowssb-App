@@ -133,6 +133,9 @@ class ContentStore extends ChangeNotifier {
   /// block), or null when [key] is not one.
   Map<String, dynamic>? clientWordRaw(String key) => _clientRaw[key];
 
+  /// Keys of every word that ships with the client's own recordings.
+  Iterable<String> get clientWordKeys => _clientRaw.keys;
+
   /// Client-recorded words as parsed, before the library's filters.
   @visibleForTesting
   List<Word> get clientWords => _client;

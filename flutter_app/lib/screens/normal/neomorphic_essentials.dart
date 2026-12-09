@@ -123,7 +123,7 @@ class _NmSuppliedEssentialsState extends State<NmSuppliedEssentials>
 
   static String _cap(String s) {
     final t = s.trim();
-    return t.isEmpty ? t : t[0].toUpperCase() + t.substring(1).toLowerCase();
+    return t.split(' ').map((p) => p.isEmpty ? p : p[0].toUpperCase() + p.substring(1).toLowerCase()).join(' ');
   }
 
   Future<void> _push(Widget page) async {
