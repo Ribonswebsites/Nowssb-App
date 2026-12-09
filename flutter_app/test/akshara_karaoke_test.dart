@@ -158,7 +158,8 @@ void main() {
           checked++;
           if (got != null && (seen.isEmpty || seen.last != got)) seen.add(got);
         }
-        expect(WordVoice.instance.currentAsset, st.music);
+        // The default Sound is now Soft chords (the _music6 version of the stage).
+        expect(WordVoice.instance.currentAsset, st.music.replaceFirst('_music.m4a', '_music6.m4a'));
         expect(seen, [0, 1, 2, 3], reason: 'the highlight moves across every akshara in order');
         expect(checked, greaterThan(100));
         for (var i = 0; i < 6; i++) {

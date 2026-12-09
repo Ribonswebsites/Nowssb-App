@@ -479,3 +479,10 @@ One photograph per Store word / meaning page, chosen so it shows what the word m
 | Asset | Source | Licence |
 |---|---|---|
 | `video/silver-waves.mp4` and `silver-waves-poster.webp` | "Waves, Arctic" free VJ loop by ImmerGround, [immerground.com/loops](https://immerground.com/loops) (file `immerground-thermal-waves-arctic-1080p.mp4`). Cropped to the centre, scaled to 288 px, turned to silver-white on black with a soft glow, re-encoded H.264 (about 530 KB) | CC0 1.0 (no credit needed; credited anyway) |
+
+## Sound picker — “Soft chords” (Dec 9, 2026)
+
+| Asset | Source | Notes |
+|---|---|---|
+| `words/*/*_music6.m4a` (the “Soft chords” version of every teacher stage) | Supplied by Ribon Patil (NowssB owner), Dec 9 2026: his own background-music track with the spoken word cut out (demucs vocal separation, 3.06 s seamless loop built by `tool/audio/mix_chords.py`) | Plays under the teacher's voice; it is the default Sound |
+| `images/sound_beds/chords.webp` | [Mount Fuji (morgenrot)](https://commons.wikimedia.org/wiki/File:Mount_Fuji_(morgenrot).jpg) by Alpsdake, cropped to the sky, CC BY-SA 3.0 | Photo on the “Soft chords” card in the Sound picker (full credit in `../ATTRIBUTIONS.md`) |
