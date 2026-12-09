@@ -392,10 +392,7 @@ class _SlmFeed extends StatelessWidget {
       final use = cold.isNotEmpty ? cold : pool;
       return use.take(10).toList();
     }();
-    // On All: same Trending order as the Library's Trending chip (and the
-    // homes). A category chip keeps its own words in their order.
-    final trending =
-        (chip == 'All' ? trendingWords(pool, counts) : pool).take(12).toList();
+    final trending = pool.take(12).toList();
     // One picture per tile across the three glass sections of this page.
     final ledger = SoundArtLedger();
 
