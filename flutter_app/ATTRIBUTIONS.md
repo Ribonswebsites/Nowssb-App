@@ -59,7 +59,7 @@ Cropped to 4:5 and re-encoded as 720 px WebP. The voices are the teacher's own r
 |---|---|---|
 | `konnichiwa.webp` | [Senbon torii path at Fushimi Inari-taisha](https://commons.wikimedia.org/wiki/File:FUS_-_Senbon_torii_path_at_Fushimi_Inari-taisha,_Kyoto,_Japan,_2015.jpg) by Josep M. Gracia | CC BY-SA 4.0 |
 | `namaskar.webp` | [Ancient Lotus](https://commons.wikimedia.org/wiki/File:Ancient_Lotus_(158111077).jpeg) by Buchio Takano | CC BY-SA 3.0 |
-| `ohayo.webp` | [Mount Fuji (morgenrot)](https://commons.wikimedia.org/wiki/File:Mount_Fuji_(morgenrot).jpg) by Alpsdake | CC BY-SA 3.0 |
+| `ohayo.webp` | [The morning sun and the morning mist (Ojiya City), Niigata](https://commons.wikimedia.org/wiki/File:The_morning_sun_and_the_morning_mist_(Ojiya_City)_Niigata_-_Flickr_-_Japanese_beauty.jpg) by Koichi Hayakawa | CC BY-SA 2.0 |
 | `kudasai.webp` | [Japanese tea tray with two cups of matcha](https://commons.wikimedia.org/wiki/File:Japanese_tea_tray_with_two_cups_of_matcha_along_with_some_sweets_during_a_tea_ceremony.jpg) by WorldContributor | CC BY-SA 4.0 |
 | `arigatou.webp` | [Spring is here](https://commons.wikimedia.org/wiki/File:Spring_is_here_-_Flickr_-_pavlinajane.jpg) by Pavlina Jane | CC BY-SA 2.0 |
 | `ragazzo.webp` | [1963 Venice, Robert feeding pigeons](https://commons.wikimedia.org/wiki/File:1963_Venice_Robert_feeding_pigeons_Granmas_in_background_(50874992613).jpg) by Donald Judge | CC BY 2.0 |

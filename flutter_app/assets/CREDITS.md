@@ -493,7 +493,7 @@ One photograph per Store word / meaning page, chosen so it shows what the word m
 |---|---|---|
 | `word_photos/konnichiwa.webp` | Senbon torii path at Fushimi Inari-taisha, by Josep M. Gracia (Wikimedia Commons) | CC BY-SA 4.0 |
 | `word_photos/namaskar.webp` | Ancient Lotus, by Buchio Takano (Wikimedia Commons) | CC BY-SA 3.0 |
-| `word_photos/ohayo.webp` | Mount Fuji (morgenrot), by Alpsdake (Wikimedia Commons) | CC BY-SA 3.0 |
+| `word_photos/ohayo.webp` | The morning sun and the morning mist (Ojiya City), Niigata, by Koichi Hayakawa (Wikimedia Commons) | CC BY-SA 2.0 |
 | `word_photos/kudasai.webp` | Japanese tea tray with two cups of matcha, by WorldContributor (Wikimedia Commons) | CC BY-SA 4.0 |
 | `word_photos/arigatou.webp` | Spring is here, by Pavlina Jane (Wikimedia Commons) | CC BY-SA 2.0 |
 | `word_photos/ragazzo.webp` | 1963 Venice, Robert feeding pigeons, by Donald Judge (Wikimedia Commons) | CC BY 2.0 |
