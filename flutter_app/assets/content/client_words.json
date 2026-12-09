@@ -4,7 +4,7 @@
   {
    "key": "america",
    "word": "AMERICA",
-   "deva": "अमेरिका",
+   "deva": "ळमेरिका",
    "translit": "",
    "phonetic": "",
    "parts": [],
@@ -30,7 +30,7 @@
    "stages": [
     {
      "title": "Stage 1",
-     "deva": "अमेरिका",
+     "deva": "ळमेरिका",
      "text": "Listen to the teacher’s recording, then say it back. You are scored against this recording only.",
      "audio": "asset:assets/words/america/america_stage1_music.m4a"
     },
@@ -45,7 +45,7 @@
     "stages": [
      {
       "stage": 1,
-      "deva": "अमेरिका",
+      "deva": "ळमेरिका",
       "audio": "assets/words/america/america_stage1_clean.m4a",
       "music": "assets/words/america/america_stage1_music.m4a",
       "reference": "assets/words/america/america_stage1_ref_clean.wav",
@@ -70,7 +70,7 @@
   {
    "key": "ramram",
    "word": "RAM RAM",
-   "deva": "रामन्राम",
+   "deva": "ळामन्ळाम",
    "translit": "",
    "phonetic": "",
    "parts": [],
@@ -108,7 +108,7 @@
      "title": "Stage 3",
      "text": "Listen to the teacher’s recording, then say it back. You are scored against this recording only.",
      "audio": "asset:assets/words/ramram/ramram_stage3_music.m4a",
-     "deva": "रामन्राम"
+     "deva": "ळामन्ळाम"
     }
    ],
    "practice": {
@@ -130,7 +130,7 @@
      },
      {
       "stage": 3,
-      "deva": "रामन्राम",
+      "deva": "ळामन्ळाम",
       "audio": "assets/words/ramram/ramram_stage3_clean.m4a",
       "music": "assets/words/ramram/ramram_stage3_music.m4a",
       "reference": "assets/words/ramram/ramram_stage3_ref_clean.wav",

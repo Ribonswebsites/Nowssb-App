@@ -94,7 +94,7 @@ List<dynamic> _clientItems() =>
 
 Word _lib(String key) => ContentStore.instance.library.firstWhere((w) => w.key == key);
 
-/// The teacher's Ram Ram stage 3 take (रामन्राम): a different word from America.
+/// The teacher's Ram Ram stage 3 take (ळामन्ळाम): a different word from America.
 Uint8List _ramRam3() => File('assets/words/ramram/ramram_stage3_ref.wav').readAsBytesSync();
 
 const _expected = {'america': [1, 2], 'ramram': [1, 2, 3], 'washington': [1, 2]};
@@ -136,7 +136,7 @@ void main() {
       expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/words/${e.key}/'));
     }
     expect(StagePack.forWord(_lib('america'))!.comingSoon, [3]);
-    expect(StagePack.forWord(_lib('ramram'))!.stages.last.deva, 'रामन्राम');
+    expect(StagePack.forWord(_lib('ramram'))!.stages.last.deva, 'ळामन्ळाम');
   });
 
   Future<void> pumpList(WidgetTester t, Word w, {ValueChanged<int>? onStage}) async {
@@ -152,9 +152,9 @@ void main() {
     await pumpList(t, _lib('america'), onStage: picked.add);
     expect(find.text('America'), findsOneWidget);
     expect(find.byKey(const ValueKey('stages-headline-deva')), findsOneWidget);
-    expect((t.widget(find.byKey(const ValueKey('stages-headline-deva'))) as Text).data, 'अमेरिका');
+    expect((t.widget(find.byKey(const ValueKey('stages-headline-deva'))) as Text).data, 'ळमेरिका');
     expect(find.text('STAGE 1'), findsOneWidget);
-    expect((t.widget(find.byKey(const ValueKey('stages-deva-1'))) as Text).data, 'अमेरिका');
+    expect((t.widget(find.byKey(const ValueKey('stages-deva-1'))) as Text).data, 'ळमेरिका');
     expect(find.text('STAGE 2'), findsOneWidget);
     expect(find.textContaining('Pass Stage'), findsNothing, reason: 'every recorded stage is open');
     expect(find.text('STAGE 3 · COMING SOON'), findsOneWidget);

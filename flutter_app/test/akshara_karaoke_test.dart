@@ -66,9 +66,9 @@ int? _lit(WidgetTester t) {
 }
 
 void main() {
-  test('aksharas: अमेरिका and रामन्राम split as written', () {
-    expect(devaAksharas('अमेरिका'), ['अ', 'मे', 'रि', 'का']);
-    expect(devaAksharas('रामन्राम'), ['रा', 'म', 'न्रा', 'म']);
+  test('aksharas: ळमेरिका and ळामन्ळाम split as written', () {
+    expect(devaAksharas('ळमेरिका'), ['ळ', 'मे', 'रि', 'का']);
+    expect(devaAksharas('ळामन्ळाम'), ['ळा', 'म', 'न्ळा', 'म']);
     expect(devaAksharas(''), isEmpty);
   });
 
