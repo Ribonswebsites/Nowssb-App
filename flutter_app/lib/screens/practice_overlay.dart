@@ -344,11 +344,15 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   /// it may show once the take has finished. Driven by state changes, never
   /// from build.
   void _syncCoinHold() {
-    final taking = _busy ||
-        _holding ||
+    // Held from the 3-2-1 while the user is recording. Once the take is
+    // stopped (Stop, or it ends by itself) the scoring wait is not
+    // recording any more, so the +coins card may come.
+    final taking = _phase == PracticeSheetPhase.countdown ||
+        _phase == PracticeSheetPhase.opening ||
+        _phase == PracticeSheetPhase.listening ||
         _status == _PracticeStatus.listening ||
         _status == _PracticeStatus.recording ||
-        _status == _PracticeStatus.processing;
+        (!_staged && _holding);
     if (taking) {
       PendingCoins.instance.holdPopup(this);
     } else {
