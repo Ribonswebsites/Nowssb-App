@@ -307,6 +307,13 @@ class ContentStore extends ChangeNotifier {
 
   /// Recomputes the shown library after [recordedWordsOnly] changes.
   @visibleForTesting
+  /// Test hook: show exactly [words] as the library (empty for the empty state).
+  @visibleForTesting
+  void debugSetLibrary(List<Word> words) {
+    _library = List.of(words);
+    notifyListeners();
+  }
+
   void debugRecompute() {
     _recompute();
     notifyListeners();

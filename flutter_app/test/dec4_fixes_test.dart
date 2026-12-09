@@ -118,13 +118,23 @@ void main() {
       bg: const Color(0xFF301858),
     ));
     await _settle(t, 4);
-    for (final e in find.byType(UserAvatar).evaluate()) {
-      final boxes = find.descendant(of: find.byWidget(e.widget), matching: find.byType(Container)).evaluate().map((c) => c.widget as Container);
-      for (final c in boxes) {
-        final d = c.decoration;
+    final avatars = find.byType(UserAvatar).evaluate().toList();
+    // First: caller asked for a 2px ring -> ring drawn outside, photo 96.
+    final ringed = find.byWidget(avatars[0].widget);
+    expect(t.getSize(ringed), const Size(100, 100), reason: 'ring outside adds 2px each side');
+    final ringBoxes = find.descendant(of: ringed, matching: find.byType(Container)).evaluate().map((c) => c.widget as Container).toList();
+    final photo = ringBoxes.firstWhere((c) => c.clipBehavior == Clip.antiAlias);
+    expect(photo.constraints?.maxWidth ?? 96, 96);
+    expect(ringBoxes.any((c) => (c.foregroundDecoration as BoxDecoration?)?.border != null), isTrue,
+        reason: 'caller ring is kept');
+    // Second: rounded-square radius is ignored -> circle, no ring.
+    final plain = find.byWidget(avatars[1].widget);
+    expect(t.getSize(plain), const Size(96, 96));
+    for (final c in find.descendant(of: plain, matching: find.byType(Container)).evaluate().map((c) => c.widget as Container)) {
+      for (final d in [c.decoration, c.foregroundDecoration]) {
         if (d is BoxDecoration) {
-          expect(d.shape, BoxShape.circle, reason: 'always a circle');
-          expect(d.border, isNull, reason: 'no ring that leaves a gap');
+          expect(d.shape, BoxShape.circle);
+          expect(d.border, isNull);
           expect(d.borderRadius, isNull);
         }
       }

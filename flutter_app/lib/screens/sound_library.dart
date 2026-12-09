@@ -22,6 +22,7 @@ import '../data/models.dart';
 import '../data/word_art.dart';
 import '../data/playback_session.dart';
 import '../data/practice_progress.dart';
+import '../data/trending_words.dart';
 import '../data/store_catalog.dart';
 import '../media/nwsb_image.dart';
 import '../media/nwsb_video.dart';
@@ -205,9 +206,7 @@ class _SoundLibraryScreenState extends State<SoundLibraryScreen> {
         final live = practiced();
         return live.isNotEmpty ? live.take(8).toList() : all.take(1).toList();
       case 'Trending':
-        final hot = practiced();
-        if (hot.length >= 3) return hot;
-        return all.reversed.toList();
+        return trendingWords(all, counts);
       case 'Global':
         final global = all.where((w) {
           final blob =
@@ -393,7 +392,10 @@ class _SlmFeed extends StatelessWidget {
       final use = cold.isNotEmpty ? cold : pool;
       return use.take(10).toList();
     }();
-    final trending = pool.take(12).toList();
+    // On All: same Trending order as the Library's Trending chip (and the
+    // homes). A category chip keeps its own words in their order.
+    final trending =
+        (chip == 'All' ? trendingWords(pool, counts) : pool).take(12).toList();
     // One picture per tile across the three glass sections of this page.
     final ledger = SoundArtLedger();
 
@@ -1127,6 +1129,15 @@ class _SlmFeed extends StatelessWidget {
     return null;
   }
 
+  void _playQueue(BuildContext context, List<Word> list) {
+    if (list.isEmpty) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PracticePlayerScreen(words: List.of(list), title: 'Trending words for you'),
+      ),
+    );
+  }
+
   Widget _glassNowPlaying(List<Word> list, SoundArtLedger ledger) {
     final picks = [
       for (final w in list)
@@ -1138,9 +1149,12 @@ class _SlmFeed extends StatelessWidget {
     return GlassSection(
       title: 'Trending words for you',
       subline: 'Pick up where you left off',
-      trailing: GlassPill(
-        label: 'Play all',
-        onTap: () => onPlayWord(list.first),
+      trailing: Builder(
+        builder: (context) => GlassPill(
+          label: 'Play all',
+          // Queues every Trending word, in order (same as the homes).
+          onTap: () => _playQueue(context, list),
+        ),
       ),
       child: GlassNowPlayingGrid(
         picks: picks,

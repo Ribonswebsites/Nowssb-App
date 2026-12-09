@@ -46,7 +46,8 @@ class UserAvatar extends StatefulWidget {
   /// Tests or a one-off local file. An empty string means no file.
   final String? overridePath;
 
-  /// Ignored: a ring around the picture left a gap, so none is drawn.
+  /// A ring around the picture. It is drawn OUTSIDE the photo, so the photo
+  /// still fills its own circle edge to edge with no gap.
   final Border? border;
   final Color? backgroundColor;
   final List<BoxShadow>? shadows;
@@ -84,33 +85,51 @@ class _UserAvatarState extends State<UserAvatar> {
   @override
   Widget build(BuildContext context) {
     final size = widget.size;
-    // Always a circle, picture edge to edge: no ring inset and no
-    // rounded-square (a border or a radius used to leave a gap round it).
-    const BorderRadius? rounded = null;
-    const shape = BoxShape.circle;
+    // Always a circle, picture edge to edge: no rounded-square.
     Widget avatar = ListenableBuilder(
       listenable: ProfilePhoto.instance,
-      builder: (context, _) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: shape,
-          borderRadius: rounded,
-          boxShadow: widget.shadows,
-        ),
-        child: Container(
+      builder: (context, _) {
+        final photo = Container(
           width: size,
           height: size,
           alignment: Alignment.center,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A1A),
-            shape: shape,
-            borderRadius: rounded,
+            color: widget.backgroundColor ?? const Color(0xFF1A1A1A),
+            shape: BoxShape.circle,
           ),
           child: _photo(),
-        ),
-      ),
+        );
+        final ring = widget.border;
+        if (ring == null) {
+          return Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: widget.shadows,
+            ),
+            child: photo,
+          );
+        }
+        // The ring sits outside the photo: the outer circle grows by the
+        // ring's width on every side, the photo keeps its full [size].
+        final w = ring.top.width;
+        return Container(
+          width: size + 2 * w,
+          height: size + 2 * w,
+          alignment: Alignment.center,
+          foregroundDecoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: ring,
+          ),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: widget.shadows,
+          ),
+          child: photo,
+        );
+      },
     );
     final tappable = widget.onTap != null || widget.openProfile;
     if (tappable) {
