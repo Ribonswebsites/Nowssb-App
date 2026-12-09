@@ -65,11 +65,17 @@ class SecWrap extends StatelessWidget {
         decoration: BoxDecoration(
           color: glass ? const Color(0x4DFFFFFF) : NwsbColors.surface,
           borderRadius: BorderRadius.circular(radius),
-          border: glass
-              ? Border.all(color: const Color(0xF2FFFFFF), width: 1.5)
-              : null,
           boxShadow: glass ? null : shadow,
         ),
+        // The edge is painted over the content so it stays a full rounded
+        // line (under it, the blur covered the corners and left straight
+        // bits of line at each corner).
+        foregroundDecoration: glass
+            ? BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(color: const Color(0xF2FFFFFF), width: 1.5),
+              )
+            : null,
         child: glass
             ? BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),

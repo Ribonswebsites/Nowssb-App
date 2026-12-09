@@ -535,9 +535,16 @@ class MainOptionsSection extends StatelessWidget {
               decoration: BoxDecoration(
                 color: fill,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: stroke),
               ),
-              child: Column(
+              // Edge painted on top of the rows so it stays a full rounded
+              // line (under them the corners were covered).
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: stroke),
+                ),
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _OptRow(
@@ -554,6 +561,7 @@ class MainOptionsSection extends StatelessWidget {
                     onAction: onAction,
                   ),
                 ],
+              ),
               ),
             ),
           ),
