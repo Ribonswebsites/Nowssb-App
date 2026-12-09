@@ -182,8 +182,6 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   Timer? _clock;
   String? _takePath;
   bool _holding = false;
-  bool _taking = false;
-  bool _holdSyncQueued = false;
   // Client reference takes (WAV bytes). null = still loading.
   List<Uint8List>? _refs;
   PronunciationResult? _result;
@@ -339,6 +337,29 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     if (_phase == p) return;
     _phase = p;
     PracticeLabSheet.debugOnPhase?.call(p);
+    _syncCoinHold();
+  }
+
+  /// While a recording take runs (3-2-1 to the score) the +coins card waits;
+  /// it may show once the take has finished. Driven by state changes, never
+  /// from build.
+  void _syncCoinHold() {
+    final taking = _busy ||
+        _holding ||
+        _status == _PracticeStatus.listening ||
+        _status == _PracticeStatus.recording ||
+        _status == _PracticeStatus.processing;
+    if (taking) {
+      PendingCoins.instance.holdPopup(this);
+    } else {
+      PendingCoins.instance.releasePopup(this);
+    }
+  }
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _syncCoinHold();
   }
 
   bool get _busy =>
@@ -904,25 +925,6 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
 
   @override
   Widget build(BuildContext context) {
-    // While a recording take is running (3-2-1 to the result), the +coins
-    // card waits. The hold is applied after this frame, never inside build.
-    _taking = _busy ||
-        _holding ||
-        _status == _PracticeStatus.listening ||
-        _status == _PracticeStatus.recording ||
-        _status == _PracticeStatus.processing;
-    if (!_holdSyncQueued) {
-      _holdSyncQueued = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _holdSyncQueued = false;
-        if (!mounted) return;
-        if (_taking) {
-          PendingCoins.instance.holdPopup(this);
-        } else {
-          PendingCoins.instance.releasePopup(this);
-        }
-      });
-    }
     assert(widget.video.isNotEmpty || widget.video.isEmpty);
     return Material(
       color: Colors.transparent,
