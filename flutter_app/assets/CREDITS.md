@@ -484,7 +484,7 @@ One photograph per Store word / meaning page, chosen so it shows what the word m
 
 | Asset | Source | Notes |
 |---|---|---|
-| `words/*/*_music6.m4a` (the “Soft chords” version of every teacher stage) | Supplied by Ribon Patil (NowssB owner), Dec 9 2026: his own background-music track with the spoken word cut out (demucs vocal separation, 3.06 s seamless loop built by `tool/audio/mix_chords.py`) | Plays under the teacher's voice; it is the default Sound |
+| `words/ohayo/*_music6.m4a` (the “Soft chords” version of each Ohayo stage; Ohayo is the only teacher word bundled since Dec 11, 2026, the same files are made for other words when they are added again) | Supplied by Ribon Patil (NowssB owner), Dec 9 2026: his own background-music track with the spoken word cut out (demucs vocal separation, 3.06 s seamless loop built by `tool/audio/mix_chords.py`) | Plays under the teacher's voice; it is the default Sound |
 | `images/sound_beds/chords.webp` | [Mount Fuji (morgenrot)](https://commons.wikimedia.org/wiki/File:Mount_Fuji_(morgenrot).jpg) by Alpsdake, cropped to the sky, CC BY-SA 3.0 | Photo on the “Soft chords” card in the Sound picker (full credit in `../ATTRIBUTIONS.md`) |
 
 ## Word photos — konnichiwa, namaskar, ohayo, kudasai, arigatou, ragazzo, abu_dhabi (Dec 9, 2026)

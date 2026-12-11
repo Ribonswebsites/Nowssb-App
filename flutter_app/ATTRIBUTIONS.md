@@ -16,11 +16,19 @@ celebrations) are original procedural Flutter code written for this app
 | The 6 thinking orbs (Composing, Listening, Solving, Working, Searching, Shaping) | [`flutter_thinking_orbs`](https://pub.dev/packages/flutter_thinking_orbs) 0.1.0 by Bright Sunu, a port of [thinking-orbs](https://github.com/Jakubantalik/thinking-orbs) | MIT |
 | Entrance and loop effects | [`flutter_animate`](https://pub.dev/packages/flutter_animate) by Grant Skinner | BSD-3-Clause |
 
-## Practice stage music (`assets/words/america/*_music.m4a`)
+## Practice stage music (`assets/words/<word>/*_music*.m4a`)
 
-The "With music" version of each America stage plays the client's own
-recording over a soft drone, ducked under the voice. The voice is the
-client's recording only; nothing synthetic.
+The "With music" versions of each teacher stage play the teacher's own
+recording over a background bed: the music plays at the start, ducks under
+the voice in the middle, and comes back at the end. The voice is the
+teacher's recording only; nothing synthetic.
+
+Which recordings ship (Dec 11, 2026): all teacher word recordings were
+removed from the app, then Ohayo (3 stages) was added back. So
+`assets/words/` holds only `ohayo/` right now. The other words (america,
+ramram, washington, konnichiwa, namaskar, kudasai, arigatou, ragazzo,
+abu_dhabi) are not bundled until they are added again; the credits below
+still apply to them when they are.
 
 | What | Source | Licence |
 |---|---|---|

@@ -528,3 +528,25 @@ test('section-set fills config.id from sectionId when omitted', async () => {
   );
 });
 
+
+test('meaning request: publishing marks it done and notifies the person who asked', async () => {
+  const db = memStore({ 'requests/u1234567_1700000000000': { uid: 'u1234567', word: 'Ohayo', kind: 'meaning', status: 'new', notes: 'Asked for the meaning after practising it (word: ohayo).' } });
+  const r = await A.fulfilRequest(deps(db), { id: 'u1234567_1700000000000', wordKey: 'ohayo', word: 'Ohayo' });
+  assert.equal(r.told, true);
+  const req = db.store.get('requests/u1234567_1700000000000');
+  assert.equal(req.status, 'done');
+  assert.equal(req.fulfilledWord, 'ohayo');
+  const n = rowsOf(db, 'users/u1234567/notifications/');
+  assert.equal(n.length, 1, 'one notification for the requester');
+  assert.equal(n[0].kind, 'request_done');
+  assert.equal(n[0].requestId, 'u1234567_1700000000000');
+  assert.match(n[0].body, /meaning of “Ohayo”/);
+  assert.equal(rowsOf(db, 'users/someoneelse/notifications/').length, 0);
+});
+
+test('meaning request with no account: fulfilled, nothing to tell', async () => {
+  const db = memStore({ 'requests/anon0001': { word: 'Ohayo', kind: 'meaning', status: 'new' } });
+  const r = await A.fulfilRequest(deps(db), { id: 'anon0001', wordKey: 'ohayo' });
+  assert.equal(r.told, false);
+  assert.equal(db.store.get('requests/anon0001').status, 'done');
+});

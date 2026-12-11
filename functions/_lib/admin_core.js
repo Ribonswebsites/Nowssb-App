@@ -584,7 +584,9 @@ export async function fulfilRequest(deps, body = {}) {
   ];
   const uid = typeof r.uid === 'string' && r.uid ? r.uid : '';
   const title = `“${word}” is ready`;
-  const text = str(body.message, 300) || 'The word you asked for is now in NowssB. Open it from your notifications.';
+  const text = str(body.message, 300) || (r.kind === 'meaning'
+    ? `The meaning of “${word}” you asked for is now in NowssB. Open the word to read it.`
+    : 'The word you asked for is now in NowssB. Open it from your notifications.');
   if (uid) ops.push(...notifyOps(db, uid, title, text, 'request_done', { word, wordKey, requestId: id }, now));
   await db.commit(ops);
   const push = uid ? await pushToUser(deps, uid, { title, body: text, type: 'request_done', route: wordKey ? 'word:' + wordKey : '' }) : { sent: 0, devices: 0 };

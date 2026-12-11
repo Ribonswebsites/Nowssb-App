@@ -63,8 +63,12 @@ class WordRequest {
 
 /// What [WordRequestStore.askMeaning] did.
 enum MeaningAsk {
-  /// Filed in Firestore `requests`; the admin sees it in Requests.
+  /// The server confirmed the write; the admin sees it in Requests.
   sent,
+
+  /// No answer from the server yet (offline). Firestore keeps the write and
+  /// sends it when the phone is back online; it is not confirmed yet.
+  waiting,
 
   /// This person already asked for this word's meaning.
   alreadyAsked,
@@ -79,6 +83,82 @@ class WordRequestStore extends ChangeNotifier {
 
   static const _prefsKey = 'nwsb_word_requests_v1';
   static const _queueKey = 'nwsb_word_requests_outbox_v1';
+  static const _pendingKey = 'nwsb_meaning_requests_unconfirmed_v1';
+
+  /// Meaning requests written while offline, not yet confirmed by the server:
+  /// normalised word -> {'word', 'wordKey', 'at', 'uid'}.
+  final Map<String, Map<String, dynamic>> _pending = {};
+  final Set<String> _watching = {};
+  bool _pendingLoaded = false;
+
+  Future<void> _loadPending() async {
+    if (_pendingLoaded) return;
+    _pendingLoaded = true;
+    try {
+      final p = await SharedPreferences.getInstance();
+      final raw = p.getString(_pendingKey);
+      if (raw != null && raw.isNotEmpty) {
+        (jsonDecode(raw) as Map).forEach((k, v) => _pending['$k'] = Map<String, dynamic>.from(v as Map));
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _savePending() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setString(_pendingKey, jsonEncode(_pending));
+    } catch (_) {}
+  }
+
+  /// Test hook: forgets the unconfirmed meaning requests.
+  @visibleForTesting
+  Future<void> debugClearPending() async {
+    _pending.clear();
+    _pendingLoaded = true;
+    await _savePending();
+  }
+
+  /// True when a meaning request for [word] was written but the server has
+  /// not confirmed it yet.
+  Future<bool> meaningWaiting(String word) async {
+    await _loadPending();
+    return _pending.containsKey(_norm(word));
+  }
+
+  /// Starts watching an unconfirmed meaning request; [onConfirmed] runs once
+  /// the server has it.
+  void watchMeaning(String word, void Function() onConfirmed) {
+    final n = _norm(word);
+    final row = _pending[n];
+    if (row == null || !_watching.add(n)) return;
+    final uid = '${row['uid']}';
+    final at = (row['at'] as num).toInt();
+    late final StreamSubscription<DocumentSnapshot<Map<String, dynamic>>> sub;
+    sub = FirebaseFirestore.instance.collection('requests').doc('${uid}_$at').snapshots().listen((snap) async {
+      if (!snap.exists || snap.metadata.hasPendingWrites) return;
+      await sub.cancel();
+      _watching.remove(n);
+      final r = _pending.remove(n);
+      await _savePending();
+      if (r != null) {
+        _items.insert(
+          0,
+          WordRequest(
+            id: 'wr_$at',
+            word: '${r['word']}',
+            notes: 'Asked for the meaning',
+            createdAt: DateTime.fromMillisecondsSinceEpoch(at),
+            kind: 'meaning',
+          ),
+        );
+        await _persist();
+        notifyListeners();
+      }
+      onConfirmed();
+    }, onError: (_) {
+      _watching.remove(n);
+    });
+  }
   StreamSubscription<User?>? _authSub;
 
   /// Flushes parked requests whenever someone signs in.
@@ -281,6 +361,8 @@ class WordRequestStore extends ChangeNotifier {
     await ensureLoaded();
     final cleaned = word.trim();
     if (cleaned.isEmpty) throw ArgumentError('Word is required');
+    await _loadPending();
+    if (_pending.containsKey(_norm(cleaned))) return MeaningAsk.waiting;
     if (hasOpen(cleaned, 'meaning')) return MeaningAsk.alreadyAsked;
     final stop = AppControl.instance.blockFor('requests');
     if (stop != null) throw ArgumentError(stop);
@@ -307,8 +389,12 @@ class WordRequestStore extends ChangeNotifier {
       await doc.set(_row(u, cleaned, req.notes, at, 'meaning')).timeout(const Duration(seconds: 12));
       tellAdmins('request', doc.id);
     } on TimeoutException {
-      // No signal: Firestore keeps the write and delivers it when the
-      // phone is back online (it is not parked a second time).
+      // No answer from the server: Firestore keeps the write and sends it
+      // when the phone is back online, but it is NOT confirmed, so this is
+      // not reported as sent. It becomes "Requested" once the server has it.
+      _pending[_norm(cleaned)] = {'word': cleaned, 'wordKey': wordKey, 'at': at, 'uid': u.uid};
+      await _savePending();
+      return MeaningAsk.waiting;
     } catch (e) {
       debugPrint('NowssB meaning request not sent: $e');
       throw ArgumentError('Could not send the request. Check your connection and try again.');

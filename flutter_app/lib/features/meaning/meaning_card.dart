@@ -12,7 +12,7 @@ import '../../widgets/glass_wrap.dart';
 import '../../widgets/nwsb_icon.dart';
 import 'word_meaning.dart';
 
-enum _Ask { idle, sending, asked, ready }
+enum _Ask { idle, sending, asked, waiting, ready }
 
 class MeaningAskCard extends StatefulWidget {
   const MeaningAskCard({super.key, required this.word, this.onOpen});
@@ -51,6 +51,14 @@ class _MeaningAskCardState extends State<MeaningAskCard> {
     final store = WordRequestStore.instance;
     await store.ensureLoaded();
     if (!mounted) return;
+    if (await store.meaningWaiting(_name)) {
+      if (!mounted) return;
+      setState(() => _ask = _Ask.waiting);
+      store.watchMeaning(_name, () {
+        if (mounted) setState(() => _ask = _Ask.asked);
+      });
+      return;
+    }
     if (store.hasOpen(_name, 'meaning')) {
       setState(() => _ask = _Ask.asked);
       return;
@@ -85,7 +93,13 @@ class _MeaningAskCardState extends State<MeaningAskCard> {
       setState(() => _ask = switch (r) {
             MeaningAsk.sent || MeaningAsk.alreadyAsked => _Ask.asked,
             MeaningAsk.ready => _Ask.ready,
+            MeaningAsk.waiting => _Ask.waiting,
           });
+      if (r == MeaningAsk.waiting) {
+        WordRequestStore.instance.watchMeaning(_name, () {
+          if (mounted) setState(() => _ask = _Ask.asked);
+        });
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -103,11 +117,13 @@ class _MeaningAskCardState extends State<MeaningAskCard> {
       line = 'The meaning of $_name is ready for you.';
     } else {
       line = switch (_ask) {
+        _Ask.waiting => 'Saved. It will send when you are back online.',
         _Ask.asked => 'Requested. You will get a notification when the meaning of $_name is added.',
         _ => 'Ask us and we will add the meaning of $_name.',
       };
     }
     final done = !hasIt && _ask == _Ask.asked;
+    final waiting = !hasIt && _ask == _Ask.waiting;
     return GlassWrap(
       key: const ValueKey('meaning-card'),
       margin: EdgeInsets.zero,
@@ -168,14 +184,14 @@ class _MeaningAskCardState extends State<MeaningAskCard> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [head, const SizedBox(height: 12), _button(hasIt: hasIt, done: done, wide: true)],
+              children: [head, const SizedBox(height: 12), _button(hasIt: hasIt, done: done, waiting: waiting, wide: true)],
             );
           }
           return Row(
             children: [
               Expanded(child: head),
               const SizedBox(width: 10),
-              _button(hasIt: hasIt, done: done),
+              _button(hasIt: hasIt, done: done, waiting: waiting),
             ],
           );
         }),
@@ -183,18 +199,18 @@ class _MeaningAskCardState extends State<MeaningAskCard> {
     );
   }
 
-  Widget _button({required bool hasIt, required bool done, bool wide = false}) {
+  Widget _button({required bool hasIt, required bool done, bool waiting = false, bool wide = false}) {
     final sending = _ask == _Ask.sending;
-    final label = hasIt ? 'See meaning' : done ? 'Requested' : 'Request the meaning';
+    final label = hasIt ? 'See meaning' : done ? 'Requested' : waiting ? 'Saved' : 'Request the meaning';
     return SizedBox(
       width: wide ? double.infinity : 104,
       child: Material(
-        color: done ? const Color(0x1AFFFFFF) : const Color(0xFFF5F5F7),
+        color: done || waiting ? const Color(0x1AFFFFFF) : const Color(0xFFF5F5F7),
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           key: const ValueKey('meaning-button'),
           borderRadius: BorderRadius.circular(18),
-          onTap: done || sending ? null : (hasIt ? _open : _request),
+          onTap: done || waiting || sending ? null : (hasIt ? _open : _request),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             child: Center(
@@ -216,7 +232,7 @@ class _MeaningAskCardState extends State<MeaningAskCard> {
                             label,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: done ? const Color(0xFFF5F5F7) : const Color(0xFF0C0C0E),
+                              color: done || waiting ? const Color(0xFFF5F5F7) : const Color(0xFF0C0C0E),
                               fontSize: 12.5,
                               fontWeight: FontWeight.w800,
                               height: 1.15,
