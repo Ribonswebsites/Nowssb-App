@@ -110,7 +110,7 @@ Future<void> _tick(WidgetTester t, [int ms = 50]) async {
 void main() {
   // These play and score the teacher's real recordings. None are bundled right
   // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
-  if (!shippedRecordings) {
+  if (!wordBundled('america')) {
     test('teacher recording tests', () {}, skip: skipNoRecordings);
     return;
   }

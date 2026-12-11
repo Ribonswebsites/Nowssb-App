@@ -36,7 +36,7 @@ void main() {
       expect(File(s.reference).existsSync(), isTrue, reason: s.reference);
     }
     expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/words/america/'));
-  }, skip: !shippedRecordings);
+  }, skip: !wordBundled('america'));
 
   test('America is in the catalogue (library), with its own photo and collection', () {
     final w = ContentStore.instance.library.where((w) => w.key == 'america').toList();

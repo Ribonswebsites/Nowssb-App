@@ -6,17 +6,24 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Items of `client_words.json` when the app ships recordings, else the
-/// saved copy from before they were removed.
-List<dynamic> clientWordItems() {
-  List<dynamic> read(String path) =>
-      (jsonDecode(File(path).readAsStringSync()) as Map)['items'] as List<dynamic>;
-  final real = read('assets/content/client_words.json');
-  return real.isNotEmpty ? real : read('test/fixtures/client_words_fixture.json');
-}
+/// The full teacher word data (all 10 words as they were before the Dec 11,
+/// 2026 removal). Tests load it so words that are not bundled right now can
+/// still be tested as data; tests that need a word's audio files skip when
+/// that word is not bundled ([wordBundled]).
+List<dynamic> clientWordItems() =>
+    (jsonDecode(File('test/fixtures/client_words_fixture.json').readAsStringSync()) as Map)['items'] as List<dynamic>;
 
-/// True while the app bundles teacher recordings (`assets/words/`).
+/// True while the app bundles any teacher recordings (`assets/words/`).
 bool get shippedRecordings => Directory('assets/words').existsSync();
+
+/// True while [key]'s recordings are bundled (`assets/words/<key>/`).
+bool wordBundled(String key) => Directory('assets/words/$key').existsSync();
+
+/// True while every teacher word's recordings are bundled.
+bool get allRecordingsBundled => const [
+      'america', 'ramram', 'washington', 'konnichiwa', 'namaskar',
+      'ohayo', 'kudasai', 'arigatou', 'ragazzo', 'abu_dhabi',
+    ].every(wordBundled);
 
 /// Pass as `skip:` on a test that plays or scores a real teacher recording.
 String? get skipNoRecordings => shippedRecordings

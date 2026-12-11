@@ -1,5 +1,9 @@
 # Teacher word recordings: how to add them back
 
+**Update, Dec 11, 2026: Ohayo is back** (3 stages, rebuilt from Ribon's own
+files with this pipeline; clean and reference files are byte-identical to the
+ones shipped before). The other nine words are still out.
+
 **Dec 11, 2026: every teacher word recording was removed from the app**
 (Konnichiwa, Namaskar, Ohayo, Kudasai, Arigatou, Ragazzo, Abu Dhabi, plus the
 older America, Washington and Ram Ram). Ribon adds them again himself. The

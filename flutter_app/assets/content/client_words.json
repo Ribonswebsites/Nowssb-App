@@ -1,4 +1,127 @@
 {
   "_note": "Words that ship with the app and its own recordings. Merged into the library by lib/data/content.dart; tools/export-content.mjs does not touch this file.",
-  "items": []
+  "items": [
+    {
+      "key": "ohayo",
+      "word": "OHAYO",
+      "deva": "ओहायो",
+      "translit": "",
+      "phonetic": "",
+      "parts": [],
+      "audioMale": "",
+      "audioFemale": "",
+      "organ": "",
+      "origin": "Natural Origin",
+      "benefit": "",
+      "meaning": "",
+      "mouthPos": "",
+      "resonance": "",
+      "mistake": "",
+      "tip": "",
+      "categories": [
+        "Recorded stages"
+      ],
+      "gender": "both",
+      "time": "any",
+      "price": 99,
+      "img": "",
+      "audio": "asset:assets/words/ohayo/ohayo_stage1_music.m4a",
+      "description": "Recorded by the teacher in three stages. Pick a stage in the Player, listen, say it back, and NowssB scores you against that recording. Pass each stage to open the next.",
+      "stages": [
+        {
+          "title": "Stage 1",
+          "deva": "व्ळोहायो",
+          "text": "Listen to the teacher’s recording, then say it back. You are scored against this recording only.",
+          "audio": "asset:assets/words/ohayo/ohayo_stage1_music.m4a"
+        },
+        {
+          "title": "Stage 2",
+          "deva": "व्ळोहाय्यो",
+          "text": "Listen to the teacher’s recording, then say it back. You are scored against this recording only.",
+          "audio": "asset:assets/words/ohayo/ohayo_stage2_music.m4a"
+        },
+        {
+          "title": "Stage 3",
+          "deva": "व्ळोह्हाय्यो",
+          "text": "Listen to the teacher’s recording, then say it back. You are scored against this recording only.",
+          "audio": "asset:assets/words/ohayo/ohayo_stage3_music.m4a"
+        }
+      ],
+      "practice": {
+        "passMark": 70,
+        "stages": [
+          {
+            "stage": 1,
+            "deva": "व्ळोहायो",
+            "audio": "assets/words/ohayo/ohayo_stage1_clean.m4a",
+            "music": "assets/words/ohayo/ohayo_stage1_music.m4a",
+            "reference": "assets/words/ohayo/ohayo_stage1_ref_clean.wav",
+            "seconds": 2.37,
+            "musicSeconds": 8.37,
+            "akshara": [
+              [
+                0.37,
+                0.84
+              ],
+              [
+                0.84,
+                1.3
+              ],
+              [
+                1.3,
+                1.76
+              ]
+            ]
+          },
+          {
+            "stage": 2,
+            "deva": "व्ळोहाय्यो",
+            "audio": "assets/words/ohayo/ohayo_stage2_clean.m4a",
+            "music": "assets/words/ohayo/ohayo_stage2_music.m4a",
+            "reference": "assets/words/ohayo/ohayo_stage2_ref_clean.wav",
+            "seconds": 3.41,
+            "musicSeconds": 9.41,
+            "akshara": [
+              [
+                0.36,
+                1.39
+              ],
+              [
+                1.39,
+                2.24
+              ],
+              [
+                2.24,
+                2.9
+              ]
+            ]
+          },
+          {
+            "stage": 3,
+            "deva": "व्ळोह्हाय्यो",
+            "audio": "assets/words/ohayo/ohayo_stage3_clean.m4a",
+            "music": "assets/words/ohayo/ohayo_stage3_music.m4a",
+            "reference": "assets/words/ohayo/ohayo_stage3_ref_clean.wav",
+            "seconds": 3.04,
+            "musicSeconds": 9.04,
+            "akshara": [
+              [
+                0.0,
+                0.34
+              ],
+              [
+                0.34,
+                1.58
+              ],
+              [
+                1.58,
+                2.46
+              ]
+            ]
+          }
+        ],
+        "musicCredit": "Background music: “meditationdrone1.wav” by Jim-Bretherick, freesound.org/s/674255 — CC0 (public domain)."
+      }
+    }
+  ]
 }

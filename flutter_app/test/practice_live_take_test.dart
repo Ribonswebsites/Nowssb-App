@@ -211,7 +211,7 @@ Float64List phoneTake(Float64List raw, int i) {
 void main() {
   // These play and score the teacher's real recordings. None are bundled right
   // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
-  if (!shippedRecordings) {
+  if (!allRecordingsBundled) {
     test('teacher recording tests', () {}, skip: skipNoRecordings);
     return;
   }

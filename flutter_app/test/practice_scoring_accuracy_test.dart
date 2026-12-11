@@ -128,7 +128,7 @@ Float64List _hard(Float64List x) => _pad(_gain(_noise(_phoneBand(_speed(x, 0.93)
 void main() {
   // These play and score the teacher's real recordings. None are bundled right
   // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
-  if (!shippedRecordings) {
+  if (!allRecordingsBundled) {
     test('teacher recording tests', () {}, skip: skipNoRecordings);
     return;
   }

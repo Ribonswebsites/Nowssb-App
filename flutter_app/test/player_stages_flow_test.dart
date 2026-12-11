@@ -127,7 +127,7 @@ void main() {
   });
 
   test('every client recording ships edited (clean + music + reference) with its own photo', () {
-    for (final e in _expected.entries) {
+    for (final e in _expected.entries.where((e) => wordBundled(e.key))) {
       final pack = StagePack.forWord(_lib(e.key))!;
       expect(pack.stages.map((s) => s.number).toList(), e.value, reason: e.key);
       for (final s in pack.stages) {
@@ -145,8 +145,8 @@ void main() {
       expect(File(wordPhotoFor(e.key)!).existsSync(), isTrue, reason: e.key);
       expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/words/${e.key}/'));
     }
-    expect(StagePack.forWord(_lib('america'))!.comingSoon, [3]);
-    expect(StagePack.forWord(_lib('ramram'))!.stages.last.deva, 'ळामन्ळाम');
+    if (wordBundled('america')) expect(StagePack.forWord(_lib('america'))!.comingSoon, [3]);
+    if (wordBundled('ramram')) expect(StagePack.forWord(_lib('ramram'))!.stages.last.deva, 'ळामन्ळाम');
   }, skip: !shippedRecordings);
 
   Future<void> pumpList(WidgetTester t, Word w, {ValueChanged<int>? onStage}) async {
@@ -362,7 +362,7 @@ void main() {
         } else {
           expect(find.byKey(const ValueKey('practice-next-stage')), findsNothing);
         }
-      }, skip: !shippedRecordings);
+      }, skip: !wordBundled(e.key));
     }
   }
 
@@ -389,7 +389,7 @@ void main() {
     expect(find.byKey(const ValueKey('practice-next-stage')), findsNothing);
     expect(StageProgressStore.instance.record('america', 1).passed, isFalse);
     expect(StageProgressStore.instance.record('america', 1).attempts, 1);
-  }, skip: !shippedRecordings);
+  }, skip: !wordBundled('america'));
 
   testWidgets('system back: checklist → score → Player; never leaves the Player', (t) async {
     await pumpSheet(t, _lib('america'), 1, FakeMic(_ramRam3()));
@@ -415,7 +415,7 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('player-host')), findsOneWidget);
-  }, skip: !shippedRecordings);
+  }, skip: !wordBundled('america'));
 
   testWidgets('silence: a message, no score, not counted', (t) async {
     await pumpSheet(t, _lib('america'), 1, FakeMic(null));
@@ -451,5 +451,5 @@ void main() {
     await takeAndScore(t);
     expect(mic.starts, 1);
     expect(find.byKey(const ValueKey('stage-result')), findsOneWidget);
-  }, skip: !shippedRecordings);
+  }, skip: !wordBundled('america'));
 }

@@ -297,9 +297,10 @@ flutter:
     - assets/login/
     - assets/media/
     - assets/content/
-    # Teacher-recorded practice stages. None are bundled right now (all
-    # removed Dec 11, 2026, to be re-added by Ribon): when they come back,
+    # Teacher-recorded practice stages. All were removed Dec 11, 2026; Ohayo
+    # (3 stages) was added back the same day. When other words come back,
     # add `- assets/words/<word>/` per word here. See tool/audio/README.md.
+    - assets/words/ohayo/
     - assets/images/sound_beds/
     - assets/subscription/
     - assets/hero-curve/
