@@ -1,0 +1,27 @@
+NowssB — teacher words added (Dec 9, 2026)
+
+Word | Shown as | Stage | Spelling on the karaoke (Ribon's own, as written) | From recording no.
+---|---|---|---|---
+KONNICHIWA | कोन्नीचिवा | 1 | क्ळोन्निचिवा | 31
+KONNICHIWA | कोन्नीचिवा | 2 | क्ळोन्निच्छिवा | 03
+KONNICHIWA | कोन्नीचिवा | 3 | क्ळोन्न्ळिच्छीवा | 29
+NAMASKAR | नमस्कार | 1 | नमसत्कार | 15
+NAMASKAR | नमस्कार | 2 | नमस्सकाळ | 16
+NAMASKAR | नमस्कार | 3 | नमस्त्काळ | 17
+OHAYO | ओहायो | 1 | व्ळोहायो | 10
+OHAYO | ओहायो | 2 | व्ळोहाय्यो | 09
+OHAYO | ओहायो | 3 | व्ळोह्हाय्यो | 07
+KUDASAI | कुडासाई | 1 | क्ळुड्डासाई | 25
+KUDASAI | कुडासाई | 2 | क्ळ्ळुड्डासाई | 11
+KUDASAI | कुडासाई | 3 | क्ळ्ळुड्डात्साई | 12
+ARIGATOU | अरिगातो | 1 | अरिज्ञातो | 28
+ARIGATOU | अरिगातो | 2 | ळरिज्ञातो | 27
+ARIGATOU | अरिगातो | 3 | ळळिज्ञातो | 26
+RAGAZZO | रगात्सो | 1 | ळ्हागात्सो | 13
+RAGAZZO | रगात्सो | 2 | ळ्हग्गात्सो | 06
+RAGAZZO | रगात्सो | 3 | ळ्हाज्ञात्सो | 14
+ABU DHABI | अबू धाबी | 1 | ळबुद्धाब्ळी | 01
+ABU DHABI | अबू धाबी | 2 | ळ्ळबुद्धाब्ळी | 02
+
+Every stage: hiss removed (arnndn), voice at -14 LUFS, all 6 Sounds plus the voice-only version. Soft chords (music6) starts, ducks under the voice, comes back at the end.
+Files here: <word>_stage1_soft_chords.m4a (one per word, stage 1) and all-stages/ (every stage, Soft chords).

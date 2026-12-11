@@ -22,6 +22,7 @@ class WordRequest {
     required this.word,
     required this.notes,
     required this.createdAt,
+    this.kind = 'word',
     this.fulfilled = false,
     this.fulfilledAt,
   });
@@ -30,6 +31,9 @@ class WordRequest {
   final String word;
   final String notes;
   final DateTime createdAt;
+
+  /// 'word' (default), 'meaning', 'stages', 'healing' or 'verify'.
+  final String kind;
   bool fulfilled;
   DateTime? fulfilledAt;
 
@@ -38,6 +42,7 @@ class WordRequest {
         'word': word,
         'notes': notes,
         'createdAt': createdAt.toIso8601String(),
+        'kind': kind,
         'fulfilled': fulfilled,
         'fulfilledAt': fulfilledAt?.toIso8601String(),
       };
@@ -48,11 +53,24 @@ class WordRequest {
         notes: j['notes'] as String? ?? '',
         createdAt: DateTime.tryParse(j['createdAt'] as String? ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
+        kind: j['kind'] as String? ?? 'word',
         fulfilled: j['fulfilled'] as bool? ?? false,
         fulfilledAt: j['fulfilledAt'] == null
             ? null
             : DateTime.tryParse(j['fulfilledAt'] as String),
       );
+}
+
+/// What [WordRequestStore.askMeaning] did.
+enum MeaningAsk {
+  /// Filed in Firestore `requests`; the admin sees it in Requests.
+  sent,
+
+  /// This person already asked for this word's meaning.
+  alreadyAsked,
+
+  /// The admin has already answered an earlier request for this word.
+  ready,
 }
 
 class WordRequestStore extends ChangeNotifier {
@@ -209,12 +227,96 @@ class WordRequestStore extends ChangeNotifier {
       word: cleaned,
       notes: notes.trim(),
       createdAt: DateTime.now(),
+      kind: kind,
     );
     _items.insert(0, req);
     await _persist();
     notifyListeners();
     unawaited(_send(req.word, req.notes, req.createdAt.millisecondsSinceEpoch, kind));
     return req;
+  }
+
+  static String _norm(String w) => w.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// True when this phone already holds an open request of [kind] for [word].
+  bool hasOpen(String word, String kind) {
+    final n = _norm(word);
+    return _items.any((e) => e.kind == kind && !e.fulfilled && _norm(e.word) == n);
+  }
+
+  /// Asks the server whether this account already asked: 'new', 'done',
+  /// 'declined', or null (none found, offline, or signed out).
+  Future<String?> serverStatus(String word, String kind) async {
+    final u = NwsbFirebase.ready ? FirebaseAuth.instance.currentUser : null;
+    if (u == null) return null;
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('requests')
+          .where('uid', isEqualTo: u.uid)
+          .where('kind', isEqualTo: kind)
+          .where('word', isEqualTo: word.length > 80 ? word.substring(0, 80) : word)
+          .limit(10)
+          .get()
+          .timeout(const Duration(seconds: 6));
+      String? best;
+      for (final d in snap.docs) {
+        final st = '${d.data()['status'] ?? 'new'}';
+        if (st == 'declined') continue;
+        if (st == 'done' || st == 'fulfilled') return 'done';
+        best = 'new';
+      }
+      return best;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// "Request the meaning" from the Practice results. It goes straight to
+  /// Firestore `requests` (kind 'meaning'), where the admin sees it, and is
+  /// never parked as if it had been sent: signed out or refused means it
+  /// throws and nothing is recorded as asked. This phone's list is only
+  /// used to stop a second request for the same word. One request per word
+  /// per person: a repeat tap (or a second phone) finds the first one.
+  Future<MeaningAsk> askMeaning({required String word, required String wordKey}) async {
+    await ensureLoaded();
+    final cleaned = word.trim();
+    if (cleaned.isEmpty) throw ArgumentError('Word is required');
+    if (hasOpen(cleaned, 'meaning')) return MeaningAsk.alreadyAsked;
+    final stop = AppControl.instance.blockFor('requests');
+    if (stop != null) throw ArgumentError(stop);
+    final u = NwsbFirebase.ready ? FirebaseAuth.instance.currentUser : null;
+    if (u == null) throw ArgumentError('Sign in to ask for a meaning.');
+    final server = await serverStatus(cleaned, 'meaning');
+    if (server == 'done') return MeaningAsk.ready;
+    final at = DateTime.now().millisecondsSinceEpoch;
+    final req = WordRequest(
+      id: 'wr_$at',
+      word: cleaned,
+      notes: 'Asked for the meaning after practising it (word: $wordKey).',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(at),
+      kind: 'meaning',
+    );
+    if (server == 'new') {
+      _items.insert(0, req);
+      await _persist();
+      notifyListeners();
+      return MeaningAsk.alreadyAsked;
+    }
+    try {
+      final doc = _doc(u, at);
+      await doc.set(_row(u, cleaned, req.notes, at, 'meaning')).timeout(const Duration(seconds: 12));
+      tellAdmins('request', doc.id);
+    } on TimeoutException {
+      // No signal: Firestore keeps the write and delivers it when the
+      // phone is back online (it is not parked a second time).
+    } catch (e) {
+      debugPrint('NowssB meaning request not sent: $e');
+      throw ArgumentError('Could not send the request. Check your connection and try again.');
+    }
+    _items.insert(0, req);
+    await _persist();
+    notifyListeners();
+    return MeaningAsk.sent;
   }
 
   Future<void> markFulfilled(String id) async {

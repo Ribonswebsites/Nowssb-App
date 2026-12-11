@@ -80,6 +80,18 @@ double _wordSecs(Word word) {
 
 String _wordClock(Word word) => _fmtClock(_wordSecs(word));
 
+/// The second line of a queue row. A teacher-recorded word says how many
+/// stages it has ("3 stages"); any other word keeps the NowssB line.
+String _queueSub(Word word) {
+  final n = StagePack.forWord(word)?.stages.length ?? 0;
+  if (n == 0) return 'NowssB  ·  ${_wordClock(word)}';
+  return '$n ${n == 1 ? 'stage' : 'stages'}  ·  ${_wordClock(word)}';
+}
+
+/// "Stage 2 of 3" (or just "Stage 1" when the word has one stage). Counts
+/// whatever the teacher recorded, so it reads right for any number of stages.
+String stageLabel(int number, int total) => total > 1 ? 'Stage $number of $total' : 'Stage $number';
+
 /// "ABU DHABI" → "Abu Dhabi", "AMERICA" → "America".
 String _prettyTitle(String title) => title
     .trim()
@@ -1702,6 +1714,26 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                                 ),
                               ],
                             );
+                    final tagStage = _packStage;
+                    final titleBlock = tagStage == null
+                        ? titleRow
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              titleRow,
+                              const SizedBox(height: 2),
+                              // Lines up under the title (orb 72 + gap 12).
+                              Padding(
+                                padding: const EdgeInsets.only(left: 84),
+                                child: PlayerStageTag(
+                                  number: tagStage.number,
+                                  total: _pack!.stages.length,
+                                  onTap: _openLevel,
+                                ),
+                              ),
+                            ],
+                          );
                     final subtitle = ClipRect(
                               child: SizedBox(
                                 height: 20,
@@ -1766,7 +1798,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                         scroll: _pageScroll,
                         header: header,
                         stageAt: stageAt,
-                        title: titleRow,
+                        title: titleBlock,
                         subtitle: subtitle,
                         progress: progress,
                         transport: transport,
@@ -1814,7 +1846,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                             const SizedBox(height: 12),
                             stageAt(stageWidth),
                             const SizedBox(height: 18),
-                            titleRow,
+                            titleBlock,
                             const SizedBox(height: 6),
                             subtitle,
                             const SizedBox(height: 16),
@@ -2603,7 +2635,7 @@ class _NextUpCard extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'NowssB  ·  ${_wordClock(next)}',
+                                    _queueSub(next),
                                     style: const TextStyle(
                                       color: Color(0xFF8E8E93),
                                       fontSize: 12,
@@ -3178,7 +3210,7 @@ class _QueueSheetState extends State<_QueueSheet> {
                                                     ),
                                                     const SizedBox(height: 2),
                                                     Text(
-                                                      'NowssB · ${_wordClock(w)}',
+                                                      _queueSub(w),
                                                       style: const TextStyle(
                                                         color: Color(
                                                           0xFF8E8E93,
@@ -4035,6 +4067,59 @@ class _VisualStage extends StatelessWidget {
   );
 }
 
+/// "Stage 2 of 3", in words, under the word's name in the Player. Black and
+/// white glass like the rest; tap opens the stage list.
+class PlayerStageTag extends StatelessWidget {
+  const PlayerStageTag({super.key, required this.number, required this.total, this.onTap});
+  final int number;
+  final int total;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: GestureDetector(
+        key: const ValueKey('player-stage-tag'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                color: const Color(0x14FFFFFF),
+                border: Border.all(color: const Color(0x2EFFFFFF)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const NwsbIcon(NwsbMarks.stages, size: 13, color: Color(0xFFF4F4F5)),
+                  const SizedBox(width: 6),
+                  Text(
+                    stageLabel(number, total),
+                    key: const ValueKey('player-stage-label'),
+                    style: const TextStyle(
+                      color: Color(0xFFF4F4F5),
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.1,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _LevelPill extends StatelessWidget {
   const _LevelPill({
     required this.level,
@@ -4109,8 +4194,15 @@ class _LevelPill extends StatelessWidget {
                   'Stages',
                   style: TextStyle(color: Color(0xFFF4F4F5), fontSize: 12, fontWeight: FontWeight.w500),
                 )
-              else
+              else ...[
+                if (all.length <= 5)
+                  const Text(
+                    'Stage',
+                    key: ValueKey('player-pill-stage-word'),
+                    style: TextStyle(color: Color(0xFFF4F4F5), fontSize: 12, fontWeight: FontWeight.w600),
+                  ),
                 for (final n in all) _num(n),
+              ],
             ],
           ),
         ),

@@ -22,6 +22,7 @@ import 'package:nowssb/pronunciation/shabda/audio_io.dart';
 import 'package:nowssb/pronunciation/shabda/match_score.dart';
 import 'package:nowssb/pronunciation/shabda/shabda_practice.dart';
 import 'package:nowssb/pronunciation/shabda/word_match.dart';
+import 'support/client_words_fixture.dart';
 
 Uint8List _wav(Float64List x) {
   final n = x.length;
@@ -208,7 +209,13 @@ Float64List phoneTake(Float64List raw, int i) {
 }
 
 void main() {
-  final items = (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List;
+  // These play and score the teacher's real recordings. None are bundled right
+  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
+  if (!shippedRecordings) {
+    test('teacher recording tests', () {}, skip: skipNoRecordings);
+    return;
+  }
+  final items = clientWordItems();
   final stages = <(String, String, String)>[];
   for (final it in items) {
     for (final st in ((it as Map)['practice']?['stages'] as List? ?? const [])) {

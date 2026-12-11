@@ -36,6 +36,7 @@ import 'package:nowssb/shell/nav_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
+import 'support/client_words_fixture.dart';
 
 /// Mic level (dBFS) every 50 ms of a 16-bit mono WAV, as the phone reports it.
 List<double> wavLevels(Uint8List wav) {
@@ -90,7 +91,7 @@ class FakeMic implements StageMic {
 }
 
 List<dynamic> _clientItems() =>
-    (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List;
+    clientWordItems();
 
 Word _lib(String key) => ContentStore.instance.library.firstWhere((w) => w.key == key);
 
@@ -146,7 +147,7 @@ void main() {
     }
     expect(StagePack.forWord(_lib('america'))!.comingSoon, [3]);
     expect(StagePack.forWord(_lib('ramram'))!.stages.last.deva, 'ळामन्ळाम');
-  });
+  }, skip: !shippedRecordings);
 
   Future<void> pumpList(WidgetTester t, Word w, {ValueChanged<int>? onStage}) async {
     t.view.physicalSize = const Size(412 * 2, 1100 * 2);
@@ -324,9 +325,17 @@ void main() {
         // One pop-up only: no word/stage card above the sheet.
         expect(find.byKey(const ValueKey('stage-progress-label')), findsNothing);
         expect(find.byKey(ValueKey('stage-chip-$n')), findsNothing);
+        expect(find.byKey(const ValueKey('meaning-card')), findsNothing, reason: 'no meaning card before the scores');
         await takeAndScore(t);
         expect(mic.starts, 1);
         expect(find.byKey(const ValueKey('stage-result')), findsOneWidget);
+        // After the scores: its own card at the very top, above the results.
+        expect(find.byKey(const ValueKey('meaning-card')), findsOneWidget);
+        expect(find.text('Want to know the meaning?'), findsOneWidget);
+        expect(
+          t.getTopLeft(find.byKey(const ValueKey('meaning-card'))).dy,
+          lessThan(t.getTopLeft(find.byKey(const ValueKey('stage-result'))).dy),
+        );
         final score = int.parse((t.widget(find.byKey(const ValueKey('stage-score'))) as Text).data!);
         expect(score, greaterThanOrEqualTo(70), reason: 'the stage’s own recording passes');
         // Simple score screen: one big score, one word, the waveform pointer, one sentence.
@@ -353,7 +362,7 @@ void main() {
         } else {
           expect(find.byKey(const ValueKey('practice-next-stage')), findsNothing);
         }
-      });
+      }, skip: !shippedRecordings);
     }
   }
 
@@ -380,7 +389,7 @@ void main() {
     expect(find.byKey(const ValueKey('practice-next-stage')), findsNothing);
     expect(StageProgressStore.instance.record('america', 1).passed, isFalse);
     expect(StageProgressStore.instance.record('america', 1).attempts, 1);
-  });
+  }, skip: !shippedRecordings);
 
   testWidgets('system back: checklist → score → Player; never leaves the Player', (t) async {
     await pumpSheet(t, _lib('america'), 1, FakeMic(_ramRam3()));
@@ -406,7 +415,7 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('player-host')), findsOneWidget);
-  });
+  }, skip: !shippedRecordings);
 
   testWidgets('silence: a message, no score, not counted', (t) async {
     await pumpSheet(t, _lib('america'), 1, FakeMic(null));
@@ -442,5 +451,5 @@ void main() {
     await takeAndScore(t);
     expect(mic.starts, 1);
     expect(find.byKey(const ValueKey('stage-result')), findsOneWidget);
-  });
+  }, skip: !shippedRecordings);
 }

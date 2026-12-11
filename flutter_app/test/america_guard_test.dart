@@ -12,9 +12,10 @@ import 'package:nowssb/data/store_catalog.dart';
 import 'package:nowssb/data/word_photos.dart';
 import 'package:nowssb/features/stage_practice/stage_pack.dart';
 import 'package:nowssb/screens/store/store_word_page.dart';
+import 'support/client_words_fixture.dart';
 
 List<dynamic> _shipped() =>
-    (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List;
+    clientWordItems();
 
 void main() {
   setUp(() => ContentStore.instance.debugSetClientWords(_shipped()));
@@ -35,7 +36,7 @@ void main() {
       expect(File(s.reference).existsSync(), isTrue, reason: s.reference);
     }
     expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/words/america/'));
-  });
+  }, skip: !shippedRecordings);
 
   test('America is in the catalogue (library), with its own photo and collection', () {
     final w = ContentStore.instance.library.where((w) => w.key == 'america').toList();

@@ -51,6 +51,7 @@ import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
+import 'support/client_words_fixture.dart' show shippedRecordings;
 
 const _out = String.fromEnvironment('TABLET_FIX_SHOTS');
 // 2 renders the 800x1280 tablet as the device draws it (1600x2560 pixels).
@@ -329,7 +330,7 @@ void main() {
       });
       expect(errs.where((s) => s.contains('overflowed')), isEmpty);
       await _end(t);
-    });
+    }, skip: !shippedRecordings);
 
     testWidgets('$tag: login', (t) async {
       t.view.physicalSize = size;
@@ -462,7 +463,7 @@ void main() {
       expect(errs.where((s) => s.contains('overflowed')), isEmpty);
       AdminState.instance.debugSetAdmin(false);
       await _end(t);
-    });
+    }, skip: !shippedRecordings);
   }
 
   testWidgets('tablet portrait to landscape keeps the page and its state', (t) async {

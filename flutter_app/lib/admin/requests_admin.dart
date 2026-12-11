@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../data/content.dart';
+import '../data/word_art.dart';
 import 'admin_data.dart';
 import 'admin_kit.dart';
 import 'admin_log.dart';
@@ -168,17 +169,23 @@ class RequestDetailScreen extends StatelessWidget {
                           ],
                         ]),
                       ),
-                      const SectionHead('Answer', 'Create the word'),
+                      SectionHead('Answer', r['kind'] == 'meaning' ? 'Add the meaning' : 'Create the word'),
                       Glass(
                         radius: 24,
                         glow: kGold.withValues(alpha: 0.15),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          const Text('Write it, record the voice, add a video and pictures, then Publish. Publishing puts it in every app and tells them.',
-                              style: TextStyle(color: kDim, fontSize: 12.5, height: 1.35)),
+                          Text(
+                              r['kind'] == 'meaning'
+                                  ? 'They practised this word and asked what it means. Open it, write the meaning, then Publish. Publishing puts it in every app and tells them.'
+                                  : 'Write it, record the voice, add a video and pictures, then Publish. Publishing puts it in every app and tells them.',
+                              style: const TextStyle(color: kDim, fontSize: 12.5, height: 1.35)),
                           const SizedBox(height: 12),
-                          GoldButton('Create “${r['word'] ?? ''}”', icon: Icons.auto_awesome_rounded, onTap: () {
+                          GoldButton(r['kind'] == 'meaning' ? 'Add the meaning of “${r['word'] ?? ''}”' : 'Create “${r['word'] ?? ''}”', icon: Icons.auto_awesome_rounded, onTap: () {
                             final word = '${r['word'] ?? ''}'.trim();
-                            final existing = ContentStore.instance.baseLibrary.where((w) => w.key == wordKeyFor(word));
+                            // Words the teacher recorded sit under their own
+                            // key (abu_dhabi), so match on the spelling too.
+                            final existing = ContentStore.instance.library.where((w) =>
+                                w.key == wordKeyFor(word) || WordArt.keyOf(w.word) == WordArt.keyOf(word));
                             pushAdmin(
                               context,
                               WordEditorScreen(

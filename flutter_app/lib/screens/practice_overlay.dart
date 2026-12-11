@@ -43,6 +43,7 @@ import '../media/nwsb_video.dart';
 import '../media/video_pool.dart';
 import '../widgets/app_thinking_loader.dart';
 import '../widgets/glass_wrap.dart';
+import '../features/meaning/meaning_card.dart';
 import '../admin/template/editable.dart';
 
 enum _PracticeStatus {
@@ -932,6 +933,12 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     }
   }
 
+  /// True once a take has been scored (staged words) or the older practice
+  /// has a score: that is when the meaning card comes in on top.
+  bool get _showMeaningCard => _staged
+      ? _phase == PracticeSheetPhase.result && _take?.result.scored == true
+      : _result?.outcome == PronunciationOutcome.scored;
+
   @override
   Widget build(BuildContext context) {
     assert(widget.video.isNotEmpty || widget.video.isEmpty);
@@ -994,6 +1001,23 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                       child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        // After the scores are in: its own card at the very
+                        // top, above the word card and the results.
+                        if (_showMeaningCard)
+                          TweenAnimationBuilder<double>(
+                            key: ValueKey('meaning-in-${widget.word.key}'),
+                            tween: Tween(begin: 0, end: 1),
+                            duration: const Duration(milliseconds: 360),
+                            curve: Curves.easeOutCubic,
+                            builder: (_, v, child) => Opacity(
+                              opacity: v,
+                              child: Transform.translate(offset: Offset(0, -14 * (1 - v)), child: child),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: MeaningAskCard(word: widget.word),
+                            ),
+                          ),
                         if (!_staged) ...[
                           _WordBreakTab(word: widget.word, result: _result, stages: null),
                           const SizedBox(height: 10),

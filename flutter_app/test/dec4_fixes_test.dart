@@ -28,6 +28,7 @@ import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/shot_dir.dart';
+import 'support/client_words_fixture.dart';
 
 final _out = shotDir('dec4');
 final _key = GlobalKey();
@@ -102,7 +103,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
     ContentStore.instance.debugSetClientWords(
-        (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List);
+        clientWordItems());
   });
 
   testWidgets('avatar is a full circle: no ring, no rounded square, picture edge to edge', (t) async {

@@ -27,9 +27,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
 import 'support/offline_google_fonts.dart';
+import 'support/client_words_fixture.dart';
 
 List<dynamic> _clientItems() =>
-    (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List;
+    clientWordItems();
 Word _lib(String key) => ContentStore.instance.library.firstWhere((w) => w.key == key);
 
 void main() {

@@ -36,6 +36,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_video_platform.dart';
 import 'support/test_fonts.dart';
 import 'support/shot_dir.dart';
+import 'support/client_words_fixture.dart';
 
 List<double> _levels(Uint8List wav) {
   final d = ByteData.sublistView(wav);
@@ -181,6 +182,12 @@ const _allButtons = [
 Word _lib(String key) => ContentStore.instance.library.firstWhere((w) => w.key == key);
 
 void main() {
+  // These play and score the teacher's real recordings. None are bundled right
+  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
+  if (!shippedRecordings) {
+    test('teacher recording tests', () {}, skip: skipNoRecordings);
+    return;
+  }
   final take = File('assets/words/america/america_stage1_ref.wav').readAsBytesSync();
   late Directory tmp;
 
@@ -210,7 +217,7 @@ void main() {
     StageProgressStore.debugAccount = 'practice-reliability';
     StageProgressStore.instance.debugReset();
     ContentStore.instance.debugSetClientWords(
-        (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List);
+        clientWordItems());
     Entitlements.instance.debugSet(uid: 'practice-reliability', tier: 'resonance', until: DateTime.now().add(const Duration(days: 30)));
   });
 

@@ -14,6 +14,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/pronunciation/shabda/audio_io.dart';
 import 'package:nowssb/pronunciation/shabda/shabda_practice.dart';
+import 'support/client_words_fixture.dart';
 
 Uint8List _wav(Float64List x) {
   final n = x.length;
@@ -86,7 +87,13 @@ Float64List _resample(Float64List x, double speed) {
 }
 
 void main() {
-  final items = (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List;
+  // These play and score the teacher's real recordings. None are bundled right
+  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
+  if (!shippedRecordings) {
+    test('teacher recording tests', () {}, skip: skipNoRecordings);
+    return;
+  }
+  final items = clientWordItems();
   final stages = <(String, int, String, String)>[];
   for (final it in items) {
     for (final st in ((it as Map)['practice']?['stages'] as List? ?? const [])) {

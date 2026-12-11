@@ -289,9 +289,11 @@ class ContentStore extends ChangeNotifier {
     ];
     // Only words with the client's own recordings are shown. Every other
     // word keeps its data and assets and comes back the moment its
-    // recording is added to client_words.json (or this switch is off).
+    // recording is added to client_words.json (or this switch is off). With
+    // no recordings at all the library is simply empty (the screens show
+    // their empty states) until the recordings are added again.
     final recorded = {for (final w in _client) w.key};
-    _library = recordedWordsOnly && recorded.isNotEmpty
+    _library = recordedWordsOnly
         ? [for (final w in all) if (recorded.contains(w.key)) w]
         : all;
   }

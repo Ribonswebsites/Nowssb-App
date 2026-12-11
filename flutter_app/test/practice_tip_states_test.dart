@@ -35,6 +35,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_video_platform.dart';
 import 'support/test_fonts.dart';
 import 'support/shot_dir.dart';
+import 'support/client_words_fixture.dart';
 
 final _out = shotDir('practicecard3');
 final _shotKey = GlobalKey();
@@ -104,6 +105,12 @@ Future<void> _tick(WidgetTester t, [int ms = 50]) async {
 }
 
 void main() {
+  // These play and score the teacher's real recordings. None are bundled right
+  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
+  if (!shippedRecordings) {
+    test('teacher recording tests', () {}, skip: skipNoRecordings);
+    return;
+  }
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -126,7 +133,7 @@ void main() {
     StageProgressStore.debugAccount = 'practice-card';
     StageProgressStore.instance.debugReset();
     ContentStore.instance.debugSetClientWords(
-        (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List);
+        clientWordItems());
     Entitlements.instance.debugSet(uid: 'practice-card', tier: 'resonance', until: DateTime.now().add(const Duration(days: 30)));
   });
 

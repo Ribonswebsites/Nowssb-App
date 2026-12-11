@@ -25,6 +25,7 @@ import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/shot_dir.dart';
+import 'support/client_words_fixture.dart';
 
 final _out = shotDir('qa9');
 final _key = GlobalKey();
@@ -89,7 +90,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
     ContentStore.instance.debugSetClientWords(
-        (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List);
+        clientWordItems());
   });
 
   test('Trending order: practised words first (most practised), else library back to front', () {

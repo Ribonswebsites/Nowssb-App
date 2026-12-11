@@ -13,6 +13,7 @@ import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/practice_overlay.dart';
 
 import 'fake_video_platform.dart';
+import 'support/client_words_fixture.dart';
 
 Word _word(String key, String name, String deva, List<List<String>> parts) => Word.from({
       'key': key,
@@ -59,7 +60,7 @@ void main() {
 
   testWidgets('America (shipped content): America on top, ळमेरिका below', (t) async {
     ContentStore.instance.debugSetClientWords(
-        (jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map)['items'] as List);
+        clientWordItems());
     final america = ContentStore.instance.library.firstWhere((w) => w.key == 'america');
     await pumpCard(t, america);
     titleOverDeva(t, 'America', 'ळमेरिका');
