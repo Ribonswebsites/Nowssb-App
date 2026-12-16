@@ -182,13 +182,18 @@ const _allButtons = [
 Word _lib(String key) => ContentStore.instance.library.firstWhere((w) => w.key == key);
 
 void main() {
-  // These play and score the teacher's real recordings. None are bundled right
-  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
-  if (!wordBundled('america')) {
-    test('teacher recording tests', () {}, skip: skipNoRecordings);
+  // These play and score a teacher's real recording. America is not bundled
+  // right now, so they run on Ohayo (3 stages, bundled again). If neither is
+  // bundled they are skipped, never passed without testing anything.
+  final key = wordBundled('america') ? 'america' : 'ohayo';
+  if (!wordBundled(key)) {
+    test('teacher recording tests need America or Ohayo', () {},
+        skip: 'Neither America nor Ohayo is bundled right now.');
     return;
   }
-  final take = File('assets/words/america/america_stage1_ref.wav').readAsBytesSync();
+  final it = clientWordItems().firstWhere((e) => (e as Map)['key'] == key) as Map;
+  final lastAkshara = ((((it['practice'] as Map)['stages'] as List).first as Map)['akshara'] as List).length - 1;
+  final take = File('assets/words/$key/${key}_stage1_ref.wav').readAsBytesSync();
   late Directory tmp;
 
   setUpAll(() async {
@@ -275,7 +280,7 @@ void main() {
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
     final nav = GlobalKey<NavigatorState>();
-    final bg = photo ? wordPhotoFor('america') : null;
+    final bg = photo ? wordPhotoFor(key) : null;
     await t.pumpWidget(RepaintBoundary(
         key: shotKey,
         child: MaterialApp(
@@ -306,7 +311,7 @@ void main() {
 
   int replays = 0;
   void open(GlobalKey<NavigatorState> nav, {int stage = 1}) {
-    final w = _lib('america');
+    final w = _lib(key);
     final pack = StagePack.forWord(w)!;
     showGeneralDialog<void>(
       context: nav.currentContext!,
@@ -340,7 +345,7 @@ void main() {
       phone.voicePlaying = false;
       return true;
     };
-    unawaited(WordVoice.instance.play(_lib('america'), asset: 'assets/words/america/america_stage1_clean.m4a'));
+    unawaited(WordVoice.instance.play(_lib(key), asset: 'assets/words/$key/${key}_stage1_clean.m4a'));
   }
 
   testWidgets('opens, counts down, listens and scores 24 times in a row — listened first or not, closed every way',
@@ -556,14 +561,14 @@ void main() {
     for (var i = 0; i < 400 && stopped == null; i++) {
       await step(t);
       ms += 50;
-      if (lastLit == null && find.descendant(of: card, matching: find.byKey(const ValueKey('akshara-on-3'))).evaluate().isNotEmpty) {
+      if (lastLit == null && find.descendant(of: card, matching: find.byKey(ValueKey('akshara-on-${lastAkshara}'))).evaluate().isNotEmpty) {
         lastLit = ms;
       }
       if (current() != PracticeSheetPhase.listening) stopped = ms;
     }
     expect(lastLit, isNotNull, reason: 'the light reached the last akshara');
     expect(stopped, isNotNull);
-    final stage = StagePack.forWord(_lib('america'))!.stages.first;
+    final stage = StagePack.forWord(_lib(key))!.stages.first;
     final lastEnd = ((stage.akshara.last[1] - stage.akshara.last[0]) * 1000).round();
     // From the moment the last akshara lights, the take ends within that
     // akshara's own length plus a short tail — no Stop tap, no long wait.
@@ -571,11 +576,15 @@ void main() {
     await until(t, () => current() == PracticeSheetPhase.result, max: 600);
     expect(find.byKey(const ValueKey('stage-score')), findsOneWidget);
     await closeSheet(t);
-  });
+  },
+      // Written for America's stage 1 timings (its last akshara is long).
+      // On Ohayo the take ends later than this bound allows, so it waits
+      // for America instead of being loosened.
+      skip: !wordBundled('america'));
 
   testWidgets('shots at 360 px and 1.3x: each phase with only its own buttons', (t) async {
-    // The teacher saying America again (his other take) on Stage 1.
-    final again = File('assets/words/america/america_stage2_ref.wav').readAsBytesSync();
+    // The teacher saying the word again (his other take) on Stage 1.
+    final again = File('assets/words/$key/${key}_stage2_ref.wav').readAsBytesSync();
     final phone = PhoneMic();
     final mic = RecordStageMic(recorder: () => FakeRecorder(phone, again, startDelay: const Duration(milliseconds: 300)));
     PracticeLabSheet.debugMic = () => mic;

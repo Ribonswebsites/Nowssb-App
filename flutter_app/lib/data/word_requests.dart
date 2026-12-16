@@ -134,7 +134,7 @@ class WordRequestStore extends ChangeNotifier {
     final uid = '${row['uid']}';
     final at = (row['at'] as num).toInt();
     late final StreamSubscription<DocumentSnapshot<Map<String, dynamic>>> sub;
-    sub = FirebaseFirestore.instance.collection('requests').doc('${uid}_$at').snapshots().listen((snap) async {
+    sub = FirebaseFirestore.instance.collection('requests').doc('${uid}_$at').snapshots(includeMetadataChanges: true).listen((snap) async {
       if (!snap.exists || snap.metadata.hasPendingWrites) return;
       await sub.cancel();
       _watching.remove(n);

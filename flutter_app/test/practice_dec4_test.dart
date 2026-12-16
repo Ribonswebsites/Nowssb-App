@@ -108,10 +108,13 @@ Future<void> _tick(WidgetTester t, [int ms = 50]) async {
 }
 
 void main() {
-  // These play and score the teacher's real recordings. None are bundled right
-  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
-  if (!wordBundled('america')) {
-    test('teacher recording tests', () {}, skip: skipNoRecordings);
+  // These play and score a teacher's real recording. America is not bundled
+  // right now, so they run on Ohayo (3 stages, bundled again). If neither is
+  // bundled they are skipped, never passed without testing anything.
+  final key = wordBundled('america') ? 'america' : 'ohayo';
+  if (!wordBundled(key)) {
+    test('teacher recording tests need America or Ohayo', () {},
+        skip: 'Neither America nor Ohayo is bundled right now.');
     return;
   }
   setUpAll(() async {
@@ -144,12 +147,12 @@ void main() {
     t.view.physicalSize = Size(width * 2, 800 * 2);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
-    final w = _lib('america');
-    final mic = _Mic(File('assets/words/america/america_stage1_ref.wav').readAsBytesSync());
+    final w = _lib(key);
+    final mic = _Mic(File('assets/words/$key/${key}_stage1_ref.wav').readAsBytesSync());
     PracticeLabSheet.debugMic = () => mic;
     final pack = StagePack.forWord(w)!;
     final nav = RewardOverlay.navigatorKey;
-    final photo = wordPhotoFor('america');
+    final photo = wordPhotoFor(key);
     await t.pumpWidget(RepaintBoundary(
       key: _shotKey,
       child: MaterialApp(

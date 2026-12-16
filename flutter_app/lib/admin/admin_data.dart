@@ -656,7 +656,11 @@ Future<Map<String, dynamic>> _fulfil(Map<String, dynamic> body) async {
   final uid = r['uid'] is String ? r['uid'] as String : '';
   if (uid.isNotEmpty) {
     final msg = '${body['message'] ?? ''}'.trim();
-    _notify(b, uid, '“$word” is ready', msg.isNotEmpty ? msg : 'The word you asked for is now in NowssB. Open it from your notifications.',
+    _notify(b, uid, '“$word” is ready', msg.isNotEmpty
+            ? msg
+            : r['kind'] == 'meaning'
+                ? 'The meaning of “$word” you asked for is now in NowssB. Open the word to read it.'
+                : 'The word you asked for is now in NowssB. Open it from your notifications.',
         kind: 'request_done', extra: {'word': word, 'wordKey': wordKey, 'requestId': id});
   }
   await b.commit();

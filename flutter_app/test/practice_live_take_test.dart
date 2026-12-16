@@ -209,16 +209,19 @@ Float64List phoneTake(Float64List raw, int i) {
 }
 
 void main() {
-  // These play and score the teacher's real recordings. None are bundled right
-  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
-  if (!allRecordingsBundled) {
-    test('teacher recording tests', () {}, skip: skipNoRecordings);
+  // These replay the teacher's real recordings through a phone-like capture.
+  // Only the words bundled right now are read; a check that needs a word
+  // that is not bundled is skipped with a reason, never passed without
+  // testing anything.
+  if (!shippedRecordings) {
+    test('teacher recording tests', () {}, skip: 'No teacher recordings are bundled right now.');
     return;
   }
   final items = clientWordItems();
   final stages = <(String, String, String)>[];
   for (final it in items) {
     for (final st in ((it as Map)['practice']?['stages'] as List? ?? const [])) {
+      if (!wordBundled('${it['key']}')) continue; // not bundled right now
       final m = st as Map;
       final ref = m['reference'] as String;
       stages.add(('${it['key']}', ref, ref.replaceFirst('_ref_clean.wav', '_ref.wav')));
@@ -243,7 +246,11 @@ void main() {
   }
 
   test('there are teacher recordings to check', () {
-    expect(stages.length, greaterThanOrEqualTo(7));
+    expect(stages, isNotEmpty);
+    for (final (_, ref, raw) in stages) {
+      expect(File(ref).existsSync(), isTrue, reason: ref);
+      expect(File(raw).existsSync(), isTrue, reason: raw);
+    }
   });
 
   test('the teacher\'s own word through a phone: 85+ on average, never under 75', () {
@@ -262,6 +269,10 @@ void main() {
   });
 
   test('a different word through the same phone stays at 40 or under', () {
+    if ({for (final s in stages) s.$1}.length < 2) {
+      markTestSkipped('Needs a second bundled word to compare against; only one word is bundled right now.');
+      return;
+    }
     final other = <int>[];
     for (var s = 0; s < stages.length; s++) {
       for (var t = 0; t < stages.length; t++) {

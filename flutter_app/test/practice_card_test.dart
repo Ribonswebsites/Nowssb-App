@@ -100,13 +100,23 @@ Future<void> _tick(WidgetTester t, [int ms = 50]) async {
   await t.pump(Duration(milliseconds: ms));
 }
 
+int _stageAksharas(String key) {
+  final it = clientWordItems().firstWhere((e) => (e as Map)['key'] == key) as Map;
+  return (((it['practice'] as Map)['stages'] as List).first as Map)['akshara'].length as int;
+}
+
 void main() {
-  // These play and score the teacher's real recordings. None are bundled right
-  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
-  if (!wordBundled('america')) {
-    test('teacher recording tests', () {}, skip: skipNoRecordings);
+  // These play and score a teacher's real recording. America is not bundled
+  // right now, so they run on Ohayo (3 stages, bundled again). If neither is
+  // bundled they are skipped, never passed without testing anything.
+  final key = wordBundled('america') ? 'america' : 'ohayo';
+  if (!wordBundled(key)) {
+    test('teacher recording tests need America or Ohayo', () {},
+        skip: 'Neither America nor Ohayo is bundled right now.');
     return;
   }
+  final name = key == 'america' ? 'America' : 'Ohayo';
+  final aksharas = _stageAksharas(key);
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -137,12 +147,12 @@ void main() {
     t.view.physicalSize = Size(width * 2, 800 * 2);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
-    final w = _lib('america');
-    final mic = _Mic(File('assets/words/america/america_stage1_ref.wav').readAsBytesSync());
+    final w = _lib(key);
+    final mic = _Mic(File('assets/words/$key/${key}_stage1_ref.wav').readAsBytesSync());
     PracticeLabSheet.debugMic = () => mic;
     final pack = StagePack.forWord(w)!;
     final nav = GlobalKey<NavigatorState>();
-    final photo = wordPhotoFor('america');
+    final photo = wordPhotoFor(key);
     await t.pumpWidget(RepaintBoundary(
       key: _shotKey,
       child: MaterialApp(
@@ -206,8 +216,9 @@ void main() {
     expect(find.byKey(const ValueKey('stage-progress-label')), findsNothing);
     // Devanagari as recorded, English under it.
     expect(inCard(find.byKey(const ValueKey('akshara-karaoke'))), findsOneWidget);
-    final deva = t.getRect(inCard(find.text('मे')));
-    final eng = t.getRect(inCard(find.text('America')));
+    final deva = t.getRect(inCard(find.byWidgetPredicate(
+        (w) => w.key is ValueKey<String> && RegExp(r'^akshara-(on-)?[0-9]+$').hasMatch((w.key! as ValueKey<String>).value)).first));
+    final eng = t.getRect(inCard(find.text(name)));
     expect(eng.top, greaterThan(deva.bottom - 4));
     expect(mic.starts, 1);
     expect(find.text('LISTENING'), findsOneWidget);
@@ -237,7 +248,7 @@ void main() {
     var midShot = false;
     for (var i = 0; i < 60; i++) {
       await _tick(t);
-      for (var k = 0; k < 4; k++) {
+      for (var k = 0; k < aksharas; k++) {
         if (inCard(find.byKey(ValueKey('akshara-on-$k'))).evaluate().isNotEmpty) {
           seen.add(k);
           if (k == 2 && !midShot) {
@@ -249,7 +260,7 @@ void main() {
       if (i == 14) await _shot(t, '2-listening-live-orb');
       if (seen.contains(3)) break;
     }
-    expect(seen, containsAll([0, 1, 2, 3]), reason: 'light walks through every akshara');
+    expect(seen, containsAll([for (var k = 0; k < aksharas; k++) k]), reason: 'light walks through every akshara');
     expect(midShot, isTrue);
 
     // Once the light has passed the whole word the take ends by itself and

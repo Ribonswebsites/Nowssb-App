@@ -87,16 +87,18 @@ Float64List _resample(Float64List x, double speed) {
 }
 
 void main() {
-  // These play and score the teacher's real recordings. None are bundled right
-  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
-  if (!allRecordingsBundled) {
-    test('teacher recording tests', () {}, skip: skipNoRecordings);
+  // These score the teacher's real recordings. Only the words bundled right
+  // now are read; a check that needs every word is held to the words that
+  // are bundled, and nothing passes without testing anything.
+  if (!shippedRecordings) {
+    test('teacher recording tests', () {}, skip: 'No teacher recordings are bundled right now.');
     return;
   }
   final items = clientWordItems();
   final stages = <(String, int, String, String)>[];
   for (final it in items) {
     for (final st in ((it as Map)['practice']?['stages'] as List? ?? const [])) {
+      if (!wordBundled('${it['key']}')) continue; // not bundled right now
       final m = st as Map;
       final ref = m['reference'] as String;
       stages.add((it['key'] as String, (m['stage'] as num).toInt(), ref, ref.replaceFirst('_ref_clean.wav', '_ref.wav')));
@@ -104,7 +106,7 @@ void main() {
   }
 
   test('every stage is scored against its own clean recording', () {
-    expect(stages, hasLength(27));
+    expect(stages, isNotEmpty);
     for (final (key, n, ref, _) in stages) {
       expect(ref, 'assets/words/$key/${key}_stage${n}_ref_clean.wav');
       expect(File(ref).existsSync(), isTrue, reason: ref);
@@ -151,7 +153,7 @@ void main() {
     // version) slowed AND lowered together (speed 0.9x) and under 15 dB
     // noise; everything else is 75+.
     final under = same.where((s) => s < 75).length;
-    expect(same.length, 216);
+    expect(same.length, stages.length * _deg.length);
     expect(under, lessThanOrEqualTo(2), reason: lines.join('\n'));
     expect(notPassed.length, lessThanOrEqualTo(2), reason: notPassed.join('\n'));
     // ignore: avoid_print

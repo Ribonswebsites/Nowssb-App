@@ -126,10 +126,11 @@ Float64List _phone(Float64List x) => _pad(_gain(_noise(_phoneBand(x), 20, 1), -1
 Float64List _hard(Float64List x) => _pad(_gain(_noise(_phoneBand(_speed(x, 0.93)), 15, 2), -14), .8, 1.2);
 
 void main() {
-  // These play and score the teacher's real recordings. None are bundled right
-  // now (removed Dec 11, 2026), so they wait until assets/words/ is back.
-  if (!allRecordingsBundled) {
-    test('teacher recording tests', () {}, skip: skipNoRecordings);
+  // These score the teacher's real recordings. Only the words bundled right
+  // now are read; a check that needs a word that is not bundled is skipped
+  // with a reason, never passed without testing anything.
+  if (!shippedRecordings) {
+    test('teacher recording tests', () {}, skip: 'No teacher recordings are bundled right now.');
     return;
   }
   final items = clientWordItems();
@@ -137,6 +138,7 @@ void main() {
   for (final it in items) {
     for (final st in ((it as Map)['practice']?['stages'] as List? ?? const [])) {
       final m = st as Map;
+      if (!wordBundled('${it['key']}')) continue; // not bundled right now
       final ref = m['reference'] as String;
       stages.add(('${it['key']}${m['stage']}', ref, ref.replaceFirst('_ref_clean.wav', '_ref.wav')));
     }
@@ -221,7 +223,7 @@ void main() {
     for (final s in [...phone, ...hard]) {
       expect(s.$2, greaterThanOrEqualTo(85), reason: '$s');
     }
-  });
+  }, skip: wordBundled('america') ? false : 'Needs America, which is not bundled right now.');
 
   test('a different word scores low; silence and hiss are not scored', () {
     final other = <(int, int)>[];
@@ -232,12 +234,19 @@ void main() {
         other.add(score(n, _phone(raws[m]!)));
       }
     }
+    // Only one word is bundled: there is no other word to compare against.
+    // The silence and hiss checks below still run.
+    if (other.isEmpty) {
+      // ignore: avoid_print
+      print('Skip: a different word — needs a second bundled word; only one word is bundled right now.');
+    } else {
     row('a different word (${other.length} pairs)', other);
     final a = other.map((e) => e.$2).toList()..sort();
     expect(a.last, lessThan(45), reason: '$a');
     expect(a[a.length ~/ 2], lessThan(15), reason: '$a');
     for (final s in other) {
       expect(s.$2, lessThan(70), reason: 'never passes');
+    }
     }
     for (final (n, _, _) in stages) {
       final silent = assessTakeBytes(refs[n]!, _wav(Float64List(32000)));
