@@ -199,9 +199,10 @@ void main() {
     for (var i = 0; i < 20 && find.byKey(const ValueKey('practice-countdown')).evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }
-    // Counting down: no word card yet.
+    // Counting down: the word card is already up with the stage (Ribon, Dec 16).
     expect(find.byKey(const ValueKey('practice-countdown')), findsOneWidget);
-    expect(find.byKey(const ValueKey('practice-word-card')), findsNothing);
+    expect(find.byKey(const ValueKey('practice-word-card')), findsOneWidget);
+    expect(inCard(find.text('Stage 1')), findsOneWidget);
     for (var i = 0; i < 40 && find.byKey(const ValueKey('practice-countdown')).evaluate().isNotEmpty; i++) {
       await _tick(t);
     }

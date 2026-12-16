@@ -201,11 +201,13 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   // The word card comes in once the 3-2-1 has run, and its Devanagari
   // lights up akshara by akshara as the user speaks (same light as the
   // Player's recording pill). Null = not listening.
-  bool _counted = false;
   final ValueNotifier<Duration?> _sayClock = ValueNotifier<Duration?>(null);
   int _hang = 0;
 
-  bool get _cardShown => _staged && _counted && _count == null;
+  // Ribon, Dec 16: the word card with the orb and "Stage N" stays up from
+  // the moment the sheet opens, through the 3-2-1, so the stage is always
+  // written at the top.
+  bool get _cardShown => _staged;
 
   // The instruction drop at the top of the sheet: plays once per opening.
   late final AnimationController _drop =
@@ -217,11 +219,9 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     super.didChangeDependencies();
     if (_dropStarted) return;
     _dropStarted = true;
-    if (motionHeld(context)) {
-      _drop.value = 1;
-    } else {
-      _drop.forward();
-    }
+    // The bar is there, with its line, from the first frame: never an
+    // empty bar while a drop falls into it.
+    _drop.value = 1;
   }
 
   bool get _staged => widget.pack != null && widget.stage != null;
@@ -411,7 +411,6 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         t.cancel();
         setState(() {
           _count = null;
-          _counted = true;
         });
         unawaited(_beginStageTake(gen));
       } else {
@@ -1724,15 +1723,9 @@ class _DropIntro extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: const Color(0x14FFFFFF)),
                           ),
-                          // Clean crossfade: the old line is fully gone
-                          // before the new one fades in; never two at once.
-                          child: AnimatedSwitcher(
-                            duration: Duration(milliseconds: motionHeld(context) ? 0 : 360),
-                            switchInCurve: const Interval(.5, 1, curve: Curves.easeOut),
-                            switchOutCurve: const Interval(.5, 1, curve: Curves.easeIn),
-                            transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
-                            child: _InstructionLine(key: ValueKey('practice-tip-$text'), text: text),
-                          ),
+                          // The line changes at once with the phase, so the
+                          // bar is never blank and never a step behind.
+                          child: _InstructionLine(key: ValueKey('practice-tip-$text'), text: text),
                         ),
                       ),
                     ),

@@ -212,7 +212,16 @@ void main() {
       // 1. Open: the 3-2-1 starts by itself in a plain white circle.
       open();
       await t.pump(const Duration(milliseconds: 300));
+      // The very first countdown frame: the bar already says what to do and
+      // the top card already shows the orb and the stage.
+      await until(find.byKey(const ValueKey('practice-countdown')));
+      expect(inSheet(find.text('Get ready, say it when the circle ends')), findsOneWidget, reason: 'the bar is never blank');
+      expect(find.descendant(of: find.byKey(const ValueKey('practice-word-card')), matching: find.text('Stage 1')), findsOneWidget,
+          reason: 'stage written at the top during the 3-2-1');
+      expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget);
+      await _shot(t, '${shot}0-countdown-first-frame');
       await until(find.byKey(const ValueKey('cd-2')));
+      expect(inSheet(find.text('Get ready, say it when the circle ends')), findsOneWidget);
       await _tick(t, 100);
       onlyCardOrb(t, 'countdown');
       final cd = find.byKey(const ValueKey('practice-countdown'));
@@ -231,6 +240,7 @@ void main() {
       expect(find.byKey(const ValueKey('practice-live-orb')), findsOneWidget);
       expect(find.descendant(of: find.byKey(const ValueKey('practice-word-card')), matching: find.text('Stage 1')), findsOneWidget);
       expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget);
+      expect(inSheet(find.text('Say it now, it stops by itself')), findsOneWidget);
       await _shot(t, '${shot}2-listening');
 
       // 3. Stop (unless the take already ended by itself), then the score.
@@ -243,6 +253,8 @@ void main() {
         if (!shotScoring && find.byKey(const ValueKey('practice-scoring-circle')).evaluate().isNotEmpty) {
           shotScoring = true;
           onlyCardOrb(t, 'scoring');
+          expect(inSheet(find.text('Checking your voice')), findsOneWidget, reason: 'the bar says what is happening');
+          expect(inSheet(find.text('Say it now, it stops by itself')), findsNothing);
           await _shot(t, '${shot}3-scoring');
         }
       }

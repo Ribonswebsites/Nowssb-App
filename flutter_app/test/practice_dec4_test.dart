@@ -211,7 +211,9 @@ void main() {
     // Ribon, Dec 16: no orb animation in the middle of the sheet.
     expect(find.byKey(const ValueKey('practice-idle-circle')), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-idle-composing')), findsNothing);
-    expect(find.byType(ThinkingOrb), findsNothing);
+    // The only orb animation is the one in the top word card.
+    expect(find.byType(ThinkingOrb), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-live-orb')), findsNothing, reason: 'the glossy orb is for LISTENING only');
     await _shot(t, '1-idle-try-again-replay');
     expect(find.text('Start'), findsNothing);
