@@ -2008,11 +2008,6 @@ class _StoreViewAllOverlayState extends State<_StoreViewAllOverlay> {
                           ),
                           const SizedBox(width: 10),
                           _WhiteCircleAction(
-                            icon: Icons.thumb_up_alt_outlined,
-                            onTap: () => _toast('Liked ${_current.title}'),
-                          ),
-                          const SizedBox(width: 10),
-                          _WhiteCircleAction(
                             mark: NwsbMarks.cart,
                             onTap: () {
                               storeAddToCart(

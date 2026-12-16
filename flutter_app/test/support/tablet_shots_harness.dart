@@ -20,7 +20,6 @@ import 'package:nowssb/screens/word_detail.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:nowssb/theme/theme.dart';
 import 'package:nowssb/widgets/faint_film.dart';
-import 'package:nowssb/widgets/how_it_works_card.dart';
 import 'package:nowssb/widgets/home_menu_drawer.dart';
 import 'package:nowssb/screens/reader/reader_book.dart';
 import 'package:nowssb/features/progress/today_progress_screen.dart';
@@ -271,14 +270,5 @@ void tabletShots(List<String> sizes) {
       }, skip: _out.isEmpty);
     }
 
-    if (want('HowItWorks')) {
-      testWidgets('$tag HowItWorks', (t) async {
-        await run(t, 'HowItWorks', (nav) async {
-          showHowItWorks(nav.currentState!.overlay!.context);
-          await _settle(t, 10);
-          await _shot(t, '$tag/HowItWorks');
-        });
-      }, skip: _out.isEmpty);
-    }
   }
 }

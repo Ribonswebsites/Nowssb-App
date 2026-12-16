@@ -2790,11 +2790,6 @@ class _SoundCategoryScreenState extends State<SoundCategoryScreen> {
                             color: Colors.white, size: 24),
                       ),
                       const Spacer(),
-                      IconButton(
-                        onPressed: _goStore,
-                        icon: const Icon(Icons.share_outlined,
-                            color: Colors.white, size: 22),
-                      ),
                     ],
                   ),
                   Padding(

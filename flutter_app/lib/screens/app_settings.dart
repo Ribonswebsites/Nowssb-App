@@ -30,7 +30,6 @@ import '../media/video_pool.dart';
 import '../theme/tokens.dart';
 import '../widgets/black_glass_banner.dart';
 import '../widgets/app_destinations.dart';
-import '../widgets/how_it_works_card.dart';
 import '../widgets/glass_list_card.dart';
 import '../widgets/routine_deck.dart';
 import '../widgets/page_shell.dart';
@@ -271,13 +270,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               _push(PlayerGuideScreen(
                   onDone: () => Navigator.of(context).maybePop()));
             }),
-        GlassItemCard(
-            icon: Icons.help_outline_rounded,
-            overline: 'Practice',
-            title: 'How it works',
-            pill: 'The five steps',
-            pillSub: 'Word, parts, hear, say, score',
-            onTap: () => showHowItWorks(context)),
         GlassItemCard(
             icon: Icons.auto_awesome_outlined,
             overline: 'Look',

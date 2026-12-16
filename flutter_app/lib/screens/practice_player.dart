@@ -37,12 +37,10 @@ import '../widgets/glass_wrap.dart';
 import '../widgets/nwsb_icon.dart';
 import '../widgets/black_glass_banner.dart';
 import '../widgets/colored_split_promo_banner.dart';
-import '../widgets/how_it_works_card.dart';
 import '../theme/tokens.dart';
 import '../theme/player_aura.dart';
 import 'sound_library.dart';
 import 'aura_sound_library.dart';
-import 'sound_settings_sheet.dart';
 import 'player_settings.dart';
 import 'my_routine.dart';
 import 'select_level.dart';
@@ -145,7 +143,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   var _completed = false;
   var _liked = false;
   var _loop = false;
-  var _repTarget = 7;
   var _shuffle = false;
   var _volume = 1.0;
   var _fadeToken = 0;
@@ -873,14 +870,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                                 },
                               ),
                               _quickBtn(
-                                'Sounds Equalizer',
-                                Icons.graphic_eq_rounded,
-                                () {
-                                  Navigator.of(ctx).pop();
-                                  showSoundSettingsSheet(context);
-                                },
-                              ),
-                              _quickBtn(
                                 _liked ? 'Saved word' : 'Save this word',
                                 Icons.bookmark_border,
                                 () {
@@ -1198,25 +1187,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
         '$m:${sec.toString().padLeft(2, '0')} left';
   }
 
-  void _openInfo() {
-    showModalBottomSheet<void>(
-      context: context,
-      isDismissible: true,
-      enableDrag: true,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      barrierColor: Colors.transparent,
-      builder: (sheetContext) => _PlayerInfoSheet(
-        word: _word,
-        accent: _theme.accent,
-      ),
-    );
-  }
-
-  void _openHowItWorks() {
-    showHowItWorks(context);
-  }
-
   void _openNotes() {
     showModalBottomSheet<void>(
       context: context,
@@ -1298,204 +1268,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   void _openSettings() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const PlayerSettingsScreen()),
-    );
-  }
-
-  void _openSettingsLegacy() {
-    showDialog<void>(
-      context: context,
-      barrierColor: const Color(0xB8060C18),
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
-        child: SizedBox(
-          width: 360,
-          height: 560,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0xE6060C18),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: const Color(0x44C8E8F5)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _theme.accent.withOpacity(.26),
-                        blurRadius: 42,
-                      ),
-                    ],
-                  ),
-                  child: CustomPaint(
-                    painter: _AuraSettingsPainter(accent: _theme.accent),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 18,
-                left: 22,
-                right: 22,
-                child: Row(
-                  children: [
-                    IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(
-                        width: 36,
-                        height: 36,
-                      ),
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white70,
-                        size: 22,
-                      ),
-                    ),
-                    const Expanded(
-                      child: EditableLabel(
-                        'practice_player.PracticePlayerScreen',
-                        'NowssB Player',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: .2,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 36),
-                  ],
-                ),
-              ),
-              Center(
-                child: Container(
-                  width: 112,
-                  height: 112,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0x331D3448),
-                    border: Border.all(
-                      color: _theme.accent.withOpacity(.75),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: _theme.accent.withOpacity(.18),
-                        blurRadius: 26,
-                      ),
-                    ],
-                  ),
-                  child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.settings_rounded,
-                        color: Colors.white,
-                        size: 30,
-                      ),
-                      SizedBox(height: 5),
-                      EditableLabel(
-                        'practice_player.PracticePlayerScreen',
-                        'SETTINGS',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.8,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              _RadialOption(
-                alignment: const Alignment(0, -.62),
-                label: 'VOICE',
-                value: 'Device',
-                icon: Icons.record_voice_over_rounded,
-                accent: _theme.accent,
-                onTap: () => ScaffoldMessenger.of(this.context).showSnackBar(
-                  const SnackBar(
-                    content: EditableLabel(
-                      'practice_player.PracticePlayerScreen',
-                      'NowssB uses your selected device voice.',
-                    ),
-                  ),
-                ),
-              ),
-              _RadialOption(
-                alignment: const Alignment(.72, -.2),
-                label: 'LOOP',
-                value: _loop ? 'On' : 'Off',
-                icon: Icons.all_inclusive_rounded,
-                accent: _theme.accent,
-                onTap: () => setState(() => _loop = !_loop),
-              ),
-              _RadialOption(
-                alignment: const Alignment(.45, .62),
-                label: 'REPS',
-                value: '${_repTarget}×',
-                icon: Icons.repeat_rounded,
-                accent: _theme.accent,
-                onTap: () => setState(
-                  () => _repTarget = _repTarget == 3
-                      ? 7
-                      : _repTarget == 7
-                      ? 11
-                      : _repTarget == 11
-                      ? 21
-                      : 3,
-                ),
-              ),
-              _RadialOption(
-                alignment: const Alignment(-.45, .62),
-                label: 'LIBRARY',
-                value: 'Open',
-                icon: Icons.library_music_rounded,
-                accent: _theme.accent,
-                onTap: () {
-                  Navigator.of(dialogContext).pop();
-                  showModalBottomSheet<void>(
-                    context: this.context,
-                    isDismissible: true,
-                    enableDrag: true,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => const FractionallySizedBox(
-                      heightFactor: .96,
-                      child: AuraSoundLibraryScreen(),
-                    ),
-                  );
-                },
-              ),
-              _RadialOption(
-                alignment: const Alignment(-.72, -.2),
-                label: 'REPLAY',
-                value: 'Word',
-                icon: Icons.replay_rounded,
-                accent: _theme.accent,
-                onTap: _prepareAndPlay,
-              ),
-              const Positioned(
-                left: 24,
-                right: 24,
-                bottom: 20,
-                child: EditableLabel(
-                  'practice_player.PracticePlayerScreen',
-                  'Choose a player control',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white38,
-                    fontSize: 10,
-                    letterSpacing: 1.4,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
@@ -1643,7 +1415,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                                   liked: _liked,
                                   onLike: _toggleLike,
                                   onSettings: _openSettings,
-                                  onInfo: _openInfo,
                                   onLevel: _openLevel,
                                   onMusic: _pack == null ? null : _openMusicPicker,
                                   karaoke: hasKaraoke(_packStage, _pack?.deva ?? '')
@@ -1658,20 +1429,12 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                                   ],
                                   comingSoon: _pack?.comingSoon ?? const [],
                                   onStore: _goStore,
-                                  onSyllable: (part) async {
-                                    // No synthetic voice: syllables have no
-                                    // recordings of their own yet.
-                                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-                                      content: Text('Syllable recordings for ${part.roman.isNotEmpty ? part.roman : part.deva} have not been added yet.'),
-                                    ));
-                                  },
                                 ),
                               ),
                             );
                     final header = _PlayerHeader(
                               onBack: _minimizeToPill,
                               onSettings: _openSettings,
-                              onHowItWorks: _openHowItWorks,
                             );
                     final titleRow = Row(
                               children: [
@@ -2131,11 +1894,9 @@ class _PlayerHeader extends StatelessWidget {
   const _PlayerHeader({
     required this.onBack,
     required this.onSettings,
-    required this.onHowItWorks,
   });
   final VoidCallback onBack;
   final VoidCallback onSettings;
-  final VoidCallback onHowItWorks;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -2170,23 +1931,6 @@ class _PlayerHeader extends StatelessWidget {
               child: ColoredBox(color: Color(0x8CF4F4F5)),
             ),
           ],
-        ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Semantics(
-                button: true,
-                label: 'How it works',
-                child: _BareIconButton(
-                  key: const ValueKey('player-how-it-works-btn'),
-                  icon: Icons.info_outline_rounded,
-                  onTap: onHowItWorks,
-                ),
-              ),
-            ],
-          ),
         ),
       ],
     ),
@@ -3873,10 +3617,8 @@ class _VisualStage extends StatelessWidget {
     required this.onReplay,
     required this.onCopy,
     required this.onSettings,
-    required this.onInfo,
     required this.onLevel,
     required this.onStore,
-    required this.onSyllable,
     this.liked = false,
     this.onLike,
     this.stage,
@@ -3910,10 +3652,8 @@ class _VisualStage extends StatelessWidget {
   final VoidCallback onReplay;
   final VoidCallback onCopy;
   final VoidCallback onSettings;
-  final VoidCallback onInfo;
   final VoidCallback onLevel;
   final VoidCallback onStore;
-  final ValueChanged<WordPart> onSyllable;
 
   @override
   Widget build(BuildContext context) => AspectRatio(
@@ -4027,7 +3767,7 @@ class _VisualStage extends StatelessWidget {
                       const Spacer(),
                       ListenableBuilder(
                         listenable: Settings.instance,
-                        builder: (_, __) => _StageGlassChip(onSettings: onSettings, onInfo: onInfo, onMusic: onMusic),
+                        builder: (_, __) => _StageGlassChip(onSettings: onSettings, onMusic: onMusic),
                       ),
                     ],
                   ),
@@ -4054,7 +3794,6 @@ class _VisualStage extends StatelessWidget {
                   onReplay: onReplay,
                   onNotes: onCopy,
                   onLike: onLike ?? () {},
-                  onSyllable: onSyllable,
                   embedded: true,
                   karaoke: karaoke,
                 ),
@@ -4212,9 +3951,8 @@ class _LevelPill extends StatelessWidget {
 }
 
 class _StageGlassChip extends StatelessWidget {
-  const _StageGlassChip({required this.onSettings, required this.onInfo, this.onMusic});
+  const _StageGlassChip({required this.onSettings, this.onMusic});
   final VoidCallback onSettings;
-  final VoidCallback onInfo;
   final VoidCallback? onMusic;
 
   @override
@@ -4261,11 +3999,6 @@ class _StageGlassChip extends StatelessWidget {
             icon: Icons.settings_rounded,
             label: 'Settings',
             onTap: onSettings,
-          ),
-          _StageGlassBtn(
-            icon: Icons.help_outline_rounded,
-            label: 'Word info',
-            onTap: onInfo,
           ),
         ],
       ),
@@ -4831,7 +4564,6 @@ class _WordOverlay extends StatelessWidget {
     required this.onReplay,
     required this.onNotes,
     required this.onLike,
-    this.onSyllable,
     this.embedded = false,
     this.karaoke,
   });
@@ -4842,7 +4574,6 @@ class _WordOverlay extends StatelessWidget {
   final VoidCallback onReplay;
   final VoidCallback onNotes;
   final VoidCallback onLike;
-  final ValueChanged<WordPart>? onSyllable;
   final bool embedded;
   final Widget? karaoke;
 
@@ -5404,334 +5135,6 @@ class _ImageControl extends StatelessWidget {
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _RadialOption extends StatelessWidget {
-  const _RadialOption({
-    required this.alignment,
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.accent,
-    required this.onTap,
-  });
-  final Alignment alignment;
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color accent;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: alignment,
-    child: InkResponse(
-      onTap: onTap,
-      customBorder: const CircleBorder(),
-      radius: 48,
-      child: SizedBox(
-        width: 86,
-        height: 86,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0x241D3448),
-            border: Border.all(color: accent.withOpacity(.62)),
-            boxShadow: [
-              BoxShadow(color: accent.withOpacity(.10), blurRadius: 16),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: accent, size: 20),
-              const SizedBox(height: 4),
-              EditableLabel(
-                'practice_player.RadialOption',
-                label,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 8,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1,
-                ),
-              ),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _AuraSettingsPainter extends CustomPainter {
-  const _AuraSettingsPainter({required this.accent});
-  final Color accent;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.shortestSide * .34;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    for (var i = 0; i < 4; i++) {
-      paint.color = accent.withOpacity(.12 - i * .02);
-      canvas.drawCircle(center, radius + i * 27, paint);
-    }
-    paint.color = accent.withOpacity(.32);
-    paint.strokeWidth = 2;
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius + 82),
-      -.8,
-      1.35,
-      false,
-      paint,
-    );
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius + 82),
-      2.4,
-      1.05,
-      false,
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _AuraSettingsPainter oldDelegate) =>
-      oldDelegate.accent != accent;
-}
-
-class _PlayerInfoSheet extends StatelessWidget {
-  const _PlayerInfoSheet({required this.word, required this.accent});
-  final Word word;
-  final Color accent;
-  @override
-  Widget build(BuildContext context) {
-    final r = const BorderRadius.vertical(top: Radius.circular(28));
-    return SafeArea(
-      top: false,
-      child: ClipRRect(
-        borderRadius: r,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 13, sigmaY: 13),
-          child: Container(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * .78,
-            ),
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 30),
-            decoration: BoxDecoration(
-              color: const Color(0xCC0B1321),
-              borderRadius: r,
-              border: Border.all(color: const Color(0x24FFFFFF)),
-            ),
-            child: ListView(
-              children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white38,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        word.word,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.info_outline_rounded,
-                        color: accent,
-                        size: 20,
-                      ),
-                    ),
-                  ],
-                ),
-                if (word.phonetic.isNotEmpty)
-                  Text(
-                    word.phonetic,
-                    style: const TextStyle(color: Colors.white60),
-                  ),
-                const SizedBox(height: 20),
-                if (word.origin.isNotEmpty)
-                  _InfoFact(
-                    label: 'ORIGIN',
-                    value: word.origin,
-                    accent: accent,
-                  ),
-                _InfoFact(
-                  label: "WHAT'S HAPPENING",
-                  value: word.benefit.isEmpty
-                      ? 'Listen, then repeat at your own pace.'
-                      : word.benefit,
-                  accent: accent,
-                ),
-                if (word.description.isNotEmpty)
-                  _InfoFact(
-                    label: 'SCIENCE',
-                    value: word.description,
-                    accent: accent,
-                  ),
-                if (word.organ.isNotEmpty)
-                  _InfoFact(
-                    label: 'TARGET ORGAN',
-                    value: word.organ,
-                    accent: accent,
-                  ),
-                if (word.resonance.isNotEmpty)
-                  _InfoFact(
-                    label: 'RESONANCE POINT',
-                    value: word.resonance,
-                    accent: accent,
-                  ),
-                if (word.mouthPos.isNotEmpty)
-                  _InfoFact(
-                    label: 'MOUTH POSITION',
-                    value: word.mouthPos,
-                    accent: accent,
-                  ),
-                const SizedBox(height: 4),
-                Material(
-                  color: const Color(0x28000000),
-                  borderRadius: BorderRadius.circular(18),
-                  child: InkWell(
-                    key: const ValueKey('player-how-it-works'),
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () {
-                      final nav = Navigator.of(context, rootNavigator: true);
-                      Navigator.of(context).pop();
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (nav.context.mounted) showHowItWorks(nav.context);
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0x28FFFFFF)),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.help_outline_rounded, color: Colors.white, size: 18),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'How it works',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'Five steps',
-                            style: TextStyle(
-                              color: Color(0xB3FFFFFF),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ColoredSplitPromoBanner(
-                  spec: const SplitPromoSpec(
-                    title: 'Shop the word\nthat heals.',
-                    cta: 'Open Store',
-                    leftColor: Color(0xFF3A2410),
-                    rightColor: Color(0xFFC47B2B),
-                    art: SplitPromoArts.pose06,
-                  ),
-                  margin: EdgeInsets.zero,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoFact extends StatelessWidget {
-  const _InfoFact({
-    required this.label,
-    required this.value,
-    required this.accent,
-  });
-  final String label;
-  final String value;
-  final Color accent;
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: const Color(0x28000000),
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: const Color(0x28FFFFFF)),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x40000000),
-          blurRadius: 18,
-          offset: Offset(0, 8),
-        ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        EditableLabel(
-          'practice_player.InfoFact',
-          label,
-          style: TextStyle(
-            color: accent,
-            fontSize: 10,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.2,
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          value,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            height: 1.35,
-          ),
-        ),
-      ],
     ),
   );
 }

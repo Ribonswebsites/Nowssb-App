@@ -319,22 +319,9 @@ void main() {
     expect(find.byType(PlayerSettingsScreen), findsOneWidget);
     Navigator.of(t.element(find.byType(PlayerSettingsScreen))).pop();
     await run(t, 6);
-    await t.tap(find.byIcon(Icons.help_outline_rounded).first);
-    await run(t, 6);
-    expect(find.byType(BottomSheet), findsOneWidget, reason: 'word info');
-    Navigator.of(t.element(find.byType(BottomSheet))).pop();
-    await run(t, 6);
-    // Header info: how it works.
-    await t.tap(find.byKey(const ValueKey('player-how-it-works-btn')));
-    await run(t, 6);
-    expect(find.byType(PracticePlayerScreen), findsOneWidget);
-    final nav = Navigator.of(t.element(find.byType(PracticePlayerScreen)));
-    if (nav.canPop()) {
-      // Close whatever How it works opened.
-      await t.binding.handlePopRoute();
-      await run(t, 6);
-    }
-    expect(find.byType(PracticePlayerScreen), findsOneWidget);
+    // Word info and How it works were removed (Ribon, Dec 16).
+    expect(find.byIcon(Icons.help_outline_rounded), findsNothing);
+    expect(find.byKey(const ValueKey('player-how-it-works-btn')), findsNothing);
     // Up next: plays the next word.
     final pv = find.byType(PageView).last;
     await t.drag(pv, const Offset(-400, 0));
