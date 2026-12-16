@@ -69,6 +69,7 @@ void main() {
     });
 
     tearDown(() {
+      ReferralCapture.debugUid = null;
       EconomyApi.debugHandler = null;
       ReferralCapture.debugLinks = null;
       ReferralCapture.debugInstallReferrer = null;
@@ -133,6 +134,32 @@ void main() {
       expect(again.message, contains('can’t be changed'));
       expect(calls.where((c) => c.$1 == 'attachReferral').length, 1);
       expect(await ReferralCapture.instance.attachedCode('u1'), 'AB12CD34');
+    });
+
+    test('a link tapped while already signed in attaches straight away', () async {
+      ReferralCapture.debugUid = () => 'u5';
+      await ReferralCapture.instance.start();
+      await ReferralCapture.instance.captureUri(Uri.parse('https://nowssb.com/w/frequency?r=AB12CD34'));
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      final attach = calls.where((c) => c.$1 == 'attachReferral').toList();
+      expect(attach.length, 1);
+      expect(attach.single.$2['code'], 'AB12CD34');
+      expect(attach.single.$2['source'], 'link');
+      expect(ReferralCapture.instance.pending, isNull);
+      expect(await ReferralCapture.instance.attachedCode('u5'), 'AB12CD34');
+    });
+
+    test('a link tapped while signed out waits, then attaches at sign-in', () async {
+      String? uid;
+      ReferralCapture.debugUid = () => uid;
+      await ReferralCapture.instance.start();
+      await ReferralCapture.instance.captureUri(Uri.parse('nowssb://ref?r=AB12CD34'));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(calls.where((c) => c.$1 == 'attachReferral'), isEmpty);
+      expect(ReferralCapture.instance.pending?.code, 'AB12CD34');
+      uid = 'u6';
+      await ReferralCapture.instance.onSignedIn('u6');
+      expect(calls.where((c) => c.$1 == 'attachReferral').length, 1);
     });
 
     test('server refusals (own link, same phone) are shown and the code is dropped', () async {

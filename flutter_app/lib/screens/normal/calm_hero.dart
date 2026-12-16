@@ -15,6 +15,8 @@ import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/models.dart';
+import '../../features/earn/earn_start.dart';
+import '../../features/economy/economy_api.dart';
 import '../../media/golden_breath.dart';
 import '../../media/nwsb_video.dart';
 import '../../widgets/concept/ritual_card.dart';
@@ -392,9 +394,17 @@ class _PreviewBoxCard extends StatelessWidget {
       );
 }
 
-Future<void> _sharePreview(String title) {
+Future<void> _sharePreview(String title) async {
   final text = title.trim().isEmpty ? 'NowssB' : '$title on NowssB';
-  return SharePlus.instance.share(ShareParams(text: text, subject: 'NowssB'));
+  // Carry the sharer's own NowssB link when they are signed in, so a friend
+  // who installs from it is linked to them (coins / friend discount follow
+  // the Reference rules). Signed out, the share stays as it was.
+  var link = '';
+  try {
+    if (EconomyMirror.instance.uid != null) link = (await EarnData.invite()).url;
+  } catch (_) {}
+  final body = link.isEmpty ? text : '$text\n$link';
+  await SharePlus.instance.share(ShareParams(text: body, subject: 'NowssB'));
 }
 
 class _PreviewCircle extends StatelessWidget {

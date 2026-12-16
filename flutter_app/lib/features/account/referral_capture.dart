@@ -20,11 +20,13 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:app_links/app_links.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:play_install_referrer/play_install_referrer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../economy/coin_collect.dart';
+import '../../data/firebase.dart';
 import '../economy/economy_api.dart';
 
 /// A code waiting to be attached.
@@ -114,7 +116,12 @@ class ReferralCapture extends ChangeNotifier {
   bool busy = false;
 
   StreamSubscription<Uri>? _links;
+  StreamSubscription<User?>? _auth;
   bool _started = false;
+
+  /// Tests: the signed-in account id (null when signed out).
+  @visibleForTesting
+  static String? Function()? debugUid;
 
   /// Tests: replace the platform sources.
   @visibleForTesting
@@ -133,12 +140,43 @@ class ReferralCapture extends ChangeNotifier {
       debugPrint('NowssB referral links: unavailable');
     }
     unawaited(_readInstallReferrerOnce());
+    // A link tapped while this person is already signed in (the app open,
+    // or opened by the link) used to wait on the phone until the next
+    // sign-in check. Attach it as soon as it arrives, and whenever someone
+    // signs in.
+    try {
+      if (debugUid == null && NwsbFirebase.ready) {
+        _auth = FirebaseAuth.instance.authStateChanges().listen((_) => unawaited(attachPendingIfSignedIn()));
+      }
+    } catch (_) {}
+    unawaited(attachPendingIfSignedIn());
+  }
+
+  String? get _signedInUid {
+    final fake = debugUid;
+    if (fake != null) return fake();
+    if (!NwsbFirebase.ready) return null;
+    try {
+      final u = FirebaseAuth.instance.currentUser;
+      return (u == null || u.isAnonymous) ? null : u.uid;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Attaches a waiting code when someone is signed in. Safe to call often.
+  Future<ReferralOutcome?> attachPendingIfSignedIn() async {
+    final uid = _signedInUid;
+    if (uid == null) return null;
+    return onSignedIn(uid);
   }
 
   @visibleForTesting
   Future<void> debugReset() async {
     await _links?.cancel();
     _links = null;
+    await _auth?.cancel();
+    _auth = null;
     _started = false;
     pending = null;
     lastMessage = '';
@@ -172,7 +210,10 @@ class ReferralCapture extends ChangeNotifier {
       // later, unrelated launch must not re-attach anything.
       await p.setBool(_kInstallRead, true);
       final hit = referralFromInstallReferrer(raw);
-      if (hit != null) await _setPending(hit.code, 'install', hit.item, override: false);
+      if (hit != null) {
+        await _setPending(hit.code, 'install', hit.item, override: false);
+        unawaited(attachPendingIfSignedIn());
+      }
     } catch (_) {
       // No Play Store (sideloaded build, emulator) — nothing to read.
     }
@@ -197,6 +238,7 @@ class ReferralCapture extends ChangeNotifier {
       await p.setString(_kItem, item);
     } catch (_) {}
     notifyListeners();
+    if (source == 'link') unawaited(attachPendingIfSignedIn());
   }
 
   Future<void> _clearPending() async {

@@ -107,6 +107,23 @@ class PlaySubscriptions extends ChangeNotifier {
     return true;
   }
 
+  /// True when [tier] is the tier this account already has, monthly or
+  /// yearly. The Subscription page uses this so the tier someone already
+  /// pays for never offers "Subscribe" again — not even on the other
+  /// billing period.
+  bool holdsTier(String tier) => activeTier != null && activeTier == tier;
+
+  /// Test hook: pretend the server confirmed this plan on users/{uid}.
+  @visibleForTesting
+  void debugSetEntitlement({String? tier, String productId = '', String billing = '', DateTime? until, String source = 'play'}) {
+    _tier = tier;
+    _productId = productId;
+    _billing = billing;
+    _until = until;
+    _source = source;
+    notifyListeners();
+  }
+
   /// Play's price for a product in the buyer's currency, when known.
   String? priceFor(String productId) => _base[productId]?.price;
 
@@ -480,7 +497,11 @@ class PlaySubscriptions extends ChangeNotifier {
         final pro = d['isPro'] == true;
         _tier = pro && _tiers.contains(tier) ? tier : null;
         final end = d['subscriptionEndDate'];
-        _until = end is Timestamp ? end.toDate() : DateTime.tryParse('${end ?? ''}');
+        _until = end is Timestamp
+            ? end.toDate()
+            : end is num
+                ? DateTime.fromMillisecondsSinceEpoch(end.toInt())
+                : DateTime.tryParse('${end ?? ''}');
         _source = '${d['subscriptionSource'] ?? ''}';
         _productId = '${d['subscriptionProductId'] ?? ''}';
         _billing = '${d['subscriptionBilling'] ?? ''}'.toLowerCase();

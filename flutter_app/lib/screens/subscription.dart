@@ -138,8 +138,12 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       _say('The Free plan doesn\'t need a purchase.');
       return;
     }
-    if (PlaySubscriptions.instance.isActivePlan(tier, yearly: yearly)) {
-      _say('${plan.name} is already your plan. Manage it in Google Play → Subscriptions.');
+    // The tier this account already has never starts a purchase, on either
+    // billing period (Ribon, 16 Dec: a subscribed person still saw Subscribe).
+    if (PlaySubscriptions.instance.holdsTier(tier)) {
+      _say(PlaySubscriptions.instance.isActivePlan(tier, yearly: yearly)
+          ? '${plan.name} is already your plan. Manage it in Google Play → Subscriptions.'
+          : '${plan.name} is already your plan. To change between monthly and yearly, use Google Play → Subscriptions.');
       return;
     }
     final r = await PlaySubscriptions.instance.buy(tier, yearly: yearly);
@@ -331,7 +335,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   active: selected == i,
                   playPrice: _playPrice(plans[i]),
                   current: tierForPlanName(plans[i].name) != null &&
-                      PlaySubscriptions.instance.isActivePlan(tierForPlanName(plans[i].name)!, yearly: yearly),
+                      PlaySubscriptions.instance.holdsTier(tierForPlanName(plans[i].name)!),
+                  heldTier: PlaySubscriptions.instance.activeTier,
                   onSubscribe: () => _subscribe(plans[i]),
                 ),
               ),
@@ -433,6 +438,7 @@ class _TierCard extends StatelessWidget {
     required this.onSubscribe,
     this.playPrice,
     this.current = false,
+    this.heldTier,
   });
 
   final _Plan plan;
@@ -441,6 +447,10 @@ class _TierCard extends StatelessWidget {
   final VoidCallback onSubscribe;
   final String? playPrice;
   final bool current;
+
+  /// The tier this account has now (null when none), so other tiers can say
+  /// Upgrade or Switch plan instead of Subscribe.
+  final String? heldTier;
 
   @override
   Widget build(BuildContext context) {
@@ -526,6 +536,7 @@ class _TierCard extends StatelessWidget {
                           plan: plan,
                           price: price,
                           current: current,
+                          heldTier: heldTier,
                           onSubscribe: onSubscribe,
                         ),
                       ),
@@ -547,20 +558,29 @@ class _Included extends StatelessWidget {
     required this.price,
     required this.onSubscribe,
     this.current = false,
+    this.heldTier,
   });
 
   final _Plan plan;
   final String price;
   final VoidCallback onSubscribe;
   final bool current;
+  final String? heldTier;
+
+  /// Button words for this tier.
+  String get _cta {
+    if (current) return 'Your current plan';
+    if (plan.name == 'Free') return 'Start free trial';
+    final held = heldTier;
+    final mine = tierForPlanName(plan.name);
+    if (held == null || mine == null) return 'Subscribe';
+    const rank = {'resonance': 1, 'frequency': 2, 'frequencyX': 3};
+    return (rank[mine] ?? 0) > (rank[held] ?? 0) ? 'Upgrade' : 'Switch plan';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final cta = current
-        ? 'Your current plan'
-        : plan.name == 'Free'
-            ? 'Start free trial'
-            : 'Subscribe';
+    final cta = _cta;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
