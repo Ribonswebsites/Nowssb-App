@@ -205,12 +205,7 @@ class _SearchBarState extends State<_SearchBar> {
       ),
       child: Row(
         children: [
-          // Listening orb in a black disc (no left search SVG).
-          const AppThinkingLoader(
-            size: 28,
-            state: OrbState.listening,
-            circlePad: 6,
-          ),
+          const Icon(Icons.search_rounded, color: NwsbColors.ink, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(

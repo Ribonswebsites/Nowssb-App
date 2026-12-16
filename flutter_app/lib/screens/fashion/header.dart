@@ -382,12 +382,6 @@ class FashionGreetingSearch extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
                     child: const Row(
                       children: [
-                        AppThinkingLoader(
-                          size: 28,
-                          state: OrbState.listening,
-                          circlePad: 6,
-                        ),
-                        SizedBox(width: 10),
                         Expanded(
                           child: EditableLabel('header.FashionGreetingSearch',
                             'Search any word or meaning…',
@@ -542,12 +536,6 @@ class _DestinationSearchSheetState extends State<_DestinationSearchSheet> {
                         ),
                         child: Row(
                           children: [
-                            const AppThinkingLoader(
-                              size: 30,
-                              state: OrbState.solving,
-                              circlePad: 6,
-                            ),
-                            const SizedBox(width: 10),
                             Expanded(
                               child: TextField(
                                 controller: _ctrl,

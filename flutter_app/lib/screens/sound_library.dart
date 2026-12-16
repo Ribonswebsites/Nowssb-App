@@ -756,7 +756,7 @@ class _SlmFeed extends StatelessWidget {
                   const Positioned(
                     top: 0,
                     right: 0,
-                    child: AppThinkingLoader(
+                    child: AppThinkingLoader(orb: true,
                       size: 34,
                       state: OrbState.composing,
                       circlePad: 7,
@@ -1661,7 +1661,7 @@ class _SlmHead extends StatelessWidget {
                     child: const Stack(
                       alignment: Alignment.center,
                       children: [
-                        AppThinkingLoader(
+                        AppThinkingLoader(orb: true,
                           size: 42,
                           state: OrbState.composing,
                           circlePad: 2,
@@ -2909,7 +2909,7 @@ class _SoundCategoryScreenState extends State<SoundCategoryScreen> {
                           const Positioned(
                             top: 0,
                             right: 0,
-                            child: AppThinkingLoader(
+                            child: AppThinkingLoader(orb: true,
                               size: 34,
                               state: OrbState.composing,
                               circlePad: 7,

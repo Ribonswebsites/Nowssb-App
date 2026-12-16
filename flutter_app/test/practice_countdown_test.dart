@@ -194,6 +194,7 @@ void main() {
     final dropShots = {60: 'drop-1-falling', 160: 'drop-2-falling', 300: 'drop-3-splash', 440: 'drop-4-opening', 600: 'drop-5-glass-bar', 1100: 'drop-6-instruction-1'};
     final cdShots = <String>{};
     var squareChecked = false;
+    var sawBurst = false;
     while (ms < 2600) {
       await t.pump(const Duration(milliseconds: 20));
       ms += 20;
@@ -204,6 +205,14 @@ void main() {
       if (cd.evaluate().isNotEmpty) {
         final sz = t.getSize(cd.first);
         expect(sz.width, sz.height, reason: 'the countdown ring is a circle');
+        // Ribon, Dec 16: just a plain white circle and the number. No
+        // sweep, ripples, specks or glow painted in it.
+        expect(find.descendant(of: cd.first, matching: find.byType(CustomPaint)), findsNothing);
+        final box = t.widget<Container>(find.descendant(of: cd.first, matching: find.byType(Container)).first);
+        final deco = box.decoration! as BoxDecoration;
+        expect(deco.shape, BoxShape.circle);
+        expect(deco.border!.top.color, Colors.white);
+        expect(deco.boxShadow, isNull);
         squareChecked = true;
         for (final n in [3, 2, 1]) {
           if (find.byKey(ValueKey('cd-$n')).evaluate().isNotEmpty && !cdShots.contains('cd-$n') && ms > 340) {
@@ -217,15 +226,11 @@ void main() {
           }
         }
       }
-      if (find.byKey(const ValueKey('practice-burst')).evaluate().isNotEmpty && !cdShots.contains('burst')) {
-        await t.pump(const Duration(milliseconds: 80));
-        ms += 80;
-        cdShots.add('burst');
-        await _shot(t, 'countdown-4-burst-into-listening');
-      }
+      sawBurst |= find.byKey(const ValueKey('practice-burst')).evaluate().isNotEmpty;
     }
     expect(squareChecked, isTrue);
-    expect(cdShots, containsAll(['cd-3', 'cd-2', 'cd-1', 'burst']));
+    expect(cdShots, containsAll(['cd-3', 'cd-2', 'cd-1']));
+    expect(sawBurst, isFalse, reason: 'no burst when the countdown ends');
     // The glass bar spans exactly the button row (while listening that row
     // is the one Stop button).
     final bar = t.getRect(find.byKey(const ValueKey('practice-drop-intro')));

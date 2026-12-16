@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
 import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/entitlements.dart';
 import 'package:nowssb/data/models.dart';
@@ -204,14 +205,18 @@ void main() {
     }
   }
 
-  testWidgets('idle: composing animation in the middle, silver drops on the word card', (t) async {
+  testWidgets('idle: a plain white circle in the middle, no orb animation, Try again not Start', (t) async {
     await pumpSheet(t);
     await toIdle(t);
-    // Middle of the Start / Replay screen is the composing orb.
-    expect(find.byKey(const ValueKey('practice-idle-composing')), findsOneWidget);
+    // Ribon, Dec 16: no orb animation in the middle of the sheet.
+    expect(find.byKey(const ValueKey('practice-idle-circle')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-idle-composing')), findsNothing);
+    expect(find.byType(ThinkingOrb), findsNothing);
     expect(find.byKey(const ValueKey('practice-live-orb')), findsNothing, reason: 'the glossy orb is for LISTENING only');
-    await _shot(t, '1-idle-start-replay');
-    expect(find.text('Start'), findsOneWidget);
+    await _shot(t, '1-idle-try-again-replay');
+    expect(find.text('Start'), findsNothing);
+    expect(find.textContaining('Tap Start'), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
     expect(find.text('Replay'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
@@ -219,7 +224,7 @@ void main() {
   testWidgets('listening: the glossy orb, same 112 size as before, no black disc, no glow', (t) async {
     await pumpSheet(t);
     await toIdle(t);
-    await t.tap(find.text('Start'));
+    await t.tap(find.text('Try again'));
     var seen = false;
     for (var ms = 0; ms < 6000 && !seen; ms += 50) {
       await _tick(t);
@@ -243,8 +248,14 @@ void main() {
     expect(shadowed, findsNothing);
     expect(find.byKey(const ValueKey('practice-idle-composing')), findsNothing);
     await _shot(t, '2-listening-orb');
-    // The word card carries the silver-waves animation, not the composing orb.
-    expect(find.byKey(const ValueKey('practice-card-silver-waves')), findsOneWidget);
+    // The word card carries the orb animation and the stage, no silver waves.
+    expect(find.byKey(const ValueKey('practice-card-silver-waves')), findsNothing);
+    expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('practice-word-card')), matching: find.text('Stage 1')), findsOneWidget);
+    // Listening: only the video, no orb animation, ticks or burst around it.
+    expect(find.descendant(of: find.byKey(const ValueKey('practice-listening')), matching: find.byType(ThinkingOrb)), findsNothing);
+    expect(find.descendant(of: find.byKey(const ValueKey('practice-listening')), matching: find.byType(CustomPaint)), findsNothing);
+    expect(find.byKey(const ValueKey('practice-burst')), findsNothing);
     expect(t.takeException(), isNull);
   });
 
@@ -252,7 +263,7 @@ void main() {
     await pumpSheet(t);
     await toIdle(t);
     expect(PendingCoins.instance.popupHeld, isFalse, reason: 'idle: no take running');
-    await t.tap(find.text('Start'));
+    await t.tap(find.text('Try again'));
     var held = false;
     for (var ms = 0; ms < 6000 && !held; ms += 50) {
       await _tick(t);
@@ -311,7 +322,7 @@ void main() {
     await t.pump(const Duration(seconds: 15));
   });
 
-  testWidgets('Start/Replay as Ribon photographed it: top word card (silver waves) + composing in the middle', (t) async {
+  testWidgets('Try again/Replay: top word card has the orb and Stage 1, plain circle in the middle', (t) async {
     await pumpSheet(t);
     final stop = find.byKey(const ValueKey('practice-stop'));
     final tryAgain = find.byKey(const ValueKey('practice-try-again'));
@@ -335,11 +346,16 @@ void main() {
     for (var i = 0; i < 40; i++) {
       await _tick(t, 30);
     }
-    expect(find.text('Start'), findsOneWidget);
+    expect(find.text('Start'), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
     expect(find.text('Replay'), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-word-card')), findsOneWidget, reason: 'the top word card is there');
-    expect(find.byKey(const ValueKey('practice-card-silver-waves')), findsOneWidget, reason: 'new animation in the top slot');
-    expect(find.byKey(const ValueKey('practice-idle-composing')), findsOneWidget, reason: 'composing animation in the middle');
-    await _shot(t, '1b-start-replay-with-top-card');
+    expect(find.byKey(const ValueKey('practice-card-silver-waves')), findsNothing, reason: 'no waves in the top slot');
+    expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget,
+        reason: 'the orb animation sits in the top card');
+    expect(find.descendant(of: find.byKey(const ValueKey('practice-word-card')), matching: find.text('Stage 1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-idle-circle')), findsOneWidget, reason: 'plain circle in the middle');
+    expect(find.byType(ThinkingOrb), findsOneWidget, reason: 'only the top card has the orb');
+    await _shot(t, '1b-try-again-replay-with-top-card');
   });
 }

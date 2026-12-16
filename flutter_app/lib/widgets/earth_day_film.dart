@@ -111,12 +111,6 @@ class EarthDayFilm extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const AppThinkingLoader(
-                      size: 40,
-                      state: OrbState.composing,
-                      blackCircle: true,
-                    ),
-                    const SizedBox(width: 8),
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerRight,

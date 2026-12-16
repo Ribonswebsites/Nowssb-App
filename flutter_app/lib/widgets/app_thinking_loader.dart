@@ -100,7 +100,12 @@ class AppThinkingLoader extends StatefulWidget {
     this.blackCircle = true,
     this.circlePad = 7,
     this.slot,
+    this.orb = false,
   });
+
+  /// The orb animation plays only in the Player and the Sound Library,
+  /// which pass true. Everywhere else this is a plain white loading ring.
+  final bool orb;
 
   /// Pins this loader's orb choice (UI Editor → Animation → Thinking orb)
   /// to a name. Without one, the section it sits in is used, then the
@@ -161,6 +166,7 @@ class _AppThinkingLoaderState extends State<AppThinkingLoader> {
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.orb) return _plain(context);
     UiScope.watch(context);
     final key = _slotKey(context);
     final forced = widget.state;
@@ -259,6 +265,34 @@ class _AppThinkingLoaderState extends State<AppThinkingLoader> {
         text,
       ],
     );
+  }
+
+  /// No orb: a thin white ring the size the orb would have had, with the
+  /// same label.
+  Widget _plain(BuildContext context) {
+    final box = widget.blackCircle ? widget.size + widget.circlePad * 2 : widget.size;
+    final ring = (widget.size * .5).clamp(10.0, 40.0);
+    final Widget spinner = SizedBox(
+      key: const ValueKey('plain-loader'),
+      width: box,
+      height: box,
+      child: Center(
+        child: SizedBox(
+          width: ring,
+          height: ring,
+          child: CircularProgressIndicator(strokeWidth: ring < 18 ? 1.6 : 2.4, color: Colors.white),
+        ),
+      ),
+    );
+    final label = widget.label;
+    if (label == null || label.isEmpty) return spinner;
+    final style = widget.labelStyle ??
+        const TextStyle(color: Color(0xB8FFFFFF), fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: 0.2);
+    final text = EditableLabel('app_thinking_loader.AppThinkingLoader', label, style: style, textAlign: TextAlign.center);
+    if (widget.axis == Axis.horizontal) {
+      return Row(mainAxisSize: MainAxisSize.min, children: [spinner, const SizedBox(width: 12), Flexible(child: text)]);
+    }
+    return Column(mainAxisSize: MainAxisSize.min, children: [spinner, const SizedBox(height: 14), text]);
   }
 
   Map<String, dynamic> _look(BuildContext context, String key) {

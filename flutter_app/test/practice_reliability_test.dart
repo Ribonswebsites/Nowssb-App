@@ -162,8 +162,8 @@ const _allowed = <PracticeSheetPhase, Set<PracticeSheetPhase>>{
 
 /// Buttons each phase shows — and nothing else.
 const _buttons = <PracticeSheetPhase, Set<String>>{
-  PracticeSheetPhase.idle: {'practice-replay', 'practice-start'},
-  PracticeSheetPhase.replaying: {'practice-replay', 'practice-start'},
+  PracticeSheetPhase.idle: {'practice-replay', 'practice-try-again'},
+  PracticeSheetPhase.replaying: {'practice-replay', 'practice-try-again'},
   PracticeSheetPhase.countdown: {'practice-cancel'},
   PracticeSheetPhase.opening: {'practice-cancel'},
   PracticeSheetPhase.listening: {'practice-stop'},
@@ -172,10 +172,9 @@ const _buttons = <PracticeSheetPhase, Set<String>>{
 };
 const _allButtons = [
   'practice-replay',
-  'practice-start',
+  'practice-try-again',
   'practice-cancel',
   'practice-stop',
-  'practice-try-again',
   'practice-done',
 ];
 
@@ -484,7 +483,7 @@ void main() {
     await until(t, () => current() == PracticeSheetPhase.idle);
 
     // 4. Start → countdown → opening (mic starting): still Cancel only, no LISTENING yet.
-    await t.tap(find.byKey(const ValueKey('practice-start')));
+    await t.tap(find.byKey(const ValueKey('practice-try-again')));
     await until(t, () => current() == PracticeSheetPhase.opening);
     expectButtonsMatch(t);
     expect(find.text('LISTENING'), findsNothing);
@@ -502,14 +501,14 @@ void main() {
 
     // 6. Fast taps: Start, Cancel, Start, Cancel, Start within a few frames.
     for (var k = 0; k < 2; k++) {
-      await t.tap(find.byKey(const ValueKey('practice-start')));
+      await t.tap(find.byKey(const ValueKey('practice-try-again')));
       await t.pump(const Duration(milliseconds: 16));
       expectButtonsMatch(t);
       await t.tap(find.byKey(const ValueKey('practice-cancel')));
       await t.pump(const Duration(milliseconds: 16));
       expectButtonsMatch(t);
     }
-    await t.tap(find.byKey(const ValueKey('practice-start')));
+    await t.tap(find.byKey(const ValueKey('practice-try-again')));
 
     // 7. Listening (mic really open): Stop only, LISTENING shown.
     await until(t, () => current() == PracticeSheetPhase.listening);

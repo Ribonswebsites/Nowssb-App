@@ -11,7 +11,6 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
@@ -197,7 +196,6 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   int? _count;
   Timer? _countTimer;
   StageVad? _vad;
-  double _level = -60;
   bool _ending = false;
 
   // The word card comes in once the 3-2-1 has run, and its Devanagari
@@ -450,7 +448,6 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       _holding = true;
       _elapsed = 0;
       _take = null;
-      _level = -60;
       _status = _PracticeStatus.listening;
       _setPhase(PracticeSheetPhase.opening);
     });
@@ -488,7 +485,6 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         frames++;
         final t = Duration(milliseconds: 50 * frames);
         final d = vad.add(db, t);
-        if ((db - _level).abs() > 1.5) setState(() => _level = db);
         _followVoice(db, vad, t);
         if (d != VadDecision.keepGoing) {
           unawaited(_endStageTake(reason: d.name));
@@ -839,11 +835,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     if (_staged) {
       if (_phase == PracticeSheetPhase.countdown || _phase == PracticeSheetPhase.opening) return 'Recording starts in a moment.';
       if (_phase == PracticeSheetPhase.listening) return 'Say it now. It stops by itself.';
-      if (_phase == PracticeSheetPhase.scoring) return 'Comparing your take with the teacher’s recording…';
-      if (_phase == PracticeSheetPhase.replaying) return 'Listen to the teacher, then tap Start.';
+      if (_phase == PracticeSheetPhase.scoring) return 'Comparing your take with the recording…';
+      if (_phase == PracticeSheetPhase.replaying) return 'Listen, then tap Try again.';
       if (_take != null) return 'Tap Try again to say it once more.';
       final st = widget.stage!;
-      return 'Tap Start, wait for 3-2-1, then say Stage ${st.number}${st.deva.isNotEmpty ? ' (${st.deva})' : ''}.';
+      return 'Tap Try again, wait for 3-2-1, then say Stage ${st.number}${st.deva.isNotEmpty ? ' (${st.deva})' : ''}.';
     }
     final r = _result;
     if (r != null) {
@@ -905,7 +901,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       case PracticeSheetPhase.idle:
         return [
           PracticeAction('practice-replay', 'Replay', () => unawaited(_replay())),
-          PracticeAction('practice-start', 'Start', _startCountdown, primary: true),
+          PracticeAction('practice-try-again', 'Try again', _startCountdown, primary: true),
         ];
     }
   }
@@ -925,9 +921,9 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       case PracticeSheetPhase.scoring:
         return 'Checking your voice';
       case PracticeSheetPhase.replaying:
-        return 'Listen to the teacher first';
+        return 'Listen first';
       case PracticeSheetPhase.idle:
-        return 'Tap Start when you are ready';
+        return 'Tap Try again when you are ready';
       case PracticeSheetPhase.result:
         return null;
     }
@@ -938,6 +934,33 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   bool get _showMeaningCard => _staged
       ? _phase == PracticeSheetPhase.result && _take?.result.scored == true
       : _result?.outcome == PronunciationOutcome.scored;
+
+  /// What sits in the middle of the sheet before the score: never an
+  /// animated orb. Countdown = white circle and number; listening = the
+  /// orb video alone; anything else = the plain white circle.
+  Widget _centre() {
+    if (!_staged) {
+      final recording = (_holding || _status == _PracticeStatus.recording) && _count == null;
+      return recording
+          ? const _OrbFilm(size: 112, key: ValueKey('practice-live-orb'))
+          : const _PlainCircle(key: ValueKey('practice-idle-circle'));
+    }
+    if (_count != null) return _PlainCircle(key: const ValueKey('practice-countdown'), n: _count);
+    switch (_phase) {
+      case PracticeSheetPhase.listening:
+        // Only the orb video: no ring, ticks, glow or pulse around it.
+        return const SizedBox(
+          key: ValueKey('practice-listening'),
+          width: 112,
+          height: 112,
+          child: _OrbFilm(size: 112, key: ValueKey('practice-live-orb')),
+        );
+      case PracticeSheetPhase.scoring:
+        return const _PlainCircle(key: ValueKey('practice-scoring-circle'), busy: true);
+      default:
+        return const _PlainCircle(key: ValueKey('practice-idle-circle'));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1045,6 +1068,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                       child: _WordBreakTab(
                                         key: const ValueKey('practice-word-card'),
                                         word: widget.word,
+                                        stage: widget.stage!.number,
                                         karaoke: _cardKaraoke(),
                                       ),
                                     ),
@@ -1058,24 +1082,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                             message: _message,
                             holding: _holding,
                             actions: _staged ? _stageActions() : null,
-                            centre: !_staged
-                                ? null
-                                : _count != null
-                                    ? _Countdown(n: _count!, tick: const Duration(milliseconds: 450))
-                                    : _phase == PracticeSheetPhase.listening
-                                        ? Stack(
-                                            key: const ValueKey('practice-listening-centre'),
-                                            alignment: Alignment.center,
-                                            clipBehavior: Clip.none,
-                                            children: [
-                                              _ListeningOrb(level: _level),
-                                              const Positioned.fill(child: _CountBurst()),
-                                            ],
-                                          )
-                                        : null,
-                            live: (!_staged && (_holding || _status == _PracticeStatus.recording) && _count == null)
-                                ? const _OrbFilm(size: 26, key: ValueKey('practice-live-orb'))
-                                : null,
+                            // The middle: a plain white circle with the 3-2-1
+                            // number, only the orb video while listening, and
+                            // the score once the take is in (the result panel).
+                            centre: _centre(),
+                            live: null,
                             // The word card above carries the word once it is in.
                             header: !_cardShown && _staged && hasKaraoke(widget.stage, widget.pack!.deva)
                                 ? (only) => AksharaKaraoke(
@@ -1117,7 +1128,10 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
 }
 
 class _WordBreakTab extends StatelessWidget {
-  const _WordBreakTab({super.key, required this.word, this.result, this.stages, this.karaoke});
+  const _WordBreakTab({super.key, required this.word, this.result, this.stages, this.karaoke, this.stage});
+
+  /// Teacher-recorded words: "Stage N" on the card.
+  final int? stage;
 
   /// Staged words: the Devanagari as the recording writes it (lit as it is
   /// said) with the English word under it, in place of the title lines.
@@ -1157,13 +1171,28 @@ class _WordBreakTab extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const _SilverWaves(size: 56),
+            // The Player's orb animation, in its black circle.
+            const SizedBox(
+              key: ValueKey('practice-card-orb'),
+              width: 56,
+              height: 56,
+              child: FittedBox(
+                child: AppThinkingLoader(orb: true, size: 44, state: OrbState.composing, circlePad: 6),
+              ),
+            ),
             const SizedBox(width: 14),
             if (karaoke != null)
               Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: karaoke),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (stage != null) _StageTag(stage!),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: karaoke),
+                    ),
+                  ],
                 ),
               )
             else
@@ -1172,6 +1201,7 @@ class _WordBreakTab extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (stage != null) _StageTag(stage!),
                   EditableLabel(
                     'practice_overlay.WordBreakTab',
                     title,
@@ -1366,26 +1396,7 @@ class _BlackTab extends StatelessWidget {
           SizedBox(
             height: 168,
             child: Center(
-              child: AnimatedSwitcher(
-                duration: Duration(milliseconds: motionHeld(context) ? 0 : 320),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                // The countdown leaves by bursting outwards.
-                transitionBuilder: (child, a) => FadeTransition(
-                  opacity: a,
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: child is _Countdown ? 1.3 : .86, end: 1).animate(a),
-                    child: child,
-                  ),
-                ),
-                child: centre ??
-                    const AppThinkingLoader(
-                      key: ValueKey('practice-idle-composing'),
-                      size: 100,
-                      state: OrbState.composing,
-                      circlePad: 6,
-                    ),
-              ),
+              child: centre ?? const _PlainCircle(key: ValueKey('practice-idle-circle')),
             ),
           ),
           const SizedBox(height: 10),
@@ -1402,7 +1413,7 @@ class _BlackTab extends StatelessWidget {
                         letterSpacing: 0.1))
                 : const EditableLabel(
               'practice_overlay.BlackTab',
-              'Wait for you to say it — then tap Start',
+              'Tap Try again, then say the word',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Color(0xCCF4F4F5),
@@ -1478,7 +1489,7 @@ class _BlackTab extends StatelessWidget {
                       ),
                       child: Text(
                         key: const ValueKey('practice-start'),
-                        startLabel ?? (holding ? 'Listening' : 'Start'),
+                        startLabel ?? (holding ? 'Listening' : 'Try again'),
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -1604,374 +1615,64 @@ class _OrbFilm extends StatelessWidget {
 }
 
 
-/// Listening: the same glossy orb as the idle sheet (the practice film
-/// in a dark circle), large and centred, swelling smoothly with the voice.
-/// No microphone icon, no blob around a button.
-class _ListeningOrb extends StatefulWidget {
-  const _ListeningOrb({required this.level});
-  final double level;
-
-  @override
-  State<_ListeningOrb> createState() => _ListeningOrbState();
-}
-
-class _ListeningOrbState extends State<_ListeningOrb> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker;
-  double _amp = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _ticker = createTicker((_) {
-      final target = ((widget.level + 55) / 40).clamp(0.0, 1.0);
-      // Rise fast, fall slowly: feels alive without jitter.
-      final next = _amp + (target - _amp) * (target > _amp ? .35 : .08);
-      if ((next - _amp).abs() < 0.004) return;
-      setState(() => _amp = next);
-    })
-      ..start();
-  }
-
-  @override
-  void dispose() {
-    _ticker.dispose();
-    super.dispose();
-  }
+/// The middle circle: a plain white outline. Holds the 3-2-1 number, a
+/// small ring while the take is scored, or a microphone before a take.
+/// Nothing in it moves except that scoring ring.
+class _PlainCircle extends StatelessWidget {
+  const _PlainCircle({super.key, this.n, this.busy = false});
+  final int? n;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
-    // Same size and look as the idle orb: no disc, no glow, no shadow.
-    return SizedBox(
-      key: const ValueKey('practice-listening'),
-      width: 168,
-      height: 168,
-      child: Center(
-        child: Transform.scale(
-          scale: 1.0 + 0.10 * _amp,
-          child: const _OrbFilm(size: 112, key: ValueKey('practice-live-orb')),
-        ),
+    return Container(
+      width: 112,
+      height: 112,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 2),
       ),
+      child: n != null
+          ? Text(
+              '$n',
+              key: ValueKey('cd-$n'),
+              style: const TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w700, height: 1),
+            )
+          : busy
+              ? const SizedBox(
+                  width: 30,
+                  height: 30,
+                  child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
+                )
+              : const Icon(Icons.mic_none_rounded, color: Colors.white, size: 40),
     );
   }
 }
 
-/// Small silver-waves loop (CC0, ImmerGround) in a round black plate for the
-/// word card's left slot. Still mode shows the poster frame.
-class _SilverWaves extends StatelessWidget {
-  const _SilverWaves({required this.size});
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: SizedBox(
-        key: const ValueKey('practice-card-silver-waves'),
-        width: size,
-        height: size,
-        child: ClipOval(
-          child: ColoredBox(
-            color: Colors.black,
-            child: const NwsbVideo(
-              asset: 'assets/video/silver-waves.mp4',
-              fit: BoxFit.cover,
-              priority: ClipPriority.feature,
-              loop: true,
-              autoplay: true,
-              showPoster: true,
-              slot: 'practice_overlay.SilverWaves',
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 3-2-1: a perfect circle. Each number flips in while a white arc sweeps
-/// round with a glowing tip, a soft ripple pulses out on every count,
-/// silver specks orbit the ring and a faint glow breathes behind it. Still
-/// mode shows the plain ring and number.
-class _Countdown extends StatefulWidget {
-  const _Countdown({required this.n, required this.tick});
+/// "Stage N" on the word card.
+class _StageTag extends StatelessWidget {
+  const _StageTag(this.n);
   final int n;
-  final Duration tick;
-
-  @override
-  State<_Countdown> createState() => _CountdownState();
-}
-
-class _CountdownState extends State<_Countdown> with TickerProviderStateMixin {
-  late final AnimationController _beat = AnimationController(vsync: this, duration: widget.tick);
-  late final AnimationController _loop =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
-  bool _held = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _held = motionHeld(context);
-    if (_held) {
-      _beat.value = 1;
-      _loop.stop();
-    } else {
-      if (!_beat.isAnimating && _beat.value == 0) _beat.forward();
-      if (!_loop.isAnimating) _loop.repeat();
-    }
-  }
-
-  @override
-  void didUpdateWidget(_Countdown old) {
-    super.didUpdateWidget(old);
-    if (old.n != widget.n && !_held) _beat.forward(from: 0);
-  }
-
-  @override
-  void dispose() {
-    _beat.dispose();
-    _loop.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      // Always square, whatever room the sheet gives it.
-      final side = math.min(124.0, math.min(c.maxWidth, c.maxHeight));
-      return SizedBox.square(
-        key: const ValueKey('practice-countdown'),
-        dimension: side,
-        child: RepaintBoundary(
-          child: CustomPaint(
-            painter: _CountFx(beat: _beat, loop: _loop, held: _held),
-            child: Center(
-              child: SizedBox.square(
-                dimension: side * .62,
-                child: FittedBox(
-                  child: AnimatedSwitcher(
-                    duration: Duration(milliseconds: _held ? 0 : 300),
-                    switchInCurve: Curves.easeOutBack,
-                    switchOutCurve: Curves.easeIn,
-                    transitionBuilder: (child, a) => AnimatedBuilder(
-                      animation: a,
-                      child: child,
-                      builder: (_, child) {
-                        final v = a.value;
-                        return Opacity(
-                          opacity: v.clamp(0.0, 1.0),
-                          child: Transform(
-                            alignment: Alignment.center,
-                            transform: Matrix4.identity()
-                              ..setEntry(3, 2, .002)
-                              ..rotateX((1 - v) * -1.1)
-                              ..scale(.7 + .3 * v, .7 + .3 * v),
-                            child: child,
-                          ),
-                        );
-                      },
-                    ),
-                    child: Text('${widget.n}',
-                        key: ValueKey('cd-${widget.n}'),
-                        textScaler: TextScaler.noScaling,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 64,
-                          fontWeight: FontWeight.w200,
-                          height: 1,
-                          shadows: [Shadow(color: Color(0x66FFFFFF), blurRadius: 18)],
-                        )),
-                  ),
-                ),
-              ),
-            ),
-          ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(
+        'Stage $n',
+        key: const ValueKey('practice-card-stage'),
+        style: const TextStyle(
+          color: Color(0xCCFFFFFF),
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
         ),
-      );
-    });
+      ),
+    );
   }
 }
 
-class _CountFx extends CustomPainter {
-  _CountFx({required this.beat, required this.loop, required this.held}) : super(repaint: Listenable.merge([beat, loop]));
-  final Animation<double> beat;
-  final Animation<double> loop;
-  final bool held;
-
-  static const _silver = Color(0xFFD9D9DE);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.shortestSide / 2 - 12;
-    final b = held ? 1.0 : beat.value;
-    final l = held ? 0.0 : loop.value;
-    final track = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = const Color(0x1FFFFFFF);
-    if (held) {
-      canvas.drawCircle(c, r, track..color = const Color(0xCCFFFFFF));
-      return;
-    }
-    // Breathing glow behind the ring.
-    final breath = .5 + .5 * math.sin(l * math.pi * 2);
-    canvas.drawCircle(
-        c,
-        r * 1.05,
-        Paint()
-          ..shader = RadialGradient(colors: [
-            Color.fromRGBO(255, 255, 255, .07 + .06 * breath),
-            const Color(0x00FFFFFF),
-          ]).createShader(Rect.fromCircle(center: c, radius: r * 1.05)));
-    canvas.drawCircle(c, r, track);
-    // Ripples on each count: one out, one in.
-    final e = Curves.easeOutCubic.transform(b);
-    canvas.drawCircle(
-        c,
-        r + 4 + 12 * e,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6 * (1 - b) + .4
-          ..color = Color.fromRGBO(255, 255, 255, .42 * (1 - b)));
-    canvas.drawCircle(
-        c,
-        r * (1 - .22 * e),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = Color.fromRGBO(255, 255, 255, .16 * (1 - b)));
-    // The sweep, with a soft glow under it.
-    final sweep = math.pi * 2 * Curves.easeInOut.transform(b);
-    final arcRect = Rect.fromCircle(center: c, radius: r);
-    canvas.drawArc(
-        arcRect,
-        -math.pi / 2,
-        sweep,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 6
-          ..strokeCap = StrokeCap.round
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5)
-          ..color = const Color(0x59FFFFFF));
-    canvas.drawArc(
-        arcRect,
-        -math.pi / 2,
-        sweep,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.4
-          ..strokeCap = StrokeCap.round
-          ..shader = SweepGradient(
-            transform: const GradientRotation(-math.pi / 2),
-            colors: const [Color(0x33FFFFFF), _silver, Colors.white],
-            stops: [0, .55 * math.max(.01, sweep / (math.pi * 2)), math.max(.02, sweep / (math.pi * 2))],
-          ).createShader(arcRect));
-    // Glowing tip.
-    final a = -math.pi / 2 + sweep;
-    final tip = c + Offset(math.cos(a), math.sin(a)) * r;
-    canvas.drawCircle(
-        tip,
-        9,
-        Paint()
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7)
-          ..color = const Color(0x99FFFFFF));
-    canvas.drawCircle(tip, 3.2, Paint()..color = Colors.white);
-    // Orbiting silver specks.
-    for (var i = 0; i < 16; i++) {
-      final dir = i.isEven ? 1.0 : -.6;
-      final ang = i / 16 * math.pi * 2 + l * math.pi * 2 * dir;
-      final wob = math.sin(l * math.pi * 6 + i * 1.7);
-      final pr = r + 7 + 3 * wob;
-      final tw = .5 + .5 * math.sin(l * math.pi * 2 * 3 + i * .37 * math.pi * 2);
-      canvas.drawCircle(
-          c + Offset(math.cos(ang), math.sin(ang)) * pr,
-          .7 + .9 * tw,
-          Paint()..color = _silver.withValues(alpha: .12 + .5 * tw));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_CountFx o) => o.held != held;
-}
-
-/// The last count bursting into the listening state: a ring flies out and
-/// silver sparks scatter, once.
-class _CountBurst extends StatefulWidget {
-  const _CountBurst();
-
-  @override
-  State<_CountBurst> createState() => _CountBurstState();
-}
-
-class _CountBurstState extends State<_CountBurst> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (motionHeld(context)) {
-      _c.value = 1;
-    } else if (_c.value == 0 && !_c.isAnimating) {
-      _c.forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: CustomPaint(key: const ValueKey('practice-burst'), painter: _BurstFx(_c)),
-      );
-}
-
-class _BurstFx extends CustomPainter {
-  _BurstFx(this.t) : super(repaint: t);
-  final Animation<double> t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final v = t.value;
-    if (v >= 1) return;
-    final c = size.center(Offset.zero);
-    final e = Curves.easeOutCubic.transform(v);
-    final r0 = size.shortestSide / 2 - 12;
-    canvas.drawCircle(
-        c,
-        r0 + 30 * e,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5 * (1 - v) + .3
-          ..color = Color.fromRGBO(255, 255, 255, .7 * (1 - v)));
-    canvas.drawCircle(
-        c,
-        r0 * (.6 + .9 * e),
-        Paint()
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 8
-          ..color = Color.fromRGBO(255, 255, 255, .18 * (1 - v)));
-    for (var i = 0; i < 18; i++) {
-      final a = i / 18 * math.pi * 2 + (i.isEven ? .1 : -.08);
-      final d0 = r0 * (.9 + .25 * e), d1 = d0 + 6 + 10 * (1 - v) * (i % 3 == 0 ? 1.6 : 1);
-      final dir = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(
-          c + dir * d0,
-          c + dir * d1,
-          Paint()
-            ..strokeWidth = 1.4
-            ..strokeCap = StrokeCap.round
-            ..color = const Color(0xFFE4E4E8).withValues(alpha: (1 - v) * .9));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BurstFx o) => false;
-}
 
 /// One plain instruction at the top of the sheet that follows the take:
 /// get ready, say it now, checking. When the sheet opens a drop falls in,

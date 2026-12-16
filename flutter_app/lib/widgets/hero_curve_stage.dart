@@ -642,12 +642,6 @@ class _HeroChrome extends StatelessWidget {
                               letterSpacing: 0.1,
                             ),
                           ),
-                          SizedBox(width: 6),
-                          AppThinkingLoader(
-                            size: 16,
-                            state: OrbState.solving,
-                            circlePad: 3,
-                          ),
                         ],
                       ),
                     ),

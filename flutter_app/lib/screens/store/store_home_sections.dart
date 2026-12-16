@@ -2141,7 +2141,6 @@ class StoreQuickMosaic extends StatelessWidget {
                         title: 'Words',
                         sub: 'The Word Atelier',
                         mark: NwsbMarks.bag,
-                        video: 'assets/video/store-orb-box.mp4',
                         onTap: onWords,
                       ),
                     ),
@@ -2199,14 +2198,16 @@ class _MosaicTile extends StatelessWidget {
     required this.title,
     required this.sub,
     required this.mark,
-    required this.video,
+    this.video,
     required this.onTap,
   });
 
   final String title;
   final String sub;
   final String mark;
-  final String video;
+
+  /// Background clip; null leaves the tile plain black.
+  final String? video;
   final VoidCallback onTap;
 
   @override
@@ -2218,14 +2219,17 @@ class _MosaicTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            NwsbVideo(
-              asset: video,
-              priority: ClipPriority.feature,
-              autoplay: true,
-              loop: true,
-              showPoster: true,
-              slot: 'store_home_sections.MosaicTile',
-            ),
+            if (video != null)
+              NwsbVideo(
+                asset: video!,
+                priority: ClipPriority.feature,
+                autoplay: true,
+                loop: true,
+                showPoster: true,
+                slot: 'store_home_sections.MosaicTile',
+              )
+            else
+              const ColoredBox(color: Colors.black),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

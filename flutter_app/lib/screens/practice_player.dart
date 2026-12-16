@@ -1438,7 +1438,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                             );
                     final titleRow = Row(
                               children: [
-                                const AppThinkingLoader(
+                                const AppThinkingLoader(orb: true,
                                   size: 72,
                                   state: OrbState.composing,
                                   blackCircle: true,
@@ -3234,7 +3234,7 @@ class _YtmCollapsingHero extends StatelessWidget {
                           ),
                         ),
                         const Spacer(),
-                        const AppThinkingLoader(
+                        const AppThinkingLoader(orb: true,
                           size: 36,
                           state: OrbState.composing,
                           blackCircle: true,
@@ -3707,7 +3707,7 @@ class _VisualStage extends StatelessWidget {
                           child: Column(
                             children: [
                               const Spacer(flex: 3),
-                              const AppThinkingLoader(size: 132, state: OrbState.composing),
+                              const AppThinkingLoader(orb: true, size: 132, state: OrbState.composing),
                               const SizedBox(height: 18),
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 22),

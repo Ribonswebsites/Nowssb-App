@@ -220,7 +220,6 @@ class FashMeaningSearch extends StatelessWidget {
             title: 'Know The Real Meaning',
             sub: 'Earth · Water · God · Your Name · Your Country',
             hint: 'Type any word, name or country...',
-            clip: 'assets/video/orb-loop.mp4',
             onOpen: onOpen,
           ),
         ],
@@ -237,11 +236,14 @@ class _SearchPanel extends StatefulWidget {
     required this.title,
     required this.sub,
     required this.hint,
-    required this.clip,
+    this.clip,
     this.onOpen,
   });
 
-  final String eyebrow, title, sub, hint, clip;
+  final String eyebrow, title, sub, hint;
+
+  /// Background clip; null leaves the panel plain black.
+  final String? clip;
   final void Function(String query)? onOpen;
 
   @override
@@ -270,7 +272,10 @@ class _SearchPanelState extends State<_SearchPanel> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              NwsbVideo(asset: widget.clip, priority: ClipPriority.decoration, slot: 'fashion_sections_bottom.SearchPanel'),
+              if (widget.clip != null)
+                NwsbVideo(asset: widget.clip!, priority: ClipPriority.decoration, slot: 'fashion_sections_bottom.SearchPanel')
+              else
+                const ColoredBox(color: Colors.black),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(

@@ -177,12 +177,11 @@ class OrbLoading extends StatelessWidget {
             width: size + 18,
             height: size + 18,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.black,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: kGold.withValues(alpha: 0.22), blurRadius: 30)],
+            child: SizedBox(
+              width: size * .5,
+              height: size * .5,
+              child: const CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
             ),
-            child: ThinkingOrb(state: state, size: size, theme: OrbTheme.dark),
           ),
           const SizedBox(height: 12),
           Text(label, style: const TextStyle(color: kDim, fontSize: 12.5)),

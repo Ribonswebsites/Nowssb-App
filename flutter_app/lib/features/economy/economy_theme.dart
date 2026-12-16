@@ -217,20 +217,6 @@ class _Mark extends StatelessWidget {
   }
 }
 
-class _BlackOrb extends StatelessWidget {
-  const _BlackOrb();
-
-  @override
-  Widget build(BuildContext context) {
-    return const AppThinkingLoader(
-      size: 18,
-      state: OrbState.composing,
-      blackCircle: true,
-      circlePad: 5,
-    );
-  }
-}
-
 class BlackOffer extends StatelessWidget {
   const BlackOffer({
     super.key,
@@ -306,13 +292,6 @@ class BlackOffer extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const AppThinkingLoader(
-                        size: 14,
-                        state: OrbState.composing,
-                        blackCircle: true,
-                        circlePad: 3,
-                      ),
-                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           line,

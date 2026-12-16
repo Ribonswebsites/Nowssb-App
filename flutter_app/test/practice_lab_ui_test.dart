@@ -16,7 +16,8 @@ void main() {
     expect(src, contains("'Listening'"));
     expect(src, contains("'Analyzing'"));
     expect(src, contains("'Replay'"));
-    expect(src, contains("'Start'"));
+    expect(src, contains("'Try again'"));
+    expect(src, isNot(contains("'Start'")));
     expect(src, contains("'PRACTICE'"));
     expect(src, contains('HitTestBehavior.opaque'));
     expect(src, contains('BackdropFilter'));

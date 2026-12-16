@@ -89,7 +89,7 @@ void main() {
       final sections =
           File('lib/screens/store/store_home_sections.dart').readAsStringSync();
       expect(sections, contains('class StoreQuickMosaic'));
-      expect(sections, contains('assets/video/store-orb-box.mp4'));
+      expect(sections, isNot(contains('assets/video/store-orb-box.mp4')), reason: 'no orb video outside the Player and Sound Library');
       expect(sections, contains('width: 180'));
 
       final catalog = File('lib/data/store_catalog.dart').readAsStringSync();

@@ -275,18 +275,6 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
           ),
           child: const Row(
             children: [
-              AppThinkingLoader(
-                size: 40,
-                state: OrbState.composing,
-                blackCircle: true,
-              ),
-              SizedBox(width: 8),
-              SizedBox(
-                width: 1,
-                height: 42,
-                child: ColoredBox(color: Color(0x33FFFFFF)),
-              ),
-              SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

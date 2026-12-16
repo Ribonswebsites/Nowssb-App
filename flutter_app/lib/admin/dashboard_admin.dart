@@ -309,7 +309,7 @@ class _Hero extends StatelessWidget {
             height: 64,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: Colors.black, shape: BoxShape.circle, boxShadow: [BoxShadow(color: kMint.withValues(alpha: 0.3), blurRadius: 24)]),
-            child: ThinkingOrb(state: online > 0 ? OrbState.listening : OrbState.working, size: 48, theme: OrbTheme.dark),
+            child: Icon(Icons.circle, size: 18, color: online > 0 ? kMint : const Color(0x66FFFFFF)),
           ),
           const SizedBox(width: 14),
           Expanded(

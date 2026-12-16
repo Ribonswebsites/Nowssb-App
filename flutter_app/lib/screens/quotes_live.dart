@@ -138,14 +138,6 @@ class _LiveQuoteTabState extends State<LiveQuoteTab> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const AppThinkingLoader(
-                        size: 34,
-                        state: OrbState.composing,
-                        blackCircle: true,
-                      ),
-                      const SizedBox(width: 8),
-                      Container(width: 1, height: 36, color: const Color(0x33FFFFFF)),
-                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -433,14 +425,6 @@ class _QuotesWeekScreenState extends State<QuotesWeekScreen> {
       ),
       child: Row(
         children: [
-          AppThinkingLoader(
-            size: big ? 42 : 28,
-            state: OrbState.composing,
-            blackCircle: true,
-          ),
-          const SizedBox(width: 8),
-          Container(width: 1, height: big ? 44 : 28, color: const Color(0x33FFFFFF)),
-          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -849,12 +833,6 @@ class _QuotesWeekScreenState extends State<QuotesWeekScreen> {
           ),
           child: Row(
             children: [
-              const AppThinkingLoader(
-                size: 28,
-                state: OrbState.composing,
-                blackCircle: true,
-              ),
-              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -948,14 +926,6 @@ class _WeekQuotesBoxState extends State<_WeekQuotesBox> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppThinkingLoader(
-                  size: 42,
-                  state: OrbState.composing,
-                  blackCircle: true,
-                ),
-                const SizedBox(width: 8),
-                Container(width: 1, height: 48, color: const Color(0x33FFFFFF)),
-                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1223,11 +1193,6 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                          ),
-                          const AppThinkingLoader(
-                            size: 32,
-                            state: OrbState.composing,
-                            blackCircle: true,
                           ),
                         ],
                       ),

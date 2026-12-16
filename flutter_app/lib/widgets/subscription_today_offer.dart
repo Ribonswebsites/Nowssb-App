@@ -627,14 +627,6 @@ class _SubscriptionTodayOfferState extends State<SubscriptionTodayOffer> {
       ),
       child: Row(
         children: [
-          const AppThinkingLoader(
-            size: 36,
-            state: OrbState.composing,
-            blackCircle: true,
-          ),
-          const SizedBox(width: 8),
-          Container(width: 1, height: 36, color: const Color(0x33FFFFFF)),
-          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -690,14 +682,6 @@ class _SubscriptionTodayOfferState extends State<SubscriptionTodayOffer> {
         ),
         child: Row(
           children: [
-            const AppThinkingLoader(
-              size: 28,
-              state: OrbState.composing,
-              blackCircle: true,
-            ),
-            const SizedBox(width: 8),
-            Container(width: 1, height: 22, color: const Color(0x33FFFFFF)),
-            const SizedBox(width: 10),
             Expanded(
               child: EditableLabel('subscription_today_offer.SubscriptionTodayOffer',
                 label,
