@@ -100,8 +100,9 @@ void main() {
   testWidgets('Word Atelier uses white word cards, no teacher jargon, no StoreRoomDeck, working wishlist/cart/buy', (t) async {
     await _pumpPage(t, const WordAtelierScreen(), width: 390, height: 844);
 
-    // Pure white word-text cards present
-    expect(find.byType(StoreWordTextCard), findsWidgets);
+    // Cards show the word's own picture first and flip to the white word card.
+    expect(find.byType(StoreWordFlipPicture), findsWidgets);
+    expect(find.byKey(const ValueKey('card-flip-front')), findsWidgets);
 
     // No StoreRoomDeck ("The stores" / "Open the atelier")
     expect(find.byType(StoreRoomDeck), findsNothing);
@@ -183,7 +184,8 @@ void main() {
     );
 
     expect(find.byType(StoreWordScreen), findsOneWidget);
-    expect(find.byType(StoreWordTextCard), findsWidgets);
+    expect(find.byType(StoreWordFlipCard), findsOneWidget);
+    expect(find.byKey(const ValueKey('word-flip-front')), findsOneWidget);
     expect(find.textContaining('Teacher'), findsNothing);
     expect(find.textContaining('teacher'), findsNothing);
     expect(find.textContaining('PRACTICES ·'), findsNothing);
@@ -196,12 +198,19 @@ void main() {
     await t.tap(find.byKey(const ValueKey('word-wish')));
     await t.pump(const Duration(milliseconds: 100));
     expect(CartBag.instance.inWish(id), isTrue);
-    expect(find.text('Saved'), findsOneWidget);
+    expect(find.byKey(const ValueKey('word-wish')), findsOneWidget);
+
+    // Tap the flip card -> white card with the word in bold black.
+    await t.ensureVisible(find.byKey(const ValueKey('word-flip-card')));
+    await t.tap(find.byKey(const ValueKey('word-flip-card')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 700));
+    expect(find.byKey(const ValueKey('word-flip-back')), findsOneWidget);
 
     // Mark owned -> updates to "Yours · Open in Library" and opens WordDetail
     Entitlements.instance.markPaid([id]);
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.text('Yours · Open in Library'), findsOneWidget);
+    expect(find.text('Yours, open in Library'), findsOneWidget);
     await t.ensureVisible(find.byKey(const ValueKey('word-buy')));
     await t.pump(const Duration(milliseconds: 100));
     await t.tap(find.byKey(const ValueKey('word-buy')));

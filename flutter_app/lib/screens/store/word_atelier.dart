@@ -19,6 +19,7 @@ import 'store_drift_banners.dart';
 import 'store_home_sections.dart';
 import 'store_routes.dart';
 import 'store_select_sheet.dart';
+import 'store_word_page.dart' show storeWordFrontPicture, storeWordPicture;
 import 'store_shelf.dart';
 import 'store_terms_sheet.dart';
 
@@ -160,6 +161,7 @@ class _WordAtelierBodyState extends State<_WordAtelierBody> {
                   meta: _stageLine(w),
                   action: 'Open',
                   wordText: title,
+                  image: storeWordFrontPicture(title, storeWordPicture(title, kNowssbStoreMark)),
                   itemId: id,
                   price: price,
                   onTap: () => openAtelierWord(
@@ -210,6 +212,7 @@ class _WordAtelierBodyState extends State<_WordAtelierBody> {
                     meta: w.root,
                     action: 'Open',
                     wordText: title,
+                    image: storeWordFrontPicture(title, storeWordPicture(title, kNowssbStoreMark)),
                     itemId: id,
                     price: price,
                     onTap: () => openAtelierWord(

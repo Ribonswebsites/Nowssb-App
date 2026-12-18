@@ -70,7 +70,7 @@ void openAtelierWord(
             ? found.first.description.trim()
             : signature
             ? 'The rarest word in its collection. One signature exists per collection, it is never discounted on its own, and it is never restocked.'
-            : 'Every word carries a vibrational signature that predates its dictionary definition. Unlock the phonetic origin of ${_titleCase(word)} — what the sound does inside your body, and where it existed before anyone wrote it down.',
+            : (found.isNotEmpty ? found.first.meaning.trim() : ''),
         highlights: staged
             ? [
                 '${StagePack.forWord(found.first)!.stages.length} stages, voice only or with music',

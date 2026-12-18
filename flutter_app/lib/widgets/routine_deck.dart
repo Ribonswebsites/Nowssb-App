@@ -333,7 +333,14 @@ class _RoutineCard extends StatelessWidget {
         children: [
           Text(card.category, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xC6FFFFFF), fontSize: 12)),
           const SizedBox(height: 10),
-          if (card.wordText != null)
+          if (card.wordText != null && card.image != null)
+            StoreWordFlipPicture(
+              word: card.wordText!,
+              front: card.image!,
+              subtitle: card.wordSubtitle,
+              height: 196,
+            )
+          else if (card.wordText != null)
             StoreWordTextCard(word: card.wordText!, subtitle: card.wordSubtitle, height: 196)
           else
             _photo(image, height: 196, fit: BoxFit.cover),
@@ -518,6 +525,104 @@ class _CardActions extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+
+/// A Store card picture that flips on tap: the word's own picture on the
+/// front, a pure white card with the word in bold black on the back.
+class StoreWordFlipPicture extends StatefulWidget {
+  const StoreWordFlipPicture({
+    super.key,
+    required this.word,
+    required this.front,
+    this.subtitle,
+    this.height = 196,
+  });
+
+  final String word;
+  final String front;
+  final String? subtitle;
+  final double height;
+
+  @override
+  State<StoreWordFlipPicture> createState() => _StoreWordFlipPictureState();
+}
+
+class _StoreWordFlipPictureState extends State<StoreWordFlipPicture> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+  bool _back = false;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _toggle() {
+    AppHaptics.selection();
+    setState(() => _back = !_back);
+    if (_back) {
+      _c.forward();
+    } else {
+      _c.reverse();
+    }
+  }
+
+  Widget _front() {
+    final src = widget.front;
+    return ClipRRect(
+      key: const ValueKey('card-flip-front'),
+      borderRadius: BorderRadius.circular(16),
+      child: SizedBox(
+        height: widget.height,
+        width: double.infinity,
+        child: ColoredBox(
+          color: Colors.black,
+          child: src.startsWith('http')
+              ? Image.network(src, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox())
+              : EditableImage.asset(src, fit: BoxFit.cover, slot: 'routine_deck.RoutineCard'),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: const ValueKey('card-flip'),
+      behavior: HitTestBehavior.opaque,
+      onTap: _toggle,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final t = Curves.easeInOutCubic.transform(_c.value);
+          final showBack = t >= 0.5;
+          final face = showBack
+              ? Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()..rotateY(math.pi),
+                  child: KeyedSubtree(
+                    key: const ValueKey('card-flip-back'),
+                    child: StoreWordTextCard(
+                      word: widget.word,
+                      subtitle: widget.subtitle,
+                      height: widget.height,
+                    ),
+                  ),
+                )
+              : _front();
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0012)
+              ..rotateY(t * math.pi),
+            child: face,
+          );
+        },
+      ),
     );
   }
 }
