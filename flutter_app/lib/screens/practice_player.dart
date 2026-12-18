@@ -90,10 +90,6 @@ String _queueSub(Word word) {
   return '$n ${n == 1 ? 'stage' : 'stages'}  ·  ${_wordClock(word)}';
 }
 
-/// "Stage 2 of 3" (or just "Stage 1" when the word has one stage). Counts
-/// whatever the teacher recorded, so it reads right for any number of stages.
-String stageLabel(int number, int total) => total > 1 ? 'Stage $number of $total' : 'Stage $number';
-
 /// "ABU DHABI" → "Abu Dhabi", "AMERICA" → "America".
 String _prettyTitle(String title) => title
     .trim()
@@ -1562,26 +1558,10 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                                 ),
                               ],
                             );
-                    final tagStage = _packStage;
-                    final titleBlock = tagStage == null
-                        ? titleRow
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              titleRow,
-                              const SizedBox(height: 2),
-                              // Lines up under the title (orb 72 + gap 12).
-                              Padding(
-                                padding: const EdgeInsets.only(left: 84),
-                                child: PlayerStageTag(
-                                  number: tagStage.number,
-                                  total: _pack!.stages.length,
-                                  onTap: _openLevel,
-                                ),
-                              ),
-                            ],
-                          );
+                    // The stage lives only in the "Stage 1 2 3" chip inside the
+                    // artwork box; no second "Stage 1 of 3" pill under the title
+                    // (Ribon, Dec 18).
+                    final titleBlock = titleRow;
                     final subtitle = ClipRect(
                               child: SizedBox(
                                 height: 20,
@@ -3065,59 +3045,6 @@ class _VisualStage extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// "Stage 2 of 3", in words, under the word's name in the Player. Black and
-/// white glass like the rest; tap opens the stage list.
-class PlayerStageTag extends StatelessWidget {
-  const PlayerStageTag({super.key, required this.number, required this.total, this.onTap});
-  final int number;
-  final int total;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: GestureDetector(
-        key: const ValueKey('player-stage-tag'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                color: const Color(0x14FFFFFF),
-                border: Border.all(color: const Color(0x2EFFFFFF)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const NwsbIcon(NwsbMarks.stages, size: 13, color: Color(0xFFF4F4F5)),
-                  const SizedBox(width: 6),
-                  Text(
-                    stageLabel(number, total),
-                    key: const ValueKey('player-stage-label'),
-                    style: const TextStyle(
-                      color: Color(0xFFF4F4F5),
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.1,
-                      height: 1.1,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _LevelPill extends StatelessWidget {
@@ -4739,12 +4666,23 @@ class _KaraokePill extends StatelessWidget {
                   // Centred straight above the replay / grid pill.
                   child: Center(
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+                      // Devanagari sits high in its line box: the tall upper
+                      // matras (ो ी ै ँ) reach the top of the box while the
+                      // font keeps empty descent space below, so even padding
+                      // left the ink pushed up. More room above than below
+                      // puts the visible ink dead-centre, with breathing room
+                      // for upper and lower matras (Ribon, Dec 18).
+                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 3),
                       decoration: BoxDecoration(
                         color: const Color(0xE6222226),
                         borderRadius: BorderRadius.circular(99),
                       ),
-                      child: AksharaKaraoke(deva: deva, times: times, size: 22),
+                      child: DefaultTextHeightBehavior(
+                        textHeightBehavior: const TextHeightBehavior(
+                          leadingDistribution: TextLeadingDistribution.even,
+                        ),
+                        child: AksharaKaraoke(deva: deva, times: times, size: 22),
+                      ),
                     ),
                   ),
                 ),
