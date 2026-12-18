@@ -20,7 +20,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
 import '../../widgets/app_thinking_loader.dart';
-import '../../features/progress/progress_popup.dart';
 
 import '../../widgets/nwsb_icon.dart';
 
@@ -142,9 +141,6 @@ class NmGreeting extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          // Today's goals: a raised white pill so it reads as a button.
-          const TodayProgressButton(compact: true),
         ],
       ),
     );

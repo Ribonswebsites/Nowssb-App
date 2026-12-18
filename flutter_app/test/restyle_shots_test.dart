@@ -32,7 +32,6 @@ import 'package:nowssb/features/notifications/notif_router.dart';
 import 'package:nowssb/screens/notifications_sheet.dart';
 import 'package:nowssb/features/programs/earn_program.dart';
 import 'package:nowssb/features/programs/reference_program.dart';
-import 'package:nowssb/features/social/connect_screen.dart';
 import 'package:nowssb/screens/app_settings.dart';
 import 'package:nowssb/screens/daily_tasks.dart';
 import 'package:nowssb/screens/library.dart';
@@ -198,7 +197,6 @@ Map<String, Widget Function()> _pages() {
     'latest_update': () => const LatestUpdatePage(),
     'notif_sheet': () => _overBackdrop(const _LoadNotifs(child: NotificationsSheet())),
     'quick_access': () => const QuickAccessScreen(),
-    'connect': () => const ConnectScreen(),
     'practice': () => const PracticeScreen(),
     'library': () => const LibraryScreen(),
     if (words.isNotEmpty)

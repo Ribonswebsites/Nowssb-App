@@ -55,7 +55,6 @@ import 'fashion/hero_quick_row.dart';
 import 'fashion/home_cards.dart';
 import 'store/product_detail.dart' show openAtelierWord;
 import '../features/progress/progress_center.dart';
-import '../features/progress/progress_popup.dart';
 import 'store/daily_deals.dart';
 import 'store/word_atelier.dart';
 import 'store/store_cards.dart' show money;
@@ -343,8 +342,6 @@ class _HomeFashionState extends State<HomeFashion> {
         _push(const AboutNowssbScreen());
       case 'features':
         _push(const AboutNowssbScreen());
-      case 'connect':
-        NwsbLinks.connect(context);
       default:
         _go(2);
     }
@@ -411,16 +408,14 @@ class _HomeFashionState extends State<HomeFashion> {
           ),
       ];
 
-  /// Currently Playing–style rail: coins, progress, profile, two tasks.
+  /// Currently Playing–style rail: coins, profile, two tasks (the
+  /// Progress card was removed, Ribon Dec 18).
   Widget _progressRail() => ListenableBuilder(
         listenable:
             Listenable.merge([ProgressCenter.instance, DailyTasks.items]),
         builder: (context, _) {
           final pc = ProgressCenter.instance;
           final coins = pc.itemOf(ProgressKind.coins);
-          final all = pc.items;
-          final done = all.fold<int>(0, (a, e) => a + e.done);
-          final total = all.fold<int>(0, (a, e) => a + e.total);
           final tasks = DailyTasks.items.value;
           final open = [
             ...tasks.where((t) => !t.done),
@@ -445,17 +440,6 @@ class _HomeFashionState extends State<HomeFashion> {
               right: '${((coins?.value ?? 0) * 100).round()}%',
               icon: Icons.toll_rounded,
               onTap: () => _push(const CircleScreen()),
-            ),
-            NowProgressItem(
-              title: 'Your progress',
-              sub: "Today's tasks, practice, coins and check-in",
-              caption: 'Progress',
-              image: 'assets/profile_source/img-progress.png',
-              value: total == 0 ? 0 : done / total,
-              left: '$done of $total today',
-              right: '${total == 0 ? 0 : (done * 100 / total).round()}%',
-              icon: Icons.donut_large_rounded,
-              onTap: () => ProgressPanel.open(context),
             ),
             NowProgressItem(
               title: pct >= 100 ? 'Profile complete' : 'Profile not finished',
@@ -709,7 +693,8 @@ class _HomeFashionState extends State<HomeFashion> {
         ),
         (
           'connectban',
-          ConnectBannerSection(onTap: () => NwsbLinks.connect(context))
+          // NowssB Connect removed everywhere (Ribon, Dec 18).
+          const SizedBox.shrink()
         ),
         ('journey', const SizedBox.shrink()),
         ('personalCoach', const SizedBox.shrink()),

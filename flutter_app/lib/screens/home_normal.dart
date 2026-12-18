@@ -478,7 +478,8 @@ class _HomeNormalState extends State<HomeNormal> {
         ('custom', null),
         ('rx', null),
         ('condisc', const SizedBox.shrink()),
-        ('feed', V4Community(onTap: () => NwsbLinks.connect(context))),
+        // NowssB Connect removed everywhere (Ribon, Dec 18).
+        ('feed', const SizedBox.shrink()),
         (
           'quickrow',
           V5Own(

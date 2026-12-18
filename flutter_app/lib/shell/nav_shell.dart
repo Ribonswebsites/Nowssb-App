@@ -345,7 +345,8 @@ class _NavShellState extends State<NavShell> {
 
   static const _navFeatures = <String, Map<String, String>>{
     'connect': {
-      'label': 'Connect',
+      // The Home tab (it was labelled Connect; Ribon removed NowssB Connect, Dec 18).
+      'label': 'Home',
       'img':
           'https://media.nowssb.com/migrated-images/ea559460014dd8d9_file_00000000b84c7209ab496862cacd6a7f_kagsie.png'
     },

@@ -40,11 +40,11 @@ const _cells = <_Cell>[
   _Cell('meanings', 'Meanings', Color(0xFF3D8BDB), 'assets/banners/promo/pose-05.png', NwsbMarks.meaning),
   _Cell('subscription', 'Subscribe', Color(0xFFD4A017), 'assets/banners/promo/pose-06.png', NwsbMarks.crown),
   _Cell('player', 'Player', Color(0xFF27AE60), 'assets/banners/promo/pose-07.png', NwsbMarks.play),
-  _Cell('progress', 'Progress', Color(0xFF9B59B6), 'assets/banners/promo/pose-08.png', NwsbMarks.bars),
   _Cell('quotes', 'Quotes', Color(0xFFE67E22), 'assets/banners/promo/pose-09.png', NwsbMarks.word),
 ];
 
 class _PromoColorGridState extends State<PromoColorGrid> {
+  static const _perRow = 4;
   ScrollPosition? _pos;
   double _shift = 0;
 
@@ -89,12 +89,15 @@ class _PromoColorGridState extends State<PromoColorGrid> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink),
           ),
         ),
-        for (var r = 0; r < 3; r++)
+        // Eight doors (Progress removed, Ribon Dec 18): two rows of four.
+        for (var r = 0; r < (_cells.length / _perRow).ceil(); r++)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
-                for (var c = 0; c < 3; c++) ...[
+                for (var c = 0;
+                      c < _perRow && r * _perRow + c < _cells.length;
+                      c++) ...[
                   if (c > 0)
                     SizedBox(
                       width: 14,
@@ -102,7 +105,7 @@ class _PromoColorGridState extends State<PromoColorGrid> {
                         child: Container(width: 1, height: 36, color: rule),
                       ),
                     ),
-                  Expanded(child: _tile(_cells[r * 3 + c], r)),
+                  Expanded(child: _tile(_cells[r * _perRow + c], r)),
                 ],
               ],
             ),

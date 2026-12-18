@@ -505,13 +505,14 @@ class MainOptionsSection extends StatelessWidget {
     (NwsbMarks.sound, 24, 'Sound Library', 2),
     (NwsbMarks.wordBag, 24, 'Word Science', 2),
     (NwsbMarks.bag, 24, 'The Store', 3),
-    (NwsbMarks.connectPair, 24, 'Connect', 0),
   ];
 
   @override
   Widget build(BuildContext context) {
     final fashion = HomeSkinScope.of(context) == HomeSkin.fashion;
     final rule = fashion ? const Color(0x1FFFFFFF) : const Color(0x141A1A2E);
+    // Four doors (Connect removed, Ribon Dec 18): an even 2x2 grid.
+    final perRow = options.length == 4 ? 2 : 3;
     final fill = fashion ? const Color(0x0FFFFFFF) : const Color(0x081A1A2E);
     final stroke = fashion ? const Color(0x1FFFFFFF) : const Color(0x141A1A2E);
 
@@ -548,14 +549,14 @@ class MainOptionsSection extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _OptRow(
-                    options.sublist(0, options.length.clamp(0, 3)),
+                    options.sublist(0, perRow),
                     fashion: fashion,
                     onGo: onGo,
                     onAction: onAction,
                   ),
                   Container(height: 1, color: rule),
                   _OptRow(
-                    options.sublist(options.length.clamp(0, 3), options.length.clamp(0, 6)),
+                    options.sublist(perRow, options.length.clamp(0, 6)),
                     fashion: fashion,
                     onGo: onGo,
                     onAction: onAction,

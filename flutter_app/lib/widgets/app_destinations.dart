@@ -6,7 +6,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../features/social/connect_screen.dart';
 import '../features/wordprint/word_print_screen.dart';
 import '../screens/about_page.dart';
 import '../screens/app_settings.dart';
@@ -61,7 +60,6 @@ final List<AppDest> menuDestinations = [
   AppDest(id: 'science', icon: Icons.science_outlined, overline: 'Learn', title: 'Word Science', pill: 'The NowssB system', sub: 'How Prakrit words carry meaning', page: (_) => const AboutNowssbScreen(science: true), keywords: 'about prakrit learn system'),
   const AppDest(id: 'store', icon: Icons.shopping_bag_outlined, overline: 'Store', title: 'NowssB Store', pill: 'Words, meanings, eBooks', sub: 'Word Atelier, Meanings and eBooks', tab: 3, keywords: 'buy shop meaning atelier ebooks'),
   AppDest(id: 'plans', icon: Icons.workspace_premium_outlined, overline: 'Plans', title: 'Your plan', pill: 'Resonance, Frequency, Frequency X', sub: 'Compare and change plans', page: (_) => const SubscriptionScreen(), keywords: 'subscription premium upgrade billing'),
-  AppDest(id: 'connect', icon: Icons.forum_outlined, overline: 'Community', title: 'NowssB Connect', pill: 'Thoughts, quotes and images', sub: 'Post and read the board', page: (_) => const ConnectScreen(), keywords: 'community post share board'),
   AppDest(id: 'wordprint', icon: Icons.fingerprint_rounded, overline: 'You', title: 'Word Print', pill: 'Your public profile', sub: 'What others see of your practice', page: (_) => const WordPrintScreen(), keywords: 'public profile'),
   const AppDest(id: 'profile', icon: Icons.person_outline_rounded, overline: 'You', title: 'Profile', pill: 'Account and plan', sub: 'Your name, photo and account', tab: 4, keywords: 'account me edit'),
   AppDest(id: 'zenplus', icon: Icons.auto_awesome_outlined, overline: 'Settings · Look', title: 'Zen Plus', pill: 'Moving backgrounds', sub: 'Motion on or still', page: (_) => const FashionPlusScreen(), keywords: 'motion video background animation experience'),

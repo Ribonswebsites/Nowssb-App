@@ -93,7 +93,7 @@ void main() {
     // and every one must build and lay out at phone size without throwing or
     // overflowing.
     for (final label in [
-      'Connect',
+      'Home',
       'Practice',
       'Library',
       'Store',

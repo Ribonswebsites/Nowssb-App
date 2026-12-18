@@ -417,7 +417,6 @@ class FashionGreetingSearch extends StatelessWidget {
 const kNwsbSearchDestinations = <(String, String)>[
   ('About', 'about'),
   ('App Settings', 'settings'),
-  ('Connect', 'connect'),
   ('Zen Plus', 'fashion'),
   ('Healer', 'healer'),
   ('Library', 'library'),

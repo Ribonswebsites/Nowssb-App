@@ -4,7 +4,7 @@
 /// opened, a practice session was finished in the player (PracticeProgress),
 /// the player guide was opened, the Sound Library was opened, a word was
 /// saved with the heart (`nwsb_liked_words`), a task was ticked today
-/// (DailyTasks) or Connect was opened. Done steps are kept on the phone
+/// (DailyTasks) . Done steps are kept on the phone
 /// (`nwsb_get_started_done`) so they stay done.
 library;
 
@@ -22,7 +22,7 @@ class GetStartedProgress extends ChangeNotifier {
   static const likedWordsKey = 'nwsb_liked_words';
 
   /// The seven steps, in order.
-  static const steps = <String>['word', 'practise', 'guide', 'sounds', 'save', 'tasks', 'connect'];
+  static const steps = <String>['word', 'practise', 'guide', 'sounds', 'save', 'tasks'];
 
   final Set<String> _done = {};
   bool _listening = false;

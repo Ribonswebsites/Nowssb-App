@@ -163,8 +163,8 @@ void main() {
       await _settle(t, 8);
       expect(_card, findsNothing);
 
-      // Five pages: Library, Store, Profile, Practice, back to Connect (home).
-      for (final page in ['Library', 'Store', 'Profile', 'Practice', 'Connect']) {
+      // Five pages: Library, Store, Profile, Practice, back to Home.
+      for (final page in ['Library', 'Store', 'Profile', 'Practice', 'Home']) {
         await tapNav(t, page);
         await _settle(t, 12);
         expect(_card, findsNothing, reason: 'no pop-up after opening $page');

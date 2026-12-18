@@ -33,7 +33,6 @@ import '../data/settings.dart';
 import '../data/word_art.dart';
 import '../features/coins/coins_screen.dart';
 import '../features/economy/economy_api.dart';
-import '../features/progress/today_progress_screen.dart';
 import '../screens/daily_tasks.dart';
 import '../screens/sound_library.dart';
 import '../screens/practice.dart' show nwsbSlot;
@@ -1374,7 +1373,7 @@ class _TabletTodayColumn extends StatelessWidget {
                     value: '$streak',
                     label: 'Day streak',
                     hint: streak == 0 ? 'Start today' : 'In a row',
-                    onTap: () => _pushPage(key, const TodayProgressScreen()),
+                    onTap: () => _goTab(key, 1),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1507,7 +1506,7 @@ class _TabletTodayRail extends StatelessWidget {
               key: const ValueKey('tablet-side-streak'),
               icon: Icons.local_fire_department_rounded,
               value: '$streak',
-              onTap: () => _pushPage(key, const TodayProgressScreen()),
+              onTap: () => _goTab(key, 1),
             ),
             const SizedBox(height: 8),
             _RailStat(

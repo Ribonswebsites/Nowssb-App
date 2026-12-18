@@ -38,7 +38,6 @@ import 'store/request_words.dart';
 import 'store/word_atelier.dart';
 import 'subscription.dart';
 import 'verify_screen.dart';
-import '../features/social/connect_screen.dart';
 import 'store/store_terms_sheet.dart';
 import '../admin/template/editable.dart';
 import '../admin/layout/layout_sections.dart';
@@ -194,23 +193,10 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
       ),
       // 'See every plan' split promo removed from the Store (Oct 23).
       const SizedBox.shrink(),
-      const _StoreDepartmentLabel('NOWSSB CONNECT'),
+      // NowssB Connect removed everywhere (Ribon, Dec 18); Get Verified stays.
+      const _StoreDepartmentLabel('GET VERIFIED'),
       _StoreGlassSection(
         children: [
-          HomeKeepAlive(
-            child: _StoreVideoBanner(
-              asset: 'assets/video/store-verify-banner.mp4',
-              poster: 'assets/video/store-verify-banner-poster.webp',
-              onTap: () => _push(context, const ConnectScreen()),
-            ),
-          ),
-          _MiniStoreCard(
-            eyebrow: 'Thoughts · Quotes · Images',
-            title: 'Open NowssB Connect',
-            sub: "Post a thought, a quote or an image, and read today's board.",
-            icon: Icons.forum_outlined,
-            onTap: () => _push(context, const ConnectScreen()),
-          ),
           _MiniStoreCard(
             eyebrow: 'Verified · Badges',
             title: 'Get Verified',
@@ -289,7 +275,7 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
             LSection.group('atelier', 'Word Atelier', [items[5], items[6]]),
             LSection.group('meaning', 'Meaning Store', [items[7], items[8]]),
             LSection('promo', 'Split promo banner', items[9]),
-            LSection.group('connect', 'NowssB Connect', [items[10], items[11]]),
+            LSection.group('connect', 'Get Verified', [items[10], items[11]]),
             LSection.group('ebooks', 'eBooks', [items[12], items[13]]),
             LSection.group('plans', 'Subscription plans', [items[14], items[15]]),
             LSection('disclaimer', 'Disclaimer', items[16]),

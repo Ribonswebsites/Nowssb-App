@@ -27,7 +27,6 @@ import '../../data/models.dart';
 import '../../data/practice_progress.dart';
 import '../../features/circle/circle_screen.dart';
 import '../../features/economy/economy_api.dart';
-import '../../features/progress/progress_popup.dart';
 import '../../media/nwsb_video.dart';
 import '../../media/video_pool.dart';
 import '../../widgets/colored_split_promo_banner.dart';
@@ -209,14 +208,7 @@ class CalmGreeting extends StatelessWidget {
             ]),
           ),
           const SizedBox(width: 8),
-          Column(mainAxisSize: MainAxisSize.min, children: [
-            _lottie(context, 'assets/home/nm-calm-breath.json', 72),
-            const SizedBox(height: 4),
-            const DecoratedBox(
-              decoration: BoxDecoration(color: _ink, shape: BoxShape.circle),
-              child: ProgressIconButton(),
-            ),
-          ]),
+          _lottie(context, 'assets/home/nm-calm-breath.json', 72),
         ]),
       );
 }

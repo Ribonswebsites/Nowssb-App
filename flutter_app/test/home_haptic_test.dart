@@ -64,8 +64,13 @@ void main() {
       expect(h, isEmpty,
           reason: 'auto-rotate, timers and rebuilds must stay quiet');
 
-      final today = find.byKey(const ValueKey('today-progress-button'));
+      // The Today / progress button is gone (Ribon, Dec 18): tap the
+      // Your day Quick button instead.
+      final today = find.byKey(const ValueKey('trio-quick'));
+      await t.scrollUntilVisible(today, 300, scrollable: find.byType(Scrollable).first);
+      await t.pump();
       expect(today, findsOneWidget);
+      h.clear();
       await t.tap(today);
       await t.pump();
       expect(h, hasLength(1));

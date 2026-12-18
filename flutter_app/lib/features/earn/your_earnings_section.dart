@@ -1,7 +1,6 @@
-/// Your day on both homes: one black banner holding three glass buttons —
-/// Quick, Today and Your Earnings. Quick and Today open the very same sheets
-/// as the greeting's Quick and the Begin banner's Today (the host passes its
-/// own Quick opener; Today is ProgressPanel.open).
+/// Your day on both homes: one black banner holding two glass buttons —
+/// Quick and Your Earnings (the Today / progress button was removed, Ribon
+/// Dec 18). Quick opens the same sheet as the greeting's Quick.
 ///
 /// Your Earnings opens the Your Earnings tab in the Earn layout: "Hey, name",
 /// one card with cash earned and coins side by side, Payout and Invite, then
@@ -35,8 +34,6 @@ import '../coins/coins_screen.dart';
 import '../economy/economy_api.dart';
 import '../economy/money.dart';
 import '../programs/reference_program.dart' show monthKeyIst;
-import '../progress/progress_center.dart';
-import '../progress/progress_popup.dart' show ProgressPanel;
 import 'earn_kit.dart';
 import 'earnings_screen.dart';
 
@@ -138,7 +135,7 @@ String _cents(int v) => FxBook.instance.formatCents(v);
 // ─── the home section: Quick · Today · Your Earnings ────────────────────────
 
 class HomeTrioSection extends StatelessWidget {
-  const HomeTrioSection({super.key, required this.onQuick, this.light = true, this.padding = const EdgeInsets.fromLTRB(20, 10, 20, 14), this.center});
+  const HomeTrioSection({super.key, required this.onQuick, this.light = true, this.padding = const EdgeInsets.fromLTRB(20, 10, 20, 14)});
 
   /// The host home's own Quick opener — the same sheet its greeting Quick
   /// (Zen) or header Quick (Normal) opens.
@@ -151,12 +148,8 @@ class HomeTrioSection extends StatelessWidget {
   /// home the white highlight would glow, so it gets a hairline instead.
   final bool light;
 
-  /// Tests: Today's source (defaults to ProgressCenter.instance).
-  final ProgressCenter? center;
-
   @override
   Widget build(BuildContext context) {
-    final c = center ?? ProgressCenter.instance;
     return Padding(
       key: const ValueKey('home-trio-section'),
       padding: padding,
@@ -164,10 +157,8 @@ class HomeTrioSection extends StatelessWidget {
         light: light,
         title: 'Your day',
         child: ListenableBuilder(
-          listenable: Listenable.merge([c, EconomyMirror.instance, FxBook.instance]),
+          listenable: Listenable.merge([EconomyMirror.instance, FxBook.instance]),
           builder: (context, _) {
-            final items = c.items;
-            final done = items.where((e) => e.complete).length;
             final m = EconomyMirror.instance;
             final live = m.live && m.uid != null;
             return IntrinsicHeight(
@@ -179,17 +170,6 @@ class HomeTrioSection extends StatelessWidget {
                     sub: 'Your shortcuts',
                                         icon: const NwsbIcon(NwsbMarks.features, size: 18, color: Colors.black, strokeWidth: 1.8),
                     onTap: onQuick,
-                  ),
-                ),
-                const SizedBox(width: _gap),
-                Expanded(
-                  child: _TrioButton(
-                    key: const ValueKey('trio-today'),
-                    label: 'Today',
-                    sub: '$done/${items.length} done',
-                                        progress: items.isEmpty ? null : done / items.length,
-                    icon: const Icon(Icons.check_rounded, size: 19, color: Colors.black),
-                    onTap: () => ProgressPanel.open(context),
                   ),
                 ),
                 const SizedBox(width: _gap),

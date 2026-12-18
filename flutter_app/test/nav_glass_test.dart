@@ -108,7 +108,7 @@ void main() {
               matching: find.byType(BackdropFilter)),
           findsOneWidget);
       // Icons, labels, all five rooms are still there.
-      for (final l in ['Connect', 'Practice', 'Library', 'Store', 'Profile']) {
+      for (final l in ['Home', 'Practice', 'Library', 'Store', 'Profile']) {
         expect(
             find.descendant(
                 of: find.byKey(const ValueKey('nav-glass')),
@@ -130,7 +130,7 @@ void main() {
 
       // Zen home: the same black bar in the same glass wrapper.
       await t.runAsync(() => Settings.instance.setFashionHome(true));
-      await t.tap(find.text('Connect').last);
+      await t.tap(find.text('Home').last);
       await _settle(t, 8);
       expect(find.byKey(const ValueKey('nav-glass')), findsOneWidget);
       expect(barColor(t), const Color(0xF5000000), reason: 'plain black');

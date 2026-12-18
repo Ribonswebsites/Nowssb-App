@@ -20,7 +20,6 @@ import 'package:nowssb/features/notifications/inbox_screen.dart';
 import 'package:nowssb/features/notifications/notif_preferences_screen.dart';
 import 'package:nowssb/features/programs/earn_program.dart';
 import 'package:nowssb/features/programs/reference_program.dart';
-import 'package:nowssb/features/social/connect_screen.dart';
 import 'package:nowssb/screens/app_settings.dart';
 import 'package:nowssb/screens/daily_tasks.dart';
 import 'package:nowssb/screens/library.dart';
@@ -97,7 +96,6 @@ Map<String, Widget Function()> _pages() {
     'saved_words': () => const SavedWordsScreen(),
     'inbox_journal': () => const InboxScreen(),
     'quick_access': () => const QuickAccessScreen(),
-    'connect': () => const ConnectScreen(),
     'practice': () => const PracticeScreen(),
     'library': () => const LibraryScreen(),
     if (words.isNotEmpty)

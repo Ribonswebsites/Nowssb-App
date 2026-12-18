@@ -40,7 +40,6 @@ class AboutNowssbScreen extends StatelessWidget {
       body: const [
         'Each word is recorded so you can hear how it is meant to sound, then repeat it in your own voice.',
         'Every word carries its meaning and background, so practice and understanding go together.',
-        'Your progress page shows what you practised, for how long, and how steady the week has been.',
       ],
       cta: 'Open the Meaning Store',
       onCta: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MeaningStoreScreen())),

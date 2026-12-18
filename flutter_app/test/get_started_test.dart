@@ -145,11 +145,14 @@ void main() {
     _tabs.clear();
   });
 
-  testWidgets('seven real steps, none of the old copy', (t) async {
+  testWidgets('six real steps, none of the old copy, no NowssB Connect', (t) async {
     await _pumpSection(t);
     expect(t.takeException(), isNull);
     expect(find.text('Get Started'), findsOneWidget);
-    for (var i = 0; i < 7; i++) {
+    expect(GetStartedProgress.steps, hasLength(6));
+    expect(find.textContaining('Connect'), findsNothing);
+    expect(find.byKey(const ValueKey('routine-step-6')), findsNothing);
+    for (var i = 0; i < 6; i++) {
       expect(find.byKey(ValueKey('routine-step-$i')), findsOneWidget);
     }
     for (final bad in [
@@ -163,7 +166,7 @@ void main() {
     }
     expect(find.byType(Image), findsWidgets,
         reason: 'original poster images and store badges');
-    expect(find.text('0 of 7 done'), findsOneWidget);
+    expect(find.text('0 of 6 done'), findsOneWidget);
     for (final id in GetStartedProgress.steps) {
       await _show(t, id);
       expect(t.takeException(), isNull);
@@ -229,10 +232,7 @@ void main() {
     await _back(t);
     expect(_dotDone('tasks'), isTrue);
 
-    await _tapCta(t, 'connect');
-    expect(_tabs, [0], reason: 'Connect is tab 0');
-    expect(_dotDone('connect'), isTrue);
-    expect(find.text('7 of 7 done'), findsOneWidget);
+    expect(find.text('6 of 6 done'), findsOneWidget);
 
     // Kept on the phone.
     final kept = await t.runAsync(() async =>
@@ -254,7 +254,7 @@ void main() {
     expect(_dotDone('guide'), isTrue);
     expect(_dotDone('sounds'), isTrue);
     expect(_dotDone('practise'), isFalse);
-    expect(find.text('3 of 7 done'), findsOneWidget);
+    expect(find.text('3 of 6 done'), findsOneWidget);
     await _show(t, 'guide');
     expect(find.byKey(const ValueKey('getstarted-done-guide')), findsOneWidget);
     await _shot(t, 'stepper-3-done');

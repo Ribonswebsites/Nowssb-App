@@ -236,24 +236,6 @@ const kFstSteps = <FstStep>[
     ],
   ),
   FstStep(
-    mark: FstMarks.people,
-    title: 'NowssB Connect',
-    goLabel: 'Open Connect',
-    goTab: 0,
-    lead: 'A quiet board: post a thought, a quote or an image, and read what '
-        'others shared.',
-    points: [
-      (
-        'Thoughts, quotes, images',
-        'Three simple ways to share. Up to 3 a day.'
-      ),
-      (
-        'Calm and anonymous',
-        'No profiles, follows or counts. Hide or report anything.'
-      ),
-    ],
-  ),
-  FstStep(
     mark: FstMarks.crown,
     title: 'Subscription',
     goLabel: 'See the plans',

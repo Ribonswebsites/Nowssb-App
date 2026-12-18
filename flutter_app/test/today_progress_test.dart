@@ -14,7 +14,6 @@ import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/daily_tasks.dart';
 import 'package:nowssb/screens/fashion/sections_top.dart';
 import 'package:nowssb/screens/normal/sections_top.dart';
-import 'package:nowssb/widgets/nwsb_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
@@ -75,14 +74,14 @@ void main() {
 
   final home = Scaffold(body: Center(child: Builder(builder: (_) => const TodayProgressButton())));
 
-  testWidgets('normal home greeting shows the Today button, not the old disc', (t) async {
+  // Ribon, Dec 18: Progress is removed everywhere. No Today / progress
+  // button on either home's greeting.
+  testWidgets('normal home greeting has no Today / progress button', (t) async {
     await _mount(t, const Scaffold(body: NmGreeting(name: 'Healer')));
-    expect(find.byType(TodayProgressButton), findsOneWidget);
+    expect(find.byType(TodayProgressButton), findsNothing);
     expect(find.byType(ProgressIconButton), findsNothing);
-    expect(find.text('Today'), findsOneWidget);
-    expect(find.text('0/5 done'), findsOneWidget);
-    await _openPanel(t);
-    expect(find.text('0 of 5 today'), findsOneWidget);
+    expect(find.byKey(const ValueKey('today-progress-button')), findsNothing);
+    expect(find.text('Today'), findsNothing);
   });
 
   testWidgets('Progress pop-up closes when the dimmed area is tapped', (t) async {
@@ -95,20 +94,15 @@ void main() {
     expect(find.byType(ProgressPanel), findsNothing);
   });
 
-  testWidgets('Zen Begin Your Healing Path banner has the button on the right, clear of the speaker', (t) async {
+  testWidgets('Zen Begin Your Healing Path banner has no Today / progress button', (t) async {
     await _mount(t, const Scaffold(backgroundColor: Colors.black, body: FashGreeting()));
-    final btn = find.byType(TodayProgressButton);
-    expect(btn, findsOneWidget);
-    final speaker = find.byType(NwsbIcon).first;
-    final b = t.getRect(btn), s = t.getRect(speaker);
-    expect(b.overlaps(s), isFalse);
-    expect(b.left, greaterThan(s.right));
-    expect(b.right, lessThanOrEqualTo(390 - 16));
+    expect(find.byType(TodayProgressButton), findsNothing);
+    expect(find.byKey(const ValueKey('today-progress-button')), findsNothing);
+    expect(find.text('Today'), findsNothing);
     expect(t.takeException(), isNull);
-    await _openPanel(t);
   });
 
-  testWidgets('both greetings fit at 320 wide with the button', (t) async {
+  testWidgets('both greetings fit at 320 wide with no progress button', (t) async {
     t.view.physicalSize = const Size(320, 700);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -118,7 +112,7 @@ void main() {
     ));
     await t.pump();
     expect(t.takeException(), isNull);
-    expect(find.byType(TodayProgressButton), findsNWidgets(2));
+    expect(find.byType(TodayProgressButton), findsNothing);
   });
 
   testWidgets('Daily tasks box opens the tasks page', (t) async {
@@ -247,21 +241,6 @@ void main() {
     await t.tap(find.byKey(const ValueKey('progress-stat-coins')));
     await _settle(t);
     expect(find.byType(CoinsScreen), findsOneWidget);
-  });
-
-  testWidgets('the simple home opens My progress in the CliniQ look, Fashion in glass', (t) async {
-    await _mount(t, const Scaffold(backgroundColor: Colors.black, body: NmGreeting(name: 'Healer')), h: 1400);
-    await _openPanel(t);
-    await t.tap(find.byKey(const ValueKey('progress-view-all')));
-    await _settle(t);
-    expect(t.widget<TodayProgressScreen>(find.byType(TodayProgressScreen)).look, ProgressLook.clinic);
-
-    await t.pumpWidget(const SizedBox());
-    await _mount(t, const Scaffold(backgroundColor: Colors.black, body: FashGreeting()), h: 1400);
-    await _openPanel(t);
-    await t.tap(find.byKey(const ValueKey('progress-view-all')));
-    await _settle(t);
-    expect(t.widget<TodayProgressScreen>(find.byType(TodayProgressScreen)).look, ProgressLook.glass);
   });
 
   testWidgets('Quests list real quests and only finished ones can be claimed', (t) async {

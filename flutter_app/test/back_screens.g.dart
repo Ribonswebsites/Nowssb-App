@@ -9,7 +9,6 @@ import 'package:nowssb/features/notifications/notif_preferences_screen.dart';
 import 'package:nowssb/features/notifications/notif_router.dart';
 import 'package:nowssb/features/programs/earn_program.dart';
 import 'package:nowssb/features/programs/reference_program.dart';
-import 'package:nowssb/features/social/connect_screen.dart';
 import 'package:nowssb/features/social/echo_wall_screen.dart';
 import 'package:nowssb/features/wordprint/word_print_screen.dart';
 import 'package:nowssb/screens/about_page.dart';
@@ -56,7 +55,6 @@ final btScreens = <String, Widget Function()>{
   'CartPage': () => const CartPage(),
   'CheckoutPage': () => const CheckoutPage(),
   'CircleScreen': () => const CircleScreen(),
-  'ConnectScreen': () => const ConnectScreen(),
   'DailyTasksPage': () => const DailyTasksPage(),
   'EarningsScreen': () => const EarningsScreen(),
   'EbooksStoreScreen': () => const EbooksStoreScreen(),

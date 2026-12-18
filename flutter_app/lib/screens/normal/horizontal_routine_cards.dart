@@ -1,10 +1,10 @@
-/// Get Started: seven real first steps through NowssB, one card each.
+/// Get Started: six real first steps through NowssB, one card each.
 ///
 /// The look is the original Get Started carousel (dark glass on the Zen home,
 /// poster image, store badges, black action banner, 18px orange stepper).
 /// The steps and destinations are the real first path through the app:
 /// 1 today's word · 2 practise it in the player · 3 the player guide ·
-/// 4 the Sound Library · 5 save a word · 6 today's tasks · 7 NowssB Connect.
+/// 4 the Sound Library · 5 save a word · 6 today's tasks.
 /// Completion is kept on the phone ([GetStartedProgress]). The row moves
 /// every 5 s over 600 ms (easeInOutCubic), holds while a finger is on it
 /// and carries on 5 s after the finger lifts.
@@ -179,9 +179,6 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
         await _push(const SavedWordsScreen());
       case 'tasks':
         await _push(const DailyTasksPage());
-      case 'connect':
-        unawaited(_progress.mark('connect'));
-        NavScope.goTo(context, 0);
     }
   }
 
@@ -250,15 +247,6 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
         "Open today's tasks",
         'assets/routine/gs-todays-tasks.png',
         Color(0xFFD4C5E8),
-      ),
-      const _EssentialCardData(
-        'connect',
-        'NowssB Connect',
-        'Join NowssB Connect',
-        'A thought, a quote, an image',
-        'Open Connect',
-        'assets/routine/gs-connect.png',
-        Color(0xFFE8C9C1),
       ),
     ];
   }

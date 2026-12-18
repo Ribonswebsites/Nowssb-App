@@ -135,7 +135,6 @@ void main() {
     // picture card) were removed from the Store (Ribon, Nov 18).
     for (final label in [
       'WORD ATELIER',
-      'NOWSSB CONNECT',
       'SUBSCRIPTION PLANS',
     ]) {
       await tester.scrollUntilVisible(find.text(label), 260,

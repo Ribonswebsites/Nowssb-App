@@ -111,7 +111,7 @@ void main() {
     expect(find.text('MEANING STORE'), findsNothing);
     expect(find.byType(StoreDriftBanner), findsNothing);
     expect(find.byType(StoreSlashBanner), findsNothing);
-    for (final kept in ['WORD ATELIER', 'Build Your Personal Library', 'Meanings beneath every word', 'NOWSSB CONNECT', 'Open NowssB Connect', 'Get Verified', 'NowssB Ebooks', 'SUBSCRIPTION PLANS']) {
+    for (final kept in ['WORD ATELIER', 'Build Your Personal Library', 'Meanings beneath every word', 'GET VERIFIED', 'Get Verified', 'NowssB Ebooks', 'SUBSCRIPTION PLANS']) {
       expect(find.text(kept), findsWidgets, reason: kept);
     }
     await t.pumpWidget(const SizedBox());

@@ -30,7 +30,7 @@ import 'package:nowssb/data/app_haptics.dart';
 const quickAccessFeatures = <Map<String, String>>[
   {
     'id': 'connect',
-    'label': 'Connect',
+    'label': 'Home',
     'img':
         'https://media.nowssb.com/migrated-images/ea559460014dd8d9_file_00000000b84c7209ab496862cacd6a7f_kagsie.png'
   },

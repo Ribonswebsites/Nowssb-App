@@ -10,12 +10,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nowssb/features/progress/progress_popup.dart' show TodayProgressButton;
 import 'package:nowssb/features/circle/circle_screen.dart';
 import 'package:nowssb/features/coins/coins_screen.dart';
 import 'package:nowssb/features/earn/earnings_screen.dart';
 import 'package:nowssb/features/earn/your_earnings_section.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
-import 'package:nowssb/features/progress/progress_popup.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/fashion/header.dart';
 import 'package:nowssb/screens/fashion/sections_top.dart';
@@ -163,11 +163,12 @@ void main() {
     VideoPool.instance.debugDropAll();
   });
 
-  testWidgets('Zen: three buttons under Begin Your Healing Path; originals untouched', (t) async {
+  testWidgets('Zen: Quick and Your Earnings under Begin Your Healing Path; no progress', (t) async {
     await _mount(t, _zen);
     expect(find.byKey(const Key('greeting-quick-access')), findsOneWidget);
-    expect(find.byType(TodayProgressButton), findsOneWidget);
-    for (final k in ['trio-quick', 'trio-today', 'trio-earnings']) {
+    expect(find.byType(TodayProgressButton), findsNothing);
+    expect(find.byKey(const ValueKey('trio-today')), findsNothing);
+    for (final k in ['trio-quick', 'trio-earnings']) {
       expect(find.byKey(ValueKey(k)), findsOneWidget);
     }
     final begin = t.getRect(find.text('Begin Your\nHealing Path'));
@@ -193,20 +194,20 @@ void main() {
     await _done(t);
   });
 
-  testWidgets('Today opens the same panel as the banner Today', (t) async {
-    await _mount(t, _zen);
-    await t.tap(find.byKey(const ValueKey('today-progress-button')));
-    await _settle(t);
-    expect(find.byType(ProgressPanel), findsOneWidget);
-    Navigator.of(t.element(find.byType(ProgressPanel))).pop();
-    await _settle(t);
-    await t.tap(find.byKey(const ValueKey('trio-today')));
-    await _settle(t);
-    expect(find.byType(ProgressPanel), findsOneWidget);
-    await _done(t);
+  testWidgets('no Today / progress button in Your day on either look', (t) async {
+    for (final (body, light) in [(_zen, false), (_normal, true)]) {
+      await t.pumpWidget(const SizedBox());
+      await _mount(t, body, light: light);
+      expect(find.byKey(const ValueKey('trio-today')), findsNothing);
+      expect(find.text('Today'), findsNothing);
+      expect(find.textContaining('rogress'), findsNothing);
+      expect(find.byKey(const ValueKey('trio-quick')), findsOneWidget);
+      expect(find.byKey(const ValueKey('trio-earnings')), findsOneWidget);
+      await _done(t);
+    }
   });
 
-  testWidgets('real Normal home: Quick opens the header sheet, Today the panel, Earnings the tab', (t) async {
+  testWidgets('real Normal home: Quick opens the header sheet, no Today, Earnings the tab', (t) async {
     t.view.physicalSize = const Size(412 * 3, 900 * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
@@ -220,18 +221,15 @@ void main() {
     expect(find.byType(HeaderActionsSheet), findsOneWidget);
     Navigator.of(t.element(find.byType(HeaderActionsSheet))).pop();
     await _settle(t);
-    await t.tap(find.byKey(const ValueKey('trio-today')));
-    await _settle(t);
-    expect(find.byType(ProgressPanel), findsOneWidget);
-    Navigator.of(t.element(find.byType(ProgressPanel))).pop();
-    await _settle(t);
+    expect(find.byKey(const ValueKey('trio-today')), findsNothing);
+    expect(find.byType(TodayProgressButton), findsNothing);
     await t.tap(find.byKey(const ValueKey('trio-earnings')));
     await _settle(t);
     expect(_sheet, findsOneWidget);
     await _done(t);
   });
 
-  testWidgets('real Zen home: Quick opens the header sheet, Today the panel', (t) async {
+  testWidgets('real Zen home: Quick opens the header sheet, no Today / progress', (t) async {
     t.view.physicalSize = const Size(412 * 3, 900 * 3);
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
@@ -250,9 +248,9 @@ void main() {
     expect(find.byType(HeaderActionsSheet), findsOneWidget);
     Navigator.of(t.element(find.byType(HeaderActionsSheet))).pop();
     await _settle(t);
-    await t.tap(find.byKey(const ValueKey('trio-today')), warnIfMissed: false);
-    await _settle(t);
-    expect(find.byType(ProgressPanel), findsOneWidget);
+    expect(find.byKey(const ValueKey('trio-today')), findsNothing);
+    expect(find.byType(TodayProgressButton), findsNothing);
+    expect(find.text('Your progress'), findsNothing);
     await _done(t);
   });
 
@@ -260,7 +258,7 @@ void main() {
     _signedIn();
     await _mount(t, _normal, light: true);
     expect(find.text('Your shortcuts'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('trio-today')), matching: find.textContaining(' done')), findsOneWidget);
+    expect(find.byKey(const ValueKey('trio-today')), findsNothing);
     expect(find.text('\$120.00 earned'), findsOneWidget);
     await _done(t);
     _signedOut();
@@ -433,9 +431,7 @@ void main() {
       ('05_normal_earnings_tab_collapsed', _normal, true, 'earn'),
       ('06_normal_earnings_tab_expanded', _normal, true, 'expand'),
       ('07_zen_quick_opens_existing_quick_sheet', _zen, false, 'trio-quick'),
-      ('08_zen_today_opens_existing_today_panel', _zen, false, 'trio-today'),
       ('09_normal_quick_opens_existing_quick_sheet', _normal, true, 'trio-quick'),
-      ('10_normal_today_opens_existing_today_panel', _normal, true, 'trio-today'),
     ];
     for (final (name, body, light, act) in shots) {
       await t.pumpWidget(const SizedBox());
