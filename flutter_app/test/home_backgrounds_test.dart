@@ -132,8 +132,16 @@ void main() {
     for (var i = 0; i < 4; i++) {
       expect(find.byKey(ValueKey('home-bg-image-$i')), findsOneWidget);
     }
-    // Existing chooser is kept.
-    expect(find.text('Violet Silk'), findsOneWidget);
+    // The old video/still chips that changed nothing are gone.
+    for (final dead in [
+      'Falling Diamonds',
+      'Violet Silk',
+      'Ember Silk',
+      'Silver Thread',
+      'Default black',
+    ]) {
+      expect(find.text(dead), findsNothing, reason: dead);
+    }
     await t.ensureVisible(find.byKey(const ValueKey('home-bg-picker')));
     await _settle(t, 5);
     await _write(t, find.byKey(_shot), 'picker-default-purple');

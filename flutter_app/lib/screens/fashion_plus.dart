@@ -92,11 +92,10 @@ class _FashionPlusScreenState extends State<FashionPlusScreen> {
                   ),
                   const SizedBox(height: 14),
                 ],
-                _BackgroundChooser(videos: video),
-                if (video) ...[
-                  const SizedBox(height: 14),
-                  const HomeBackgroundPicker(),
-                ],
+                if (video)
+                  const HomeBackgroundPicker()
+                else
+                  const _BackgroundChooser(videos: false),
               ],
             ),
           ),
@@ -132,12 +131,6 @@ class _FashionPlusScreenState extends State<FashionPlusScreen> {
                   ),
                   const SizedBox(height: 14),
                   const LSection('banners', 'Banner mix', BannerMix(seed: 2)),
-                  const SizedBox(height: 14),
-                  const LSection(
-                    'backgrounds',
-                    'Background chooser',
-                    _BackgroundChooser(),
-                  ),
                   const SizedBox(height: 14),
                   const LSection(
                     'home_background',

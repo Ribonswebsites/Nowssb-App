@@ -264,7 +264,11 @@ void main() {
       for (final mode in [FashionPlusMode.background, FashionPlusMode.startArt]) {
         testWidgets('chips ${mode.name} $tag', (t) async {
           final key = await boot(t, FashionPlusScreen(mode: mode), w: w, s: s);
-          final chips = find.byType(NwsbChoiceChip);
+          // The Background door now shows only the Home background tiles;
+          // the old chips that changed nothing were removed.
+          final chips = mode == FashionPlusMode.background
+              ? find.byKey(const ValueKey('home-bg-video-0'))
+              : find.byType(NwsbChoiceChip);
           expect(chips, findsWidgets);
           await t.ensureVisible(chips.first);
           await t.pump(const Duration(milliseconds: 300));
