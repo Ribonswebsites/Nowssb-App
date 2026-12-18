@@ -96,7 +96,7 @@ class _PersonalCoachScreenState extends State<PersonalCoachScreen> {
 
   Future<void> _signIn() async {
     if (_signingIn || !NwsbFirebase.ready) {
-      if (!NwsbFirebase.ready) setState(() => _notice = 'Personal Coach needs Firebase to save your guidance.');
+      if (!NwsbFirebase.ready) setState(() => _notice = 'Sign-in is unavailable right now. Please try again shortly.');
       return;
     }
     setState(() {

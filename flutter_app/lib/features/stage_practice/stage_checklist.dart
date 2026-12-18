@@ -56,8 +56,8 @@ List<StageCheck> buildChecklist(AttemptResult r) {
   final soundsOk = s.sounds >= 60;
   out.add(StageCheck('sounds', kCheckLabels['sounds']!, soundsOk,
       soundsOk
-          ? 'Your sounds match the teacher.'
-          : 'Copy the teacher’s sounds in the ${ws == null ? 'word' : '${_part((ws.start + ws.end) / 2, s)} of the word'}.',
+          ? 'Your sounds match the recording.'
+          : 'Copy the sounds in the ${ws == null ? 'word' : '${_part((ws.start + ws.end) / 2, s)} of the word'}.',
       start: soundsOk ? null : ws?.start,
       end: soundsOk ? null : ws?.end));
 
@@ -69,12 +69,12 @@ List<StageCheck> buildChecklist(AttemptResult r) {
   final paceOk = !tooFast && !tooSlow && s.rhythm >= 20;
   out.add(StageCheck('pace', kCheckLabels['pace']!, paceOk,
       paceOk
-          ? 'Your pace matches the teacher.'
+          ? 'Your pace matches the recording.'
           : tooFast
               ? 'Slow down a little and give each part its time.'
               : tooSlow
                   ? 'Say it a little quicker, in one flow.'
-                  : 'Match the teacher’s timing in the ${wt == null ? 'middle' : _part((wt.start + wt.end) / 2, s)}.',
+                  : 'Match the timing in the ${wt == null ? 'middle' : _part((wt.start + wt.end) / 2, s)}.',
       start: paceOk ? null : wt?.start,
       end: paceOk ? null : wt?.end));
 
@@ -84,7 +84,7 @@ List<StageCheck> buildChecklist(AttemptResult r) {
   final v = vc.isEmpty ? null : vc.first;
   out.add(StageCheck('long', kCheckLabels['long']!, longOk,
       longOk
-          ? 'You held the long sounds like the teacher.'
+          ? 'You held the long sounds smoothly.'
           : 'Hold the long sound in the ${_part((v!.start + v.end) / 2, s)} a little ${v.ratio < 1 ? 'longer' : 'shorter'}.',
       start: longOk ? null : v?.start,
       end: longOk ? null : v?.end));
@@ -94,8 +94,8 @@ List<StageCheck> buildChecklist(AttemptResult r) {
   final pitchOk = s.pitch >= 45;
   out.add(StageCheck('pitch', kCheckLabels['pitch']!, pitchOk,
       pitchOk
-          ? 'Your voice rises and falls like the teacher’s.'
-          : 'Follow the teacher’s rise and fall in the ${wp == null ? 'word' : '${_part((wp.start + wp.end) / 2, s)} of the word'}.',
+          ? 'Your voice rises and falls with the recording.'
+          : 'Follow the rise and fall in the ${wp == null ? 'word' : '${_part((wp.start + wp.end) / 2, s)} of the word'}.',
       start: pitchOk ? null : wp?.start,
       end: pitchOk ? null : wp?.end));
 

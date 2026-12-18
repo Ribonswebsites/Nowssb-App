@@ -16,6 +16,7 @@ import '../data/cart_bag.dart';
 import '../data/entitlements.dart';
 import '../data/models.dart';
 import '../data/word_private.dart';
+import '../data/word_voice.dart';
 import '../data/store_catalog.dart';
 import '../data/store_prices.dart';
 import '../screens/nwsb_sign_in_sheet.dart';
@@ -63,7 +64,11 @@ Future<bool> ensureWordOpen(BuildContext context, Word w) async {
     if (!e.canOpenWord(w) && e.signedIn) await _waitFor(() => e.canOpenWord(w));
   }
   if (!e.canOpenWord(w)) return false;
-  await WordPrivateStore.instance.prefetch(w);
+  if (w.price <= 0 || WordVoice.hasVoice(w)) {
+    unawaited(WordPrivateStore.instance.prefetch(w));
+  } else {
+    await WordPrivateStore.instance.prefetch(w);
+  }
   return true;
 }
 

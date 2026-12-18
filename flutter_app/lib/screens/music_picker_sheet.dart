@@ -20,7 +20,7 @@ const kMusicBeds = <MusicBed>[
   MusicBed('bowl', 'Singing bowl', 'A gentle bell, now and then'),
   MusicBed('bansuri', 'Bansuri', 'A soft bamboo flute'),
   MusicBed('tanpura', 'Tanpura', 'Strings that hum in a circle'),
-  MusicBed('voice', 'Voice only', 'Just your teacher'),
+  MusicBed('voice', 'Voice only', 'Voice without background music'),
 ];
 
 /// Opens the sheet. [onPick] plays the stage with that sound and keeps it;
@@ -124,7 +124,7 @@ class _MusicPickerSheetState extends State<MusicPickerSheet> with SingleTickerPr
                 const Text('Sound',
                     style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -.3)),
                 const SizedBox(height: 2),
-                const Text('Plays softly under your teacher’s voice',
+                const Text('Plays softly under the voice',
                     style: TextStyle(color: Color(0x99FFFFFF), fontSize: 13)),
                 const SizedBox(height: 16),
                 Flexible(

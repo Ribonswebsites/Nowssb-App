@@ -27,6 +27,7 @@ class WordPrivateStore {
   static const endpoint = 'https://nowssb.com/api/content/word';
 
   final Map<String, Map<String, dynamic>> _paid = {};
+  final Set<String> _attempted = {};
   final Map<String, Future<Map<String, dynamic>?>> _inflight = {};
 
   /// Whose paid fields [_paid] holds. The cache lived for the whole process,
@@ -42,6 +43,7 @@ class WordPrivateStore {
     if (uid == _owner) return;
     _owner = uid;
     _paid.clear();
+    _attempted.clear();
     _inflight.clear();
   }
 
@@ -76,12 +78,20 @@ class WordPrivateStore {
     if (key.isEmpty) return null;
     final hit = _paid[key];
     if (hit != null) return hit;
+    // Free words already carry their fields on the public/bundled doc —
+    // never block Play or Practice on a network round-trip for them.
+    if (w.price <= 0) return null;
+    // Avoid firing a second sequential HTTP request right after an empty or
+    // failed attempt (e.g. ensureWordOpen followed by resolve).
+    if (_attempted.contains(key)) return null;
     final existing = _inflight[key];
     if (existing != null) return existing;
     final fut = _fetch(key, w);
     _inflight[key] = fut;
     try {
-      return await fut;
+      final res = await fut;
+      if (res == null) _attempted.add(key);
+      return res;
     } finally {
       _inflight.remove(key);
     }
@@ -105,7 +115,7 @@ class WordPrivateStore {
               'price': w.price,
             }),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 4));
       if (res.statusCode == 403) return null;
       if (res.statusCode == 501) {
         debugPrint('NowssB word private: API not configured (${res.statusCode})');
@@ -139,6 +149,7 @@ class WordPrivateStore {
   @visibleForTesting
   void debugClear() {
     _paid.clear();
+    _attempted.clear();
     _inflight.clear();
   }
 }

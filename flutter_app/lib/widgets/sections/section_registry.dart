@@ -45,16 +45,8 @@ class SectionTypeEntry {
       );
 }
 
-Widget _placeholder(BuildContext context, SectionConfig config) => SizedBox(
-      height: config.layout.height ?? 48,
-      child: Center(
-        child: Text(
-          'section:${config.type}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 11, color: Color(0x66FFFFFF)),
-        ),
-      ),
-    );
+Widget _placeholder(BuildContext context, SectionConfig config) =>
+    const SizedBox.shrink();
 
 SectionConfig _defaults(String type, {bool glass = false, double? height, double? cardWidth, double? cardHeight, double? spacing, double? radius}) =>
     SectionConfig(

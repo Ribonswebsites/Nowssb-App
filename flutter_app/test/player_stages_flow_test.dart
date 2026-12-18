@@ -167,7 +167,7 @@ void main() {
     expect((t.widget(find.byKey(const ValueKey('stages-deva-1'))) as Text).data, 'ळमेरिका');
     expect(find.text('STAGE 2'), findsOneWidget);
     expect(find.textContaining('Pass Stage'), findsNothing, reason: 'every recorded stage is open');
-    expect(find.text('STAGE 3 · COMING SOON'), findsOneWidget);
+    expect(find.text('STAGE 3 · LOCKED'), findsOneWidget);
     expect(find.textContaining('Buy'), findsNothing);
     expect(find.byKey(const ValueKey('stages-expand')), findsNothing);
     expect(find.textContaining('streak', findRichText: true), findsNothing);
@@ -382,7 +382,7 @@ void main() {
     expect(find.byKey(const ValueKey('check-fix-sounds')), findsOneWidget, reason: 'another word: the sounds are wrong');
     expect(find.byKey(const ValueKey('check-wave-sounds')), findsOneWidget, reason: 'with the marker on the waveform');
     final line = (t.widget(find.byKey(const ValueKey('check-line-sounds'))) as Text).data!;
-    expect(line, startsWith('Copy the teacher’s sounds'));
+    expect(line, startsWith('Copy the sounds'));
     expect(find.descendant(of: find.byKey(const ValueKey('stage-checklist')), matching: find.textContaining(RegExp(r'\d'))), findsNothing);
     await t.tap(find.byKey(const ValueKey('checklist-back')));
     await t.pump(const Duration(milliseconds: 400));

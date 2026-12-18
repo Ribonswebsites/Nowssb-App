@@ -19,7 +19,7 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+import '../data/entitlements.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/earn_wallet.dart';
@@ -138,7 +138,9 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     'NowssB · The new way to meditate',
   ];
 
-  final FlutterTts _tts = FlutterTts();
+  static bool? _cachedGuideSeen;
+  static bool? _cachedIntroSeen;
+  var _playOpening = false;
   late final PageController _bottomPageController;
   Timer? _bottomAutoTimer;
   late final AnimationController _marqueeController;
@@ -243,7 +245,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     if (st != null) return _selectStage(st.number);
     _playGen++;
     try {
-      await _tts.stop();
       await PlayerRitual.stop();
     } catch (_) {}
     unawaited(WordVoice.instance.stop());
@@ -262,7 +263,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     _playGen++;
     _fadeToken++;
     try {
-      await _tts.stop();
       await PlayerRitual.stop();
     } catch (_) {}
     unawaited(WordVoice.instance.stop());
@@ -314,6 +314,13 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     unawaited(PracticeProgress.instance.start());
     unawaited(_loadLiked());
     unawaited(_loadShuffle());
+    if (widget.words.isNotEmpty) {
+      final w0 = _word;
+      unawaited(WordVoice.prefetch(w0));
+      if (w0.price > 0 && Entitlements.instance.canOpenWord(w0)) {
+        unawaited(WordPrivateStore.instance.prefetch(w0));
+      }
+    }
     if (!widget.showIntro) {
       _introDone = true;
       _guideDone = true;
@@ -324,6 +331,11 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
           if (mounted) _startRoutine();
         });
       }
+    } else if (_cachedGuideSeen != null && _cachedIntroSeen != null) {
+      _guideDone = _cachedGuideSeen!;
+      _introDone = _cachedIntroSeen!;
+      _flagsReady = true;
+      if (_introDone && _guideDone) _rewardPlayerOpen();
     } else {
       unawaited(_loadIntroFlags());
     }
@@ -343,6 +355,8 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       final prefs = await SharedPreferences.getInstance();
       final guideSeen = prefs.getBool(kPlayerGuideSeenKey) ?? false;
       final introSeen = prefs.getBool(kPlayerIntroSeenKey) ?? false;
+      _cachedGuideSeen = guideSeen;
+      _cachedIntroSeen = introSeen;
       if (!mounted) return;
       // Decode the setup pages' pictures before they are shown. Normally the
       // splash already did; this covers an evicted cache.
@@ -367,6 +381,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   }
 
   Future<void> _markIntroSeen() async {
+    _cachedIntroSeen = true;
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(kPlayerIntroSeenKey, true);
@@ -420,7 +435,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     Settings.instance.removeListener(_onSettings);
     // When minimizing to the floating pill, PlaybackSession owns audio.
     if (!_handingOff) {
-      unawaited(_tts.stop());
       unawaited(WordVoice.instance.stop());
     }
     super.dispose();
@@ -452,7 +466,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     if (mins <= 0) return;
     _sleepTimer = Timer(Duration(minutes: mins), () {
       _playGen++;
-      unawaited(_tts.stop());
       unawaited(WordVoice.instance.stop());
       unawaited(PlayerRitual.stop());
       if (mounted) {
@@ -497,20 +510,39 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   }
 
   Future<void> _prepareAndPlay({int fadeInSeconds = 0}) async {
-    if (_playing || widget.words.isEmpty) return;
-    // Paid words need a purchase or a plan (free words and admins pass).
-    if (!await ensureWordOpen(context, _word) || !mounted || _playing) return;
-    final unlocked = await WordPrivateStore.instance.resolve(_word);
-    if (!mounted || _playing) return;
-    if (!WordVoice.hasVoice(_word)) {
-      // Only the client's own recordings are played (never a synthetic
-      // voice). Until one is uploaded the word says so instead.
-      setState(() {
-        _paidOverride = unlocked;
-        _completed = false;
-        _error = 'The recording for ${_word.word} has not been added yet. It will play here as soon as it is.';
-      });
-      return;
+    if (_playing || _playOpening || widget.words.isEmpty) return;
+    // Fast path: when this account can already open the word, start
+    // synchronously without blocking on any network call or TTS setup.
+    if (!Entitlements.instance.canOpenWord(_word)) {
+      _playOpening = true;
+      try {
+        if (!await ensureWordOpen(context, _word) || !mounted || _playing) return;
+      } finally {
+        _playOpening = false;
+      }
+    }
+    var unlocked = WordPrivateStore.instance.apply(_word);
+    final stageAssetNow = _stageAsset;
+    if (stageAssetNow == null && !WordVoice.hasVoice(unlocked)) {
+      if (unlocked.price > 0) {
+        _playOpening = true;
+        try {
+          unlocked = await WordPrivateStore.instance.resolve(unlocked);
+        } finally {
+          _playOpening = false;
+        }
+        if (!mounted || _playing) return;
+      }
+      if (!WordVoice.hasVoice(unlocked)) {
+        setState(() {
+          _paidOverride = unlocked;
+          _completed = false;
+          _error = 'This word is not ready to play yet.';
+        });
+        return;
+      }
+    } else if (unlocked.price > 0) {
+      unawaited(WordPrivateStore.instance.prefetch(unlocked));
     }
     final gen = ++_playGen;
     setState(() {
@@ -525,26 +557,8 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     bool alive() => mounted && _playing && _playGen == gen;
     var repeatAgain = false;
     try {
-      final prefs = Settings.instance;
-      var rate = (0.34 * prefs.speed).clamp(0.2, 0.85);
-      var pitch = 1.0;
-      // EQ / bass / tone presets are no longer offered in Player settings,
-      // so an old saved choice must not colour the voice either.
-      var volume = _effectiveVolume(_volume);
-      await _tts.awaitSpeakCompletion(true);
-      await _tts.setLanguage('en-US');
-      final voiceStore = await SharedPreferences.getInstance();
-      final voicePref = voiceStore.getString('ss_voice') ?? 'Female';
-      if (voicePref == 'Male') {
-        pitch = (pitch * 0.72).clamp(0.5, 2.0);
-        rate = (rate * 0.92).clamp(0.2, 0.85);
-      }
-      await _tts.setSpeechRate(rate);
-      await _tts.setPitch(pitch.clamp(0.5, 2.0));
+      final volume = _effectiveVolume(_volume);
       final startVol = fadeInSeconds > 0 ? 0.0 : volume;
-      await _tts.setVolume(startVol.clamp(0.0, 1.0));
-      await _tts.stop();
-      unawaited(WordVoice.instance.stop());
       final started = DateTime.now();
       if (fadeInSeconds > 0 && volume > 0) {
         unawaited(_fadeInVolume(volume, fadeInSeconds));
@@ -699,9 +713,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     final wasPlaying = _playing;
     _handingOff = true;
     _playGen++;
-    try {
-      await _tts.stop();
-    } catch (_) {}
     unawaited(WordVoice.instance.stop());
     unawaited(PlayerRitual.stop());
     try {
@@ -730,7 +741,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   Future<void> _togglePlay() async {
     if (_playing) {
       _playGen++;
-      await _tts.stop();
       unawaited(WordVoice.instance.stop());
       await PlayerRitual.stop();
       if (mounted) {
@@ -750,7 +760,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
         : DateTime.now().difference(_startedAt!).inMilliseconds / 1000;
     if (elapsed > 1.5) {
       _playGen++;
-      await _tts.stop();
       unawaited(WordVoice.instance.stop());
       await PlayerRitual.stop();
       if (mounted)
@@ -776,7 +785,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       next = math.Random().nextInt(widget.words.length);
     }
     _playGen++;
-    await _tts.stop();
     unawaited(WordVoice.instance.stop());
     await PlayerRitual.stop();
     if (!mounted) return;
@@ -1054,7 +1062,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     }
     final at = dayWords.indexWhere((x) => x.key == w.key);
     if (at < 0 || !mounted) return;
-    await _tts.stop();
     unawaited(WordVoice.instance.stop());
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
@@ -1082,7 +1089,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     _fadeToken++; // stop crossfade ramp from fighting the slider
     setState(() => _volume = v);
     final effective = _effectiveVolume(v);
-    unawaited(_tts.setVolume(effective));
     unawaited(WordVoice.instance.setVolume(effective));
   }
 
@@ -1095,12 +1101,10 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       if (!mounted || token != _fadeToken) return;
       // Respect mute / live slider changes mid-fade.
       if (_volume <= 0) {
-        await _tts.setVolume(0);
         await WordVoice.instance.setVolume(0);
         return;
       }
       final v = (target * (i / steps)).clamp(0.0, 1.0);
-      await _tts.setVolume(v);
       await WordVoice.instance.setVolume(v);
       await Future<void>.delayed(Duration(milliseconds: stepMs));
     }
@@ -1128,7 +1132,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     // _prepareAndPlay saw _playing == true and returned, so the new word
     // never started and the old ritual kept going.
     _playGen++;
-    await _tts.stop();
     unawaited(WordVoice.instance.stop());
     await PlayerRitual.stop();
     _fadeToken++; // cancel any in-flight fade-in
@@ -1154,7 +1157,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     if (widget.words.isEmpty || i < 0 || i >= widget.words.length) return;
     if (i == _index) return;
     _playGen++;
-    await _tts.stop();
     unawaited(WordVoice.instance.stop());
     await PlayerRitual.stop();
     _fadeToken++;
@@ -1241,7 +1243,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       unawaited(_move(1));
     } else {
       _playGen++;
-      unawaited(_tts.stop());
       unawaited(WordVoice.instance.stop());
       unawaited(PlayerRitual.stop());
       _routineTimer?.cancel();
@@ -1291,7 +1292,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     // starts from the same quiet state every time.
     if (_playing || _ritual != null) {
       _playGen++;
-      unawaited(_tts.stop());
       unawaited(PlayerRitual.stop());
       setState(() {
         _playing = false;
@@ -1332,10 +1332,14 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
 
   Future<void> _handlePracticeTap() async {
     if (!mounted || _practiceOpen) return;
-    if (!await ensureWordOpen(context, _word) || !mounted) return;
-    final unlocked2 = await WordPrivateStore.instance.resolve(_word);
-    if (!mounted) return;
-    setState(() => _paidOverride = unlocked2);
+    if (!Entitlements.instance.canOpenWord(_word)) {
+      if (!await ensureWordOpen(context, _word) || !mounted) return;
+    }
+    final applied = WordPrivateStore.instance.apply(_word);
+    if (applied.price > 0) {
+      unawaited(WordPrivateStore.instance.prefetch(applied));
+    }
+    _paidOverride = applied;
     if (_completed) {
       await showPronunciationSurveyIfNeeded(context);
       if (!mounted) return;
@@ -1408,7 +1412,10 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     }
 
     if (!_guideDone) {
-      return PlayerGuideScreen(onDone: () => setState(() => _guideDone = true));
+      return PlayerGuideScreen(onDone: () {
+        _cachedGuideSeen = true;
+        setState(() => _guideDone = true);
+      });
     }
 
     if (!_introDone) {

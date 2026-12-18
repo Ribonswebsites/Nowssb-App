@@ -821,7 +821,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     if (r != null && r.outcome == PronunciationOutcome.scored) {
       return 'Score ${r.score}';
     }
-    if (_noReference) return 'Reference not added yet';
+    if (_noReference) return 'Voice guide unavailable';
     if (_status == _PracticeStatus.processing ||
         _status == _PracticeStatus.practicing) {
       return 'Analyzing';

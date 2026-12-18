@@ -86,7 +86,7 @@ class CurrentlyPlayingAlbum extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             EditableLabel('currently_playing_album.CurrentlyPlayingAlbum',
-                              'Sample this',
+                              'Preview',
                               style: TextStyle(
                                 color: Color(0x99FFFFFF),
                                 fontSize: 12,

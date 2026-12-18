@@ -53,7 +53,7 @@ class PronunciationResult {
   String get verdict {
     switch (outcome) {
       case PronunciationOutcome.noReference:
-        return 'Reference recording not added yet';
+        return 'Voice guide unavailable';
       case PronunciationOutcome.unsupportedReference:
         return 'This reference can\'t be compared yet';
       case PronunciationOutcome.tooQuiet:

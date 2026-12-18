@@ -330,7 +330,7 @@ List<Widget> _targets(BuildContext context, Map<String, dynamic> s) => [
         final firstOpen = t.indexWhere((x) => x['reached'] != true);
         final head = firstOpen >= 0 ? firstOpen : t.length - 1;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (t.isEmpty) const PCard(children: [PEmpty('No bonus goals right now. Check back soon.', slot: 'earn_program.targets')]),
+          if (t.isEmpty) const PCard(children: [PEmpty('No active bonus goals right now.', slot: 'earn_program.targets')]),
           if (t.isNotEmpty) _targetCard(t[head], words),
           const SizedBox(height: 12),
           _note('When your friends have bought enough words, the bonus is added on its own. Bonus cash waits 30 days, like sales.'),

@@ -183,7 +183,7 @@ class _SelectLevelScreenState extends State<SelectLevelScreen> {
       final st = pack.stages.where((s) => s.number == n).firstOrNull;
       if (st == null) {
         out.add(_stageRow(n,
-            sub: 'Your teacher has not recorded it yet',
+            sub: 'Locked for now',
             locked: true,
             soon: true,
             onTap: () => _tell(stageComingSoonNote(n))));

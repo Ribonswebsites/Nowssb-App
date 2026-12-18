@@ -95,11 +95,11 @@ class _ComingSoon extends StatelessWidget {
       KitPane(
         key: Key('draw-coming-soon'),
         eyebrow: 'Daily lucky draw',
-        title: 'Coming soon',
+        title: 'Daily Draw',
         mark: NwsbMarks.gift,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
-            'The free daily draw isn\'t open yet. It will show up here when it is.',
+            'The free daily draw is closed right now.',
             style: TextStyle(color: kKitMuted, height: 1.4),
           ),
         ]),

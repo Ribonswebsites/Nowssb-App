@@ -283,10 +283,10 @@ class StageWordPointer extends StatelessWidget {
     if (w.kind == 'timing') {
       return d.contains('fast') || d.contains('short') || d.contains('quick')
           ? 'say it a little slower'
-          : (d.contains('slow') || d.contains('long') ? 'say it a little quicker' : 'match the teacher’s timing');
+          : (d.contains('slow') || d.contains('long') ? 'say it a little quicker' : 'match the timing');
     }
-    if (w.kind == 'pitch') return 'follow the teacher’s rise and fall';
-    return 'copy the teacher’s sound closely';
+    if (w.kind == 'pitch') return 'follow the rise and fall';
+    return 'copy the sound closely';
   }
 
   /// One to three short lines, one per weak part of the word, worst first:
@@ -308,7 +308,7 @@ class StageWordPointer extends StatelessWidget {
   static String plainTip(StageTake take) {
     final s = take.result.score;
     final m = marks(take);
-    if (s == null || m.isEmpty) return 'Lovely — it matches the teacher. Say it once more to make it stick.';
+    if (s == null || m.isEmpty) return 'Lovely — it matches the recording. Say it once more to make it stick.';
     final w = m.first;
     final where = _part((w.start + w.end) / 2, s.refStart, s.refEnd);
     final d = w.detail.toLowerCase();
@@ -318,11 +318,11 @@ class StageWordPointer extends StatelessWidget {
     } else if (w.kind == 'timing') {
       how = d.contains('fast') || d.contains('short') || d.contains('quick')
           ? 'say it a little slower'
-          : (d.contains('slow') || d.contains('long') ? 'say it a little quicker' : 'match the teacher’s timing');
+          : (d.contains('slow') || d.contains('long') ? 'say it a little quicker' : 'match the timing');
     } else if (w.kind == 'pitch') {
-      how = 'follow the teacher’s rise and fall';
+      how = 'follow the rise and fall';
     } else {
-      how = 'copy the teacher’s sound closely';
+      how = 'copy the sound closely';
     }
     return 'Focus on the $where, $how.';
   }

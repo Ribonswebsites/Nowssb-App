@@ -148,5 +148,5 @@ class StagePack {
 }
 
 /// Copy for a stage the teacher has not recorded yet.
-const kStageComingSoon = 'Coming soon';
-String stageComingSoonNote(int n) => 'Stage $n opens here as soon as your teacher records it.';
+const kStageComingSoon = 'Locked';
+String stageComingSoonNote(int n) => 'Stage $n is locked for now.';

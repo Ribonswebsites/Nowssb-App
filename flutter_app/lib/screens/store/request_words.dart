@@ -71,7 +71,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
       );
     } catch (e) {
       setState(
-          () => _error = e.toString().replaceFirst('Invalid argument: ', ''));
+          () => _error = e is ArgumentError ? '${e.message}' : 'Could not send your request. Please try again.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

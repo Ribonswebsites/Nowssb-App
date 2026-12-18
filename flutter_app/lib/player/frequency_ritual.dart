@@ -76,6 +76,18 @@ class PlayerRitual {
 
   static final AudioPlayer _player = AudioPlayer();
   static int _token = 0;
+  static bool? _hasCues;
+
+  static Future<bool> _cuesBundled() async {
+    final cached = _hasCues;
+    if (cached != null) return cached;
+    try {
+      await rootBundle.load('assets/voice/cues/count-3.mp3');
+      return _hasCues = true;
+    } catch (_) {
+      return _hasCues = false;
+    }
+  }
 
   static Future<void> stop() async {
     _token++;
@@ -116,22 +128,24 @@ class PlayerRitual {
     required Future<void> Function(String line, String asset) say,
     required Future<void> Function(String line) sayWord,
   }) async {
-    const counts = <(int, String)>[
-      (3, 'assets/voice/cues/count-3.mp3'),
-      (2, 'assets/voice/cues/count-2.mp3'),
-      (1, 'assets/voice/cues/count-1.mp3'),
-    ];
-    for (final step in counts) {
+    if (await _cuesBundled()) {
+      const counts = <(int, String)>[
+        (3, 'assets/voice/cues/count-3.mp3'),
+        (2, 'assets/voice/cues/count-2.mp3'),
+        (1, 'assets/voice/cues/count-1.mp3'),
+      ];
+      for (final step in counts) {
+        if (!alive()) return;
+        onFrame(RitualFrame(count: step.$1, caption: step.$1 == 3 ? 'Three.' : step.$1 == 2 ? 'Two.' : 'One.'));
+        await _hold(say(step.$1 == 3 ? 'Three.' : step.$1 == 2 ? 'Two.' : 'One.', step.$2));
+        if (!alive()) return;
+      }
       if (!alive()) return;
-      onFrame(RitualFrame(count: step.$1, caption: step.$1 == 3 ? 'Three.' : step.$1 == 2 ? 'Two.' : 'One.'));
-      await _hold(say(step.$1 == 3 ? 'Three.' : step.$1 == 2 ? 'Two.' : 'One.', step.$2));
-      if (!alive()) return;
-    }
-    if (!alive()) return;
-    for (final cue in before) {
-      if (!alive()) return;
-      onFrame(RitualFrame(caption: cue.line));
-      await _hold(say(cue.line, cue.asset));
+      for (final cue in before) {
+        if (!alive()) return;
+        onFrame(RitualFrame(caption: cue.line));
+        await _hold(say(cue.line, cue.asset));
+      }
     }
     if (!alive()) return;
     onFrame(RitualFrame(caption: line));
