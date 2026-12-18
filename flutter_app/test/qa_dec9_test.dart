@@ -1,7 +1,5 @@
-// QA watcher follow-ups (Dec 9): home Trending "Play all" queues every
-// trending word, Trending uses the Sound Library's Trending order, and the
-// panel has an empty state. Shots go to $NWSB_SHOTS/qa9.
-import 'dart:convert';
+// QA watcher follow-ups (Dec 9): Trending uses the Sound Library's Trending
+// order. (The home Trending / Browse panel itself was removed on Dec 18.) Shots go to $NWSB_SHOTS/qa9.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -10,14 +8,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/models.dart';
-import 'package:nowssb/data/practice_progress.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/data/trending_words.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/home_fashion.dart';
-import 'package:nowssb/screens/home_library_sections.dart';
 import 'package:nowssb/screens/home_normal.dart';
-import 'package:nowssb/screens/practice_player.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -101,35 +96,8 @@ void main() {
     expect(trendingWords(all, {'W1': 1, 'W3': 5, 'W0': 2}).map((w) => w.word), ['W3', 'W0', 'W1']);
   });
 
-  testWidgets('Home Play all queues every Trending word in the Library Trending order', (t) async {
-    _size(t, h: 1600);
-    await t.pumpWidget(_host(const SingleChildScrollView(child: HomeLibrarySections())));
-    await _settle(t, 8);
-    _drain(t);
-    final expected = trendingWords(ContentStore.instance.library).take(12).map((w) => w.word).toList();
-    expect(expected.length, greaterThan(1));
-    await t.tap(find.text('Play all'));
-    await _settle(t, 10);
-    _drain(t);
-    final player = t.widget<PracticePlayerScreen>(find.byType(PracticePlayerScreen));
-    expect(player.words.map((w) => w.word).toList(), expected);
-  });
-
-  testWidgets('Home panel empty state when there are no words', (t) async {
-    ContentStore.instance.debugSetLibrary(const []);
-    _size(t, h: 500);
-    await t.pumpWidget(_host(const SingleChildScrollView(child: HomeLibrarySections()), bg: const Color(0xFFF0F2F7)));
-    await _settle(t, 6);
-    _drain(t);
-    expect(ContentStore.instance.library, isEmpty);
-    expect(find.byKey(const ValueKey('home-library-empty')), findsOneWidget);
-    expect(find.text('No words here yet. New words will show up here soon.'), findsOneWidget);
-    expect(find.text('Play all'), findsNothing);
-    await _shot(t, 'empty-state');
-  });
-
   for (final fashion in [false, true]) {
-    testWidgets('${fashion ? 'Fashion' : 'Normal'} home with the Library panel', (t) async {
+    testWidgets('${fashion ? 'Fashion' : 'Normal'} home without the Library panel', (t) async {
       await Settings.instance.load();
       await Settings.instance.setFashionPlus(false);
       _size(t, h: 844);
@@ -140,12 +108,13 @@ void main() {
       ));
       await _settle(t, 8);
       _drain(t);
-      final list = find.byType(Scrollable).first;
-      final target = find.byKey(const ValueKey('home-library-sections'));
-      await t.scrollUntilVisible(target, 600, scrollable: list, maxScrolls: 80);
+      final target = find.text(fashion ? "Today's Trending" : 'Trending now');
+      await t.scrollUntilVisible(target, 600, scrollable: find.byType(Scrollable).first, maxScrolls: 80);
       await _settle(t, 4);
       _drain(t);
-      expect(target, findsOneWidget);
+      expect(find.byKey(const ValueKey('home-library-panel')), findsNothing);
+      expect(find.text('Trending words for you'), findsNothing);
+      expect(find.text('Browse by category'), findsNothing);
       await _shot(t, fashion ? 'home-fashion' : 'home-normal');
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 11));

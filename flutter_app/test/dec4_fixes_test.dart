@@ -1,6 +1,5 @@
 // Ribon's Dec 3 feedback: round avatars with no gap, Earn cards without the
-// straight corner lines, Profile Progress without the inner wrapper, the
-// Library's Trending words / Browse by category on both homes, and "words"
+// straight corner lines, Profile Progress without the inner wrapper, and "words"
 // instead of "songs". Shots go to $NWSB_SHOTS/dec4 (default: system temp).
 import 'dart:convert';
 import 'dart:io';
@@ -17,7 +16,6 @@ import 'package:nowssb/features/circle/circle_screen.dart';
 import 'package:nowssb/features/earn/earn_start.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/home_fashion.dart';
-import 'package:nowssb/screens/home_library_sections.dart';
 import 'package:nowssb/screens/home_normal.dart';
 import 'package:nowssb/screens/profile.dart';
 import 'package:nowssb/shell/nav_shell.dart';
@@ -180,39 +178,31 @@ void main() {
     await t.pump(const Duration(seconds: 11));
   });
 
-  testWidgets('Library Trending words + Browse by category section renders with "words"', (t) async {
-    _size(t, h: 1500);
-    await t.pumpWidget(_host(const SingleChildScrollView(child: HomeLibrarySections()), bg: const Color(0xFF1A0B33)));
-    await _settle(t, 8);
-    expect(find.text('Trending words for you'), findsOneWidget);
-    expect(find.text('Browse by category'), findsOneWidget);
-    expect(find.textContaining('songs'), findsNothing);
-    await _shot(t, '4-trending-browse-section');
-  });
-
+  // Ribon, Dec 18: the Library's "Trending words for you" + "Browse by
+  // category" panel is removed from both homes.
   for (final fashion in [false, true]) {
-    testWidgets('${fashion ? 'Fashion' : 'Normal'} home has Trending words + Browse by category', (t) async {
+    testWidgets('${fashion ? 'Fashion' : 'Normal'} home has no Trending words / Browse by category panel', (t) async {
       await Settings.instance.load();
       await Settings.instance.setFashionPlus(false);
-      _size(t, h: 844);
+      _size(t, w: 390, h: 26000);
       await t.pumpWidget(MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(fontFamily: 'DM Sans', brightness: Brightness.dark),
-        home: RepaintBoundary(key: _key, child: NavScope(go: (_) {}, child: fashion ? const HomeFashion() : const HomeNormal())),
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(390, 26000), disableAnimations: true),
+          child: RepaintBoundary(key: _key, child: NavScope(go: (_) {}, child: fashion ? const HomeFashion() : const HomeNormal())),
+        ),
       ));
       await _settle(t, 8);
       _drain(t);
-      final list = find.byType(Scrollable).first;
-      final target = find.byKey(const ValueKey('home-library-sections'));
-      await t.scrollUntilVisible(target, 600, scrollable: list, maxScrolls: 80);
-      await _settle(t, 4);
-      _drain(t);
-      expect(target, findsOneWidget);
-      expect(find.text('Trending words for you'), findsOneWidget);
-      expect(find.text('Browse by category'), findsOneWidget);
-      await _shot(t, fashion ? '5-home-fashion-sections' : '5-home-normal-sections');
+      expect(find.byKey(const ValueKey('home-library-panel'), skipOffstage: false), findsNothing);
+      expect(find.byKey(const ValueKey('home-library-sections'), skipOffstage: false), findsNothing);
+      expect(find.text('Trending words for you', skipOffstage: false), findsNothing);
+      expect(find.text('Browse by category', skipOffstage: false), findsNothing);
+      expect(find.text('Pick up where you left off', skipOffstage: false), findsNothing);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 11));
     });
   }
+
 }

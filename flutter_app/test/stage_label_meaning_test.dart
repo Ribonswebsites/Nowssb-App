@@ -17,7 +17,6 @@ import 'package:nowssb/features/meaning/meaning_card.dart';
 import 'package:nowssb/features/meaning/word_meaning.dart';
 import 'package:nowssb/features/stage_practice/stage_progress.dart';
 import 'package:nowssb/media/video_pool.dart';
-import 'package:nowssb/screens/home_library_sections.dart';
 import 'package:nowssb/screens/practice_player.dart';
 import 'package:nowssb/screens/select_level.dart';
 import 'package:nowssb/shell/nav_shell.dart';
@@ -267,16 +266,6 @@ void main() {
     testWidgets('the library is empty, not the old full word list', (t) async {
       expect(ContentStore.instance.library, isEmpty);
       expect(ContentStore.instance.clientWords, isEmpty);
-    });
-
-    testWidgets('Home Trending / Browse panel shows its empty line', (t) async {
-      t.view.physicalSize = const Size(390 * 2, 844 * 2);
-      t.view.devicePixelRatio = 2;
-      addTearDown(t.view.reset);
-      await t.pumpWidget(const MaterialApp(home: Scaffold(body: SingleChildScrollView(child: HomeLibrarySections()))));
-      await run(t, 3);
-      expect(find.byKey(const ValueKey('home-library-empty')), findsOneWidget);
-      expect(t.takeException(), isNull);
     });
 
     testWidgets('the Player opened with no words does not crash', (t) async {

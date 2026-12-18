@@ -77,7 +77,6 @@ import 'normal/sections_bottom.dart';
 import 'normal/sections_top.dart';
 import 'normal/rotating_promo_rail.dart';
 import 'shared_sections.dart';
-import 'home_library_sections.dart';
 import 'fashion/sections_mid.dart';
 import 'sound_library.dart';
 import 'notifications_sheet.dart';
@@ -466,14 +465,12 @@ class _HomeNormalState extends State<HomeNormal> {
         ('store', V4StoreEarn(onStore: () => _go(3))),
         (
           'trendwd',
-          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            V5Trending(
-                onWord: (w) => _push(WordDetail(word: w)),
-                onLibrary: () => _go(2),
-                onSeeAll: () => _push(const TrendingScreen())),
-            // The Library's Trending words and Browse by category.
-            const HomeLibrarySections(),
-          ])
+          // The Library's Trending words and Browse by category panel was
+          // removed from the home (Ribon, Dec 18).
+          V5Trending(
+              onWord: (w) => _push(WordDetail(word: w)),
+              onLibrary: () => _go(2),
+              onSeeAll: () => _push(const TrendingScreen()))
         ),
         ('custom', null),
         ('rx', null),
