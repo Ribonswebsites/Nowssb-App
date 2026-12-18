@@ -43,6 +43,10 @@ import 'sound_library.dart';
 import 'aura_sound_library.dart';
 import 'player_settings.dart';
 import 'my_routine.dart';
+import '../data/content.dart';
+import '../data/today_ritual.dart';
+import '../data/day_part.dart';
+import '../features/routine/routine_store.dart';
 import 'select_level.dart';
 export '../data/word_devanagari.dart' show wordDevanagari;
 import 'player_intro.dart';
@@ -937,43 +941,87 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     );
   }
 
-  void _openQueueSheet(BuildContext context) {
-    showGeneralDialog<void>(
+  /// The words of that day for the user's routine, for the swipe-up panel.
+  ///
+  /// 1. Playing a My routine: that routine's own words, in its order.
+  /// 2. Otherwise the routines set for today (by time), their words in order.
+  /// 3. With no routine for today, today's words for this part of the day
+  ///    (the same list the Today / ritual card uses).
+  Future<_RoutineDay> _routineDayWords() async {
+    try {
+      await RoutineStore.instance.start();
+    } catch (_) {}
+    final lib = ContentStore.instance.library;
+    final minutes = <String, int>{};
+    if (_inRoutine) {
+      for (var i = 0; i < widget.words.length; i++) {
+        minutes[widget.words[i].key] = widget.routineMinutes![i];
+      }
+      return _RoutineDay(
+        label: widget.routineName ?? 'My routine',
+        words: List<Word>.of(widget.words),
+        minutes: minutes,
+      );
+    }
+    final today = DayClock.now().weekday;
+    final todays = RoutineStore.instance.routines
+        .where((r) => r.days.contains(today) && r.items.isNotEmpty)
+        .toList()
+      ..sort((a, b) => a.minuteOfDay.compareTo(b.minuteOfDay));
+    final words = <Word>[];
+    final seen = <String>{};
+    for (final r in todays) {
+      for (final (w, item) in RoutineStore.resolve(r, lib)) {
+        if (seen.add(w.key)) {
+          words.add(w);
+          minutes[w.key] = item.minutes;
+        }
+      }
+    }
+    if (words.isNotEmpty) {
+      return _RoutineDay(
+        label: todays.length == 1 ? todays.first.name : "Today's routine",
+        words: words,
+        minutes: minutes,
+      );
+    }
+    final part = dayPartFor(DayClock.now());
+    var ritual = TodayRitual.wordsFor(lib, part);
+    if (ritual.isEmpty) ritual = List<Word>.of(widget.words);
+    return _RoutineDay(
+      label: "Today's words",
+      words: ritual,
+      minutes: minutes,
+    );
+  }
+
+  Future<void> _openQueueSheet(BuildContext context) async {
+    final day = await _routineDayWords();
+    if (!mounted || !context.mounted) return;
+    final current = widget.words.isEmpty
+        ? null
+        : widget.words[_index.clamp(0, widget.words.length - 1)].key;
+    unawaited(showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: 'Player',
+      barrierLabel: 'Close',
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 280),
-      pageBuilder: (ctx, _, __) => TabletSheet(child: _QueueSheet(
-        words: widget.words,
-        index: _index,
-        themes: _playerThemes,
-        mixTitle: widget.title,
-        playing: _playing,
-        onTogglePlay: () {
-          unawaited(_togglePlay());
-        },
-        onPlayAt: (i) async {
-          Navigator.of(context).pop();
-          if (i == _index) {
-            await _prepareAndPlay();
-            return;
-          }
-          await _tts.stop();
-          unawaited(WordVoice.instance.stop());
-          setState(() {
-            _index = i;
-            _liked = false;
-            _completed = false;
-            _error = null;
-          });
-          await _loadLiked();
-          await _prepareAndPlay();
-        },
-        onReorderQueue: (ordered) {
-          unawaited(_persistQueueOrder(ordered));
-        },
-      )),
+      pageBuilder: (ctx, _, __) => TabletSheet(
+        child: _RoutineUpNextSheet(
+          day: day,
+          currentKey: current,
+          playing: _playing,
+          onOpenSoundLibrary: () {
+            Navigator.of(ctx).pop();
+            _openSoundLibrary(context);
+          },
+          onPlay: (w) {
+            Navigator.of(ctx).pop();
+            unawaited(_playRoutineWord(w, day.words));
+          },
+        ),
+      ),
       transitionBuilder: (ctx, anim, _, child) {
         final curved = CurvedAnimation(
           parent: anim,
@@ -987,6 +1035,36 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
           child: child,
         );
       },
+    ));
+;
+  }
+
+  /// Plays [w] from the swipe-up routine list. A word already in this
+  /// Player's list jumps there; any other word opens in the Player with the
+  /// rest of today's routine words after it.
+  Future<void> _playRoutineWord(Word w, List<Word> dayWords) async {
+    final i = widget.words.indexWhere((x) => x.key == w.key);
+    if (i >= 0) {
+      if (i == _index) {
+        if (!_playing) await _prepareAndPlay();
+        return;
+      }
+      await _playAt(i);
+      return;
+    }
+    final at = dayWords.indexWhere((x) => x.key == w.key);
+    if (at < 0 || !mounted) return;
+    await _tts.stop();
+    unawaited(WordVoice.instance.stop());
+    if (!mounted) return;
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => PracticePlayerScreen(
+          words: [...dayWords.skip(at), ...dayWords.take(at)],
+          title: widget.title,
+          showIntro: false,
+        ),
+      ),
     );
   }
 
@@ -2420,1144 +2498,320 @@ class _NextUpCard extends StatelessWidget {
   }
 }
 
-/// YTM continuous scroll-driven Up Next — NestedScrollView / slivers.
-/// Collapse t from FlexibleSpaceBarSettings; plain icons only (no glass tube).
-/// Large art shrinks + pins top-left; controls fade; filters stick; mini-bar
-/// shows play (no Cast). Queue icon on the peek card still opens Sound Library.
-class _QueueSheet extends StatefulWidget {
-  const _QueueSheet({
-    required this.words,
-    required this.index,
-    required this.themes,
-    required this.mixTitle,
-    required this.playing,
-    required this.onTogglePlay,
-    required this.onPlayAt,
-    required this.onReorderQueue,
-  });
 
+/// Player swipe-up: today's routine words, in the Up next card's own style.
+///
+/// Ribon (Dec 18): the old slide-up (the copied player with "Playing from",
+/// "+ Save" and the All / Familiar / Popular / Discover / Deep cuts chips)
+/// is gone. Swiping up on the Up next card now raises a panel that looks
+/// like that card (same glass, handle, UP NEXT label and word rows) and
+/// lists the words of that day for the user's routine.
+class _RoutineDay {
+  const _RoutineDay({required this.label, required this.words, required this.minutes});
+  final String label;
   final List<Word> words;
-  final int index;
-  final List<_PlayerTheme> themes;
-  final String mixTitle;
-  final bool playing;
-  final VoidCallback onTogglePlay;
-  final ValueChanged<int> onPlayAt;
-  final ValueChanged<List<String>> onReorderQueue;
-
-  @override
-  State<_QueueSheet> createState() => _QueueSheetState();
+  final Map<String, int> minutes;
 }
 
-enum _QueueFilter { all, familiar, popular, discover, deepCuts }
+class _RoutineUpNextSheet extends StatefulWidget {
+  const _RoutineUpNextSheet({
+    required this.day,
+    required this.currentKey,
+    required this.playing,
+    required this.onPlay,
+    required this.onOpenSoundLibrary,
+  });
 
-class _QueueSheetState extends State<_QueueSheet> {
-  static const _savedMixKey = 'nwsb_saved_upnext';
-  static const _likedWordsKey = 'nwsb_liked_words';
-
-  final _scrollCtrl = ScrollController();
-  var _dismissing = false;
-  var _handleDrag = 0.0;
-  var _filter = _QueueFilter.all;
-  late List<int> _order; // indices into widget.words
-  var _saved = false;
-  var _collapse = 0.0; // 0 expanded → 1 fully collapsed mini-header
-  Set<String> _liked = {};
-  Map<String, int> _playCounts = {};
-
-  // Full YTM hero budget (below status pad): chrome + art + title + progress +
-  // plain transport + ≥4px slack. Collapsed bar is toolbarHeight mini-row.
-  static const _expandExtent = 528.0;
-  static const _collapseExtent = 64.0;
-  static const _heroArtMax = 300.0;
+  final _RoutineDay day;
+  final String? currentKey;
+  final bool playing;
+  final ValueChanged<Word> onPlay;
+  final VoidCallback onOpenSoundLibrary;
 
   @override
-  void initState() {
-    super.initState();
-    _order = List<int>.generate(widget.words.length, (i) => i);
-    _scrollCtrl.addListener(_onScroll);
-    WordArt.instance.addListener(_onArt);
-    unawaited(_hydrate());
+  State<_RoutineUpNextSheet> createState() => _RoutineUpNextSheetState();
+}
+
+class _RoutineUpNextSheetState extends State<_RoutineUpNextSheet> {
+  var _drag = 0.0;
+  var _closing = false;
+
+  void _close() {
+    if (_closing || !mounted) return;
+    _closing = true;
+    Navigator.of(context).maybePop();
   }
-
-  void _onArt() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  void dispose() {
-    _scrollCtrl.removeListener(_onScroll);
-    WordArt.instance.removeListener(_onArt);
-    _scrollCtrl.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_scrollCtrl.hasClients) return;
-    if (_scrollCtrl.offset < -48) {
-      _scrollCtrl.jumpTo(0);
-      Navigator.of(context).maybePop();
-      return;
-    }
-    final range = (_expandExtent - _collapseExtent).clamp(1.0, 9999.0);
-    final next = (_scrollCtrl.offset / range).clamp(0.0, 1.0);
-    if ((next - _collapse).abs() > 0.04) {
-      setState(() => _collapse = next);
-    }
-  }
-
-  Future<void> _hydrate() async {
-    final prefs = await SharedPreferences.getInstance();
-    final liked = prefs.getStringList(_likedWordsKey) ?? const <String>[];
-    final counts = <String, int>{};
-    for (final session in PracticeProgress.instance.sessionsSnapshot) {
-      final w = '${session['word'] ?? ''}';
-      if (w.isEmpty) continue;
-      counts[w] = (counts[w] ?? 0) + 1;
-    }
-    if (!mounted) return;
-    setState(() {
-      _liked = liked.toSet();
-      _playCounts = counts;
-      _saved =
-          (prefs.getStringList(_savedMixKey) ?? const <String>[]).isNotEmpty;
-    });
-  }
-
-  String get _mixLabel {
-    final t = widget.mixTitle.trim();
-    if (t.isEmpty) return 'NowssB Mix';
-    if (t.toLowerCase().endsWith(' mix')) return t;
-    return '$t Mix';
-  }
-
-  List<int> get _filtered {
-    bool practiced(Word w) => (_playCounts[w.word] ?? 0) > 0;
-    final all = List<int>.from(_order);
-    switch (_filter) {
-      case _QueueFilter.all:
-        return all;
-      case _QueueFilter.familiar:
-        return all.where((i) {
-          final w = widget.words[i];
-          return practiced(w) || _liked.contains(w.word);
-        }).toList();
-      case _QueueFilter.popular:
-        final scored = all.toList()
-          ..sort((a, b) {
-            final ca = _playCounts[widget.words[a].word] ?? 0;
-            final cb = _playCounts[widget.words[b].word] ?? 0;
-            if (cb != ca) return cb.compareTo(ca);
-            return a.compareTo(b);
-          });
-        if (scored.isEmpty) return scored;
-        final keep = math.max(1, (scored.length * 0.45).ceil());
-        final top = scored.take(keep).toSet();
-        return all.where(top.contains).toList();
-      case _QueueFilter.discover:
-        return all.where((i) => !practiced(widget.words[i])).toList();
-      case _QueueFilter.deepCuts:
-        return all.where((i) {
-          final w = widget.words[i];
-          final plays = _playCounts[w.word] ?? 0;
-          final long = _wordSecs(w) >= 16 || w.parts.length >= 4;
-          return plays <= 1 && long;
-        }).toList();
-    }
-  }
-
-  Future<void> _saveMix() async {
-    final prefs = await SharedPreferences.getInstance();
-    final ordered = _order.map((i) => widget.words[i].word).toList();
-    await prefs.setStringList(_savedMixKey, ordered);
-    final liked = (prefs.getStringList(_likedWordsKey) ?? const <String>[])
-        .toSet();
-    for (final w in ordered) {
-      liked.add(w);
-    }
-    await prefs.setStringList(_likedWordsKey, liked.toList()..sort());
-    widget.onReorderQueue(ordered);
-    if (!mounted) return;
-    setState(() => _saved = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: EditableLabel(
-          'practice_player.QueueSheet',
-          'Saved to your library',
-        ),
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  Word? get _currentWord => widget.words.isEmpty
-      ? null
-      : widget.words[widget.index.clamp(0, widget.words.length - 1)];
-
-  _PlayerTheme get _currentTheme =>
-      widget.themes[widget.index % math.max(widget.themes.length, 1)];
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final filtered = _filtered;
-    final word = _currentWord;
-    final theme = _currentTheme;
-    final art = playerCoverArtFor(word, widget.index);
-
-    final heroVideo = kPlayerBoxFilms[widget.index % kPlayerBoxFilms.length];
-
-    return NotificationListener<ScrollNotification>(
-      onNotification: (n) {
-        // Swipe down at the top dismisses, like a music app's now-playing
-        // sheet. The list uses bouncing physics, so a pull past the top shows
-        // up as negative scroll pixels (not an OverscrollNotification) on
-        // iOS-style physics, and as overscroll on clamping physics.
-        if (_dismissing || n.metrics.axis != Axis.vertical) return false;
-        final pulled = (n is OverscrollNotification &&
-                n.overscroll < -16 &&
-                n.metrics.pixels <= n.metrics.minScrollExtent + 1) ||
-            (n is ScrollUpdateNotification &&
-                n.dragDetails != null &&
-                n.metrics.pixels < n.metrics.minScrollExtent - 64);
-        if (pulled) {
-          _dismissing = true;
-          Navigator.of(context).maybePop();
-        }
-        return false;
-      },
-      child: PopScope(
-        canPop: true,
-        child: Material(
-          color: Colors.transparent,
-          child: Stack(
-            children: [
-              const Positioned.fill(
-                child: IgnorePointer(
-                  child: NwsbVideo(
-                    asset: kPlayerPageFilm,
-                    fit: BoxFit.cover,
-                    priority: ClipPriority.decoration,
-                    autoplay: true,
-                    loop: true,
-                    slot: 'practice_player.QueueSheet',
-                  ),
+    final words = widget.day.words;
+    final maxH = math.min(media.size.height * 0.62, 560.0);
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxH),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + media.padding.bottom),
+          child: Material(
+            color: Colors.transparent,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (n) {
+                if (n.metrics.axis != Axis.vertical) return false;
+                final pulled = (n is OverscrollNotification &&
+                        n.overscroll < -12 &&
+                        n.metrics.pixels <= n.metrics.minScrollExtent + 1) ||
+                    (n is ScrollUpdateNotification &&
+                        n.dragDetails != null &&
+                        n.metrics.pixels < n.metrics.minScrollExtent - 56);
+                if (pulled) _close();
+                return false;
+              },
+              child: Container(
+                key: const ValueKey('routine-upnext-sheet'),
+                decoration: BoxDecoration(
+                  color: const Color(0xF2161618),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0x14FFFFFF)),
                 ),
-              ),
-              // Dimmed player backdrop — continuous with sheet rise
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: () => Navigator.of(context).maybePop(),
-                  child: ColoredBox(color: Color.fromRGBO(0, 0, 0, 0.18)),
-                ),
-              ),
-              // Continuous NestedScrollView / CustomScrollView (YTM)
-              Positioned.fill(
-                child: NestedScrollView(
-                  controller: _scrollCtrl,
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
-                  headerSliverBuilder: (context, innerBoxIsScrolled) {
-                    return [
-                      SliverOverlapAbsorber(
-                        handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                          context,
-                        ),
-                        sliver: SliverAppBar(
-                          pinned: true,
-                          stretch: true,
-                          primary: true,
-                          automaticallyImplyLeading: false,
-                          backgroundColor: const Color(0xFF000000),
-                          elevation: 0,
-                          scrolledUnderElevation: 0,
-                          // Collapsed height = sticky mini row (thumb + title + play).
-                          toolbarHeight: _collapseExtent,
-                          collapsedHeight: media.padding.top + _collapseExtent,
-                          expandedHeight: media.padding.top + _expandExtent,
-                          flexibleSpace: ClipRect(
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                // Source of truth: FlexibleSpaceBarSettings every frame.
-                                final settings = context
-                                    .dependOnInheritedWidgetOfExactType<
-                                      FlexibleSpaceBarSettings
-                                    >();
-                                double localT;
-                                if (settings != null) {
-                                  final range =
-                                      (settings.maxExtent - settings.minExtent)
-                                          .clamp(1.0, 10000.0);
-                                  localT =
-                                      ((settings.maxExtent -
-                                                  settings.currentExtent) /
-                                              range)
-                                          .clamp(0.0, 1.0);
-                                } else {
-                                  final maxH =
-                                      media.padding.top + _expandExtent;
-                                  final minH =
-                                      media.padding.top + _collapseExtent;
-                                  final h = constraints.maxHeight.clamp(
-                                    minH,
-                                    maxH,
-                                  );
-                                  localT = ((maxH - h) / (maxH - minH)).clamp(
-                                    0.0,
-                                    1.0,
-                                  );
-                                }
-                                return _YtmCollapsingHero(
-                                  topPad: media.padding.top,
-                                  collapse: localT,
-                                  maxHeight: constraints.maxHeight,
-                                  art: art,
-                                  wordName: word?.word,
-                                  video: heroVideo,
-                                  title: word?.word ?? 'NowssB',
-                                  subtitle: 'NowssB',
-                                  playing: widget.playing,
-                                  durationSec: word == null
-                                      ? 12.0
-                                      : _wordSecs(word),
-                                  shuffle: false,
-                                  loop: false,
-                                  artMax: _heroArtMax,
-                                  // Shuffle = jump to a random word in the
-                                  // queue; repeat = play this word again.
-                                  onShuffle: () {
-                                    if (widget.words.length < 2) return;
-                                    var i = widget.index;
-                                    while (i == widget.index) {
-                                      i = math.Random().nextInt(
-                                        widget.words.length,
-                                      );
-                                    }
-                                    widget.onPlayAt(i);
-                                  },
-                                  onRepeat: () {
-                                    if (widget.words.isEmpty) return;
-                                    widget.onPlayAt(widget.index);
-                                  },
-                                  onPlay: widget.onTogglePlay,
-                                  onPrevious: () {
-                                    if (widget.words.isEmpty) return;
-                                    final i =
-                                        (widget.index - 1) %
-                                        widget.words.length;
-                                    widget.onPlayAt(
-                                      i < 0 ? widget.words.length - 1 : i,
-                                    );
-                                  },
-                                  onNext: () {
-                                    if (widget.words.isEmpty) return;
-                                    widget.onPlayAt(
-                                      (widget.index + 1) % widget.words.length,
-                                    );
-                                  },
-                                  onClose: () =>
-                                      Navigator.of(context).maybePop(),
-                                );
-                              },
+                clipBehavior: Clip.hardEdge,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    GestureDetector(
+                      key: const ValueKey('queue-grab-handle'),
+                      behavior: HitTestBehavior.opaque,
+                      onVerticalDragStart: (_) => _drag = 0,
+                      onVerticalDragUpdate: (d) => _drag += d.delta.dy,
+                      onVerticalDragEnd: (d) {
+                        if ((d.primaryVelocity ?? 0) > 160 || _drag > 50) {
+                          _close();
+                        }
+                      },
+                      onTap: _close,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 6),
+                          Center(
+                            child: Container(
+                              width: 36,
+                              height: 3,
+                              decoration: BoxDecoration(
+                                color: const Color(0x66FFFFFF),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _QueueStickyHeadDelegate(
-                          mixLabel: _mixLabel,
-                          saved: _saved,
-                          filter: _filter,
-                          onSave: _saveMix,
-                          onFilter: (f) => setState(() => _filter = f),
-                        ),
-                      ),
-                    ];
-                  },
-                  body: Builder(
-                    builder: (context) {
-                      return CustomScrollView(
-                        slivers: [
-                          SliverOverlapInjector(
-                            handle:
-                                NestedScrollView.sliverOverlapAbsorberHandleFor(
-                                  context,
-                                ),
-                          ),
-                          if (filtered.isEmpty)
-                            const SliverFillRemaining(
-                              hasScrollBody: false,
-                              child: Center(
-                                child: EditableLabel(
-                                  'practice_player.QueueSheet',
-                                  'No tracks in this filter',
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 6, 6, 0),
+                            child: Row(
+                              children: [
+                                const EditableLabel(
+                                  'practice_player.NextUpCard',
+                                  'UP NEXT',
                                   style: TextStyle(
-                                    color: Color(0xFF8E8E93),
-                                    fontSize: 13,
+                                    color: Color(0xFF8D8D92),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                    letterSpacing: 2.4,
                                   ),
                                 ),
-                              ),
-                            )
-                          else
-                            SliverPadding(
-                              padding: EdgeInsets.fromLTRB(
-                                10,
-                                4,
-                                10,
-                                28 + media.padding.bottom,
-                              ),
-                              sliver: SliverReorderableList(
-                                itemCount: filtered.length,
-                                onReorderItem: (oldIndex, newIndex) {
-                                  final vis = List<int>.from(filtered);
-                                  final item = vis.removeAt(oldIndex);
-                                  vis.insert(
-                                    newIndex.clamp(0, vis.length),
-                                    item,
-                                  );
-                                  setState(() {
-                                    final visSet = vis.toSet();
-                                    final out = <int>[];
-                                    var vi = 0;
-                                    final base = List<int>.from(_order);
-                                    for (final idx in base) {
-                                      if (visSet.contains(idx)) {
-                                        if (vi < vis.length) out.add(vis[vi++]);
-                                      } else {
-                                        out.add(idx);
-                                      }
-                                    }
-                                    while (vi < vis.length) {
-                                      out.add(vis[vi++]);
-                                    }
-                                    final seen = <int>{};
-                                    _order = [
-                                      for (final i in out)
-                                        if (seen.add(i)) i,
-                                    ];
-                                  });
-                                },
-                                itemBuilder: (context, i) {
-                                  final orig = filtered[i];
-                                  final w = widget.words[orig];
-                                  final rowArt = playerCoverArtFor(w, orig);
-                                  final isCurrent = orig == widget.index;
-                                  return ReorderableDelayedDragStartListener(
-                                    key: ValueKey('q-$orig-${w.word}'),
-                                    index: i,
-                                    child: Material(
-                                      color: isCurrent
-                                          ? const Color(0x28FFFFFF)
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(12),
-                                        onTap: () => widget.onPlayAt(orig),
-                                        child: Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                            8,
-                                            8,
-                                            4,
-                                            8,
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    widget.day.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      color: Color(0xFF8E8E93),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                GestureDetector(
+                                  key: const ValueKey('routine-upnext-sound-library'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: widget.onOpenSoundLibrary,
+                                  child: const SizedBox(
+                                    width: 32,
+                                    height: 32,
+                                    child: Icon(
+                                      Icons.queue_music_rounded,
+                                      color: Color(0xFFCFCFD2),
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(14, 4, 14, 0),
+                            child: ColoredBox(
+                              color: Color(0x1AFFFFFF),
+                              child: SizedBox(width: double.infinity, height: 1),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (words.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 28, 16, 32),
+                        child: Text(
+                          'No words for today yet. Add words to your routine.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Color(0xFF8E8E93), fontSize: 13),
+                        ),
+                      )
+                    else
+                      Flexible(
+                        child: ListView.builder(
+                          key: const ValueKey('routine-upnext-list'),
+                          shrinkWrap: true,
+                          physics: const BouncingScrollPhysics(
+                            parent: AlwaysScrollableScrollPhysics(),
+                          ),
+                          padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+                          itemCount: words.length,
+                          itemBuilder: (context, i) {
+                            final w = words[i];
+                            final art = playerCoverArtFor(w, i);
+                            final current = w.key == widget.currentKey;
+                            final mins = widget.day.minutes[w.key];
+                            final sub = mins == null
+                                ? _queueSub(w)
+                                : '$mins min  ·  ' + _queueSub(w);
+                            return Material(
+                              key: ValueKey('routine-upnext-row-$i'),
+                              color: current
+                                  ? const Color(0x1FFFFFFF)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () => widget.onPlay(w),
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                                  child: Row(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: SizedBox(
+                                          width: 44,
+                                          height: 44,
+                                          child: art.isEmpty
+                                              ? const ColoredBox(
+                                                  color: Color(0xFF111111),
+                                                )
+                                              : art.startsWith('http')
+                                              ? EditableImage.network(
+                                                  art,
+                                                  fit: BoxFit.cover,
+                                                  word: w.word,
+                                                  errorBuilder: (_, __, ___) =>
+                                                      const ColoredBox(
+                                                        color: Color(0xFF111111),
+                                                      ),
+                                                  slot: 'practice_player.NextUpCard',
+                                                )
+                                              : EditableImage.asset(
+                                                  art,
+                                                  fit: BoxFit.cover,
+                                                  word: w.word,
+                                                  errorBuilder: (_, __, ___) =>
+                                                      const ColoredBox(
+                                                        color: Color(0xFF111111),
+                                                      ),
+                                                  slot: 'practice_player.NextUpCard',
+                                                ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              w.word,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: const Color(0xFFF5F5F7),
+                                                fontSize: 15,
+                                                fontWeight: current
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w600,
+                                                letterSpacing: -0.15,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              sub,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: Color(0xFF8E8E93),
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      if (current && widget.playing)
+                                        const Padding(
+                                          padding: EdgeInsets.only(right: 6),
+                                          child: Icon(
+                                            Icons.equalizer_rounded,
+                                            color: Color(0xFFF5F5F7),
+                                            size: 18,
                                           ),
-                                          child: Row(
-                                            children: [
-                                              ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(6),
-                                                child: SizedBox(
-                                                  width: 48,
-                                                  height: 48,
-                                                  child: Stack(
-                                                    fit: StackFit.expand,
-                                                    children: [
-                                                      rowArt.startsWith('http')
-                                                          ? EditableImage.network(
-                                                              rowArt,
-                                                              fit: BoxFit.cover,
-                                                              word: w.word,
-                                                              errorBuilder:
-                                                                  (
-                                                                    _,
-                                                                    __,
-                                                                    ___,
-                                                                  ) => const ColoredBox(
-                                                                    color: Color(
-                                                                      0xFF111111,
-                                                                    ),
-                                                                  ),
-                                                              slot: 'practice_player.QueueSheet',
-                                                            )
-                                                          : EditableImage.asset(
-                                                              rowArt,
-                                                              fit: BoxFit.cover,
-                                                              word: w.word,
-                                                              errorBuilder:
-                                                                  (
-                                                                    _,
-                                                                    __,
-                                                                    ___,
-                                                                  ) => const ColoredBox(
-                                                                    color: Color(
-                                                                      0xFF111111,
-                                                                    ),
-                                                                  ),
-                                                              slot: 'practice_player.QueueSheet',
-                                                            ),
-                                                      if (isCurrent)
-                                                        const Align(
-                                                          alignment: Alignment
-                                                              .bottomRight,
-                                                          child: Padding(
-                                                            padding:
-                                                                EdgeInsets.all(
-                                                                  3,
-                                                                ),
-                                                            child: Icon(
-                                                              Icons
-                                                                  .equalizer_rounded,
-                                                              color: Color(
-                                                                0xFFF5F5F7,
-                                                              ),
-                                                              size: 16,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 12),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      w.word,
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: TextStyle(
-                                                        color: const Color(
-                                                          0xFFF5F5F7,
-                                                        ),
-                                                        fontSize: 15,
-                                                        fontWeight: isCurrent
-                                                            ? FontWeight.w700
-                                                            : FontWeight.w600,
-                                                        letterSpacing: -0.15,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 2),
-                                                    Text(
-                                                      _queueSub(w),
-                                                      style: const TextStyle(
-                                                        color: Color(
-                                                          0xFF8E8E93,
-                                                        ),
-                                                        fontSize: 12,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const Padding(
-                                                padding: EdgeInsets.symmetric(
-                                                  horizontal: 10,
-                                                  vertical: 10,
-                                                ),
-                                                child: Icon(
-                                                  Icons.drag_handle_rounded,
-                                                  color: Color(0xFF8E8E93),
-                                                  size: 22,
-                                                ),
+                                        )
+                                      else
+                                        Container(
+                                          width: 34,
+                                          height: 34,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFFF5F5F7),
+                                            shape: BoxShape.circle,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Color(0x59000000),
+                                                blurRadius: 12,
+                                                offset: Offset(0, 4),
                                               ),
                                             ],
                                           ),
+                                          child: const Icon(
+                                            Icons.play_arrow_rounded,
+                                            color: Color(0xFF0A0A0C),
+                                            size: 20,
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                  );
-                                },
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ),
-              // Grab affordance at mid open
-              Positioned(
-                top: media.padding.top + 6,
-                left: 0,
-                right: 0,
-                child: GestureDetector(
-                  key: const ValueKey('queue-grab-handle'),
-                  behavior: HitTestBehavior.opaque,
-                  onVerticalDragStart: (_) => _handleDrag = 0,
-                  onVerticalDragUpdate: (d) => _handleDrag += d.delta.dy,
-                  onVerticalDragEnd: (d) {
-                    if ((d.primaryVelocity ?? 0) > 160 || _handleDrag > 60) {
-                      Navigator.of(context).maybePop();
-                    }
-                  },
-                  onTap: () => Navigator.of(context).maybePop(),
-                  child: SizedBox(
-                    height: 28,
-                    child: Center(
-                      child: Container(
-                        width: 42,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: const Color(0x7AFFFFFF),
-                          borderRadius: BorderRadius.circular(99),
+                            );
+                          },
                         ),
                       ),
-                    ),
-                  ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
-}
-
-/// Continuous YTM Up Next hero — one collapse t ∈ [0,1] every frame.
-/// t≈0: full-width art/video, title+artist below (untruncated), progress, plain
-///       Material transport (large white circular play) — NO glass tube.
-/// t≈1: sticky mini row — small thumb + title + artist + play (no Cast).
-/// Mid: geometry/opacity lerp only (Curves.easeInOutCubic). No stage jump-cuts.
-class _YtmCollapsingHero extends StatelessWidget {
-  const _YtmCollapsingHero({
-    required this.topPad,
-    required this.collapse,
-    required this.maxHeight,
-    required this.art,
-    this.wordName,
-    required this.video,
-    required this.title,
-    required this.subtitle,
-    required this.playing,
-    required this.durationSec,
-    required this.shuffle,
-    required this.loop,
-    required this.onPlay,
-    required this.onPrevious,
-    required this.onNext,
-    required this.onClose,
-    this.artMax = 300.0,
-    this.onShuffle,
-    this.onRepeat,
-  });
-
-  final VoidCallback? onShuffle;
-  final VoidCallback? onRepeat;
-
-  final double topPad;
-  final double collapse;
-  final double maxHeight;
-  final String art;
-  final String? wordName;
-  final String video;
-  final String title;
-  final String subtitle;
-  final bool playing;
-  final double durationSec;
-  final bool shuffle;
-  final bool loop;
-  final VoidCallback onPlay;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
-  final VoidCallback onClose;
-  final double artMax;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = collapse.clamp(0.0, 1.0);
-    final et = Curves.easeInOutCubic.transform(t);
-    final w = MediaQuery.sizeOf(context).width;
-    final h = maxHeight;
-
-    // Continuous crossfades — overlapping, no hard dead-zones / stage cuts.
-    final fullOpacity = (1.0 - (t / 0.72)).clamp(0.0, 1.0);
-    final miniOpacity = ((t - 0.38) / 0.62).clamp(0.0, 1.0);
-
-    return SizedBox.expand(
-      child: Stack(
-        fit: StackFit.expand,
-        clipBehavior: Clip.hardEdge,
-        children: [
-          if (fullOpacity > 0.01)
-            Positioned.fill(
-              child: IgnorePointer(
-                ignoring: fullOpacity < 0.12,
-                child: Opacity(
-                  opacity: fullOpacity,
-                  child: _buildFull(context, w, h, t, et),
-                ),
-              ),
-            ),
-          if (miniOpacity > 0.01)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: topPad + 64,
-              child: IgnorePointer(
-                ignoring: miniOpacity < 0.12,
-                child: Opacity(
-                  opacity: miniOpacity,
-                  child: Padding(
-                    padding: EdgeInsets.only(top: topPad),
-                    child: _buildMini(w),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _artBox(double size, {required double radius}) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const ColoredBox(color: Color(0xFF050505)),
-            if (video.isNotEmpty)
-              NwsbVideo(
-                asset: video,
-                poster: art,
-                fit: BoxFit.cover,
-                alignment: const Alignment(0, -0.2),
-                priority: ClipPriority.feature,
-                autoplay: true,
-                loop: true,
-                showPoster: true,
-                obeyMotion: false,
-                slot: 'practice_player.YtmCollapsingHero',
-              )
-            else if (art.startsWith('http'))
-              EditableImage.network(
-                art,
-                fit: BoxFit.cover,
-                word: wordName,
-                errorBuilder: (_, __, ___) =>
-                    const ColoredBox(color: Color(0xFF111111)),
-                slot: 'practice_player.YtmCollapsingHero',
-              )
-            else
-              EditableImage.asset(
-                art,
-                fit: BoxFit.cover,
-                word: wordName,
-                errorBuilder: (_, __, ___) =>
-                    const ColoredBox(color: Color(0xFF111111)),
-                slot: 'practice_player.YtmCollapsingHero',
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Expanded column sized to [h] so content never exceeds flexibleSpace
-  /// (kills BOTTOM OVERFLOW). Fixed sections lerp down with et; art takes rest.
-  Widget _buildFull(
-    BuildContext context,
-    double w,
-    double h,
-    double t,
-    double et,
-  ) {
-    final chromeH = lerpDouble(44.0, 0.0, et)!;
-    final titleBlockH = lerpDouble(58.0, 0.0, et)!;
-    final progressH = lerpDouble(38.0, 0.0, et)!;
-    final transportH = lerpDouble(60.0, 0.0, et)!;
-    final slack = lerpDouble(8.0, 0.0, et)!; // ≥4px when expanded
-    final gapAfterChrome = lerpDouble(6.0, 0.0, et)!;
-    final gapAfterArt = lerpDouble(10.0, 0.0, et)!;
-    final gapAfterTitle = lerpDouble(6.0, 0.0, et)!;
-    final gapAfterProgress = lerpDouble(4.0, 0.0, et)!;
-
-    final reserved =
-        topPad +
-        chromeH +
-        gapAfterChrome +
-        titleBlockH +
-        gapAfterArt +
-        progressH +
-        gapAfterTitle +
-        transportH +
-        gapAfterProgress +
-        slack;
-    final artBudget = math.max(0.0, h - reserved);
-    final artSize = math.min(math.min(w - 48.0, artMax), artBudget);
-    final radius = lerpDouble(18.0, 8.0, et)!;
-    final controlsFade = (1.0 - et * 1.15).clamp(0.0, 1.0);
-
-    return SizedBox(
-      height: h,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(height: topPad),
-              if (chromeH > 0.5)
-                SizedBox(
-                  height: chromeH,
-                  child: Opacity(
-                    opacity: controlsFade,
-                    child: Row(
-                      children: [
-                        IconButton(
-                          onPressed: onClose,
-                          icon: const Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: Color(0xFFCFCFD2),
-                            size: 28,
-                          ),
-                        ),
-                        const Spacer(),
-                        const AppThinkingLoader(orb: true,
-                          size: 36,
-                          state: OrbState.composing,
-                          blackCircle: true,
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                    ),
-                  ),
-                ),
-              if (gapAfterChrome > 0.5) SizedBox(height: gapAfterChrome),
-              SizedBox(
-                height: artBudget,
-                child: Center(
-                  child: artSize > 1
-                      ? GlassWrap(
-                          margin: EdgeInsets.zero,
-                          padding: const EdgeInsets.all(8),
-                          radius: 22,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: SizedBox(
-                              width: artSize,
-                              height: artSize,
-                              child: video.isNotEmpty
-                                  ? NwsbVideo(
-                                      asset: video,
-                                      poster: art,
-                                      fit: BoxFit.cover,
-                                      priority: ClipPriority.feature,
-                                      autoplay: true,
-                                      loop: true,
-                                      obeyMotion: false,
-                                      slot: 'practice_player.YtmCollapsingHero',
-                                    )
-                                  : const ColoredBox(color: Color(0xFF111111)),
-                            ),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ),
-              if (gapAfterArt > 0.5) SizedBox(height: gapAfterArt),
-              if (titleBlockH > 0.5)
-                SizedBox(
-                  height: titleBlockH,
-                  child: Opacity(
-                    opacity: controlsFade,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          EditableLabel(
-                            'practice_player.YtmCollapsingHero',
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.fade,
-                            softWrap: true,
-                            style: TextStyle(
-                              color: const Color(0xFFF5F5F7),
-                              fontSize: lerpDouble(24, 16, et)!,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2,
-                              height: 1.15,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          EditableLabel(
-                            'practice_player.YtmCollapsingHero',
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: const Color(0xFF8E8E93),
-                              fontSize: lerpDouble(14, 12, et)!,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              if (gapAfterTitle > 0.5) SizedBox(height: gapAfterTitle),
-              if (progressH > 0.5)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: SizedBox(
-                    height: progressH,
-                    child: Opacity(
-                      opacity: controlsFade,
-                      child: ClipRect(
-                        child: _ProgressBar(
-                          playing: playing,
-                          durationSec: durationSec,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              if (gapAfterProgress > 0.5) SizedBox(height: gapAfterProgress),
-              if (transportH > 0.5)
-                SizedBox(
-                  height: transportH,
-                  child: Opacity(
-                    opacity: controlsFade,
-                    child: ClipRect(
-                      child: _PlainTransportRow(
-                        playing: playing,
-                        shuffle: shuffle,
-                        loop: loop,
-                        onShuffle: onShuffle ?? () {},
-                        onPrevious: onPrevious,
-                        onPlay: onPlay,
-                        onNext: onNext,
-                        onRepeat: onRepeat ?? () {},
-                      ),
-                    ),
-                  ),
-                ),
-              if (slack > 0.5) SizedBox(height: slack),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMini(double w) {
-    return SizedBox(
-      height: 64,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-        child: Row(
-          children: [
-            _artBox(44, radius: 6),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  EditableLabel(
-                    'practice_player.YtmCollapsingHero',
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFF5F5F7),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.15,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  EditableLabel(
-                    'practice_player.YtmCollapsingHero',
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF8E8E93),
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              onPressed: onPlay,
-              icon: Icon(
-                playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: const Color(0xFFF5F5F7),
-                size: 28,
-              ),
-              visualDensity: VisualDensity.compact,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QueueStickyHeadDelegate extends SliverPersistentHeaderDelegate {
-  _QueueStickyHeadDelegate({
-    required this.mixLabel,
-    required this.saved,
-    required this.filter,
-    required this.onSave,
-    required this.onFilter,
-  });
-
-  final String mixLabel;
-  final bool saved;
-  final _QueueFilter filter;
-  final VoidCallback onSave;
-  final ValueChanged<_QueueFilter> onFilter;
-
-  @override
-  double get minExtent => 108;
-  @override
-  double get maxExtent => 108;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return Material(
-      color: const Color(0xF0101014),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 14, 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const EditableLabel(
-                        'practice_player.QueueStickyHeadDelegate',
-                        'Playing from',
-                        style: TextStyle(
-                          color: Color(0xFF9A9AA0),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        mixLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFFF5F5F7),
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Material(
-                  color: saved
-                      ? const Color(0x33E8D5A3)
-                      : const Color(0x33FFFFFF),
-                  borderRadius: BorderRadius.circular(99),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(99),
-                    onTap: onSave,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            saved
-                                ? Icons.playlist_add_check_rounded
-                                : Icons.playlist_add_rounded,
-                            color: const Color(0xFFF5F5F7),
-                            size: 18,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            saved ? 'Saved' : '+ Save',
-                            style: const TextStyle(
-                              color: Color(0xFFF5F5F7),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-              children: [
-                for (final entry in const [
-                  (_QueueFilter.all, 'All'),
-                  (_QueueFilter.familiar, 'Familiar'),
-                  (_QueueFilter.popular, 'Popular'),
-                  (_QueueFilter.discover, 'Discover'),
-                  (_QueueFilter.deepCuts, 'Deep cuts'),
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: _QueueFilterPill(
-                      label: entry.$2,
-                      selected: filter == entry.$1,
-                      onTap: () => onFilter(entry.$1),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant _QueueStickyHeadDelegate oldDelegate) =>
-      oldDelegate.mixLabel != mixLabel ||
-      oldDelegate.saved != saved ||
-      oldDelegate.filter != filter;
 }
 
 class _StoreGlassVideoBox extends StatelessWidget {
@@ -4828,46 +4082,6 @@ class _TransportTube extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _QueueFilterPill extends StatelessWidget {
-  const _QueueFilterPill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // Custom pill — Material 3 ChoiceChip ignored selectedColor/backgroundColor
-    // under the app light theme and painted white-on-white for unselected chips.
-    return Material(
-      color: selected ? const Color(0xFFF5F5F7) : const Color(0x38FFFFFF),
-      borderRadius: BorderRadius.circular(99),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(99),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: EditableLabel(
-            'practice_player.QueueFilterPill',
-            label,
-            style: TextStyle(
-              color: selected
-                  ? const Color(0xFF0A0A0C)
-                  : const Color(0xFFF5F5F7),
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              height: 1.1,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _WordActionStrip extends StatelessWidget {

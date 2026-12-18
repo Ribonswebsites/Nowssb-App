@@ -93,12 +93,12 @@ void main() {
     expect(handle, findsOneWidget);
     // The queue list scrolls.
     final sc = find.byType(Scrollable).hitTestable();
-    await t.drag(find.byType(CustomScrollView).last, const Offset(0, -300));
+    await t.drag(find.byKey(const ValueKey('routine-upnext-list')), const Offset(0, -300));
     await _pumps(t, 6);
     expect(sc, findsWidgets);
     // Pull back down well past the top: dismisses.
-    await t.drag(find.byType(CustomScrollView).last, const Offset(0, 300));
-    await t.drag(find.byType(CustomScrollView).last, const Offset(0, 400));
+    await t.drag(find.byKey(const ValueKey('routine-upnext-list')), const Offset(0, 300));
+    await t.drag(find.byKey(const ValueKey('routine-upnext-list')), const Offset(0, 400));
     await _pumps(t, 10);
     expect(handle, findsNothing);
     // Handle drag also dismisses.
