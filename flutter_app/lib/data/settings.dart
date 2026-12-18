@@ -48,6 +48,7 @@ class Settings extends ChangeNotifier {
   static const _kNowView = 'nwsb_player_now_view';
   static const _kLastTab = 'nwsb_last_tab';
   static const _kLaunched = 'nwsb_has_launched';
+  static const _kFirstSetup = 'nwsb_first_setup_done';
   static const _kNavShape = 'nwsb_nav_shape';
   static const _kNavColor = 'nwsb_nav_color';
   static const _kNavCorner = 'nwsb_nav_rect_corner';
@@ -161,6 +162,10 @@ class Settings extends ChangeNotifier {
   String _nowView = 'Classic';
   int _lastTab = 0;
   bool _showSplash = true;
+
+  /// First-install setup flow (screens/first_setup.dart). Done by default so
+  /// nothing shows it before [load] has read the phone.
+  bool _firstSetupDone = true;
   String _navShape = 'pill';
   String _navColor = 'black';
   String _navCorner = 'rounded';
@@ -250,6 +255,7 @@ class Settings extends ChangeNotifier {
   String get nowView => _nowView;
   int get lastTab => _lastTab;
   bool get showSplash => _showSplash;
+  bool get needsFirstSetup => !_firstSetupDone;
   String get navShape => _navShape;
   String get navColor => _navColor;
   String get navCorner => _navCorner;
@@ -357,13 +363,37 @@ class Settings extends ChangeNotifier {
         _quickActions = sanitizeQuickActions(qa);
       }
       _sharedThoughts = p.getStringList(_kThoughts) ?? const [];
-      _showSplash = !(p.getBool(_kLaunched) ?? false);
+      final launchedBefore = p.getBool(_kLaunched) ?? false;
+      _showSplash = !launchedBefore;
+      // A fresh install shows the setup flow once. An app that was already
+      // opened before this flow existed counts as set up.
+      final setup = p.getBool(_kFirstSetup);
+      if (setup == null) {
+        // Remember the answer now: this load also marks the app launched,
+        // so a later load could not tell a fresh install any more.
+        _firstSetupDone = launchedBefore;
+        await p.setBool(_kFirstSetup, launchedBefore);
+      } else {
+        _firstSetupDone = setup;
+      }
       await p.setBool(_kLaunched, true);
       notifyListeners();
     } catch (_) {
       // A platform that refuses storage is not a reason to fail to start.
       // The defaults are the safe ones: still backgrounds, pale home.
     }
+  }
+
+  /// Ends the first-install setup and applies the chosen home.
+  Future<void> completeFirstSetup({required bool nowssbHome}) async {
+    _firstSetupDone = true;
+    if (_fashionHome != nowssbHome) {
+      _fashionHome = nowssbHome;
+      _advanceBackgroundTransition();
+      await _save(_kHome, nowssbHome);
+    }
+    await _save(_kFirstSetup, true);
+    notifyListeners();
   }
 
   Future<void> setFashionPlus(bool on) async {

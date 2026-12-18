@@ -51,6 +51,7 @@ import 'data/settings.dart';
 import 'features/account/referral_capture.dart';
 import 'media/video_pool.dart';
 import 'screens/auth_gate.dart';
+import 'screens/first_setup.dart';
 import 'screens/splash.dart';
 import 'widgets/app_control_layer.dart';
 import 'widgets/motion.dart';
@@ -301,7 +302,8 @@ class _NowssbAppState extends State<NowssbApp> with WidgetsBindingObserver {
         scrollBehavior: const NwsbScrollBehavior(),
         home: Stack(
           children: [
-            const AuthGate(child: AdminAppGate(child: NavShell())),
+            const FirstSetupGate(
+                child: AuthGate(child: AdminAppGate(child: NavShell()))),
             if (!_splashDone)
               Splash(onDone: () {
                 VideoPool.instance.unhold();

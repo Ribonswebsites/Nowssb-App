@@ -186,6 +186,7 @@ flutter:
     - assets/tv/home-words-tv.mp4
     - assets/flutter_video/
     - assets/home/
+    - assets/onboarding/
     - assets/home/ez/
     - assets/home/hc/
     - assets/home/hx/

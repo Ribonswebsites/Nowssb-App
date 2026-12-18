@@ -1,0 +1,226 @@
+// First-install setup flow tests. Shots: --dart-define=SETUP_SHOTS=<dir>.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nowssb/data/settings.dart';
+import 'package:nowssb/features/notifications/notif_categories.dart';
+import 'package:nowssb/features/notifications/notif_prefs.dart';
+import 'package:nowssb/media/video_pool.dart';
+import 'package:nowssb/screens/first_setup.dart';
+import 'package:nowssb/theme/theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
+
+import 'fake_video_platform.dart';
+import 'support/home_render.dart';
+import 'support/offline_google_fonts.dart';
+
+const _out = String.fromEnvironment('SETUP_SHOTS');
+final _key = GlobalKey();
+
+Future<void> _settle(WidgetTester t, [int n = 10]) async {
+  for (var i = 0; i < n; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> _mount(WidgetTester t, {double w = 390, double h = 844, double scale = 1}) async {
+  t.view.physicalSize = Size(w, h);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(const SizedBox());
+  await t.pump(const Duration(milliseconds: 300));
+  await t.pumpWidget(MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: NwsbTheme.light,
+    builder: (c, child) => MediaQuery(
+      data: MediaQuery.of(c).copyWith(
+        textScaler: TextScaler.linear(scale),
+        padding: const EdgeInsets.only(top: 32, bottom: 16),
+        disableAnimations: true,
+      ),
+      child: RepaintBoundary(key: _key, child: child!),
+    ),
+    home: const FirstSetupGate(child: Scaffold(body: Center(child: Text('APP HOME')))),
+  ));
+  await _settle(t);
+  // Let google_fonts finish loading before the first shot.
+  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
+  await _settle(t, 4);
+}
+
+Future<void> _shot(WidgetTester t, String name) async {
+  if (_out.isEmpty) return;
+  try {
+    await precacheAll(t);
+  } catch (_) {}
+  await _settle(t, 4);
+  final ro = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  await t.runAsync(() async {
+    final img = await ro.toImage(pixelRatio: 2);
+    final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+    File('$_out/$name.png')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(bytes!.buffer.asUint8List());
+  });
+}
+
+List<String> _cut(WidgetTester t) {
+  final out = <String>[];
+  void visit(RenderObject r) {
+    if (r is RenderParagraph && r.didExceedMaxLines) out.add(r.text.toPlainText());
+    r.visitChildren(visit);
+  }
+  visit(t.binding.rootElement!.renderObject!);
+  return out;
+}
+
+Future<void> _tap(WidgetTester t, String key) async {
+  await t.tap(find.byKey(ValueKey(key)));
+  await _settle(t, 8);
+}
+
+Future<SharedPreferences> _reload() async {
+  final p = await SharedPreferences.getInstance();
+  await p.reload();
+  return p;
+}
+
+void main() {
+  setUpAll(() async {
+    await setUpHomeRender();
+    await setUpOfflineGoogleFonts();
+    // Real DM Sans under the plain family names too, so shots show text.
+    final f = ByteData.sublistView(File('test/fonts/DMSans.ttf').readAsBytesSync());
+    for (final fam in ['DM Sans', 'DMSans', 'Roboto']) {
+      await (FontLoader(fam)..addFont(Future.value(f))).load();
+    }
+    FakeVideoPlatform();
+    VideoPool.debugDeadlines = false;
+  });
+
+  test('fresh install needs setup; an existing install does not', () async {
+    SharedPreferences.setMockInitialValues({});
+    await Settings.instance.load();
+    expect(Settings.instance.needsFirstSetup, isTrue);
+    await Settings.instance.load();
+    expect(Settings.instance.needsFirstSetup, isTrue);
+
+    SharedPreferences.setMockInitialValues({'nwsb_has_launched': true});
+    await Settings.instance.load();
+    expect(Settings.instance.needsFirstSetup, isFalse);
+    expect((await _reload()).getBool('nwsb_first_setup_done'), isTrue);
+  });
+
+  testWidgets('shows on first launch, Next and Back move, finish applies NowssB home', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    await Settings.instance.load();
+    await _mount(t);
+    await _settle(t, 4);
+    expect(find.text('Choose your look'), findsOneWidget);
+    expect(find.text('APP HOME'), findsNothing);
+    expect(find.byKey(const ValueKey('setup-back')), findsNothing);
+
+    await _tap(t, 'setup-look-nowssb');
+    expect(Settings.instance.fashionHome, isTrue);
+
+    await _tap(t, 'setup-next');
+    expect(find.text('Listen, then speak'), findsOneWidget);
+    expect(find.byKey(const ValueKey('setup-back')), findsOneWidget);
+    await _shot(t, 'setup-2-listen-then-speak-390');
+
+    await _tap(t, 'setup-back');
+    expect(find.text('Choose your look'), findsOneWidget);
+
+    await _tap(t, 'setup-next');
+    await _tap(t, 'setup-next');
+    expect(find.text('Your daily routine'), findsOneWidget);
+    await _shot(t, 'setup-3-your-daily-routine-390');
+
+    await t.tap(find.byKey(const ValueKey('setup-reminder')));
+    await _settle(t, 4);
+    await _shot(t, 'setup-3-reminder-off-390');
+
+    await _tap(t, 'setup-next');
+    expect(find.text('APP HOME'), findsOneWidget);
+    expect(Settings.instance.needsFirstSetup, isFalse);
+    final p = await _reload();
+    expect(p.getBool('nwsb_first_setup_done'), isTrue);
+    expect(p.getBool('nwsb_home_mode'), isTrue);
+    await NotifPrefs.instance.load(fresh: true);
+    expect(NotifPrefs.instance.isOn(NotifCategories.wordOfDay), isFalse);
+
+    await Settings.instance.load();
+    expect(Settings.instance.needsFirstSetup, isFalse);
+    await _mount(t);
+    expect(find.text('APP HOME'), findsOneWidget);
+  });
+
+  testWidgets('page 1 shots once fonts are ready', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    await Settings.instance.load();
+    await _mount(t);
+    await _shot(t, 'setup-1-choose-your-look-390');
+    await _tap(t, 'setup-look-nowssb');
+    await _shot(t, 'setup-1-nowssb-home-picked-390');
+  });
+
+  testWidgets('picking Simple home persists it', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    await Settings.instance.load();
+    await _mount(t);
+    await _tap(t, 'setup-look-nowssb');
+    await _tap(t, 'setup-look-simple');
+    expect(Settings.instance.fashionHome, isFalse);
+    await _tap(t, 'setup-next');
+    await _tap(t, 'setup-next');
+    await _tap(t, 'setup-next');
+    expect(find.text('APP HOME'), findsOneWidget);
+    final p = await _reload();
+    expect(p.getBool('nwsb_home_mode') ?? false, isFalse);
+    expect(p.getBool('nwsb_first_setup_done'), isTrue);
+    await NotifPrefs.instance.load(fresh: true);
+    expect(NotifPrefs.instance.isOn(NotifCategories.wordOfDay), isTrue);
+  });
+
+  testWidgets('Skip finishes with the default Simple home', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    await Settings.instance.load();
+    await _mount(t);
+    await _tap(t, 'setup-look-nowssb');
+    expect(Settings.instance.fashionHome, isTrue);
+    await _tap(t, 'setup-skip');
+    expect(find.text('APP HOME'), findsOneWidget);
+    final p = await _reload();
+    expect(p.getBool('nwsb_first_setup_done'), isTrue);
+    expect(p.getBool('nwsb_home_mode') ?? false, isFalse);
+    expect(Settings.instance.fashionHome, isFalse);
+  });
+
+  testWidgets('swiping between pages works', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    await Settings.instance.load();
+    await _mount(t);
+    await t.fling(find.byType(PageView), const Offset(-320, 0), 1200);
+    await _settle(t, 8);
+    expect(find.text('Listen, then speak'), findsOneWidget);
+  });
+
+  for (final (w, h, scale) in [(360.0, 800.0, 1.0), (360.0, 800.0, 1.3), (320.0, 640.0, 1.3), (800.0, 1280.0, 1.0), (390.0, 844.0, 1.0)]) {
+    testWidgets('fits ${w.toInt()}px at ${scale}x text', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      await Settings.instance.load();
+      await _mount(t, w: w, h: h, scale: scale);
+      final tag = '${w.toInt()}-${scale}x';
+      for (var i = 0; i < 3; i++) {
+        expect(t.takeException(), isNull, reason: 'page ${i + 1} at $tag');
+        expect(_cut(t), isEmpty, reason: 'cut text on page ${i + 1} at $tag');
+        await _shot(t, 'setup-${i + 1}-$tag');
+        if (i < 2) await _tap(t, 'setup-next');
+      }
+    });
+  }
+}
