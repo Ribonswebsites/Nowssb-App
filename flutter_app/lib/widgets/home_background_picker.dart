@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_haptics.dart';
 import '../data/settings.dart';
+import 'glass_list_card.dart';
 
 class HomeBackgroundPicker extends StatelessWidget {
   const HomeBackgroundPicker({super.key});
@@ -18,32 +19,33 @@ class HomeBackgroundPicker extends StatelessWidget {
       builder: (context, _) {
         final s = Settings.instance;
         final imageChosen = s.homeBgImageIndex >= 0;
+        final light = SettingsLightScope.of(context);
         return Container(
           key: const ValueKey('home-bg-picker'),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0x0FFFFFFF),
+            color: light ? kLightCard : const Color(0x0FFFFFFF),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0x1FFFFFFF)),
+            border: Border.all(color: light ? kLightLine : const Color(0x1FFFFFFF)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Home background',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: light ? kLightInk : Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 5),
-              const Text(
+              Text(
                 'Pick the waves behind your home. Videos move when motion '
                 'is on and stay still when it is off. Pictures always stay '
                 'still.',
                 style: TextStyle(
-                  color: Color(0x99FFFFFF),
+                  color: light ? kLightMuted : const Color(0x99FFFFFF),
                   fontSize: 11.5,
                   height: 1.4,
                 ),
@@ -102,8 +104,8 @@ class _GroupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
-        style: const TextStyle(
-          color: Color(0xCCFFFFFF),
+        style: TextStyle(
+          color: SettingsLightScope.of(context) ? kLightInk : const Color(0xCCFFFFFF),
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
@@ -147,6 +149,7 @@ class _BgTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final light = SettingsLightScope.of(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -165,7 +168,9 @@ class _BgTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: selected ? Colors.white : const Color(0x33FFFFFF),
+                    color: selected
+                        ? (light ? kLightSage : Colors.white)
+                        : (light ? kLightLine : const Color(0x33FFFFFF)),
                     width: selected ? 2 : 1,
                   ),
                 ),
@@ -212,7 +217,9 @@ class _BgTile extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: selected ? Colors.white : const Color(0xB3FFFFFF),
+                color: light
+                    ? (selected ? kLightInk : kLightMuted)
+                    : (selected ? Colors.white : const Color(0xB3FFFFFF)),
                 fontSize: 11,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
