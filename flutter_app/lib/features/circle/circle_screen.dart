@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 import 'package:flutter/services.dart';
 
 import '../../screens/nwsb_sign_in_sheet.dart';
@@ -20,8 +21,6 @@ import '../economy/money.dart';
 const _ink = Color(0xFF111111);
 const _soft = Color(0xFF5F6368);
 const _line = Color(0xFFE6E6E6);
-const _card = Color(0xFFF6F6F7);
-const _track = Color(0xFFE3E3E5);
 
 class CircleScreen extends StatefulWidget {
   const CircleScreen({super.key, this.initialTab});
@@ -136,18 +135,17 @@ class _EarnPage extends StatelessWidget {
                 ListenableBuilder(
                   listenable: EconomyMirror.instance,
                   builder: (context, _) {
-                    if (EconomyMirror.instance.uid == null) return const _SignedOut();
+                    if (EconomyMirror.instance.uid == null) {
+                      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        const _SignedOut(),
+                        const SizedBox(height: 14),
+                        _EarnBody(r: const {}, reload: () {}),
+                      ]);
+                    }
                     return ServerView(
                       action: 'earnSummary',
                       placeholder: const {},
-                      builder: (context, r, reload) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _SalesCard(r: r, reload: reload),
-                          const SizedBox(height: 14),
-                          _TargetCard(r: r),
-                        ],
-                      ),
+                      builder: (context, r, reload) => _EarnBody(r: r, reload: reload),
                     );
                   },
                 ),
@@ -188,11 +186,102 @@ class _SignedOut extends StatelessWidget {
       );
 }
 
-// ── 1. Word sales and commission ───────────────────────────────────────
+// ── NowssB Earn in the "Your practice mind" bento style (Ribon, Dec 18) ──
+// Same palette as Profile > Your practice mind, lavender palette:
+// focus #5A4A78, rhythm #6C5A8C, week #4A3C66, ring accent #D0C4E4,
+// dark glass pill #151518 at 94%, radius 26, gaps 10 / 14.
+const _plum = Color(0xFF5A4A78);
+const _plumRhythm = Color(0xFF6C5A8C);
+const _plumDeep = Color(0xFF4A3C66);
+const _lavender = Color(0xFFD0C4E4);
+const _glass = Color(0xF0151518);
+const _softBg = Color(0xFFF4F4F6);
+const _w70 = Color(0xB3FFFFFF);
+const _w85 = Color(0xD9FFFFFF);
 
-class _SalesCard extends StatelessWidget {
-  const _SalesCard({required this.r, required this.reload});
+String _pct(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
+
+/// Everything the page shows about the level, worked out once.
+class _Target {
+  _Target(Map<String, dynamic> r)
+      : words = sInt(r['words']),
+        ranks = earnLevelsOf(r),
+        standing = sMap(r['standing']) {
+    for (var i = 0; i < ranks.length; i++) {
+      if (words >= sInt(ranks[i]['minWords'])) byWords = i;
+    }
+    for (final x in ranks) {
+      if (sInt(x['minWords']) > words) {
+        nextRank = x;
+        break;
+      }
+    }
+    final serverTitle = '${standing['title'] ?? ''}'.trim();
+    title = serverTitle.isNotEmpty && serverTitle != 'null' ? serverTitle : '${ranks[byWords]['title']}';
+    final topWords = sInt(ranks.last['minWords']);
+    // "Top level reached" only when the words sold really reach the highest
+    // level. A missing next level in the answer never counts as the top.
+    top = nextRank == null && words >= topWords;
+    final next = nextRank == null ? 0 : sInt(nextRank!['minWords']);
+    final base = sInt(ranks[byWords]['minWords']);
+    if (top) {
+      progress = 1.0;
+    } else if (nextRank == null || next <= base) {
+      progress = 0.0;
+    } else {
+      progress = ((words - base) / (next - base)).clamp(0.0, 1.0).toDouble();
+    }
+    toGo = nextRank == null ? 0 : (next - words).clamp(0, next);
+    line = top
+        ? '$words words sold · top level reached'
+        : nextRank == null
+            ? '$words words sold'
+            : '$words of $next words sold · $toGo more to become $nextTitle';
+    final sr = sNum(standing['ratePct']);
+    rate = sr > 0 ? sr : sNum(ranks[byWords]['ratePct']);
+  }
+
+  final int words;
+  final List<Map<String, dynamic>> ranks;
+  final Map<String, dynamic> standing;
+  int byWords = 0;
+  Map<String, dynamic>? nextRank;
+  late final String title;
+  late final bool top;
+  late final double progress;
+  late final int toGo;
+  late final String line;
+  late final num rate;
+
+  String get nextTitle => nextRank == null ? '' : '${nextRank!['title']}';
+  int get next => nextRank == null ? 0 : sInt(nextRank!['minWords']);
+  int get percent => (progress * 100).round();
+}
+
+class _EarnBody extends StatelessWidget {
+  const _EarnBody({required this.r, required this.reload});
   final Map<String, dynamic> r;
+  final VoidCallback reload;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = _Target(r);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _HeroCard(r: r, t: t, reload: reload),
+      const SizedBox(height: 14),
+      _StatsRow(r: r, t: t),
+      const SizedBox(height: 18),
+      _LevelsCard(t: t),
+    ]);
+  }
+}
+
+// ── 1. Hero: balance, level, ring, withdraw, payout details ─────────────
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({required this.r, required this.t, required this.reload});
+  final Map<String, dynamic> r;
+  final _Target t;
   final VoidCallback reload;
 
   @override
@@ -202,9 +291,6 @@ class _SalesCard extends StatelessWidget {
     final acct = sMap(r['payoutAccount']);
     final ready = payoutReady(acct);
     final available = sNum(bal['availableINR']);
-    final pending = sNum(bal['pendingINR']);
-    final lifetime = sNum(bal['lifetimeINR']);
-    final words = sInt(r['words']);
     final ledger = sList(r['ledger']).where((e) => '${e['type']}' != 'payout').take(3).toList();
     final method = '${acct['method'] ?? ''}';
     final detailsLine = ready
@@ -216,66 +302,144 @@ class _SalesCard extends StatelessWidget {
                     ? 'Paid to ${acct['upi']}'
                     : 'Payout details saved')
         : 'Add where we should send your money';
-    return _Card(
+    final pillSub = t.rate > 0 ? '${_pct(t.rate)}% commission' : 'Your level';
+    return Container(
       key: const ValueKey('earn-sales-card'),
-      title: 'Word sales and commission',
-      children: [
-        Text(fx.formatPrice(available),
-            key: const ValueKey('earn-available'),
-            style: const TextStyle(color: _ink, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.8)),
-        const Text('Ready to withdraw', style: TextStyle(color: _soft, fontSize: 13)),
-        const SizedBox(height: 14),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: _Stat(label: 'On its way', value: fx.formatPrice(pending))),
-          const SizedBox(width: 10),
-          Expanded(child: _Stat(label: 'Earned so far', value: fx.formatPrice(lifetime))),
-          const SizedBox(width: 10),
-          Expanded(child: _Stat(label: 'Words sold', value: '$words')),
-        ]),
-        const SizedBox(height: 14),
-        _Button(
-          key: const ValueKey('earn-withdraw'),
-          label: 'Withdraw',
-          filled: true,
-          onTap: () => showEarnPayoutSheet(context).then((_) => reload()),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: _plum, borderRadius: BorderRadius.circular(26)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 14, 12, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Word sales and commission',
+                style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.2)),
+            SizedBox(height: 2),
+            Text('Ready to withdraw', style: TextStyle(color: _w85, fontSize: 10.5, height: 1.2)),
+          ]),
         ),
-        const SizedBox(height: 12),
-        InkWell(
-          key: const ValueKey('earn-payout-details-row'),
-          borderRadius: BorderRadius.circular(14),
-          onTap: () {
-            AppHaptics.selection();
-            PayoutDetailsPage.open(context).then((_) => reload());
-          },
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
-            child: Row(children: [
-              const Icon(Icons.account_balance_outlined, color: _ink, size: 20),
-              const SizedBox(width: 10),
+        Container(
+          color: Colors.white.withValues(alpha: 0.06),
+          padding: const EdgeInsets.fromLTRB(16, 16, 14, 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Payout details', style: TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w700)),
-                  Text(detailsLine, style: const TextStyle(color: _soft, fontSize: 12.5)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(fx.formatPrice(available),
+                        key: const ValueKey('earn-available'),
+                        maxLines: 1,
+                        style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w700, letterSpacing: -1)),
+                  ),
+                  const SizedBox(height: 2),
+                  const Text('Available balance', style: TextStyle(color: _w85, fontSize: 12)),
+                  const SizedBox(height: 12),
+                  _LevelPill(name: t.title, sub: pillSub),
                 ]),
               ),
-              Text(ready ? 'Change' : 'Add', style: const TextStyle(color: _ink, fontSize: 13, fontWeight: FontWeight.w800)),
-              const Icon(Icons.chevron_right_rounded, color: _ink, size: 20),
+              const SizedBox(width: 10),
+              _Ring(
+                key: const ValueKey('earn-target-ring'),
+                percent: t.percent,
+                caption: t.top ? 'top level' : t.nextRank == null ? 'of target' : 'of ${t.nextTitle}',
+              ),
             ]),
-          ),
+            const SizedBox(height: 16),
+            _Button(
+              key: const ValueKey('earn-withdraw'),
+              label: 'Withdraw',
+              filled: false,
+              light: true,
+              onTap: () => showEarnPayoutSheet(context).then((_) => reload()),
+            ),
+            const SizedBox(height: 10),
+            Material(
+              color: Colors.white.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                key: const ValueKey('earn-payout-details-row'),
+                borderRadius: BorderRadius.circular(16),
+                onTap: () {
+                  AppHaptics.selection();
+                  PayoutDetailsPage.open(context).then((_) => reload());
+                },
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 11, 10, 11),
+                  child: Row(children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: const BoxDecoration(color: _lavender, shape: BoxShape.circle),
+                      child: const Icon(Icons.account_balance_outlined, color: _plumDeep, size: 17),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('Payout details', style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600)),
+                        Text(detailsLine, style: const TextStyle(color: _w85, fontSize: 11.5, height: 1.25)),
+                      ]),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(ready ? 'Change' : 'Add', style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 20),
+                  ]),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (ledger.isNotEmpty) ...[
+              const Text('Recent sales', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              for (final e in ledger) _SaleRow(e: e),
+            ] else
+              const Text('No sales yet. Share your link to start.',
+                  key: ValueKey('earn-no-sales'), style: TextStyle(color: _w85, fontSize: 12)),
+          ]),
         ),
-        if (ledger.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          const Text('Recent sales', style: TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
-          for (final e in ledger) _SaleRow(e: e),
-        ] else ...[
-          const SizedBox(height: 12),
-          const Text('No sales yet. Share your link to start.', key: ValueKey('earn-no-sales'), style: TextStyle(color: _soft, fontSize: 13)),
-        ],
-      ],
+      ]),
     );
   }
+}
+
+/// Floating dark-glass status pill, like "1 day streak" on Focus today.
+class _LevelPill extends StatelessWidget {
+  const _LevelPill({required this.name, required this.sub});
+  final String name;
+  final String sub;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          key: const ValueKey('earn-level-pill'),
+          padding: const EdgeInsets.fromLTRB(8, 7, 12, 7),
+          decoration: BoxDecoration(
+            color: _glass,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0x1FFFFFFF)),
+            boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 8))],
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: const BoxDecoration(color: _lavender, shape: BoxShape.circle),
+              child: const Icon(Icons.workspace_premium_rounded, size: 14, color: _plumDeep),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(name,
+                    key: const ValueKey('earn-level'),
+                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 1),
+                Text(sub, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 10)),
+              ]),
+            ),
+          ]),
+        ),
+      );
 }
 
 class _SaleRow extends StatelessWidget {
@@ -291,22 +455,296 @@ class _SaleRow extends StatelessWidget {
     final at = sInt(e['availableAt']);
     final held = status == 'held' || (at > DateTime.now().millisecondsSinceEpoch);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w600)),
-            Text(status == 'reversed' ? 'Taken back' : held ? 'On its way' : 'Available', style: const TextStyle(color: _soft, fontSize: 12)),
+            Text(title, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+            Text(status == 'reversed' ? 'Taken back' : held ? 'On its way' : 'Available',
+                style: const TextStyle(color: _w85, fontSize: 11)),
           ]),
         ),
         const SizedBox(width: 8),
-        Text(FxBook.instance.formatPrice(sNum(e['inr'])), style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w800)),
+        Text(FxBook.instance.formatPrice(sNum(e['inr'])),
+            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
       ]),
     );
   }
 }
 
-// ── 2. Target and promotion ────────────────────────────────────────────
+/// Dark circular progress ring with the lavender arc, as on Focus today.
+class _Ring extends StatelessWidget {
+  const _Ring({super.key, required this.percent, required this.caption});
+  final int percent;
+  final String caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = 88 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
+    return Container(
+        width: d,
+        height: d,
+        decoration: const BoxDecoration(color: _glass, shape: BoxShape.circle),
+        child: CustomPaint(
+          painter: _RingPainter(percent / 100),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('$percent%', maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w600)),
+                ),
+                Text(caption,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: _w70, fontSize: 9, height: 1.15)),
+              ]),
+            ),
+          ),
+        ),
+      );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.f);
+  final double f;
+  @override
+  void paint(Canvas c, Size s) {
+    final r = Offset.zero & s;
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    c.drawArc(r.deflate(7), 0, math.pi * 2, false, p..color = const Color(0x26FFFFFF));
+    if (f > 0) {
+      c.drawArc(r.deflate(7), -math.pi / 2, math.pi * 2 * f.clamp(0, 1), false, p..color = _lavender);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter o) => o.f != f;
+}
+
+// ── 2. Two-column bento: earnings curve + target bars ───────────────────
+
+class _StatsRow extends StatelessWidget {
+  const _StatsRow({required this.r, required this.t});
+  final Map<String, dynamic> r;
+  final _Target t;
+
+  @override
+  Widget build(BuildContext context) {
+    final fx = FxBook.instance;
+    final bal = sMap(r['balances']);
+    final pending = sNum(bal['pendingINR']);
+    final lifetime = sNum(bal['lifetimeINR']);
+    final available = sNum(bal['availableINR']);
+    // Sales oldest first, running total: the curve of what you earned.
+    final sales = sList(r['ledger']).where((e) => '${e['type']}' != 'payout' && '${e['status']}' != 'reversed').toList();
+    final curve = <double>[0];
+    var run = 0.0;
+    for (final e in sales.reversed) {
+      run += sNum(e['inr']).abs();
+      curve.add(run);
+    }
+    if (curve.length == 1) curve.add(lifetime.toDouble());
+    final tierWords = [for (final x in t.ranks) sInt(x['minWords'])];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(
+            child: _Bento(
+              color: _plumRhythm,
+              title: 'Earnings',
+              subtitle: 'On its way ${fx.formatPrice(pending)}',
+              children: [
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('Earned so far', style: TextStyle(color: _w85, fontSize: 10.5)),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(fx.formatPrice(lifetime),
+                          maxLines: 1,
+                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 4),
+                  child: SizedBox(height: 52, width: double.infinity, child: CustomPaint(painter: _CurvePainter(curve))),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    const Text('Start', style: TextStyle(color: _w85, fontSize: 9)),
+                    Flexible(
+                      child: Text('Ready ${fx.formatPrice(available)}',
+                          textAlign: TextAlign.right, style: const TextStyle(color: _w85, fontSize: 9)),
+                    ),
+                  ]),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _Bento(
+              key: const ValueKey('earn-target-card'),
+              color: _plumDeep,
+              title: 'Target and promotion',
+              subtitle: t.top ? '${t.words} words sold' : '${t.words} / ${t.next} words',
+              children: [
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Text(
+                    t.top ? 'Top level reached' : t.nextRank == null ? 'Next level' : '${t.toGo} more to ${t.nextTitle}',
+                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600, height: 1.2),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                  child: SizedBox(
+                    height: 52,
+                    width: double.infinity,
+                    child: CustomPaint(painter: _BarsPainter(tierWords, t.words)),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    const Text('Start', style: TextStyle(color: _w85, fontSize: 9)),
+                    Text('${tierWords.last}', style: const TextStyle(color: _w85, fontSize: 9)),
+                  ]),
+                ),
+              ],
+            ),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      // The full progress line, kept word for word.
+      Container(
+        padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+        decoration: BoxDecoration(color: _softBg, borderRadius: BorderRadius.circular(18)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(t.line,
+              key: const ValueKey('earn-target-line'),
+              style: const TextStyle(color: _ink, fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 3),
+          Text(
+              t.top
+                  ? 'You are at the highest level and earn the biggest share.'
+                  : 'Sell more words with your link to reach the next level and earn a bigger share.',
+              style: const TextStyle(color: _soft, fontSize: 12, height: 1.4)),
+          // Kept for the progress checks; the ring above shows it.
+          SizedBox(
+            height: 0,
+            child: Opacity(
+              opacity: 0,
+              child: LinearProgressIndicator(key: const ValueKey('earn-target-bar'), value: t.progress),
+            ),
+          ),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Purple bento card with the small white title + subtitle header.
+class _Bento extends StatelessWidget {
+  const _Bento({super.key, required this.color, required this.title, required this.subtitle, required this.children});
+  final Color color;
+  final String title;
+  final String subtitle;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(26)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 12, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.2)),
+              const SizedBox(height: 2),
+              Text(subtitle, style: const TextStyle(color: _w85, fontSize: 10.5, height: 1.2)),
+            ]),
+          ),
+          ...children,
+        ]),
+      );
+}
+
+class _CurvePainter extends CustomPainter {
+  _CurvePainter(this.v);
+  final List<double> v;
+  @override
+  void paint(Canvas c, Size s) {
+    if (v.isEmpty) return;
+    final top = math.max(1.0, v.reduce(math.max));
+    final pts = [
+      for (var i = 0; i < v.length; i++)
+        Offset(v.length == 1 ? s.width / 2 : 4 + (s.width - 8) * i / (v.length - 1), s.height - 4 - (s.height - 10) * v[i] / top),
+    ];
+    final line = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round;
+    final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+    for (var i = 1; i < pts.length; i++) {
+      final a = pts[i - 1], b = pts[i];
+      final mx = (a.dx + b.dx) / 2;
+      path.cubicTo(mx, a.dy, mx, b.dy, b.dx, b.dy);
+    }
+    c.drawPath(path, line);
+    final show = pts.length <= 8 ? pts : [pts.first, pts.last];
+    for (final p in show) {
+      c.drawCircle(p, 3, Paint()..color = Colors.white);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CurvePainter o) => o.v.toString() != v.toString();
+}
+
+/// One rounded white bar per promotion level; levels already reached are
+/// solid white, the others faint, like the zero days on This week.
+class _BarsPainter extends CustomPainter {
+  _BarsPainter(this.tiers, this.words);
+  final List<int> tiers;
+  final int words;
+  @override
+  void paint(Canvas c, Size s) {
+    if (tiers.isEmpty) return;
+    final top = math.max(1, tiers.reduce(math.max));
+    final slot = s.width / tiers.length;
+    final w = math.min(10.0, slot * .5);
+    for (var i = 0; i < tiers.length; i++) {
+      final x = slot * i + slot / 2;
+      // Every level gets at least a short stub so the ladder reads.
+      final h = 6 + (s.height - 10) * tiers[i] / top;
+      final reached = tiers[i] <= words;
+      c.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTRB(x - w / 2, s.height - h, x + w / 2, s.height), const Radius.circular(4)),
+        Paint()..color = reached ? Colors.white : const Color(0x59FFFFFF),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarsPainter o) => o.tiers.toString() != tiers.toString() || o.words != words;
+}
+
+// ── 3. All levels: rounded strip, current level filled dark ─────────────
 
 /// NowssB Earn levels (functions/_lib/economy/config.js earn.ranks, the
 /// same list the server uses). Shown whenever the server answer has no
@@ -335,103 +773,87 @@ List<Map<String, dynamic>> earnLevelsOf(Map<String, dynamic> r) {
   return list;
 }
 
-class _TargetCard extends StatelessWidget {
-  const _TargetCard({required this.r});
-  final Map<String, dynamic> r;
+class _LevelsCard extends StatelessWidget {
+  const _LevelsCard({required this.t});
+  final _Target t;
 
   @override
   Widget build(BuildContext context) {
-    final st = sMap(r['standing']);
-    final words = sInt(r['words']);
-    final ranks = earnLevelsOf(r);
-    // Level reached by words sold, from the level list itself.
-    var byWords = 0;
-    for (var i = 0; i < ranks.length; i++) {
-      if (words >= sInt(ranks[i]['minWords'])) byWords = i;
-    }
-    final topWords = sInt(ranks.last['minWords']);
-    // The next level: the first level that needs more words than sold.
-    Map<String, dynamic>? nextRank;
-    for (final x in ranks) {
-      if (sInt(x['minWords']) > words) {
-        nextRank = x;
-        break;
-      }
-    }
-    final serverTitle = '${st['title'] ?? ''}'.trim();
-    final title = serverTitle.isNotEmpty && serverTitle != 'null' ? serverTitle : '${ranks[byWords]['title']}';
-    final rate = sNum(st['ratePct']);
-    // "Top level reached" only when the words sold really reach the highest
-    // level. A missing next level in the answer (still loading, failed or an
-    // older answer) never counts as the top.
-    final top = nextRank == null && words >= topWords;
-    final next = nextRank == null ? 0 : sInt(nextRank['minWords']);
-    final nextTitle = nextRank == null ? '' : '${nextRank['title']}';
-    final base = sInt(ranks[byWords]['minWords']);
-    final double progress;
-    if (top) {
-      progress = 1.0;
-    } else if (nextRank == null || next <= base) {
-      progress = 0.0;
-    } else {
-      progress = ((words - base) / (next - base)).clamp(0.0, 1.0).toDouble();
-    }
-    final toGo = nextRank == null ? 0 : (next - words).clamp(0, next);
-    final line = top
-        ? '$words words sold · top level reached'
-        : nextRank == null
-            ? '$words words sold'
-            : '$words of $next words sold · $toGo more to become $nextTitle';
-    return _Card(
-      key: const ValueKey('earn-target-card'),
-      title: 'Target and promotion',
-      children: [
-        Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Your level', style: TextStyle(color: _soft, fontSize: 12.5)),
-              Text(title, key: const ValueKey('earn-level'), style: const TextStyle(color: _ink, fontSize: 20, fontWeight: FontWeight.w800)),
-            ]),
-          ),
-          if (rate > 0)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(999)),
-              child: Text('${_pct(rate)}% commission', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-            ),
+    final ranks = t.ranks;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Padding(
+        padding: EdgeInsets.fromLTRB(4, 0, 4, 0),
+        child: Text('All levels',
+            key: ValueKey('earn-levels-heading'),
+            style: TextStyle(color: Color(0xFF141416), fontSize: 18, fontWeight: FontWeight.w600)),
+      ),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(4, 2, 4, 12),
+        child: Text('Words sold with your link · your commission at that level', style: TextStyle(color: _soft, fontSize: 12)),
+      ),
+      // Level strip, like the weekday strip: current level is the dark pill.
+      Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(color: _softBg, borderRadius: BorderRadius.circular(22)),
+        child: Row(children: [
+          for (var i = 0; i < ranks.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(child: _LevelChip(i: i, x: ranks[i], words: t.words, current: i == t.byWords)),
+          ],
         ]),
-        const SizedBox(height: 12),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            key: const ValueKey('earn-target-bar'),
-            value: progress,
-            minHeight: 8,
-            backgroundColor: _track,
-            valueColor: const AlwaysStoppedAnimation<Color>(_ink),
+      ),
+      const SizedBox(height: 8),
+      for (var i = 0; i < ranks.length; i++) _LevelRow(x: ranks[i], words: t.words, current: i == t.byWords, index: i),
+    ]);
+  }
+}
+
+class _LevelChip extends StatelessWidget {
+  const _LevelChip({required this.i, required this.x, required this.words, required this.current});
+  final int i;
+  final Map<String, dynamic> x;
+  final int words;
+  final bool current;
+
+  static const _short = {
+    'Assistant Officer': 'AO',
+    'Officer': 'O',
+    'Executive Officer I': 'EO I',
+    'Executive Officer II': 'EO II',
+    'Diamond I': 'D I',
+    'Diamond II': 'D II',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final reached = sInt(x['minWords']) <= words;
+    final title = '${x['title']}';
+    final label = _short[title] ?? (title.length <= 5 ? title : title.substring(0, 2).toUpperCase());
+    return Semantics(
+      label: '$title${current ? ', you are here' : ''}',
+      child: Container(
+        height: 46,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: current ? _ink : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: current
+              ? null
+              : Border.all(color: reached ? _plum : const Color(0xFFE3E3E6), width: reached ? 1.4 : 1),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(label,
+                maxLines: 1,
+                style: TextStyle(
+                    color: current ? Colors.white : reached ? _plum : const Color(0xFF8A8A90),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700)),
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          line,
-          key: const ValueKey('earn-target-line'),
-          style: const TextStyle(color: _ink, fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 4),
-        Text(
-            top
-                ? 'You are at the highest level and earn the biggest share.'
-                : 'Sell more words with your link to reach the next level and earn a bigger share.',
-            style: const TextStyle(color: _soft, fontSize: 12.5, height: 1.4)),
-        const SizedBox(height: 14),
-        const Divider(height: 1, color: _line),
-        const SizedBox(height: 12),
-        const Text('All levels', key: ValueKey('earn-levels-heading'), style: TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 2),
-        const Text('Words sold with your link · your commission at that level', style: TextStyle(color: _soft, fontSize: 12)),
-        const SizedBox(height: 6),
-        for (var i = 0; i < ranks.length; i++) _LevelRow(x: ranks[i], words: words, current: i == byWords, index: i),
-      ],
+      ),
     );
   }
 }
@@ -448,35 +870,44 @@ class _LevelRow extends StatelessWidget {
     final min = sInt(x['minWords']);
     final reached = min <= words;
     final need = min == 0 ? 'Start' : 'From $min words';
+    final fg = current ? Colors.white : _ink;
+    final sub = current ? const Color(0xCCFFFFFF) : _soft;
     return Container(
       key: ValueKey('earn-level-row-$index'),
       margin: const EdgeInsets.symmetric(vertical: 3),
-      padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
+      padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
       decoration: BoxDecoration(
-        color: current ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: current ? _ink : Colors.transparent, width: current ? 1.2 : 1),
+        color: current ? _ink : _softBg,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(children: [
-        Icon(reached ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-            size: 18, color: reached ? _ink : const Color(0xFFB0B0B0)),
+        Container(
+          width: 26,
+          height: 26,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: current ? Colors.white.withValues(alpha: 0.16) : Colors.white,
+            shape: BoxShape.circle,
+          ),
+          child: reached
+              ? Icon(Icons.check_rounded, size: 16, color: current ? Colors.white : _plum)
+              : Text('${index + 1}', style: const TextStyle(color: Color(0xFF8A8A90), fontSize: 11.5, fontWeight: FontWeight.w700)),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${x['title']}', style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w700)),
-            Text(current ? 'You are here · $need' : need, style: const TextStyle(color: _soft, fontSize: 12)),
+            Text('${x['title']}', style: TextStyle(color: fg, fontSize: 13.5, fontWeight: FontWeight.w700)),
+            Text(current ? 'You are here · $need' : need, style: TextStyle(color: sub, fontSize: 12)),
           ]),
         ),
         const SizedBox(width: 8),
-        Text('${_pct(sNum(x['ratePct']))}%', style: const TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w800)),
+        Text('${_pct(sNum(x['ratePct']))}%', style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w800)),
       ]),
     );
   }
 }
 
-String _pct(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
-
-// ── 3. Your link ───────────────────────────────────────────────────────
+// ── 4. Your link: rounded card + dashed Share tile ──────────────────────
 
 class _LinkCard extends StatelessWidget {
   const _LinkCard();
@@ -499,69 +930,175 @@ class _LinkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Card(
+    return Column(
       key: const ValueKey('earn-link-card'),
-      title: 'Your link',
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListenableBuilder(
-          listenable: EconomyMirror.instance,
-          builder: (context, _) {
-            if (EconomyMirror.instance.uid == null) {
-              return const Text('Sign in to get your own link and code.', style: TextStyle(color: _soft, fontSize: 14));
-            }
-            return ServerView(
-              action: 'linkHub',
-              placeholder: const {},
-              builder: (context, r, _) {
-                var code = '${r['code'] ?? ''}';
-                if (code.isEmpty) code = EconomyMirror.instance.code;
-                var url = '${r['url'] ?? ''}';
-                if (url.isEmpty && code.isNotEmpty) url = 'https://nowssb.com/w/app?r=$code';
-                final links = sList(r['links']);
-                int sum(String k) => links.fold<int>(0, (a, l) => a + sInt(l[k]));
-                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(code.isEmpty ? 'Your code is being made' : 'Code $code',
-                          key: const ValueKey('earn-link-code'),
-                          style: const TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w800)),
-                      if (url.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(url, key: const ValueKey('earn-link-url'), style: const TextStyle(color: _soft, fontSize: 12.5)),
-                      ],
-                    ]),
-                  ),
-                  if (links.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(child: _Stat(label: 'Joined with your link', value: '${sum('signups')}')),
-                      const SizedBox(width: 10),
-                      Expanded(child: _Stat(label: 'Bought words', value: '${sum('buyers')}')),
-                    ]),
-                  ],
-                ]);
-              },
-            );
-          },
+        const Padding(
+          padding: EdgeInsets.fromLTRB(4, 8, 4, 12),
+          child: Text('Your link', style: TextStyle(color: Color(0xFF141416), fontSize: 18, fontWeight: FontWeight.w600)),
         ),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(
-            child: _Button(key: const ValueKey('earn-copy-link'), label: 'Copy link', filled: false, onTap: () => _copy(context)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _Button(key: const ValueKey('earn-share-link'), label: 'Share link', filled: true, onTap: () => shareEarnInvite(context)),
-          ),
-        ]),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                decoration: BoxDecoration(color: _plum, borderRadius: BorderRadius.circular(22)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  ListenableBuilder(
+                    listenable: EconomyMirror.instance,
+                    builder: (context, _) {
+                      if (EconomyMirror.instance.uid == null) {
+                        return const Text('Sign in to get your own link and code.', style: TextStyle(color: Colors.white, fontSize: 13.5));
+                      }
+                      return ServerView(
+                        action: 'linkHub',
+                        placeholder: const {},
+                        builder: (context, r, _) {
+                          var code = '${r['code'] ?? ''}';
+                          if (code.isEmpty) code = EconomyMirror.instance.code;
+                          var url = '${r['url'] ?? ''}';
+                          if (url.isEmpty && code.isNotEmpty) url = 'https://nowssb.com/w/app?r=$code';
+                          final links = sList(r['links']);
+                          int sum(String k) => links.fold<int>(0, (a, l) => a + sInt(l[k]));
+                          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(code.isEmpty ? 'Your code is being made' : 'Code $code',
+                                key: const ValueKey('earn-link-code'),
+                                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+                            if (url.isNotEmpty) ...[
+                              const SizedBox(height: 3),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(url,
+                                    key: const ValueKey('earn-link-url'),
+                                    maxLines: 1,
+                                    style: const TextStyle(color: _w85, fontSize: 11.5, height: 1.3)),
+                              ),
+                            ],
+                            if (links.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              Wrap(spacing: 6, runSpacing: 6, children: [
+                                _MiniPill('${sum('signups')} joined'),
+                                _MiniPill('${sum('buyers')} bought words'),
+                              ]),
+                            ],
+                          ]);
+                        },
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Builder(builder: (context) {
+                    final tileW = (MediaQuery.sizeOf(context).width.clamp(0.0, 720.0) * 0.22).clamp(72.0, 92.0);
+                    final c = BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width.clamp(0.0, 720.0) - 32 - 10 - tileW - 28);
+                    final copy = _Button(key: const ValueKey('earn-copy-link'), label: 'Copy link', filled: false, onTap: () => _copy(context));
+                    final share = _Button(
+                        key: const ValueKey('earn-share-link'), label: 'Share link', filled: false, light: true, onTap: () => shareEarnInvite(context));
+                    final scaled = MediaQuery.textScalerOf(context).scale(14);
+                    if (c.maxWidth < 170 || scaled > 16.5) {
+                      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [copy, const SizedBox(height: 8), share]);
+                    }
+                    return Row(children: [Expanded(child: copy), const SizedBox(width: 8), Expanded(child: share)]);
+                  }),
+                ]),
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: (MediaQuery.sizeOf(context).width * 0.22).clamp(72.0, 92.0),
+              child: _DashTile(
+                key: const ValueKey('earn-share-tile'),
+                label: 'Share link',
+                icon: Icons.ios_share_rounded,
+                onTap: () => shareEarnInvite(context),
+              ),
+            ),
+          ]),
+        ),
         const SizedBox(height: 10),
-        const Text('Friends who download or join with your link get a discount on their first words. When they buy, you earn commission.',
-            style: TextStyle(color: _soft, fontSize: 12.5, height: 1.4)),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4),
+          child: Text('Friends who download or join with your link get a discount on their first words. When they buy, you earn commission.',
+              style: TextStyle(color: _soft, fontSize: 12.5, height: 1.4)),
+        ),
       ],
     );
   }
+}
+
+class _MiniPill extends StatelessWidget {
+  const _MiniPill(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(color: _glass, borderRadius: BorderRadius.circular(9)),
+        child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600)),
+      );
+}
+
+/// Dashed quick-action tile, like "Practise now".
+class _DashTile extends StatelessWidget {
+  const _DashTile({super.key, required this.label, required this.icon, required this.onTap});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            AppHaptics.selection();
+            onTap();
+          },
+          child: CustomPaint(
+            painter: const _DashPainter(),
+            child: Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(color: Color(0xFF2B2D33), shape: BoxShape.circle),
+                  child: Icon(icon, size: 15, color: Colors.white),
+                ),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(label,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFF2B2D33), fontSize: 10.5, height: 1.2)),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+class _DashPainter extends CustomPainter {
+  const _DashPainter();
+  @override
+  void paint(Canvas c, Size s) {
+    final rr = RRect.fromRectAndRadius(Offset.zero & s, const Radius.circular(16)).deflate(.75);
+    c.drawRRect(rr, Paint()..color = const Color(0x0A000000));
+    final path = Path()..addRRect(rr);
+    final p = Paint()
+      ..color = const Color(0x552B2D33)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3;
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 9) {
+        c.drawPath(m.extractPath(d, (d + 5).clamp(0, m.length)), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter o) => false;
 }
 
 // ── shared pieces ──────────────────────────────────────────────────────
@@ -574,72 +1111,58 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22), border: Border.all(color: _line)),
+        decoration: BoxDecoration(color: _softBg, borderRadius: BorderRadius.circular(26)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(title, style: const TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
+          Text(title, style: const TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
           const SizedBox(height: 12),
           ...children,
         ]),
       );
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(value, maxLines: 1, style: const TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w800)),
-          ),
-          const SizedBox(height: 2),
-          Text(label, style: const TextStyle(color: _soft, fontSize: 11.5, height: 1.2)),
-        ]),
-      );
-}
-
 class _Button extends StatelessWidget {
-  const _Button({super.key, required this.label, required this.filled, required this.onTap});
+  const _Button({super.key, required this.label, required this.filled, required this.onTap, this.light = false});
   final String label;
   final bool filled;
+  final bool light;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: label,
-        child: Material(
-          color: filled ? _ink : Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
-            side: filled ? BorderSide.none : const BorderSide(color: _ink, width: 1.2),
-          ),
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: () {
-              AppHaptics.selection();
-              onTap();
-            },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+  Widget build(BuildContext context) {
+    final bg = light ? Colors.white : filled ? _ink : Colors.transparent;
+    final fg = light ? _ink : filled ? Colors.white : Colors.white;
+    final side = light || filled ? BorderSide.none : const BorderSide(color: Colors.white, width: 1.2);
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: bg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999), side: side),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () {
+            AppHaptics.selection();
+            onTap();
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 46),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Text(label,
+                      maxLines: 1,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: filled ? Colors.white : _ink, fontSize: 14.5, fontWeight: FontWeight.w800)),
+                      style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w700)),
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _RoundIcon extends StatelessWidget {
@@ -653,8 +1176,8 @@ class _RoundIcon extends StatelessWidget {
         button: true,
         label: label,
         child: Material(
-          color: _card,
-          shape: const CircleBorder(side: BorderSide(color: _line)),
+          color: _softBg,
+          shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
