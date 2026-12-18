@@ -38,7 +38,12 @@ class PageShell extends StatefulWidget {
     this.actions = const [],
     this.fashionDim = false,
     this.quietFilm = false,
+    this.light = false,
   });
+
+  /// Settings pages: plain white background, no video, dark title, and the
+  /// light card scope for everything inside (Ribon, Dec 18).
+  final bool light;
 
   /// Menu and Settings: a darker veil so the film sits quietly behind cards.
   final bool quietFilm;
@@ -97,10 +102,13 @@ class _PageShellState extends State<PageShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: NwsbColors.deep,
+    final page = Scaffold(
+      backgroundColor: widget.light ? Colors.white : NwsbColors.deep,
       body: Stack(
         children: [
+          if (widget.light)
+            const Positioned.fill(child: ColoredBox(color: Colors.white))
+          else
           Positioned.fill(
             child: widget.usePageFilm && widget.film.isNotEmpty
                 ? NwsbVideo(
@@ -113,13 +121,15 @@ class _PageShellState extends State<PageShell> {
                   )
                 : (widget.background ?? const AppBackdrop()),
           ),
-          if (widget.quietFilm)
+          if (widget.quietFilm && !widget.light)
             const Positioned.fill(child: QuietFilmVeil()),
-          if (widget.fashionDim)
+          if (widget.fashionDim && !widget.light)
             const Positioned.fill(child: FashionBgDimOverlay()),
           // Fashion-home #fpBgVeil language so AppBackdrop / page film reads
           // clearly — never the old solid lid that hid the video.
-          if (widget.usePageFilm)
+          if (widget.light)
+            const SizedBox.shrink()
+          else if (widget.usePageFilm)
             const Positioned.fill(
               child: IgnorePointer(
                 child: DecoratedBox(
@@ -198,9 +208,12 @@ class _PageShellState extends State<PageShell> {
                                 child: Container(
                                   width: 42,
                                   height: 42,
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
+                                  decoration: BoxDecoration(
+                                    color: widget.light ? kLightCard : Colors.white,
                                     shape: BoxShape.circle,
+                                    border: widget.light
+                                        ? Border.all(color: kLightLine)
+                                        : null,
                                   ),
                                   child: const Icon(Icons.arrow_back,
                                       size: 19, color: NwsbColors.ink),
@@ -216,11 +229,13 @@ class _PageShellState extends State<PageShell> {
                                   if (widget.eyebrow.trim().isNotEmpty) ...[
                                     Text(
                                       widget.eyebrow.toUpperCase(),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 10,
                                         letterSpacing: 3,
                                         fontWeight: FontWeight.w700,
-                                        color: NwsbColors.gold,
+                                        color: widget.light
+                                            ? kLightSage
+                                            : NwsbColors.gold,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -237,10 +252,12 @@ class _PageShellState extends State<PageShell> {
                                           ? null
                                           : 1,
                                       softWrap: false,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 28,
                                         fontWeight: FontWeight.w800,
-                                        color: Colors.white,
+                                        color: widget.light
+                                            ? kLightInk
+                                            : Colors.white,
                                         height: 1.1,
                                       ),
                                     ),
@@ -253,10 +270,12 @@ class _PageShellState extends State<PageShell> {
                                       maxLines: 1,
                                       softWrap: false,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,
-                                        color: Color(0xCCFFFFFF),
+                                        color: widget.light
+                                            ? kLightMuted
+                                            : const Color(0xCCFFFFFF),
                                         height: 1.2,
                                       ),
                                     ),
@@ -349,6 +368,7 @@ class _PageShellState extends State<PageShell> {
         ],
       ),
     );
+    return widget.light ? SettingsLightScope(child: page) : page;
   }
 }
 

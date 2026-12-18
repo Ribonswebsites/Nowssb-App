@@ -41,7 +41,8 @@ Future<T?> showSettingsChoiceSheet<T>({
       final bottom = MediaQuery.paddingOf(ctx).bottom;
       // Shrink-wrap the card so the dimmed barrier above it can receive
       // taps. Align expands to the full sheet height and swallows them.
-      return Padding(
+      return SettingsLightScope(
+        child: Padding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + bottom),
         child: IntrinsicHeight(
           child: GlassListCard(
@@ -66,12 +67,13 @@ Future<T?> showSettingsChoiceSheet<T>({
                       : const Icon(
                           Icons.arrow_forward_ios_rounded,
                           size: 14,
-                          color: kGlassMuted,
+                          color: kLightMuted,
                         ),
                 ),
             ],
           ),
         ),
+      ),
       );
     },
   );
@@ -85,11 +87,11 @@ class _CurrentPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: kLightSage,
         borderRadius: BorderRadius.circular(20),
       ),
       child:
-          const Icon(Icons.check_rounded, size: 16, color: Color(0xFF0B0B10)),
+          const Icon(Icons.check_rounded, size: 16, color: Colors.white),
     );
   }
 }

@@ -3,11 +3,10 @@ library;
 
 import '../widgets/glass_list_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../data/settings.dart';
 import '../data/word_voice.dart';
-import '../theme/player_aura.dart';
+import '../widgets/page_shell.dart';
 import '../widgets/colored_split_promo_banner.dart';
 import '../admin/template/editable.dart';
 import '../admin/layout/layout_sections.dart';
@@ -56,7 +55,7 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
       context: context,
       isDismissible: true,
       enableDrag: true,
-      backgroundColor: const Color(0xFF14171E),
+      backgroundColor: Colors.white,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -69,7 +68,7 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
             children: [
               Text(title.toUpperCase(),
                   style: const TextStyle(
-                      color: Color(0xFF8B919A),
+                      color: kLightSage,
                       fontSize: 12,
                       letterSpacing: 2)),
               const SizedBox(height: 8),
@@ -77,9 +76,9 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
                 ListTile(
                   title: Text(option,
                       style: const TextStyle(
-                          color: Colors.white, letterSpacing: .8)),
+                          color: kLightInk, letterSpacing: .8)),
                   trailing: option.toLowerCase() == current.toLowerCase()
-                      ? const Icon(Icons.check, color: Colors.white)
+                      ? const Icon(Icons.check, color: kLightSage)
                       : null,
                   onTap: () {
                     onPick(option);
@@ -98,42 +97,47 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     // Shared player shell (Saved words / Library uses the same one).
-    return PlayerAuraPage(
-      slot: 'player_settings.PlayerSettingsScreen',
-      title: 'MUSIC PLAYER\nSETTINGS',
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(22, 0, 16, 28 + bottomInset),
-        // Server-driven order (Admin → UI Editor); bundled order by default.
-        children: [
-          ...layoutChildren(context, 'player.settings', [
-          LSection(
-              'voiceboost',
-              'Voice boost',
-              _nav(Icons.volume_up_rounded, 'Voice Boost', _boostLabel,
-                  () => _choose('Voice Boost', _boostOptions, _boostLabel, _setBoost))),
-          LSection(
-              'sleep',
-              'Sleep timer',
-              _nav(
-                  Icons.timer_outlined,
-                  'Sleep Timer',
-                  s.sleepTimer,
-                  () => _choose('Sleep Timer', _sleepOptions, s.sleepTimer,
-                      s.setSleepTimer))),
-          LSection(
-              'nowplaying',
-              'Mini player',
-              _nav(
-                  Icons.picture_in_picture_alt_rounded,
-                  'Mini Player',
-                  s.nowPlaying == 'Off' ? 'Off' : 'On',
-                  () => _choose('Mini Player', _nowPlayingOptions, s.nowPlaying == 'Off' ? 'Off' : 'On',
-                      s.setNowPlaying),
-                  last: true)),
-          ]),
-          SizedBox(height: 12 + bottomInset),
-        ],
-      ),
+    // Clean white settings page, no video behind (Ribon, Dec 18).
+    return PageShell(
+      light: true,
+      eyebrow: 'Player',
+      title: 'Player Settings',
+      film: '',
+      onBack: () => Navigator.of(context).maybePop(),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + bottomInset),
+          sliver: SliverList.list(
+            // Server-driven order (Admin → UI Editor); bundled order by default.
+            children: layoutChildren(context, 'player.settings', [
+              LSection(
+                  'voiceboost',
+                  'Voice boost',
+                  _nav(Icons.volume_up_rounded, 'Voice Boost', _boostLabel,
+                      () => _choose('Voice Boost', _boostOptions, _boostLabel, _setBoost))),
+              LSection(
+                  'sleep',
+                  'Sleep timer',
+                  _nav(
+                      Icons.timer_outlined,
+                      'Sleep Timer',
+                      s.sleepTimer,
+                      () => _choose('Sleep Timer', _sleepOptions, s.sleepTimer,
+                          s.setSleepTimer))),
+              LSection(
+                  'nowplaying',
+                  'Mini player',
+                  _nav(
+                      Icons.picture_in_picture_alt_rounded,
+                      'Mini Player',
+                      s.nowPlaying == 'Off' ? 'Off' : 'On',
+                      () => _choose('Mini Player', _nowPlayingOptions, s.nowPlaying == 'Off' ? 'Off' : 'On',
+                          s.setNowPlaying),
+                      last: true)),
+            ]),
+          ),
+        ),
+      ],
     );
   }
 

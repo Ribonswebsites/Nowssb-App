@@ -25,6 +25,8 @@ import '../admin/layout/layout_sections.dart';
 import 'package:nowssb/data/app_haptics.dart';
 
 /// Every feature that can sit in the bottom nav (id, label, img).
+/// Word Sci, Search, Chat, AI Rx, Streak and Everything were removed: tapping
+/// them in the bar only reopened this page, so they never went anywhere.
 const quickAccessFeatures = <Map<String, String>>[
   {
     'id': 'connect',
@@ -57,22 +59,10 @@ const quickAccessFeatures = <Map<String, String>>[
         'https://media.nowssb.com/migrated-images/3979b9fa35b579e6_62ebfdb0-56d2-11f1-8fad-095787cce754_oap0j4.png'
   },
   {
-    'id': 'wordscience',
-    'label': 'Word Sci',
-    'img':
-        'https://media.nowssb.com/migrated-images/dd44cf9fc35b783c_file_0000000086d872089ce376674620d5f3_mtfftb.png'
-  },
-  {
     'id': 'meaningstore',
     'label': 'Meaning',
     'img':
         'https://media.nowssb.com/migrated-images/1a5f669e63dbae9d_file_00000000854881fa9a548a68fae59c15_w1utya.png'
-  },
-  {
-    'id': 'search',
-    'label': 'Search',
-    'img':
-        'https://media.nowssb.com/migrated-images/8d85320f63c3e176_file_00000000029c7208b5e915d9af2c480c_tuccwo.png'
   },
   {
     'id': 'cart',
@@ -87,24 +77,6 @@ const quickAccessFeatures = <Map<String, String>>[
         'https://media.nowssb.com/migrated-images/a74a9935fb237eb8_file_0000000055d8720895f7ba98c4a7bf4a_s2lzab.png'
   },
   {
-    'id': 'chat',
-    'label': 'Chat',
-    'img':
-        'https://media.nowssb.com/migrated-images/db15f3026ea179dc_1ae1b990-5bf2-11f1-8248-b91d5cd919c2_z3xi3j.png'
-  },
-  {
-    'id': 'ai',
-    'label': 'AI Rx',
-    'img':
-        'https://media.nowssb.com/migrated-images/41c9ed21b2822c90_file_0000000062a882089abd27eb90ea3945_ngqyu6.png'
-  },
-  {
-    'id': 'streak',
-    'label': 'Streak',
-    'img':
-        'https://media.nowssb.com/migrated-images/f82047a0e727766b_file_0000000010fc820891f9e15a38316d2b_ffffhq.png'
-  },
-  {
     // Journal = account activity (the one inbox: replies, purchases,
     // rewards, messages) — same target as the Profile Journal shortcut.
     'id': 'journal',
@@ -116,12 +88,6 @@ const quickAccessFeatures = <Map<String, String>>[
     'label': 'Settings',
     'img':
         'https://media.nowssb.com/migrated-images/523b5889d13cb14a_260480b0-56d8-11f1-8fad-095787cce754_rz6zbi.png'
-  },
-  {
-    'id': 'everything',
-    'label': 'Everything',
-    'img':
-        'https://media.nowssb.com/migrated-images/47f9e2c9fad5a78f_file_00000000be547207aaa56f43cfef4f67_nxhvw0.png'
   },
 ];
 
@@ -214,29 +180,13 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
     // Settings sub-page shell — white round back, heading and glass
     // cards like Notifications / Fashion Plus / Settings.
     return PageShell(
-      quietFilm: true,
+      light: true,
       eyebrow: 'Your nav',
       title: 'Quick access',
       film: 'assets/video/hero-bg.mp4',
       onBack: () => Navigator.of(context).maybePop(),
       actions: [_ResetPill(onTap: _reset)],
       // AppBackdrop + the soft looping film under the glass cards (kept).
-      background: const Stack(fit: StackFit.expand, children: [
-        AppBackdrop(),
-        IgnorePointer(
-          child: Opacity(
-            opacity: 0.35,
-            child: NwsbVideo(
-              asset: 'assets/video/hero-bg.mp4',
-              priority: ClipPriority.decoration,
-              autoplay: true,
-              loop: true,
-              showPoster: true,
-              slot: 'quick_access.QuickAccessScreen',
-            ),
-          ),
-        ),
-      ]),
       slivers: [
         SliverPadding(
           padding: EdgeInsets.fromLTRB(16, 0, 16, 28 + bottom),
@@ -324,7 +274,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                             const EditableLabel('quick_access.QuickAccessScreen',
                               'Up to five destinations plus a + slot. Tap a black tile to remove it. Tap + to open the available set in a separate panel.',
                               style: TextStyle(
-                                color: Colors.white54,
+                                color: kLightMuted,
                                 fontSize: 11,
                                 height: 1.5,
                               ),
@@ -354,7 +304,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                                   TextButton(
                                     onPressed: _closePicker,
                                     style: TextButton.styleFrom(
-                                      foregroundColor: Colors.white70,
+                                      foregroundColor: kLightInk,
                                       visualDensity: VisualDensity.compact,
                                     ),
                                     child: const EditableLabel('quick_access.QuickAccessScreen', 'Close'),
@@ -365,7 +315,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                               const EditableLabel('quick_access.QuickAccessScreen',
                                 'Pick a shortcut to add here.',
                                 style: TextStyle(
-                                  color: Colors.white54,
+                                  color: kLightMuted,
                                   fontSize: 11,
                                   height: 1.45,
                                 ),
@@ -390,8 +340,8 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                           icon: const Icon(Icons.check),
                           label: const EditableLabel('quick_access.QuickAccessScreen', 'Apply Changes'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: NwsbColors.goldLight,
-                            foregroundColor: NwsbColors.deep,
+                            backgroundColor: kLightSage,
+                            foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
                             ),
@@ -422,12 +372,12 @@ class _ResetPill extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(21),
-          color: const Color(0x33FFFFFF),
-          border: Border.all(color: const Color(0x44FFFFFF)),
+          color: kLightCard,
+          border: Border.all(color: kLightLine),
         ),
         child: const EditableLabel('quick_access.TopBar',
           'Reset',
-          style: TextStyle(color: NwsbColors.goldLight, fontWeight: FontWeight.w700),
+          style: TextStyle(color: kLightInk, fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -440,28 +390,15 @@ class _GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-          decoration: BoxDecoration(
-            color: const Color(0x8C14141C),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0x26FFFFFF)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x66000000),
-                blurRadius: 28,
-                offset: Offset(0, 12),
-              ),
-            ],
-          ),
-          child: child,
-        ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
+      decoration: BoxDecoration(
+        color: kLightCard,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: kLightLine),
       ),
+      child: child,
     );
   }
 }
@@ -485,7 +422,7 @@ class _SecLabel extends StatelessWidget {
           text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+          style: const TextStyle(color: kLightInk, fontSize: 18, fontWeight: FontWeight.w800),
         ),
       ),
     ]);
@@ -517,16 +454,16 @@ class _Options extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
-              color: on ? NwsbColors.goldLight : Colors.white,
+              color: on ? kLightSage : Colors.white,
               borderRadius: BorderRadius.circular(99),
               border: Border.all(
-                color: on ? NwsbColors.goldLight : const Color(0x22000000),
+                color: on ? kLightSage : kLightLine,
               ),
             ),
             child: Text(
               e.value,
               style: TextStyle(
-                color: NwsbColors.deep,
+                color: on ? Colors.white : kLightInk,
                 fontSize: 12,
                 fontWeight: on ? FontWeight.w700 : FontWeight.w600,
               ),
@@ -589,14 +526,17 @@ class _NavPreviewOverlay extends StatelessWidget {
                     children: [
                       _NetIcon(getById(id)['img']!, 26),
                       const SizedBox(height: 3),
-                      Text(
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
                         getById(id)['label']!,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 9,
                         ),
+                      ),
                       ),
                     ],
                   ),
@@ -697,7 +637,7 @@ class _BlackTile extends StatelessWidget {
               child: EditableLabel('quick_access.BlackTile',
                 badge,
                 style: const TextStyle(
-                  color: NwsbColors.goldLight,
+                  color: Colors.white,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                 ),
@@ -726,19 +666,19 @@ class _PlusTile extends StatelessWidget {
           color: active ? const Color(0xFF1A1520) : Colors.black,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: active ? NwsbColors.goldLight : const Color(0x55E8D5A3),
+            color: active ? Colors.white : const Color(0x55FFFFFF),
             width: active ? 1.4 : 1,
           ),
         ),
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_rounded, color: NwsbColors.goldLight, size: 26),
+            Icon(Icons.add_rounded, color: Colors.white, size: 26),
             SizedBox(height: 2),
             EditableLabel('quick_access.PlusTile',
               'Add',
               style: TextStyle(
-                color: NwsbColors.goldLight,
+                color: Colors.white,
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
               ),
@@ -761,9 +701,9 @@ class _PoolCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
       decoration: BoxDecoration(
-        color: const Color(0xF00A0E18),
+        color: kLightSageSoft,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x55E8D5A3)),
+        border: Border.all(color: kLightLine),
         boxShadow: const [
           BoxShadow(
             color: Color(0x88000000),
@@ -798,7 +738,7 @@ class _FeatureGrid extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 8),
         child: EditableLabel('quick_access.FeatureGrid',
           'All features are in your nav',
-          style: TextStyle(color: Colors.white38, fontSize: 12),
+          style: TextStyle(color: kLightMuted, fontSize: 12),
         ),
       );
     }
@@ -852,7 +792,7 @@ class _FeatureGrid extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: on ? NwsbColors.goldLight : Colors.white70,
+                          color: on ? Colors.white : Colors.white70,
                           fontSize: 9,
                           fontWeight: on ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -867,7 +807,7 @@ class _FeatureGrid extends StatelessWidget {
                     child: Text(
                       '${slots.indexOf(id) + 1}',
                       style: const TextStyle(
-                        color: NwsbColors.goldLight,
+                        color: Colors.white,
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                       ),

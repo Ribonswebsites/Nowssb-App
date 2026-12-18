@@ -256,7 +256,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             icon: Icons.equalizer_rounded,
             overline: 'Player',
             title: 'Player Settings',
-            pill: 'Equalizer, quality, sleep',
+            pill: 'Voice boost, sleep timer',
             pillSub: 'How words play',
             onTap: () => _push(const PlayerSettingsScreen())),
         GlassItemCard(
@@ -437,9 +437,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: const Color(0xB30B0B10),
+              color: kLightCard,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0x26FFFFFF)),
+              border: Border.all(color: kLightLine),
             ),
             child: Row(
               children: [
@@ -451,21 +451,25 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: i == _set ? Colors.white : Colors.transparent,
+                          color: i == _set ? kLightSage : Colors.transparent,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
                           names[i],
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          softWrap: false,
                           style: TextStyle(
-                            color: i == _set
-                                ? const Color(0xFF0B0B10)
-                                : Colors.white,
+                            color: i == _set ? Colors.white : kLightInk,
                             fontSize: 13,
                             fontWeight:
                                 i == _set ? FontWeight.w800 : FontWeight.w500,
                           ),
+                        ),
+                        ),
                         ),
                       ),
                     ),
@@ -480,7 +484,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text('Nothing called "${_search.text.trim()}" in NowssB.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0x99FFFFFF))),
+                style: const TextStyle(color: kLightMuted)),
           ),
         // Tablet: the setting groups side by side (two or three across).
         if (isTablet(context) && cards.length > 1)
@@ -511,9 +515,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     return PageShell(
       eyebrow: 'NowssB',
       title: 'Settings',
-      film: 'assets/video/subscription-bg.mp4',
-      usePageFilm: true,
-      quietFilm: true,
+      film: '',
+      light: true,
       onBack: () => Navigator.of(context).maybePop(),
       slivers: [
         SliverPadding(
@@ -540,14 +543,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF14171E),
+        backgroundColor: Colors.white,
         title: const EditableLabel(
             'app_settings.AppSettingsScreen', 'About NowssB',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+            style: TextStyle(color: kLightInk, fontWeight: FontWeight.w800)),
         content: const EditableLabel(
           'app_settings.AppSettingsScreen',
           'NowssB · Shabdapathy\nNatural Origin Word Science\nVersion 9.5.0\n\nnowssb.com',
-          style: TextStyle(color: Color(0xE6FFFFFF), height: 1.45),
+          style: TextStyle(color: kLightInk, height: 1.45),
         ),
         actions: [
           TextButton(
@@ -585,14 +588,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF14171E),
+        backgroundColor: Colors.white,
         title: const EditableLabel(
             'app_settings.DeleteAccount', 'Delete your account?',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+            style: TextStyle(color: kLightInk, fontWeight: FontWeight.w800)),
         content: const EditableLabel(
           'app_settings.DeleteAccount',
           'Your profile, practice data, wishlist, notifications and sign-in are erased. Purchases and plans cannot be restored afterwards; cancel any Google Play subscription in the Play Store first. This cannot be undone.',
-          style: TextStyle(color: Color(0xB3FFFFFF), height: 1.45),
+          style: TextStyle(color: kLightMuted, height: 1.45),
         ),
         actions: [
           TextButton(
@@ -662,15 +665,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF14171E),
+        backgroundColor: Colors.white,
         title: const EditableLabel(
             'app_settings.AppSettingsScreen', 'Clear practice history?',
-            style: TextStyle(color: Colors.white)),
+            style: TextStyle(color: kLightInk)),
         content: const EditableLabel(
           'app_settings.AppSettingsScreen',
           'Session logs will be removed. This cannot be undone.',
-          style: TextStyle(color: Color(0xB3FFFFFF)),
-        ),
+          style: TextStyle(color: kLightMuted)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -706,12 +708,12 @@ class _SignOutDialog extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
             child: Material(
-              color: const Color(0xE6101014),
+              color: Colors.white,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: const Color(0x33FFFFFF)),
+                  border: Border.all(color: kLightLine),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -720,7 +722,7 @@ class _SignOutDialog extends StatelessWidget {
                       width: 56,
                       height: 56,
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        color: kLightSageSoft,
                         shape: BoxShape.circle,
                       ),
                       child:
@@ -731,7 +733,7 @@ class _SignOutDialog extends StatelessWidget {
                       'app_settings.SignOutDialog',
                       'Sign out?',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: kLightInk,
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
                       ),
@@ -741,13 +743,13 @@ class _SignOutDialog extends StatelessWidget {
                       'app_settings.SignOutDialog',
                       'You will need to choose an account the next time you sign in.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xB3FFFFFF), height: 1.4),
+                      style: TextStyle(color: kLightMuted, height: 1.4),
                     ),
                     const SizedBox(height: 18),
                     SizedBox(
                       width: double.infinity,
                       child: Material(
-                        color: Colors.white,
+                        color: kLightInk,
                         borderRadius: BorderRadius.circular(999),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(999),
@@ -759,7 +761,7 @@ class _SignOutDialog extends StatelessWidget {
                               'Sign out',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: Colors.black,
+                                color: Colors.white,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -773,7 +775,7 @@ class _SignOutDialog extends StatelessWidget {
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                         child: Material(
-                          color: const Color(0x22FFFFFF),
+                          color: kLightCard,
                           child: InkWell(
                             onTap: () => Navigator.pop(context, false),
                             child: Container(
@@ -783,13 +785,13 @@ class _SignOutDialog extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(999),
                                 border:
-                                    Border.all(color: const Color(0x55FFFFFF)),
+                                    Border.all(color: kLightLine),
                               ),
                               child: const EditableLabel(
                                 'app_settings.SignOutDialog',
                                 'Stay signed in',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: kLightInk,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),

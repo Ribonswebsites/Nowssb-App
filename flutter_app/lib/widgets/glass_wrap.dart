@@ -28,6 +28,7 @@ library;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'glass_list_card.dart';
 
 import 'hero_glass.dart';
 
@@ -61,6 +62,20 @@ class GlassWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
+    if (SettingsLightScope.of(context)) {
+      return Padding(
+        padding: margin,
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: kLightCard,
+            borderRadius: r,
+            border: Border.all(color: kLightLine),
+          ),
+          child: child,
+        ),
+      );
+    }
     return Padding(
       padding: margin,
       child: DecoratedBox(

@@ -74,7 +74,7 @@ class _FashionPlusScreenState extends State<FashionPlusScreen> {
     if (widget.mode != FashionPlusMode.all) {
       final video = widget.mode == FashionPlusMode.background;
       return PageShell(
-        quietFilm: true,
+        light: true,
         eyebrow: 'NowssB Plus',
         title: video ? 'Background' : 'Start art',
         film: 'assets/video/fashion-plus-bg-6.mp4',
@@ -110,7 +110,7 @@ class _FashionPlusScreenState extends State<FashionPlusScreen> {
         'plus',
         r27PlusGuide,
         PageShell(
-          quietFilm: true,
+          light: true,
           eyebrow: 'NowssB Plus',
           title: 'Motion',
           film: 'assets/video/fashion-plus-bg-6.mp4',
@@ -203,7 +203,7 @@ class _Switch extends StatelessWidget {
             trailing: Switch(
               value: currentOn,
               onChanged: onChanged,
-              activeThumbColor: NwsbColors.goldLight,
+              activeThumbColor: Colors.white, activeTrackColor: kLightSage,
             ),
           ),
         );
@@ -230,9 +230,9 @@ class _BackgroundChooser extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0x0FFFFFFF),
+            color: kLightCard,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0x1FFFFFFF)),
+            border: Border.all(color: kLightLine),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,7 +244,7 @@ class _BackgroundChooser extends StatelessWidget {
                     ? 'Start art'
                     : 'Background when motion is off',
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: kLightInk,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -255,7 +255,7 @@ class _BackgroundChooser extends StatelessWidget {
                     ? 'This video plays behind every page.'
                     : 'Choose one still for every page, or keep default black.',
                 style: const TextStyle(
-                  color: Color(0x99FFFFFF),
+                  color: kLightMuted,
                   fontSize: 11.5,
                   height: 1.4,
                 ),
@@ -327,9 +327,9 @@ class _Cost extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0x0FFFFFFF),
+        color: kLightCard,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0x14FFFFFF)),
+        border: Border.all(color: kLightLine),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,7 +337,7 @@ class _Cost extends StatelessWidget {
           Icon(
             Icons.battery_saver_outlined,
             size: 16,
-            color: NwsbColors.goldLight,
+            color: kLightSage,
           ),
           SizedBox(width: 12),
           Expanded(
@@ -347,7 +347,7 @@ class _Cost extends StatelessWidget {
               'battery lasts.',
               style: TextStyle(
                 fontSize: 12,
-                color: Color(0x99FFFFFF),
+                color: kLightMuted,
                 height: 1.55,
               ),
             ),

@@ -253,7 +253,16 @@ class Settings extends ChangeNotifier {
   String get navShape => _navShape;
   String get navColor => _navColor;
   String get navCorner => _navCorner;
-  List<String> get navSlots => List.unmodifiable(_navSlots);
+  /// Shortcuts that did nothing when tapped (they only reopened Quick
+  /// access) are dropped from saved bars too.
+  static const deadNavSlots = {'wordscience', 'search', 'chat', 'ai', 'streak', 'everything', 'routines'};
+
+  List<String> get navSlots {
+    final live = [for (final id in _navSlots) if (!deadNavSlots.contains(id)) id];
+    return List.unmodifiable(live.isEmpty
+        ? const ['connect', 'practice', 'library', 'store', 'profile']
+        : live);
+  }
 
   /// Fashion hero look — part082.js `heroStyle()`.
   String get heroStyle => _heroStyle;

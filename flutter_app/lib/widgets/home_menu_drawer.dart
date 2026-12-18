@@ -10,8 +10,6 @@ library;
 import '../shell/tablet.dart';
 import 'package:flutter/material.dart';
 
-import '../media/nwsb_video.dart';
-import '../media/video_pool.dart';
 import '../theme/tokens.dart';
 import 'app_destinations.dart';
 import 'glass_list_card.dart';
@@ -122,32 +120,22 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
             .where((d) => d.matches(_q))
             .toList();
 
-    return Material(
-      color: Colors.transparent,
+    return SettingsLightScope(
+      child: Material(
+      color: Colors.white,
       child: SizedBox.expand(
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const Positioned.fill(
-              child: NwsbVideo(
-                asset: 'assets/video/subscription-bg.mp4',
-                priority: ClipPriority.decoration,
-                autoplay: true,
-                loop: true,
-                fit: BoxFit.cover,
-                slot: 'home_menu_drawer.HomeMenuDrawer',
-              ),
-            ),
-            // Quieter film: the cards lead, the purple sits behind them.
-            const Positioned.fill(child: QuietFilmVeil()),
+            const Positioned.fill(child: ColoredBox(color: Colors.white)),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
                   padding: EdgeInsets.fromLTRB(12, top + 10, 16, 14),
                   decoration: const BoxDecoration(
-                    color: Color(0x66060C18),
-                    border: Border(bottom: BorderSide(color: Color(0x12FFFFFF))),
+                    color: Colors.white,
+                    border: Border(bottom: BorderSide(color: kLightLine)),
                   ),
                   child: Row(
                     children: [
@@ -163,7 +151,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
                                   fontSize: 10,
                                   letterSpacing: 1.2,
                                   fontWeight: FontWeight.w700,
-                                  color: NwsbColors.goldLight,
+                                  color: kLightSage,
                                 ),
                               ),
                               TextSpan(text: '  '),
@@ -172,7 +160,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
-                                  color: Colors.white,
+                                  color: kLightInk,
                                 ),
                               ),
                             ],
@@ -196,7 +184,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
                           padding: const EdgeInsets.symmetric(vertical: 28),
                           child: Text('Nothing called "$_q" in NowssB.',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: kGlassMuted, fontSize: 13)),
+                              style: const TextStyle(color: kLightMuted, fontSize: 13)),
                         ),
                       for (final d in all)
                         GlassItemCard(
@@ -216,7 +204,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
                             fontSize: 9,
                             fontWeight: FontWeight.w300,
                             letterSpacing: 3,
-                            color: Color(0x4DFFFFFF),
+                            color: kLightMuted,
                           ),
                         ),
                       ),
@@ -228,6 +216,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -246,8 +235,9 @@ class _BackBtn extends StatelessWidget {
         width: 42,
         height: 42,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: kLightCard,
           shape: BoxShape.circle,
+          border: Border.all(color: kLightLine),
           boxShadow: light
               ? const [
                   BoxShadow(

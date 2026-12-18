@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import '../../widgets/glass_list_card.dart';
 
 import '../../admin/layout/layout_sections.dart';
 import '../../admin/template/editable.dart';
@@ -16,8 +17,8 @@ import 'notif_prefs.dart';
 import 'notif_scheduler.dart';
 import 'package:nowssb/data/app_haptics.dart';
 
-const _gold = Color(0xFFE8D5A3);
-const _muted = Color(0x99FFFFFF);
+const _gold = kLightSage;
+const _muted = kLightMuted;
 
 String _fmt(BuildContext context, int minute) =>
     TimeOfDay(hour: minute ~/ 60, minute: minute % 60).format(context);
@@ -73,6 +74,7 @@ class _NotifPreferencesScreenState extends State<NotifPreferencesScreen> {
       eyebrow: 'What reaches you',
       title: 'Preferences',
       film: 'assets/video/hero-bg.mp4',
+      light: true,
       onBack: () => Navigator.of(context).maybePop(),
       slivers: [
         SliverPadding(
@@ -108,7 +110,7 @@ class _Head extends StatelessWidget {
         padding: const EdgeInsets.only(left: 4, top: 18, bottom: 8),
         child: Text(
           label.toUpperCase(),
-          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 2, color: Color(0x99E8D5A3)),
+          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 2, color: kLightSage),
         ),
       );
 }
@@ -135,7 +137,7 @@ class _Row extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     DefaultTextStyle.merge(
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: kLightInk),
                       child: title,
                     ),
                     const SizedBox(height: 2),
@@ -160,11 +162,11 @@ class _TimePill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0x1AE8D5A3),
+          color: kLightSageSoft,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: const Color(0x4DE8D5A3)),
+          border: Border.all(color: kLightLine),
         ),
-        child: Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: NwsbColors.goldLight)),
+        child: Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kLightInk)),
       );
 }
 
@@ -199,7 +201,7 @@ class _TimingCard extends StatelessWidget {
                     : 'Off — notifications may sound at any hour',
                 trailing: Switch(
                   value: prefs.quietOn,
-                  activeThumbColor: _gold,
+                  activeThumbColor: Colors.white, activeTrackColor: kLightSage,
                   onChanged: (v) {
                     AppHaptics.light();
                     prefs.setQuiet(on: v);
@@ -257,7 +259,7 @@ class _GroupCard extends StatelessWidget {
                   sub: c.sub,
                   trailing: Switch(
                     value: prefs.isOn(c),
-                    activeThumbColor: _gold,
+                    activeThumbColor: Colors.white, activeTrackColor: kLightSage,
                     onChanged: (v) {
                       AppHaptics.light();
                       prefs.setOn(c, v);

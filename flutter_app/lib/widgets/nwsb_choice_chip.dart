@@ -11,6 +11,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'glass_list_card.dart';
 
 import '../theme/contrast.dart';
 import '../theme/tokens.dart';
@@ -44,21 +45,28 @@ class NwsbChoiceChip extends StatelessWidget {
   static Color text(bool selected) => selected ? selectedText : unselectedText;
 
   @override
-  Widget build(BuildContext context) => ChoiceChip(
+  Widget build(BuildContext context) {
+    final light = SettingsLightScope.of(context);
+    Color f(bool sel) => light
+        ? (sel ? kLightSage : Colors.white)
+        : fill(sel);
+    Color t(bool sel) => light ? (sel ? Colors.white : kLightInk) : text(sel);
+    return ChoiceChip(
         label: label,
         selected: selected,
         onSelected: onSelected,
         showCheckmark: showCheckmark,
-        checkmarkColor: selectedText,
+        checkmarkColor: light ? Colors.white : selectedText,
         color: WidgetStateProperty.resolveWith(
-            (s) => fill(s.contains(WidgetState.selected))),
+            (s) => f(s.contains(WidgetState.selected))),
         surfaceTintColor: Colors.transparent,
-        side: const BorderSide(color: border),
+        side: BorderSide(color: light ? kLightLine : border),
         shape: const StadiumBorder(),
         labelStyle: TextStyle(
-          color: text(selected),
+          color: t(selected),
           fontSize: fontSize,
           fontWeight: FontWeight.w700,
         ),
       );
+  }
 }
