@@ -120,6 +120,35 @@ void main() {
     expect(Settings.instance.homeBgImageIndex, -1);
   });
 
+  testWidgets('White waves poster and Dark waves stay clearly different', (t) async {
+    // Ribon, Dec 18: the "White waves" tiles were nearly black, like Dark
+    // waves. The White waves picture must stay bright (average brightness
+    // above 190 of 255) so it can never slip back to black.
+    Future<double> meanLuma(String asset) async {
+      final bytes = File(asset).readAsBytesSync();
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      final data =
+          await frame.image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      final px = data!.buffer.asUint8List();
+      var sum = 0.0;
+      var n = 0;
+      for (var i = 0; i < px.length; i += 4) {
+        sum += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+        n++;
+      }
+      return sum / n;
+    }
+
+    final white = (await t.runAsync(
+        () => meanLuma('assets/video/home-bg-white-poster.webp')))!;
+    final dark = (await t.runAsync(
+        () => meanLuma('assets/video/home-bg-mono-dark.webp')))!;
+    expect(white, greaterThan(190), reason: 'White waves poster brightness');
+    expect(white - dark, greaterThan(150),
+        reason: 'White waves must be clearly distinct from Dark waves');
+  });
+
   testWidgets('picker lists every video and picture, tap applies and saves',
       (t) async {
     await _pump(
