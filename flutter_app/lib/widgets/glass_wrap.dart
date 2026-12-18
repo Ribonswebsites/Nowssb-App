@@ -62,6 +62,20 @@ class GlassWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
+    if (SettingsNeutralScope.of(context)) {
+      return Padding(
+        padding: margin,
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: kNeutralCard,
+            borderRadius: r,
+            border: Border.all(color: kNeutralLine),
+          ),
+          child: child,
+        ),
+      );
+    }
     if (SettingsLightScope.of(context)) {
       return Padding(
         padding: margin,

@@ -121,6 +121,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
             .toList();
 
     return SettingsLightScope(
+      child: SettingsNeutralScope(
       child: Material(
       color: Colors.white,
       child: SizedBox.expand(
@@ -135,7 +136,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
                   padding: EdgeInsets.fromLTRB(12, top + 10, 16, 14),
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    border: Border(bottom: BorderSide(color: kLightLine)),
+                    border: Border(bottom: BorderSide(color: kNeutralLine)),
                   ),
                   child: Row(
                     children: [
@@ -151,7 +152,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
                                   fontSize: 10,
                                   letterSpacing: 1.2,
                                   fontWeight: FontWeight.w700,
-                                  color: kLightSage,
+                                  color: kNeutralPill,
                                 ),
                               ),
                               TextSpan(text: '  '),
@@ -160,7 +161,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
-                                  color: kLightInk,
+                                  color: kNeutralInk,
                                 ),
                               ),
                             ],
@@ -184,7 +185,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
                           padding: const EdgeInsets.symmetric(vertical: 28),
                           child: Text('Nothing called "$_q" in NowssB.',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: kLightMuted, fontSize: 13)),
+                              style: const TextStyle(color: kNeutralMuted, fontSize: 13)),
                         ),
                       for (final d in all)
                         GlassItemCard(
@@ -204,7 +205,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
                             fontSize: 9,
                             fontWeight: FontWeight.w300,
                             letterSpacing: 3,
-                            color: kLightMuted,
+                            color: kNeutralMuted,
                           ),
                         ),
                       ),
@@ -216,6 +217,7 @@ class _HomeMenuDrawerState extends State<HomeMenuDrawer> {
           ],
         ),
       ),
+    ),
     ),
     );
   }
@@ -235,9 +237,9 @@ class _BackBtn extends StatelessWidget {
         width: 42,
         height: 42,
         decoration: BoxDecoration(
-          color: kLightCard,
+          color: kNeutralCard,
           shape: BoxShape.circle,
-          border: Border.all(color: kLightLine),
+          border: Border.all(color: kNeutralLine),
           boxShadow: light
               ? const [
                   BoxShadow(

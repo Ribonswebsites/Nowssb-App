@@ -42,6 +42,7 @@ Future<T?> showSettingsChoiceSheet<T>({
       // Shrink-wrap the card so the dimmed barrier above it can receive
       // taps. Align expands to the full sheet height and swallows them.
       return SettingsLightScope(
+        child: SettingsNeutralScope(
         child: Padding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + bottom),
         child: IntrinsicHeight(
@@ -67,12 +68,13 @@ Future<T?> showSettingsChoiceSheet<T>({
                       : const Icon(
                           Icons.arrow_forward_ios_rounded,
                           size: 14,
-                          color: kLightMuted,
+                          color: kNeutralMuted,
                         ),
                 ),
             ],
           ),
         ),
+      ),
       ),
       );
     },
@@ -87,7 +89,7 @@ class _CurrentPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: kLightSage,
+        color: kNeutralPill,
         borderRadius: BorderRadius.circular(20),
       ),
       child:

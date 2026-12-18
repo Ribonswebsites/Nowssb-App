@@ -23,6 +23,7 @@ class NotificationsSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return PageShell(
       light: true,
+      neutral: true,
       eyebrow: 'What reaches you',
       title: 'Notifications',
       film: 'assets/video/hero-bg.mp4',
@@ -63,10 +64,10 @@ class NotificationsSettingsPage extends StatelessWidget {
                                     const EdgeInsets.symmetric(horizontal: 12),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: kLightSageSoft,
+                                  color: kNeutralIconBg,
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
-                                      color: kLightLine),
+                                      color: kNeutralLine),
                                 ),
                                 child: const EditableLabel('notifications_settings.NotificationsSettingsPage',
                                   'CLEAR ALL',
@@ -74,7 +75,7 @@ class NotificationsSettingsPage extends StatelessWidget {
                                     fontSize: 9,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 1.4,
-                                    color: kLightSage,
+                                    color: kNeutralPill,
                                   ),
                                 ),
                               ),
@@ -164,7 +165,7 @@ class _SecHead extends StatelessWidget {
               fontSize: 9,
               fontWeight: FontWeight.w700,
               letterSpacing: 2.4,
-              color: kLightMuted,
+              color: kNeutralMuted,
             ),
           ),
           const Spacer(),
@@ -183,9 +184,9 @@ class _SettingsEmpty extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 24),
       decoration: BoxDecoration(
-        color: kLightCard,
+        color: kNeutralCard,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: kLightLine),
+        border: Border.all(color: kNeutralLine),
       ),
       child: Column(
         children: [
@@ -200,7 +201,7 @@ class _SettingsEmpty extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: kLightInk,
+              color: kNeutralInk,
             ),
           ),
           const SizedBox(height: 6),
@@ -210,7 +211,7 @@ class _SettingsEmpty extends StatelessWidget {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w300,
-              color: kLightMuted,
+              color: kNeutralMuted,
               height: 1.6,
             ),
           ),
@@ -234,16 +235,16 @@ class _FeedList extends StatelessWidget {
     final shown = feed.length < _preview ? feed.length : _preview;
     return Container(
       decoration: BoxDecoration(
-        color: kLightCard,
+        color: kNeutralCard,
         borderRadius: BorderRadius.circular(18),
       ),
-      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: kLightLine),),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: kNeutralLine),),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
           for (var i = 0; i < shown; i++) ...[
             if (i > 0)
-              const Divider(height: 1, color: kLightLine),
+              const Divider(height: 1, color: kNeutralLine),
             _FeedRow(
               item: feed[i],
               label: store.labelOf(feed[i].type),
@@ -251,7 +252,7 @@ class _FeedList extends StatelessWidget {
             ),
           ],
           if (feed.length > shown) ...[
-            const Divider(height: 1, color: kLightLine),
+            const Divider(height: 1, color: kNeutralLine),
             InkWell(
               onTap: () => showNotificationsSheet(context),
               child: Padding(
@@ -264,11 +265,11 @@ class _FeedList extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: kLightSage,
+                          color: kNeutralPill,
                         ),
                       ),
                     ),
-                    const Icon(Icons.chevron_right, size: 18, color: kLightSage),
+                    const Icon(Icons.chevron_right, size: 18, color: kNeutralPill),
                   ],
                 ),
               ),
@@ -314,7 +315,7 @@ class _FeedRow extends StatelessWidget {
                           height: 7,
                           margin: const EdgeInsets.only(right: 7),
                           decoration: const BoxDecoration(
-                            color: kLightSage,
+                            color: kNeutralPill,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -326,8 +327,8 @@ class _FeedRow extends StatelessWidget {
                             fontWeight:
                                 item.read ? FontWeight.w600 : FontWeight.w700,
                             color: item.read
-                                ? kLightMuted
-                                : kLightInk,
+                                ? kNeutralMuted
+                                : kNeutralInk,
                           ),
                         ),
                       ),
@@ -340,7 +341,7 @@ class _FeedRow extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w300,
-                        color: kLightMuted,
+                        color: kNeutralMuted,
                         height: 1.5,
                       ),
                     ),
@@ -352,7 +353,7 @@ class _FeedRow extends StatelessWidget {
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.4,
-                      color: kLightMuted,
+                      color: kNeutralMuted,
                     ),
                   ),
                 ],
@@ -408,10 +409,10 @@ class _NtSwitch extends StatelessWidget {
         padding: const EdgeInsets.all(2),
         alignment: on ? Alignment.centerRight : Alignment.centerLeft,
         decoration: BoxDecoration(
-          color: on ? kLightSage : const Color(0xFFDDE2DB),
+          color: on ? kNeutralPill : const Color(0xFFE3E3E8),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: on ? kLightSage : kLightLine,
+            color: on ? kNeutralPill : kNeutralLine,
           ),
         ),
         child: Container(
@@ -438,7 +439,7 @@ class _EmptyBellPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = kLightMuted
+      ..color = kNeutralMuted
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round

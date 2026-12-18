@@ -68,7 +68,7 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
             children: [
               Text(title.toUpperCase(),
                   style: const TextStyle(
-                      color: kLightSage,
+                      color: kNeutralPill,
                       fontSize: 12,
                       letterSpacing: 2)),
               const SizedBox(height: 8),
@@ -76,9 +76,9 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
                 ListTile(
                   title: Text(option,
                       style: const TextStyle(
-                          color: kLightInk, letterSpacing: .8)),
+                          color: kNeutralInk, letterSpacing: .8)),
                   trailing: option.toLowerCase() == current.toLowerCase()
-                      ? const Icon(Icons.check, color: kLightSage)
+                      ? const Icon(Icons.check, color: kNeutralPill)
                       : null,
                   onTap: () {
                     onPick(option);
@@ -100,6 +100,7 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
     // Clean white settings page, no video behind (Ribon, Dec 18).
     return PageShell(
       light: true,
+      neutral: true,
       eyebrow: 'Player',
       title: 'Player Settings',
       film: '',

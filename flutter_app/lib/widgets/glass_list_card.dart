@@ -22,6 +22,27 @@ class SettingsLightScope extends InheritedWidget {
   bool updateShouldNotify(SettingsLightScope oldWidget) => false;
 }
 
+/// Settings, the hamburger menu and the Settings sub-pages use the clean
+/// white, neutral grey and crisp black look of Profile and NowssB Earn
+/// (Ribon, Dec 18: "why it's Green??"). Inside this scope the light cards
+/// draw with no sage green at all. Zen Plus keeps its own look.
+class SettingsNeutralScope extends InheritedWidget {
+  const SettingsNeutralScope({super.key, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SettingsNeutralScope>() != null;
+
+  @override
+  bool updateShouldNotify(SettingsNeutralScope oldWidget) => false;
+}
+
+const kNeutralCard = Color(0xFFF6F7F8);
+const kNeutralInk = Color(0xFF111111);
+const kNeutralMuted = Color(0xFF55555B);
+const kNeutralLine = Color(0xFFE6E6EA);
+const kNeutralIconBg = Color(0xFFEFEFF2);
+const kNeutralPill = Color(0xFF111111);
+
 const kLightCard = Color(0xFFF6F7F5);
 const kLightInk = Color(0xFF1B1F1C);
 const kLightMuted = Color(0xFF5F6B61);
@@ -58,6 +79,7 @@ class GlassListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (SettingsNeutralScope.of(context)) return _neutral();
     if (SettingsLightScope.of(context)) return _light();
     return Padding(
       padding: margin,
@@ -115,6 +137,72 @@ class GlassListCard extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Clean white / neutral grey card: no coloured header band.
+  Widget _neutral() {
+    return Padding(
+      padding: margin,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: kNeutralCard,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: kNeutralLine),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+              child: Row(children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(color: kNeutralIconBg, shape: BoxShape.circle),
+                  child: Icon(icon, size: 20, color: kNeutralInk),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(overline.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: kNeutralMuted, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
+                    const SizedBox(height: 2),
+                    EditableLabel('glass_list_card.GlassListCard', title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: kNeutralInk, fontSize: 20, fontWeight: FontWeight.w800, height: 1.15)),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 3),
+                      Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: kNeutralMuted, fontSize: 12, height: 1.3)),
+                    ],
+                  ]),
+                ),
+                if (trailing != null) trailing!,
+              ]),
+            ),
+            if (children.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < children.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 8),
+                      children[i],
+                    ],
+                  ],
+                ),
+              )
+            else
+              const SizedBox(height: 10),
+          ],
         ),
       ),
     );
@@ -209,6 +297,7 @@ class GlassTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (SettingsNeutralScope.of(context)) return _neutral();
     if (SettingsLightScope.of(context)) return _light();
     final ink = danger ? const Color(0xFFF87171) : Colors.white;
     return Material(
@@ -254,6 +343,50 @@ class GlassTile extends StatelessWidget {
     );
   }
 
+
+  Widget _neutral() {
+    final ink = danger ? const Color(0xFFB3261E) : kNeutralInk;
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: kNeutralLine),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
+          child: Row(children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: const BoxDecoration(color: kNeutralIconBg, shape: BoxShape.circle),
+              child: Icon(icon, size: 18, color: danger ? const Color(0xFFB3261E) : kNeutralInk),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                EditableLabel('glass_list_card.GlassTile', title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: ink, fontSize: 15, fontWeight: FontWeight.w700)),
+                if (sub != null && sub!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(sub!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: kNeutralMuted, fontSize: 12, height: 1.25)),
+                ],
+              ]),
+            ),
+            const SizedBox(width: 8),
+            trailing ?? Icon(Icons.arrow_forward_ios_rounded, size: 14, color: danger ? const Color(0x99B3261E) : kNeutralMuted),
+          ]),
+        ),
+      ),
+    );
+  }
 
   Widget _light() {
     final ink = danger ? const Color(0xFFB3261E) : kLightInk;
@@ -365,6 +498,50 @@ class GlassSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (SettingsNeutralScope.of(context)) {
+      return Container(
+        height: 50,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: kNeutralCard,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: kNeutralLine),
+        ),
+        child: Row(children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: const BoxDecoration(color: kNeutralIconBg, shape: BoxShape.circle),
+            child: const Icon(Icons.search_rounded, size: 20, color: kNeutralInk),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              key: const ValueKey('glass-search'),
+              controller: controller,
+              style: const TextStyle(color: kNeutralInk, fontSize: 15),
+              cursorColor: kNeutralInk,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                hintText: hint,
+                hintStyle: const TextStyle(color: kNeutralMuted, fontSize: 14),
+              ),
+            ),
+          ),
+          ListenableBuilder(
+            listenable: controller,
+            builder: (_, __) => controller.text.isEmpty
+                ? const SizedBox(width: 8)
+                : IconButton(
+                    onPressed: controller.clear,
+                    icon: const Icon(Icons.close_rounded, color: kNeutralMuted, size: 18),
+                  ),
+          ),
+        ]),
+      );
+    }
     if (SettingsLightScope.of(context)) {
       return Container(
         height: 50,

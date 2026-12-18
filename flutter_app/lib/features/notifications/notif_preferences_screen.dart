@@ -17,8 +17,8 @@ import 'notif_prefs.dart';
 import 'notif_scheduler.dart';
 import 'package:nowssb/data/app_haptics.dart';
 
-const _gold = kLightSage;
-const _muted = kLightMuted;
+const _gold = kNeutralPill;
+const _muted = kNeutralMuted;
 
 String _fmt(BuildContext context, int minute) =>
     TimeOfDay(hour: minute ~/ 60, minute: minute % 60).format(context);
@@ -75,6 +75,7 @@ class _NotifPreferencesScreenState extends State<NotifPreferencesScreen> {
       title: 'Preferences',
       film: 'assets/video/hero-bg.mp4',
       light: true,
+      neutral: true,
       onBack: () => Navigator.of(context).maybePop(),
       slivers: [
         SliverPadding(
@@ -110,7 +111,7 @@ class _Head extends StatelessWidget {
         padding: const EdgeInsets.only(left: 4, top: 18, bottom: 8),
         child: Text(
           label.toUpperCase(),
-          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 2, color: kLightSage),
+          style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 2, color: kNeutralPill),
         ),
       );
 }
@@ -137,7 +138,7 @@ class _Row extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     DefaultTextStyle.merge(
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: kLightInk),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: kNeutralInk),
                       child: title,
                     ),
                     const SizedBox(height: 2),
@@ -162,11 +163,11 @@ class _TimePill extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: kLightSageSoft,
+          color: kNeutralIconBg,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: kLightLine),
+          border: Border.all(color: kNeutralLine),
         ),
-        child: Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kLightInk)),
+        child: Text(value, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kNeutralInk)),
       );
 }
 
@@ -201,7 +202,7 @@ class _TimingCard extends StatelessWidget {
                     : 'Off — notifications may sound at any hour',
                 trailing: Switch(
                   value: prefs.quietOn,
-                  activeThumbColor: Colors.white, activeTrackColor: kLightSage,
+                  activeThumbColor: Colors.white, activeTrackColor: kNeutralPill,
                   onChanged: (v) {
                     AppHaptics.light();
                     prefs.setQuiet(on: v);
@@ -259,7 +260,7 @@ class _GroupCard extends StatelessWidget {
                   sub: c.sub,
                   trailing: Switch(
                     value: prefs.isOn(c),
-                    activeThumbColor: Colors.white, activeTrackColor: kLightSage,
+                    activeThumbColor: Colors.white, activeTrackColor: kNeutralPill,
                     onChanged: (v) {
                       AppHaptics.light();
                       prefs.setOn(c, v);

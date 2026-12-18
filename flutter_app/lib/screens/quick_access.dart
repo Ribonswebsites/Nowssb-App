@@ -181,6 +181,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
     // cards like Notifications / Fashion Plus / Settings.
     return PageShell(
       light: true,
+      neutral: true,
       eyebrow: 'Your nav',
       title: 'Quick access',
       film: 'assets/video/hero-bg.mp4',
@@ -274,7 +275,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                             const EditableLabel('quick_access.QuickAccessScreen',
                               'Up to five destinations plus a + slot. Tap a black tile to remove it. Tap + to open the available set in a separate panel.',
                               style: TextStyle(
-                                color: kLightMuted,
+                                color: kNeutralMuted,
                                 fontSize: 11,
                                 height: 1.5,
                               ),
@@ -304,7 +305,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                                   TextButton(
                                     onPressed: _closePicker,
                                     style: TextButton.styleFrom(
-                                      foregroundColor: kLightInk,
+                                      foregroundColor: kNeutralInk,
                                       visualDensity: VisualDensity.compact,
                                     ),
                                     child: const EditableLabel('quick_access.QuickAccessScreen', 'Close'),
@@ -315,7 +316,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                               const EditableLabel('quick_access.QuickAccessScreen',
                                 'Pick a shortcut to add here.',
                                 style: TextStyle(
-                                  color: kLightMuted,
+                                  color: kNeutralMuted,
                                   fontSize: 11,
                                   height: 1.45,
                                 ),
@@ -340,7 +341,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                           icon: const Icon(Icons.check),
                           label: const EditableLabel('quick_access.QuickAccessScreen', 'Apply Changes'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: kLightSage,
+                            backgroundColor: kNeutralPill,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(18),
@@ -372,12 +373,12 @@ class _ResetPill extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(21),
-          color: kLightCard,
-          border: Border.all(color: kLightLine),
+          color: kNeutralCard,
+          border: Border.all(color: kNeutralLine),
         ),
         child: const EditableLabel('quick_access.TopBar',
           'Reset',
-          style: TextStyle(color: kLightInk, fontWeight: FontWeight.w700),
+          style: TextStyle(color: kNeutralInk, fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -394,9 +395,9 @@ class _GlassCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
       decoration: BoxDecoration(
-        color: kLightCard,
+        color: kNeutralCard,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: kLightLine),
+        border: Border.all(color: kNeutralLine),
       ),
       child: child,
     );
@@ -422,7 +423,7 @@ class _SecLabel extends StatelessWidget {
           text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: kLightInk, fontSize: 18, fontWeight: FontWeight.w800),
+          style: const TextStyle(color: kNeutralInk, fontSize: 18, fontWeight: FontWeight.w800),
         ),
       ),
     ]);
@@ -454,16 +455,16 @@ class _Options extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
-              color: on ? kLightSage : Colors.white,
+              color: on ? kNeutralPill : Colors.white,
               borderRadius: BorderRadius.circular(99),
               border: Border.all(
-                color: on ? kLightSage : kLightLine,
+                color: on ? kNeutralPill : kNeutralLine,
               ),
             ),
             child: Text(
               e.value,
               style: TextStyle(
-                color: on ? Colors.white : kLightInk,
+                color: on ? Colors.white : kNeutralInk,
                 fontSize: 12,
                 fontWeight: on ? FontWeight.w700 : FontWeight.w600,
               ),
@@ -701,9 +702,9 @@ class _PoolCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
       decoration: BoxDecoration(
-        color: kLightSageSoft,
+        color: kNeutralIconBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: kLightLine),
+        border: Border.all(color: kNeutralLine),
         boxShadow: const [
           BoxShadow(
             color: Color(0x88000000),
@@ -738,7 +739,7 @@ class _FeatureGrid extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 8),
         child: EditableLabel('quick_access.FeatureGrid',
           'All features are in your nav',
-          style: TextStyle(color: kLightMuted, fontSize: 12),
+          style: TextStyle(color: kNeutralMuted, fontSize: 12),
         ),
       );
     }

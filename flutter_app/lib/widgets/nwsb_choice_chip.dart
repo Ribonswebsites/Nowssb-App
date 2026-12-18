@@ -46,21 +46,26 @@ class NwsbChoiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final light = SettingsLightScope.of(context);
-    Color f(bool sel) => light
+    final neutral = SettingsNeutralScope.of(context);
+    final light = SettingsLightScope.of(context) && !neutral;
+    Color f(bool sel) => neutral
+        ? (sel ? kNeutralPill : Colors.white)
+        : light
         ? (sel ? kLightSage : Colors.white)
         : fill(sel);
-    Color t(bool sel) => light ? (sel ? Colors.white : kLightInk) : text(sel);
+    Color t(bool sel) => neutral
+        ? (sel ? Colors.white : kNeutralInk)
+        : light ? (sel ? Colors.white : kLightInk) : text(sel);
     return ChoiceChip(
         label: label,
         selected: selected,
         onSelected: onSelected,
         showCheckmark: showCheckmark,
-        checkmarkColor: light ? Colors.white : selectedText,
+        checkmarkColor: (light || neutral) ? Colors.white : selectedText,
         color: WidgetStateProperty.resolveWith(
             (s) => f(s.contains(WidgetState.selected))),
         surfaceTintColor: Colors.transparent,
-        side: BorderSide(color: light ? kLightLine : border),
+        side: BorderSide(color: neutral ? kNeutralLine : light ? kLightLine : border),
         shape: const StadiumBorder(),
         labelStyle: TextStyle(
           color: t(selected),

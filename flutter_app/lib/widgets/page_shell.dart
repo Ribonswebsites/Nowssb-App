@@ -39,11 +39,16 @@ class PageShell extends StatefulWidget {
     this.fashionDim = false,
     this.quietFilm = false,
     this.light = false,
+    this.neutral = false,
   });
 
   /// Settings pages: plain white background, no video, dark title, and the
   /// light card scope for everything inside (Ribon, Dec 18).
   final bool light;
+
+  /// Settings and its sub-pages: the clean white, neutral grey and black look
+  /// with no sage green (Ribon, Dec 18). Implies [light].
+  final bool neutral;
 
   /// Menu and Settings: a darker veil so the film sits quietly behind cards.
   final bool quietFilm;
@@ -103,10 +108,10 @@ class _PageShellState extends State<PageShell> {
   @override
   Widget build(BuildContext context) {
     final page = Scaffold(
-      backgroundColor: widget.light ? Colors.white : NwsbColors.deep,
+      backgroundColor: (widget.light || widget.neutral) ? Colors.white : NwsbColors.deep,
       body: Stack(
         children: [
-          if (widget.light)
+          if (widget.light || widget.neutral)
             const Positioned.fill(child: ColoredBox(color: Colors.white))
           else
           Positioned.fill(
@@ -121,13 +126,13 @@ class _PageShellState extends State<PageShell> {
                   )
                 : (widget.background ?? const AppBackdrop()),
           ),
-          if (widget.quietFilm && !widget.light)
+          if (widget.quietFilm && !(widget.light || widget.neutral))
             const Positioned.fill(child: QuietFilmVeil()),
-          if (widget.fashionDim && !widget.light)
+          if (widget.fashionDim && !(widget.light || widget.neutral))
             const Positioned.fill(child: FashionBgDimOverlay()),
           // Fashion-home #fpBgVeil language so AppBackdrop / page film reads
           // clearly — never the old solid lid that hid the video.
-          if (widget.light)
+          if (widget.light || widget.neutral)
             const SizedBox.shrink()
           else if (widget.usePageFilm)
             const Positioned.fill(
@@ -209,9 +214,11 @@ class _PageShellState extends State<PageShell> {
                                   width: 42,
                                   height: 42,
                                   decoration: BoxDecoration(
-                                    color: widget.light ? kLightCard : Colors.white,
+                                    color: widget.neutral ? kNeutralCard : widget.light ? kLightCard : Colors.white,
                                     shape: BoxShape.circle,
-                                    border: widget.light
+                                    border: widget.neutral
+                                        ? Border.all(color: kNeutralLine)
+                                        : widget.light
                                         ? Border.all(color: kLightLine)
                                         : null,
                                   ),
@@ -233,7 +240,9 @@ class _PageShellState extends State<PageShell> {
                                         fontSize: 10,
                                         letterSpacing: 3,
                                         fontWeight: FontWeight.w700,
-                                        color: widget.light
+                                        color: widget.neutral
+                                            ? kNeutralMuted
+                                            : widget.light
                                             ? kLightSage
                                             : NwsbColors.gold,
                                       ),
@@ -255,7 +264,9 @@ class _PageShellState extends State<PageShell> {
                                       style: TextStyle(
                                         fontSize: 28,
                                         fontWeight: FontWeight.w800,
-                                        color: widget.light
+                                        color: widget.neutral
+                                            ? kNeutralInk
+                                            : widget.light
                                             ? kLightInk
                                             : Colors.white,
                                         height: 1.1,
@@ -273,7 +284,9 @@ class _PageShellState extends State<PageShell> {
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,
-                                        color: widget.light
+                                        color: widget.neutral
+                                            ? kNeutralMuted
+                                            : widget.light
                                             ? kLightMuted
                                             : const Color(0xCCFFFFFF),
                                         height: 1.2,
@@ -368,6 +381,9 @@ class _PageShellState extends State<PageShell> {
         ],
       ),
     );
+    if (widget.neutral) {
+      return SettingsLightScope(child: SettingsNeutralScope(child: page));
+    }
     return widget.light ? SettingsLightScope(child: page) : page;
   }
 }
