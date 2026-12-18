@@ -1,5 +1,7 @@
 // Dec 11: (1) the Player writes the stage ("Stage 2 of 3", any number of
-// stages) — removed from under the title on Dec 18, the stage lives in the artwork chip; (2) the "Want to know the meaning?" card that comes in above the
+// stages) — removed from under the title on Dec 18; the stage is now written
+// as plain "Stage 1" / "Stage 2" / "Stage 3" inside the artwork box where the
+// girl is, right above the Devanagari pill (Ribon, Dec 18); (2) the "Want to know the meaning?" card that comes in above the
 // Practice scores: opens a meaning when one exists, otherwise files a real
 // request (Firestore `requests`, kind 'meaning') and never pretends it was
 // sent; (3) with no teacher recordings the screens show their empty states.
@@ -127,10 +129,22 @@ void main() {
         reason: 'no "Stage n of m" text under the title');
   }
 
-  group('Player stage lives in the artwork chip only', () {
+  group('Player writes plain Stage n inside the artwork box', () {
+    void expectPlainStageInArtwork(WidgetTester t, int n) {
+      final label = find.byKey(const ValueKey('player-artwork-stage'));
+      expect(label, findsOneWidget, reason: 'plain "Stage $n" written inside the artwork box');
+      expect(t.widget<Text>(label).data, 'Stage $n');
+      final lr = t.getRect(label);
+      final art = t.getRect(find.byType(AspectRatio).first);
+      expect(art.contains(lr.center), isTrue, reason: 'inside the artwork box');
+      expect(find.textContaining(RegExp(r'Stage \d+ of \d+')), findsNothing,
+          reason: 'never "Stage n of m"');
+    }
+
     testWidgets('three stages: chip in the artwork, nothing under the title, follows the stage picked', (t) async {
       await openPlayer(t, _word('konnichiwa'));
       expectNoStagePillUnderTitle(t);
+      expectPlainStageInArtwork(t, 1);
       expect(find.byKey(const ValueKey('player-stages-chip')), findsOneWidget);
       for (final n in [1, 2, 3]) {
         expect(find.byKey(ValueKey('player-stage-badge-$n')), findsOneWidget);
@@ -141,20 +155,24 @@ void main() {
       expect(art.contains(chip.center), isTrue);
       await pickStage(t, 2);
       expectNoStagePillUnderTitle(t);
+      expectPlainStageInArtwork(t, 2);
       await pickStage(t, 3);
       expectNoStagePillUnderTitle(t);
+      expectPlainStageInArtwork(t, 3);
       await close(t);
     });
 
     testWidgets('two stages and six stages show no pill under the title either', (t) async {
       await openPlayer(t, _word('abu_dhabi'));
       expectNoStagePillUnderTitle(t);
+      expectPlainStageInArtwork(t, 1);
       expect(find.byKey(const ValueKey('player-stage-badge-2')), findsOneWidget);
       await close(t);
       await openPlayer(t, _word('manystages'));
       expectNoStagePillUnderTitle(t);
       await pickStage(t, 6);
       expectNoStagePillUnderTitle(t);
+      expectPlainStageInArtwork(t, 6);
       expect(find.byKey(const ValueKey('player-stage-badge-6')), findsOneWidget);
       await close(t);
     });
@@ -162,6 +180,7 @@ void main() {
     testWidgets('tablet player shows no pill under the title', (t) async {
       await openPlayer(t, _word('ohayo'), size: const Size(1280, 800));
       expectNoStagePillUnderTitle(t);
+      expectPlainStageInArtwork(t, 1);
       expect(find.byKey(const ValueKey('player-stages-chip')), findsOneWidget);
       await close(t);
     });
@@ -170,6 +189,7 @@ void main() {
       ContentStore.instance.debugSetLibrary([Word.from({'key': 'plain', 'word': 'Plain'})!]);
       await openPlayer(t, _word('plain'));
       expect(find.byKey(const ValueKey('player-stage-tag')), findsNothing);
+      expect(find.byKey(const ValueKey('player-artwork-stage')), findsNothing);
       await close(t);
     });
   });

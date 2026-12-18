@@ -3037,6 +3037,7 @@ class _VisualStage extends StatelessWidget {
                   onLike: onLike ?? () {},
                   embedded: true,
                   karaoke: karaoke,
+                  stage: stage,
                 ),
               ),
             ),
@@ -3110,12 +3111,11 @@ class _LevelPill extends StatelessWidget {
       child: DecoratedBox(
         decoration: _deco,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(8, all.isEmpty ? 6 : 4, all.isEmpty ? 12 : 5, all.isEmpty ? 6 : 4),
+          padding: EdgeInsets.fromLTRB(all.isEmpty ? 12 : 11, all.isEmpty ? 6 : 4, all.isEmpty ? 12 : 5, all.isEmpty ? 6 : 4),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const NwsbIcon(NwsbMarks.stages, size: 14, color: Color(0xFFE8D5A3)),
-              const SizedBox(width: 6),
+              // No target icon in the chip (Ribon, Dec 18: "svg ... put it normally").
               if (all.isEmpty)
                 const Text(
                   'Stages',
@@ -3754,6 +3754,7 @@ class _WordOverlay extends StatelessWidget {
     required this.onLike,
     this.embedded = false,
     this.karaoke,
+    this.stage,
   });
   final Word word;
   final Color accent;
@@ -3764,6 +3765,10 @@ class _WordOverlay extends StatelessWidget {
   final VoidCallback onLike;
   final bool embedded;
   final Widget? karaoke;
+
+  /// Teacher-recorded words: the stage in play, written as plain text
+  /// ("Stage 1") inside the artwork box, right above the Devanagari pill.
+  final int? stage;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -3812,6 +3817,28 @@ class _WordOverlay extends StatelessWidget {
               ),
             ],
           ),
+        ],
+        // Plain "Stage 1" / "Stage 2" / "Stage 3" inside the artwork box where
+        // the girl is: normal white text, no icon, no "of 3", no pill around
+        // it (Ribon, Dec 18: "put stage one in the box where the girl is").
+        if (stage != null) ...[
+          Text(
+            'Stage $stage',
+            key: const ValueKey('player-artwork-stage'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+              height: 1.2,
+              shadows: [
+                Shadow(color: Color(0xE6000000), blurRadius: 6, offset: Offset(0, 1)),
+                Shadow(color: Color(0x99000000), blurRadius: 14),
+              ],
+            ),
+          ),
+          const SizedBox(height: 2),
         ],
         if (karaoke != null) karaoke!,
         const SizedBox(height: 8),

@@ -1,7 +1,10 @@
 // Player (Ribon, Dec 18): the Devanagari pill over the girl keeps its text
 // dead-centre (upper matras and lower matras never pushed up or clipped), and
 // the duplicate "Stage 1 of 3" pill under the word title is gone — the stage
-// lives in the "Stage 1 2 3" chip inside the artwork box.
+// is written as plain "Stage 1" / "Stage 2" / "Stage 3" inside the artwork box
+// where the girl is, right above the Devanagari pill (no icon, no "of 3", no
+// pill around it).
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -188,7 +191,43 @@ void main() {
     expect(find.byKey(const ValueKey('player-stage-tag')), findsNothing);
     expect(find.textContaining(RegExp(r'^Stage \d+ of \d+$')), findsNothing);
     expect(find.byKey(const ValueKey('player-stages-chip')), findsOneWidget,
-        reason: 'stage stays in the artwork chip');
+        reason: 'stage selector chip stays in the artwork');
+  }
+
+  /// Plain "Stage n" inside the artwork box, centred right above the
+  /// Devanagari pill; nothing under the title.
+  void expectPlainStageInArtwork(WidgetTester t, int n, String reason) {
+    final label = find.byKey(const ValueKey('player-artwork-stage'));
+    expect(label, findsOneWidget, reason: '$reason: "Stage $n" written in the artwork');
+    expect(t.widget<Text>(label).data, 'Stage $n', reason: reason);
+    expect(find.text('Stage $n'), findsOneWidget, reason: '$reason: plain text only');
+    final lr = t.getRect(label);
+    final art = t.getRect(find.byType(AspectRatio).first);
+    expect(art.contains(lr.topLeft) && art.contains(lr.bottomRight - const Offset(0.1, 0.1)), isTrue,
+        reason: '$reason: inside the artwork box ($lr vs $art)');
+    if (find.byKey(const ValueKey('player-karaoke-pill')).evaluate().isNotEmpty) {
+      final pill = t.getRect(pillBox());
+      expect(lr.bottom, lessThanOrEqualTo(pill.top + 0.5), reason: '$reason: above the Devanagari pill');
+      expect(pill.top - lr.bottom, lessThan(24), reason: '$reason: right above the Devanagari pill');
+      expect((lr.center.dx - pill.center.dx).abs(), lessThan(2), reason: '$reason: centred over the pill');
+    }
+    // Below the artwork (under the word title) nothing says Stage.
+    for (final e in find.textContaining('Stage').evaluate()) {
+      final rr = (e.renderObject! as RenderBox).localToGlobal(Offset.zero);
+      expect(rr.dy >= art.bottom, isFalse, reason: '$reason: no stage text below the artwork');
+    }
+  }
+
+  Future<void> saveShot(WidgetTester t, String name) async {
+    final dir = Platform.environment['STAGE_SHOTS'];
+    if (dir == null || dir.isEmpty) return;
+    final ro = _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    await t.runAsync(() async {
+      final img = await ro.toImage(pixelRatio: _ratio);
+      final bytes = (await img.toByteData(format: ui.ImageByteFormat.png))!;
+      Directory(dir).createSync(recursive: true);
+      File('$dir/$name.png').writeAsBytesSync(bytes.buffer.asUint8List());
+    });
   }
 
   for (final c in [
@@ -203,7 +242,9 @@ void main() {
     testWidgets('${c.$1} stage ${c.$2}: Devanagari ink centred in its pill', (t) async {
       await openPlaying(t, c.$1, c.$2);
       expectNoStagePillUnderTitle(t);
+      expectPlainStageInArtwork(t, c.$2, '${c.$1} stage ${c.$2}');
       await expectInkCentred(t, '${c.$1} stage ${c.$2}');
+      await saveShot(t, '${c.$1}_stage${c.$2}');
       expect(t.takeException(), isNull);
       await close(t);
     });
@@ -213,7 +254,9 @@ void main() {
     for (final c in [('ohayo', 1), ('kudasai', 2)]) {
       await openPlaying(t, c.$1, c.$2, size: const Size(360, 780), scale: 1.3);
       expectNoStagePillUnderTitle(t);
+      expectPlainStageInArtwork(t, c.$2, '${c.$1} stage ${c.$2} 360px 1.3x');
       await expectInkCentred(t, '${c.$1} stage ${c.$2} 360px 1.3x');
+      await saveShot(t, '${c.$1}_stage${c.$2}_360_1.3x');
       expect(t.takeException(), isNull);
       await close(t);
     }
