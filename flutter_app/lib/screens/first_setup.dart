@@ -468,6 +468,10 @@ class _PageBody extends StatelessWidget {
     final w = MediaQuery.sizeOf(context).width;
     final side = w < 340 ? 20.0 : 28.0;
     final narrow = w < 380;
+    // Small phone with large text: tighter heading so the line under it
+    // is fully visible above the dots instead of waiting below the fold.
+    final mq = MediaQuery.of(context);
+    final tight = mq.size.height < 700 && mq.textScaler.scale(16) > 18;
     // Fills the page normally; on a small phone with large text, where the
     // heading and text need more room than is left, the page scrolls instead
     // of squeezing the picture or overflowing.
@@ -493,9 +497,9 @@ class _PageBody extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title,
-                          style: _dm(narrow ? 38 : 42, FontWeight.w700,
+                          style: _dm(tight ? 30 : (narrow ? 38 : 42), FontWeight.w700,
                               height: 1.12, spacing: -0.6)),
-                      const SizedBox(height: 16),
+                      SizedBox(height: tight ? 10 : 16),
                       Text(body,
                           style: _dm(narrow ? 15.5 : 16.5, FontWeight.w400,
                               height: 1.42)),
@@ -864,12 +868,16 @@ class _InputCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final tight = mq.size.height < 700 && mq.textScaler.scale(16) > 18;
     return Center(
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 26, 18, 22),
+            padding: tight
+                ? const EdgeInsets.fromLTRB(16, 14, 16, 14)
+                : const EdgeInsets.fromLTRB(18, 26, 18, 22),
             decoration: BoxDecoration(
               color: const Color(0xFFF5F3F1),
               borderRadius: BorderRadius.circular(28),
@@ -881,14 +889,14 @@ class _InputCard extends StatelessWidget {
               children: [
                 Center(
                   child: Container(
-                    width: 72,
-                    height: 72,
+                    width: tight ? 52 : 72,
+                    height: tight ? 52 : 72,
                     decoration: const BoxDecoration(
                         color: _ink, shape: BoxShape.circle),
-                    child: Icon(icon, size: 34, color: Colors.white),
+                    child: Icon(icon, size: tight ? 26 : 34, color: Colors.white),
                   ),
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: tight ? 12 : 22),
                 child,
                 if (error != null) ...[
                   const SizedBox(height: 10),
