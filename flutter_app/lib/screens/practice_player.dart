@@ -4487,12 +4487,12 @@ const kPlayerShuffleKey = 'nwsb_player_shuffle';
 
 String playerCoverArtFor(Word? word, int index) {
   if (word == null) return kNowssbPoster;
-  final poster = wordPosterFor(word.word);
-  if (poster != null) return poster;
-  final own = WordArt.instance.imageFor(word.word, word.img).trim();
-  if (own.isNotEmpty && !kPlayerThemeImages.contains(own)) return own;
-  return kNowssbPoster;
+  // Every word shows a poster in Ribon's official styling: its own bundled
+  // poster, or one drawn live in the same styling. Never a photo, a
+  // collection banner or an upload.
+  return wordPosterPath(word.word);
 }
+
 
 class _PracticeNotesSheet extends StatelessWidget {
   const _PracticeNotesSheet({

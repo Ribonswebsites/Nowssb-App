@@ -35,6 +35,8 @@ import 'slot_keys.dart';
 import 'slot_sheet.dart';
 import 'style_apply.dart';
 import 'ui_overrides.dart';
+import '../../data/word_posters.dart';
+import '../../widgets/word_poster_art.dart';
 
 /// Records that [key] was drawn (and in which section).
 void slotSeen(BuildContext context, String key, SlotType type, String def) {
@@ -436,7 +438,14 @@ class EditableImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A live-drawn word poster (word-poster:<WORD>) is never replaced.
+    if (isLivePoster(source)) return WordPosterArt(word: livePosterWord(source));
     UiScope.watch(context);
+    // A word poster always stays that word's poster: an admin upload or a
+    // saved word picture never swaps it for another picture.
+    if (source.startsWith('assets/word_posters/')) {
+      return _picture(source);
+    }
     final bound = word;
     if (bound != null && bound.isNotEmpty) {
       return ListenableBuilder(

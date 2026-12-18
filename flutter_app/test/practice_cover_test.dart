@@ -68,21 +68,23 @@ void main() {
     })!;
     expect(playerCoverArtFor(themed, 0), kWordPosters['surya']);
 
-    // A word with no poster uses its own picture...
+    // A word with no bundled poster gets a poster drawn live in the same
+    // styling, never its own picture (Ribon, Dec 18: poster styling for
+    // every word).
     final withImg = Word.from({
       'word': 'ZZZCOVERTEST',
       'img': 'assets/player/t-wave.jpg',
     })!;
-    expect(playerCoverArtFor(withImg, 0), 'assets/player/t-wave.jpg');
+    expect(playerCoverArtFor(withImg, 0), 'word-poster:ZZZCOVERTEST');
 
     // ...but never a generic theme still; then it gets the NowssB poster.
     final stillImg = Word.from({
       'word': 'ZZZSTILL',
       'img': kPlayerThemeImages[2],
     })!;
-    expect(playerCoverArtFor(stillImg, 2), kNowssbPoster);
+    expect(playerCoverArtFor(stillImg, 2), 'word-poster:ZZZSTILL');
     final bare = Word.from({'word': 'ZZZBARECOVER'})!;
-    expect(playerCoverArtFor(bare, 2), kNowssbPoster);
+    expect(playerCoverArtFor(bare, 2), 'word-poster:ZZZBARECOVER');
     expect(playerCoverArtFor(null, 0), kNowssbPoster);
     expect(File(kNowssbPoster).existsSync(), isTrue);
   });

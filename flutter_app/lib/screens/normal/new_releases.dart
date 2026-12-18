@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import '../../data/content.dart';
 import '../../data/models.dart';
 import '../practice_player.dart' show playerCoverArtFor;
+import '../../widgets/word_poster_art.dart';
 
 /// The local calendar day as a whole number (days since 1970-01-01).
 /// Built from the local y/m/d so DST shifts never move it.
@@ -304,7 +305,7 @@ class _Tile extends StatelessWidget {
               height: size,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(radius),
-                child: Image.asset(
+                child: WordCoverImage(
                   art,
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter,

@@ -101,6 +101,10 @@ flutter:
     - family: Anton
       fonts:
         - asset: assets/fonts/Anton-Regular.ttf
+    # Word posters drawn live (same face as the bundled generated posters).
+    - family: ArchivoBlack
+      fonts:
+        - asset: assets/fonts/ArchivoBlack-Regular.ttf
     # PIE / root glyph fallback (₂ ḗ ʰ ̥ ǣ ǵ) for DM Sans — Noto Sans subset, OFL.
     - family: NotoSansPIE
       fonts:

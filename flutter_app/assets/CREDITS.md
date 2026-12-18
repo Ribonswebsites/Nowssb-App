@@ -162,7 +162,6 @@ All images below are original AI-generated artwork made for NowssB (Grok Bot ima
 | flutter_app/assets/store/collections/mythical.webp | new distinct meditation figure (gen 141b656c) |
 | flutter_app/assets/store/collections/nature.webp | new distinct meditation figure (gen a7cc1c7e) |
 | flutter_app/assets/store/collections/peace.webp | new distinct meditation figure (gen 40aa9654) |
-| flutter_app/assets/store/collections/sacred.webp | new distinct meditation figure (gen 9260ae94) |
 | file_00000000813081f594f7597ac46978d6.webp | italic tagline repainted in plain Inter |
 | file_00000000b77c82119c4127cc603420a8.webp | italic tagline repainted in plain Inter |
 | file_00000000b56c820aade81ceee1d06ccf.webp | italic tagline repainted in plain Inter |

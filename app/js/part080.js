@@ -70,7 +70,8 @@
     { id: 'white',    file: 'white',    label: 'White Edition',         sub: 'Minimal. Pure. Eternal.' },
     { id: 'black',    file: 'black',    label: 'Black Edition',         sub: 'Dark. Rare. Unstoppable.' }
   ];
-  function colImg(c) { return COL + c.file + '.webp'; }
+  // The golden "SACRED DIVINE" collection banner is deleted for good.
+  function colImg(c) { return COL + (c.file === 'sacred' ? 'black' : c.file) + '.webp'; }
   /* The live catalogue when part010.js has it (the studio can republish it),
      the table above otherwise — labels and subs stay in step either way. */
   function collections() {

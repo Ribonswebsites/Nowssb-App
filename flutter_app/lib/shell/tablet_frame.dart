@@ -31,6 +31,8 @@ import '../data/playback_session.dart';
 import '../data/practice_progress.dart';
 import '../data/settings.dart';
 import '../data/word_art.dart';
+import '../data/word_posters.dart';
+import '../widgets/word_poster_art.dart';
 import '../features/coins/coins_screen.dart';
 import '../features/economy/economy_api.dart';
 import '../screens/daily_tasks.dart';
@@ -473,6 +475,7 @@ class TabletArt extends StatelessWidget {
     Widget err(BuildContext _, Object __, StackTrace? ___) =>
         const ColoredBox(color: Color(0xFF141418));
     if (path.isEmpty) return const ColoredBox(color: Color(0xFF141418));
+    if (isLivePoster(path)) return WordPosterArt(word: livePosterWord(path));
     if (path.startsWith('http')) {
       return Image.network(path,
           fit: fit, alignment: Alignment.topCenter, errorBuilder: err);

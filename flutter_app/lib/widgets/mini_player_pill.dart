@@ -11,6 +11,8 @@ import '../data/playback_session.dart';
 import '../data/word_art.dart';
 import 'app_thinking_loader.dart';
 import '../admin/template/editable.dart';
+import '../data/word_posters.dart';
+import 'word_poster_art.dart';
 
 const _storeMark = 'assets/store/nowssb-bag-headphones.webp';
 
@@ -42,9 +44,10 @@ class MiniPlayerPill extends StatelessWidget {
         final session = PlaybackSession.instance;
         if (!session.showPill) return const SizedBox.shrink();
         final playingWord = session.word?.word;
+        // The mini player shows the playing word's poster (Ribon, Dec 18).
         final art = playingWord == null
             ? session.artwork
-            : WordArt.instance.imageFor(playingWord, session.artwork);
+            : wordPosterPath(playingWord);
         final title = playingWord ?? session.title;
         return Material(
           color: Colors.transparent,
@@ -78,7 +81,9 @@ class MiniPlayerPill extends StatelessWidget {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: art.isEmpty
+                                child: isLivePoster(art)
+                                    ? WordPosterArt(word: livePosterWord(art))
+                                    : art.isEmpty
                                     ? const ColoredBox(color: Color(0xFF222228))
                                     : art.startsWith('http')
                                         ? EditableImage.network(

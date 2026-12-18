@@ -20,6 +20,7 @@ import '../shell/nav_shell.dart';
 import '../data/content.dart';
 import '../data/models.dart';
 import '../data/word_art.dart';
+import '../data/word_posters.dart';
 import '../data/playback_session.dart';
 import '../data/practice_progress.dart';
 import '../data/trending_words.dart';
@@ -71,6 +72,9 @@ const Map<String, String> _kColFiles = {
 
 String _colAsset(RmCategory c) {
   final file = _kColFiles[c.id] ?? c.id;
+  // The Sacred & Divine banner (the golden "SACRED DIVINE" picture) is
+  // deleted for good; that collection shows the black NowssB poster.
+  if (file == 'sacred') return kNowssbPoster;
   return 'assets/store/collections/$file.webp';
 }
 
@@ -83,13 +87,8 @@ int _hash(String s) {
 }
 
 String _artForWord(String name, Map<String, RmCategory> byWord) {
-  final custom = WordArt.instance.imageFor(name, '');
-  if (custom.isNotEmpty) return custom;
-  final key = name.toLowerCase();
-  final hit = byWord[key];
-  if (hit != null) return _colAsset(hit);
-  final cs = kRmCategories;
-  return _colAsset(cs[_hash(key) % cs.length]);
+  // Every word shows its poster in the official styling (Ribon, Dec 18).
+  return wordPosterPath(name);
 }
 
 Map<String, RmCategory> _wordToCol() {
@@ -1000,19 +999,8 @@ class _SlmFeed extends StatelessWidget {
                     children: [
                       for (final w in p)
                         Builder(builder: (_) {
-                          var src = art(w.word);
-                          if (!src.startsWith('http') && used.contains(src)) {
-                            for (var k = 1; k <= kRmCategories.length; k++) {
-                              final alt = _colAsset(
-                                  kRmCategories[(_hash(w.word) + k) %
-                                      kRmCategories.length]);
-                              if (!used.contains(alt)) {
-                                src = alt;
-                                break;
-                              }
-                            }
-                          }
-                          used.add(src);
+                          // Each word keeps its own poster.
+                          final src = art(w.word);
                           return GestureDetector(
                             onTap: () => onPlayWord(w),
                             child: ClipRect(
@@ -1049,6 +1037,9 @@ class _SlmFeed extends StatelessWidget {
                               child: EditableImage.asset(
                                 src,
                                 fit: BoxFit.cover,
+                                // Keep the stacked word at the top of the
+                                // poster in this landscape frame.
+                                alignment: Alignment.topCenter,
                                 word: w.word,
                                 errorBuilder: (_, __, ___) =>
                                     const ColoredBox(color: Color(0xFF1A1A1A)),
@@ -1082,7 +1073,7 @@ class _SlmFeed extends StatelessWidget {
   //   Browse by category      → GlassStationRow     (station cards)
   // Every item still shows and still plays / opens the same page.
 
-  String _customArt(Word w) => WordArt.instance.imageFor(w.word, '');
+  String _customArt(Word w) => wordPosterPath(w.word);
 
   Widget _glassQuickPicks(SoundArtLedger ledger) {
     final list = words.take(12).toList();
@@ -1091,7 +1082,7 @@ class _SlmFeed extends StatelessWidget {
       for (final w in list)
         SlPick(
           word: w,
-          art: ledger.pick('q:${w.word}', preferred: _customArt(w)),
+          art: _customArt(w),
         ),
     ];
     return GlassSection(
@@ -1140,7 +1131,7 @@ class _SlmFeed extends StatelessWidget {
       for (final w in list)
         SlPick(
           word: w,
-          art: ledger.pick('t:${w.word}', preferred: _customArt(w)),
+          art: _customArt(w),
         ),
     ];
     return GlassSection(
@@ -1158,7 +1149,7 @@ class _SlmFeed extends StatelessWidget {
         onPlay: onPlayWord,
         onOpen: onOpenWord,
         lastPlayed: _lastPlayedWord(),
-        headerArt: (w) => ledger.pick('np:${w.word}'),
+        headerArt: (w) => wordPosterPath(w.word),
       ),
     );
   }
@@ -2628,7 +2619,7 @@ class _AtelierWordsScreen extends StatelessWidget {
                       width: 48,
                       height: 48,
                       child: EditableImage.asset(
-                        WordArt.instance.imageFor(e.word, _colAsset(category)),
+                        wordPosterPath(e.word),
                         fit: BoxFit.cover,
                         word: e.word,
                         errorBuilder: (_, __, ___) =>

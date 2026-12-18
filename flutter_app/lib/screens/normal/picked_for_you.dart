@@ -13,6 +13,7 @@ import '../../data/content.dart';
 import '../../data/models.dart';
 import '../practice_player.dart' show playerCoverArtFor;
 import 'new_releases.dart';
+import '../../widgets/word_poster_art.dart';
 
 /// How many New releases tiles lead the row (and so must not lead here).
 const kPickedAvoidLead = 3;
@@ -270,7 +271,7 @@ class _PickTile extends StatelessWidget {
               height: height,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(lead ? 20 : 16),
-                child: Image.asset(
+                child: WordCoverImage(
                   art,
                   fit: BoxFit.cover,
                   // Landscape crop from the top: the word lines and the

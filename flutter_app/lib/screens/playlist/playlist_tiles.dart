@@ -11,6 +11,8 @@ import '../../data/playback_session.dart';
 import '../../data/sound_playlists.dart';
 import 'playlist_style.dart';
 import 'playlist_open.dart';
+import '../../data/word_posters.dart';
+import '../../widgets/word_poster_art.dart';
 
 /// Unique cover paths for [words], never repeating when another picture exists.
 Map<String, String> playlistArtMap(List<Word> words) {
@@ -51,7 +53,7 @@ class PlaylistSquareCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(
+              WordCoverImage(
                 playlist.cover,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) =>
@@ -180,7 +182,7 @@ class PlaylistSheetTrackRow extends StatelessWidget {
                   height: 52,
                   child: art.isEmpty
                       ? const ColoredBox(color: Color(0xFFE6E7ED))
-                      : Image.asset(
+                      : WordCoverImage(
                           art,
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) =>
@@ -312,9 +314,8 @@ class PlaylistMiniPill extends StatelessWidget {
         final s = PlaybackSession.instance;
         final word = s.word;
         if (!s.active || word == null) return const SizedBox.shrink();
-        final art = s.artwork.isNotEmpty
-            ? s.artwork
-            : uniqueWordArt(word, <String>{});
+        // The playing word's poster, same as the mini player.
+        final art = wordPosterPath(word.word);
         return SafeArea(
           top: false,
           child: Padding(
@@ -345,7 +346,7 @@ class PlaylistMiniPill extends StatelessWidget {
                         child: SizedBox(
                           width: 44,
                           height: 44,
-                          child: Image.asset(
+                          child: WordCoverImage(
                             art,
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) =>

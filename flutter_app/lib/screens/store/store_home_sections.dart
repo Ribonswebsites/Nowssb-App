@@ -756,7 +756,7 @@ class StoreLimitedTimeFreeSection extends StatelessWidget {
 
   static const _tracks = <(String, String, String)>[
     ('432 Hz', 'Relax Piano', 'assets/store/collections/peace.webp'),
-    ('528 Hz', 'Calming Tones', 'assets/store/collections/sacred.webp'),
+    ('528 Hz', 'Calming Tones', 'assets/word_posters/nowssb.webp'),
     ('639 Hz', 'Heart Open', 'assets/store/collections/nature.webp'),
   ];
 

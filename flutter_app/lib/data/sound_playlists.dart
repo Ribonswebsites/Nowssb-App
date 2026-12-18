@@ -33,7 +33,6 @@ class SoundPlaylist {
 
 const _collectionArts = <String>[
   'assets/store/collections/elements.webp',
-  'assets/store/collections/sacred.webp',
   'assets/store/collections/nature.webp',
   'assets/store/collections/peace.webp',
   'assets/store/collections/cosmos.webp',
