@@ -51,7 +51,7 @@ class PlaySubscriptions extends ChangeNotifier {
   PlaySubscriptions._();
   static final PlaySubscriptions instance = PlaySubscriptions._();
 
-  static const _tiers = {'resonance', 'frequency', 'frequencyX'};
+
 
   bool _started = false;
 
@@ -86,6 +86,32 @@ class PlaySubscriptions extends ChangeNotifier {
   String _productId = '';
   String _billing = '';
 
+  /// Turns whatever the server stored for a plan into one of the three tier
+  /// keys (resonance / frequency / frequencyX). Older records and gifts used
+  /// other names ("Frequency X", "frequency_x", "basic", "plus",
+  /// "premium") or the Play product id; those used to be dropped, so a
+  /// subscribed person saw "Subscribe" on the tier they already had.
+  static String? normalizeTier(Object? raw, {String productId = ''}) {
+    final t = '${raw ?? ''}'.trim().toLowerCase().replaceAll(RegExp(r'[\s_\-]+'), '');
+    switch (t) {
+      case 'resonance':
+      case 'basic':
+        return 'resonance';
+      case 'frequency':
+      case 'plus':
+      case 'standard':
+        return 'frequency';
+      case 'frequencyx':
+      case 'premium':
+      case 'signature':
+        return 'frequencyX';
+    }
+    final byProduct = playPlanById(productId.trim());
+    if (byProduct != null) return byProduct.tier;
+    final byTierAsProduct = playPlanById('${raw ?? ''}'.trim());
+    return byTierAsProduct?.tier;
+  }
+
   /// resonance / frequency / frequencyX while a plan is active, else null.
   String? get activeTier {
     if (_tier == null) return null;
@@ -111,7 +137,11 @@ class PlaySubscriptions extends ChangeNotifier {
   /// yearly. The Subscription page uses this so the tier someone already
   /// pays for never offers "Subscribe" again — not even on the other
   /// billing period.
-  bool holdsTier(String tier) => activeTier != null && activeTier == tier;
+  bool holdsTier(String tier) {
+    final mine = activeTier;
+    if (mine == null) return false;
+    return mine == tier || mine == normalizeTier(tier);
+  }
 
   /// Test hook: pretend the server confirmed this plan on users/{uid}.
   @visibleForTesting
@@ -455,8 +485,8 @@ class PlaySubscriptions extends ChangeNotifier {
   }
 
   void _applyServer(Map<String, dynamic> body) {
-    final tier = '${body['tier'] ?? ''}';
-    if (_tiers.contains(tier)) {
+    final tier = normalizeTier(body['tier'], productId: '${body['productId'] ?? ''}');
+    if (tier != null) {
       _tier = tier;
       _until = DateTime.tryParse('${body['subscriptionEndDate'] ?? ''}');
       _source = 'play';
@@ -493,9 +523,10 @@ class PlaySubscriptions extends ChangeNotifier {
       if (u == null || u.isAnonymous) return;
       _userSub = FirebaseFirestore.instance.doc('users/${u.uid}').snapshots().listen((snap) {
         final d = snap.data() ?? const <String, dynamic>{};
-        final tier = '${d['tier'] ?? ''}';
-        final pro = d['isPro'] == true;
-        _tier = pro && _tiers.contains(tier) ? tier : null;
+        final productId = '${d['subscriptionProductId'] ?? ''}';
+        final tier = normalizeTier(d['tier'], productId: productId);
+        final pro = d['isPro'] == true || '${d['isPro'] ?? ''}'.toLowerCase() == 'true';
+        _tier = pro ? tier : null;
         final end = d['subscriptionEndDate'];
         _until = end is Timestamp
             ? end.toDate()

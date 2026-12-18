@@ -1,27 +1,33 @@
 import 'package:flutter/material.dart';
-import '../../shell/tablet.dart' show isTablet;
+import 'package:flutter/services.dart';
 
 import '../../screens/nwsb_sign_in_sheet.dart';
-import '../../widgets/app_backdrop.dart';
-import '../../widgets/nwsb_icon.dart';
 import '../../data/app_haptics.dart';
 import '../economy/economy_api.dart';
 import '../programs/program_kit.dart';
-import '../programs/earn_program.dart';
-import '../coins/coins_screen.dart';
-import '../earn/earn_kit.dart';
+import '../programs/earn_program.dart' show payoutReady;
 import '../earn/earn_start.dart';
-import '../earn/earnings_screen.dart';
-import '../account/account_kit.dart' show WhiteCircleBadges;
+import '../account/payout_details_page.dart';
 import '../economy/money.dart';
 
-/// The NowssB Earn home (Ribon, Nov 30): your cash and coins, Payout and
-/// Invite, one big "How Earn works" button, then one picture card per
-/// section. Each card opens its own simple page ([EarnTabsPage]).
+/// NowssB Earn, simplified (Ribon, Dec 18): one clean white page, no
+/// background video, three plain cards and nothing else.
+///  1. Word sales and commission: what you earned, what you can withdraw,
+///     payout details and recent sales.
+///  2. Target and promotion: your level and progress to the next one.
+///  3. Your link: copy or share your link and code. Friends who join with
+///     it get a discount; when they buy words you earn commission.
+const _ink = Color(0xFF111111);
+const _soft = Color(0xFF5F6368);
+const _line = Color(0xFFE6E6E6);
+const _card = Color(0xFFF6F6F7);
+const _track = Color(0xFFE3E3E5);
+
 class CircleScreen extends StatefulWidget {
   const CircleScreen({super.key, this.initialTab});
 
-  /// Opens one section on top (e.g. 'payouts'); back returns here.
+  /// Kept for callers that open one part of Earn (e.g. 'invite'); the whole
+  /// page is one scroll now, so it opens at the top.
   final String? initialTab;
 
   @override
@@ -36,264 +42,27 @@ class _CircleScreenState extends State<CircleScreen> {
     if (EconomyMirror.instance.summary.isEmpty && EconomyMirror.instance.uid != null) {
       EconomyMirror.instance.refresh().catchError((Object _) {});
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final id = widget.initialTab;
-      if (id != null) {
-        _open(id);
-      } else {
-        EarnIntro.once(context, 'earn');
-      }
-    });
   }
 
-  void _open(String id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EarnTabsPage(initialTab: id)));
-
-  void _how() => EarnIntro.show(context, 'earn', onGuide: () => _open('start'));
-
   @override
-  Widget build(BuildContext context) {
-    return EarnShell(
-      header: EarnHey(onBack: () => Navigator.of(context).maybePop(), onHelp: _how),
-      children: [
-        const SizedBox(height: 20),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            LayoutBuilder(builder: (context, c) {
-              final actions = EarnActions(onPayout: () => showEarnPayoutSheet(context), onInvite: () => shareEarnInvite(context));
-              final how = EarnHowButton(onTap: () => _open('start'));
-              // Tablet with room: balances beside the actions, one row.
-              if (isTablet(context) && c.maxWidth >= 860) {
-                return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                  const Expanded(flex: 5, child: EarnBalances()),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    flex: 4,
-                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [actions, const SizedBox(height: 12), how]),
-                  ),
-                ]);
-              }
-              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const EarnBalances(),
-                const SizedBox(height: 12),
-                actions,
-                const SizedBox(height: 12),
-                how,
-              ]);
-            }),
-            const SizedBox(height: 24),
-            const Text('Explore Earn', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
-          ]),
-        ),
-        const SizedBox(height: 4),
-        if (isTablet(context))
-          // Tablet: a grid of picture cards at the photos' own near-square
-          // shape (they are square or portrait), so each shows its subject
-          // instead of a thin strip cropped from the middle.
-          LayoutBuilder(builder: (context, c) {
-            final w = c.maxWidth - 32;
-            final cols = w >= 1300 ? 4 : w >= 860 ? 3 : 2;
-            const gap = 14.0;
-            final tile = (w - gap * (cols - 1)) / cols;
-            return Padding(
-              key: const ValueKey('earn-grid'),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Wrap(spacing: gap, runSpacing: gap, children: [
-                for (final s in kEarnSections)
-                  SizedBox(
-                    width: tile,
-                    height: tile * 1.05,
-                    child: EarnImageCard(key: ValueKey('earn-card-${s.id}'), section: s, onTap: () => _open(s.id), inGrid: true),
-                  ),
-              ]),
-            );
-          })
-        else
-          for (final s in kEarnSections)
-            EarnImageCard(key: ValueKey('earn-card-${s.id}'), section: s, onTap: () => _open(s.id)),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const _EarnPage();
 }
 
-/// The Earn page frame: black, the app film, a soft dark wash, the header
-/// and a scroll of [children].
-class EarnShell extends StatelessWidget {
-  const EarnShell({super.key, required this.header, required this.children});
-  final Widget header;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return WhiteCircleBadges(
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: Stack(fit: StackFit.expand, children: [
-          const Positioned.fill(child: AppBackdrop()),
-          const Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xB3000000), Color(0xD1000000), Color(0xE6000000)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(0, 12, 0, 40),
-              children: [
-                Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: header),
-                ...children,
-              ],
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-/// The white card with cash you can withdraw and your coins.
-class EarnBalances extends StatelessWidget {
-  const EarnBalances({super.key});
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: Listenable.merge([EconomyMirror.instance, FxBook.instance]),
-        builder: (context, _) {
-          final m = EconomyMirror.instance;
-          final live = m.live && m.uid != null;
-          return EarnBalanceCard(
-            left: EarnBalance(
-              key: const ValueKey('earn-balance-cash'),
-              label: 'Cash',
-              mark: NwsbMarks.earn,
-              value: Text(FxBook.instance.formatCents(live ? m.cash : 0), maxLines: 1, style: kEarnInkBig),
-              sub: live ? 'Ready to withdraw' : 'Sign in to see',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EarningsScreen())),
-            ),
-            right: EarnBalance(
-              key: const ValueKey('earn-balance-coins'),
-              label: 'Coins',
-              coin: true,
-              value: Text('${live ? m.coins : 0}', maxLines: 1, style: kEarnInkBig),
-              sub: live ? 'Use them on words' : 'Sign in to see',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CoinsScreen())),
-            ),
-          );
-        },
-      );
-}
-
-/// One Earn section on its own page: back, the section's picture and name,
-/// then its one idea and one main button. Opens instantly from the kept
-/// data; the first open shows that section's intro cards once.
-class EarnTabsPage extends StatefulWidget {
+/// Older links that opened one Earn section page land on the same single
+/// Earn page.
+class EarnTabsPage extends StatelessWidget {
   const EarnTabsPage({super.key, required this.initialTab});
   final String initialTab;
 
   @override
-  State<EarnTabsPage> createState() => _EarnTabsPageState();
+  Widget build(BuildContext context) => const _EarnPage();
 }
 
-class _EarnTabsPageState extends State<EarnTabsPage> {
-  @override
-  void initState() {
-    super.initState();
-    EarnData.prefetch();
-    if (EconomyMirror.instance.summary.isEmpty && EconomyMirror.instance.uid != null) {
-      EconomyMirror.instance.refresh().catchError((Object _) {});
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) EarnIntro.once(context, _tab.id);
-    });
-  }
-
-  ProgramTab get _tab => kEarnSpec.tabs[earnTabIndex(widget.initialTab)];
-
-  void _go(String id) {
-    if (id == _tab.id) return;
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EarnTabsPage(initialTab: id)));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tab = _tab;
-    final sec = earnSection(tab.id);
-    return ProgramTabsScope(
-      go: _go,
-      child: EarnShell(
-        header: Row(children: [
-          EarnBackSquare(onTap: () => Navigator.of(context).maybePop()),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(sec.title, key: const ValueKey('earn-page-title'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.3)),
-          ),
-          const SizedBox(width: 8),
-          EarnCircleButton(key: const ValueKey('earn-help'), icon: Icons.question_mark_rounded, label: 'How this works', onTap: () => EarnIntro.show(context, tab.id), glass: true, size: 40),
-        ]),
-        children: [
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: SizedBox(
-                  height: isTablet(context) ? 280 : 150,
-                  child: Stack(fit: StackFit.expand, children: [
-                    isTablet(context) ? Image.asset(sec.art, fit: BoxFit.cover, alignment: const Alignment(0, -0.3), errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1A1E))) : earnArt(sec.art),
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0xCC000000)]),
-                      ),
-                    ),
-                    Positioned(
-                      left: 16,
-                      right: 16,
-                      bottom: 14,
-                      child: Text(sec.line, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700, height: 1.3)),
-                    ),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 16),
-              ListenableBuilder(
-                listenable: EconomyMirror.instance,
-                builder: (context, _) {
-                  final m = EconomyMirror.instance;
-                  if (m.uid == null && tab.id != 'start' && tab.id != 'rules') {
-                    return PCard(children: [
-                      const Text('Sign in to see your Earn account.', style: TextStyle(color: kEarnSoft, height: 1.4)),
-                      const SizedBox(height: 10),
-                      EarnActionButton(key: const ValueKey('earn-page-signin'), label: 'Sign in', icon: Icons.login_rounded, onTap: () => NwsbSignInPage.open(context)),
-                    ]);
-                  }
-                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tab.build(context, m.summary));
-                },
-              ),
-            ]),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One big picture card on the Earn home: the section's photo across the
-/// card, its name and one plain line over a dark fade, a white arrow.
+/// Kept for the older Earn card checks (no longer shown on the Earn page).
 class EarnImageCard extends StatelessWidget {
   const EarnImageCard({super.key, required this.section, required this.onTap, this.inGrid = false});
   final EarnSection section;
   final VoidCallback onTap;
-
-  /// A tablet grid tile: fills its cell, no own margin.
   final bool inGrid;
 
   @override
@@ -316,41 +85,491 @@ class EarnImageCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(22),
               ),
               child: Stack(children: [
-                // Tablet tiles are near-square: keep the subject (upper
-                // middle of these photos) in frame.
-                Positioned.fill(child: inGrid ? Image.asset(section.art, fit: BoxFit.cover, alignment: const Alignment(0, -0.2), errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1A1E))) : earnArt(section.art)),
-                const Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x1A000000), Color(0x8C000000), Color(0xE6000000)],
-                      ),
-                    ),
-                  ),
-                ),
+                Positioned.fill(child: earnArt(section.art)),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 64, 12, 14),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text(section.title, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, height: 1.1)),
-                        const SizedBox(height: 4),
-                        Text(section.line, style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 13.5, height: 1.3)),
-                      ]),
-                    ),
-                    const SizedBox(width: 10),
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                      child: const Icon(Icons.arrow_forward_rounded, color: kEarnInk, size: 22),
-                    ),
-                  ]),
+                  child: Text(section.title, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
                 ),
               ]),
             ),
+          ),
+        ),
+      );
+}
+
+class _EarnPage extends StatelessWidget {
+  const _EarnPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: const ValueKey('earn-white-page'),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+              children: [
+                Row(children: [
+                  _RoundIcon(
+                    key: const ValueKey('earn-back'),
+                    icon: Icons.arrow_back_rounded,
+                    label: 'Back',
+                    onTap: () => Navigator.of(context).maybePop(),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text('NowssB Earn',
+                        key: ValueKey('earn-page-title'),
+                        style: TextStyle(color: _ink, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                  ),
+                ]),
+                const SizedBox(height: 6),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: Text('Share your link. When someone buys words with it, you earn commission.',
+                      style: TextStyle(color: _soft, fontSize: 14, height: 1.4)),
+                ),
+                const SizedBox(height: 18),
+                ListenableBuilder(
+                  listenable: EconomyMirror.instance,
+                  builder: (context, _) {
+                    if (EconomyMirror.instance.uid == null) return const _SignedOut();
+                    return ServerView(
+                      action: 'earnSummary',
+                      placeholder: const {},
+                      builder: (context, r, reload) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _SalesCard(r: r, reload: reload),
+                          const SizedBox(height: 14),
+                          _TargetCard(r: r),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+                const _LinkCard(),
+                const SizedBox(height: 16),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: Text('Commission is paid only on completed purchases by other people. Earnings are not guaranteed.',
+                      key: ValueKey('earn-disclaimer'),
+                      style: TextStyle(color: _soft, fontSize: 12, height: 1.4)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SignedOut extends StatelessWidget {
+  const _SignedOut();
+  @override
+  Widget build(BuildContext context) => _Card(
+        key: const ValueKey('earn-signed-out'),
+        title: 'Your earnings',
+        children: [
+          const Text('Sign in to see your sales, commission and link.', style: TextStyle(color: _soft, fontSize: 14, height: 1.4)),
+          const SizedBox(height: 12),
+          _Button(
+            key: const ValueKey('earn-signin'),
+            label: 'Sign in',
+            filled: true,
+            onTap: () => NwsbSignInPage.open(context),
+          ),
+        ],
+      );
+}
+
+// ── 1. Word sales and commission ───────────────────────────────────────
+
+class _SalesCard extends StatelessWidget {
+  const _SalesCard({required this.r, required this.reload});
+  final Map<String, dynamic> r;
+  final VoidCallback reload;
+
+  @override
+  Widget build(BuildContext context) {
+    final fx = FxBook.instance;
+    final bal = sMap(r['balances']);
+    final acct = sMap(r['payoutAccount']);
+    final ready = payoutReady(acct);
+    final available = sNum(bal['availableINR']);
+    final pending = sNum(bal['pendingINR']);
+    final lifetime = sNum(bal['lifetimeINR']);
+    final words = sInt(r['words']);
+    final ledger = sList(r['ledger']).where((e) => '${e['type']}' != 'payout').take(3).toList();
+    final method = '${acct['method'] ?? ''}';
+    final detailsLine = ready
+        ? (method == 'paypal'
+            ? 'Paid to PayPal'
+            : method == 'wise'
+                ? 'Paid to Wise'
+                : '${acct['upi'] ?? ''}'.isNotEmpty
+                    ? 'Paid to ${acct['upi']}'
+                    : 'Payout details saved')
+        : 'Add where we should send your money';
+    return _Card(
+      key: const ValueKey('earn-sales-card'),
+      title: 'Word sales and commission',
+      children: [
+        Text(fx.formatPrice(available),
+            key: const ValueKey('earn-available'),
+            style: const TextStyle(color: _ink, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.8)),
+        const Text('Ready to withdraw', style: TextStyle(color: _soft, fontSize: 13)),
+        const SizedBox(height: 14),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: _Stat(label: 'On its way', value: fx.formatPrice(pending))),
+          const SizedBox(width: 10),
+          Expanded(child: _Stat(label: 'Earned so far', value: fx.formatPrice(lifetime))),
+          const SizedBox(width: 10),
+          Expanded(child: _Stat(label: 'Words sold', value: '$words')),
+        ]),
+        const SizedBox(height: 14),
+        _Button(
+          key: const ValueKey('earn-withdraw'),
+          label: 'Withdraw',
+          filled: true,
+          onTap: () => showEarnPayoutSheet(context).then((_) => reload()),
+        ),
+        const SizedBox(height: 12),
+        InkWell(
+          key: const ValueKey('earn-payout-details-row'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () {
+            AppHaptics.selection();
+            PayoutDetailsPage.open(context).then((_) => reload());
+          },
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
+            child: Row(children: [
+              const Icon(Icons.account_balance_outlined, color: _ink, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Payout details', style: TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w700)),
+                  Text(detailsLine, style: const TextStyle(color: _soft, fontSize: 12.5)),
+                ]),
+              ),
+              Text(ready ? 'Change' : 'Add', style: const TextStyle(color: _ink, fontSize: 13, fontWeight: FontWeight.w800)),
+              const Icon(Icons.chevron_right_rounded, color: _ink, size: 20),
+            ]),
+          ),
+        ),
+        if (ledger.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const Text('Recent sales', style: TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          for (final e in ledger) _SaleRow(e: e),
+        ] else ...[
+          const SizedBox(height: 12),
+          const Text('No sales yet. Share your link to start.', key: ValueKey('earn-no-sales'), style: TextStyle(color: _soft, fontSize: 13)),
+        ],
+      ],
+    );
+  }
+}
+
+class _SaleRow extends StatelessWidget {
+  const _SaleRow({required this.e});
+  final Map<String, dynamic> e;
+
+  @override
+  Widget build(BuildContext context) {
+    final note = '${e['note'] ?? ''}'.trim();
+    final type = '${e['type'] ?? ''}';
+    final title = note.isNotEmpty && note != 'null' ? note : (type.contains('reversal') ? 'Refunded sale' : 'Word sale commission');
+    final status = '${e['status'] ?? ''}';
+    final at = sInt(e['availableAt']);
+    final held = status == 'held' || (at > DateTime.now().millisecondsSinceEpoch);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w600)),
+            Text(status == 'reversed' ? 'Taken back' : held ? 'On its way' : 'Available', style: const TextStyle(color: _soft, fontSize: 12)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        Text(FxBook.instance.formatPrice(sNum(e['inr'])), style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w800)),
+      ]),
+    );
+  }
+}
+
+// ── 2. Target and promotion ────────────────────────────────────────────
+
+class _TargetCard extends StatelessWidget {
+  const _TargetCard({required this.r});
+  final Map<String, dynamic> r;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = sMap(r['standing']);
+    final words = sInt(r['words']);
+    final next = st['nextWords'] == null ? null : sInt(st['nextWords']);
+    final nextTitle = '${st['nextTitle'] ?? ''}';
+    final title = '${st['title'] ?? ''}'.isEmpty ? 'Starting out' : '${st['title']}';
+    final rate = sNum(st['ratePct']);
+    final top = next == null || next <= 0 || nextTitle.isEmpty || nextTitle == 'null';
+    final progress = top ? 1.0 : (words / next).clamp(0.0, 1.0).toDouble();
+    final toGo = top ? 0 : (next - words).clamp(0, next);
+    final ranks = sList(r['ranks']);
+    return _Card(
+      key: const ValueKey('earn-target-card'),
+      title: 'Target and promotion',
+      children: [
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Your level', style: TextStyle(color: _soft, fontSize: 12.5)),
+              Text(title, key: const ValueKey('earn-level'), style: const TextStyle(color: _ink, fontSize: 20, fontWeight: FontWeight.w800)),
+            ]),
+          ),
+          if (rate > 0)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(999)),
+              child: Text('${_pct(rate)}% commission', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+            ),
+        ]),
+        const SizedBox(height: 12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            key: const ValueKey('earn-target-bar'),
+            value: progress,
+            minHeight: 8,
+            backgroundColor: _track,
+            valueColor: const AlwaysStoppedAnimation<Color>(_ink),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          top ? '$words words sold · top level reached' : '$words of $next words sold · $toGo more to become $nextTitle',
+          key: const ValueKey('earn-target-line'),
+          style: const TextStyle(color: _ink, fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 4),
+        const Text('Reach the target to be promoted to the next level and earn a bigger share.',
+            style: TextStyle(color: _soft, fontSize: 12.5, height: 1.4)),
+        if (ranks.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          for (final x in ranks)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                Icon(sInt(x['minWords']) <= words ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                    size: 16, color: sInt(x['minWords']) <= words ? _ink : const Color(0xFFB0B0B0)),
+                const SizedBox(width: 8),
+                Expanded(child: Text('${x['title']}', style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w600))),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text('From ${sInt(x['minWords'])} words · ${_pct(sNum(x['ratePct']))}%',
+                      textAlign: TextAlign.end, style: const TextStyle(color: _soft, fontSize: 12.5)),
+                ),
+              ]),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+String _pct(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
+
+// ── 3. Your link ───────────────────────────────────────────────────────
+
+class _LinkCard extends StatelessWidget {
+  const _LinkCard();
+
+  Future<void> _copy(BuildContext context) async {
+    AppHaptics.selection();
+    if (EconomyMirror.instance.uid == null) {
+      await NwsbSignInPage.open(context);
+      return;
+    }
+    final i = await EarnData.invite();
+    if (!context.mounted) return;
+    if (i.url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your link is being made. Try again in a moment.')));
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: i.url));
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied.')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _Card(
+      key: const ValueKey('earn-link-card'),
+      title: 'Your link',
+      children: [
+        ListenableBuilder(
+          listenable: EconomyMirror.instance,
+          builder: (context, _) {
+            if (EconomyMirror.instance.uid == null) {
+              return const Text('Sign in to get your own link and code.', style: TextStyle(color: _soft, fontSize: 14));
+            }
+            return ServerView(
+              action: 'linkHub',
+              placeholder: const {},
+              builder: (context, r, _) {
+                var code = '${r['code'] ?? ''}';
+                if (code.isEmpty) code = EconomyMirror.instance.code;
+                var url = '${r['url'] ?? ''}';
+                if (url.isEmpty && code.isNotEmpty) url = 'https://nowssb.com/w/app?r=$code';
+                final links = sList(r['links']);
+                int sum(String k) => links.fold<int>(0, (a, l) => a + sInt(l[k]));
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(code.isEmpty ? 'Your code is being made' : 'Code $code',
+                          key: const ValueKey('earn-link-code'),
+                          style: const TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w800)),
+                      if (url.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(url, key: const ValueKey('earn-link-url'), style: const TextStyle(color: _soft, fontSize: 12.5)),
+                      ],
+                    ]),
+                  ),
+                  if (links.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(child: _Stat(label: 'Joined with your link', value: '${sum('signups')}')),
+                      const SizedBox(width: 10),
+                      Expanded(child: _Stat(label: 'Bought words', value: '${sum('buyers')}')),
+                    ]),
+                  ],
+                ]);
+              },
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(
+            child: _Button(key: const ValueKey('earn-copy-link'), label: 'Copy link', filled: false, onTap: () => _copy(context)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _Button(key: const ValueKey('earn-share-link'), label: 'Share link', filled: true, onTap: () => shareEarnInvite(context)),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        const Text('Friends who download or join with your link get a discount on their first words. When they buy, you earn commission.',
+            style: TextStyle(color: _soft, fontSize: 12.5, height: 1.4)),
+      ],
+    );
+  }
+}
+
+// ── shared pieces ──────────────────────────────────────────────────────
+
+class _Card extends StatelessWidget {
+  const _Card({super.key, required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22), border: Border.all(color: _line)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(title, style: const TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.2)),
+          const SizedBox(height: 12),
+          ...children,
+        ]),
+      );
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _line)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, maxLines: 1, style: const TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w800)),
+          ),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(color: _soft, fontSize: 11.5, height: 1.2)),
+        ]),
+      );
+}
+
+class _Button extends StatelessWidget {
+  const _Button({super.key, required this.label, required this.filled, required this.onTap});
+  final String label;
+  final bool filled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: filled ? _ink : Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+            side: filled ? BorderSide.none : const BorderSide(color: _ink, width: 1.2),
+          ),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () {
+              AppHaptics.selection();
+              onTap();
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Text(label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: filled ? Colors.white : _ink, fontSize: 14.5, fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon({super.key, required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: _card,
+          shape: const CircleBorder(side: BorderSide(color: _line)),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(width: 42, height: 42, child: Icon(icon, color: _ink, size: 22)),
           ),
         ),
       );

@@ -22,11 +22,11 @@ void main() {
   setUp(VideoPool.instance.debugDropAll);
   tearDown(VideoPool.instance.debugDropAll);
 
-  test('pricing section uses the four flip photos and keeps the 16:9 banner', () {
+  test('pricing section uses the four flip photos and has no video', () {
     final src = File('lib/screens/subscription.dart').readAsStringSync();
-    expect(src, contains('aspectRatio: 16 / 9'));
-    expect(src, contains("asset: 'assets/video/subscription-b.mp4'"));
-    expect(src, contains("asset: 'assets/video/subscription-bg.mp4'"));
+    // Ribon, Dec 18: no video background on Subscription.
+    expect(src, isNot(contains('.mp4')));
+    expect(src, isNot(contains('NwsbVideo')));
     expect(src, contains("What's Included"));
     expect(src, contains('Choose your frequency'));
     expect(src, contains('Start free trial'));

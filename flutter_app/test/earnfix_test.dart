@@ -189,48 +189,47 @@ void main() {
     VideoPool.instance.debugDropAll();
   });
 
-  testWidgets('main screen: balance, Payout, Invite, How Earn works button and one picture card per section; no developer words', (t) async {
+  testWidgets('main screen: white, no video, only sales + commission, target + promotion, your link', (t) async {
     await _mount(t, const CircleScreen(), h: 2200);
-    for (final k in ['earn-balance-card', 'earn-action-payout', 'earn-action-invite', 'earn-how-button']) {
+    final page = t.widget<Scaffold>(find.byKey(const ValueKey('earn-white-page')));
+    expect(page.backgroundColor, Colors.white);
+    expect(find.byType(EarnImageCard), findsNothing);
+    for (final k in ['earn-sales-card', 'earn-target-card', 'earn-link-card', 'earn-withdraw', 'earn-payout-details-row', 'earn-copy-link', 'earn-share-link']) {
       expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
     }
-    for (final s in kEarnSections) {
-      expect(find.byKey(ValueKey('earn-card-${s.id}')), findsOneWidget, reason: s.id);
-      expect(find.descendant(of: find.byKey(ValueKey('earn-card-${s.id}')), matching: find.byType(Image)), findsOneWidget, reason: '${s.id} picture');
-    }
     final text = _allText(t);
-    for (final bad in ['units', 'tier', 'Programmes', 'Overview', 'Good to know', 'SAAAU4938', 'Statistics', 'Top programmes']) {
-      expect(text.contains(bad), isFalse, reason: bad);
+    for (final gone in ['Your team', 'Bonuses', 'Explore Earn', 'How Earn works', 'Rules', 'Invite friends', 'Get paid']) {
+      expect(text.contains(gone), isFalse, reason: gone);
     }
-    expect(find.byKey(const ValueKey('program-tab-bar')), findsNothing);
-    expect(find.byKey(const ValueKey('program-tab-pills')), findsNothing);
+    expect(find.text('Target and promotion'), findsOneWidget);
+    expect(find.text('Word sales and commission'), findsOneWidget);
+    expect(find.text('Your link'), findsOneWidget);
+    expect(find.text('SAAAU4938', findRichText: true), findsNothing);
+    expect(find.text('Code SAAAU4938'), findsOneWidget);
     await _done(t);
   });
 
-  testWidgets('every card opens its own page, with its picture and one main button; back returns', (t) async {
-    await _mount(t, const CircleScreen(), h: 2400);
-    for (final s in kEarnSections) {
-      await _tap(t, find.byKey(ValueKey('earn-card-${s.id}')));
-      expect(find.byKey(const ValueKey('earn-page-title')), findsOneWidget, reason: s.id);
-      expect(t.widget<Text>(find.byKey(const ValueKey('earn-page-title'))).data, _titles[s.id]);
-      expect(find.byType(EarnLoading), findsNothing, reason: '${s.id} never a loader');
-      expect(t.takeException(), isNull);
-      await t.tap(find.bySemanticsLabel('Back').last);
-      await _settle(t);
-      expect(find.byKey(const ValueKey('earn-how-button')), findsOneWidget);
+  testWidgets('old section links open the same single Earn page', (t) async {
+    for (final id in _ids) {
+      await _mount(t, EarnTabsPage(initialTab: id), h: 2200);
+      expect(find.byKey(const ValueKey('earn-sales-card')), findsOneWidget, reason: id);
+      expect(find.byKey(const ValueKey('earn-link-card')), findsOneWidget, reason: id);
     }
-    await _tap(t, find.byKey(const ValueKey('earn-how-button')));
-    expect(t.widget<Text>(find.byKey(const ValueKey('earn-page-title'))).data, 'How Earn works');
+    await _mount(t, const CircleScreen(initialTab: 'invite'), h: 2200);
+    expect(find.byKey(const ValueKey('earn-target-card')), findsOneWidget);
     await _done(t);
   });
 
-  testWidgets('Invite shares the real link and code; Payout opens the sheet with the minimum', (t) async {
-    await _mount(t, const CircleScreen(), h: 1600);
-    await _tap(t, find.byKey(const ValueKey('earn-action-invite')));
+  testWidgets('target shows level and words to go; Share link shares the real link and code; Withdraw opens the sheet', (t) async {
+    await _mount(t, const CircleScreen(), h: 2000);
+    expect(find.text('Assistant Officer'), findsWidgets);
+    expect(t.widget<Text>(find.byKey(const ValueKey('earn-target-line'))).data, '0 of 100 words sold · 100 more to become Officer');
+    await _tap(t, find.byKey(const ValueKey('earn-share-link')));
     expect(shared, hasLength(1));
     expect(shared.single, contains('https://nowssb.com/w/app?r=SAAAU4938'));
     expect(shared.single, contains('SAAAU4938'));
-    await _tap(t, find.byKey(const ValueKey('earn-action-payout')));
+    await _tap(t, find.byKey(const ValueKey('earn-copy-link')));
+    await _tap(t, find.byKey(const ValueKey('earn-withdraw')));
     expect(find.byKey(const ValueKey('earn-payout-sheet')), findsOneWidget);
     expect(_allText(t), contains('You can withdraw when you reach'));
     // Closes on an outside tap.
@@ -245,7 +244,7 @@ void main() {
     s['balances'] = {'pendingINR': 0, 'availableINR': 2000, 'lifetimeINR': 2000, 'minPayoutINR': 1250};
     _summaryOverride = s;
     await _mount(t, const EarnTabsPage(initialTab: 'payouts'), h: 1600);
-    await _tap(t, find.byKey(const ValueKey('earn-payouts-withdraw')));
+    await _tap(t, find.byKey(const ValueKey('earn-withdraw')));
     expect(find.byKey(const ValueKey('earn-payout-details')), findsOneWidget);
     await t.tapAt(const Offset(195, 30));
     await _settle(t);
@@ -253,66 +252,23 @@ void main() {
     _summaryOverride = s2;
     ServerViewCache.debugClear();
     await _mount(t, const EarnTabsPage(initialTab: 'payouts'), h: 1600);
-    await _tap(t, find.byKey(const ValueKey('earn-payouts-withdraw')));
+    await _tap(t, find.byKey(const ValueKey('earn-withdraw')));
     expect(find.byKey(const ValueKey('earn-payout-request')), findsOneWidget);
     await _tap(t, find.byKey(const ValueKey('earn-payout-request')));
     expect(_calls, contains('requestPayout'));
     await _done(t);
   });
 
-  testWidgets('Start: five steps whose buttons really go somewhere; FAQ opens', (t) async {
-    await _mount(t, const EarnTabsPage(initialTab: 'start'), h: 2600);
-    for (var i = 1; i <= 5; i++) {
-      expect(find.byKey(ValueKey('earn-step-$i')), findsOneWidget);
-    }
-    await _tap(t, find.byKey(const ValueKey('earn-step-2')));
-    expect(shared, hasLength(1));
-    await _tap(t, find.byKey(const ValueKey('earn-step-3')));
-    expect(t.widget<Text>(find.byKey(const ValueKey('earn-page-title'))).data, 'Your sales');
-    await t.tap(find.bySemanticsLabel('Back').last);
-    await _settle(t);
-    await _tap(t, find.byKey(const ValueKey('earn-step-5')));
-    expect(find.byKey(const ValueKey('earn-payout-sheet')), findsOneWidget);
-    await t.tapAt(const Offset(195, 30));
-    await _settle(t);
-    await _tap(t, find.text('Will I surely earn money?'));
-    expect(find.textContaining('Most people earn little'), findsOneWidget);
-    await _done(t);
-  });
-
-  testWidgets('intro cards: once per person on first open, Next then Got it, swipe closes, button reopens', (t) async {
-    EarnIntro.debugShow = true;
-    await _mount(t, const CircleScreen(), h: 1400);
-    expect(find.byKey(const ValueKey('earn-intro-sheet')), findsOneWidget);
-    for (var i = 0; i < 3; i++) {
-      expect(find.text('Next'), findsOneWidget);
-      await _tap(t, find.byKey(const ValueKey('earn-intro-next')));
-    }
-    expect(find.text('Got it'), findsOneWidget);
-    await _tap(t, find.byKey(const ValueKey('earn-intro-next')));
-    expect(find.byKey(const ValueKey('earn-intro-sheet')), findsNothing);
-    await _mount(t, const CircleScreen(), h: 1400);
-    expect(find.byKey(const ValueKey('earn-intro-sheet')), findsNothing, reason: 'only once');
-    await _tap(t, find.byKey(const ValueKey('earn-help')));
-    expect(find.byKey(const ValueKey('earn-intro-sheet')), findsOneWidget);
-    await t.fling(find.byKey(const ValueKey('earn-intro-sheet')), const Offset(0, 600), 2000);
-    await _settle(t);
-    expect(find.byKey(const ValueKey('earn-intro-sheet')), findsNothing);
-    await _mount(t, const CoinsScreen(), h: 1400);
-    expect(find.byKey(const ValueKey('earn-intro-sheet')), findsOneWidget, reason: 'Coins intro');
-    await _done(t);
-  });
-
-  testWidgets('never blank: while the link loads the Invite page still shows its card', (t) async {
+  testWidgets('never blank: while the link loads the link card still shows', (t) async {
     _hold = Completer();
     ServerViewCache.debugClear();
     await _mount(t, const EarnTabsPage(initialTab: 'invite'), h: 1600);
-    expect(find.byKey(const ValueKey('earn-invite-card')), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-invite-share')), findsOneWidget);
+    expect(find.byKey(const ValueKey('earn-link-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('earn-share-link')), findsOneWidget);
     expect(find.byType(EarnLoading), findsNothing);
     _hold!.complete({'url': 'https://nowssb.com/w/app?r=SAAAU4938', 'code': 'SAAAU4938', 'links': <Map<String, dynamic>>[]});
     await _settle(t);
-    expect(find.text('SAAAU4938'), findsOneWidget);
+    expect(find.text('Code SAAAU4938'), findsOneWidget);
     await _done(t);
   });
 
@@ -328,7 +284,7 @@ void main() {
           expect(_cut(t), isEmpty, reason: id);
         }
         await _mount(t, const CircleScreen(), w: w, h: 1000, scale: s);
-        await _tap(t, find.byKey(const ValueKey('earn-action-payout')));
+        await _tap(t, find.byKey(const ValueKey('earn-withdraw')));
         expect(t.takeException(), isNull, reason: 'payout sheet');
         expect(_cut(t), isEmpty, reason: 'payout sheet');
         // Back closes the sheet.
@@ -337,8 +293,6 @@ void main() {
         expect(find.byKey(const ValueKey('earn-payout-sheet')), findsNothing);
         await t.drag(find.byType(ListView).first, const Offset(0, 1500));
         await _settle(t);
-        await _tap(t, find.byKey(const ValueKey('earn-help')));
-        expect(t.takeException(), isNull, reason: 'intro');
         expect(_cut(t), isEmpty, reason: 'intro');
         await _done(t);
       });
@@ -348,39 +302,15 @@ void main() {
   testWidgets('shots', (t) async {
     if (_out.isEmpty) return;
     debugDisableShadows = false;
-    await _mount(t, const CircleScreen(), h: 1900);
+    await _mount(t, const CircleScreen(), h: 1700);
     await _shot(t, '01_earn_main');
     await _mount(t, const CircleScreen());
     await _shot(t, '02_earn_main_top');
-    await _tap(t, find.byKey(const ValueKey('earn-help')));
-    await _shot(t, '03_how_earn_works_intro');
-    await _mount(t, const EarnTabsPage(initialTab: 'start'), h: 2700);
-    await _shot(t, '04_start_how_to_use');
-    await _mount(t, const CircleScreen());
-    await _tap(t, find.byKey(const ValueKey('earn-action-payout')));
-    await _shot(t, '05_payout_sheet');
-    final s = _summary();
-    s['balances'] = {'pendingINR': 300, 'availableINR': 2000, 'lifetimeINR': 2300, 'minPayoutINR': 1250};
-    s['payoutAccount'] = {'ready': true, 'method': 'wise'};
-    _summaryOverride = s;
-    ServerViewCache.debugClear();
-    await _mount(t, const CircleScreen());
-    await _tap(t, find.byKey(const ValueKey('earn-action-payout')));
-    await _shot(t, '06_payout_sheet_ready');
-    _summaryOverride = null;
-    ServerViewCache.debugClear();
-    var i = 7;
-    for (final id in _ids.skip(1)) {
-      await _mount(t, EarnTabsPage(initialTab: id), h: 1500);
-      await _shot(t, '${'$i'.padLeft(2, '0')}_page_$id');
-      i++;
-    }
-    await _mount(t, const CircleScreen(), w: 360, h: 1900, scale: 1.3);
-    await _shot(t, '${'$i'.padLeft(2, '0')}_earn_main_360_x1.3');
-    i++;
-    await _mount(t, const EarnTabsPage(initialTab: 'start'), w: 360, h: 3000, scale: 1.3);
-    await _shot(t, '${'$i'.padLeft(2, '0')}_start_360_x1.3');
+    await _tap(t, find.byKey(const ValueKey('earn-withdraw')));
+    await _shot(t, '03_payout_sheet');
+    await _mount(t, const CircleScreen(), w: 360, h: 2000, scale: 1.3);
+    await _shot(t, '04_earn_main_360_x1.3');
     await _done(t);
-    debugDisableShadows = true;
   });
+
 }

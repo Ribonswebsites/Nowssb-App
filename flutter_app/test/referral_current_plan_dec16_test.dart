@@ -98,13 +98,13 @@ void main() {
       expect(find.text('Your current plan'), findsOneWidget);
       expect(find.text('Subscribe'), findsNothing);
       await _shot(tester, label + '_frequency_current_yearly_view');
-      // Tapping it does not start a purchase; it explains.
-      await tester.ensureVisible(find.text('Your current plan'));
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(find.text('Your current plan'), warnIfMissed: true);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('already your plan'), findsOneWidget);
+      // Ribon, Dec 18: the Subscribe button is gone for the tier you have;
+      // a plain badge that is not a button takes its place.
+      expect(find.byKey(const ValueKey('subscription-current-plan')), findsOneWidget);
+      expect(
+        find.ancestor(of: find.text('Your current plan'), matching: find.byType(ElevatedButton)),
+        findsNothing,
+      );
     });
 
     testWidgets('$label: on Frequency — lower tier says Switch plan, higher says Upgrade', (tester) async {

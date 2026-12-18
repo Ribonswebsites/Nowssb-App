@@ -25,6 +25,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../admin/admin_state.dart';
 import 'billing_config.dart';
+import 'play_subscriptions.dart';
 import 'firebase.dart';
 import 'models.dart';
 
@@ -152,8 +153,9 @@ class Entitlements extends ChangeNotifier {
     final db = FirebaseFirestore.instance;
     _userSub = db.doc('users/$uid').snapshots().listen((s) {
       final d = s.data() ?? const <String, dynamic>{};
-      final tier = '${d['tier'] ?? ''}';
-      _tier = d['isPro'] == true && tierRank.containsKey(tier) ? tier : null;
+      // Same tier names PlaySubscriptions accepts (older records, gifts).
+      final tier = PlaySubscriptions.normalizeTier(d['tier'], productId: '${d['subscriptionProductId'] ?? ''}');
+      _tier = d['isPro'] == true && tier != null ? tier : null;
       _until = _date(d['subscriptionEndDate']);
       _ebookPassUntil = _date(d['ebookPassUntil']);
       _loaded = true;

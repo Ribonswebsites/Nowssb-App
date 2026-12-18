@@ -5,8 +5,6 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
-import '../media/nwsb_video.dart';
-import '../media/video_pool.dart';
 import '../theme/tokens.dart';
 import '../widgets/glass_wrap.dart';
 import '../admin/template/editable.dart';
@@ -103,7 +101,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       detail: 'Every word and frequency',
       monthly: '',
       yearly: '',
-      accent: NwsbColors.goldLight,
+      accent: Colors.white,
       front: 'assets/subscription/tier-bag-front.png',
       back: 'assets/subscription/tier-bag-back.png',
       benefits: [
@@ -191,7 +189,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             onPressed: billing.busy ? null : _restore,
             child: Text(
               billing.busy ? 'Working…' : 'Restore purchases',
-              style: const TextStyle(color: NwsbColors.goldLight, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
             ),
           ),
         ],
@@ -205,15 +203,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const Positioned.fill(
-              child: NwsbVideo(
-                asset: 'assets/video/subscription-bg.mp4',
-                priority: ClipPriority.feature,
-                fit: BoxFit.cover,
-                showPoster: false,
-                slot: 'subscription.SubscriptionScreen',
-              ),
-            ),
+            // No background video (Ribon, Dec 18): a plain dark background.
+            const Positioned.fill(child: ColoredBox(color: Color(0xFF060C18))),
             const Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -249,7 +240,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
                 // Server-driven order (Admin → UI Editor); bundled order by default.
                 for (final w in layoutChildren(context, 'subscription', [
-                  LSection('video', 'Video banner', _videoBanner()),
                   LSection('billing', 'Monthly / yearly switch', _billing()),
                   LSection('plans', 'Plans', _horizontalPlans()),
                 ]))
@@ -257,23 +247,6 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               ]),
             ),
           ],
-        ),
-      );
-
-  Widget _videoBanner() => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: const TabletAspectRatio(
-            aspectRatio: 16 / 9,
-            child: NwsbVideo(
-              asset: 'assets/video/subscription-b.mp4',
-              priority: ClipPriority.feature,
-              fit: BoxFit.cover,
-              showPoster: false,
-              slot: 'subscription.SubscriptionScreen',
-            ),
-          ),
         ),
       );
 
@@ -298,7 +271,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
                   color: yearly == value
-                      ? NwsbColors.goldLight
+                      ? Colors.white
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(999)),
               child: EditableLabel('subscription.SubscriptionScreen', label,
@@ -376,7 +349,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     child: const Row(
                       children: [
                         Icon(Icons.description_outlined,
-                            size: 16, color: NwsbColors.goldLight),
+                            size: 16, color: Colors.white),
                         SizedBox(width: 10),
                         Expanded(
                           child: EditableLabel('subscription.SubscriptionScreen',
@@ -653,6 +626,37 @@ class _Included extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
+        if (current)
+          // The tier this account already has: no Subscribe button at all,
+          // just a plain badge (Ribon, Dec 18).
+          Container(
+            key: const ValueKey('subscription-current-plan'),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: Colors.white54),
+            ),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.check_rounded, size: 15, color: Colors.white),
+                SizedBox(width: 6),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'Your current plan',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11.5),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
@@ -882,15 +886,8 @@ class SubscriptionTermsScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(
-            child: NwsbVideo(
-              asset: 'assets/video/subscription-bg.mp4',
-              priority: ClipPriority.feature,
-              fit: BoxFit.cover,
-              showPoster: false,
-              slot: 'subscription.SubscriptionTermsScreen',
-            ),
-          ),
+          // No background video (Ribon, Dec 18).
+          const Positioned.fill(child: ColoredBox(color: Color(0xFF060C18))),
           const Positioned.fill(
             child: ColoredBox(color: Color(0xE0060C18)),
           ),
@@ -947,7 +944,7 @@ class SubscriptionTermsScreen extends StatelessWidget {
                                   Text(
                                     s.$1,
                                     style: const TextStyle(
-                                      color: NwsbColors.goldLight,
+                                      color: Colors.white,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w800,
                                     ),
