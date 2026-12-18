@@ -21,6 +21,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../admin/admin_state.dart';
 import 'billing_config.dart';
@@ -88,17 +89,44 @@ class Entitlements extends ChangeNotifier {
   /// must already read as Owned (no second Buy button). Cleared on sign-out.
   final Set<String> _paidHere = {};
 
+  static const _kLocalPaidPrefix = 'nwsb_owned_local_v1_';
+
+  String get _localPaidKey => '$_kLocalPaidPrefix${_uid ?? 'guest'}';
+
+  Future<void> _loadLocalPaid() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final saved = p.getStringList(_localPaidKey) ?? const <String>[];
+      var changed = false;
+      for (final id in saved) {
+        if (id.isNotEmpty) changed = _paidHere.add(id) || changed;
+      }
+      if (changed) notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> _saveLocalPaid() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setStringList(_localPaidKey, _paidHere.toList());
+    } catch (_) {}
+  }
+
   /// Called by checkout right after a confirmed purchase.
   void markPaid(Iterable<String> itemIds) {
     var changed = false;
     for (final i in itemIds) {
       changed = _paidHere.add(ownedDocId(i)) || changed;
     }
-    if (changed) notifyListeners();
+    if (changed) {
+      unawaited(_saveLocalPaid());
+      notifyListeners();
+    }
   }
 
   void _start() {
     AdminState.instance.addListener(notifyListeners);
+    unawaited(_loadLocalPaid());
     if (!NwsbFirebase.ready) return;
     try {
       _auth = FirebaseAuth.instance.authStateChanges().listen(_onUser);
@@ -117,6 +145,7 @@ class Entitlements extends ChangeNotifier {
     _owned.clear();
     _paidHere.clear();
     _loaded = _uid == null;
+    unawaited(_loadLocalPaid());
     notifyListeners();
     final uid = _uid;
     if (uid == null) return;

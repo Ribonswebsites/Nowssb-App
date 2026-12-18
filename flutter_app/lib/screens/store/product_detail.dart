@@ -7,6 +7,7 @@ import '../../features/stage_practice/stage_pack.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/content.dart';
+import '../../data/models.dart';
 import '../../data/store_catalog.dart';
 import '../../data/cart_bag.dart';
 import '../../data/entitlements.dart';
@@ -72,8 +73,8 @@ void openAtelierWord(
             : 'Every word carries a vibrational signature that predates its dictionary definition. Unlock the phonetic origin of ${_titleCase(word)} — what the sound does inside your body, and where it existed before anyone wrote it down.',
         highlights: staged
             ? [
-                '${StagePack.forWord(found.first)!.stages.length} stages recorded by the teacher, voice only or with music',
-                'Scored on your phone against each recording, with what to fix',
+                '${StagePack.forWord(found.first)!.stages.length} stages, voice only or with music',
+                'Scored on your phone with what to fix',
                 'Permanent access — owned words never expire',
               ]
             : const [
@@ -310,7 +311,7 @@ class _StoreProductPageState extends State<StoreProductPage> {
                           style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
-                            color: NwsbColors.goldLight,
+                            color: Colors.white,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -428,7 +429,7 @@ class _StoreProductPageState extends State<StoreProductPage> {
                                 const Icon(
                                   Icons.check,
                                   size: 15,
-                                  color: NwsbColors.goldLight,
+                                  color: Colors.white,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -485,6 +486,41 @@ class _StoreProductPageState extends State<StoreProductPage> {
     );
   }
 
+  void _openOwnedItem(BuildContext context) {
+    final key = title.trim().toLowerCase();
+    final matches = ContentStore.instance.library
+        .where((w) => w.key.toLowerCase() == key || w.word.toLowerCase() == key)
+        .toList();
+    final word = matches.isNotEmpty
+        ? matches.first
+        : Word(
+            key: key,
+            word: title,
+            deva: '',
+            translit: '',
+            phonetic: '',
+            parts: const [],
+            audioMale: '',
+            audioFemale: '',
+            organ: '',
+            origin: root,
+            benefit: '',
+            meaning: about,
+            mouthPos: '',
+            resonance: '',
+            mistake: '',
+            tip: '',
+            categories: [_meaning ? 'Meanings' : 'Words'],
+            gender: 'both',
+            time: 'any',
+            price: 0,
+            img: '',
+          );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => WordDetail(word: word)),
+    );
+  }
+
   /// The word / meaning page, one-to-one on Ribon's Nov 23 reference.
   Widget _wordScreen(BuildContext context) {
     return StoreWordScreen(
@@ -501,7 +537,7 @@ class _StoreProductPageState extends State<StoreProductPage> {
       cartKey: _addCartKey,
       onAddToCart: () => _addToCart(context),
       onBuy: () => storeBuyNow(context, _bagItem, origin: _addCartKey),
-      onOpenOwned: () => Navigator.of(context).pop(),
+      onOpenOwned: () => _openOwnedItem(context),
       onStorePicker: () => showStoreSelectSheet(
         context,
         onSelect: (id) => openStoreFromPicker(context, id, current: ''),
@@ -544,12 +580,7 @@ class _ActBtn extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          gradient: filled
-              ? const LinearGradient(
-                  colors: [Color(0xF2E8D5A3), Color(0xE6C8A96E)],
-                )
-              : null,
-          color: filled ? null : const Color(0x14FFFFFF),
+          color: filled ? Colors.white : const Color(0x14FFFFFF),
           border: filled ? null : Border.all(color: const Color(0x24FFFFFF)),
         ),
         child: Row(

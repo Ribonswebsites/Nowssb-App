@@ -19,31 +19,31 @@
       "mistake": "",
       "tip": "",
       "categories": [
-        "Recorded stages"
+        "Words"
       ],
       "gender": "both",
       "time": "any",
       "price": 99,
       "img": "",
       "audio": "asset:assets/words/ohayo/ohayo_stage1_music.m4a",
-      "description": "Recorded by the teacher in three stages. Pick a stage in the Player, listen, say it back, and NowssB scores you against that recording. Pass each stage to open the next.",
+      "description": "Three stages to listen and practise. Pick a stage in the Player, listen, say it back, and NowssB scores your take. Pass each stage to open the next.",
       "stages": [
         {
           "title": "Stage 1",
           "deva": "व्ळोहायो",
-          "text": "Listen to the teacher’s recording, then say it back. You are scored against this recording only.",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
           "audio": "asset:assets/words/ohayo/ohayo_stage1_music.m4a"
         },
         {
           "title": "Stage 2",
           "deva": "व्ळोहाय्यो",
-          "text": "Listen to the teacher’s recording, then say it back. You are scored against this recording only.",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
           "audio": "asset:assets/words/ohayo/ohayo_stage2_music.m4a"
         },
         {
           "title": "Stage 3",
           "deva": "व्ळोह्हाय्यो",
-          "text": "Listen to the teacher’s recording, then say it back. You are scored against this recording only.",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
           "audio": "asset:assets/words/ohayo/ohayo_stage3_music.m4a"
         }
       ],

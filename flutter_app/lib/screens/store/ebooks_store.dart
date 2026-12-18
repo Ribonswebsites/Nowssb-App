@@ -115,7 +115,6 @@ class _EbooksBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const StoreRoomDeck(current: 'ebooks'),
         ...everyFiveStoreRows(
           decks,
           onDeal: (d) => openAtelierWord(

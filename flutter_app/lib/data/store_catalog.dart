@@ -118,12 +118,45 @@ List<RmCategory> get kRmCategories {
   return _shown = [
     RmCategory(
       id: 'sacred', // its collection art
-      label: 'Teacher recorded',
-      sub: 'Words in your teacher’s own voice',
-      words: [for (final w in words) RmWordEntry(_titleCase(w.word), 'Teacher recorded')],
+      label: 'Words',
+      sub: 'Listen and practise stage by stage',
+      words: [
+        for (final w in words)
+          RmWordEntry(
+            _titleCase(w.word),
+            w.origin.trim().isNotEmpty ? w.origin.trim() : 'Natural Origin',
+          ),
+      ],
     ),
   ];
 }
+
+/// Every word currently listed in the Word Store (deduplicated by lowercase key).
+/// The Meaning Store uses this exact list so only Word Store words appear there.
+List<RmWordEntry> wordStoreEntries() {
+  final out = <RmWordEntry>[];
+  final seen = <String>{};
+  for (final w in ContentStore.instance.library) {
+    final k = w.word.trim().toLowerCase();
+    if (k.isEmpty || !seen.add(k)) continue;
+    out.add(RmWordEntry(
+      _titleCase(w.word),
+      w.origin.trim().isNotEmpty ? w.origin.trim() : 'Natural Origin',
+    ));
+  }
+  for (final cat in kRmCategories) {
+    for (final w in cat.words) {
+      final k = w.word.trim().toLowerCase();
+      if (k.isEmpty || !seen.add(k)) continue;
+      out.add(RmWordEntry(_titleCase(w.word), w.root));
+    }
+  }
+  return out;
+}
+
+Set<String> wordStoreKeys() => {
+      for (final e in wordStoreEntries()) e.word.trim().toLowerCase(),
+    };
 
 String? _shownKey;
 List<RmCategory>? _shown;

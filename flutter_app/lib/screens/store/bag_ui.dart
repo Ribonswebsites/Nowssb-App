@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../../data/cart_bag.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/nwsb_icon.dart';
+import '../../widgets/routine_deck.dart' show StoreWordTextCard;
 import 'cart_pages.dart';
 import 'store_cards.dart';
 import '../../admin/template/editable.dart';
@@ -17,7 +18,19 @@ import 'package:nowssb/data/app_haptics.dart';
 
 enum BagKind { cart, wishlist }
 
-Widget bagThumb(String src, {double size = 46}) {
+Widget bagThumb(String src, {double size = 46, String? wordTitle}) {
+  if (wordTitle != null && wordTitle.trim().isNotEmpty) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: StoreWordTextCard(
+        word: wordTitle,
+        radius: 11,
+        fontSize: size * 0.26,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      ),
+    );
+  }
   Widget child;
   if (src.startsWith('assets/')) {
     child = EditableImage.asset(
@@ -127,7 +140,7 @@ class _BagCircle extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 decoration: BoxDecoration(
-                  color: NwsbColors.goldLight,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(

@@ -239,7 +239,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 style: TextStyle(
                   fontSize: 10,
                   letterSpacing: 2,
-                  color: NwsbColors.gold,
+                  color: Color(0xB3FFFFFF),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -324,7 +324,7 @@ class _CheckoutSummary extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xCC0B0A14),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: toPay == 0 ? const Color(0x80A5D6A7) : const Color(0x44E4C56A)),
+          border: Border.all(color: toPay == 0 ? const Color(0x80A5D6A7) : const Color(0x33FFFFFF)),
         ),
         child: Row(
           children: [
@@ -364,7 +364,7 @@ class _CheckoutRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          bagThumb(item.image),
+          bagThumb(item.image, wordTitle: item.kind.toLowerCase().contains('ebook') ? null : item.title),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -403,7 +403,7 @@ class _BuyOnPlayPill extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: NwsbColors.goldLight,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(99),
           ),
           child: const Row(
@@ -453,7 +453,7 @@ class _PurchasesBlock extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 letterSpacing: 2,
-                color: NwsbColors.gold,
+                color: Color(0xB3FFFFFF),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -519,7 +519,7 @@ class _CartTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          bagThumb(item.image, size: 56),
+          bagThumb(item.image, size: 56, wordTitle: item.kind.toLowerCase().contains('ebook') ? null : item.title),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -600,7 +600,7 @@ class _WishTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          bagThumb(item.image, size: 56),
+          bagThumb(item.image, size: 56, wordTitle: item.kind.toLowerCase().contains('ebook') ? null : item.title),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -640,7 +640,7 @@ class _WishTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: NwsbColors.goldLight,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -704,9 +704,7 @@ class _GoldBtn extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          gradient: const LinearGradient(
-            colors: [Color(0xF2E8D5A3), Color(0xE6C8A96E)],
-          ),
+          color: Colors.white,
         ),
         child: EditableLabel('cart_pages.GoldBtn',
           label,

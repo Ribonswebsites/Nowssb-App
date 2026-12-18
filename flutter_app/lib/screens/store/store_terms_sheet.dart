@@ -96,22 +96,7 @@ class _StoreTermsSheet extends StatelessWidget {
               ListView(
                 padding: EdgeInsets.fromLTRB(20, pad.top + 72, 20, pad.bottom + 24),
                 children: [
-                  Center(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: const SizedBox(
-                        width: 280,
-                        height: 360,
-                        child: EditableImage.asset(
-                          'assets/notifications/hands-offer.png',
-                          fit: BoxFit.cover,
-                          alignment: Alignment(0, -0.05),
-                          slot: 'store.StoreTermsSheet',
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 26),
+
                   Text(
                     head.toUpperCase(),
                     textAlign: TextAlign.center,
@@ -137,7 +122,7 @@ class _StoreTermsSheet extends StatelessWidget {
                   const EditableLabel('store_terms_sheet.StoreTermsSheet',
                     'RESEARCH PROPOSAL',
                     style: TextStyle(
-                      color: Color(0xCCE8D5A3),
+                      color: Color(0x99FFFFFF),
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 3.2,

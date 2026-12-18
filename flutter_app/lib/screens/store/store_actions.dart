@@ -84,19 +84,12 @@ Future<void> storeBuyNow(
   GlobalKey? origin,
   GlobalKey? cartTarget,
   Widget Function(BagItem item)? checkout,
-}) {
-  return CartAddAnimation.playForContext(
-    context,
-    item: item,
-    pressedKey: origin,
-    pressedContext: origin == null ? context : null,
-    cartTargetKey: cartTarget,
-    openCartAfter: true,
-    onComplete: () {
-      if (!context.mounted) return;
-      // Buy Now = this one item on Google Play (the rest of the cart waits).
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => checkout?.call(item) ?? CheckoutPage(items: [item])));
-    },
+}) async {
+  await CartBag.instance.addCart(item);
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => checkout?.call(item) ?? CheckoutPage(items: [item]),
+    ),
   );
 }

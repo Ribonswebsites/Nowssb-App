@@ -102,7 +102,7 @@ class FriendDiscountBadge extends StatelessWidget {
         if (pct == null || (!sub && firstN > 0 && used >= firstN)) return const SizedBox.shrink();
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(color: const Color(0xFFE4C56A), borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
           child: Text('Friend −$pct%', style: const TextStyle(color: NwsbColors.ink, fontSize: 11, fontWeight: FontWeight.w800)),
         );
       },
@@ -211,7 +211,7 @@ class _CheckoutPanelState extends State<CheckoutPanel> {
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(children: [
             Expanded(child: Text(l, style: label)),
-            Text(v, style: strong ? value.copyWith(fontSize: 16, color: const Color(0xFFE4C56A)) : value),
+            Text(v, style: strong ? value.copyWith(fontSize: 16, color: Colors.white) : value),
           ]),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -226,7 +226,7 @@ class _CheckoutPanelState extends State<CheckoutPanel> {
           min: 0,
           max: _maxCoins.toDouble(),
           divisions: _maxCoins > 100 ? 100 : _maxCoins,
-          activeColor: const Color(0xFFE4C56A),
+          activeColor: Colors.white,
           onChanged: (v) {
             setState(() => _coins = v.round());
             _debounce?.cancel();
@@ -246,12 +246,12 @@ class _CheckoutPanelState extends State<CheckoutPanel> {
       ],
       if (_error != null) ...[
         const SizedBox(height: 8),
-        Text(_error!, style: const TextStyle(color: NwsbColors.goldLight)),
+        Text(_error!, style: const TextStyle(color: Colors.white)),
       ],
       const SizedBox(height: 12),
       FilledButton(
         onPressed: widget.items.isEmpty || _busy ? null : _pay,
-        style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE4C56A), foregroundColor: NwsbColors.ink, padding: const EdgeInsets.symmetric(vertical: 14)),
+        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: NwsbColors.ink, padding: const EdgeInsets.symmetric(vertical: 14)),
         child: Text(_busy ? 'Opening Google Play…' : widget.payLabel, style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
     ]);
