@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../media/nwsb_video.dart';
 import '../media/video_pool.dart';
 import '../theme/tokens.dart';
+import '../data/settings.dart';
 import '../widgets/app_backdrop.dart';
 
 /// While a store word page is open, the app's one background film is
@@ -37,25 +38,40 @@ class FaintFilm extends StatelessWidget {
         if (FaintFilmPause.paused) {
           return const ColoredBox(color: NwsbColors.deep);
         }
-        final reduce = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            const ColoredBox(color: NwsbColors.deep),
-            Opacity(
-              opacity: kBgVideoOpacity.clamp(0.08, 0.20),
-              child: reduce
-                  ? const AppBackdrop()
-                  : const NwsbVideo(
-                      asset: 'assets/video/subscription-bg.mp4',
-                      priority: ClipPriority.feature,
-                      autoplay: true,
-                      loop: true,
-                      obeyMotion: true,
-                      slot: 'faint_film.FaintFilm',
-                    ),
-            ),
-          ],
+        return AnimatedBuilder(
+          animation: Settings.instance,
+          builder: (context, _) {
+            final settings = Settings.instance;
+            final still = settings.homeBgImageAsset;
+            final reduce =
+                MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+            final Widget film;
+            if (still != null) {
+              film =
+                  Image.asset(still, fit: BoxFit.cover, gaplessPlayback: true);
+            } else if (reduce) {
+              film = const AppBackdrop();
+            } else {
+              film = NwsbVideo(
+                asset: settings.homeBgVideoAsset,
+                priority: ClipPriority.feature,
+                autoplay: true,
+                loop: true,
+                obeyMotion: true,
+                slot: 'faint_film.FaintFilm',
+              );
+            }
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                const ColoredBox(color: NwsbColors.deep),
+                Opacity(
+                  opacity: kBgVideoOpacity.clamp(0.08, 0.20),
+                  child: film,
+                ),
+              ],
+            );
+          },
         );
       },
     );

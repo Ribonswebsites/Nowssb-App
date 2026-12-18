@@ -28,6 +28,8 @@ class Settings extends ChangeNotifier {
   static const _kHome = 'nwsb_home_mode';
   static const _kVideo = 'nwsb_fashplus_video';
   static const _kImage = 'nwsb_fashplus_image';
+  static const _kHomeBgVideo = 'nwsb_home_bg_video';
+  static const _kHomeBgImage = 'nwsb_home_bg_image';
   static const _kEq = 'nwsb_player_eq';
   static const _kEqBands = 'nwsb_player_eq_bands';
   static const _kSpatial = 'nwsb_player_spatial';
@@ -69,6 +71,35 @@ class Settings extends ChangeNotifier {
     'Silver Thread',
   ];
 
+  /// Home background films. The first is the original purple wave film that
+  /// has always played behind the dark home; red and white are the same film
+  /// recoloured, so the motion is identical. Index 0 is the default.
+  static const homeBgVideos = <String>[
+    'assets/video/subscription-bg.mp4',
+    'assets/video/home-bg-red.mp4',
+    'assets/video/home-bg-white.mp4',
+  ];
+  static const homeBgVideoNames = <String>[
+    'Purple waves',
+    'Red waves',
+    'White waves',
+  ];
+
+  /// Still pictures of the same waves, for people who want a fixed
+  /// background. Picking one shows it whether motion is on or off.
+  static const homeBgImages = <String>[
+    'assets/video/home-bg-purple-poster.webp',
+    'assets/video/home-bg-red-poster.webp',
+    'assets/video/home-bg-white-poster.webp',
+    'assets/video/home-bg-mono-dark.webp',
+  ];
+  static const homeBgImageNames = <String>[
+    'Purple waves',
+    'Red waves',
+    'White waves',
+    'Dark waves',
+  ];
+
   /// A saved still is used only while Fashion Plus is off. With no saved
   /// image, the normal NowssB black background is intentionally shown.
   static const fashionImages = <String>[
@@ -108,6 +139,8 @@ class Settings extends ChangeNotifier {
   int _fashionVideo = 1;
   int _fashionImage = -1;
   int _backgroundTransition = 0;
+  int _homeBgVideo = 0;
+  int _homeBgImage = -1;
   String _eq = 'flat';
   List<double> _eqBands = const [0, 0, 0, 0, 0];
   bool _spatial = false;
@@ -170,6 +203,24 @@ class Settings extends ChangeNotifier {
   String? get fashionImageAsset =>
       _fashionImage < 0 ? null : fashionImages[_fashionImage];
   int get backgroundTransition => _backgroundTransition;
+
+  /// Chosen home background film (index into [homeBgVideos]).
+  int get homeBgVideoIndex => _homeBgVideo;
+
+  /// Chosen still home background (index into [homeBgImages]), or -1 when a
+  /// film is chosen.
+  int get homeBgImageIndex => _homeBgImage;
+
+  /// The film that plays behind the home (its poster shows in Still).
+  String get homeBgVideoAsset => homeBgVideos[_homeBgVideo];
+
+  /// The still picture behind the home, or null when a film is chosen.
+  String? get homeBgImageAsset =>
+      _homeBgImage < 0 ? null : homeBgImages[_homeBgImage];
+
+  /// Poster of the chosen film, for previews and Still.
+  String get homeBgVideoPoster =>
+      homeBgVideoAsset.replaceAll('.mp4', '-poster.webp');
   String get eq => _eq;
   List<double> get eqBands => List<double>.unmodifiable(_eqBands);
   bool get spatialAudio => _spatial;
@@ -255,6 +306,13 @@ class Settings extends ChangeNotifier {
         fallback: 1,
       );
       _fashionImage = _validImageIndex(p.getInt(_kImage) ?? _fashionImage);
+      _homeBgVideo = _validIndex(
+        p.getInt(_kHomeBgVideo) ?? 0,
+        homeBgVideos.length,
+        fallback: 0,
+      );
+      final hb = p.getInt(_kHomeBgImage) ?? -1;
+      _homeBgImage = hb >= 0 && hb < homeBgImages.length ? hb : -1;
       _eq = p.getString(_kEq) ?? _eq;
       _eqBands = _parseBands(p.getString(_kEqBands));
       _spatial = p.getBool(_kSpatial) ?? _spatial;
@@ -329,6 +387,28 @@ class Settings extends ChangeNotifier {
     _fashionImage = next;
     _advanceBackgroundTransition();
     await _saveInt(_kImage, next);
+  }
+
+  /// Picks a home background film. Clears any chosen still.
+  Future<void> setHomeBgVideo(int index) async {
+    final next = _validIndex(index, homeBgVideos.length, fallback: 0);
+    if (_homeBgVideo == next && _homeBgImage < 0) return;
+    _homeBgVideo = next;
+    _homeBgImage = -1;
+    _advanceBackgroundTransition();
+    notifyListeners();
+    await _saveInt(_kHomeBgVideo, next);
+    await _saveInt(_kHomeBgImage, -1);
+  }
+
+  /// Picks a still home background picture.
+  Future<void> setHomeBgImage(int index) async {
+    if (index < 0 || index >= homeBgImages.length) return;
+    if (_homeBgImage == index) return;
+    _homeBgImage = index;
+    _advanceBackgroundTransition();
+    notifyListeners();
+    await _saveInt(_kHomeBgImage, index);
   }
 
   static int _validIndex(int index, int length, {required int fallback}) =>

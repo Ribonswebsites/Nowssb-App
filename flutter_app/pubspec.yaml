@@ -246,6 +246,12 @@ flutter:
     - assets/video/subscription-b-poster.webp
     - assets/video/subscription-bg.mp4
     - assets/video/subscription-bg-poster.webp
+    - assets/video/home-bg-red.mp4
+    - assets/video/home-bg-red-poster.webp
+    - assets/video/home-bg-white.mp4
+    - assets/video/home-bg-white-poster.webp
+    - assets/video/home-bg-purple-poster.webp
+    - assets/video/home-bg-mono-dark.webp
     - assets/video/tv-screen.mp4
     - assets/video/tv-screen-poster.webp
     - assets/video/word-acts.mp4

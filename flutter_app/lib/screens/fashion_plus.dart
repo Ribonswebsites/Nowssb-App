@@ -20,6 +20,7 @@ import '../widgets/nowssb_plus_intro.dart';
 import '../widgets/concept/r27/how_it_works.dart';
 import '../widgets/banner_mix.dart';
 import '../widgets/page_shell.dart';
+import '../widgets/home_background_picker.dart';
 import '../admin/template/editable.dart';
 import '../admin/layout/layout_sections.dart';
 
@@ -92,6 +93,10 @@ class _FashionPlusScreenState extends State<FashionPlusScreen> {
                   const SizedBox(height: 14),
                 ],
                 _BackgroundChooser(videos: video),
+                if (video) ...[
+                  const SizedBox(height: 14),
+                  const HomeBackgroundPicker(),
+                ],
               ],
             ),
           ),
@@ -132,6 +137,12 @@ class _FashionPlusScreenState extends State<FashionPlusScreen> {
                     'backgrounds',
                     'Background chooser',
                     _BackgroundChooser(),
+                  ),
+                  const SizedBox(height: 14),
+                  const LSection(
+                    'home_background',
+                    'Home background',
+                    HomeBackgroundPicker(),
                   ),
                   const SizedBox(height: 24),
                   LSection(
