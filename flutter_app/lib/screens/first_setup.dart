@@ -5,8 +5,12 @@
 /// buttons. No glass, no background video.
 ///
 ///   1. Choose your look — the real Simple home and NowssB home, side by side.
-///   2. Listen, then speak — the practice countdown.
-///   3. Your daily routine — My routine, plus the daily word reminder switch.
+///   2. What should we call you — optional name (Profile's `nowssb_name`).
+///   3. Have a reference link? — optional friend's NowssB Reference link or
+///      code, kept by ReferralCapture and attached once they sign in.
+///   4. Listen, then speak — the practice countdown.
+///   5. Your daily routine — My routine, the daily word reminder switch and
+///      the reminder time.
 ///
 /// Shown once, on a fresh install only: [Settings.needsFirstSetup]. People
 /// who already had the app before this flow existed never see it.
@@ -19,7 +23,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../data/app_haptics.dart';
 import '../data/settings.dart';
 import '../features/notifications/notif_categories.dart';
+import '../features/account/referral_capture.dart';
 import '../features/notifications/notif_prefs.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _ink = Color(0xFF161C27);
 const _pill = Color(0xFFEBE8E5);
@@ -58,6 +64,12 @@ class FirstSetupScreen extends StatefulWidget {
   State<FirstSetupScreen> createState() => _FirstSetupScreenState();
 }
 
+const _stepCount = 5;
+const _referenceStep = 2;
+
+/// Profile's saved name key (screens/profile.dart).
+const _kName = 'nowssb_name';
+
 class _FirstSetupScreenState extends State<FirstSetupScreen> {
   final _pages = PageController();
   int _page = 0;
@@ -65,54 +77,157 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
   /// The home picked on page 1. Starts on the app's default, Simple home.
   bool _nowssbHome = Settings.instance.fashionHome;
   bool _reminder = true;
+  DayMinute _reminderAt = NotifPrefs.defaultReminder;
+  final _name = TextEditingController();
+  final _reference = TextEditingController();
+  String? _referenceError;
+
+  /// The code already waiting on this phone (Play install referrer or a
+  /// tapped Reference link), shown so the person sees it was caught.
+  String _caught = '';
   bool _finishing = false;
 
   @override
   void initState() {
     super.initState();
     NotifPrefs.instance.load().then((_) {
-      if (mounted)
-        setState(() =>
-            _reminder = NotifPrefs.instance.isOn(NotifCategories.wordOfDay));
+      if (mounted) {
+        setState(() {
+          _reminder = NotifPrefs.instance.isOn(NotifCategories.wordOfDay);
+          _reminderAt = NotifPrefs.instance.reminder;
+        });
+      }
     });
+    _loadCaught();
+  }
+
+  Future<void> _loadCaught() async {
+    try {
+      final p = await ReferralCapture.instance.loadPending();
+      if (p != null && mounted) {
+        setState(() {
+          _caught = p.code;
+          if (_reference.text.trim().isEmpty) _reference.text = p.code;
+        });
+      }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _pages.dispose();
+    _name.dispose();
+    _reference.dispose();
     super.dispose();
   }
 
   void _go(int page) {
+    FocusManager.instance.primaryFocus?.unfocus();
     AppHaptics.selection();
     _pages.animateToPage(page,
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic);
   }
 
-  void _next() {
-    if (_page < 2) {
+  /// Saves a typed reference link / code. False (and an error shown) when
+  /// the text cannot be a code.
+  Future<bool> _saveReference() async {
+    final text = _reference.text.trim();
+    if (text.isEmpty) {
+      if (_referenceError != null) setState(() => _referenceError = null);
+      return true;
+    }
+    final code = await ReferralCapture.instance.saveTyped(text);
+    if (!mounted) return code != null;
+    setState(() => _referenceError = code == null
+        ? 'That doesn’t look like a NowssB reference link or code. Check it, or leave it empty.'
+        : null);
+    return code != null;
+  }
+
+  Future<void> _next() async {
+    if (_page == _referenceStep && !await _saveReference()) return;
+    if (_page < _stepCount - 1) {
       _go(_page + 1);
     } else {
-      _finish(nowssbHome: _nowssbHome, reminder: _reminder);
+      await _finish(nowssbHome: _nowssbHome, reminder: _reminder);
     }
   }
 
-  /// Skip keeps the default look and leaves the reminder as it was.
-  void _skip() => _finish(nowssbHome: false, reminder: null);
+  /// Skip keeps the default look and leaves the reminder as it was. A name
+  /// or reference link already typed in is still kept.
+  Future<void> _skip() async {
+    // An invalid entry is simply not kept; Skip never gets stuck.
+    if (_reference.text.trim().isNotEmpty &&
+        referralFromText(_reference.text) != null) {
+      await _saveReference();
+    }
+    await _finish(nowssbHome: false, reminder: null);
+  }
 
   Future<void> _finish(
       {required bool nowssbHome, required bool? reminder}) async {
     if (_finishing) return;
     _finishing = true;
+    FocusManager.instance.primaryFocus?.unfocus();
     AppHaptics.selection();
+    final name = _name.text.trim();
+    if (name.isNotEmpty) {
+      try {
+        await (await SharedPreferences.getInstance()).setString(_kName, name);
+      } catch (_) {}
+    }
     if (reminder != null) {
       try {
         await NotifPrefs.instance.load();
         await NotifPrefs.instance.setOn(NotifCategories.wordOfDay, reminder);
+        if (reminder) await NotifPrefs.instance.setReminder(_reminderAt);
       } catch (_) {}
     }
     await Settings.instance.completeFirstSetup(nowssbHome: nowssbHome);
+  }
+
+  Future<void> _pickTime() async {
+    AppHaptics.selection();
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _reminderAt ~/ 60, minute: _reminderAt % 60),
+      builder: (context, child) => Theme(
+        data: ThemeData.light(useMaterial3: true).copyWith(
+          colorScheme: const ColorScheme.light(
+            primary: _ink,
+            onPrimary: Colors.white,
+            surface: Colors.white,
+            tertiary: _ink,
+            onTertiary: Colors.white,
+            tertiaryContainer: _ink,
+            onTertiaryContainer: Colors.white,
+          ),
+          timePickerTheme: const TimePickerThemeData(
+            dayPeriodColor: _ink,
+            dayPeriodTextColor: Color(0xFF5B5F68),
+            dayPeriodBorderSide: BorderSide(color: _ring),
+          ),
+        ),
+        child: child!,
+      ),
+    );
+    if (picked != null && mounted) {
+      setState(() => _reminderAt = picked.hour * 60 + picked.minute);
+    }
+  }
+
+  Future<void> _paste() async {
+    try {
+      final d = await Clipboard.getData(Clipboard.kTextPlain);
+      final t = d?.text?.trim() ?? '';
+      if (t.isEmpty || !mounted) return;
+      setState(() {
+        _reference.text = t;
+        _referenceError = null;
+      });
+      AppHaptics.selection();
+    } catch (_) {}
   }
 
   @override
@@ -167,6 +282,59 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                               body:
                                   'Pick the home you like best. You can change it any time in Settings.',
                             ),
+                            _PageBody(
+                              visual: _InputCard(
+                                icon: Icons.person_outline_rounded,
+                                child: TextField(
+                                  key: const ValueKey('setup-name'),
+                                  controller: _name,
+                                  textCapitalization:
+                                      TextCapitalization.words,
+                                  textInputAction: TextInputAction.done,
+                                  maxLength: 40,
+                                  style: _dm(20, FontWeight.w600),
+                                  decoration: _fieldDecoration('Your name'),
+                                ),
+                              ),
+                              title: 'What should we call you?',
+                              body:
+                                  'Your name shows on your Profile. You can skip this and add it later.',
+                            ),
+                            _PageBody(
+                              visual: _InputCard(
+                                icon: Icons.link_rounded,
+                                footer: _caught.isNotEmpty &&
+                                        _reference.text.trim().toUpperCase() ==
+                                            _caught
+                                    ? 'Found from the link you installed with.'
+                                    : null,
+                                child: TextField(
+                                  key: const ValueKey('setup-reference'),
+                                  controller: _reference,
+                                  autocorrect: false,
+                                  textInputAction: TextInputAction.done,
+                                  onChanged: (_) => setState(
+                                      () => _referenceError = null),
+                                  style: _dm(18, FontWeight.w600),
+                                  decoration: _fieldDecoration(
+                                          'Link or code')
+                                      .copyWith(
+                                    suffixIcon: IconButton(
+                                      key: const ValueKey('setup-paste'),
+                                      tooltip: 'Paste',
+                                      icon: const Icon(
+                                          Icons.content_paste_rounded,
+                                          color: _ink),
+                                      onPressed: _paste,
+                                    ),
+                                  ),
+                                ),
+                                error: _referenceError,
+                              ),
+                              title: 'Have a reference link?',
+                              body:
+                                  'Invited by a friend? Paste their NowssB reference link or code to get your welcome gift. This is optional.',
+                            ),
                             const _PageBody(
                               visual: _PhoneShot(
                                   asset: 'assets/onboarding/practice.webp'),
@@ -180,12 +348,27 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                               title: 'Your daily routine',
                               body:
                                   'Pick your words, put them in order and practise them every day.',
-                              extra: _ReminderRow(
-                                value: _reminder,
-                                onChanged: (v) {
-                                  AppHaptics.selection();
-                                  setState(() => _reminder = v);
-                                },
+                              extra: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _ReminderRow(
+                                    value: _reminder,
+                                    onChanged: (v) {
+                                      AppHaptics.selection();
+                                      setState(() => _reminder = v);
+                                    },
+                                  ),
+                                  if (_reminder) ...[
+                                    const SizedBox(height: 8),
+                                    _ReminderTimeRow(
+                                      label: TimeOfDay(
+                                              hour: _reminderAt ~/ 60,
+                                              minute: _reminderAt % 60)
+                                          .format(context),
+                                      onTap: _pickTime,
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
                           ],
@@ -196,7 +379,7 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                             w < 340 ? 18 : 28, short ? 10 : 24),
                         child: Row(
                           children: [
-                            _Dots(page: _page, count: 3),
+                            _Dots(page: _page, count: _stepCount),
                             const Spacer(),
                             if (_page > 0) ...[
                               _RoundButton(
@@ -210,11 +393,12 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                             ],
                             _RoundButton(
                               key: const ValueKey('setup-next'),
-                              icon: _page == 2
+                              icon: _page == _stepCount - 1
                                   ? Icons.check_rounded
                                   : Icons.arrow_forward_rounded,
                               filled: true,
-                              label: _page == 2 ? 'Finish' : 'Next',
+                              label:
+                                  _page == _stepCount - 1 ? 'Finish' : 'Next',
                               onTap: _next,
                             ),
                           ],
@@ -641,6 +825,123 @@ class _RoundButton extends StatelessWidget {
             width: 56,
             height: 56,
             child: Icon(icon, size: 26, color: filled ? Colors.white : _ink),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+InputDecoration _fieldDecoration(String hint) => InputDecoration(
+      hintText: hint,
+      hintStyle: _dm(16, FontWeight.w500, color: const Color(0xFF8A8D95)),
+      counterText: '',
+      hintMaxLines: 2,
+      filled: true,
+      fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: _ring)),
+      enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: _ring)),
+      focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: _ink, width: 1.6)),
+    );
+
+/// A soft grey card with a round ink icon above a white input, centred in
+/// the picture area of a setup page.
+class _InputCard extends StatelessWidget {
+  const _InputCard(
+      {required this.icon, required this.child, this.error, this.footer});
+
+  final IconData icon;
+  final Widget child;
+  final String? error;
+  final String? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(18, 26, 18, 22),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5F3F1),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: _ring.withValues(alpha: 0.6)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    decoration: const BoxDecoration(
+                        color: _ink, shape: BoxShape.circle),
+                    child: Icon(icon, size: 34, color: Colors.white),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                child,
+                if (error != null) ...[
+                  const SizedBox(height: 10),
+                  Text(error!,
+                      key: const ValueKey('setup-reference-error'),
+                      style: _dm(13.5, FontWeight.w500,
+                          color: const Color(0xFFB3261E), height: 1.35)),
+                ] else if (footer != null) ...[
+                  const SizedBox(height: 10),
+                  Text(footer!,
+                      style: _dm(13.5, FontWeight.w500,
+                          color: const Color(0xFF5B5F68), height: 1.35)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Reminder time under the daily reminder switch; tap to change.
+class _ReminderTimeRow extends StatelessWidget {
+  const _ReminderTimeRow({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFF5F3F1),
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        key: const ValueKey('setup-reminder-time'),
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _ring.withValues(alpha: 0.6)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.schedule_rounded, size: 20, color: _ink),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: Text('Reminder time', style: _dm(15.5, FontWeight.w600))),
+              Text(label, style: _dm(15.5, FontWeight.w700)),
+              const Icon(Icons.chevron_right_rounded, size: 22, color: _ink),
+            ],
           ),
         ),
       ),

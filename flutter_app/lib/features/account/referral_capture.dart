@@ -97,6 +97,24 @@ String? normalizeReferralCode(String? raw) {
   return (code: code, item: item.isEmpty ? 'app' : item);
 }
 
+/// The code in something a person typed or pasted: a bare code
+/// ("AB12CD34"), a NowssB Reference link
+/// (https://nowssb.com/w/app?r=AB12CD34), a nowssb:// link, or a Play
+/// referrer string. Null when it cannot be a code.
+String? referralFromText(String? raw) {
+  var s = (raw ?? '').trim();
+  if (s.isEmpty) return null;
+  // Links are often pasted with text around them; take the link itself.
+  final m = RegExp(r'(https?://\S+|nowssb://\S+)', caseSensitive: false).firstMatch(s);
+  if (m != null) {
+    final uri = Uri.tryParse(m.group(0)!.replaceAll(RegExp(r'[.,;)]+$'), ''));
+    return uri == null ? null : referralFromUri(uri)?.code;
+  }
+  if (s.contains('=')) return referralFromInstallReferrer(s)?.code;
+  if (s.contains('/') || s.contains('?') || s.contains(':')) return null;
+  return normalizeReferralCode(s);
+}
+
 class ReferralCapture extends ChangeNotifier {
   ReferralCapture._();
   static final instance = ReferralCapture._();
@@ -217,6 +235,24 @@ class ReferralCapture extends ChangeNotifier {
     } catch (_) {
       // No Play Store (sideloaded build, emulator) — nothing to read.
     }
+  }
+
+  /// Reads a code already waiting on this phone, without starting the
+  /// link listener (first-install setup).
+  Future<PendingReferral?> loadPending() async {
+    await _loadPending();
+    return pending;
+  }
+
+  /// A code typed or pasted by the person (first-install setup). Waits on
+  /// the phone like a tapped link and is attached once they sign in.
+  /// Returns the normalized code, or null when [raw] cannot be a code.
+  Future<String?> saveTyped(String raw) async {
+    final code = referralFromText(raw);
+    if (code == null) return null;
+    await _loadPendingIfNeeded();
+    await _setPending(code, 'typed', pending?.code == code ? pending!.item : 'app', override: true);
+    return code;
   }
 
   /// A link opened the app. A tapped link is newer intent than an install
