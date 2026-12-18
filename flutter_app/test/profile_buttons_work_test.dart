@@ -1,4 +1,4 @@
-// Profile: week tiles and Sign Out work; removed motto / about / quote banners.
+// Profile: clean white layout, week tiles and Sign Out work; removed Progress, Recent Activity, Connect, and old banners.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/media/video_pool.dart';
@@ -27,15 +27,16 @@ void main() {
   SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
   setUpAll(setUpHomeRender);
 
-  testWidgets('removed Profile banners are gone; week and sign out remain',
+  testWidgets('removed Profile sections are gone; week and sign out remain',
       (t) async {
     await _open(t);
     expect(find.text('MY MOTTO'), findsNothing);
     expect(find.text('About NowssB'), findsNothing);
-    expect(find.text('Long before there was language, there was only sound.'),
-        findsNothing);
-    expect(find.text("Start today's practice now."), findsNothing);
-    expect(find.text('PRACTICE'), findsNothing);
+    expect(find.text('Recent Activity'), findsNothing);
+    expect(find.text('Your Progress'), findsNothing);
+    expect(find.text('Progress'), findsNothing);
+    expect(find.text('NowssB Connect'), findsNothing);
+    expect(find.text('Connect'), findsNothing);
     expect(find.byKey(const ValueKey('profile-practice-card')), findsNothing);
     expect(find.byKey(const ValueKey('profile-week-tracker')), findsOneWidget);
     expect(find.text('Practice Duration'), findsOneWidget);
@@ -49,15 +50,6 @@ void main() {
     await t.pump();
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text('Sign out?'), findsNothing);
-    await _close(t);
-  });
-
-  testWidgets('progress card says Back, not Skip', (t) async {
-    await _open(t);
-    await t.tap(find.text('Progress').first);
-    await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('Skip'), findsNothing);
-    expect(find.text('Back'), findsOneWidget);
     await _close(t);
   });
 }

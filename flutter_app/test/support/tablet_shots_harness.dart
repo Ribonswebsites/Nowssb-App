@@ -214,7 +214,6 @@ void tabletShots(List<String> sizes) {
       'PayoutDetailsPage': () => const PayoutDetailsPage(),
       'EarnTabsPage': () => const EarnTabsPage(initialTab: 'earn'),
       'LuckyDrawScreen': () => const LuckyDrawScreen(),
-      'RecentActivityScreen': () => const RecentActivityScreen(),
       'DownloadsScreen': () => const DownloadsScreen(),
       'YourDetailsPage': () => const YourDetailsPage(uid: 'tablet-shots'),
       'WordPage': () => const StoreProductPage(

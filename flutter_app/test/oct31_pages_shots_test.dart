@@ -94,7 +94,6 @@ Map<String, Widget Function()> _pages() {
     'coins': () => const CoinsScreen(),
     'draw': () => const LuckyDrawScreen(),
     'profile': () => const ProfileScreen(),
-    'recent_activity': () => const RecentActivityScreen(),
     'saved_words': () => const SavedWordsScreen(),
     'inbox_journal': () => const InboxScreen(),
     'quick_access': () => const QuickAccessScreen(),

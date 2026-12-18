@@ -381,18 +381,19 @@ class _ProfileMindState extends State<ProfileMind>
             animation: _t,
             builder: (context, _) {
               final pal = MindPalette.lerp(_from, _to, _t.value);
+              final isLight = Theme.of(context).brightness == Brightness.light;
               return Column(
                 key: const ValueKey('profile-mind'),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(4, 0, 4, 12),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
                     child: Text(
                       'Your practice mind',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: isLight ? const Color(0xFF141416) : Colors.white,
                       ),
                     ),
                   ),
@@ -447,11 +448,12 @@ class _ProfileMindState extends State<ProfileMind>
         subtitle: '${m.today} of ${m.goal} planned sessions',
         height: 230,
         icons: [
-          EzIcon(
-            Icons.insights_rounded,
-            label: 'See progress',
-            onTap: widget.onProgress,
-          ),
+          if (widget.onProgress != null)
+            EzIcon(
+              Icons.insights_rounded,
+              label: 'See progress',
+              onTap: widget.onProgress,
+            ),
         ],
         comment: EzComment(
           name: '${m.streak} day streak',
@@ -556,6 +558,7 @@ class PracticeMindRows extends StatelessWidget {
         // Two-photo strip: morning vs evening practice, counted.
         EzSplitStrip(
           key: const ValueKey('mind-strip'),
+          dark: Theme.of(context).brightness != Brightness.light,
           tileColor: palette.tile,
           left: EzTile(
             image: 'assets/home/ez/ez-med-beach.webp',

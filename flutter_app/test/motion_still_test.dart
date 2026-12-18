@@ -237,28 +237,17 @@ void main() {
     await _shot(t, key, '${shotDir('tm-motionstop')}/zen-home-still.png');
   });
 
-  testWidgets('Profile backdrop pauses on Still and resumes on Moving',
+  testWidgets('Profile has no video backdrop even when Moving is on',
       (t) async {
+    await Settings.instance.setFashionPlus(true);
     await pumpProfile(t);
-    expect(find.byType(NwsbVideo), findsWidgets);
-    expect(_leaseCountFor(_bg), greaterThan(0));
+    expect(find.byType(NwsbVideo), findsNothing);
+    expect(_leaseCountFor(_bg), 0);
 
     await Settings.instance.setFashionPlus(false);
     await settle(t);
+    expect(find.byType(NwsbVideo), findsNothing);
     expect(_leaseCountFor(_bg), 0);
-    expect(
-      find.byWidgetPredicate(
-        (w) =>
-            w is Image &&
-            w.image is AssetImage &&
-            (w.image as AssetImage).assetName == _poster,
-      ),
-      findsWidgets,
-    );
-
-    await Settings.instance.setFashionPlus(true);
-    await settle(t);
-    expect(_leaseCountFor(_bg), greaterThan(0));
   });
 
   testWidgets('Still survives a Settings reload as a fresh launch would',

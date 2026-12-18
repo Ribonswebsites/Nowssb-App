@@ -193,7 +193,6 @@ Map<String, Widget Function()> _pages() {
       return LuckyDrawWinnersScreen(repository: draw_fixture.FakeRepo(winnersJson: _drawWinners));
     },
     'profile': () => const ProfileScreen(),
-    'recent_activity': () => const RecentActivityScreen(),
     'saved_words': () => const SavedWordsScreen(),
     'inbox_journal': () => const InboxScreen(),
     'latest_update': () => const LatestUpdatePage(),
