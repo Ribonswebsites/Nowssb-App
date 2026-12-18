@@ -308,6 +308,33 @@ class _SaleRow extends StatelessWidget {
 
 // ── 2. Target and promotion ────────────────────────────────────────────
 
+/// NowssB Earn levels (functions/_lib/economy/config.js earn.ranks, the
+/// same list the server uses). Shown whenever the server answer has no
+/// ranks (still loading, failed, or an older answer), so the levels and the
+/// next target are always on the page.
+const kEarnDefaultRanks = <Map<String, dynamic>>[
+  {'title': 'Assistant Officer', 'minWords': 0, 'ratePct': 15},
+  {'title': 'Officer', 'minWords': 100, 'ratePct': 22},
+  {'title': 'Executive Officer I', 'minWords': 500, 'ratePct': 30},
+  {'title': 'Executive Officer II', 'minWords': 1000, 'ratePct': 38},
+  {'title': 'Diamond I', 'minWords': 2000, 'ratePct': 45},
+  {'title': 'Diamond II', 'minWords': 3000, 'ratePct': 50},
+];
+
+/// The promotion levels to show, sorted by words needed. Never empty.
+List<Map<String, dynamic>> earnLevelsOf(Map<String, dynamic> r) {
+  var ranks = sList(r['ranks']);
+  if (ranks.isEmpty) {
+    final cfg = r['config'];
+    final earn = cfg is Map ? cfg['earn'] : null;
+    if (earn is Map && earn['ranks'] is List) ranks = sList(earn['ranks']);
+  }
+  final out = [for (final x in ranks) if ('${x['title'] ?? ''}'.trim().isNotEmpty) x];
+  final list = out.isEmpty ? <Map<String, dynamic>>[for (final x in kEarnDefaultRanks) Map<String, dynamic>.of(x)] : out;
+  list.sort((a, b) => sInt(a['minWords']).compareTo(sInt(b['minWords'])));
+  return list;
+}
+
 class _TargetCard extends StatelessWidget {
   const _TargetCard({required this.r});
   final Map<String, dynamic> r;
@@ -316,14 +343,45 @@ class _TargetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = sMap(r['standing']);
     final words = sInt(r['words']);
-    final next = st['nextWords'] == null ? null : sInt(st['nextWords']);
-    final nextTitle = '${st['nextTitle'] ?? ''}';
-    final title = '${st['title'] ?? ''}'.isEmpty ? 'Starting out' : '${st['title']}';
+    final ranks = earnLevelsOf(r);
+    // Level reached by words sold, from the level list itself.
+    var byWords = 0;
+    for (var i = 0; i < ranks.length; i++) {
+      if (words >= sInt(ranks[i]['minWords'])) byWords = i;
+    }
+    final topWords = sInt(ranks.last['minWords']);
+    // The next level: the first level that needs more words than sold.
+    Map<String, dynamic>? nextRank;
+    for (final x in ranks) {
+      if (sInt(x['minWords']) > words) {
+        nextRank = x;
+        break;
+      }
+    }
+    final serverTitle = '${st['title'] ?? ''}'.trim();
+    final title = serverTitle.isNotEmpty && serverTitle != 'null' ? serverTitle : '${ranks[byWords]['title']}';
     final rate = sNum(st['ratePct']);
-    final top = next == null || next <= 0 || nextTitle.isEmpty || nextTitle == 'null';
-    final progress = top ? 1.0 : (words / next).clamp(0.0, 1.0).toDouble();
-    final toGo = top ? 0 : (next - words).clamp(0, next);
-    final ranks = sList(r['ranks']);
+    // "Top level reached" only when the words sold really reach the highest
+    // level. A missing next level in the answer (still loading, failed or an
+    // older answer) never counts as the top.
+    final top = nextRank == null && words >= topWords;
+    final next = nextRank == null ? 0 : sInt(nextRank['minWords']);
+    final nextTitle = nextRank == null ? '' : '${nextRank['title']}';
+    final base = sInt(ranks[byWords]['minWords']);
+    final double progress;
+    if (top) {
+      progress = 1.0;
+    } else if (nextRank == null || next <= base) {
+      progress = 0.0;
+    } else {
+      progress = ((words - base) / (next - base)).clamp(0.0, 1.0).toDouble();
+    }
+    final toGo = nextRank == null ? 0 : (next - words).clamp(0, next);
+    final line = top
+        ? '$words words sold · top level reached'
+        : nextRank == null
+            ? '$words words sold'
+            : '$words of $next words sold · $toGo more to become $nextTitle';
     return _Card(
       key: const ValueKey('earn-target-card'),
       title: 'Target and promotion',
@@ -355,32 +413,63 @@ class _TargetCard extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          top ? '$words words sold · top level reached' : '$words of $next words sold · $toGo more to become $nextTitle',
+          line,
           key: const ValueKey('earn-target-line'),
           style: const TextStyle(color: _ink, fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 4),
-        const Text('Reach the target to be promoted to the next level and earn a bigger share.',
-            style: TextStyle(color: _soft, fontSize: 12.5, height: 1.4)),
-        if (ranks.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          for (final x in ranks)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(children: [
-                Icon(sInt(x['minWords']) <= words ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                    size: 16, color: sInt(x['minWords']) <= words ? _ink : const Color(0xFFB0B0B0)),
-                const SizedBox(width: 8),
-                Expanded(child: Text('${x['title']}', style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w600))),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text('From ${sInt(x['minWords'])} words · ${_pct(sNum(x['ratePct']))}%',
-                      textAlign: TextAlign.end, style: const TextStyle(color: _soft, fontSize: 12.5)),
-                ),
-              ]),
-            ),
-        ],
+        Text(
+            top
+                ? 'You are at the highest level and earn the biggest share.'
+                : 'Sell more words with your link to reach the next level and earn a bigger share.',
+            style: const TextStyle(color: _soft, fontSize: 12.5, height: 1.4)),
+        const SizedBox(height: 14),
+        const Divider(height: 1, color: _line),
+        const SizedBox(height: 12),
+        const Text('All levels', key: ValueKey('earn-levels-heading'), style: TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 2),
+        const Text('Words sold with your link · your commission at that level', style: TextStyle(color: _soft, fontSize: 12)),
+        const SizedBox(height: 6),
+        for (var i = 0; i < ranks.length; i++) _LevelRow(x: ranks[i], words: words, current: i == byWords, index: i),
       ],
+    );
+  }
+}
+
+class _LevelRow extends StatelessWidget {
+  const _LevelRow({required this.x, required this.words, required this.current, required this.index});
+  final Map<String, dynamic> x;
+  final int words;
+  final bool current;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final min = sInt(x['minWords']);
+    final reached = min <= words;
+    final need = min == 0 ? 'Start' : 'From $min words';
+    return Container(
+      key: ValueKey('earn-level-row-$index'),
+      margin: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.fromLTRB(10, 9, 12, 9),
+      decoration: BoxDecoration(
+        color: current ? Colors.white : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: current ? _ink : Colors.transparent, width: current ? 1.2 : 1),
+      ),
+      child: Row(children: [
+        Icon(reached ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+            size: 18, color: reached ? _ink : const Color(0xFFB0B0B0)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${x['title']}', style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w700)),
+            Text(current ? 'You are here · $need' : need, style: const TextStyle(color: _soft, fontSize: 12)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        Text('${_pct(sNum(x['ratePct']))}%', style: const TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w800)),
+      ]),
     );
   }
 }

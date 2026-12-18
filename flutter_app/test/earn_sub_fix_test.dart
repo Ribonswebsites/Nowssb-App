@@ -2,6 +2,7 @@
 // and commission, target and promotion, your link) with no background video;
 // Subscription has no video background and never shows Subscribe on the tier
 // the account already has, whatever name the server stored for it.
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/play_subscriptions.dart';
 import 'package:nowssb/features/account/referral_capture.dart';
 import 'package:nowssb/features/circle/circle_screen.dart';
+import 'package:nowssb/features/earn/earn_kit.dart' show EarnGlass;
 import 'package:nowssb/features/earn/earn_start.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
 import 'package:nowssb/features/programs/program_kit.dart' show ServerViewCache;
@@ -250,4 +252,113 @@ void main() {
       await _shot(t, 'subscription_terms_no_video');
     });
   });
+
+  group('Earn target and promotion fix', () {
+    Map<String, dynamic> zeroNoLevels() => {
+          'enabled': true,
+          'countryOk': true,
+          'words': 0,
+          'balances': {'pendingINR': 0, 'availableINR': 0, 'lifetimeINR': 0, 'minPayoutINR': 1250},
+          'payoutAccount': <String, dynamic>{},
+          'ledger': <Map<String, dynamic>>[],
+        };
+
+    double bar(WidgetTester t) => t.widget<LinearProgressIndicator>(find.byKey(const ValueKey('earn-target-bar'))).value ?? -1;
+    String line(WidgetTester t) => t.widget<Text>(find.byKey(const ValueKey('earn-target-line'))).data ?? '';
+
+    for (final (name, body) in <(String, Map<String, dynamic>)>[
+      ('answer without standing or ranks', zeroNoLevels()),
+      ('standing without a next level', {...zeroNoLevels(), 'standing': {'title': 'Assistant Officer', 'ratePct': 0}}),
+    ]) {
+      testWidgets('0 words sold: bar empty, real next target, all levels ($name)', (t) async {
+        EconomyApi.debugHandler = (n, d) async => n == 'earnSummary'
+            ? body
+            : n == 'linkHub'
+                ? {'url': 'https://nowssb.com/w/app?r=SAAAU4938', 'code': 'SAAAU4938'}
+                : <String, dynamic>{};
+        await _mount(t, const CircleScreen(), h: 2400);
+        expect(bar(t), 0.0);
+        expect(line(t), '0 of 100 words sold · 100 more to become Officer');
+        expect(line(t).contains('top level reached'), isFalse);
+        expect(find.textContaining('top level reached'), findsNothing);
+        expect(find.text('Starting out'), findsNothing);
+        expect(find.byKey(const ValueKey('earn-levels-heading')), findsOneWidget);
+        for (var i = 0; i < 6; i++) {
+          expect(find.byKey(ValueKey('earn-level-row-$i')), findsOneWidget);
+        }
+        for (final n in ['Assistant Officer', 'Officer', 'Executive Officer I', 'Executive Officer II', 'Diamond I', 'Diamond II']) {
+          expect(find.text(n), findsWidgets, reason: n);
+        }
+        expect(find.text('From 3000 words'), findsOneWidget);
+        expect(find.text('50%'), findsOneWidget);
+        expect(_cut(t), isEmpty);
+        expect(t.takeException(), isNull);
+        await _shot(t, 'earn_zero_words');
+      });
+    }
+
+    testWidgets('0 words sold while the answer is still loading', (t) async {
+      final never = Completer<Map<String, dynamic>>();
+      EconomyApi.debugHandler = (n, d) async => n == 'earnSummary' ? never.future : <String, dynamic>{};
+      await _mount(t, const CircleScreen(), h: 2400);
+      expect(bar(t), 0.0);
+      expect(line(t), '0 of 100 words sold · 100 more to become Officer');
+      expect(find.textContaining('top level reached'), findsNothing);
+      expect(find.byKey(const ValueKey('earn-level-row-5')), findsOneWidget);
+      never.complete(zeroNoLevels());
+      await _settle(t);
+    });
+
+    testWidgets('top level reached only at the highest level', (t) async {
+      EconomyApi.debugHandler = (n, d) async => n == 'earnSummary' ? {...zeroNoLevels(), 'words': 3200} : <String, dynamic>{};
+      await _mount(t, const CircleScreen(), h: 2400);
+      expect(bar(t), 1.0);
+      expect(line(t), '3200 words sold · top level reached');
+      await _shot(t, 'earn_top_level');
+    });
+
+    testWidgets('Withdraw sheet is clean white and closes on outside tap, swipe and back', (t) async {
+      EconomyApi.debugHandler = (n, d) async => n == 'earnSummary' ? zeroNoLevels() : <String, dynamic>{};
+      await _mount(t, const CircleScreen(), h: 1400);
+      final sheet = find.byKey(const ValueKey('earn-payout-sheet'));
+
+      Future<void> open() async {
+        await t.tap(find.byKey(const ValueKey('earn-withdraw')));
+        await _settle(t);
+        expect(sheet, findsOneWidget);
+      }
+
+      await open();
+      final box = t.widget<Container>(sheet);
+      expect((box.decoration! as BoxDecoration).color, Colors.white);
+      expect(find.descendant(of: sheet, matching: find.byType(EarnGlass)), findsNothing);
+      final title = t.widget<Text>(find.text('Withdraw your cash'));
+      expect(title.style!.color, const Color(0xFF111111));
+      final invite = find.byKey(const ValueKey('earn-payout-invite'));
+      expect(invite, findsOneWidget);
+      final mat = t.widget<Material>(find.descendant(of: invite, matching: find.byType(Material)).first);
+      expect(mat.color, const Color(0xFF111111));
+      expect(_cut(t), isEmpty);
+      await _shot(t, 'earn_withdraw_sheet');
+
+      // Outside tap.
+      await t.tapAt(const Offset(195, 30));
+      await _settle(t);
+      expect(sheet, findsNothing);
+
+      // Swipe down.
+      await open();
+      await t.fling(find.text('Withdraw your cash'), const Offset(0, 400), 1200);
+      await _settle(t);
+      expect(sheet, findsNothing);
+
+      // Back.
+      await open();
+      await t.binding.handlePopRoute();
+      await _settle(t);
+      expect(sheet, findsNothing);
+      expect(t.takeException(), isNull);
+    });
+  });
+
 }

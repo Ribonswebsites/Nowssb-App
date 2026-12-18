@@ -159,116 +159,213 @@ class _PayoutSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fx = FxBook.instance;
+    // Clean white sheet to match the white Earn page (Ribon, Dec 18).
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.86, maxWidth: 560),
-          child: EarnGlass(
+          child: Container(
             key: const ValueKey('earn-payout-sheet'),
-            tone: EarnTone.hero,
-            radius: 28,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: const Color(0x66FFFFFF), borderRadius: BorderRadius.circular(2)))),
-                const SizedBox(height: 16),
-                const Text('GET PAID', style: kEarnEyebrow),
-                const SizedBox(height: 4),
-                const Text('Withdraw your cash', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1.15)),
-                const SizedBox(height: 16),
-                if (EconomyMirror.instance.uid == null) ...[
-                  const Text('Sign in to see your cash and withdraw it.', style: TextStyle(color: kEarnSoft, height: 1.4)),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: _pLine),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Material(
+              color: Colors.white,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                  Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: const Color(0xFFD0D0D3), borderRadius: BorderRadius.circular(2)))),
                   const SizedBox(height: 16),
-                  EarnActionButton(key: const ValueKey('earn-payout-signin'), label: 'Sign in', icon: Icons.login_rounded, onTap: () => NwsbSignInPage.open(context)),
-                ] else
-                  ServerView(
-                    action: 'earnSummary',
-                    placeholder: const {},
-                    builder: (context, r, reload) {
-                      final bal = sMap(r['balances']);
-                      final acct = sMap(r['payoutAccount']);
-                      final ready = acct['ready'] == true || acct['kyc'] == true;
-                      final available = sNum(bal['availableINR']);
-                      final pending = sNum(bal['pendingINR']);
-                      final min = sNum(bal['minPayoutINR']);
-                      final enough = available > 0 && available >= min;
-                      final closed = r['enabled'] == false || r['countryOk'] == false;
-                      final String note;
-                      if (closed) {
-                        note = 'Payouts are not open in your country yet. Your cash stays safe here.';
-                      } else if (!enough) {
-                        note = min > 0
-                            ? 'You can withdraw when you reach ${fx.formatPrice(min)}. You have ${fx.formatPrice(available)} now.'
-                            : 'You have nothing to withdraw yet. Share your link to start earning.';
-                      } else if (!ready) {
-                        note = 'Add where we should send your money, then withdraw.';
-                      } else {
-                        note = 'A person checks every request, then the money is sent.';
-                      }
-                      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                        const Text('You can withdraw', style: TextStyle(color: kEarnSoft, fontSize: 13)),
-                        const SizedBox(height: 4),
-                        Text(fx.formatPrice(available), key: const ValueKey('earn-payout-available'), style: kEarnBig.copyWith(fontSize: 40)),
-                        if (min > 0) ...[
-                          const SizedBox(height: 12),
-                          EarnBar(min <= 0 ? 1 : (available / min).clamp(0, 1).toDouble()),
-                          const SizedBox(height: 6),
-                          Text('Minimum ${fx.formatPrice(min)}', style: const TextStyle(color: kEarnMuted, fontSize: 12)),
-                        ],
-                        if (pending > 0) ...[
-                          const SizedBox(height: 6),
-                          Text('${fx.formatPrice(pending)} more is on its way (sales wait 30 days in case of a refund).', style: const TextStyle(color: kEarnMuted, fontSize: 12, height: 1.35)),
-                        ],
-                        const SizedBox(height: 14),
-                        Text(note, key: const ValueKey('earn-payout-note'), style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4, fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 16),
-                        if (!closed && enough && ready)
-                          SizedBox(
-                            width: double.infinity,
-                            child: PClaim(
+                  const Text('Withdraw your cash', style: TextStyle(color: _pInk, fontSize: 22, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.3)),
+                  const SizedBox(height: 16),
+                  if (EconomyMirror.instance.uid == null) ...[
+                    const Text('Sign in to see your cash and withdraw it.', style: TextStyle(color: _pSoft, height: 1.4)),
+                    const SizedBox(height: 16),
+                    _PayoutButton(key: const ValueKey('earn-payout-signin'), label: 'Sign in', filled: true, onTap: () => NwsbSignInPage.open(context)),
+                  ] else
+                    ServerView(
+                      action: 'earnSummary',
+                      placeholder: const {},
+                      builder: (context, r, reload) {
+                        final bal = sMap(r['balances']);
+                        final acct = sMap(r['payoutAccount']);
+                        final ready = acct['ready'] == true || acct['kyc'] == true;
+                        final available = sNum(bal['availableINR']);
+                        final pending = sNum(bal['pendingINR']);
+                        final min = sNum(bal['minPayoutINR']);
+                        final enough = available > 0 && available >= min;
+                        final closed = r['enabled'] == false || r['countryOk'] == false;
+                        final String note;
+                        if (closed) {
+                          note = 'Payouts are not open in your country yet. Your cash stays safe here.';
+                        } else if (!enough) {
+                          note = min > 0
+                              ? 'You can withdraw when you reach ${fx.formatPrice(min)}. You have ${fx.formatPrice(available)} now.'
+                              : 'You have nothing to withdraw yet. Share your link to start earning.';
+                        } else if (!ready) {
+                          note = 'Add where we should send your money, then withdraw.';
+                        } else {
+                          note = 'A person checks every request, then the money is sent.';
+                        }
+                        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                          const Text('You can withdraw', style: TextStyle(color: _pSoft, fontSize: 13)),
+                          const SizedBox(height: 4),
+                          Text(fx.formatPrice(available),
+                              key: const ValueKey('earn-payout-available'),
+                              style: const TextStyle(color: _pInk, fontSize: 38, fontWeight: FontWeight.w800, height: 1.05, letterSpacing: -0.8)),
+                          if (min > 0) ...[
+                            const SizedBox(height: 12),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(999),
+                              child: LinearProgressIndicator(
+                                key: const ValueKey('earn-payout-bar'),
+                                value: (available / min).clamp(0.0, 1.0).toDouble(),
+                                minHeight: 8,
+                                backgroundColor: const Color(0xFFE3E3E5),
+                                valueColor: const AlwaysStoppedAnimation<Color>(_pInk),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text('Minimum ${fx.formatPrice(min)}', style: const TextStyle(color: _pSoft, fontSize: 12)),
+                          ],
+                          if (pending > 0) ...[
+                            const SizedBox(height: 6),
+                            Text('${fx.formatPrice(pending)} more is on its way (sales wait 30 days in case of a refund).',
+                                style: const TextStyle(color: _pSoft, fontSize: 12, height: 1.35)),
+                          ],
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                            decoration: BoxDecoration(color: const Color(0xFFF6F6F7), borderRadius: BorderRadius.circular(14), border: Border.all(color: _pLine)),
+                            child: Text(note, key: const ValueKey('earn-payout-note'), style: const TextStyle(color: _pInk, fontSize: 14, height: 1.4, fontWeight: FontWeight.w600)),
+                          ),
+                          const SizedBox(height: 16),
+                          if (!closed && enough && ready)
+                            _PayoutRequestButton(
                               key: const ValueKey('earn-payout-request'),
                               label: 'Withdraw ${fx.formatPrice(available)}',
-                              action: 'requestPayout',
-                              onDone: (_) {
+                              onDone: () {
                                 reload();
                                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request sent. We will tell you when the money is on its way.')));
                               },
+                            )
+                          else if (!closed && enough)
+                            _PayoutButton(
+                              key: const ValueKey('earn-payout-details'),
+                              label: 'Add payout details',
+                              filled: true,
+                              onTap: () => PayoutDetailsPage.open(context).then((_) => reload()),
+                            )
+                          else
+                            _PayoutButton(
+                              key: const ValueKey('earn-payout-invite'),
+                              label: 'Share my link',
+                              filled: true,
+                              onTap: () => shareEarnInvite(context),
                             ),
-                          )
-                        else if (!closed && enough)
-                          EarnActionButton(
-                            key: const ValueKey('earn-payout-details'),
-                            label: 'Add payout details',
-                            icon: Icons.account_balance_outlined,
-                            onTap: () => PayoutDetailsPage.open(context).then((_) => reload()),
-                          )
-                        else
-                          EarnActionButton(
-                            key: const ValueKey('earn-payout-invite'),
-                            label: 'Invite friends',
-                            icon: Icons.ios_share_rounded,
-                            onTap: () => shareEarnInvite(context),
-                          ),
-                        if (!closed && !(enough && !ready)) ...[
-                          const SizedBox(height: 8),
-                          TextButton(
-                            key: const ValueKey('earn-payout-details-link'),
-                            onPressed: () => PayoutDetailsPage.open(context).then((_) => reload()),
-                            style: earnButtonStyle(filled: false),
-                            child: Text(ready ? 'Change payout details' : 'Add payout details now', style: const TextStyle(fontWeight: FontWeight.w800)),
-                          ),
-                        ],
-                      ]);
-                    },
-                  ),
-              ]),
+                          if (!closed && !(enough && !ready)) ...[
+                            const SizedBox(height: 10),
+                            _PayoutButton(
+                              key: const ValueKey('earn-payout-details-link'),
+                              label: ready ? 'Change payout details' : 'Add payout details now',
+                              filled: false,
+                              onTap: () => PayoutDetailsPage.open(context).then((_) => reload()),
+                            ),
+                          ],
+                        ]);
+                      },
+                    ),
+                ]),
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+const _pInk = Color(0xFF111111);
+const _pSoft = Color(0xFF5F6368);
+const _pLine = Color(0xFFE6E6E6);
+
+/// Black (filled) or white with black outline (plain) pill button.
+class _PayoutButton extends StatelessWidget {
+  const _PayoutButton({super.key, required this.label, required this.filled, required this.onTap, this.busy = false});
+  final String label;
+  final bool filled;
+  final VoidCallback? onTap;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: filled ? _pInk : Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+            side: filled ? BorderSide.none : const BorderSide(color: _pInk, width: 1.2),
+          ),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap == null
+                ? null
+                : () {
+                    RewardHaptics.tick();
+                    onTap!();
+                  },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 50),
+              child: Center(
+                child: busy
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        child: Text(label,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: filled ? Colors.white : _pInk, fontSize: 15, fontWeight: FontWeight.w800)),
+                      ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Sends the payout request (same call as before), in the black button look.
+class _PayoutRequestButton extends StatefulWidget {
+  const _PayoutRequestButton({super.key, required this.label, required this.onDone});
+  final String label;
+  final VoidCallback onDone;
+
+  @override
+  State<_PayoutRequestButton> createState() => _PayoutRequestButtonState();
+}
+
+class _PayoutRequestButtonState extends State<_PayoutRequestButton> {
+  var _busy = false;
+
+  Future<void> _go() async {
+    setState(() => _busy = true);
+    RewardHaptics.tick();
+    final r = await runReward(context, () => EconomyApi.call('requestPayout', const {}), title: null);
+    if (r != null) {
+      widget.onDone();
+      if (r['already'] == true && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Already on your account.')));
+      }
+      await EconomyMirror.instance.refresh();
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => _PayoutButton(label: widget.label, filled: true, busy: _busy, onTap: _busy ? null : _go);
 }
 
 // ─── intro cards ────────────────────────────────────────────────────────────
