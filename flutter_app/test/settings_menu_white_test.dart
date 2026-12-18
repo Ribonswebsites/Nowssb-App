@@ -203,8 +203,14 @@ void main() {
   });
 
   testWidgets('Zen Plus page shell', (t) async {
+    // Zen Plus went back to its previous dark glass look on solid black,
+    // still with no background video (Ribon, Dec 18).
     await _pump(t, const FashionPlusScreen(mode: FashionPlusMode.background));
-    _expectWhiteNoVideo(t);
+    expect(find.byType(NwsbVideo), findsNothing, reason: 'no background video');
+    final scaffold = t.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(scaffold.backgroundColor, isNot(Colors.white));
+    expect(find.byType(SettingsLightScope), findsNothing,
+        reason: 'no white/sage Settings look on Zen Plus');
     await _shot(t, 'zen-plus-background');
     await t.pump(const Duration(seconds: 6));
     await t.pumpWidget(const SizedBox());

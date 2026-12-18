@@ -30,6 +30,11 @@ import '../admin/layout/layout_sections.dart';
 /// the one that writes `nwsb_fashplus_image`).
 enum FashionPlusMode { all, background, startArt }
 
+/// Zen Plus and its Background / Start art doors keep the previous dark glass
+/// look on a plain solid black page — no background video behind them
+/// (Ribon, Dec 18).
+const _kSolidDark = ColoredBox(color: Color(0xFF000000));
+
 class FashionPlusScreen extends StatefulWidget {
   const FashionPlusScreen({super.key, this.mode = FashionPlusMode.all});
 
@@ -74,7 +79,7 @@ class _FashionPlusScreenState extends State<FashionPlusScreen> {
     if (widget.mode != FashionPlusMode.all) {
       final video = widget.mode == FashionPlusMode.background;
       return PageShell(
-        light: true,
+        background: _kSolidDark,
         eyebrow: 'NowssB Plus',
         title: video ? 'Background' : 'Start art',
         film: 'assets/video/fashion-plus-bg-6.mp4',
@@ -109,7 +114,7 @@ class _FashionPlusScreenState extends State<FashionPlusScreen> {
         'plus',
         r27PlusGuide,
         PageShell(
-          light: true,
+          background: _kSolidDark,
           eyebrow: 'NowssB Plus',
           title: 'Motion',
           film: 'assets/video/fashion-plus-bg-6.mp4',
@@ -196,7 +201,10 @@ class _Switch extends StatelessWidget {
             trailing: Switch(
               value: currentOn,
               onChanged: onChanged,
-              activeThumbColor: Colors.white, activeTrackColor: kLightSage,
+              activeThumbColor: Colors.white,
+              activeTrackColor: const Color(0x59FFFFFF),
+              inactiveThumbColor: Colors.white,
+              inactiveTrackColor: const Color(0x26FFFFFF),
             ),
           ),
         );
@@ -223,9 +231,9 @@ class _BackgroundChooser extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: kLightCard,
+            color: const Color(0x0FFFFFFF),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kLightLine),
+            border: Border.all(color: const Color(0x1FFFFFFF)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,7 +245,7 @@ class _BackgroundChooser extends StatelessWidget {
                     ? 'Start art'
                     : 'Background when motion is off',
                 style: const TextStyle(
-                  color: kLightInk,
+                  color: Colors.white,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -248,7 +256,7 @@ class _BackgroundChooser extends StatelessWidget {
                     ? 'This video plays behind every page.'
                     : 'Choose one still for every page, or keep default black.',
                 style: const TextStyle(
-                  color: kLightMuted,
+                  color: Color(0x99FFFFFF),
                   fontSize: 11.5,
                   height: 1.4,
                 ),
@@ -320,9 +328,9 @@ class _Cost extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kLightCard,
+        color: const Color(0x0FFFFFFF),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kLightLine),
+        border: Border.all(color: const Color(0x14FFFFFF)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,7 +338,7 @@ class _Cost extends StatelessWidget {
           Icon(
             Icons.battery_saver_outlined,
             size: 16,
-            color: kLightSage,
+            color: Colors.white,
           ),
           SizedBox(width: 12),
           Expanded(
@@ -340,7 +348,7 @@ class _Cost extends StatelessWidget {
               'battery lasts.',
               style: TextStyle(
                 fontSize: 12,
-                color: kLightMuted,
+                color: Color(0x99FFFFFF),
                 height: 1.55,
               ),
             ),

@@ -14,6 +14,7 @@ import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/fashion_plus.dart';
 import 'package:nowssb/screens/home_fashion.dart';
 import 'package:nowssb/widgets/app_backdrop.dart';
+import 'package:nowssb/widgets/glass_list_card.dart';
 import 'package:nowssb/widgets/home_background_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -236,4 +237,68 @@ void main() {
           t, find.byKey(_shot), 'picker-360-text-${scale.toStringAsFixed(1)}');
     });
   }
+
+  // Zen Plus home, Background door and Start art door: the previous dark
+  // glass look on a solid black page, with no background video (Ribon, Dec 18).
+  for (final (mode, name) in [
+    (FashionPlusMode.background, 'background-door'),
+    (FashionPlusMode.startArt, 'start-art-door'),
+  ]) {
+    for (final scale in [1.0, 1.3]) {
+      testWidgets('dark Zen Plus $name has no video at 360 / $scale', (t) async {
+        await _pump(t, FashionPlusScreen(mode: mode), w: 360, textScale: scale);
+        expect(t.takeException(), isNull);
+        expect(find.byType(NwsbVideo), findsNothing, reason: 'no background video');
+        expect(find.byType(AppBackdrop), findsNothing,
+            reason: 'no app backdrop film either');
+        expect(find.byType(SettingsLightScope), findsNothing);
+        final scaffold = t.widget<Scaffold>(find.byType(Scaffold).first);
+        expect(scaffold.backgroundColor, isNot(Colors.white));
+        await _write(t, find.byKey(_shot),
+            'dark-$name-360-${scale.toStringAsFixed(1)}');
+      });
+    }
+  }
+
+  testWidgets('dark Zen Plus home page has no video', (t) async {
+    await _pump(t, const FashionPlusScreen());
+    final enter = find.text('Enter NowssB Plus');
+    if (enter.evaluate().isNotEmpty) {
+      await t.tap(enter);
+      await _settle(t, 30);
+    }
+    // Close the once-only "How Plus works" pop-up so the page is visible.
+    if (find.text('Skip').evaluate().isNotEmpty) {
+      await t.tap(find.text('Skip').first, warnIfMissed: false);
+      await _settle(t, 10);
+    }
+    await precacheAll(t);
+    await t.pump();
+    expect(find.text('Motion'), findsWidgets);
+    expect(find.byType(HomeBackgroundPicker), findsOneWidget);
+    expect(find.byType(NwsbVideo), findsNothing, reason: 'no background video');
+    expect(find.byType(AppBackdrop), findsNothing);
+    expect(find.byType(SettingsLightScope), findsNothing);
+    for (final dead in [
+      'Falling Diamonds',
+      'Violet Silk',
+      'Ember Silk',
+      'Silver Thread',
+    ]) {
+      expect(find.text(dead), findsNothing, reason: dead);
+    }
+    await _write(t, find.byKey(_shot), 'dark-zen-plus-home');
+    await t.drag(find.byType(Scrollable).last, const Offset(0, -700));
+    await _settle(t, 10);
+    await _write(t, find.byKey(_shot), 'dark-zen-plus-home-scrolled');
+    // The switch still works.
+    await t.drag(find.byType(Scrollable).last, const Offset(0, 900));
+    await _settle(t, 10);
+    await t.ensureVisible(find.byType(Switch).first);
+    await _settle(t, 5);
+    final before = Settings.instance.fashionPlus;
+    await t.tap(find.byType(Switch).first);
+    await _settle(t, 5);
+    expect(Settings.instance.fashionPlus, !before);
+  });
 }
