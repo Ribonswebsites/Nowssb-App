@@ -26,6 +26,8 @@ import '../word_detail.dart';
 import 'bag_ui.dart';
 import 'store_actions.dart';
 import 'store_cards.dart';
+import 'normal_store/normal_store_svg.dart';
+import 'normal_store/normal_store_theme.dart';
 import 'store_word_page.dart';
 import '../../admin/template/editable.dart';
 
@@ -58,9 +60,12 @@ void openAtelierWord(
     );
     return;
   }
+  PageRoute<void> wordRoute(WidgetBuilder b) => isNormalStore(context)
+      ? NormalStoreRevealRoute<void>(builder: b)
+      : MaterialPageRoute<void>(builder: b);
   Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => StoreProductPage(
+    wordRoute(
+      (_) => StoreProductPage(
         kind: signature ? 'Signature Word' : 'Natural Origin',
         title: _titleCase(word),
         root: root,
@@ -95,9 +100,12 @@ void openMeaningDetail(
   final blurb =
       kMsWordBlurb[m.key] ??
       'Every word carries a vibration that predates its dictionary definition. Unlock the true phonetic origin of ${m.word}.';
+  PageRoute<void> meaningRoute(WidgetBuilder b) => isNormalStore(context)
+      ? NormalStoreRevealRoute<void>(builder: b)
+      : MaterialPageRoute<void>(builder: b);
   Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => StoreProductPage(
+    meaningRoute(
+      (_) => StoreProductPage(
         kind: signature ? 'Signature Meaning' : 'Meaning · ${m.category}',
         title: signature ? m.word : m.word,
         root: m.root,

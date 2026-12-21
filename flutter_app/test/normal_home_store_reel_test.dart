@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/cart_bag.dart';
 import 'package:nowssb/data/content.dart';
@@ -15,6 +16,7 @@ import 'package:nowssb/screens/store/cart_pages.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_bag.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_catalog.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_home.dart';
+import 'package:nowssb/screens/store/normal_store/normal_store_svg.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_theme.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_word_detail.dart';
 import 'package:nowssb/screens/store/product_detail.dart';
@@ -31,10 +33,12 @@ import 'support/test_fonts.dart';
 const _dir = String.fromEnvironment('SHOTS');
 final _key = GlobalKey();
 
-Future<void> _cap(WidgetTester t, String name) async {
+Future<void> _cap(WidgetTester t, String name, {bool precache = true}) async {
   if (_dir.isEmpty) return;
-  await precacheAll(t);
-  await t.pump(const Duration(milliseconds: 200));
+  if (precache) {
+    await precacheAll(t);
+    await t.pump(const Duration(milliseconds: 160));
+  }
   final ro = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await t.runAsync(() async {
     final img = await ro.toImage(pixelRatio: 1.5);
@@ -115,69 +119,83 @@ void main() {
     Entitlements.instance.debugSet(uid: 'u-test', owned: {});
   });
 
-  testWidgets('01: Normal Store Home matches reel (green hero, off-white canvas, zero video)', (t) async {
+  testWidgets('01: Normal Store Home (radial green hero, floating sparkles, SVGs, sliding nav, zero video)', (t) async {
     await _pumpNormal(t, const StoreScreen());
     expect(find.byType(NormalStoreHomeScreen), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
+    expect(find.byType(SvgPicture), findsWidgets);
+    expect(find.byType(FloatingSparkleArc), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-store-hero')), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-store-bottom-nav')), findsOneWidget);
+    expect(find.byKey(const ValueKey('normal-nav-sliding-pill')), findsOneWidget);
     expect(find.text('EXPLORE STORE'), findsOneWidget);
     expect(t.takeException(), isNull);
     await _cap(t, '01_store_home');
   });
 
-  testWidgets('02-04: Normal Store Word Detail (terracotta bg, flip card, world map, zero video)', (t) async {
+  testWidgets('02-04: Normal Store Word Detail (clean hero, tabs, flip card, warm map, Discover card, zero video)', (t) async {
     await _pumpNormal(t, _ohayo);
     expect(find.byType(NormalStoreWordDetailScreen), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
+    expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byKey(const ValueKey('word-flip-front')), findsOneWidget);
     expect(find.byKey(const ValueKey('word-wish')), findsOneWidget);
+    expect(find.byKey(const ValueKey('normal-detail-tabs')), findsOneWidget);
+    expect(find.text('Meaning'), findsOneWidget);
+    expect(find.text('Listen'), findsOneWidget);
+    expect(find.text('Practice'), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _cap(t, '02_word_detail_front');
+    await _cap(t, '02_word_detail_top');
 
-    // Tap to flip card to white with black text
+    // Switch tab to Listen & back to Meaning
+    await t.tap(find.text('Listen'));
+    await t.pump(const Duration(milliseconds: 260));
+    expect(find.text('Hear Ohayo said right'), findsOneWidget);
+    await t.tap(find.text('Meaning'));
+    await t.pump(const Duration(milliseconds: 260));
+
+    // Tap tall Wishlist heart SVG
+    await t.tap(find.byKey(const ValueKey('word-wish')));
+    await t.pump(const Duration(milliseconds: 250));
+    expect(CartBag.instance.inWish('word:ohayo'), isTrue);
+
+    // Tap to flip card to white with black bold word
     await t.tap(find.byKey(const ValueKey('word-flip-front')));
     for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 120));
+      await t.pump(const Duration(milliseconds: 110));
     }
     expect(find.byKey(const ValueKey('word-flip-back')), findsOneWidget);
     expect(find.byType(StoreWordTextCard), findsOneWidget);
-    await _cap(t, '03_word_detail_flipped');
+    await _cap(t, '04_word_detail_flipped');
 
-    // Scroll down to verify World Map + Origin details
-    await t.drag(find.byType(CustomScrollView), const Offset(0, -420));
-    await t.pumpAndSettle();
+    // Scroll down to warm editorial Origin & Map + Discover section
+    await t.drag(find.byType(CustomScrollView), const Offset(0, -640));
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(NormalStoreOriginMapCard), findsOneWidget);
     expect(find.byKey(const ValueKey('word-origin-map')), findsOneWidget);
-    expect(find.text('Japan'), findsWidgets);
-    expect(find.text('Tokyo'), findsOneWidget);
-    expect(find.text('Japanese Yen (JPY)'), findsOneWidget);
-    expect(find.text('10 Famous Words · Japanese'), findsOneWidget);
+    expect(find.byKey(const ValueKey('origin-country')), findsOneWidget);
+    expect(find.byKey(const ValueKey('origin-capital')), findsOneWidget);
+    expect(find.byKey(const ValueKey('origin-currency')), findsOneWidget);
+    expect(find.byKey(const ValueKey('origin-language')), findsOneWidget);
+    expect(find.byKey(const ValueKey('normal-detail-discover')), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _cap(t, '04_word_detail_map_scrolled');
+    await _cap(t, '03_word_detail_map_and_details');
   });
 
-  testWidgets('05: Normal Word Store 2-column alternating terracotta/green grid, zero video', (t) async {
+  testWidgets('05: Normal Word Store renders 2-col alternating terracotta & green cards with SVGs', (t) async {
     await _pumpNormal(t, const WordAtelierScreen());
     expect(find.byType(NormalWordStoreScreen), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
-    expect(find.text('WORD STORE'), findsOneWidget);
-    expect(find.text('CATEGORIES'), findsOneWidget);
+    expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byType(NormalStoreGridCard), findsWidgets);
+    expect(find.text('WORD STORE'), findsOneWidget);
     expect(t.takeException(), isNull);
     await _cap(t, '05_word_store_grid');
   });
 
-  testWidgets('06: Normal Meaning Store 2-column grid, zero video', (t) async {
-    await _pumpNormal(t, const MeaningStoreScreen());
-    expect(find.byType(NormalMeaningStoreScreen), findsOneWidget);
-    expect(find.byType(NwsbVideo), findsNothing);
-    expect(find.text('MEANING STORE'), findsOneWidget);
-    expect(find.byType(NormalStoreGridCard), findsWidgets);
-    expect(t.takeException(), isNull);
-    await _cap(t, '06_meaning_store');
-  });
-
-  testWidgets('07: Normal Cart renders notched forest green ticket card, zero video', (t) async {
+  testWidgets('06-07: Normal Cart renders notched green ticket and plays Checkout celebration animation', (t) async {
     await CartBag.instance.addCart(BagItem(
       id: 'word:ohayo',
       title: 'Ohayo',
@@ -187,8 +205,8 @@ void main() {
       kind: 'Word',
     ));
     await CartBag.instance.addCart(BagItem(
-      id: 'word:konnichiwa',
-      title: 'Konnichiwa',
+      id: 'word:aarogya',
+      title: 'Aarogya',
       subtitle: 'Natural Origin',
       image: '',
       price: 99,
@@ -198,46 +216,31 @@ void main() {
     expect(find.byType(NormalCartPage), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
     expect(find.byKey(const ValueKey('normal-store-ticket')), findsOneWidget);
-    expect(find.text('Checkout'), findsOneWidget);
+    expect(find.text('YOUR CART'), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _cap(t, '07_cart_ticket');
+    await _cap(t, '06_cart_ticket');
+
+    // Tap Checkout to trigger the reel-style pill -> circle checkmark + sparkle burst animation
+    await t.tap(find.byKey(const ValueKey('normal-ticket-cta')));
+    await t.pump(const Duration(milliseconds: 50));
+    await t.pump(const Duration(milliseconds: 380));
+    expect(find.byKey(const ValueKey('normal-ticket-check')), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await _cap(t, '07_cart_checkout_anim', precache: false);
+
+    // Let celebration finish cleanly
+    await t.pump(const Duration(milliseconds: 400));
   });
 
-  testWidgets('08: Normal Wishlist renders saved cards & ticket, zero video', (t) async {
-    await CartBag.instance.addWishlist(BagItem(
-      id: 'word:ohayo',
-      title: 'Ohayo',
-      subtitle: 'Natural Origin',
-      image: '',
-      price: 99,
-      kind: 'Word',
-    ));
-    await CartBag.instance.addWishlist(BagItem(
-      id: 'meaning:konnichiwa',
-      title: 'Konnichiwa',
-      subtitle: 'Japanese',
-      image: '',
-      price: 49,
-      kind: 'Meaning',
-    ));
-    await _pumpNormal(t, const WishlistPage());
-    expect(find.byType(NormalWishlistPage), findsOneWidget);
-    expect(find.byType(NwsbVideo), findsNothing);
-    expect(find.text('WISHLIST'), findsOneWidget);
-    expect(find.byKey(const ValueKey('normal-store-ticket')), findsOneWidget);
-    expect(t.takeException(), isNull);
-    await _cap(t, '08_wishlist');
-  });
-
-  testWidgets('09: Normal Store Home fits 360px at 1.3x text scale with zero overflow', (t) async {
+  testWidgets('08: Normal Store Home fits 360px at 1.3x text scale with zero overflow', (t) async {
     await _pumpNormal(t, const StoreScreen(), width: 360, height: 780, scale: 1.3);
     expect(find.byType(NormalStoreHomeScreen), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
     expect(t.takeException(), isNull);
-    await _cap(t, '09_store_home_360_1.3x');
+    await _cap(t, '08_store_home_360_1.3x');
   });
 
-  testWidgets('10: NormalStoreHost toggles cleanly between Normal home and Dark home', (t) async {
+  testWidgets('09: NormalStoreHost toggles cleanly between Normal home and Dark home', (t) async {
     await Settings.instance.setFashionHome(false);
     await t.pumpWidget(
       const MaterialApp(

@@ -1,6 +1,7 @@
-/// Shared palette, typography, scope, bottom nav, flippable card, grid card,
-/// and notched ticket summary for Normal-home Store screens — matching the
-/// Instagram reel DhK882ltxsf dot-to-dot with zero background video.
+/// Shared palette, typography, scope, animated sliding bottom nav,
+/// spring-flippable card, radial-lit grid card with animated SVGs, and
+/// notched ticket summary with reel-style Checkout celebration animation
+/// for Normal-home Store screens — zero background video.
 library;
 
 import 'dart:math' as math;
@@ -16,16 +17,39 @@ import '../../../widgets/routine_deck.dart' show StoreWordTextCard;
 import '../../store.dart';
 import '../cart_pages.dart';
 import '../store_cards.dart' show StoreNetImage;
+import 'normal_store_svg.dart';
 
 // ── Exact reel palette ──────────────────────────────────────────────────────
 const kReelGreen = Color(0xFF17402D);
+const kReelGreenLight = Color(0xFF235D42);
+const kReelGreenDeep = Color(0xFF0F2D1F);
 const kReelTerracotta = Color(0xFFA84C21);
+const kReelTerracottaLight = Color(0xFFC55D2B);
+const kReelTerracottaDeep = Color(0xFF7E3413);
 const kReelCanvas = Color(0xFFF4F4F2);
+const kReelWarmCard = Color(0xFFFAF8F5);
+const kReelWarmBorder = Color(0xFFE7E0D5);
 const kReelWhite = Color(0xFFFFFFFF);
 const kReelBlack = Color(0xFF111111);
 const kReelMuted = Color(0xFF6E6E6E);
 const kReelSoftPill = Color(0xFFF0F0EE);
-const kReelWarmCream = Color(0xFFF3C3A3);
+const kReelWarmCream = Color(0xFFF5CCA8);
+
+/// Rich radial studio lighting on deep forest green (zero video).
+const kReelGreenHeroGradient = RadialGradient(
+  center: Alignment(0.0, -0.25),
+  radius: 1.05,
+  colors: [kReelGreenLight, kReelGreen, kReelGreenDeep],
+  stops: [0.0, 0.56, 1.0],
+);
+
+/// Rich radial studio lighting on burnt terracotta (zero video).
+const kReelTerracottaHeroGradient = RadialGradient(
+  center: Alignment(0.0, -0.25),
+  radius: 1.05,
+  colors: [kReelTerracottaLight, kReelTerracotta, kReelTerracottaDeep],
+  stops: [0.0, 0.58, 1.0],
+);
 
 /// Tells Store screens whether they were opened from Normal (Simple) home.
 /// Defaults to false so Dark/Zen Plus home and existing dark-Store widget tests
@@ -126,9 +150,8 @@ TextStyle reelBody({
 // ── Navigation tabs ─────────────────────────────────────────────────────────
 enum NormalStoreTab { store, words, meanings, wishlist, cart }
 
-/// Floating white pill bottom navigation bar matching the reel's bottom bar
-/// (white capsule with soft drop shadow, solid black active pill with white
-/// icon & label, muted dark-grey inactive icons).
+/// Floating white pill bottom navigation bar with a smoothly sliding solid
+/// black active pill, crisp custom SVG icons, and bouncing count badges.
 class NormalStoreBottomNav extends StatelessWidget {
   const NormalStoreBottomNav({
     super.key,
@@ -184,6 +207,7 @@ class NormalStoreBottomNav extends StatelessWidget {
       builder: (context, _) {
         final wishCount = CartBag.instance.wishlist.length;
         final cartCount = CartBag.instance.cart.length;
+        final activeIdx = active.index;
         return SafeArea(
           top: false,
           child: Padding(
@@ -197,52 +221,78 @@ class NormalStoreBottomNav extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x1C000000),
+                    color: Color(0x22000000),
                     blurRadius: 24,
                     offset: Offset(0, 8),
                   ),
                 ],
               ),
-              child: Row(
-                children: [
-                  _NavPill(
-                    key: const ValueKey('normal-nav-store'),
-                    icon: Icons.home_rounded,
-                    label: 'Store',
-                    selected: active == NormalStoreTab.store,
-                    onTap: () => _go(context, NormalStoreTab.store),
-                  ),
-                  _NavPill(
-                    key: const ValueKey('normal-nav-words'),
-                    icon: Icons.inventory_2_outlined,
-                    label: 'Words',
-                    selected: active == NormalStoreTab.words,
-                    onTap: () => _go(context, NormalStoreTab.words),
-                  ),
-                  _NavPill(
-                    key: const ValueKey('normal-nav-meanings'),
-                    icon: Icons.auto_stories_outlined,
-                    label: 'Meanings',
-                    selected: active == NormalStoreTab.meanings,
-                    onTap: () => _go(context, NormalStoreTab.meanings),
-                  ),
-                  _NavPill(
-                    key: const ValueKey('normal-nav-wishlist'),
-                    icon: Icons.favorite_border_rounded,
-                    label: 'Saved',
-                    badge: wishCount,
-                    selected: active == NormalStoreTab.wishlist,
-                    onTap: () => _go(context, NormalStoreTab.wishlist),
-                  ),
-                  _NavPill(
-                    key: const ValueKey('normal-nav-cart'),
-                    icon: Icons.shopping_bag_outlined,
-                    label: 'Cart',
-                    badge: cartCount,
-                    selected: active == NormalStoreTab.cart,
-                    onTap: () => _go(context, NormalStoreTab.cart),
-                  ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final slotW = constraints.maxWidth / 5;
+                  return Stack(
+                    children: [
+                      // Smoothly sliding solid black active capsule
+                      AnimatedPositioned(
+                        key: const ValueKey('normal-nav-sliding-pill'),
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                        left: activeIdx * slotW,
+                        top: 0,
+                        bottom: 0,
+                        width: slotW,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: kReelBlack,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          _NavPill(
+                            key: const ValueKey('normal-nav-store'),
+                            svgBuilder: svgNavStore,
+                            label: 'Store',
+                            selected: active == NormalStoreTab.store,
+                            onTap: () => _go(context, NormalStoreTab.store),
+                          ),
+                          _NavPill(
+                            key: const ValueKey('normal-nav-words'),
+                            svgBuilder: svgNavWords,
+                            label: 'Words',
+                            selected: active == NormalStoreTab.words,
+                            onTap: () => _go(context, NormalStoreTab.words),
+                          ),
+                          _NavPill(
+                            key: const ValueKey('normal-nav-meanings'),
+                            svgBuilder: svgNavMeanings,
+                            label: 'Meanings',
+                            selected: active == NormalStoreTab.meanings,
+                            onTap: () => _go(context, NormalStoreTab.meanings),
+                          ),
+                          _NavPill(
+                            key: const ValueKey('normal-nav-wishlist'),
+                            svgBuilder: (c) =>
+                                svgWishlistHeart(c, filled: active == NormalStoreTab.wishlist),
+                            label: 'Saved',
+                            badge: wishCount,
+                            selected: active == NormalStoreTab.wishlist,
+                            onTap: () => _go(context, NormalStoreTab.wishlist),
+                          ),
+                          _NavPill(
+                            key: const ValueKey('normal-nav-cart'),
+                            svgBuilder: svgNavCart,
+                            label: 'Cart',
+                            badge: cartCount,
+                            selected: active == NormalStoreTab.cart,
+                            onTap: () => _go(context, NormalStoreTab.cart),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -255,14 +305,14 @@ class NormalStoreBottomNav extends StatelessWidget {
 class _NavPill extends StatelessWidget {
   const _NavPill({
     super.key,
-    required this.icon,
+    required this.svgBuilder,
     required this.label,
     required this.selected,
     required this.onTap,
     this.badge = 0,
   });
 
-  final IconData icon;
+  final String Function(Color) svgBuilder;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -270,48 +320,46 @@ class _NavPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fg = selected ? kReelWhite : const Color(0xFF4A4A4A);
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
+        child: SizedBox(
           height: double.infinity,
-          decoration: BoxDecoration(
-            color: selected ? kReelBlack : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Icon(
-                    icon,
-                    size: 20,
-                    color: selected ? kReelWhite : kReelBlack,
-                  ),
+                  NormalSvgIcon(svg: svgBuilder(fg), size: 20),
                   if (badge > 0)
                     Positioned(
                       right: -8,
-                      top: -4,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 4, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: selected ? kReelTerracotta : kReelGreen,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '$badge',
-                          style: const TextStyle(
-                            color: kReelWhite,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            height: 1.1,
+                      top: -5,
+                      child: TweenAnimationBuilder<double>(
+                        key: ValueKey('badge-$label-$badge'),
+                        tween: Tween(begin: 0.65, end: 1.0),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.elasticOut,
+                        builder: (context, s, child) =>
+                            Transform.scale(scale: s, child: child),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 4.5, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: selected ? kReelTerracotta : kReelBlack,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            badge > 99 ? '99+' : '$badge',
+                            style: const TextStyle(
+                              color: kReelWhite,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              height: 1.1,
+                            ),
                           ),
                         ),
                       ),
@@ -321,14 +369,17 @@ class _NavPill extends StatelessWidget {
               const SizedBox(height: 2),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    color: selected ? kReelWhite : kReelMuted,
-                    fontSize: 10.5,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    height: 1.05,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: fg,
+                      fontSize: 10.5,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      height: 1.1,
+                    ),
                   ),
                 ),
               ),
@@ -340,21 +391,79 @@ class _NavPill extends StatelessWidget {
   }
 }
 
-// ── Flippable word artwork card ─────────────────────────────────────────────
-/// Front: common word image (frontImage).
-/// Tap flips smoothly (3D rotateY) to a pure white card with bold black word.
+// ── Top circular action button ──────────────────────────────────────────────
+class NormalStoreCircleButton extends StatelessWidget {
+  const NormalStoreCircleButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.dark = false,
+    this.iconColor,
+    this.semanticLabel,
+    this.child,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool dark;
+  final Color? iconColor;
+  final String? semanticLabel;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = dark ? const Color(0x36FFFFFF) : kReelWhite;
+    final fg = iconColor ?? (dark ? kReelWhite : kReelBlack);
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: AnimatedTapBounce(
+        onTap: () {
+          AppHaptics.selection();
+          onTap();
+        },
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: bg,
+            shape: BoxShape.circle,
+            border: dark
+                ? Border.all(color: const Color(0x28FFFFFF), width: 1)
+                : null,
+            boxShadow: dark
+                ? null
+                : const [
+                    BoxShadow(
+                      color: Color(0x12000000),
+                      blurRadius: 10,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+          ),
+          child: Center(
+            child: child ?? Icon(icon, size: 20, color: fg),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Flippable Word Art Card (3D perspective spring flip) ────────────────────
 class NormalStoreFlipArt extends StatefulWidget {
   const NormalStoreFlipArt({
     super.key,
     required this.word,
     required this.frontImage,
     this.meaning = false,
-    this.height = 180,
+    this.height = 176,
     this.width,
-    this.radius = 20,
+    this.radius = 22,
     this.fontSize = 30,
     this.frontKey,
     this.backKey,
+    this.onTapWhenNotFlipping,
   });
 
   final String word;
@@ -366,6 +475,7 @@ class NormalStoreFlipArt extends StatefulWidget {
   final double fontSize;
   final Key? frontKey;
   final Key? backKey;
+  final VoidCallback? onTapWhenNotFlipping;
 
   @override
   State<NormalStoreFlipArt> createState() => _NormalStoreFlipArtState();
@@ -373,25 +483,37 @@ class NormalStoreFlipArt extends StatefulWidget {
 
 class _NormalStoreFlipArtState extends State<NormalStoreFlipArt>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 420),
-  );
-  bool _back = false;
+  late final AnimationController _ctrl;
+  late final Animation<double> _curved;
+  bool _flipped = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 520),
+    );
+    _curved = CurvedAnimation(
+      parent: _ctrl,
+      curve: Curves.easeOutBack,
+      reverseCurve: Curves.easeInOutCubic,
+    );
+  }
 
   @override
   void dispose() {
-    _c.dispose();
+    _ctrl.dispose();
     super.dispose();
   }
 
   void _toggle() {
     AppHaptics.selection();
-    setState(() => _back = !_back);
-    if (_back) {
-      _c.forward();
+    _flipped = !_flipped;
+    if (_flipped) {
+      _ctrl.forward();
     } else {
-      _c.reverse();
+      _ctrl.reverse();
     }
   }
 
@@ -399,68 +521,76 @@ class _NormalStoreFlipArtState extends State<NormalStoreFlipArt>
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: _back
-          ? '${widget.word}, word card. Tap to see picture'
-          : '${widget.word} picture. Tap to flip',
+      label: _flipped
+          ? '${widget.word} — tap to show image'
+          : '${widget.word} — tap to flip and read word',
       child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
         onTap: _toggle,
         child: AnimatedBuilder(
-          animation: _c,
+          animation: _curved,
           builder: (context, _) {
-            final t = Curves.easeInOutCubic.transform(_c.value);
-            final angle = t * math.pi;
-            final showBack = t >= 0.5;
+            final v = _curved.value.clamp(0.0, 1.0);
+            final angle = v * math.pi;
+            final showBack = angle > math.pi / 2;
+            // Subtle lift during mid-flip for tactile depth
+            final lift = 1.0 + math.sin(v * math.pi) * 0.04;
             final face = showBack
                 ? Transform(
                     alignment: Alignment.center,
                     transform: Matrix4.identity()..rotateY(math.pi),
-                    child: KeyedSubtree(
-                      key: widget.backKey ?? const ValueKey('word-flip-back'),
-                      child: StoreWordTextCard(
-                        word: widget.word,
-                        subtitle: widget.meaning ? 'Meaning' : null,
-                        height: widget.height,
-                        radius: widget.radius,
-                        fontSize: widget.fontSize,
-                      ),
-                    ),
-                  )
-                : KeyedSubtree(
-                    key: widget.frontKey ?? const ValueKey('word-flip-front'),
                     child: Container(
-                      height: widget.height,
-                      width: widget.width ?? double.infinity,
+                      key: widget.backKey,
                       decoration: BoxDecoration(
+                        color: kReelWhite,
                         borderRadius: BorderRadius.circular(widget.radius),
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x30000000),
-                            blurRadius: 18,
-                            offset: Offset(0, 8),
+                            blurRadius: 24,
+                            offset: Offset(0, 12),
                           ),
                         ],
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(widget.radius),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            const ColoredBox(color: kReelBlack),
-                            StoreNetImage(
-                              url: widget.frontImage,
-                              fit: BoxFit.cover,
-                            ),
-                          ],
+                      clipBehavior: Clip.antiAlias,
+                      child: StoreWordTextCard(
+                        word: widget.word,
+                        subtitle: widget.meaning ? 'Meaning' : null,
+                        fontSize: widget.fontSize,
+                      ),
+                    ),
+                  )
+                : Container(
+                    key: widget.frontKey,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(widget.radius),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x38000000),
+                          blurRadius: 24,
+                          offset: Offset(0, 12),
                         ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(widget.radius),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const ColoredBox(color: kReelBlack),
+                          StoreNetImage(
+                            url: widget.frontImage,
+                            fit: BoxFit.cover,
+                          ),
+                        ],
                       ),
                     ),
                   );
             return Transform(
               alignment: Alignment.center,
               transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.0012)
-                ..rotateY(angle),
+                ..setEntry(3, 2, 0.0014)
+                ..rotateY(angle)
+                ..scaleByDouble(lift, lift, 1.0, 1.0),
               child: SizedBox(
                 height: widget.height,
                 width: widget.width,
@@ -513,17 +643,33 @@ class NormalStoreGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTerracotta = backgroundColor == kReelTerracotta;
+    final gradient = isTerracotta
+        ? const RadialGradient(
+            center: Alignment(0.0, -0.4),
+            radius: 1.1,
+            colors: [kReelTerracottaLight, kReelTerracotta, kReelTerracottaDeep],
+            stops: [0.0, 0.55, 1.0],
+          )
+        : const RadialGradient(
+            center: Alignment(0.0, -0.4),
+            radius: 1.1,
+            colors: [kReelGreenLight, kReelGreen, kReelGreenDeep],
+            stops: [0.0, 0.55, 1.0],
+          );
+
     return GestureDetector(
       onTap: onOpen,
       child: Container(
         decoration: BoxDecoration(
           color: backgroundColor,
+          gradient: gradient,
           borderRadius: BorderRadius.circular(24),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 14,
-              offset: Offset(0, 6),
+              color: Color(0x18000000),
+              blurRadius: 16,
+              offset: Offset(0, 7),
             ),
           ],
         ),
@@ -531,7 +677,7 @@ class NormalStoreGridCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Artwork with floating wishlist heart in top-right
+            // Artwork with animated floating wishlist heart SVG in top-right
             Stack(
               children: [
                 NormalStoreFlipArt(
@@ -547,21 +693,20 @@ class NormalStoreGridCard extends StatelessWidget {
                 Positioned(
                   top: 6,
                   right: 6,
-                  child: GestureDetector(
-                    onTap: onToggleWish,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: const BoxDecoration(
-                        color: Color(0x66000000),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        wished
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      color: Color(0x6B000000),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: AnimatedWishlistHeartSvg(
+                        wished: wished,
+                        onTap: onToggleWish,
                         size: 16,
-                        color: wished ? const Color(0xFFFF6B6B) : kReelWhite,
+                        activeColor: const Color(0xFFFF6B6B),
+                        inactiveColor: kReelWhite,
                       ),
                     ),
                   ),
@@ -593,7 +738,7 @@ class NormalStoreGridCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            // Translucent pill stepper bar matching the reel's - 1 + pill
+            // Translucent pill stepper bar with custom Buy/Cart SVG action
             Container(
               height: 38,
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -603,7 +748,7 @@ class NormalStoreGridCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  GestureDetector(
+                  AnimatedTapBounce(
                     onTap: onSecondaryAction ?? onOpen,
                     child: Container(
                       width: 30,
@@ -639,7 +784,7 @@ class NormalStoreGridCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  GestureDetector(
+                  AnimatedTapBounce(
                     onTap: onPrimaryAction,
                     child: Container(
                       width: 30,
@@ -648,14 +793,14 @@ class NormalStoreGridCard extends StatelessWidget {
                         color: kReelWhite,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        owned
-                            ? Icons.play_arrow_rounded
-                            : inCart
-                                ? Icons.check_rounded
-                                : Icons.add_rounded,
-                        size: 18,
-                        color: kReelBlack,
+                      child: Center(
+                        child: owned
+                            ? const Icon(Icons.play_arrow_rounded,
+                                size: 18, color: kReelBlack)
+                            : NormalSvgIcon(
+                                svg: svgCartBag(kReelBlack, checked: inCart),
+                                size: 16,
+                              ),
                       ),
                     ),
                   ),
@@ -669,8 +814,8 @@ class NormalStoreGridCard extends StatelessWidget {
   }
 }
 
-// ── Deep forest green notched ticket summary card (matching Frame 3 bottom) ─
-class NormalStoreNotchedTicket extends StatelessWidget {
+// ── Deep forest green notched ticket summary card with Checkout celebration ──
+class NormalStoreNotchedTicket extends StatefulWidget {
   const NormalStoreNotchedTicket({
     super.key,
     required this.title,
@@ -682,6 +827,7 @@ class NormalStoreNotchedTicket extends StatelessWidget {
     this.ctaIcon = Icons.card_giftcard_rounded,
     this.notchColor = kReelCanvas,
     this.busy = false,
+    this.celebrateOnCta = true,
   });
 
   final String title;
@@ -693,6 +839,49 @@ class NormalStoreNotchedTicket extends StatelessWidget {
   final VoidCallback? onCta;
   final Color notchColor;
   final bool busy;
+  final bool celebrateOnCta;
+
+  @override
+  State<NormalStoreNotchedTicket> createState() =>
+      _NormalStoreNotchedTicketState();
+}
+
+class _NormalStoreNotchedTicketState extends State<NormalStoreNotchedTicket>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _celebrateCtrl;
+  bool _celebrating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _celebrateCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 680),
+    );
+  }
+
+  @override
+  void dispose() {
+    _celebrateCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleTap() async {
+    if (widget.busy || widget.onCta == null || _celebrating) return;
+    AppHaptics.selection();
+    if (!widget.celebrateOnCta) {
+      widget.onCta!();
+      return;
+    }
+    setState(() => _celebrating = true);
+    await _celebrateCtrl.forward(from: 0);
+    if (!mounted) return;
+    widget.onCta!();
+    if (mounted) {
+      setState(() => _celebrating = false);
+      _celebrateCtrl.reset();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -700,12 +889,13 @@ class NormalStoreNotchedTicket extends StatelessWidget {
       key: const ValueKey('normal-store-ticket'),
       decoration: BoxDecoration(
         color: kReelGreen,
+        gradient: kReelGreenHeroGradient,
         borderRadius: BorderRadius.circular(26),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x1C000000),
-            blurRadius: 20,
-            offset: Offset(0, 8),
+            color: Color(0x22000000),
+            blurRadius: 22,
+            offset: Offset(0, 9),
           ),
         ],
       ),
@@ -722,7 +912,7 @@ class NormalStoreNotchedTicket extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        widget.title,
                         style: const TextStyle(
                           color: kReelWhite,
                           fontSize: 15,
@@ -731,7 +921,7 @@ class NormalStoreNotchedTicket extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        subtitle,
+                        widget.subtitle,
                         style: const TextStyle(
                           color: Color(0xB8FFFFFF),
                           fontSize: 12.5,
@@ -742,9 +932,9 @@ class NormalStoreNotchedTicket extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                if (strikePrice != null) ...[
+                if (widget.strikePrice != null) ...[
                   Text(
-                    strikePrice!,
+                    widget.strikePrice!,
                     style: const TextStyle(
                       color: Color(0x99FFFFFF),
                       fontSize: 15,
@@ -756,11 +946,15 @@ class NormalStoreNotchedTicket extends StatelessWidget {
                   const SizedBox(width: 8),
                 ],
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      priceLabel,
-                      style: reelDisplay(size: 40, color: kReelWhite),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 240),
+                    child: FittedBox(
+                      key: ValueKey(widget.priceLabel),
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        widget.priceLabel,
+                        style: reelDisplay(size: 40, color: kReelWhite),
+                      ),
                     ),
                   ),
                 ),
@@ -775,9 +969,9 @@ class NormalStoreNotchedTicket extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: CustomPaint(
-                    painter: _DashedLinePainter(color: const Color(0x55FFFFFF)),
-                    size: const Size(double.infinity, 1),
+                  child: const CustomPaint(
+                    painter: _DashedLinePainter(color: Color(0x55FFFFFF)),
+                    size: Size(double.infinity, 1),
                   ),
                 ),
                 Positioned(
@@ -786,7 +980,7 @@ class NormalStoreNotchedTicket extends StatelessWidget {
                     width: 20,
                     height: 20,
                     decoration: BoxDecoration(
-                      color: notchColor,
+                      color: widget.notchColor,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -797,7 +991,7 @@ class NormalStoreNotchedTicket extends StatelessWidget {
                     width: 20,
                     height: 20,
                     decoration: BoxDecoration(
-                      color: notchColor,
+                      color: widget.notchColor,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -805,50 +999,117 @@ class NormalStoreNotchedTicket extends StatelessWidget {
               ],
             ),
           ),
-          // White full-width pill CTA
+          // Full-width pure white pill CTA that morphs into circular checkmark badge
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: GestureDetector(
-              onTap: busy ? null : onCta,
-              child: Container(
-                height: 52,
-                decoration: BoxDecoration(
-                  color: kReelWhite,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (busy)
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: kReelBlack,
-                        ),
-                      )
-                    else
-                      Icon(ctaIcon, size: 19, color: kReelBlack),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          ctaLabel,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            color: kReelBlack,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return AnimatedBuilder(
+                  animation: _celebrateCtrl,
+                  builder: (context, _) {
+                    final t = _celebrateCtrl.value;
+                    final morph = _celebrating
+                        ? Curves.easeInOutCubic.transform(
+                            (t / 0.35).clamp(0.0, 1.0))
+                        : 0.0;
+                    final checkProgress = _celebrating
+                        ? Curves.easeOutCubic.transform(
+                            ((t - 0.28) / 0.45).clamp(0.0, 1.0))
+                        : 0.0;
+                    final burstProgress = _celebrating
+                        ? ((t - 0.22) / 0.78).clamp(0.0, 1.0)
+                        : 0.0;
+                    final pillW =
+                        constraints.maxWidth - (constraints.maxWidth - 52) * morph;
+
+                    return SizedBox(
+                      height: 52,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          if (burstProgress > 0 && burstProgress < 1)
+                            Positioned.fill(
+                              child: IgnorePointer(
+                                child: CustomPaint(
+                                  painter: CheckoutSparkleBurstPainter(
+                                    progress: burstProgress,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          GestureDetector(
+                            key: const ValueKey('normal-ticket-cta'),
+                            onTap: widget.busy ? null : _handleTap,
+                            child: Container(
+                              width: pillW,
+                              height: 52,
+                              decoration: BoxDecoration(
+                                color: kReelWhite,
+                                borderRadius: BorderRadius.circular(999),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x26000000),
+                                    blurRadius: 12,
+                                    offset: Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: widget.busy
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: kReelBlack,
+                                        ),
+                                      )
+                                    : _celebrating && morph > 0.65
+                                        ? AnimatedCheckStroke(
+                                            key: const ValueKey(
+                                                'normal-ticket-check'),
+                                            progress: checkProgress,
+                                            color: kReelGreen,
+                                            size: 24,
+                                          )
+                                        : Opacity(
+                                            opacity: (1.0 - morph * 1.8)
+                                                .clamp(0.0, 1.0),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                NormalSvgIcon(
+                                                  svg: svgBuyBag(kReelBlack),
+                                                  size: 18,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Flexible(
+                                                  child: Text(
+                                                    widget.ctaLabel,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      color: kReelBlack,
+                                                      fontSize: 15,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-              ),
+                    );
+                  },
+                );
+              },
             ),
           ),
         ],
@@ -863,69 +1124,23 @@ class _DashedLinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()
+    final paint = Paint()
       ..color = color
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
     const dash = 5.0;
     const gap = 5.0;
     double x = 0;
     while (x < size.width) {
-      canvas.drawLine(Offset(x, 0), Offset(math.min(x + dash, size.width), 0), p);
+      canvas.drawLine(
+        Offset(x, size.height / 2),
+        Offset((x + dash).clamp(0, size.width), size.height / 2),
+        paint,
+      );
       x += dash + gap;
     }
   }
 
   @override
   bool shouldRepaint(_DashedLinePainter old) => old.color != color;
-}
-
-/// Top circular back button used across Normal-home Store screens.
-class NormalStoreCircleButton extends StatelessWidget {
-  const NormalStoreCircleButton({
-    super.key,
-    required this.icon,
-    required this.onTap,
-    this.dark = false,
-    this.iconColor,
-    this.semanticLabel,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool dark;
-  final Color? iconColor;
-  final String? semanticLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: dark ? const Color(0x33FFFFFF) : kReelWhite,
-            shape: BoxShape.circle,
-            boxShadow: dark
-                ? null
-                : const [
-                    BoxShadow(
-                      color: Color(0x12000000),
-                      blurRadius: 10,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
-          ),
-          child: Icon(
-            icon,
-            size: 20,
-            color: iconColor ?? (dark ? kReelWhite : kReelBlack),
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -1,13 +1,13 @@
-/// Normal-home Store Home — exact dot-to-dot match to Instagram reel DhK882ltxsf
-/// (Frame 1 / scene_02_008.92s.jpg):
-///   · Solid deep forest green (#17402D) rounded-bottom top hero, ZERO video.
-///   · Centered flippable featured word card + giant condensed Anton title + white price pill.
-///   · Solid off-white (#F4F4F2) lower canvas with:
-///       - White rounded next-word pill row with circular black '>' arrow button
-///       - Two side-by-side pill action buttons (solid black left, pure white right)
-///       - Condensed uppercase section header + 'See all'
-///       - 2-column crisp white rounded activity/store cards with colored circular icons
-///   · Floating white pill bottom navigation bar with jet-black active pill.
+/// Normal-home Store Home — flagship editorial match to Instagram reel
+/// DhK882ltxsf (Frame 1 / scene_01 & scene_02):
+///   · Radial-lit deep forest green (#17402D) rounded-bottom top hero, ZERO video.
+///   · Minimal top bar (translucent back + See all >), gently floating featured
+///     word showcase with soft shadow & ambient SVG sparkles, crisp condensed
+///     Anton display title, and pure white price pill with Buy Bag SVG.
+///   · Solid off-white (#F4F4F2) lower canvas with featured word pill row,
+///     black '+ Word Store' and white 'Meaning Store' SVG pills, EXPLORE STORE
+///     2-column white cards with animated floating golden star SVG arc, and
+///     floating white pill bottom nav bar with sliding black active pill.
 library;
 
 import 'package:flutter/material.dart';
@@ -27,6 +27,7 @@ import '../store_art.dart';
 import '../store_cards.dart' show StoreNetImage;
 import '../store_word_page.dart' show storeWordFrontPicture, storeWordPicture;
 import '../word_atelier.dart';
+import 'normal_store_svg.dart';
 import 'normal_store_theme.dart';
 
 class NormalStoreHomeScreen extends StatelessWidget {
@@ -100,23 +101,31 @@ class NormalStoreHomeScreen extends StatelessWidget {
                 CustomScrollView(
                   physics: const BouncingScrollPhysics(),
                   slivers: [
-                    // ── Deep Forest Green Top Hero Block ──────────────────
+                    // ── Spacious Radial-Lit Deep Forest Green Top Hero ──────
                     SliverToBoxAdapter(
                       child: Container(
                         key: const ValueKey('normal-store-hero'),
                         decoration: const BoxDecoration(
                           color: kReelGreen,
+                          gradient: kReelGreenHeroGradient,
                           borderRadius: BorderRadius.vertical(
-                            bottom: Radius.circular(30),
+                            bottom: Radius.circular(34),
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x26000000),
+                              blurRadius: 24,
+                              offset: Offset(0, 10),
+                            ),
+                          ],
                         ),
                         child: SafeArea(
                           bottom: false,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
+                            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
                             child: Column(
                               children: [
-                                // Top bar: back to Normal Home + Store title + See all >
+                                // Clean minimal top bar (back + See all > + Wishlist SVG)
                                 Row(
                                   children: [
                                     NormalStoreCircleButton(
@@ -125,55 +134,28 @@ class NormalStoreHomeScreen extends StatelessWidget {
                                       dark: true,
                                       semanticLabel: 'Back to Home',
                                       onTap: () {
-                                        final nav = Navigator.of(context);
-                                        if (nav.canPop()) {
-                                          nav.pop();
+                                        if (Navigator.of(context).canPop()) {
+                                          Navigator.of(context).pop();
                                         } else {
                                           NavScope.goTo(context, 0);
                                         }
                                       },
                                     ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          const Text(
-                                            'NowssB Store',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: Color(0xB8FFFFFF),
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          Text(
-                                            'WORD STORE',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: reelDisplay(
-                                              size: 18,
-                                              color: kReelWhite,
-                                              height: 1.05,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    GestureDetector(
+                                    const Spacer(),
+                                    AnimatedTapBounce(
                                       onTap: () => _push(
                                           context, const WordAtelierScreen()),
                                       child: Container(
+                                        height: 38,
                                         padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 7,
-                                        ),
+                                            horizontal: 15),
                                         decoration: BoxDecoration(
-                                          color: const Color(0x28FFFFFF),
+                                          color: const Color(0x2EFFFFFF),
                                           borderRadius:
                                               BorderRadius.circular(999),
+                                          border: Border.all(
+                                            color: const Color(0x30FFFFFF),
+                                          ),
                                         ),
                                         child: const Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -182,94 +164,165 @@ class NormalStoreHomeScreen extends StatelessWidget {
                                               'See all',
                                               style: TextStyle(
                                                 color: kReelWhite,
-                                                fontSize: 12,
+                                                fontSize: 13,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
-                                            SizedBox(width: 2),
+                                            SizedBox(width: 4),
                                             Icon(
                                               Icons.chevron_right_rounded,
-                                              size: 16,
+                                              size: 17,
                                               color: kReelWhite,
                                             ),
                                           ],
                                         ),
                                       ),
                                     ),
+                                    const SizedBox(width: 8),
+                                    NormalStoreCircleButton(
+                                      icon: Icons.favorite_border_rounded,
+                                      dark: true,
+                                      semanticLabel: 'Wishlist',
+                                      onTap: () => _push(
+                                          context, const WishlistPage()),
+                                      child: NormalSvgIcon(
+                                        svg: svgWishlistHeart(
+                                          wishCount > 0
+                                              ? const Color(0xFFFFD166)
+                                              : kReelWhite,
+                                          filled: wishCount > 0,
+                                        ),
+                                        size: 18,
+                                      ),
+                                    ),
                                   ],
                                 ),
-                                const SizedBox(height: 14),
-                                // Centered flippable featured word card
-                                GestureDetector(
-                                  onLongPress: () => _openWord(context, hero),
-                                  child: NormalStoreFlipArt(
-                                    word: hero.word,
-                                    frontImage: heroPic,
-                                    height: 148,
-                                    width: 148,
-                                    radius: 22,
-                                    fontSize: 28,
-                                    frontKey: const ValueKey(
-                                        'store-home-flip-front'),
-                                    backKey:
-                                        const ValueKey('store-home-flip-back'),
+                                const SizedBox(height: 18),
+
+                                // Spacious floating featured word showcase with ambient sparkles
+                                SizedBox(
+                                  height: 188,
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      // Subtle soft radial halo behind floating card
+                                      Container(
+                                        width: 176,
+                                        height: 176,
+                                        decoration: const BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          gradient: RadialGradient(
+                                            colors: [
+                                              Color(0x38A7F3D0),
+                                              Color(0x00A7F3D0),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const Positioned.fill(
+                                        child: FloatingHeroSparkles(
+                                          color: Color(0xFFD6F2E0),
+                                        ),
+                                      ),
+                                      GentleFloatWidget(
+                                        amplitude: 5.0,
+                                        tilt: 0.011,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(4),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(28),
+                                            border: Border.all(
+                                              color: const Color(0x33FFFFFF),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                          child: NormalStoreFlipArt(
+                                            word: hero.word,
+                                            frontImage: heroPic,
+                                            height: 158,
+                                            width: 158,
+                                            radius: 24,
+                                            fontSize: 30,
+                                            frontKey: const ValueKey(
+                                                'hero-flip-front'),
+                                            backKey: const ValueKey(
+                                                'hero-flip-back'),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 const SizedBox(height: 14),
-                                // Giant ultra-bold condensed uppercase title
+
+                                // Crisp condensed display title + subtle eyebrow
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     hero.word.toUpperCase(),
                                     textAlign: TextAlign.center,
                                     style: reelDisplay(
-                                      size: 40,
+                                      size: 42,
                                       color: kReelWhite,
                                       height: 0.94,
+                                      letterSpacing: 0.4,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: 5),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    '${heroOrigin.language.toUpperCase()}, 3 STAGES',
+                                    '${heroOrigin.language.toUpperCase()} · 3 STAGES',
                                     textAlign: TextAlign.center,
-                                    style: reelDisplay(
-                                      size: 24,
-                                      color: const Color(0xE8FFFFFF),
-                                      height: 1.0,
+                                    style: const TextStyle(
+                                      color: Color(0xCCB9DEC9),
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 1.1,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 14),
-                                // Pure white price pill button (opens word detail)
-                                GestureDetector(
-                                  key: const ValueKey('normal-store-hero-cta'),
+                                const SizedBox(height: 16),
+
+                                // Pure white price pill with Buy Bag SVG icon
+                                AnimatedTapBounce(
+                                  key: const ValueKey('normal-hero-price-pill'),
                                   onTap: () => _openWord(context, hero),
                                   child: Container(
+                                    height: 46,
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 30,
-                                      vertical: 11,
-                                    ),
+                                        horizontal: 24),
                                     decoration: BoxDecoration(
                                       color: kReelWhite,
                                       borderRadius: BorderRadius.circular(999),
                                       boxShadow: const [
                                         BoxShadow(
-                                          color: Color(0x22000000),
-                                          blurRadius: 12,
-                                          offset: Offset(0, 4),
+                                          color: Color(0x28000000),
+                                          blurRadius: 16,
+                                          offset: Offset(0, 6),
                                         ),
                                       ],
                                     ),
-                                    child: Text(
-                                      heroPrice,
-                                      style: const TextStyle(
-                                        color: kReelBlack,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        NormalSvgIcon(
+                                          svg: svgBuyBag(kReelBlack),
+                                          size: 17,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          heroPrice,
+                                          style: const TextStyle(
+                                            color: kReelBlack,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -280,278 +333,215 @@ class NormalStoreHomeScreen extends StatelessWidget {
                       ),
                     ),
 
-                    // ── Lower Off-White Canvas Content ────────────────────
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 108),
-                      sliver: SliverList.list(
-                        children: [
-                          // Single-row white pill list item (matching Mango Chili row)
-                          GestureDetector(
-                            key: const ValueKey('normal-store-featured-row'),
-                            onTap: () => _openWord(context, second),
-                            child: Container(
-                              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                              decoration: BoxDecoration(
-                                color: kReelWhite,
-                                borderRadius: BorderRadius.circular(999),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x0E000000),
-                                    blurRadius: 16,
-                                    offset: Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: const BoxDecoration(
-                                      color: kReelTerracotta,
-                                      shape: BoxShape.circle,
+                    // ── Off-White Lower Canvas ────────────────────────────
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Featured word pill row (circular thumb + title + price + black '>' circle)
+                            AnimatedTapBounce(
+                              key: const ValueKey('normal-featured-row'),
+                              onTap: () => _openWord(context, second),
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                                decoration: BoxDecoration(
+                                  color: kReelWhite,
+                                  borderRadius: BorderRadius.circular(999),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x0D000000),
+                                      blurRadius: 14,
+                                      offset: Offset(0, 4),
                                     ),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: StoreNetImage(
-                                      url: secondPic,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      '${second.word}, ${secondOrigin.language}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: kReelBlack,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
+                                  ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    ClipOval(
+                                      child: SizedBox(
+                                        width: 44,
+                                        height: 44,
+                                        child: StoreNetImage(
+                                          url: secondPic,
+                                          fit: BoxFit.cover,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    secondPrice,
-                                    style: const TextStyle(
-                                      color: kReelBlack,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        '${second.word}, ${secondOrigin.language}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: kReelBlack,
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Container(
-                                    width: 40,
-                                    height: 40,
-                                    decoration: const BoxDecoration(
-                                      color: kReelBlack,
-                                      shape: BoxShape.circle,
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      secondPrice,
+                                      style: const TextStyle(
+                                        color: kReelBlack,
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
-                                    child: const Icon(
-                                      Icons.chevron_right_rounded,
-                                      color: kReelWhite,
-                                      size: 22,
+                                    const SizedBox(width: 10),
+                                    Container(
+                                      width: 40,
+                                      height: 40,
+                                      decoration: const BoxDecoration(
+                                        color: kReelBlack,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.chevron_right_rounded,
+                                        color: kReelWhite,
+                                        size: 22,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 12),
+                            const SizedBox(height: 12),
 
-                          // Two side-by-side pill action buttons (+ Word Store | Meaning Store)
-                          Row(
-                            children: [
-                              Expanded(
-                                child: GestureDetector(
-                                  key: const ValueKey(
-                                      'normal-store-btn-words'),
-                                  onTap: () => _push(
-                                      context, const WordAtelierScreen()),
-                                  child: Container(
-                                    height: 52,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 14),
-                                    decoration: BoxDecoration(
+                            // Dual action pill row: solid black left + pure white right with custom SVGs
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _ActionPillButton(
+                                    key: const ValueKey('normal-cta-words'),
+                                    filled: true,
+                                    svg: svgBuyBag(kReelWhite),
+                                    label: 'Word Store',
+                                    onTap: () => _push(
+                                        context, const WordAtelierScreen()),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _ActionPillButton(
+                                    key: const ValueKey('normal-cta-meanings'),
+                                    filled: false,
+                                    svg: svgNavMeanings(kReelBlack),
+                                    label: 'Meaning Store',
+                                    onTap: () => _push(
+                                        context, const MeaningStoreScreen()),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 22),
+
+                            // Section header: EXPLORE STORE + See all
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    'EXPLORE STORE',
+                                    style: reelDisplay(
+                                      size: 20,
                                       color: kReelBlack,
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: const Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.add_rounded,
-                                            color: kReelWhite, size: 19),
-                                        SizedBox(width: 6),
-                                        Flexible(
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              'Word Store',
-                                              maxLines: 1,
-                                              style: TextStyle(
-                                                color: kReelWhite,
-                                                fontSize: 14.5,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
+                                      height: 1.0,
                                     ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: GestureDetector(
-                                  key: const ValueKey(
-                                      'normal-store-btn-meanings'),
-                                  onTap: () => _push(
-                                      context, const MeaningStoreScreen()),
-                                  child: Container(
-                                    height: 52,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 14),
-                                    decoration: BoxDecoration(
-                                      color: kReelWhite,
-                                      borderRadius: BorderRadius.circular(999),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x0D000000),
-                                          blurRadius: 14,
-                                          offset: Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: const Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.card_giftcard_rounded,
-                                            color: kReelBlack, size: 18),
-                                        SizedBox(width: 6),
-                                        Flexible(
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              'Meaning Store',
-                                              maxLines: 1,
-                                              style: TextStyle(
-                                                color: kReelBlack,
-                                                fontSize: 14.5,
-                                                fontWeight: FontWeight.w700,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-
-                          // Section Header (matching LAST ACTIVITY | See all)
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  'EXPLORE STORE',
-                                  style: reelDisplay(
-                                    size: 20,
-                                    color: kReelBlack,
-                                    height: 1.0,
-                                  ),
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: () => _push(
-                                    context, const WordAtelierScreen()),
-                                child: const Text(
-                                  'See all',
-                                  style: TextStyle(
-                                    color: kReelMuted,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          // 2-column crisp white cards row 1 (matching New order & New review)
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _ReelActivityCard(
-                                  badgeColor: kReelGreen,
-                                  icon: Icons.shopping_bag_rounded,
-                                  tag: '$wordCount words',
-                                  title: 'Word Store',
-                                  subtitle: 'Listen & practise',
-                                  pillLabel: heroPrice,
+                                GestureDetector(
                                   onTap: () => _push(
                                       context, const WordAtelierScreen()),
+                                  child: const Text(
+                                    'See all',
+                                    style: TextStyle(
+                                      color: kReelMuted,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _ReelActivityCard(
-                                  badgeColor: kReelTerracotta,
-                                  icon: Icons.auto_stories_rounded,
-                                  tag: '$wordCount origins',
-                                  title: 'Meanings',
-                                  subtitle: 'Word origins',
-                                  pillLabel: 'Explore',
-                                  onTap: () => _push(
-                                      context, const MeaningStoreScreen()),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
 
-                          // 2-column crisp white cards row 2 (eBooks & Bag/Wishlist)
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _ReelActivityCard(
-                                  badgeColor: kReelTerracotta,
-                                  icon: Icons.menu_book_rounded,
-                                  tag: '${kEbBooks.length} books',
-                                  title: 'eBooks',
-                                  subtitle: 'Read the shelf',
-                                  pillLabel: 'Browse',
-                                  onTap: () => _push(
-                                      context, const EbooksStoreScreen()),
+                            // 2-column crisp white cards row 1 (with floating golden star arc like scene_02!)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _ReelActivityCard(
+                                    badgeColor: kReelGreen,
+                                    svg: svgBuyBag(kReelWhite),
+                                    tag: '$wordCount words',
+                                    title: 'Word Store',
+                                    subtitle: 'Listen & practise',
+                                    pillLabel: heroPrice,
+                                    onTap: () => _push(
+                                        context, const WordAtelierScreen()),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _ReelActivityCard(
-                                  badgeColor: kReelGreen,
-                                  icon: Icons.favorite_rounded,
-                                  tag: '$wishCount saved',
-                                  title: 'Your Bag',
-                                  subtitle: '$cartCount in cart',
-                                  pillLabel: 'Open Cart',
-                                  onTap: () =>
-                                      _push(context, const CartPage()),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _ReelActivityCard(
+                                    badgeColor: kReelTerracotta,
+                                    svg: svgNavMeanings(kReelWhite),
+                                    tag: '$wordCount origins',
+                                    title: 'Meanings',
+                                    subtitle: 'Word origins',
+                                    pillLabel: 'Explore',
+                                    showSparkleArc: true,
+                                    onTap: () => _push(
+                                        context, const MeaningStoreScreen()),
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+
+                            // 2-column crisp white cards row 2 (eBooks + Saved/Wishlist)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _ReelActivityCard(
+                                    badgeColor: kReelTerracotta,
+                                    svg: svgNavWords(kReelWhite),
+                                    tag: '3 books',
+                                    title: 'eBooks',
+                                    subtitle: 'Read the shelf',
+                                    pillLabel: 'Open',
+                                    onTap: () => _push(
+                                        context, const EbooksStoreScreen()),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _ReelActivityCard(
+                                    badgeColor: kReelGreen,
+                                    svg: svgWishlistHeart(kReelWhite,
+                                        filled: true),
+                                    tag: '$wishCount saved',
+                                    title: 'Wishlist',
+                                    subtitle: '$cartCount in cart',
+                                    pillLabel: wishCount > 0 ? 'Saved' : 'View',
+                                    onTap: () => _push(
+                                        context, const WishlistPage()),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 112),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
 
-                // ── Floating White Pill Bottom Nav Bar ─────────────────────
+                // Floating white pill bottom nav
                 const Positioned(
                   left: 0,
                   right: 0,
@@ -567,28 +557,89 @@ class NormalStoreHomeScreen extends StatelessWidget {
   }
 }
 
+class _ActionPillButton extends StatelessWidget {
+  const _ActionPillButton({
+    super.key,
+    required this.filled,
+    required this.svg,
+    required this.label,
+    required this.onTap,
+  });
+
+  final bool filled;
+  final String svg;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = filled ? kReelWhite : kReelBlack;
+    return AnimatedTapBounce(
+      onTap: onTap,
+      child: Container(
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: filled ? kReelBlack : kReelWhite,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0F000000),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            NormalSvgIcon(svg: svg, size: 18),
+            const SizedBox(width: 7),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: fg,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ReelActivityCard extends StatelessWidget {
   const _ReelActivityCard({
     required this.badgeColor,
-    required this.icon,
+    required this.svg,
     required this.tag,
     required this.title,
     required this.subtitle,
     required this.pillLabel,
     required this.onTap,
+    this.showSparkleArc = false,
   });
 
   final Color badgeColor;
-  final IconData icon;
+  final String svg;
   final String tag;
   final String title;
   final String subtitle;
   final String pillLabel;
   final VoidCallback onTap;
+  final bool showSparkleArc;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return AnimatedTapBounce(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(14),
@@ -597,26 +648,39 @@ class _ReelActivityCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x0E000000),
-              blurRadius: 16,
+              color: Color(0x0D000000),
+              blurRadius: 14,
               offset: Offset(0, 4),
             ),
           ],
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: badgeColor,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, color: kReelWhite, size: 19),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: badgeColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: NormalSvgIcon(svg: svg, size: 19),
+                      ),
+                    ),
+                    if (showSparkleArc)
+                      const Positioned(
+                        left: -10,
+                        top: -8,
+                        child: FloatingSparkleArc(),
+                      ),
+                  ],
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -634,15 +698,16 @@ class _ReelActivityCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             Text(
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: kReelBlack,
-                fontSize: 15.5,
+                fontSize: 15,
                 fontWeight: FontWeight.w700,
+                height: 1.15,
               ),
             ),
             const SizedBox(height: 2),
@@ -652,13 +717,15 @@ class _ReelActivityCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: kReelMuted,
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
+                height: 1.2,
               ),
             ),
             const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
+              height: 34,
+              width: double.infinity,
               decoration: BoxDecoration(
                 color: kReelSoftPill,
                 borderRadius: BorderRadius.circular(999),
@@ -666,13 +733,16 @@ class _ReelActivityCard extends StatelessWidget {
               child: Center(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
-                    pillLabel,
-                    maxLines: 1,
-                    style: const TextStyle(
-                      color: kReelBlack,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      pillLabel,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        color: kReelBlack,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
