@@ -183,13 +183,15 @@ class _SignedOut extends StatelessWidget {
 }
 
 // ── NowssB Earn in the "Your practice mind" bento style (Ribon, Dec 18) ──
-// Same palette as Profile > Your practice mind, lavender palette:
-// focus #5A4A78, rhythm #6C5A8C, week #4A3C66, ring accent #D0C4E4,
+// Same layout as Profile > Your practice mind, in black (Ribon, Dec 21:
+// 'make the purple black'): header #111111, earnings #1B1B1E,
+// target #111111, ring arc and pill accents white on dark grey,
 // dark glass pill #151518 at 94%, radius 26, gaps 10 / 14.
-const _plum = Color(0xFF5A4A78);
-const _plumRhythm = Color(0xFF6C5A8C);
-const _plumDeep = Color(0xFF4A3C66);
-const _lavender = Color(0xFFD0C4E4);
+const _plum = Color(0xFF111111);
+const _plumRhythm = Color(0xFF1B1B1E);
+const _plumDeep = Color(0xFF111111);
+const _lavender = Color(0xFFFFFFFF);
+const _accentBg = Color(0xFF26262A);
 const _glass = Color(0xF0151518);
 const _softBg = Color(0xFFF4F4F6);
 const _w70 = Color(0xB3FFFFFF);
@@ -554,7 +556,7 @@ class _LevelPill extends StatelessWidget {
           Container(
             width: 24,
             height: 24,
-            decoration: const BoxDecoration(color: _lavender, shape: BoxShape.circle),
+            decoration: const BoxDecoration(color: _accentBg, shape: BoxShape.circle),
             child: const Icon(Icons.workspace_premium_rounded, size: 14, color: Colors.white),
           ),
           const SizedBox(width: 8),
@@ -581,7 +583,7 @@ class _LevelPill extends StatelessWidget {
             width: 20,
             height: 20,
             decoration: BoxDecoration(color: _lavender, borderRadius: BorderRadius.circular(6)),
-            child: const Icon(Icons.favorite_rounded, size: 11, color: Colors.white),
+            child: const Icon(Icons.favorite_rounded, size: 11, color: Colors.black),
           ),
         ]),
       );
@@ -620,7 +622,7 @@ class _SaleRow extends StatelessWidget {
   }
 }
 
-/// Dark circular progress ring with the lavender arc, as on Focus today.
+/// Dark circular progress ring with the crisp white arc.
 class _Ring extends StatelessWidget {
   const _Ring({super.key, required this.percent, required this.caption});
   final int percent;
@@ -665,7 +667,7 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round;
-    c.drawArc(r.deflate(7), 0, math.pi * 2, false, p..color = const Color(0x26FFFFFF));
+    c.drawArc(r.deflate(7), 0, math.pi * 2, false, p..color = const Color(0xFF2A2A2E));
     if (f > 0) {
       c.drawArc(r.deflate(7), -math.pi / 2, math.pi * 2 * f.clamp(0, 1), false, p..color = _lavender);
     }
@@ -806,7 +808,7 @@ class _StatsRow extends StatelessWidget {
   }
 }
 
-/// Purple bento card with the small white title + subtitle header.
+/// Black bento card with the small white title + subtitle header.
 class _Bento extends StatelessWidget {
   const _Bento({super.key, required this.color, required this.title, required this.subtitle, required this.children});
   final Color color;
@@ -1237,7 +1239,7 @@ class _PhotoStrip extends StatelessWidget {
           child: ClipRRect(
             borderRadius: radius,
             child: ColoredBox(
-              color: const Color(0xFF7A68A0),
+              color: const Color(0xFF111111),
               child: Stack(fit: StackFit.expand, children: [
                 Image.asset(asset, fit: BoxFit.cover, alignment: align, cacheWidth: 600,
                     errorBuilder: (_, __, ___) => const SizedBox.shrink()),
@@ -1266,14 +1268,14 @@ class _PhotoStrip extends StatelessWidget {
       );
 }
 
-/// Teal divider with end caps, as between the two Profile photos.
+/// Neutral light-grey divider with end caps, as between the two Profile photos.
 class _TealHandlePainter extends CustomPainter {
   const _TealHandlePainter();
   @override
   void paint(Canvas c, Size s) {
     final x = s.width / 2;
     final p = Paint()
-      ..color = const Color(0xFF2CE0C4)
+      ..color = const Color(0xFFD4D4D8)
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
     c.drawLine(Offset(x, 2), Offset(x, s.height - 2), p);
