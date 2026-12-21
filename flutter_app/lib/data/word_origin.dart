@@ -37,6 +37,7 @@ class _Place {
 const _japan = _Place('Japan', 'Tokyo', 'Japanese Yen (JPY)', 'Japanese', 36.2, 138.3);
 const _indiaSanskrit = _Place('India', 'New Delhi', 'Indian Rupee (INR)', 'Sanskrit', 22.5, 79.0);
 const _indiaHindi = _Place('India', 'New Delhi', 'Indian Rupee (INR)', 'Hindi', 27.0, 78.0);
+const _indiaMarathi = _Place('India', 'New Delhi', 'Indian Rupee (INR)', 'Marathi', 19.5, 75.7);
 const _usa = _Place('United States', 'Washington, D.C.', 'US Dollar (USD)', 'English', 39.0, -98.0);
 const _italy = _Place('Italy', 'Rome', 'Euro (EUR)', 'Italian', 42.8, 12.6);
 const _uae = _Place('United Arab Emirates', 'Abu Dhabi', 'UAE Dirham (AED)', 'Arabic', 24.3, 54.4);
@@ -61,6 +62,7 @@ const Map<String, _Place> _byWord = {
   'arigatou': _japan,
   'namaskar': _indiaHindi,
   'ramram': _indiaHindi,
+  'manaat': _indiaMarathi,
   'ragazzo': _italy,
   'abudhabi': _uae,
   'america': _usa,

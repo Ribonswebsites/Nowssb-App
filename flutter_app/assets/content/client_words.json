@@ -122,6 +122,128 @@
         ],
         "musicCredit": "Background music: “meditationdrone1.wav” by Jim-Bretherick, freesound.org/s/674255 — CC0 (public domain)."
       }
+    },
+    {
+      "key": "manaat",
+      "word": "MANAAT",
+      "deva": "मनात",
+      "translit": "",
+      "phonetic": "",
+      "parts": [],
+      "audioMale": "",
+      "audioFemale": "",
+      "organ": "",
+      "origin": "Natural Origin",
+      "benefit": "",
+      "meaning": "",
+      "mouthPos": "",
+      "resonance": "",
+      "mistake": "",
+      "tip": "",
+      "categories": [
+        "Words"
+      ],
+      "gender": "both",
+      "time": "any",
+      "price": 99,
+      "img": "",
+      "audio": "asset:assets/words/manaat/manaat_stage1_music.m4a",
+      "description": "Three stages to listen and practise. Pick a stage in the Player, listen, say it back, and NowssB scores your take. Pass each stage to open the next.",
+      "stages": [
+        {
+          "title": "Stage 1",
+          "deva": "त्मनात",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/manaat/manaat_stage1_music.m4a"
+        },
+        {
+          "title": "Stage 2",
+          "deva": "त्मन्नात",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/manaat/manaat_stage2_music.m4a"
+        },
+        {
+          "title": "Stage 3",
+          "deva": "म्ळनामा",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/manaat/manaat_stage3_music.m4a"
+        }
+      ],
+      "practice": {
+        "passMark": 70,
+        "stages": [
+          {
+            "stage": 1,
+            "deva": "त्मनात",
+            "audio": "assets/words/manaat/manaat_stage1_clean.m4a",
+            "music": "assets/words/manaat/manaat_stage1_music.m4a",
+            "reference": "assets/words/manaat/manaat_stage1_ref_clean.wav",
+            "seconds": 1.02,
+            "musicSeconds": 7.02,
+            "akshara": [
+              [
+                0.06,
+                0.29
+              ],
+              [
+                0.29,
+                0.53
+              ],
+              [
+                0.53,
+                0.75
+              ]
+            ]
+          },
+          {
+            "stage": 2,
+            "deva": "त्मन्नात",
+            "audio": "assets/words/manaat/manaat_stage2_clean.m4a",
+            "music": "assets/words/manaat/manaat_stage2_music.m4a",
+            "reference": "assets/words/manaat/manaat_stage2_ref_clean.wav",
+            "seconds": 1.44,
+            "musicSeconds": 7.44,
+            "akshara": [
+              [
+                0.06,
+                0.51
+              ],
+              [
+                0.51,
+                0.96
+              ],
+              [
+                0.96,
+                1.4
+              ]
+            ]
+          },
+          {
+            "stage": 3,
+            "deva": "म्ळनामा",
+            "audio": "assets/words/manaat/manaat_stage3_clean.m4a",
+            "music": "assets/words/manaat/manaat_stage3_music.m4a",
+            "reference": "assets/words/manaat/manaat_stage3_ref_clean.wav",
+            "seconds": 1.63,
+            "musicSeconds": 7.63,
+            "akshara": [
+              [
+                0.06,
+                0.43
+              ],
+              [
+                0.43,
+                0.81
+              ],
+              [
+                0.81,
+                1.17
+              ]
+            ]
+          }
+        ],
+        "musicCredit": "Background music: “meditationdrone1.wav” by Jim-Bretherick, freesound.org/s/674255 — CC0 (public domain)."
+      }
     }
   ]
 }

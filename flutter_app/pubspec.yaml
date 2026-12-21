@@ -313,6 +313,7 @@ flutter:
     # (3 stages) was added back the same day. When other words come back,
     # add `- assets/words/<word>/` per word here. See tool/audio/README.md.
     - assets/words/ohayo/
+    - assets/words/manaat/
     - assets/images/sound_beds/
     - assets/subscription/
     - assets/hero-curve/
