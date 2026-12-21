@@ -20,6 +20,8 @@ import '../../../widgets/word_poster_art.dart';
 import '../../store.dart';
 import '../cart_pages.dart';
 import '../store_cards.dart' show StoreNetImage;
+import '../../../data/word_photos.dart' show kWordPhotos;
+import '../store_word_page.dart' show storeWordFrontPicture;
 import 'normal_store_svg.dart';
 
 // ── Exact reel palette ──────────────────────────────────────────────────────
@@ -476,6 +478,45 @@ class NormalStoreCircleButton extends StatelessWidget {
 // ── Flippable Word Art Card (3D perspective spring flip) ────────────────────
 /// Renders a word's own NowssB artwork with its black background cleanly
 /// removed so it floats and blends directly onto terracotta/forest-green heroes.
+/// Resolves a word's real photograph for the front of the Store flip card
+/// (bundled word photo -> concept-art still -> editorial subject photo).
+/// Never falls back to person/Cleopatra cutouts.
+const _kCleanWordPhotoFallbacks = <String, String>{
+  'aarogya': 'bloom',
+  'prana': 'breath',
+  'shakti': 'sun',
+  'ananda': 'calm',
+  'soma': 'moon',
+  'chandra': 'moon',
+  'kapha': 'water',
+  'tejas': 'light',
+  'ojas': 'dawn',
+};
+
+String normalStoreWordFrontImage(String word, {String fallback = ''}) {
+  final primary = storeWordFrontPicture(word, '');
+  if (primary.isNotEmpty) return primary;
+  final fb = fallback.trim();
+  if (fb.isNotEmpty &&
+      !isLivePoster(fb) &&
+      !fb.contains('word_posters/') &&
+      !fb.contains('word_cutouts/') &&
+      !fb.contains('cleopatra') &&
+      !fb.contains('aarogya-woman') &&
+      !fb.contains('hero-curve/') &&
+      !fb.contains('assets/rails/')) {
+    return fb;
+  }
+  final key = word.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+  final mapped = _kCleanWordPhotoFallbacks[key];
+  if (mapped != null && kWordPhotos.containsKey(mapped)) {
+    return kWordPhotos[mapped]!;
+  }
+  final values = kWordPhotos.values.toList(growable: false);
+  final h = key.codeUnits.fold<int>(0, (a, b) => (a * 31 + b) & 0x7fffffff);
+  return values[h % values.length];
+}
+
 class NormalStoreWordArtwork extends StatelessWidget {
   const NormalStoreWordArtwork({
     super.key,
@@ -750,6 +791,7 @@ class NormalStoreGridCard extends StatelessWidget {
     final resolvedCountry = (country != null && country!.trim().isNotEmpty)
         ? country!
         : wordOriginFor(word, subtitle).country;
+    final resolvedFront = normalStoreWordFrontImage(word, fallback: frontImage);
 
     return GestureDetector(
       onTap: onOpen,
@@ -760,12 +802,12 @@ class NormalStoreGridCard extends StatelessWidget {
           gradient: kReelBlackCardGradient,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: const Color(0x1EFFFFFF),
-            width: 0.8,
+            color: const Color(0x22FFFFFF),
+            width: 0.9,
           ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x28000000),
+              color: Color(0x30000000),
               blurRadius: 16,
               offset: Offset(0, 7),
             ),
@@ -774,163 +816,185 @@ class NormalStoreGridCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
+            // Full-height top-to-bottom country-flag stripe flush on the LEFT edge
+            if (showFlagStripe)
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: IgnorePointer(
+                  child: CountryFlagVerticalStripe(
+                    key: ValueKey('card-flag-stripe-${word.toLowerCase()}'),
+                    country: resolvedCountry,
+                    width: 9,
+                  ),
+                ),
+              ),
             Padding(
               padding: EdgeInsets.fromLTRB(
+                showFlagStripe ? 18 : 12,
                 12,
                 12,
-                showFlagStripe ? 16 : 12,
                 12,
               ),
               child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Artwork with animated floating wishlist heart SVG in top-right
-            Stack(
-              children: [
-                NormalStoreFlipArt(
-                  word: word,
-                  frontImage: frontImage,
-                  meaning: meaning,
-                  cutout: cutout,
-                  height: 128,
-                  radius: 16,
-                  fontSize: 22,
-                  frontKey: ValueKey('grid-flip-front-${word.toLowerCase()}'),
-                  backKey: ValueKey('grid-flip-back-${word.toLowerCase()}'),
-                ),
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: Color(0x6B000000),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: AnimatedWishlistHeartSvg(
-                        wished: wished,
-                        onTap: onToggleWish,
-                        size: 16,
-                        activeColor: const Color(0xFFFF6B6B),
-                        inactiveColor: kReelWhite,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(
-              word,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: kReelWhite,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                height: 1.15,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '$subtitle · $priceLabel',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xCCFFFFFF),
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                height: 1.2,
-              ),
-            ),
-            const SizedBox(height: 10),
-            // Translucent pill stepper bar with custom Buy/Cart SVG action
-            Container(
-              height: 38,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                color: const Color(0x33FFFFFF),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AnimatedTapBounce(
-                    onTap: onSecondaryAction ?? onOpen,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: const BoxDecoration(
-                        color: Color(0x28FFFFFF),
-                        shape: BoxShape.circle,
+                  // Flippable real word photo (taps flip to white bold-black word card)
+                  Stack(
+                    children: [
+                      NormalStoreFlipArt(
+                        word: word,
+                        frontImage: resolvedFront,
+                        meaning: meaning,
+                        cutout: false,
+                        height: 124,
+                        radius: 16,
+                        fontSize: 22,
+                        frontKey: ValueKey('grid-flip-front-${word.toLowerCase()}'),
+                        backKey: ValueKey('grid-flip-back-${word.toLowerCase()}'),
                       ),
-                      child: Icon(secondaryIcon, size: 16, color: kReelWhite),
-                    ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            centerLabel ??
-                                (owned
-                                    ? 'Owned'
-                                    : inCart
-                                        ? 'In cart'
-                                        : priceLabel),
-                            maxLines: 1,
-                            style: const TextStyle(
-                              color: kReelWhite,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: const BoxDecoration(
+                            color: Color(0x7A000000),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: AnimatedWishlistHeartSvg(
+                              wished: wished,
+                              onTap: onToggleWish,
+                              size: 15,
+                              activeColor: const Color(0xFFFF6B6B),
+                              inactiveColor: kReelWhite,
                             ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                  AnimatedTapBounce(
-                    onTap: onPrimaryAction,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: const BoxDecoration(
-                        color: kReelWhite,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: owned
-                            ? const Icon(Icons.play_arrow_rounded,
-                                size: 18, color: kReelBlack)
-                            : NormalSvgIcon(
-                                svg: svgCartBag(kReelBlack, checked: inCart),
-                                size: 16,
+                  const SizedBox(height: 10),
+                  // Title + subtitle on the left, Animated Category SVG on the RIGHT
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              word,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: kReelWhite,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                height: 1.15,
                               ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '$subtitle · $priceLabel',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xCCFFFFFF),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                                height: 1.2,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 6),
+                      AnimatedCategorySvg(
+                        key: ValueKey('card-category-svg-${word.toLowerCase()}'),
+                        word: word,
+                        root: subtitle,
+                        size: 30,
+                        compact: true,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  // Translucent pill action bar with custom Buy/Cart SVG action
+                  Container(
+                    height: 38,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0x2EFFFFFF),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      children: [
+                        AnimatedTapBounce(
+                          onTap: onSecondaryAction ?? onOpen,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: const BoxDecoration(
+                              color: Color(0x28FFFFFF),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(secondaryIcon, size: 16, color: kReelWhite),
+                          ),
+                        ),
+                        Expanded(
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                child: Text(
+                                  centerLabel ??
+                                      (owned
+                                          ? 'Owned'
+                                          : inCart
+                                              ? 'In cart'
+                                              : priceLabel),
+                                  maxLines: 1,
+                                  style: const TextStyle(
+                                    color: kReelWhite,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        AnimatedTapBounce(
+                          onTap: onPrimaryAction,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: const BoxDecoration(
+                              color: kReelWhite,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: owned
+                                  ? const Icon(Icons.play_arrow_rounded,
+                                      size: 18, color: kReelBlack)
+                                  : NormalSvgIcon(
+                                      svg: svgCartBag(kReelBlack, checked: inCart),
+                                      size: 16,
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
-            ),
-            if (showFlagStripe)
-              Positioned(
-                right: 5,
-                top: 14,
-                bottom: 14,
-                child: IgnorePointer(
-                  child: CountryFlagVerticalStripe(
-                    key: ValueKey('card-flag-stripe-${word.toLowerCase()}'),
-                    country: resolvedCountry,
-                    width: 5,
-                  ),
-                ),
-              ),
           ],
         ),
       ),

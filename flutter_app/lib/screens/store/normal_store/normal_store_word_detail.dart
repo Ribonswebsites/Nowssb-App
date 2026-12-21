@@ -13,15 +13,14 @@ import '../../../data/app_haptics.dart';
 import '../../../data/cart_bag.dart';
 import '../../../data/content.dart';
 import '../../../data/word_origin.dart';
-import '../../../data/word_posters.dart';
 import '../../../features/stage_practice/stage_pack.dart';
 import '../../poster/poster_kit.dart' show inr;
 import '../store_word_page.dart'
     show
         StoreWordFacts,
+        StoreWordFlipCard,
         StoreWordLink,
-        plainOrigin,
-        storeWordFrontPicture;
+        plainOrigin;
 import 'normal_store_svg.dart';
 import 'normal_store_theme.dart';
 
@@ -121,12 +120,11 @@ class _NormalStoreWordDetailScreenState
   Widget build(BuildContext context) {
     final originText = plainOrigin(widget.facts.origin);
     final origin = wordOriginFor(widget.title, originText);
-    final frontImg = storeWordFrontPicture(
+    final frontImg = normalStoreWordFrontImage(
       widget.title,
-      widget.picture.isNotEmpty
-          ? widget.picture
-          : wordPosterPath(widget.title),
+      fallback: widget.picture,
     );
+    final category = wordCategoryFor(widget.title, originText);
     final stages = _stageCount();
     final letters =
         widget.title.replaceAll(RegExp(r'[^A-Za-z]'), '').length;
@@ -162,14 +160,12 @@ class _NormalStoreWordDetailScreenState
                         child: SafeArea(
                           bottom: false,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(18, 10, 22, 0),
+                            padding: const EdgeInsets.fromLTRB(26, 10, 16, 0),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                // Clean top bar: back + language/collection badge
+                                // Precision top bar: back + layered telemetry pill + Wishlist heart
                                 Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     NormalStoreCircleButton(
                                       key: const ValueKey('normal-detail-back'),
@@ -178,121 +174,94 @@ class _NormalStoreWordDetailScreenState
                                       semanticLabel: 'Back',
                                       onTap: () => Navigator.of(context).pop(),
                                     ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 7,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0x2EFFFFFF),
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                        border: Border.all(
-                                          color: const Color(0x33FFFFFF),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          CountryFlagSvg(
-                                            key: const ValueKey(
-                                                'detail-top-flag'),
-                                            country: origin.country,
-                                            width: 20,
-                                            height: 14,
-                                          ),
-                                          const SizedBox(width: 7),
-                                          Text(
-                                            '${origin.language.toUpperCase()} · ${origin.country}',
-                                            style: const TextStyle(
-                                              color: kReelWhite,
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 0.5,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 16),
-
-                                // Editorial title row + prominent tall Wishlist SVG pill
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
+                                    const SizedBox(width: 8),
                                     Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            originText.isNotEmpty
-                                                ? originText.toUpperCase()
-                                                : 'NATURAL ORIGIN',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              color: kReelWarmCream,
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 1.1,
-                                            ),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF17181E),
+                                          borderRadius:
+                                              BorderRadius.circular(999),
+                                          border: Border.all(
+                                            color: const Color(0x2EFFFFFF),
                                           ),
-                                          const SizedBox(height: 4),
-                                          FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            alignment: Alignment.centerLeft,
-                                            child: Text(
-                                              widget.title.toUpperCase(),
-                                              maxLines: 1,
-                                              style: reelDisplay(
-                                                size: 52,
-                                                color: kReelWhite,
-                                                height: 0.94,
-                                                letterSpacing: 0.4,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            CountryFlagSvg(
+                                              key: const ValueKey(
+                                                  'detail-top-flag'),
+                                              country: origin.country,
+                                              width: 19,
+                                              height: 13,
+                                            ),
+                                            const SizedBox(width: 7),
+                                            Expanded(
+                                              child: Text(
+                                                '${origin.language.toUpperCase()} · ${origin.country}',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: kReelWhite,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: 0.4,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            widget.meaning
-                                                ? 'Meaning · Permanent access'
-                                                : 'All $stages stages included · Listen & practise',
-                                            style: const TextStyle(
-                                              color: Color(0xD9FFFFFF),
-                                              fontSize: 13.5,
-                                              fontWeight: FontWeight.w600,
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 7,
+                                                vertical: 2,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: category.accent
+                                                    .withValues(alpha: 0.16),
+                                                borderRadius:
+                                                    BorderRadius.circular(999),
+                                              ),
+                                              child: Text(
+                                                '$stages STAGES',
+                                                style: TextStyle(
+                                                  color: category.accent,
+                                                  fontSize: 9.5,
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: 0.5,
+                                                ),
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
-                                    // Tall prominent Wishlist Heart SVG pill (combining previous styling + reel polish)
-                                    Container(
+                                    const SizedBox(width: 8),
+                                    AnimatedContainer(
                                       key: const ValueKey('word-wish'),
-                                      width: 54,
-                                      height: 82,
+                                      duration:
+                                          const Duration(milliseconds: 220),
+                                      width: 40,
+                                      height: 40,
                                       decoration: BoxDecoration(
                                         color: wished
                                             ? kReelWhite
-                                            : const Color(0x28FFFFFF),
-                                        borderRadius:
-                                            BorderRadius.circular(999),
+                                            : const Color(0xFF1A1B22),
+                                        shape: BoxShape.circle,
                                         border: Border.all(
                                           color: wished
                                               ? kReelWhite
-                                              : const Color(0x40FFFFFF),
-                                          width: 1.2,
+                                              : const Color(0x38FFFFFF),
                                         ),
                                         boxShadow: wished
                                             ? const [
                                                 BoxShadow(
                                                   color: Color(0x26000000),
-                                                  blurRadius: 14,
-                                                  offset: Offset(0, 5),
+                                                  blurRadius: 12,
+                                                  offset: Offset(0, 4),
                                                 ),
                                               ]
                                             : null,
@@ -300,7 +269,7 @@ class _NormalStoreWordDetailScreenState
                                       child: Center(
                                         child: AnimatedWishlistHeartSvg(
                                           wished: wished,
-                                          size: 24,
+                                          size: 20,
                                           activeColor: const Color(0xFFE53935),
                                           inactiveColor: kReelWhite,
                                           burstColor: const Color(0xFFFFD166),
@@ -319,17 +288,95 @@ class _NormalStoreWordDetailScreenState
                                     ),
                                   ],
                                 ),
+                                const SizedBox(height: 14),
+
+                                // Rich editorial header block: micro-category pill + bold Anton title on left, Animated Category SVG medallion on RIGHT
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: category.accent
+                                                  .withValues(alpha: 0.14),
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                              border: Border.all(
+                                                color: category.accent
+                                                    .withValues(alpha: 0.34),
+                                              ),
+                                            ),
+                                            child: Text(
+                                              '${category.label.toUpperCase()} · ${originText.isNotEmpty ? originText.toUpperCase() : 'NATURAL ORIGIN'}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: category.accent,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w800,
+                                                letterSpacing: 0.9,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.centerLeft,
+                                            child: Text(
+                                              widget.title.toUpperCase(),
+                                              maxLines: 1,
+                                              style: reelDisplay(
+                                                size: 46,
+                                                color: kReelWhite,
+                                                height: 0.92,
+                                                letterSpacing: 0.5,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            'All $stages stages included · $letters letters · Forever',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: Color(0xCCFFFFFF),
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    AnimatedCategorySvg(
+                                      key: const ValueKey(
+                                          'detail-category-svg'),
+                                      word: widget.title,
+                                      root: originText,
+                                      size: 56,
+                                      showLabel: true,
+                                    ),
+                                  ],
+                                ),
                                 const SizedBox(height: 12),
 
-                                // Compact small box below header: mini stacked word-poster emblem + world/country origin badge & mini map
+                                // Complex engineered telemetry/bento strip directly below header
                                 Container(
                                   key: const ValueKey('detail-word-world-box'),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 10,
-                                    vertical: 8,
+                                    vertical: 9,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF17171C),
+                                    color: const Color(0xFF15161B),
                                     borderRadius: BorderRadius.circular(18),
                                     border: Border.all(
                                       color: const Color(0x28FFFFFF),
@@ -337,46 +384,18 @@ class _NormalStoreWordDetailScreenState
                                   ),
                                   child: Row(
                                     children: [
-                                      // Mini stacked word-poster emblem
-                                      Container(
-                                        key: const ValueKey(
-                                            'detail-mini-word-box'),
-                                        width: 46,
-                                        height: 46,
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFF070709),
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          border: Border.all(
-                                            color: const Color(0x24FFFFFF),
-                                          ),
-                                        ),
-                                        child: NormalStoreWordArtwork(
-                                          word: widget.title,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Container(
-                                        width: 1,
-                                        height: 30,
-                                        color: const Color(0x22FFFFFF),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      // World / Country origin badge
+                                      // Origin flag + capital + coordinates
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Row(
                                               children: [
                                                 CountryFlagSvg(
                                                   country: origin.country,
-                                                  width: 18,
-                                                  height: 12,
+                                                  width: 16,
+                                                  height: 11,
                                                 ),
                                                 const SizedBox(width: 6),
                                                 Expanded(
@@ -387,115 +406,137 @@ class _NormalStoreWordDetailScreenState
                                                         TextOverflow.ellipsis,
                                                     style: const TextStyle(
                                                       color: kReelWhite,
-                                                      fontSize: 12.5,
+                                                      fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w700,
-                                                      height: 1.15,
                                                     ),
                                                   ),
                                                 ),
                                               ],
                                             ),
-                                            const SizedBox(height: 3),
+                                            const SizedBox(height: 4),
                                             Text(
-                                              '${origin.language} · World origin',
+                                              '${origin.lat.abs().toStringAsFixed(1)}°${origin.lat >= 0 ? 'N' : 'S'} · ${origin.lon.abs().toStringAsFixed(1)}°${origin.lon >= 0 ? 'E' : 'W'} · ${origin.language}',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
                                                 color: Color(0xA6FFFFFF),
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w500,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w600,
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      // Mini country silhouette map SVG
+                                      Container(
+                                        width: 1,
+                                        height: 30,
+                                        margin: const EdgeInsets.symmetric(
+                                            horizontal: 8),
+                                        color: const Color(0x24FFFFFF),
+                                      ),
+                                      // Mini country silhouette map reticle
                                       Container(
                                         key: const ValueKey(
                                             'detail-mini-world-map'),
-                                        width: 42,
-                                        height: 42,
+                                        width: 44,
+                                        height: 38,
                                         padding: const EdgeInsets.all(4),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF222228),
+                                          color: const Color(0xFF0A0B0F),
                                           borderRadius:
-                                              BorderRadius.circular(12),
+                                              BorderRadius.circular(10),
                                           border: Border.all(
-                                            color: const Color(0x22FFFFFF),
+                                            color: const Color(0x24FFFFFF),
                                           ),
                                         ),
-                                        child: CountryMapSvg(
-                                          country: origin.country,
-                                          fill: accentColor,
-                                          stroke: kReelWhite,
-                                          size: 32,
+                                        child: Center(
+                                          child: CountryMapSvg(
+                                            country: origin.country,
+                                            fill: accentColor,
+                                            stroke: kReelWhite,
+                                            size: 30,
+                                          ),
                                         ),
+                                      ),
+                                      Container(
+                                        width: 1,
+                                        height: 30,
+                                        margin: const EdgeInsets.symmetric(
+                                            horizontal: 8),
+                                        color: const Color(0x24FFFFFF),
+                                      ),
+                                      // Stage & audio spec readout
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        children: [
+                                          const Text(
+                                            'INCLUDES',
+                                            style: TextStyle(
+                                              color: Color(0x88FFFFFF),
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.8,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'All $stages stages',
+                                            style: const TextStyle(
+                                              color: kReelWhite,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
                                 ),
                                 const SizedBox(height: 12),
 
-                                // Interactive Meaning | Listen | Practice pill tabs
+                                // Meaning / Listen / Practice mode tabs
                                 Row(
                                   key: const ValueKey('normal-detail-tabs'),
                                   children: [
                                     _DetailModeTab(
-                                      label: 'Meaning',
                                       icon: Icons.menu_book_rounded,
+                                      label: 'Meaning',
                                       selected: _tab == _DetailTab.meaning,
                                       onTap: () => setState(
                                           () => _tab = _DetailTab.meaning),
                                     ),
                                     const SizedBox(width: 8),
                                     _DetailModeTab(
-                                      label: 'Listen',
                                       icon: Icons.graphic_eq_rounded,
+                                      label: 'Listen',
                                       selected: _tab == _DetailTab.listen,
                                       onTap: () => setState(
                                           () => _tab = _DetailTab.listen),
                                     ),
                                     const SizedBox(width: 8),
                                     _DetailModeTab(
-                                      label: 'Practice',
                                       icon: Icons.self_improvement_rounded,
+                                      label: 'Practice',
                                       selected: _tab == _DetailTab.practice,
                                       onTap: () => setState(
                                           () => _tab = _DetailTab.practice),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 14),
 
-                                // Gently floating flippable word card with subtle ambient sparkles
+                                // Last month's exact verified StoreWordFlipCard (real photo front <-> pure-white bold-black word card on tap)
                                 Stack(
-                                  clipBehavior: Clip.none,
-                                  alignment: Alignment.center,
                                   children: [
-                                    const Positioned.fill(
-                                      child: FloatingHeroSparkles(
-                                        color: kReelWarmCream,
-                                      ),
-                                    ),
-                                    GentleFloatWidget(
-                                      amplitude: 4.0,
-                                      tilt: 0.007,
-                                      child: NormalStoreFlipArt(
-                                        word: widget.title,
-                                        frontImage: frontImg,
-                                        meaning: widget.meaning,
-                                        cutout: false,
-                                        height: 224,
-                                        width: double.infinity,
-                                        radius: 24,
-                                        fontSize: 38,
-                                        frontKey: const ValueKey(
-                                            'word-flip-front'),
-                                        backKey:
-                                            const ValueKey('word-flip-back'),
-                                      ),
+                                    StoreWordFlipCard(
+                                      key: const ValueKey('word-flip'),
+                                      word: widget.title,
+                                      front: frontImg,
+                                      meaning: widget.meaning,
+                                      height: 226,
+                                      radius: 22,
                                     ),
                                     Positioned(
                                       right: 12,
@@ -507,9 +548,12 @@ class _NormalStoreWordDetailScreenState
                                             vertical: 5,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: const Color(0x88000000),
+                                            color: const Color(0x99000000),
                                             borderRadius:
                                                 BorderRadius.circular(999),
+                                            border: Border.all(
+                                              color: const Color(0x30FFFFFF),
+                                            ),
                                           ),
                                           child: const Row(
                                             mainAxisSize: MainAxisSize.min,
@@ -535,7 +579,7 @@ class _NormalStoreWordDetailScreenState
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 14),
 
                                 // Dynamic tab copy + meta chips
                                 AnimatedSwitcher(
@@ -828,16 +872,16 @@ class _NormalStoreWordDetailScreenState
                     ],
                   ),
 
-                  // Floating white pill bottom nav
+                  // Full-height top-to-bottom country-flag stripe flush on the LEFT edge
                   Positioned(
-                    right: 5,
-                    top: MediaQuery.paddingOf(context).top + 56,
-                    bottom: bottomInset + 96,
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
                     child: IgnorePointer(
                       child: CountryFlagVerticalStripe(
                         key: const ValueKey('detail-flag-stripe'),
                         country: origin.country,
-                        width: 6,
+                        width: 12,
                       ),
                     ),
                   ),

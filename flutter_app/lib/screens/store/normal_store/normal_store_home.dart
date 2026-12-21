@@ -17,7 +17,7 @@ import '../../../data/entitlements.dart';
 import '../../../data/store_catalog.dart';
 import '../../../data/store_prices.dart';
 import '../../../data/word_origin.dart';
-import '../../../data/word_posters.dart';
+import '../../../data/word_photos.dart';
 import '../../../shell/nav_shell.dart';
 import '../../poster/poster_kit.dart' show inr;
 import '../cart_pages.dart';
@@ -75,17 +75,19 @@ class NormalStoreHomeScreen extends StatelessWidget {
           ]),
           builder: (context, _) {
             final entries = wordStoreEntries();
-            final hero = entries.isNotEmpty
-                ? entries.first
-                : const RmWordEntry('Ohayo', 'Natural Origin');
-            final second = entries.length > 1
-                ? entries[1]
-                : const RmWordEntry('Konnichiwa', 'Natural Origin');
-            final heroPic = wordPosterPath(hero.word);
-            final secondPic = storeWordFrontPicture(
-              second.word,
-              storeWordPicture(second.word, kNowssbStoreMark),
+            final hero = entries.firstWhere(
+              (e) => (wordPhotoFor(e.word) ?? '').isNotEmpty,
+              orElse: () => entries.isNotEmpty
+                  ? entries.first
+                  : const RmWordEntry('Ohayo', 'Natural Origin'),
             );
+            final second = entries.firstWhere(
+              (e) => e.word.toLowerCase() != hero.word.toLowerCase(),
+              orElse: () => const RmWordEntry('Konnichiwa', 'Natural Origin'),
+            );
+            final heroPic = normalStoreWordFrontImage(hero.word);
+            final secondPic = normalStoreWordFrontImage(second.word);
+            final heroCat = wordCategoryFor(hero.word, hero.root);
             final heroOrigin = wordOriginFor(hero.word, hero.root);
             final secondOrigin = wordOriginFor(second.word, second.root);
             final heroPrice = _priceLabel('word:${hero.word.toLowerCase()}');
@@ -99,253 +101,453 @@ class NormalStoreHomeScreen extends StatelessWidget {
                 CustomScrollView(
                   physics: const BouncingScrollPhysics(),
                   slivers: [
-                    // ── Spacious Radial-Lit Sleek Black Top Hero + Flag Stripe ──
+                    // ── Rich Obsidian Top Hero (Full-Height LEFT Flag Stripe + Animated RIGHT Category SVG + Flipping Word Photo)
                     SliverToBoxAdapter(
-                      child: Container(
-                        key: const ValueKey('normal-store-hero'),
-                        decoration: const BoxDecoration(
-                          color: kReelObsidian,
-                          gradient: kReelObsidianHeroGradient,
-                          borderRadius: BorderRadius.vertical(
-                            bottom: Radius.circular(34),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color(0x2E000000),
-                              blurRadius: 24,
-                              offset: Offset(0, 10),
-                            ),
-                          ],
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.only(
+                          bottomLeft: Radius.circular(32),
+                          bottomRight: Radius.circular(32),
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Stack(
-                          children: [
-                            SafeArea(
-                              bottom: false,
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(18, 12, 22, 28),
-                            child: Column(
-                              children: [
-                                // Clean minimal top bar (back + See all > + Wishlist SVG)
-                                Row(
-                                  children: [
-                                    NormalStoreCircleButton(
-                                      key: const ValueKey('normal-store-back'),
-                                      icon: Icons.arrow_back_rounded,
-                                      dark: true,
-                                      semanticLabel: 'Back to Home',
-                                      onTap: () {
-                                        if (Navigator.of(context).canPop()) {
-                                          Navigator.of(context).pop();
-                                        } else {
-                                          NavScope.goTo(context, 0);
-                                        }
-                                      },
-                                    ),
-                                    const Spacer(),
-                                    AnimatedTapBounce(
-                                      onTap: () => _push(
-                                          context, const WordAtelierScreen()),
-                                      child: Container(
-                                        height: 38,
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 15),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0x2EFFFFFF),
-                                          borderRadius:
-                                              BorderRadius.circular(999),
-                                          border: Border.all(
-                                            color: const Color(0x30FFFFFF),
+                        child: Container(
+                          key: const ValueKey('normal-store-hero'),
+                          decoration: const BoxDecoration(
+                            color: kReelObsidian,
+                            gradient: kReelObsidianHeroGradient,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x33000000),
+                                blurRadius: 24,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: Stack(
+                            children: [
+                              // Full-height top-to-bottom country-flag stripe flush on the LEFT edge
+                              Positioned(
+                                left: 0,
+                                top: 0,
+                                bottom: 0,
+                                child: IgnorePointer(
+                                  child: CountryFlagVerticalStripe(
+                                    key: const ValueKey('hero-flag-stripe'),
+                                    country: heroOrigin.country,
+                                    width: 12,
+                                  ),
+                                ),
+                              ),
+                              SafeArea(
+                                bottom: false,
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                      26, 10, 16, 22),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      // Precision top bar: back + store telemetry pill + See all + Wishlist
+                                      Row(
+                                        children: [
+                                          NormalStoreCircleButton(
+                                            key: const ValueKey(
+                                                'normal-store-back'),
+                                            icon: Icons.arrow_back_rounded,
+                                            dark: true,
+                                            semanticLabel: 'Back',
+                                            onTap: () {
+                                              if (Navigator.of(context)
+                                                  .canPop()) {
+                                                Navigator.of(context).pop();
+                                              } else {
+                                                NavScope.goTo(context, 0);
+                                              }
+                                            },
                                           ),
-                                        ),
-                                        child: const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              'See all',
-                                              style: TextStyle(
-                                                color: kReelWhite,
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w600,
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 10,
+                                                  vertical: 6,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      const Color(0xFF17181E),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          999),
+                                                  border: Border.all(
+                                                    color:
+                                                        const Color(0x2BFFFFFF),
+                                                  ),
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Container(
+                                                      width: 6,
+                                                      height: 6,
+                                                      decoration: BoxDecoration(
+                                                        color: heroCat.accent,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Flexible(
+                                                      child: Text(
+                                                        'STORE · $wordCount WORDS',
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: const TextStyle(
+                                                          color: kReelWhite,
+                                                          fontSize: 10.5,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          letterSpacing: 0.7,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
                                             ),
-                                            SizedBox(width: 4),
-                                            Icon(
-                                              Icons.chevron_right_rounded,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          AnimatedTapBounce(
+                                            onTap: () => _push(context,
+                                                const WordAtelierScreen()),
+                                            child: Container(
+                                              height: 36,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 12),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0x26FFFFFF),
+                                                borderRadius:
+                                                    BorderRadius.circular(999),
+                                                border: Border.all(
+                                                  color:
+                                                      const Color(0x30FFFFFF),
+                                                ),
+                                              ),
+                                              child: const Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    'See all',
+                                                    style: TextStyle(
+                                                      color: kReelWhite,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 2),
+                                                  Icon(
+                                                    Icons.chevron_right_rounded,
+                                                    size: 16,
+                                                    color: kReelWhite,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          NormalStoreCircleButton(
+                                            icon: Icons.favorite_border_rounded,
+                                            dark: true,
+                                            semanticLabel: 'Wishlist',
+                                            onTap: () => _push(
+                                                context, const WishlistPage()),
+                                            child: NormalSvgIcon(
+                                              svg: svgWishlistHeart(
+                                                wishCount > 0
+                                                    ? const Color(0xFFFFD166)
+                                                    : kReelWhite,
+                                                filled: wishCount > 0,
+                                              ),
                                               size: 17,
-                                              color: kReelWhite,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 14),
+
+                                      // Complex hero header row: eyebrow + condensed title on left, Animated Category SVG on RIGHT
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: heroCat.accent
+                                                        .withValues(
+                                                            alpha: 0.14),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            999),
+                                                    border: Border.all(
+                                                      color: heroCat.accent
+                                                          .withValues(
+                                                              alpha: 0.36),
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    'FEATURED · ${heroCat.label.toUpperCase()}',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      color: heroCat.accent,
+                                                      fontSize: 10,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                      letterSpacing: 0.9,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 6),
+                                                FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  child: Text(
+                                                    hero.word.toUpperCase(),
+                                                    style: reelDisplay(
+                                                      size: 38,
+                                                      color: kReelWhite,
+                                                      height: 0.94,
+                                                      letterSpacing: 0.5,
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 5),
+                                                Row(
+                                                  children: [
+                                                    CountryFlagSvg(
+                                                      country:
+                                                          heroOrigin.country,
+                                                      width: 18,
+                                                      height: 12,
+                                                    ),
+                                                    const SizedBox(width: 6),
+                                                    Expanded(
+                                                      child: Text(
+                                                        '${heroOrigin.language.toUpperCase()} · ${heroOrigin.country.toUpperCase()}',
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: const TextStyle(
+                                                          color:
+                                                              Color(0xC8FFFFFF),
+                                                          fontSize: 11,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          letterSpacing: 0.8,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          AnimatedCategorySvg(
+                                            key: const ValueKey(
+                                                'hero-category-svg'),
+                                            word: hero.word,
+                                            root: hero.root,
+                                            size: 52,
+                                            showLabel: true,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 14),
+
+                                      // Restored flipping word photograph (tap flips 3D to white bold-black word card)
+                                      SizedBox(
+                                        height: 174,
+                                        child: Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            NormalStoreFlipArt(
+                                              word: hero.word,
+                                              frontImage: heroPic,
+                                              cutout: false,
+                                              height: 174,
+                                              width: double.infinity,
+                                              radius: 20,
+                                              fontSize: 36,
+                                              frontKey: const ValueKey(
+                                                  'hero-flip-front'),
+                                              backKey: const ValueKey(
+                                                  'hero-flip-back'),
+                                            ),
+                                            Positioned(
+                                              right: 10,
+                                              bottom: 10,
+                                              child: IgnorePointer(
+                                                child: Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 9,
+                                                    vertical: 4,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        const Color(0x99000000),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            999),
+                                                    border: Border.all(
+                                                      color: const Color(
+                                                          0x30FFFFFF),
+                                                    ),
+                                                  ),
+                                                  child: const Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Icon(
+                                                        Icons.flip_rounded,
+                                                        size: 12,
+                                                        color: kReelWhite,
+                                                      ),
+                                                      SizedBox(width: 4),
+                                                      Text(
+                                                        'Tap to flip',
+                                                        style: TextStyle(
+                                                          color: kReelWhite,
+                                                          fontSize: 10.5,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    NormalStoreCircleButton(
-                                      icon: Icons.favorite_border_rounded,
-                                      dark: true,
-                                      semanticLabel: 'Wishlist',
-                                      onTap: () => _push(
-                                          context, const WishlistPage()),
-                                      child: NormalSvgIcon(
-                                        svg: svgWishlistHeart(
-                                          wishCount > 0
-                                              ? const Color(0xFFFFD166)
-                                              : kReelWhite,
-                                          filled: wishCount > 0,
-                                        ),
-                                        size: 18,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 18),
+                                      const SizedBox(height: 12),
 
-                                // Spacious floating featured word showcase with ambient sparkles
-                                SizedBox(
-                                  height: 188,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      // Subtle soft radial halo behind floating card
-                                      Container(
-                                        width: 176,
-                                        height: 176,
-                                        decoration: const BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          gradient: RadialGradient(
-                                            colors: [
-                                              Color(0x24FFFFFF),
-                                              Color(0x00FFFFFF),
-                                            ],
+                                      // Bottom telemetry + crisp white price CTA row
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 9,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFF16171C),
+                                                borderRadius:
+                                                    BorderRadius.circular(16),
+                                                border: Border.all(
+                                                  color:
+                                                      const Color(0x24FFFFFF),
+                                                ),
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  const Icon(
+                                                    Icons.layers_rounded,
+                                                    size: 14,
+                                                    color: kReelWarmCream,
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  Expanded(
+                                                    child: Text(
+                                                      'All 3 stages · ${heroOrigin.capital}',
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        color:
+                                                            Color(0xD9FFFFFF),
+                                                        fontSize: 11.5,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
-                                      const Positioned.fill(
-                                        child: FloatingHeroSparkles(
-                                          color: Color(0xFFD8D8E2),
-                                        ),
-                                      ),
-                                      GentleFloatWidget(
-                                        amplitude: 5.0,
-                                        tilt: 0.011,
-                                        child: NormalStoreFlipArt(
-                                          word: hero.word,
-                                          frontImage: heroPic,
-                                          cutout: true,
-                                          height: 176,
-                                          width: 196,
-                                          radius: 24,
-                                          fontSize: 30,
-                                          frontKey: const ValueKey(
-                                              'hero-flip-front'),
-                                          backKey: const ValueKey(
-                                              'hero-flip-back'),
-                                        ),
+                                          const SizedBox(width: 10),
+                                          AnimatedTapBounce(
+                                            onTap: () =>
+                                                _openWord(context, hero),
+                                            child: Container(
+                                              key: const ValueKey(
+                                                  'normal-hero-price-pill'),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 20,
+                                                vertical: 11,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: kReelWhite,
+                                                borderRadius:
+                                                    BorderRadius.circular(999),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: Color(0x2E000000),
+                                                    blurRadius: 14,
+                                                    offset: Offset(0, 5),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  NormalSvgIcon(
+                                                    svg: svgBuyBag(kReelBlack),
+                                                    size: 16,
+                                                  ),
+                                                  const SizedBox(width: 7),
+                                                  Text(
+                                                    heroPrice,
+                                                    style: const TextStyle(
+                                                      color: kReelBlack,
+                                                      fontSize: 15,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
-                                ),
-                                const SizedBox(height: 14),
-
-                                // Crisp condensed display title + subtle eyebrow
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    hero.word.toUpperCase(),
-                                    textAlign: TextAlign.center,
-                                    style: reelDisplay(
-                                      size: 42,
-                                      color: kReelWhite,
-                                      height: 0.94,
-                                      letterSpacing: 0.4,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      CountryFlagSvg(
-                                        country: heroOrigin.country,
-                                        width: 18,
-                                        height: 12,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        '${heroOrigin.language.toUpperCase()} · ALL 3 STAGES',
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(
-                                          color: Color(0xCCD8D8E2),
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 1.1,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-
-                                // Pure white price pill with Buy Bag SVG icon
-                                AnimatedTapBounce(
-                                  key: const ValueKey('normal-hero-price-pill'),
-                                  onTap: () => _openWord(context, hero),
-                                  child: Container(
-                                    height: 46,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 24),
-                                    decoration: BoxDecoration(
-                                      color: kReelWhite,
-                                      borderRadius: BorderRadius.circular(999),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x28000000),
-                                          blurRadius: 16,
-                                          offset: Offset(0, 6),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        NormalSvgIcon(
-                                          svg: svgBuyBag(kReelBlack),
-                                          size: 17,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          heroPrice,
-                                          style: const TextStyle(
-                                            color: kReelBlack,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                            Positioned(
-                              right: 6,
-                              top: MediaQuery.paddingOf(context).top + 60,
-                              bottom: 28,
-                              child: IgnorePointer(
-                                child: CountryFlagVerticalStripe(
-                                  key: const ValueKey('hero-flag-stripe'),
-                                  country: heroOrigin.country,
-                                  width: 6,
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

@@ -131,7 +131,17 @@ void main() {
     expect(find.byType(CountryFlagVerticalStripe), findsOneWidget);
     final heroBox = t.widget<Container>(find.byKey(const ValueKey('normal-store-hero')));
     expect((heroBox.decoration! as BoxDecoration).color, kReelObsidian);
-    expect(find.byType(NormalStoreWordArtwork), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-flip-front')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-category-svg')), findsOneWidget);
+    expect(find.byType(AnimatedCategorySvg), findsOneWidget);
+    final heroRect = t.getRect(find.byKey(const ValueKey('normal-store-hero')));
+    final heroStripeRect = t.getRect(find.byKey(const ValueKey('hero-flag-stripe')));
+    expect(heroStripeRect.left, closeTo(heroRect.left, 1.0));
+    expect(heroStripeRect.top, closeTo(heroRect.top, 1.0));
+    expect(heroStripeRect.bottom, closeTo(heroRect.bottom, 1.0));
+    expect(heroStripeRect.width, greaterThanOrEqualTo(10.0));
+    final heroCatRect = t.getRect(find.byKey(const ValueKey('hero-category-svg')));
+    expect(heroCatRect.right, greaterThan(heroRect.width * 0.65));
     expect(find.byType(CountryFlagSvg), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-store-bottom-nav')), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-nav-sliding-pill')), findsOneWidget);
@@ -149,14 +159,22 @@ void main() {
     expect(detailScaffold.backgroundColor, kReelObsidian);
     expect(find.byKey(const ValueKey('detail-flag-stripe')), findsOneWidget);
     expect(find.byKey(const ValueKey('detail-word-world-box')), findsOneWidget);
-    expect(find.byKey(const ValueKey('detail-mini-word-box')), findsOneWidget);
     expect(find.byKey(const ValueKey('detail-mini-world-map')), findsOneWidget);
+    expect(find.byKey(const ValueKey('detail-category-svg')), findsOneWidget);
+    expect(find.byType(AnimatedCategorySvg), findsOneWidget);
+    expect(find.byType(StoreWordFlipCard), findsOneWidget);
     expect(find.byKey(const ValueKey('word-flip-front')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('word-flip-front')), matching: find.byType(StoreNetImage)), findsOneWidget);
-    expect(find.byType(NormalStoreWordArtwork), findsOneWidget);
+    final detailStripeRect = t.getRect(find.byKey(const ValueKey('detail-flag-stripe')));
+    expect(detailStripeRect.left, closeTo(0.0, 1.0));
+    expect(detailStripeRect.top, closeTo(0.0, 1.0));
+    expect(detailStripeRect.bottom, closeTo(844.0, 1.0));
+    expect(detailStripeRect.width, greaterThanOrEqualTo(10.0));
+    final detailCatRect = t.getRect(find.byKey(const ValueKey('detail-category-svg')));
+    expect(detailCatRect.right, greaterThan(390 * 0.65));
     expect(find.byKey(const ValueKey('detail-top-flag')), findsOneWidget);
     expect(find.text('Includes'), findsOneWidget);
-    expect(find.text('All 3 stages'), findsOneWidget);
+    expect(find.text('All 3 stages'), findsWidgets);
     expect(find.textContaining('Google Play'), findsNothing);
     expect(find.byKey(const ValueKey('word-wish')), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-detail-tabs')), findsOneWidget);
@@ -185,7 +203,7 @@ void main() {
     }
     expect(find.byKey(const ValueKey('word-flip-back')), findsOneWidget);
     expect(find.byType(StoreWordTextCard), findsOneWidget);
-    await _cap(t, '04_word_detail_flipped');
+    await _cap(t, '03_word_detail_flipped');
 
     // Scroll down to warm editorial Origin & Map + Discover section
     await t.drag(find.byType(CustomScrollView), const Offset(0, -640));
@@ -204,7 +222,7 @@ void main() {
     expect(find.byKey(const ValueKey('origin-language')), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-detail-discover')), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _cap(t, '03_word_detail_map_and_details');
+    await _cap(t, '03b_word_detail_map_and_details');
   });
 
   testWidgets('05: Normal Word Store renders 2-col black cards with right-side flag stripes & real images', (t) async {
@@ -214,6 +232,7 @@ void main() {
     expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byType(NormalStoreGridCard), findsWidgets);
     expect(find.byType(CountryFlagVerticalStripe), findsWidgets);
+    expect(find.byType(AnimatedCategorySvg), findsWidgets);
     expect(find.text('WORD STORE'), findsOneWidget);
     expect(countryFlagColors('Japan').length, 3);
     expect(countryFlagColors('India').length, 3);
@@ -271,6 +290,10 @@ void main() {
     expect(find.byType(NwsbVideo), findsNothing);
     expect(t.takeException(), isNull);
     await _cap(t, '06_store_home_360_1.3x');
+
+    await _pumpNormal(t, _ohayo, width: 360, height: 780, scale: 1.3);
+    expect(find.byType(NormalStoreWordDetailScreen), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('09: NormalStoreHost toggles cleanly between Normal home and Dark home', (t) async {

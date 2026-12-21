@@ -1093,20 +1093,20 @@ List<Color> countryFlagColors(String country) {
   }
 }
 
-/// Sleek, softly rounded vertical country-flag color stripe pinned along the
-/// right side of black Store backgrounds and cards.
+/// Full-height vertical country-flag color stripe pinned flush along the LEFT
+/// edge of black Store screens, heroes, and cards.
 class CountryFlagVerticalStripe extends StatelessWidget {
   const CountryFlagVerticalStripe({
     super.key,
     required this.country,
-    this.width = 5.5,
-    this.radius = 999,
+    this.width = 12.0,
+    this.borderRadius = BorderRadius.zero,
     this.height,
   });
 
   final String country;
   final double width;
-  final double radius;
+  final BorderRadiusGeometry borderRadius;
   final double? height;
 
   @override
@@ -1116,29 +1116,440 @@ class CountryFlagVerticalStripe extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: const Color(0x2EFFFFFF),
-          width: 0.5,
-        ),
+        borderRadius: borderRadius,
         boxShadow: const [
           BoxShadow(
-            color: Color(0x33000000),
-            blurRadius: 6,
-            offset: Offset(-1, 0),
+            color: Color(0x55000000),
+            blurRadius: 10,
+            offset: Offset(2, 0),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        borderRadius: borderRadius,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            for (final color in bands)
-              Expanded(child: ColoredBox(color: color)),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final color in bands)
+                  Expanded(child: ColoredBox(color: color)),
+              ],
+            ),
+            // Subtle right-edge specular seam so the flag ribbon feels inlaid
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              width: 1.0,
+              child: const ColoredBox(color: Color(0x38FFFFFF)),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+// ── Animated Category SVG Emblem (pinned on the RIGHT side of headers/cards) ─
+
+enum WordCategoryKind {
+  dawn,
+  sacred,
+  calm,
+  nature,
+  cosmos,
+  strength,
+  mind,
+}
+
+class WordCategoryInfo {
+  const WordCategoryInfo({
+    required this.kind,
+    required this.label,
+    required this.shortLabel,
+    required this.accent,
+  });
+
+  final WordCategoryKind kind;
+  final String label;
+  final String shortLabel;
+  final Color accent;
+}
+
+WordCategoryInfo wordCategoryFor(String word, [String root = '']) {
+  final w = word.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9\s]'), '');
+  final r = root.trim().toLowerCase();
+
+  const dawnWords = {
+    'ohayo', 'konnichiwa', 'namaskar', 'alba', 'dawn', 'sun', 'arigatou',
+    'kudasai', 'light', 'bloom',
+  };
+  const sacredWords = {
+    'ram ram', 'ramram', 'god', 'prayer', 'blessing', 'mantra', 'holy',
+    'divine', 'sacred', 'shaman', 'soul', 'spirit', 'grace', 'karma', 'faith',
+    'aarogya', 'prana', 'shakti', 'ananda', 'soma', 'heaven',
+  };
+  const calmWords = {
+    'calm', 'peace', 'serenity', 'silence', 'still', 'breath', 'breathe',
+    'harmony', 'gentle', 'solace', 'refuge', 'pure', 'clean', 'forgive',
+    'release', 'kapha', 'pristine', 'ivory', 'pearl',
+  };
+  const natureWords = {
+    'earth', 'water', 'ocean', 'sea', 'river', 'rain', 'forest', 'mountain',
+    'sky', 'wind', 'stone', 'snow', 'ice', 'frost', 'glacier', 'desert',
+    'savanna', 'jungle', 'reef', 'cliff', 'storm', 'thunder', 'lava', 'ash',
+    'tide', 'dust', 'smoke', 'raven', 'tree',
+  };
+  const cosmosWords = {
+    'cosmos', 'star', 'moon', 'chandra', 'eclipse', 'nebula', 'orbit',
+    'infinity', 'eternal', 'time', 'epoch', 'space', 'night', 'midnight',
+    'dusk', 'shadow', 'abyss', 'dark', 'crystal', 'obsidian', 'onyx', 'noir',
+    'rift', 'nexus',
+  };
+  const strengthWords = {
+    'america', 'washington', 'abu dhabi', 'abudhabi', 'king', 'queen',
+    'crown', 'sovereign', 'shield', 'blade', 'archer', 'warrior', 'honor',
+    'glory', 'legacy', 'apex', 'prime', 'energy', 'power', 'cardinal', 'clan',
+    'elder', 'tejas', 'ojas',
+  };
+
+  if (dawnWords.contains(w)) {
+    return const WordCategoryInfo(
+      kind: WordCategoryKind.dawn,
+      label: 'Greeting & Dawn',
+      shortLabel: 'DAWN',
+      accent: Color(0xFFFFB74D),
+    );
+  }
+  if (sacredWords.contains(w) || r.contains('sanskrit') || r.contains('sacred')) {
+    return const WordCategoryInfo(
+      kind: WordCategoryKind.sacred,
+      label: 'Sacred & Ritual',
+      shortLabel: 'SACRED',
+      accent: Color(0xFFF3D58D),
+    );
+  }
+  if (calmWords.contains(w) || r.contains('peace') || r.contains('calm')) {
+    return const WordCategoryInfo(
+      kind: WordCategoryKind.calm,
+      label: 'Calm & Breath',
+      shortLabel: 'CALM',
+      accent: Color(0xFF64DFDF),
+    );
+  }
+  if (natureWords.contains(w) || r.contains('nature') || r.contains('earth')) {
+    return const WordCategoryInfo(
+      kind: WordCategoryKind.nature,
+      label: 'Nature & Earth',
+      shortLabel: 'NATURE',
+      accent: Color(0xFF7AE582),
+    );
+  }
+  if (cosmosWords.contains(w) || r.contains('cosmos')) {
+    return const WordCategoryInfo(
+      kind: WordCategoryKind.cosmos,
+      label: 'Cosmos & Time',
+      shortLabel: 'COSMOS',
+      accent: Color(0xFF80BFFF),
+    );
+  }
+  if (strengthWords.contains(w) || r.contains('warrior') || r.contains('elite')) {
+    return const WordCategoryInfo(
+      kind: WordCategoryKind.strength,
+      label: 'Heritage & Power',
+      shortLabel: 'POWER',
+      accent: Color(0xFFFF7B54),
+    );
+  }
+  return const WordCategoryInfo(
+    kind: WordCategoryKind.mind,
+    label: 'Mind & Heart',
+    shortLabel: 'MIND',
+    accent: Color(0xFFFF8FA3),
+  );
+}
+
+String svgCategoryEmblem(WordCategoryKind kind, Color accent) {
+  final h = _hex(accent);
+  switch (kind) {
+    case WordCategoryKind.dawn:
+      return '''
+<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M5 22H27" stroke="$h" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M9 22A7 7 0 0 1 23 22" fill="$h" fill-opacity="0.24" stroke="$h" stroke-width="1.8"/>
+  <path d="M16 5V9M8.5 9.5L11.2 12.2M23.5 9.5L20.8 12.2M5 17H8M24 17H27" stroke="$h" stroke-width="1.7" stroke-linecap="round"/>
+  <circle cx="16" cy="19" r="2.2" fill="#FFFFFF"/>
+</svg>''';
+    case WordCategoryKind.sacred:
+      return '''
+<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M16 4L19.6 12.4L28 16L19.6 19.6L16 28L12.4 19.6L4 16L12.4 12.4L16 4Z" fill="$h" fill-opacity="0.2" stroke="$h" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="4.5" stroke="$h" stroke-width="1.5"/>
+  <circle cx="16" cy="16" r="1.8" fill="#FFFFFF"/>
+</svg>''';
+    case WordCategoryKind.calm:
+      return '''
+<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M5 13C8 10 11 10 14 13C17 16 20 16 23 13C24.5 11.5 25.8 11 27 11.2" stroke="$h" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M5 19C8 16 11 16 14 19C17 22 20 22 23 19C24.5 17.5 25.8 17 27 17.2" stroke="$h" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.78"/>
+  <path d="M9 24.5C12 22.5 15 22.5 18 24.5C20 25.8 22 25.8 24 24.5" stroke="$h" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.5"/>
+  <circle cx="22.5" cy="8.5" r="2.1" fill="#FFFFFF"/>
+</svg>''';
+    case WordCategoryKind.nature:
+      return '''
+<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M4 23L12.5 10L19 19L23 13.5L28 23H4Z" fill="$h" fill-opacity="0.2" stroke="$h" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M12.5 10L15 14L12.5 15.2L10 14L12.5 10Z" fill="#FFFFFF"/>
+  <path d="M5 26.5H27" stroke="$h" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.6"/>
+</svg>''';
+    case WordCategoryKind.cosmos:
+      return '''
+<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="16" cy="16" r="5.5" fill="$h" fill-opacity="0.22" stroke="$h" stroke-width="1.7"/>
+  <ellipse cx="16" cy="16" rx="12" ry="4.4" transform="rotate(-24 16 16)" stroke="$h" stroke-width="1.5"/>
+  <circle cx="24.5" cy="8.5" r="1.6" fill="#FFFFFF"/>
+  <circle cx="8" cy="23" r="1.2" fill="$h"/>
+</svg>''';
+    case WordCategoryKind.strength:
+      return '''
+<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M16 4L25.5 8.5V16.2C25.5 21.8 21.4 26.2 16 28C10.6 26.2 6.5 21.8 6.5 16.2V8.5L16 4Z" fill="$h" fill-opacity="0.2" stroke="$h" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M16 9.5L20 15.5L16 21.5L12 15.5L16 9.5Z" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>''';
+    case WordCategoryKind.mind:
+      return '''
+<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M4 16C7.5 10.5 11.8 8 16 8C20.2 8 24.5 10.5 28 16C24.5 21.5 20.2 24 16 24C11.8 24 7.5 21.5 4 16Z" fill="$h" fill-opacity="0.18" stroke="$h" stroke-width="1.7" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="4.2" stroke="$h" stroke-width="1.6"/>
+  <circle cx="16" cy="16" r="1.8" fill="#FFFFFF"/>
+</svg>''';
+  }
+}
+
+/// Animated Category SVG medallion with rotating orbital ring and gentle
+/// breathing pulse, placed on the RIGHT side of headers, heroes, and cards.
+class AnimatedCategorySvg extends StatefulWidget {
+  const AnimatedCategorySvg({
+    super.key,
+    required this.word,
+    this.root = '',
+    this.size = 54,
+    this.compact = false,
+    this.showLabel = false,
+  });
+
+  final String word;
+  final String root;
+  final double size;
+  final bool compact;
+  final bool showLabel;
+
+  @override
+  State<AnimatedCategorySvg> createState() => _AnimatedCategorySvgState();
+}
+
+class _AnimatedCategorySvgState extends State<AnimatedCategorySvg>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 5200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final info = wordCategoryFor(widget.word, widget.root);
+    final disableAnim = MediaQuery.disableAnimationsOf(context);
+    final svg = svgCategoryEmblem(info.kind, info.accent);
+
+    Widget buildOrb(double t) {
+      final pulse = disableAnim ? 0.5 : (0.5 + 0.5 * math.sin(t * math.pi * 2));
+      final angle = disableAnim ? 0.0 : t * math.pi * 2;
+      final iconScale = 0.94 + pulse * 0.1;
+
+      if (widget.compact) {
+        return Container(
+          width: widget.size,
+          height: widget.size,
+          decoration: BoxDecoration(
+            color: info.accent.withValues(alpha: 0.12 + pulse * 0.06),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(
+              color: info.accent.withValues(alpha: 0.36 + pulse * 0.18),
+              width: 0.9,
+            ),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Transform.rotate(
+                angle: angle,
+                child: CustomPaint(
+                  size: Size.square(widget.size - 4),
+                  painter: _OrbitalRingPainter(
+                    color: info.accent.withValues(alpha: 0.45),
+                    strokeWidth: 1.0,
+                  ),
+                ),
+              ),
+              Transform.scale(
+                scale: iconScale,
+                child: SvgPicture.string(
+                  svg,
+                  width: widget.size * 0.62,
+                  height: widget.size * 0.62,
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      return Container(
+        padding: EdgeInsets.fromLTRB(
+          8,
+          8,
+          8,
+          widget.showLabel ? 6 : 8,
+        ),
+        decoration: BoxDecoration(
+          color: const Color(0xFF15161B),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: info.accent.withValues(alpha: 0.34 + pulse * 0.16),
+            width: 1.0,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: info.accent.withValues(alpha: 0.14 + pulse * 0.1),
+              blurRadius: 16,
+              spreadRadius: 0.5,
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: widget.size,
+              height: widget.size,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Soft radial glow behind vector
+                  Container(
+                    width: widget.size * 0.82,
+                    height: widget.size * 0.82,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          info.accent.withValues(alpha: 0.22 + pulse * 0.12),
+                          info.accent.withValues(alpha: 0.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // Rotating precision orbital arc
+                  Transform.rotate(
+                    angle: angle,
+                    child: CustomPaint(
+                      size: Size.square(widget.size),
+                      painter: _OrbitalRingPainter(
+                        color: info.accent.withValues(alpha: 0.62),
+                        strokeWidth: 1.25,
+                      ),
+                    ),
+                  ),
+                  // Gently pulsing bespoke category SVG
+                  Transform.scale(
+                    scale: iconScale,
+                    child: SvgPicture.string(
+                      svg,
+                      width: widget.size * 0.56,
+                      height: widget.size * 0.56,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (widget.showLabel) ...[
+              const SizedBox(height: 4),
+              Text(
+                info.shortLabel,
+                maxLines: 1,
+                style: TextStyle(
+                  color: info.accent,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.1,
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, __) => buildOrb(_ctrl.value),
+    );
+  }
+}
+
+class _OrbitalRingPainter extends CustomPainter {
+  const _OrbitalRingPainter({
+    required this.color,
+    required this.strokeWidth,
+  });
+
+  final Color color;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = (math.min(size.width, size.height) - strokeWidth) / 2;
+    final c = Offset(size.width / 2, size.height / 2);
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(rect, -math.pi * 0.35, math.pi * 0.75, false, paint);
+    canvas.drawArc(
+      rect,
+      math.pi * 0.75,
+      math.pi * 0.45,
+      false,
+      paint..color = color.withValues(alpha: color.a * 0.5),
+    );
+
+    final dotPaint = Paint()..color = const Color(0xE6FFFFFF);
+    final dotAngle = -math.pi * 0.35;
+    canvas.drawCircle(
+      Offset(c.dx + r * math.cos(dotAngle), c.dy + r * math.sin(dotAngle)),
+      strokeWidth * 1.1,
+      dotPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_OrbitalRingPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
 }
