@@ -18,6 +18,8 @@ import '../subscription.dart';
 import 'bag_ui.dart';
 import 'store_routes.dart';
 import 'store_select_sheet.dart';
+import 'normal_store/normal_store_bag.dart';
+import 'normal_store/normal_store_theme.dart';
 import '../../admin/template/editable.dart';
 
 String _money(num value) {
@@ -30,6 +32,7 @@ class CartPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isNormalStore(context)) return const NormalCartPage();
     return _BagScaffold(
       title: 'Cart',
       eyebrow: 'NowssB Store',
@@ -72,6 +75,7 @@ class WishlistPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isNormalStore(context)) return const NormalWishlistPage();
     return _BagScaffold(
       title: 'Wishlist',
       eyebrow: 'NowssB Store',

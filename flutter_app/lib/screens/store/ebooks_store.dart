@@ -27,6 +27,8 @@ import 'store_routes.dart';
 import 'store_drift_banners.dart';
 import '../../widgets/routine_deck.dart';
 import 'store_terms_sheet.dart';
+import 'normal_store/normal_store_catalog.dart';
+import 'normal_store/normal_store_theme.dart';
 import '../poster/poster_kit.dart' show inr;
 import '../../shell/nwsb_links.dart';
 import '../../admin/template/editable.dart';
@@ -36,7 +38,9 @@ class EbooksStoreScreen extends StatelessWidget {
   const EbooksStoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => StoreTermsHost(
+  Widget build(BuildContext context) => isNormalStore(context)
+      ? const NormalEbooksStoreScreen()
+      : StoreTermsHost(
         which: 'ebooks',
         head: 'Ebooks described by sound',
         child: PageShell(

@@ -18,12 +18,16 @@ import 'store_routes.dart';
 import 'store_select_sheet.dart';
 import 'store_shelf.dart';
 import 'store_terms_sheet.dart';
+import 'normal_store/normal_store_catalog.dart';
+import 'normal_store/normal_store_theme.dart';
 
 class MeaningStoreScreen extends StatelessWidget {
   const MeaningStoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => StoreTermsHost(
+  Widget build(BuildContext context) => isNormalStore(context)
+      ? const NormalMeaningStoreScreen()
+      : StoreTermsHost(
         which: 'meaning',
         head: 'Meanings described by sound',
         child: PageShell(

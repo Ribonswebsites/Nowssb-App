@@ -59,6 +59,7 @@ import 'widgets/notification_popup.dart';
 import 'widgets/update_prompt.dart';
 import 'features/progress/progress_popup.dart';
 import 'features/progress/progress_sources.dart';
+import 'screens/store/normal_store/normal_store_theme.dart';
 import 'shell/nav_shell.dart';
 import 'shell/tablet_frame.dart';
 import 'theme/theme.dart';
@@ -283,9 +284,11 @@ class _NowssbAppState extends State<NowssbApp> with WidgetsBindingObserver {
                         const Positioned.fill(child: FaintFilm()),
                         // Tablet: sidebar / rail beside the pages. A phone
                         // gets the navigator as is.
-                        TabletFrame(
-                          navigatorKey: _navigatorKey,
-                          child: child ?? const SizedBox(),
+                        NormalStoreHost(
+                          child: TabletFrame(
+                            navigatorKey: _navigatorKey,
+                            child: child ?? const SizedBox(),
+                          ),
                         ),
                       ],
                     ),

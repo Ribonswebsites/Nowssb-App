@@ -22,12 +22,16 @@ import 'store_select_sheet.dart';
 import 'store_word_page.dart' show storeWordFrontPicture, storeWordPicture;
 import 'store_shelf.dart';
 import 'store_terms_sheet.dart';
+import 'normal_store/normal_store_catalog.dart';
+import 'normal_store/normal_store_theme.dart';
 
 class WordAtelierScreen extends StatelessWidget {
   const WordAtelierScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => StoreTermsHost(
+  Widget build(BuildContext context) => isNormalStore(context)
+      ? const NormalWordStoreScreen()
+      : StoreTermsHost(
         which: 'word',
         head: 'Words described by sound',
         child: PageShell(

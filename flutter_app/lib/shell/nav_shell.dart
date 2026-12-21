@@ -27,6 +27,7 @@ import '../screens/profile.dart';
 import '../screens/quotes_live.dart';
 import '../screens/splash.dart';
 import '../screens/store.dart';
+import '../screens/store/normal_store/normal_store_theme.dart';
 import '../screens/quick_access.dart';
 import '../screens/app_settings.dart';
 import '../screens/store/cart_pages.dart';
@@ -527,7 +528,8 @@ class _NavShellState extends State<NavShell> {
 
   Widget _build(BuildContext context) {
     final framed = TabletScope.framedOf(context);
-    final lightHome = _i == 0 && !_fashion && !framed;
+    final normalStoreTab = _i == 3 && !_fashion;
+    final lightHome = (_i == 0 || _i == 3) && !_fashion && !framed;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -538,7 +540,9 @@ class _NavShellState extends State<NavShell> {
             lightHome ? Brightness.dark : Brightness.light,
         systemNavigationBarDividerColor: Colors.transparent,
       ),
-      child: Scaffold(
+      child: NormalStoreScope(
+        active: !_fashion,
+        child: Scaffold(
         // Match the visible tab so the home-indicator strip is never a black
         // chin on Normal home, and never a white line on dark tabs.
         // A tablet's home sits on the frame's glass panel.
@@ -616,7 +620,7 @@ class _NavShellState extends State<NavShell> {
             const Positioned(
                 top: 4, right: 8, child: SafeArea(child: PoolHud())),
             // On a tablet the frame's sidebar is the nav.
-            if (!framed) Positioned(
+            if (!framed && !normalStoreTab) Positioned(
               left: 0,
               right: 0,
               bottom: 14,
@@ -734,6 +738,7 @@ class _NavShellState extends State<NavShell> {
               ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -58,6 +58,8 @@ import '../poster/poster_kit.dart' show inr;
 import 'bag_ui.dart';
 import 'store_actions.dart';
 import 'store_cards.dart' show StoreNetImage;
+import 'normal_store/normal_store_theme.dart';
+import 'normal_store/normal_store_word_detail.dart';
 
 /// The picture a Store word or meaning page shows: an admin-set picture,
 /// else the word's practice poster, else its own photograph, else [fallback].
@@ -381,6 +383,23 @@ class _StoreWordScreenState extends State<StoreWordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (isNormalStore(context)) {
+      return NormalStoreWordDetailScreen(
+        title: widget.title,
+        meaning: widget.meaning,
+        facts: widget.facts,
+        picture: widget.picture,
+        about: widget.about,
+        open: widget.open,
+        price: widget.price,
+        itemId: widget.itemId,
+        item: widget.item,
+        onAddToCart: widget.onAddToCart,
+        onBuy: widget.onBuy,
+        onOpenOwned: widget.onOpenOwned,
+        onOpenLink: widget.onOpenLink,
+      );
+    }
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: const Color(0xFF07090F),

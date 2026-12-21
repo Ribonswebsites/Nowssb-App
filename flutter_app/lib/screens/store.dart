@@ -36,6 +36,8 @@ import 'store/ebooks_store.dart';
 import 'store/meaning_store.dart';
 import 'store/request_words.dart';
 import 'store/word_atelier.dart';
+import 'store/normal_store/normal_store_home.dart';
+import 'store/normal_store/normal_store_theme.dart';
 import 'subscription.dart';
 import 'verify_screen.dart';
 import 'store/store_terms_sheet.dart';
@@ -48,7 +50,9 @@ class StoreScreen extends StatelessWidget {
   const StoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const StoreTermsHost(
+  Widget build(BuildContext context) => isNormalStore(context)
+      ? const NormalStoreHomeScreen()
+      : const StoreTermsHost(
         which: 'hub',
         head: 'Before you enter the store',
         child: _StoreHomeContent(),
