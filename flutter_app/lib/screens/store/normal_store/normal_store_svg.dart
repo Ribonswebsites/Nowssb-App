@@ -1039,3 +1039,106 @@ class CountryMapSvg extends StatelessWidget {
     );
   }
 }
+
+// ── Country Flag Colors & Vertical Edge Stripe ──────────────────────────────
+
+/// Representative flag color bands for every country in [word_origin.dart]
+/// (plus China and South Korea) used on the right-side vertical accent stripe.
+List<Color> countryFlagColors(String country) {
+  switch (country.trim().toLowerCase()) {
+    case 'japan':
+      return const [Color(0xFFFFFFFF), Color(0xFFBC002D), Color(0xFFFFFFFF)];
+    case 'india':
+      return const [Color(0xFFFF9933), Color(0xFFFFFFFF), Color(0xFF138808)];
+    case 'united states':
+      return const [Color(0xFF3C3B6E), Color(0xFFFFFFFF), Color(0xFFB22234)];
+    case 'italy':
+      return const [Color(0xFF009246), Color(0xFFFFFFFF), Color(0xFFCE2B37)];
+    case 'united arab emirates':
+      return const [
+        Color(0xFFFF0000),
+        Color(0xFF00732F),
+        Color(0xFFFFFFFF),
+        Color(0xFF26262B),
+      ];
+    case 'greece':
+      return const [Color(0xFF0D5EAF), Color(0xFFFFFFFF), Color(0xFF0D5EAF)];
+    case 'france':
+      return const [Color(0xFF0055A4), Color(0xFFFFFFFF), Color(0xFFEF4135)];
+    case 'united kingdom':
+      return const [Color(0xFF012169), Color(0xFFFFFFFF), Color(0xFFC8102E)];
+    case 'germany':
+      return const [Color(0xFF232328), Color(0xFFDD0000), Color(0xFFFFCE00)];
+    case 'norway':
+      return const [Color(0xFFBA0C2F), Color(0xFFFFFFFF), Color(0xFF00205B)];
+    case 'netherlands':
+      return const [Color(0xFFAE1C28), Color(0xFFFFFFFF), Color(0xFF21468B)];
+    case 'spain':
+      return const [Color(0xFFAA151B), Color(0xFFF1BF00), Color(0xFFAA151B)];
+    case 'saudi arabia':
+      return const [Color(0xFF006C35), Color(0xFFFFFFFF), Color(0xFF006C35)];
+    case 'scotland':
+      return const [Color(0xFF005EB8), Color(0xFFFFFFFF), Color(0xFF005EB8)];
+    case 'canada':
+      return const [Color(0xFFD80621), Color(0xFFFFFFFF), Color(0xFFD80621)];
+    case 'russia':
+      return const [Color(0xFFFFFFFF), Color(0xFF0039A6), Color(0xFFD52B1E)];
+    case 'china':
+      return const [Color(0xFFDE2910), Color(0xFFFFDE00), Color(0xFFDE2910)];
+    case 'south korea':
+      return const [Color(0xFFFFFFFF), Color(0xFFCD2E3A), Color(0xFF0047A0)];
+    case 'eurasia':
+    default:
+      return const [Color(0xFFD4AF37), Color(0xFFFFFFFF), Color(0xFF17402D)];
+  }
+}
+
+/// Sleek, softly rounded vertical country-flag color stripe pinned along the
+/// right side of black Store backgrounds and cards.
+class CountryFlagVerticalStripe extends StatelessWidget {
+  const CountryFlagVerticalStripe({
+    super.key,
+    required this.country,
+    this.width = 5.5,
+    this.radius = 999,
+    this.height,
+  });
+
+  final String country;
+  final double width;
+  final double radius;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final bands = countryFlagColors(country);
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: const Color(0x2EFFFFFF),
+          width: 0.5,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 6,
+            offset: Offset(-1, 0),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final color in bands)
+              Expanded(child: ColoredBox(color: color)),
+          ],
+        ),
+      ),
+    );
+  }
+}

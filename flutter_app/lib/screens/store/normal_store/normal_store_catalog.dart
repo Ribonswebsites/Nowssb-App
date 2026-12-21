@@ -161,8 +161,8 @@ class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
                                 subtitle: origin.language,
                                 priceLabel: price <= 0 ? 'Free' : inr(price),
                                 frontImage: pic,
-                                backgroundColor:
-                                    i.isEven ? kReelTerracotta : kReelGreen,
+                                backgroundColor: kReelCardBlack,
+                                country: origin.country,
                                 wished: wished,
                                 inCart: inCart,
                                 owned: owned,
@@ -400,8 +400,8 @@ class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
                                 priceLabel:
                                     m.price <= 0 ? 'Free' : inr(m.price),
                                 frontImage: pic,
-                                backgroundColor:
-                                    i.isEven ? kReelGreen : kReelTerracotta,
+                                backgroundColor: kReelCardBlack,
+                                country: origin.country,
                                 meaning: true,
                                 wished: wished,
                                 inCart: inCart,
@@ -536,8 +536,8 @@ class NormalEbooksStoreScreen extends StatelessWidget {
                               priceLabel: price <= 0 ? 'Free' : inr(price),
                               frontImage: b.cover,
                               cutout: false,
-                              backgroundColor:
-                                  i.isEven ? kReelTerracotta : kReelGreen,
+                              showFlagStripe: false,
+                              backgroundColor: kReelCardBlack,
                               wished: wished,
                               inCart: inCart,
                               owned: owned,

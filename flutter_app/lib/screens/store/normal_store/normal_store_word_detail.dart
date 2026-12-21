@@ -121,7 +121,12 @@ class _NormalStoreWordDetailScreenState
   Widget build(BuildContext context) {
     final originText = plainOrigin(widget.facts.origin);
     final origin = wordOriginFor(widget.title, originText);
-    final frontImg = wordPosterPath(widget.title);
+    final frontImg = storeWordFrontPicture(
+      widget.title,
+      widget.picture.isNotEmpty
+          ? widget.picture
+          : wordPosterPath(widget.title),
+    );
     final stages = _stageCount();
     final letters =
         widget.title.replaceAll(RegExp(r'[^A-Za-z]'), '').length;
@@ -130,10 +135,8 @@ class _NormalStoreWordDetailScreenState
         : widget.price <= 0
             ? 'Free'
             : inr(widget.price);
-    final bgColor = widget.meaning ? kReelGreen : kReelTerracotta;
-    final bgGradient = widget.meaning
-        ? kReelGreenHeroGradient
-        : kReelTerracottaHeroGradient;
+    const bgColor = kReelObsidian;
+    const bgGradient = kReelObsidianHeroGradient;
     final accentColor = widget.meaning ? kReelGreen : kReelTerracotta;
     final (tabHead, tabBody) = _tabCopy(stages);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -159,7 +162,7 @@ class _NormalStoreWordDetailScreenState
                         child: SafeArea(
                           bottom: false,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+                            padding: const EdgeInsets.fromLTRB(18, 10, 22, 0),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
@@ -316,7 +319,124 @@ class _NormalStoreWordDetailScreenState
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 12),
+
+                                // Compact small box below header: mini stacked word-poster emblem + world/country origin badge & mini map
+                                Container(
+                                  key: const ValueKey('detail-word-world-box'),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF17171C),
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(
+                                      color: const Color(0x28FFFFFF),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      // Mini stacked word-poster emblem
+                                      Container(
+                                        key: const ValueKey(
+                                            'detail-mini-word-box'),
+                                        width: 46,
+                                        height: 46,
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF070709),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: const Color(0x24FFFFFF),
+                                          ),
+                                        ),
+                                        child: NormalStoreWordArtwork(
+                                          word: widget.title,
+                                          fit: BoxFit.contain,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Container(
+                                        width: 1,
+                                        height: 30,
+                                        color: const Color(0x22FFFFFF),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      // World / Country origin badge
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                CountryFlagSvg(
+                                                  country: origin.country,
+                                                  width: 18,
+                                                  height: 12,
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Expanded(
+                                                  child: Text(
+                                                    '${origin.country} · ${origin.capital}',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      color: kReelWhite,
+                                                      fontSize: 12.5,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      height: 1.15,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              '${origin.language} · World origin',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: Color(0xA6FFFFFF),
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      // Mini country silhouette map SVG
+                                      Container(
+                                        key: const ValueKey(
+                                            'detail-mini-world-map'),
+                                        width: 42,
+                                        height: 42,
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF222228),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: const Color(0x22FFFFFF),
+                                          ),
+                                        ),
+                                        child: CountryMapSvg(
+                                          country: origin.country,
+                                          fill: accentColor,
+                                          stroke: kReelWhite,
+                                          size: 32,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
 
                                 // Interactive Meaning | Listen | Practice pill tabs
                                 Row(
@@ -366,7 +486,7 @@ class _NormalStoreWordDetailScreenState
                                         word: widget.title,
                                         frontImage: frontImg,
                                         meaning: widget.meaning,
-                                        cutout: true,
+                                        cutout: false,
                                         height: 224,
                                         width: double.infinity,
                                         radius: 24,
@@ -562,9 +682,12 @@ class _NormalStoreWordDetailScreenState
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 14),
                                             decoration: BoxDecoration(
-                                              color: kReelBlack,
+                                              color: const Color(0xFF1C1C22),
                                               borderRadius:
                                                   BorderRadius.circular(999),
+                                              border: Border.all(
+                                                color: const Color(0x38FFFFFF),
+                                              ),
                                               boxShadow: const [
                                                 BoxShadow(
                                                   color: Color(0x28000000),
@@ -706,6 +829,18 @@ class _NormalStoreWordDetailScreenState
                   ),
 
                   // Floating white pill bottom nav
+                  Positioned(
+                    right: 5,
+                    top: MediaQuery.paddingOf(context).top + 56,
+                    bottom: bottomInset + 96,
+                    child: IgnorePointer(
+                      child: CountryFlagVerticalStripe(
+                        key: const ValueKey('detail-flag-stripe'),
+                        country: origin.country,
+                        width: 6,
+                      ),
+                    ),
+                  ),
                   Positioned(
                     left: 0,
                     right: 0,

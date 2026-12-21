@@ -99,28 +99,32 @@ class NormalStoreHomeScreen extends StatelessWidget {
                 CustomScrollView(
                   physics: const BouncingScrollPhysics(),
                   slivers: [
-                    // ── Spacious Radial-Lit Deep Forest Green Top Hero ──────
+                    // ── Spacious Radial-Lit Sleek Black Top Hero + Flag Stripe ──
                     SliverToBoxAdapter(
                       child: Container(
                         key: const ValueKey('normal-store-hero'),
                         decoration: const BoxDecoration(
-                          color: kReelGreen,
-                          gradient: kReelGreenHeroGradient,
+                          color: kReelObsidian,
+                          gradient: kReelObsidianHeroGradient,
                           borderRadius: BorderRadius.vertical(
                             bottom: Radius.circular(34),
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Color(0x26000000),
+                              color: Color(0x2E000000),
                               blurRadius: 24,
                               offset: Offset(0, 10),
                             ),
                           ],
                         ),
-                        child: SafeArea(
-                          bottom: false,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+                        clipBehavior: Clip.antiAlias,
+                        child: Stack(
+                          children: [
+                            SafeArea(
+                              bottom: false,
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(18, 12, 22, 28),
                             child: Column(
                               children: [
                                 // Clean minimal top bar (back + See all > + Wishlist SVG)
@@ -212,15 +216,15 @@ class NormalStoreHomeScreen extends StatelessWidget {
                                           shape: BoxShape.circle,
                                           gradient: RadialGradient(
                                             colors: [
-                                              Color(0x38A7F3D0),
-                                              Color(0x00A7F3D0),
+                                              Color(0x24FFFFFF),
+                                              Color(0x00FFFFFF),
                                             ],
                                           ),
                                         ),
                                       ),
                                       const Positioned.fill(
                                         child: FloatingHeroSparkles(
-                                          color: Color(0xFFD6F2E0),
+                                          color: Color(0xFFD8D8E2),
                                         ),
                                       ),
                                       GentleFloatWidget(
@@ -275,7 +279,7 @@ class NormalStoreHomeScreen extends StatelessWidget {
                                         '${heroOrigin.language.toUpperCase()} · ALL 3 STAGES',
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
-                                          color: Color(0xCCB9DEC9),
+                                          color: Color(0xCCD8D8E2),
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w700,
                                           letterSpacing: 1.1,
@@ -328,6 +332,20 @@ class NormalStoreHomeScreen extends StatelessWidget {
                               ],
                             ),
                           ),
+                        ),
+                            Positioned(
+                              right: 6,
+                              top: MediaQuery.paddingOf(context).top + 60,
+                              bottom: 28,
+                              child: IgnorePointer(
+                                child: CountryFlagVerticalStripe(
+                                  key: const ValueKey('hero-flag-stripe'),
+                                  country: heroOrigin.country,
+                                  width: 6,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),

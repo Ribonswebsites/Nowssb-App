@@ -13,6 +13,7 @@ import '../../../data/cart_bag.dart';
 import '../../../data/settings.dart';
 import '../../../shell/nav_shell.dart';
 import '../../../widgets/faint_film.dart';
+import '../../../data/word_origin.dart';
 import '../../../data/word_posters.dart';
 import '../../../widgets/routine_deck.dart' show StoreWordTextCard;
 import '../../../widgets/word_poster_art.dart';
@@ -36,6 +37,26 @@ const kReelBlack = Color(0xFF111111);
 const kReelMuted = Color(0xFF6E6E6E);
 const kReelSoftPill = Color(0xFFF0F0EE);
 const kReelWarmCream = Color(0xFFF5CCA8);
+const kReelObsidian = Color(0xFF0E0E10);
+const kReelObsidianLight = Color(0xFF1D1D23);
+const kReelObsidianDeep = Color(0xFF060608);
+const kReelCardBlack = Color(0xFF121215);
+
+/// Sleek obsidian black studio radial depth (zero video).
+const kReelObsidianHeroGradient = RadialGradient(
+  center: Alignment(0.0, -0.25),
+  radius: 1.05,
+  colors: [kReelObsidianLight, kReelObsidian, kReelObsidianDeep],
+  stops: [0.0, 0.58, 1.0],
+);
+
+/// Sleek black card radial depth for 2-column Store grid cards.
+const kReelBlackCardGradient = RadialGradient(
+  center: Alignment(0.0, -0.4),
+  radius: 1.15,
+  colors: [Color(0xFF1E1E24), kReelCardBlack, Color(0xFF0A0A0D)],
+  stops: [0.0, 0.58, 1.0],
+);
 
 /// Rich radial studio lighting on deep forest green (zero video).
 const kReelGreenHeroGradient = RadialGradient(
@@ -646,10 +667,18 @@ class _NormalStoreFlipArtState extends State<NormalStoreFlipArt>
                             fit: StackFit.expand,
                             children: [
                               const ColoredBox(color: kReelBlack),
-                              StoreNetImage(
-                                url: widget.frontImage,
-                                fit: BoxFit.cover,
-                              ),
+                              if (widget.frontImage.isEmpty ||
+                                  isLivePoster(widget.frontImage))
+                                WordPosterArt(
+                                  word: isLivePoster(widget.frontImage)
+                                      ? livePosterWord(widget.frontImage)
+                                      : widget.word,
+                                )
+                              else
+                                StoreNetImage(
+                                  url: widget.frontImage,
+                                  fit: BoxFit.cover,
+                                ),
                             ],
                           ),
                         ),
@@ -689,7 +718,9 @@ class NormalStoreGridCard extends StatelessWidget {
     required this.onToggleWish,
     required this.onPrimaryAction,
     this.meaning = false,
-    this.cutout = true,
+    this.cutout = false,
+    this.country,
+    this.showFlagStripe = true,
     this.onSecondaryAction,
     this.secondaryIcon = Icons.open_in_new_rounded,
     this.centerLabel,
@@ -705,6 +736,8 @@ class NormalStoreGridCard extends StatelessWidget {
   final bool owned;
   final bool meaning;
   final bool cutout;
+  final String? country;
+  final bool showFlagStripe;
   final VoidCallback onOpen;
   final VoidCallback onToggleWish;
   final VoidCallback onPrimaryAction;
@@ -714,38 +747,41 @@ class NormalStoreGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTerracotta = backgroundColor == kReelTerracotta;
-    final gradient = isTerracotta
-        ? const RadialGradient(
-            center: Alignment(0.0, -0.4),
-            radius: 1.1,
-            colors: [kReelTerracottaLight, kReelTerracotta, kReelTerracottaDeep],
-            stops: [0.0, 0.55, 1.0],
-          )
-        : const RadialGradient(
-            center: Alignment(0.0, -0.4),
-            radius: 1.1,
-            colors: [kReelGreenLight, kReelGreen, kReelGreenDeep],
-            stops: [0.0, 0.55, 1.0],
-          );
+    final resolvedCountry = (country != null && country!.trim().isNotEmpty)
+        ? country!
+        : wordOriginFor(word, subtitle).country;
 
     return GestureDetector(
       onTap: onOpen,
       child: Container(
+        key: ValueKey('grid-card-${word.toLowerCase()}'),
         decoration: BoxDecoration(
-          color: backgroundColor,
-          gradient: gradient,
+          color: kReelCardBlack,
+          gradient: kReelBlackCardGradient,
           borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: const Color(0x1EFFFFFF),
+            width: 0.8,
+          ),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x18000000),
+              color: Color(0x28000000),
               blurRadius: 16,
               offset: Offset(0, 7),
             ),
           ],
         ),
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-        child: Column(
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                12,
+                12,
+                showFlagStripe ? 16 : 12,
+                12,
+              ),
+              child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Artwork with animated floating wishlist heart SVG in top-right
@@ -879,6 +915,22 @@ class NormalStoreGridCard extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+            ),
+            if (showFlagStripe)
+              Positioned(
+                right: 5,
+                top: 14,
+                bottom: 14,
+                child: IgnorePointer(
+                  child: CountryFlagVerticalStripe(
+                    key: ValueKey('card-flag-stripe-${word.toLowerCase()}'),
+                    country: resolvedCountry,
+                    width: 5,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

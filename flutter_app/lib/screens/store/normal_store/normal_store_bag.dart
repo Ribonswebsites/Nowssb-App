@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 
 import '../../../data/app_haptics.dart';
 import '../../../data/cart_bag.dart';
+import '../../../data/word_origin.dart';
 import '../../../data/entitlements.dart';
 import '../../../data/store_prices.dart';
 import '../cart_pages.dart';
@@ -122,10 +123,11 @@ class NormalCartPage extends StatelessWidget {
                                 subtitle: it.kind,
                                 priceLabel: priceText,
                                 frontImage: pic,
-                                backgroundColor:
-                                    i.isEven ? kReelTerracotta : kReelGreen,
+                                backgroundColor: kReelCardBlack,
+                                country: wordOriginFor(it.title, '').country,
+                                showFlagStripe: !it.id.startsWith('ebook:'),
                                 meaning: it.id.startsWith('meaning:'),
-                                cutout: !it.id.startsWith('ebook:'),
+                                cutout: false,
                                 wished: wished,
                                 inCart: true,
                                 owned: owned,
@@ -300,10 +302,11 @@ class NormalWishlistPage extends StatelessWidget {
                                 subtitle: it.kind,
                                 priceLabel: priceText,
                                 frontImage: pic,
-                                backgroundColor:
-                                    i.isEven ? kReelGreen : kReelTerracotta,
+                                backgroundColor: kReelCardBlack,
+                                country: wordOriginFor(it.title, '').country,
+                                showFlagStripe: !it.id.startsWith('ebook:'),
                                 meaning: it.id.startsWith('meaning:'),
-                                cutout: !it.id.startsWith('ebook:'),
+                                cutout: false,
                                 wished: true,
                                 inCart: inCart,
                                 owned: owned,

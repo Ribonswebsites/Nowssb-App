@@ -20,6 +20,7 @@ import 'package:nowssb/screens/store/normal_store/normal_store_svg.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_theme.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_word_detail.dart';
 import 'package:nowssb/screens/store/product_detail.dart';
+import 'package:nowssb/screens/store/store_cards.dart' show StoreNetImage;
 import 'package:nowssb/screens/store/store_word_page.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:nowssb/widgets/routine_deck.dart' show StoreWordTextCard;
@@ -126,6 +127,10 @@ void main() {
     expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byType(FloatingSparkleArc), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-store-hero')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-flag-stripe')), findsOneWidget);
+    expect(find.byType(CountryFlagVerticalStripe), findsOneWidget);
+    final heroBox = t.widget<Container>(find.byKey(const ValueKey('normal-store-hero')));
+    expect((heroBox.decoration! as BoxDecoration).color, kReelObsidian);
     expect(find.byType(NormalStoreWordArtwork), findsOneWidget);
     expect(find.byType(CountryFlagSvg), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-store-bottom-nav')), findsOneWidget);
@@ -140,7 +145,14 @@ void main() {
     expect(find.byType(NormalStoreWordDetailScreen), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
     expect(find.byType(SvgPicture), findsWidgets);
+    final detailScaffold = t.widget<Scaffold>(find.byKey(const ValueKey('normal-store-word-detail')));
+    expect(detailScaffold.backgroundColor, kReelObsidian);
+    expect(find.byKey(const ValueKey('detail-flag-stripe')), findsOneWidget);
+    expect(find.byKey(const ValueKey('detail-word-world-box')), findsOneWidget);
+    expect(find.byKey(const ValueKey('detail-mini-word-box')), findsOneWidget);
+    expect(find.byKey(const ValueKey('detail-mini-world-map')), findsOneWidget);
     expect(find.byKey(const ValueKey('word-flip-front')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('word-flip-front')), matching: find.byType(StoreNetImage)), findsOneWidget);
     expect(find.byType(NormalStoreWordArtwork), findsOneWidget);
     expect(find.byKey(const ValueKey('detail-top-flag')), findsOneWidget);
     expect(find.text('Includes'), findsOneWidget);
@@ -184,7 +196,7 @@ void main() {
     expect(find.byKey(const ValueKey('word-origin-map')), findsOneWidget);
     expect(find.byKey(const ValueKey('origin-header-flag')), findsOneWidget);
     expect(find.byKey(const ValueKey('origin-country-map-svg')), findsOneWidget);
-    expect(find.byType(CountryMapSvg), findsOneWidget);
+    expect(find.byType(CountryMapSvg), findsWidgets);
     expect(find.byType(CountryFlagSvg), findsWidgets);
     expect(find.byKey(const ValueKey('origin-country')), findsOneWidget);
     expect(find.byKey(const ValueKey('origin-capital')), findsOneWidget);
@@ -195,15 +207,20 @@ void main() {
     await _cap(t, '03_word_detail_map_and_details');
   });
 
-  testWidgets('05: Normal Word Store renders 2-col alternating terracotta & green cards with SVGs', (t) async {
+  testWidgets('05: Normal Word Store renders 2-col black cards with right-side flag stripes & real images', (t) async {
     await _pumpNormal(t, const WordAtelierScreen());
     expect(find.byType(NormalWordStoreScreen), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
     expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byType(NormalStoreGridCard), findsWidgets);
+    expect(find.byType(CountryFlagVerticalStripe), findsWidgets);
     expect(find.text('WORD STORE'), findsOneWidget);
+    expect(countryFlagColors('Japan').length, 3);
+    expect(countryFlagColors('India').length, 3);
+    expect(countryFlagColors('France').length, 3);
+    expect(countryFlagColors('Germany').length, 3);
     expect(t.takeException(), isNull);
-    await _cap(t, '05_word_store_grid');
+    await _cap(t, '04_word_store_grid');
   });
 
   testWidgets('06-07: Normal Cart renders notched green ticket and plays Checkout celebration animation', (t) async {
@@ -227,6 +244,7 @@ void main() {
     expect(find.byType(NormalCartPage), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
     expect(find.byKey(const ValueKey('normal-store-ticket')), findsOneWidget);
+    expect(find.byType(CountryFlagVerticalStripe), findsWidgets);
     expect(find.text('YOUR CART'), findsOneWidget);
     expect(find.text('All 3 stages'), findsWidgets);
     expect(find.text('1'), findsNothing);
