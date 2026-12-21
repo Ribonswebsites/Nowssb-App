@@ -129,7 +129,7 @@ void main() {
     expect(find.text('0 of 100 words sold · 100 more to become Officer'), findsOneWidget);
     expect(find.text('0%'), findsOneWidget);
     expect(find.text('Assistant Officer'), findsWidgets);
-    expect(find.text('15% commission'), findsOneWidget);
+    expect(find.text('15% commission · 0 words sold'), findsOneWidget);
     expect(_cut(t), isEmpty);
     await _shot(t, 'earn_zero_words');
   });
@@ -170,11 +170,13 @@ void main() {
       if (c.method == 'Clipboard.setData') copied = (c.arguments as Map)['text'] as String?;
       return null;
     });
-    await t.scrollUntilVisible(find.byKey(const ValueKey('earn-copy-link')), 300, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.byKey(const ValueKey('earn-copy-link')));
+    await _settle(t, 4);
     await t.tap(find.byKey(const ValueKey('earn-copy-link')));
     await _settle(t);
     expect(copied, 'https://nowssb.com/w/app?r=SAAAU4938');
-    await t.scrollUntilVisible(find.byKey(const ValueKey('earn-share-tile')), 300, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.byKey(const ValueKey('earn-share-tile')));
+    await _settle(t, 4);
     await t.tap(find.byKey(const ValueKey('earn-share-tile')));
     await _settle(t);
     expect(t.takeException(), isNull);

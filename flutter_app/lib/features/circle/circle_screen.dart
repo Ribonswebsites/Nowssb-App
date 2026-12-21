@@ -96,6 +96,8 @@ class EarnImageCard extends StatelessWidget {
       );
 }
 
+void _noop() {}
+
 class _EarnPage extends StatelessWidget {
   const _EarnPage();
 
@@ -136,11 +138,7 @@ class _EarnPage extends StatelessWidget {
                   listenable: EconomyMirror.instance,
                   builder: (context, _) {
                     if (EconomyMirror.instance.uid == null) {
-                      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        const _SignedOut(),
-                        const SizedBox(height: 14),
-                        _EarnBody(r: const {}, reload: () {}),
-                      ]);
+                      return const _EarnBody(r: {}, reload: _noop, signedOut: true);
                     }
                     return ServerView(
                       action: 'earnSummary',
@@ -149,8 +147,6 @@ class _EarnPage extends StatelessWidget {
                     );
                   },
                 ),
-                const SizedBox(height: 14),
-                const _LinkCard(),
                 const SizedBox(height: 16),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4),
@@ -259,30 +255,43 @@ class _Target {
 }
 
 class _EarnBody extends StatelessWidget {
-  const _EarnBody({required this.r, required this.reload});
+  const _EarnBody({required this.r, required this.reload, this.signedOut = false});
   final Map<String, dynamic> r;
   final VoidCallback reload;
+  final bool signedOut;
 
   @override
   Widget build(BuildContext context) {
     final t = _Target(r);
+    // Same order as Profile: white identity card, section heading, Focus
+    // photo card, Rhythm / This week pair, split photo strip + dashed tile.
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _HeroCard(r: r, t: t, reload: reload),
+      _SummaryCard(r: r, t: t, reload: reload, signedOut: signedOut),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(4, 24, 4, 12),
+        child: Text('Word sales and commission',
+            key: ValueKey('earn-mind-heading'),
+            style: TextStyle(color: Color(0xFF141416), fontSize: 18, fontWeight: FontWeight.w600)),
+      ),
+      _FocusCard(t: t),
       const SizedBox(height: 14),
       _StatsRow(r: r, t: t),
-      const SizedBox(height: 18),
+      const SizedBox(height: 14),
+      const _LinkCard(),
+      const SizedBox(height: 22),
       _LevelsCard(t: t),
     ]);
   }
 }
 
-// ── 1. Hero: balance, level, ring, withdraw, payout details ─────────────
+// ── 0. Top white summary card, like Profile's identity card ─────────────
 
-class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.r, required this.t, required this.reload});
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.r, required this.t, required this.reload, required this.signedOut});
   final Map<String, dynamic> r;
   final _Target t;
   final VoidCallback reload;
+  final bool signedOut;
 
   @override
   Widget build(BuildContext context) {
@@ -302,149 +311,288 @@ class _HeroCard extends StatelessWidget {
                     ? 'Paid to ${acct['upi']}'
                     : 'Payout details saved')
         : 'Add where we should send your money';
-    final pillSub = t.rate > 0 ? '${_pct(t.rate)}% commission' : 'Your level';
+    final sub = signedOut
+        ? 'Sign in to see your sales, commission and link.'
+        : 'Ready to withdraw · ${t.title}${t.rate > 0 ? ' · ${_pct(t.rate)}%' : ''}';
     return Container(
       key: const ValueKey('earn-sales-card'),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: _plum, borderRadius: BorderRadius.circular(26)),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF6F7F8),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE6E7EC)),
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 14, 12, 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Word sales and commission',
-                style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.2)),
-            SizedBox(height: 2),
-            Text('Ready to withdraw', style: TextStyle(color: _w85, fontSize: 10.5, height: 1.2)),
-          ]),
-        ),
-        Container(
-          color: Colors.white.withValues(alpha: 0.06),
-          padding: const EdgeInsets.fromLTRB(16, 16, 14, 14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  FittedBox(
+        Row(children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              border: Border.all(color: const Color(0xFFE6E7EC)),
+            ),
+            child: const Icon(Icons.account_balance_wallet_outlined, color: _plum, size: 28),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(fx.formatPrice(available),
+                    key: const ValueKey('earn-available'),
+                    maxLines: 1,
+                    style: const TextStyle(color: Color(0xFF141416), fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(fx.formatPrice(available),
-                        key: const ValueKey('earn-available'),
+                    child: Text(sub,
+                        key: signedOut ? const ValueKey('earn-signed-out') : null,
                         maxLines: 1,
-                        style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w700, letterSpacing: -1)),
+                        style: const TextStyle(color: Color(0xFF5C5F66), fontSize: 13, height: 1.3)),
                   ),
-                  const SizedBox(height: 2),
-                  const Text('Available balance', style: TextStyle(color: _w85, fontSize: 12)),
-                  const SizedBox(height: 12),
-                  _LevelPill(name: t.title, sub: pillSub),
-                ]),
-              ),
-              const SizedBox(width: 10),
-              _Ring(
-                key: const ValueKey('earn-target-ring'),
-                percent: t.percent,
-                caption: t.top ? 'top level' : t.nextRank == null ? 'of target' : 'of ${t.nextTitle}',
-              ),
             ]),
-            const SizedBox(height: 16),
-            _Button(
-              key: const ValueKey('earn-withdraw'),
-              label: 'Withdraw',
-              filled: false,
-              light: true,
-              onTap: () => showEarnPayoutSheet(context).then((_) => reload()),
+          ),
+        ]),
+        const SizedBox(height: 16),
+        if (signedOut)
+          _ProfilePill(
+            key: const ValueKey('earn-signin'),
+            label: 'Sign in',
+            filled: true,
+            onTap: () => NwsbSignInPage.open(context),
+          )
+        else
+          Row(children: [
+            Expanded(
+              child: _ProfilePill(
+                key: const ValueKey('earn-withdraw'),
+                label: 'Withdraw',
+                filled: true,
+                onTap: () => showEarnPayoutSheet(context).then((_) => reload()),
+              ),
             ),
-            const SizedBox(height: 10),
-            Material(
-              color: Colors.white.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
+            const SizedBox(width: 10),
+            Expanded(
+              child: _ProfilePill(
                 key: const ValueKey('earn-payout-details-row'),
-                borderRadius: BorderRadius.circular(16),
+                label: 'Payout details',
+                filled: false,
                 onTap: () {
                   AppHaptics.selection();
                   PayoutDetailsPage.open(context).then((_) => reload());
                 },
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 11, 10, 11),
-                  child: Row(children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: const BoxDecoration(color: _lavender, shape: BoxShape.circle),
-                      child: const Icon(Icons.account_balance_outlined, color: _plumDeep, size: 17),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('Payout details', style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600)),
-                        Text(detailsLine, style: const TextStyle(color: _w85, fontSize: 11.5, height: 1.25)),
-                      ]),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(ready ? 'Change' : 'Add', style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 20),
-                  ]),
+              ),
+            ),
+          ]),
+        if (!signedOut) ...[
+          const SizedBox(height: 12),
+          Row(children: [
+            const Icon(Icons.account_balance_outlined, size: 15, color: Color(0xFF8A8D96)),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(detailsLine, style: const TextStyle(color: Color(0xFF5C5F66), fontSize: 12, height: 1.3)),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          if (ledger.isNotEmpty) ...[
+            const Divider(height: 1, color: Color(0xFFE6E7EC)),
+            const SizedBox(height: 8),
+            const Text('Recent sales', style: TextStyle(color: Color(0xFF141416), fontSize: 13, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 2),
+            for (final e in ledger) _SaleRow(e: e, dark: true),
+          ] else
+            const Text('No sales yet. Share your link to start.',
+                key: ValueKey('earn-no-sales'), style: TextStyle(color: Color(0xFF5C5F66), fontSize: 12)),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Pill button exactly like the Profile identity card's two buttons.
+class _ProfilePill extends StatelessWidget {
+  const _ProfilePill({super.key, required this.label, required this.filled, required this.onTap});
+  final String label;
+  final bool filled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: filled ? _ink : Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: filled ? BorderSide.none : const BorderSide(color: Color(0xFFE6E7EC)),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label,
+                      maxLines: 1,
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: filled ? Colors.white : _ink)),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            if (ledger.isNotEmpty) ...[
-              const Text('Recent sales', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              for (final e in ledger) _SaleRow(e: e),
-            ] else
-              const Text('No sales yet. Share your link to start.',
-                  key: ValueKey('earn-no-sales'), style: TextStyle(color: _w85, fontSize: 12)),
-          ]),
+          ),
+        ),
+      );
+}
+
+// ── 1. Hero photo bento, the twin of the Profile Focus today card ───────
+
+class _FocusCard extends StatelessWidget {
+  const _FocusCard({required this.t});
+  final _Target t;
+
+  static const _height = 230.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+    // Header is 54 like Focus today; grows a little for large text.
+    final header = 54.0 + (scale - 1) * 22;
+    final height = _height + (scale - 1) * 40;
+    final sub = t.top || t.nextRank == null
+        ? '${t.words} words sold · ${t.title}'
+        : '${t.words} of ${t.next} words · ${t.title}';
+    final pillSub = '${t.rate > 0 ? '${_pct(t.rate)}% commission · ' : ''}${t.words} words sold';
+    final card = Material(
+      color: _plum,
+      borderRadius: BorderRadius.circular(26),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: height,
+        child: Stack(fit: StackFit.expand, children: [
+          Positioned.fill(
+            top: header,
+            child: Image.asset(
+              'assets/earn/earn_hero.webp',
+              key: const ValueKey('earn-hero-photo'),
+              fit: BoxFit.cover,
+              // The portrait sits on the right of the studio shot.
+              alignment: Alignment.topCenter,
+              cacheWidth: 900,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 12,
+            top: 14,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Target & commission',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.2)),
+              const SizedBox(height: 2),
+              Text(sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: _w85, fontSize: 10.5, height: 1.2)),
+            ]),
+          ),
+          Positioned(
+            right: 14,
+            bottom: 14,
+            child: _Ring(
+              key: const ValueKey('earn-target-ring'),
+              percent: t.percent,
+              caption: t.top ? 'top level' : t.nextRank == null ? 'of target' : 'of ${t.nextTitle}',
+            ),
+          ),
+        ]),
+      ),
+    );
+    // The pill hangs 10dp past the card's left edge, as on Focus today.
+    return Padding(
+      padding: const EdgeInsets.only(left: 10),
+      child: Stack(clipBehavior: Clip.none, children: [
+        card,
+        Positioned(
+          left: -10,
+          bottom: height * .06,
+          child: IgnorePointer(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 32 - 88 - 24),
+              child: _LevelPill(name: t.title, sub: pillSub),
+            ),
+          ),
         ),
       ]),
     );
   }
 }
 
-/// Floating dark-glass status pill, like "1 day streak" on Focus today.
+/// Floating dark-glass status pill, exactly like the streak pill on Focus today.
 class _LevelPill extends StatelessWidget {
   const _LevelPill({required this.name, required this.sub});
   final String name;
   final String sub;
 
   @override
-  Widget build(BuildContext context) => Align(
-        alignment: Alignment.centerLeft,
-        child: Container(
-          key: const ValueKey('earn-level-pill'),
-          padding: const EdgeInsets.fromLTRB(8, 7, 12, 7),
-          decoration: BoxDecoration(
-            color: _glass,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0x1FFFFFFF)),
-            boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 8))],
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 24,
-              height: 24,
-              decoration: const BoxDecoration(color: _lavender, shape: BoxShape.circle),
-              child: const Icon(Icons.workspace_premium_rounded, size: 14, color: _plumDeep),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(name,
-                    key: const ValueKey('earn-level'),
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 1),
-                Text(sub, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 10)),
-              ]),
-            ),
-          ]),
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('earn-level-pill'),
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: _glass,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0x1FFFFFFF)),
+          boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 8))],
         ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 24,
+            height: 24,
+            decoration: const BoxDecoration(color: _lavender, shape: BoxShape.circle),
+            child: const Icon(Icons.workspace_premium_rounded, size: 14, color: Colors.white),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(name,
+                    key: const ValueKey('earn-level'),
+                    maxLines: 1,
+                    style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600)),
+              ),
+              const SizedBox(height: 1),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(sub, maxLines: 1, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 9.5)),
+              ),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 20,
+            height: 20,
+            decoration: BoxDecoration(color: _lavender, borderRadius: BorderRadius.circular(6)),
+            child: const Icon(Icons.favorite_rounded, size: 11, color: Colors.white),
+          ),
+        ]),
       );
 }
 
 class _SaleRow extends StatelessWidget {
-  const _SaleRow({required this.e});
+  const _SaleRow({required this.e, this.dark = false});
   final Map<String, dynamic> e;
+
+  /// Dark text when the row sits on the light summary card.
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
@@ -459,14 +607,14 @@ class _SaleRow extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+            Text(title, style: TextStyle(color: dark ? _ink : Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
             Text(status == 'reversed' ? 'Taken back' : held ? 'On its way' : 'Available',
-                style: const TextStyle(color: _w85, fontSize: 11)),
+                style: TextStyle(color: dark ? _soft : _w85, fontSize: 11)),
           ]),
         ),
         const SizedBox(width: 8),
         Text(FxBook.instance.formatPrice(sNum(e['inr'])),
-            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+            style: TextStyle(color: dark ? _ink : Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
       ]),
     );
   }
@@ -480,7 +628,8 @@ class _Ring extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = 88 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.3);
+    // Same 84dp circle as the Focus today ring.
+    const d = 84.0;
     return Container(
         width: d,
         height: d,
@@ -907,26 +1056,27 @@ class _LevelRow extends StatelessWidget {
   }
 }
 
-// ── 4. Your link: rounded card + dashed Share tile ──────────────────────
+// ── 4. Your link: split two-photo strip + dashed Share tile, then the
+//      light code / link strip underneath ───────────────────────────────
+
+Future<void> _copyEarnLink(BuildContext context) async {
+  AppHaptics.selection();
+  if (EconomyMirror.instance.uid == null) {
+    await NwsbSignInPage.open(context);
+    return;
+  }
+  final i = await EarnData.invite();
+  if (!context.mounted) return;
+  if (i.url.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your link is being made. Try again in a moment.')));
+    return;
+  }
+  await Clipboard.setData(ClipboardData(text: i.url));
+  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied.')));
+}
 
 class _LinkCard extends StatelessWidget {
   const _LinkCard();
-
-  Future<void> _copy(BuildContext context) async {
-    AppHaptics.selection();
-    if (EconomyMirror.instance.uid == null) {
-      await NwsbSignInPage.open(context);
-      return;
-    }
-    final i = await EarnData.invite();
-    if (!context.mounted) return;
-    if (i.url.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your link is being made. Try again in a moment.')));
-      return;
-    }
-    await Clipboard.setData(ClipboardData(text: i.url));
-    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied.')));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -938,83 +1088,18 @@ class _LinkCard extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(4, 8, 4, 12),
           child: Text('Your link', style: TextStyle(color: Color(0xFF141416), fontSize: 18, fontWeight: FontWeight.w600)),
         ),
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                decoration: BoxDecoration(color: _plum, borderRadius: BorderRadius.circular(22)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.center, children: [
-                  ListenableBuilder(
-                    listenable: EconomyMirror.instance,
-                    builder: (context, _) {
-                      if (EconomyMirror.instance.uid == null) {
-                        return const Text('Sign in to get your own link and code.', style: TextStyle(color: Colors.white, fontSize: 13.5));
-                      }
-                      return ServerView(
-                        action: 'linkHub',
-                        placeholder: const {},
-                        builder: (context, r, _) {
-                          var code = '${r['code'] ?? ''}';
-                          if (code.isEmpty) code = EconomyMirror.instance.code;
-                          var url = '${r['url'] ?? ''}';
-                          if (url.isEmpty && code.isNotEmpty) url = 'https://nowssb.com/w/app?r=$code';
-                          final links = sList(r['links']);
-                          int sum(String k) => links.fold<int>(0, (a, l) => a + sInt(l[k]));
-                          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(code.isEmpty ? 'Your code is being made' : 'Code $code',
-                                key: const ValueKey('earn-link-code'),
-                                style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
-                            if (url.isNotEmpty) ...[
-                              const SizedBox(height: 3),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(url,
-                                    key: const ValueKey('earn-link-url'),
-                                    maxLines: 1,
-                                    style: const TextStyle(color: _w85, fontSize: 11.5, height: 1.3)),
-                              ),
-                            ],
-                            if (links.isNotEmpty) ...[
-                              const SizedBox(height: 10),
-                              Wrap(spacing: 6, runSpacing: 6, children: [
-                                _MiniPill('${sum('signups')} joined'),
-                                _MiniPill('${sum('buyers')} bought words'),
-                              ]),
-                            ],
-                          ]);
-                        },
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  Builder(builder: (context) {
-                    final tileW = (MediaQuery.sizeOf(context).width.clamp(0.0, 720.0) * 0.22).clamp(72.0, 92.0);
-                    final c = BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width.clamp(0.0, 720.0) - 32 - 10 - tileW - 28);
-                    final copy = _Button(key: const ValueKey('earn-copy-link'), label: 'Copy link', filled: false, onTap: () => _copy(context));
-                    final share = _Button(
-                        key: const ValueKey('earn-share-link'), label: 'Share link', filled: false, light: true, onTap: () => shareEarnInvite(context));
-                    final scaled = MediaQuery.textScalerOf(context).scale(14);
-                    if (c.maxWidth < 170 || scaled > 16.5) {
-                      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [copy, const SizedBox(height: 8), share]);
-                    }
-                    return Row(children: [Expanded(child: copy), const SizedBox(width: 8), Expanded(child: share)]);
-                  }),
-                ]),
-              ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(
-              width: (MediaQuery.sizeOf(context).width * 0.22).clamp(72.0, 92.0),
-              child: _DashTile(
-                key: const ValueKey('earn-share-tile'),
-                label: 'Share link',
-                icon: Icons.ios_share_rounded,
-                onTap: () => shareEarnInvite(context),
-              ),
-            ),
-          ]),
+        ListenableBuilder(
+          listenable: EconomyMirror.instance,
+          builder: (context, _) {
+            if (EconomyMirror.instance.uid == null) {
+              return _linkBody(context, const {}, signedOut: true);
+            }
+            return ServerView(
+              action: 'linkHub',
+              placeholder: const {},
+              builder: (context, r, _) => _linkBody(context, r),
+            );
+          },
         ),
         const SizedBox(height: 10),
         const Padding(
@@ -1025,6 +1110,179 @@ class _LinkCard extends StatelessWidget {
       ],
     );
   }
+
+  Widget _linkBody(BuildContext context, Map<String, dynamic> r, {bool signedOut = false}) {
+    var code = '${r['code'] ?? ''}';
+    if (code.isEmpty && !signedOut) code = EconomyMirror.instance.code;
+    var url = '${r['url'] ?? ''}';
+    if (url.isEmpty && code.isNotEmpty) url = 'https://nowssb.com/w/app?r=$code';
+    final links = sList(r['links']);
+    int sum(String k) => links.fold<int>(0, (a, l) => a + sInt(l[k]));
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Twin of the Morning / Evening strip with the dashed Practise now tile.
+      _PhotoStrip(
+        height: 118 + (scale - 1) * 24,
+        leftLabel: 'Joined · ${sum('signups')}',
+        rightLabel: 'Bought · ${sum('buyers')}',
+        onLeft: () => _copyEarnLink(context),
+        onRight: () => shareEarnInvite(context),
+      ),
+      const SizedBox(height: 10),
+      // Code, full link and Copy / Share, always visible.
+      Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        decoration: BoxDecoration(color: const Color(0xFFF6F7F8), borderRadius: BorderRadius.circular(22)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (signedOut)
+            const Text('Sign in to get your own link and code.', style: TextStyle(color: _ink, fontSize: 13.5))
+          else ...[
+            Text(code.isEmpty ? 'Your code is being made' : 'Code $code',
+                key: const ValueKey('earn-link-code'),
+                style: const TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w700)),
+            if (url.isNotEmpty) ...[
+              const SizedBox(height: 3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(url,
+                    key: const ValueKey('earn-link-url'),
+                    maxLines: 1,
+                    style: const TextStyle(color: _soft, fontSize: 12, height: 1.3)),
+              ),
+            ],
+          ],
+          const SizedBox(height: 12),
+          Builder(builder: (context) {
+            final copy = _ProfilePill(key: const ValueKey('earn-copy-link'), label: 'Copy link', filled: true, onTap: () => _copyEarnLink(context));
+            final share = _ProfilePill(
+                key: const ValueKey('earn-share-link'), label: 'Share link', filled: false, onTap: () => shareEarnInvite(context));
+            final scaled = MediaQuery.textScalerOf(context).scale(14);
+            if (MediaQuery.sizeOf(context).width < 340 || scaled > 17) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [copy, const SizedBox(height: 8), share]);
+            }
+            return Row(children: [Expanded(child: copy), const SizedBox(width: 10), Expanded(child: share)]);
+          }),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Two photos side by side with the teal divider and handle, plus the
+/// dashed quick-action tile: the same strip as Profile's Morning / Evening.
+class _PhotoStrip extends StatelessWidget {
+  const _PhotoStrip({required this.height, required this.leftLabel, required this.rightLabel, required this.onLeft, required this.onRight});
+  final double height;
+  final String leftLabel;
+  final String rightLabel;
+  final VoidCallback onLeft;
+  final VoidCallback onRight;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: height,
+        child: LayoutBuilder(builder: (context, c) {
+          final addW = (c.maxWidth * .22).clamp(64.0, 92.0);
+          final pair = c.maxWidth - addW - 10;
+          final lw = (pair - 2) * .5;
+          return Row(children: [
+            SizedBox(
+              width: pair,
+              child: Stack(clipBehavior: Clip.none, children: [
+                Row(children: [
+                  SizedBox(
+                    width: lw,
+                    child: _photo('assets/earn/earn_share.webp', leftLabel, const BorderRadius.horizontal(left: Radius.circular(18)),
+                        onLeft, 'Copy your link', const Alignment(0, -.1)),
+                  ),
+                  const SizedBox(width: 2),
+                  Expanded(
+                    child: _photo('assets/earn/earn_rewards.webp', rightLabel, const BorderRadius.horizontal(right: Radius.circular(18)),
+                        onRight, 'Share your link', Alignment.center),
+                  ),
+                ]),
+                Positioned(
+                  left: lw - 14,
+                  top: -8,
+                  bottom: -8,
+                  width: 30,
+                  child: const IgnorePointer(child: CustomPaint(painter: _TealHandlePainter())),
+                ),
+              ]),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: addW,
+              child: _DashTile(
+                key: const ValueKey('earn-share-tile'),
+                label: 'Share link',
+                icon: Icons.ios_share_rounded,
+                onTap: () => shareEarnInvite(context),
+              ),
+            ),
+          ]);
+        }),
+      );
+
+  Widget _photo(String asset, String label, BorderRadius radius, VoidCallback onTap, String action, Alignment align) => Semantics(
+        button: true,
+        label: '$label. $action',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            AppHaptics.selection();
+            onTap();
+          },
+          child: ClipRRect(
+            borderRadius: radius,
+            child: ColoredBox(
+              color: const Color(0xFF7A68A0),
+              child: Stack(fit: StackFit.expand, children: [
+                Image.asset(asset, fit: BoxFit.cover, alignment: align, cacheWidth: 600,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                Positioned(
+                  left: 8,
+                  bottom: 8,
+                  right: 8,
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(color: _glass, borderRadius: BorderRadius.circular(9)),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(label,
+                            maxLines: 1,
+                            style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Teal divider with end caps, as between the two Profile photos.
+class _TealHandlePainter extends CustomPainter {
+  const _TealHandlePainter();
+  @override
+  void paint(Canvas c, Size s) {
+    final x = s.width / 2;
+    final p = Paint()
+      ..color = const Color(0xFF2CE0C4)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(Offset(x, 2), Offset(x, s.height - 2), p);
+    c.drawLine(Offset(x - 6, 2), Offset(x + 6, 2), p);
+    c.drawLine(Offset(x - 6, s.height - 2), Offset(x + 6, s.height - 2), p);
+  }
+
+  @override
+  bool shouldRepaint(_TealHandlePainter o) => false;
 }
 
 class _MiniPill extends StatelessWidget {
@@ -1068,9 +1326,13 @@ class _DashTile extends StatelessWidget {
                 const SizedBox(height: 6),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(label,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFF2B2D33), fontSize: 10.5, height: 1.2)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Color(0xFF2B2D33), fontSize: 10.5, height: 1.2)),
+                  ),
                 ),
               ]),
             ),
