@@ -13,7 +13,9 @@ import '../../../data/cart_bag.dart';
 import '../../../data/settings.dart';
 import '../../../shell/nav_shell.dart';
 import '../../../widgets/faint_film.dart';
+import '../../../data/word_posters.dart';
 import '../../../widgets/routine_deck.dart' show StoreWordTextCard;
+import '../../../widgets/word_poster_art.dart';
 import '../../store.dart';
 import '../cart_pages.dart';
 import '../store_cards.dart' show StoreNetImage;
@@ -451,12 +453,67 @@ class NormalStoreCircleButton extends StatelessWidget {
 }
 
 // ── Flippable Word Art Card (3D perspective spring flip) ────────────────────
+/// Renders a word's own NowssB artwork with its black background cleanly
+/// removed so it floats and blends directly onto terracotta/forest-green heroes.
+class NormalStoreWordArtwork extends StatelessWidget {
+  const NormalStoreWordArtwork({
+    super.key,
+    required this.word,
+    this.fit = BoxFit.contain,
+  });
+
+  final String word;
+  final BoxFit fit;
+
+  // Turns pure-black (#000000) background on generated white-on-black posters
+  // 100% transparent while keeping bold white typography and glowing silver
+  // soundwave crisp with zero dark fringe.
+  static const _whiteLumAlpha = ColorFilter.matrix(<double>[
+    0, 0, 0, 0, 255,
+    0, 0, 0, 0, 255,
+    0, 0, 0, 0, 255,
+    0.38, 0.38, 0.38, 0, -10,
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final cutout = wordCutoutPath(word);
+    if (cutout != null) {
+      return Image.asset(
+        cutout,
+        fit: fit,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, __, ___) =>
+            WordPosterArt(word: word, transparentBackground: true),
+      );
+    }
+    final poster = wordPosterPath(word);
+    if (isLivePoster(poster)) {
+      return WordPosterArt(
+        word: livePosterWord(poster),
+        transparentBackground: true,
+      );
+    }
+    return ColorFiltered(
+      colorFilter: _whiteLumAlpha,
+      child: Image.asset(
+        poster,
+        fit: fit,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, __, ___) =>
+            WordPosterArt(word: word, transparentBackground: true),
+      ),
+    );
+  }
+}
+
 class NormalStoreFlipArt extends StatefulWidget {
   const NormalStoreFlipArt({
     super.key,
     required this.word,
     required this.frontImage,
     this.meaning = false,
+    this.cutout = false,
     this.height = 176,
     this.width,
     this.radius = 22,
@@ -469,6 +526,7 @@ class NormalStoreFlipArt extends StatefulWidget {
   final String word;
   final String frontImage;
   final bool meaning;
+  final bool cutout;
   final double height;
   final double? width;
   final double radius;
@@ -559,32 +617,43 @@ class _NormalStoreFlipArtState extends State<NormalStoreFlipArt>
                       ),
                     ),
                   )
-                : Container(
-                    key: widget.frontKey,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(widget.radius),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x38000000),
-                          blurRadius: 24,
-                          offset: Offset(0, 12),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(widget.radius),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          const ColoredBox(color: kReelBlack),
-                          StoreNetImage(
-                            url: widget.frontImage,
-                            fit: BoxFit.cover,
+                : widget.cutout
+                    ? SizedBox(
+                        key: widget.frontKey,
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: NormalStoreWordArtwork(
+                            word: widget.word,
+                            fit: BoxFit.contain,
                           ),
-                        ],
-                      ),
-                    ),
-                  );
+                        ),
+                      )
+                    : Container(
+                        key: widget.frontKey,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(widget.radius),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x38000000),
+                              blurRadius: 24,
+                              offset: Offset(0, 12),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(widget.radius),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              const ColoredBox(color: kReelBlack),
+                              StoreNetImage(
+                                url: widget.frontImage,
+                                fit: BoxFit.cover,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
             return Transform(
               alignment: Alignment.center,
               transform: Matrix4.identity()
@@ -620,6 +689,7 @@ class NormalStoreGridCard extends StatelessWidget {
     required this.onToggleWish,
     required this.onPrimaryAction,
     this.meaning = false,
+    this.cutout = true,
     this.onSecondaryAction,
     this.secondaryIcon = Icons.open_in_new_rounded,
     this.centerLabel,
@@ -634,6 +704,7 @@ class NormalStoreGridCard extends StatelessWidget {
   final bool inCart;
   final bool owned;
   final bool meaning;
+  final bool cutout;
   final VoidCallback onOpen;
   final VoidCallback onToggleWish;
   final VoidCallback onPrimaryAction;
@@ -684,6 +755,7 @@ class NormalStoreGridCard extends StatelessWidget {
                   word: word,
                   frontImage: frontImage,
                   meaning: meaning,
+                  cutout: cutout,
                   height: 128,
                   radius: 16,
                   fontSize: 22,

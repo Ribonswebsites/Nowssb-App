@@ -768,3 +768,274 @@ class CheckoutSparkleBurstPainter extends CustomPainter {
   @override
   bool shouldRepaint(CheckoutSparkleBurstPainter old) => old.progress != progress;
 }
+
+
+// ── Country Flag SVGs (all countries in word_origin.dart) ────────────────────
+
+/// Crisp 24x16 rounded-rect vector flag SVG for [country].
+String svgCountryFlag(String country) {
+  final c = country.trim().toLowerCase();
+  String inner;
+  switch (c) {
+    case 'japan':
+      inner = '<rect width="24" height="16" fill="#FFFFFF"/>'
+          '<circle cx="12" cy="8" r="4.5" fill="#BC002D"/>';
+    case 'india':
+      inner = '<rect width="24" height="5.34" y="0" fill="#FF9933"/>'
+          '<rect width="24" height="5.34" y="5.33" fill="#FFFFFF"/>'
+          '<rect width="24" height="5.34" y="10.66" fill="#138808"/>'
+          '<circle cx="12" cy="8" r="2.1" fill="none" stroke="#000080" stroke-width="0.65"/>'
+          '<circle cx="12" cy="8" r="0.45" fill="#000080"/>';
+    case 'united states':
+      inner = '<rect width="24" height="16" fill="#FFFFFF"/>'
+          '<rect width="24" height="1.3" y="0" fill="#B22234"/>'
+          '<rect width="24" height="1.3" y="2.5" fill="#B22234"/>'
+          '<rect width="24" height="1.3" y="5.0" fill="#B22234"/>'
+          '<rect width="24" height="1.3" y="7.5" fill="#B22234"/>'
+          '<rect width="24" height="1.3" y="10.0" fill="#B22234"/>'
+          '<rect width="24" height="1.3" y="12.5" fill="#B22234"/>'
+          '<rect width="24" height="1.3" y="14.7" fill="#B22234"/>'
+          '<rect width="10.5" height="8.8" fill="#3C3B6E"/>'
+          '<circle cx="2.5" cy="2.2" r="0.65" fill="#FFFFFF"/>'
+          '<circle cx="5.2" cy="2.2" r="0.65" fill="#FFFFFF"/>'
+          '<circle cx="7.9" cy="2.2" r="0.65" fill="#FFFFFF"/>'
+          '<circle cx="3.8" cy="4.4" r="0.65" fill="#FFFFFF"/>'
+          '<circle cx="6.6" cy="4.4" r="0.65" fill="#FFFFFF"/>'
+          '<circle cx="2.5" cy="6.6" r="0.65" fill="#FFFFFF"/>'
+          '<circle cx="5.2" cy="6.6" r="0.65" fill="#FFFFFF"/>'
+          '<circle cx="7.9" cy="6.6" r="0.65" fill="#FFFFFF"/>';
+    case 'italy':
+      inner = '<rect width="8" height="16" x="0" fill="#009246"/>'
+          '<rect width="8" height="16" x="8" fill="#FFFFFF"/>'
+          '<rect width="8" height="16" x="16" fill="#CE2B37"/>';
+    case 'united arab emirates':
+      inner = '<rect width="24" height="5.34" y="0" fill="#00732F"/>'
+          '<rect width="24" height="5.34" y="5.33" fill="#FFFFFF"/>'
+          '<rect width="24" height="5.34" y="10.66" fill="#000000"/>'
+          '<rect width="6.2" height="16" x="0" fill="#FF0000"/>';
+    case 'greece':
+      inner = '<rect width="24" height="16" fill="#0D5EAF"/>'
+          '<rect width="24" height="1.8" y="1.8" fill="#FFFFFF"/>'
+          '<rect width="24" height="1.8" y="5.3" fill="#FFFFFF"/>'
+          '<rect width="24" height="1.8" y="8.9" fill="#FFFFFF"/>'
+          '<rect width="24" height="1.8" y="12.4" fill="#FFFFFF"/>'
+          '<rect width="9" height="9" fill="#0D5EAF"/>'
+          '<rect width="9" height="1.8" y="3.6" fill="#FFFFFF"/>'
+          '<rect width="1.8" height="9" x="3.6" fill="#FFFFFF"/>';
+    case 'france':
+      inner = '<rect width="8" height="16" x="0" fill="#002395"/>'
+          '<rect width="8" height="16" x="8" fill="#FFFFFF"/>'
+          '<rect width="8" height="16" x="16" fill="#ED2939"/>';
+    case 'united kingdom':
+      inner = '<rect width="24" height="16" fill="#012169"/>'
+          '<path d="M0 0L24 16M24 0L0 16" stroke="#FFFFFF" stroke-width="3.2"/>'
+          '<path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.5"/>'
+          '<path d="M12 0V16M0 8H24" stroke="#FFFFFF" stroke-width="4.5"/>'
+          '<path d="M12 0V16M0 8H24" stroke="#C8102E" stroke-width="2.5"/>';
+    case 'germany':
+      inner = '<rect width="24" height="5.34" y="0" fill="#000000"/>'
+          '<rect width="24" height="5.34" y="5.33" fill="#DD0000"/>'
+          '<rect width="24" height="5.34" y="10.66" fill="#FFCE00"/>';
+    case 'norway':
+      inner = '<rect width="24" height="16" fill="#BA0C2F"/>'
+          '<path d="M8.5 0V16M0 8H24" stroke="#FFFFFF" stroke-width="4"/>'
+          '<path d="M8.5 0V16M0 8H24" stroke="#00205B" stroke-width="2"/>';
+    case 'netherlands':
+      inner = '<rect width="24" height="5.34" y="0" fill="#AE1C28"/>'
+          '<rect width="24" height="5.34" y="5.33" fill="#FFFFFF"/>'
+          '<rect width="24" height="5.34" y="10.66" fill="#21468B"/>';
+    case 'spain':
+      inner = '<rect width="24" height="4" y="0" fill="#AA151B"/>'
+          '<rect width="24" height="8" y="4" fill="#F1BF00"/>'
+          '<rect width="24" height="4" y="12" fill="#AA151B"/>'
+          '<rect width="2.8" height="3.6" x="5.6" y="6.2" rx="0.6" fill="#AA151B"/>';
+    case 'saudi arabia':
+      inner = '<rect width="24" height="16" fill="#006C35"/>'
+          '<rect x="5" y="5.6" width="14" height="2.2" rx="1.1" fill="#FFFFFF"/>'
+          '<rect x="6.5" y="10" width="11" height="1.2" rx="0.6" fill="#FFFFFF"/>';
+    case 'scotland':
+      inner = '<rect width="24" height="16" fill="#005EB8"/>'
+          '<path d="M0 0L24 16M24 0L0 16" stroke="#FFFFFF" stroke-width="3"/>';
+    case 'canada':
+      inner = '<rect width="6" height="16" x="0" fill="#D80621"/>'
+          '<rect width="12" height="16" x="6" fill="#FFFFFF"/>'
+          '<rect width="6" height="16" x="18" fill="#D80621"/>'
+          '<path d="M12 3.8L13.1 6.7L15.4 6.2L14.2 8.4L15.6 9.3L12.6 9.8L12.5 12.2H11.5L11.4 9.8L8.4 9.3L9.8 8.4L8.6 6.2L10.9 6.7Z" fill="#D80621"/>';
+    case 'russia':
+      inner = '<rect width="24" height="5.34" y="0" fill="#FFFFFF"/>'
+          '<rect width="24" height="5.34" y="5.33" fill="#0039A6"/>'
+          '<rect width="24" height="5.34" y="10.66" fill="#D52B1E"/>';
+    default:
+      inner = '<rect width="24" height="16" fill="#17402D"/>'
+          '<circle cx="12" cy="8" r="5" fill="none" stroke="#F4DFC8" stroke-width="1.2"/>'
+          '<ellipse cx="12" cy="8" rx="2.4" ry="5" fill="none" stroke="#F4DFC8" stroke-width="1"/>'
+          '<line x1="7" y1="8" x2="17" y2="8" stroke="#F4DFC8" stroke-width="1"/>';
+  }
+  return '<svg viewBox="0 0 24 16" xmlns="http://www.w3.org/2000/svg">'
+      '<defs><clipPath id="fc"><rect width="24" height="16" rx="2.6"/></clipPath></defs>'
+      '<g clip-path="url(#fc)">$inner</g>'
+      '<rect x="0.35" y="0.35" width="23.3" height="15.3" rx="2.4" fill="none" stroke="rgba(0,0,0,0.16)" stroke-width="0.7"/>'
+      '</svg>';
+}
+
+class CountryFlagSvg extends StatelessWidget {
+  const CountryFlagSvg({
+    super.key,
+    required this.country,
+    this.width = 22,
+    this.height = 15,
+  });
+
+  final String country;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: SvgPicture.string(
+        svgCountryFlag(country),
+        width: width,
+        height: height,
+        fit: BoxFit.contain,
+      ),
+    );
+  }
+}
+
+// ── Country Map Silhouette SVGs (recognizable vector outlines) ───────────────
+
+/// Crisp 120x120 vector country map silhouette SVG for [country], complete
+/// with a subtle capital pin beacon.
+String svgCountryMap(
+  String country, {
+  required Color fill,
+  required Color stroke,
+  Color pinColor = const Color(0xFFFFFFFF),
+}) {
+  final f = _hex(fill);
+  final s = _hex(stroke);
+  final p = _hex(pinColor);
+  final c = country.trim().toLowerCase();
+
+  String paths;
+  double px = 60, py = 60;
+  switch (c) {
+    case 'japan':
+      // Hokkaido, Honshu, Shikoku, Kyushu
+      paths = '<path d="M77 14L88 18L95 25L91 34L81 36L74 31L75 21Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>'
+          '<path d="M75 39L81 44L83 56L79 67L72 74L60 79L47 82L38 80L40 73L52 69L64 62L69 51L70 42Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>'
+          '<path d="M47 84L57 83L60 89L51 92L45 89Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>'
+          '<path d="M31 85L40 84L42 94L37 104L29 101L27 92Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 75;
+      py = 66;
+    case 'india':
+      // Iconic Indian peninsula from Kashmir to Kanyakumari + Gujarat + Northeast
+      paths = '<path d="M46 12L57 16L62 24L60 32L70 39L83 41L94 37L102 42L97 51L87 52L82 47L76 53L72 64L64 77L57 94L52 108L46 98L41 82L36 67L24 62L20 53L28 49L26 42L35 35L42 25Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>'
+          '<ellipse cx="60" cy="108" rx="3" ry="4.5" fill="$f" opacity="0.45"/>';
+      px = 52;
+      py = 38;
+    case 'italy':
+      // Iconic boot + Sicily + Sardinia
+      paths = '<path d="M30 16L54 14L62 24L54 31L66 47L79 65L92 75L87 82L78 76L76 88L68 92L66 80L56 64L42 46L32 34L26 24Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>'
+          '<path d="M51 96L68 94L64 106L52 102Z" fill="$f" stroke="$s" stroke-width="1.8" stroke-linejoin="round"/>'
+          '<path d="M27 62L36 61L37 80L28 82Z" fill="$f" stroke="$s" stroke-width="1.8" stroke-linejoin="round"/>';
+      px = 56;
+      py = 56;
+    case 'united states':
+      paths = '<path d="M14 34L44 31L74 33L94 28L106 36L101 50L95 62L91 74L95 86L88 87L82 74L68 74L62 85L52 84L44 74L26 71L16 58L12 46Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 92;
+      py = 52;
+    case 'united kingdom':
+      paths = '<path d="M56 14L68 18L72 32L68 46L78 62L82 78L76 92L54 96L42 94L48 84L54 74L48 58L52 44L46 30Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>'
+          '<path d="M32 48L44 46L44 62L32 64Z" fill="$f" stroke="$s" stroke-width="1.8" stroke-linejoin="round"/>';
+      px = 70;
+      py = 82;
+    case 'scotland':
+      paths = '<path d="M44 16L74 18L84 36L78 56L84 74L72 94L52 96L40 84L46 66L36 52L40 34Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 68;
+      py = 76;
+    case 'france':
+      paths = '<path d="M46 18L68 22L88 38L84 62L90 80L72 94L48 94L32 82L34 62L22 46L34 32Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 56;
+      py = 42;
+    case 'germany':
+      paths = '<path d="M44 14L72 16L82 32L86 58L78 86L64 98L42 94L34 74L32 46L38 26Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 72;
+      py = 38;
+    case 'greece':
+      paths = '<path d="M26 24L68 22L80 34L66 48L72 64L56 80L46 92L38 78L42 64L30 50Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>'
+          '<path d="M52 98L84 96L82 104L54 105Z" fill="$f" stroke="$s" stroke-width="1.8" stroke-linejoin="round"/>';
+      px = 60;
+      py = 66;
+    case 'spain':
+      paths = '<path d="M20 26L56 22L94 30L98 48L82 74L64 92L38 92L24 76L22 48Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 54;
+      py = 54;
+    case 'norway':
+      paths = '<path d="M74 12L94 16L86 30L70 42L60 58L58 80L46 98L30 96L26 80L38 64L48 44L60 26Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 46;
+      py = 84;
+    case 'netherlands':
+      paths = '<path d="M46 18L76 20L84 44L78 76L64 98L48 92L36 74L32 48Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 50;
+      py = 50;
+    case 'united arab emirates':
+      paths = '<path d="M20 74L48 66L76 48L94 26L102 36L96 60L76 82L44 86L24 84Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 64;
+      py = 62;
+    case 'saudi arabia':
+      paths = '<path d="M24 26L54 22L82 44L98 66L92 84L62 94L42 84L26 56Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 62;
+      py = 54;
+    case 'canada':
+      paths = '<path d="M14 42L36 22L64 18L92 28L106 54L92 78L64 88L32 82L16 66Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 78;
+      py = 72;
+    case 'russia':
+      paths = '<path d="M14 54L32 34L66 28L104 38L108 58L90 76L56 80L24 74Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>';
+      px = 30;
+      py = 56;
+    default:
+      paths = '<circle cx="60" cy="60" r="38" fill="$f" opacity="0.22" stroke="$s" stroke-width="2"/>'
+          '<ellipse cx="60" cy="60" rx="18" ry="38" fill="none" stroke="$s" stroke-width="1.8"/>'
+          '<line x1="22" y1="60" x2="98" y2="60" stroke="$s" stroke-width="1.8"/>';
+  }
+
+  return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'
+      '$paths'
+      '<circle cx="$px" cy="$py" r="7" fill="$f" opacity="0.32"/>'
+      '<circle cx="$px" cy="$py" r="3.4" fill="$p" stroke="$s" stroke-width="1.6"/>'
+      '</svg>';
+}
+
+class CountryMapSvg extends StatelessWidget {
+  const CountryMapSvg({
+    super.key,
+    required this.country,
+    required this.fill,
+    required this.stroke,
+    this.size = 64,
+  });
+
+  final String country;
+  final Color fill;
+  final Color stroke;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: SvgPicture.string(
+        svgCountryMap(country, fill: fill, stroke: stroke),
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+      ),
+    );
+  }
+}

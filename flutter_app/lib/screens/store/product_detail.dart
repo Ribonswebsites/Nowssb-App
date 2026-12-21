@@ -376,7 +376,7 @@ class _StoreProductPageState extends State<StoreProductPage> {
                         ),
                         const SizedBox(height: 10),
                         _ActBtn(
-                          label: _open ? (widget.ebook != null ? 'Yours — read it now' : 'Yours — open it in the Library') : 'Buy on Google Play',
+                          label: _open ? (widget.ebook != null ? 'Yours — read it now' : 'Yours — open it in the Library') : 'Buy now',
                           mark: NwsbMarks.bag,
                           filled: true,
                           onTap: () {

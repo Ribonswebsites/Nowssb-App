@@ -17,6 +17,7 @@ import '../../../data/entitlements.dart';
 import '../../../data/store_catalog.dart';
 import '../../../data/store_prices.dart';
 import '../../../data/word_origin.dart';
+import '../../../data/word_posters.dart';
 import '../../../shell/nav_shell.dart';
 import '../../poster/poster_kit.dart' show inr;
 import '../cart_pages.dart';
@@ -80,10 +81,7 @@ class NormalStoreHomeScreen extends StatelessWidget {
             final second = entries.length > 1
                 ? entries[1]
                 : const RmWordEntry('Konnichiwa', 'Natural Origin');
-            final heroPic = storeWordFrontPicture(
-              hero.word,
-              storeWordPicture(hero.word, kNowssbStoreMark),
-            );
+            final heroPic = wordPosterPath(hero.word);
             final secondPic = storeWordFrontPicture(
               second.word,
               storeWordPicture(second.word, kNowssbStoreMark),
@@ -228,28 +226,18 @@ class NormalStoreHomeScreen extends StatelessWidget {
                                       GentleFloatWidget(
                                         amplitude: 5.0,
                                         tilt: 0.011,
-                                        child: Container(
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(28),
-                                            border: Border.all(
-                                              color: const Color(0x33FFFFFF),
-                                              width: 1.2,
-                                            ),
-                                          ),
-                                          child: NormalStoreFlipArt(
-                                            word: hero.word,
-                                            frontImage: heroPic,
-                                            height: 158,
-                                            width: 158,
-                                            radius: 24,
-                                            fontSize: 30,
-                                            frontKey: const ValueKey(
-                                                'hero-flip-front'),
-                                            backKey: const ValueKey(
-                                                'hero-flip-back'),
-                                          ),
+                                        child: NormalStoreFlipArt(
+                                          word: hero.word,
+                                          frontImage: heroPic,
+                                          cutout: true,
+                                          height: 176,
+                                          width: 196,
+                                          radius: 24,
+                                          fontSize: 30,
+                                          frontKey: const ValueKey(
+                                              'hero-flip-front'),
+                                          backKey: const ValueKey(
+                                              'hero-flip-back'),
                                         ),
                                       ),
                                     ],
@@ -274,15 +262,26 @@ class NormalStoreHomeScreen extends StatelessWidget {
                                 const SizedBox(height: 5),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    '${heroOrigin.language.toUpperCase()} · 3 STAGES',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Color(0xCCB9DEC9),
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 1.1,
-                                    ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      CountryFlagSvg(
+                                        country: heroOrigin.country,
+                                        width: 18,
+                                        height: 12,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        '${heroOrigin.language.toUpperCase()} · ALL 3 STAGES',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Color(0xCCB9DEC9),
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 1.1,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 const SizedBox(height: 16),

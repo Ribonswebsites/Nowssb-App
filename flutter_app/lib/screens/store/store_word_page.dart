@@ -801,7 +801,7 @@ class _StoreWordScreenState extends State<StoreWordScreen> {
           ),
           _WhitePill(
             key: const ValueKey('word-buy'),
-            label: widget.open ? 'Open' : 'Buy on Google Play',
+            label: widget.open ? 'Open' : 'Buy now',
             onTap: widget.open ? widget.onOpenOwned : widget.onBuy,
           ),
         ]),

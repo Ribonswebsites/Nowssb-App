@@ -535,6 +535,7 @@ class NormalEbooksStoreScreen extends StatelessWidget {
                               subtitle: 'eBook',
                               priceLabel: price <= 0 ? 'Free' : inr(price),
                               frontImage: b.cover,
+                              cutout: false,
                               backgroundColor:
                                   i.isEven ? kReelTerracotta : kReelGreen,
                               wished: wished,

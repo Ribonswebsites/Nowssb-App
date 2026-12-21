@@ -232,7 +232,7 @@ void main() {
     await open(t, (c) => openAtelierWord(c, word: 'ocean', root: 'Old French', img: kNowssbStoreMark));
     expect(find.byKey(const ValueKey('word-wish')), findsOneWidget);
     expect(find.text('Add to Cart'), findsOneWidget);
-    expect(find.text('Buy on Google Play'), findsOneWidget);
+    expect(find.text('Buy now'), findsOneWidget);
     expect(find.text('Ocean'), findsWidgets);
     expect(find.text('Nature'), findsWidgets);
     final star = find.byType(StoreWordStar).first;

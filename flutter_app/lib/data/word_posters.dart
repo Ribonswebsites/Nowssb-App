@@ -16,6 +16,7 @@ library;
 import 'word_art.dart';
 
 const kWordPosterDir = 'assets/word_posters';
+const kWordCutoutDir = 'assets/word_cutouts';
 
 /// Ribon's own poster files.
 const kOfficialWordPosters = <String, String>{
@@ -78,6 +79,14 @@ final Map<String, String> kWordPosters = Map.unmodifiable(<String, String>{
   ...kOfficialWordPosters,
   for (final k in kGeneratedPosterKeys) k: '$kWordPosterDir/$k.webp',
 });
+
+/// [word]'s transparent-background cutout for official portrait posters,
+/// or null for generated posters (which blend cleanly via luminance alpha).
+String? wordCutoutPath(String word) {
+  final k = WordArt.keyOf(word);
+  if (kOfficialWordPosters.containsKey(k)) return '$kWordCutoutDir/$k.webp';
+  return null;
+}
 
 /// [word]'s own bundled poster, or null when it has none bundled.
 String? wordPosterFor(String word) {

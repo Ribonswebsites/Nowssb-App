@@ -100,7 +100,7 @@ void main() {
           File('lib/screens/store/product_detail.dart').readAsStringSync();
       expect(detail, contains("label: 'Add to Cart'"));
       expect(detail, contains('NwsbMarks.cart'));
-      expect(detail, contains("'Buy on Google Play'"));
+      expect(detail, contains("'Buy now'"));
       expect(detail, contains('NwsbMarks.bag'));
       expect(detail, contains('NwsbMarks.wishlist'));
       expect(detail, isNot(contains('Icons.shopping_cart_outlined')));

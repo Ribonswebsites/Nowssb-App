@@ -125,11 +125,16 @@ class NormalCartPage extends StatelessWidget {
                                 backgroundColor:
                                     i.isEven ? kReelTerracotta : kReelGreen,
                                 meaning: it.id.startsWith('meaning:'),
+                                cutout: !it.id.startsWith('ebook:'),
                                 wished: wished,
                                 inCart: true,
                                 owned: owned,
-                                secondaryIcon: Icons.remove_rounded,
-                                centerLabel: '1',
+                                secondaryIcon: Icons.delete_outline_rounded,
+                                centerLabel: it.id.startsWith('meaning:')
+                                    ? 'Forever'
+                                    : it.id.startsWith('ebook:')
+                                        ? 'eBook'
+                                        : 'All 3 stages',
                                 onOpen: () {},
                                 onToggleWish: () {
                                   AppHaptics.selection();
@@ -298,6 +303,7 @@ class NormalWishlistPage extends StatelessWidget {
                                 backgroundColor:
                                     i.isEven ? kReelGreen : kReelTerracotta,
                                 meaning: it.id.startsWith('meaning:'),
+                                cutout: !it.id.startsWith('ebook:'),
                                 wished: true,
                                 inCart: inCart,
                                 owned: owned,

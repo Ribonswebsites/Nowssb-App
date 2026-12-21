@@ -44,10 +44,10 @@ void main() {
     m.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (c) async => 1);
   });
 
-  testWidgets('Not owned: shows a local price and Buy on Google Play', (t) async {
+  testWidgets('Not owned: shows a local price and Buy now', (t) async {
     Entitlements.instance.debugSet(owned: {});
     await openDetail(t);
-    expect(find.text('Buy on Google Play'), findsOneWidget);
+    expect(find.text('Buy now'), findsOneWidget);
     expect(find.text('Yours — read it now'), findsNothing);
     await done(t);
   });

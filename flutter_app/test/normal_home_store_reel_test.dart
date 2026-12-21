@@ -126,6 +126,8 @@ void main() {
     expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byType(FloatingSparkleArc), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-store-hero')), findsOneWidget);
+    expect(find.byType(NormalStoreWordArtwork), findsOneWidget);
+    expect(find.byType(CountryFlagSvg), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-store-bottom-nav')), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-nav-sliding-pill')), findsOneWidget);
     expect(find.text('EXPLORE STORE'), findsOneWidget);
@@ -139,6 +141,11 @@ void main() {
     expect(find.byType(NwsbVideo), findsNothing);
     expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byKey(const ValueKey('word-flip-front')), findsOneWidget);
+    expect(find.byType(NormalStoreWordArtwork), findsOneWidget);
+    expect(find.byKey(const ValueKey('detail-top-flag')), findsOneWidget);
+    expect(find.text('Includes'), findsOneWidget);
+    expect(find.text('All 3 stages'), findsOneWidget);
+    expect(find.textContaining('Google Play'), findsNothing);
     expect(find.byKey(const ValueKey('word-wish')), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-detail-tabs')), findsOneWidget);
     expect(find.text('Meaning'), findsOneWidget);
@@ -175,6 +182,10 @@ void main() {
     }
     expect(find.byType(NormalStoreOriginMapCard), findsOneWidget);
     expect(find.byKey(const ValueKey('word-origin-map')), findsOneWidget);
+    expect(find.byKey(const ValueKey('origin-header-flag')), findsOneWidget);
+    expect(find.byKey(const ValueKey('origin-country-map-svg')), findsOneWidget);
+    expect(find.byType(CountryMapSvg), findsOneWidget);
+    expect(find.byType(CountryFlagSvg), findsWidgets);
     expect(find.byKey(const ValueKey('origin-country')), findsOneWidget);
     expect(find.byKey(const ValueKey('origin-capital')), findsOneWidget);
     expect(find.byKey(const ValueKey('origin-currency')), findsOneWidget);
@@ -217,8 +228,12 @@ void main() {
     expect(find.byType(NwsbVideo), findsNothing);
     expect(find.byKey(const ValueKey('normal-store-ticket')), findsOneWidget);
     expect(find.text('YOUR CART'), findsOneWidget);
+    expect(find.text('All 3 stages'), findsWidgets);
+    expect(find.text('1'), findsNothing);
+    expect(find.byIcon(Icons.delete_outline_rounded), findsWidgets);
+    expect(find.textContaining('Google Play'), findsNothing);
     expect(t.takeException(), isNull);
-    await _cap(t, '06_cart_ticket');
+    await _cap(t, '05_cart_ticket');
 
     // Tap Checkout to trigger the reel-style pill -> circle checkmark + sparkle burst animation
     await t.tap(find.byKey(const ValueKey('normal-ticket-cta')));
@@ -237,7 +252,7 @@ void main() {
     expect(find.byType(NormalStoreHomeScreen), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
     expect(t.takeException(), isNull);
-    await _cap(t, '08_store_home_360_1.3x');
+    await _cap(t, '06_store_home_360_1.3x');
   });
 
   testWidgets('09: NormalStoreHost toggles cleanly between Normal home and Dark home', (t) async {

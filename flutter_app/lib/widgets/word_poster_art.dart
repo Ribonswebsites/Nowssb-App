@@ -8,31 +8,35 @@ import '../data/word_posters.dart';
 /// word three times in huge bold white capitals (Archivo Black), and a
 /// silver soundwave ribbon. Used for a word that has no bundled poster.
 class WordPosterArt extends StatelessWidget {
-  const WordPosterArt({super.key, required this.word});
+  const WordPosterArt({super.key, required this.word, this.transparentBackground = false});
 
   final String word;
+  final bool transparentBackground;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _PosterPainter(posterTextFor(word)),
+      painter: _PosterPainter(posterTextFor(word), transparentBackground: transparentBackground),
       child: const SizedBox.expand(),
     );
   }
 }
 
 class _PosterPainter extends CustomPainter {
-  _PosterPainter(this.text);
+  _PosterPainter(this.text, {this.transparentBackground = false});
   final String text;
+  final bool transparentBackground;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
     if (s <= 0) return;
-    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.black);
+    if (!transparentBackground) {
+      canvas.drawRect(Offset.zero & size, Paint()..color = Colors.black);
+    }
     canvas.save();
     // Square poster, centred, covering the box.
-    final side = size.longestSide;
+    final side = transparentBackground ? size.shortestSide : size.longestSide;
     canvas.translate((size.width - side) / 2, (size.height - side) / 2);
     _ribbon(canvas, side);
     _text(canvas, side);
@@ -65,7 +69,7 @@ class _PosterPainter extends CustomPainter {
         Offset(x, cy - h),
         Offset(x, cy + h),
         Paint()
-          ..color = Color.fromARGB(255, g, g, (g + 6).clamp(0, 255))
+          ..color = transparentBackground ? Color.fromARGB((g * 0.85).round().clamp(0, 255), 255, 255, 255) : Color.fromARGB(255, g, g, (g + 6).clamp(0, 255))
           ..strokeWidth = i % 3 == 0 ? 3 * s / 900 : 2 * s / 900,
       );
     }
@@ -145,13 +149,13 @@ class _PosterPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
         maxLines: 1,
       )..layout();
-      halo.paint(canvas, Offset(x, y));
+      if (!transparentBackground) halo.paint(canvas, Offset(x, y));
       tp.paint(canvas, Offset(x, y));
     }
   }
 
   @override
-  bool shouldRepaint(covariant _PosterPainter old) => old.text != text;
+  bool shouldRepaint(covariant _PosterPainter old) => old.text != text || old.transparentBackground != transparentBackground;
 }
 
 /// A word cover from [src]: a live-drawn poster for `word-poster:` paths,

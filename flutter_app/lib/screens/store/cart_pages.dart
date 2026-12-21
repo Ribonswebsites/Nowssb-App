@@ -56,7 +56,7 @@ class CartPage extends StatelessWidget {
               _TotalRow(label: 'Subtotal', value: _money(_payable(bag.cart))),
               const SizedBox(height: 16),
               _GoldBtn(
-                label: 'Checkout on Google Play',
+                label: 'Checkout',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const CheckoutPage()),
                 ),
@@ -249,7 +249,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               ),
               const SizedBox(height: 8),
               const EditableLabel('cart_pages.CheckoutPage',
-                'Words, meanings and ebooks are digital: nothing is shipped. You pay securely on Google Play in your own currency; coupons and coins can lower the price. Items unlock on every phone you sign in to once Google confirms the payment.',
+                'Words, meanings and ebooks are digital: nothing is shipped. You pay securely in your own currency; coupons and coins can lower the price. Items unlock on every phone you sign in to once your payment is confirmed.',
                 style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, height: 1.5),
               ),
               const SizedBox(height: 14),
@@ -416,7 +416,7 @@ class _BuyOnPlayPill extends StatelessWidget {
               Icon(Icons.shop_rounded, size: 14, color: NwsbColors.ink),
               SizedBox(width: 5),
               EditableLabel('cart_pages.BuyOnPlayPill',
-                'Buy on Google Play',
+                'Buy now',
                 style: TextStyle(color: NwsbColors.ink, fontWeight: FontWeight.w800, fontSize: 11.5),
               ),
             ],

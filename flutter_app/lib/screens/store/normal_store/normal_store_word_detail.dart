@@ -13,6 +13,7 @@ import '../../../data/app_haptics.dart';
 import '../../../data/cart_bag.dart';
 import '../../../data/content.dart';
 import '../../../data/word_origin.dart';
+import '../../../data/word_posters.dart';
 import '../../../features/stage_practice/stage_pack.dart';
 import '../../poster/poster_kit.dart' show inr;
 import '../store_word_page.dart'
@@ -120,7 +121,7 @@ class _NormalStoreWordDetailScreenState
   Widget build(BuildContext context) {
     final originText = plainOrigin(widget.facts.origin);
     final origin = wordOriginFor(widget.title, originText);
-    final frontImg = storeWordFrontPicture(widget.title, widget.picture);
+    final frontImg = wordPosterPath(widget.title);
     final stages = _stageCount();
     final letters =
         widget.title.replaceAll(RegExp(r'[^A-Za-z]'), '').length;
@@ -190,18 +191,21 @@ class _NormalStoreWordDetailScreenState
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          NormalSvgIcon(
-                                            svg: svgSparkle(kReelWarmCream),
-                                            size: 13,
+                                          CountryFlagSvg(
+                                            key: const ValueKey(
+                                                'detail-top-flag'),
+                                            country: origin.country,
+                                            width: 20,
+                                            height: 14,
                                           ),
-                                          const SizedBox(width: 6),
+                                          const SizedBox(width: 7),
                                           Text(
-                                            origin.language.toUpperCase(),
+                                            '${origin.language.toUpperCase()} · ${origin.country}',
                                             style: const TextStyle(
                                               color: kReelWhite,
                                               fontSize: 11.5,
                                               fontWeight: FontWeight.w700,
-                                              letterSpacing: 0.7,
+                                              letterSpacing: 0.5,
                                             ),
                                           ),
                                         ],
@@ -252,7 +256,7 @@ class _NormalStoreWordDetailScreenState
                                           Text(
                                             widget.meaning
                                                 ? 'Meaning · Permanent access'
-                                                : '$stages stages · Listen & practise',
+                                                : 'All $stages stages included · Listen & practise',
                                             style: const TextStyle(
                                               color: Color(0xD9FFFFFF),
                                               fontSize: 13.5,
@@ -362,7 +366,8 @@ class _NormalStoreWordDetailScreenState
                                         word: widget.title,
                                         frontImage: frontImg,
                                         meaning: widget.meaning,
-                                        height: 222,
+                                        cutout: true,
+                                        height: 224,
                                         width: double.infinity,
                                         radius: 24,
                                         fontSize: 38,
@@ -479,10 +484,10 @@ class _NormalStoreWordDetailScreenState
                                       child: _WhiteStatPill(
                                         label: widget.meaning
                                             ? 'Access'
-                                            : 'Stages',
+                                            : 'Includes',
                                         value: widget.meaning
                                             ? 'Forever'
-                                            : '$stages',
+                                            : 'All $stages stages',
                                       ),
                                     ),
                                   ],
@@ -1002,9 +1007,13 @@ class _NormalStoreOriginMapCardState extends State<NormalStoreOriginMapCard>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.place_rounded,
-                        size: 13, color: kReelWhite),
-                    const SizedBox(width: 4),
+                    CountryFlagSvg(
+                      key: const ValueKey('origin-header-flag'),
+                      country: o.country,
+                      width: 18,
+                      height: 12,
+                    ),
+                    const SizedBox(width: 6),
                     Text(
                       o.country,
                       style: const TextStyle(
@@ -1092,11 +1101,153 @@ class _NormalStoreOriginMapCardState extends State<NormalStoreOriginMapCard>
               },
             ),
           ),
+          const SizedBox(height: 10),
+          // Dedicated Country Map Silhouette SVG + Flag editorial spotlight
+          Container(
+            key: const ValueKey('origin-country-spotlight'),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5F1E8),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE6DEC9)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 68,
+                  height: 68,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: kReelWhite,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE6DEC9)),
+                  ),
+                  child: CountryMapSvg(
+                    key: const ValueKey('origin-country-map-svg'),
+                    country: o.country,
+                    fill: widget.accentColor,
+                    stroke: widget.accentColor,
+                    size: 56,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CountryFlagSvg(
+                            country: o.country,
+                            width: 22,
+                            height: 15,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              o.country,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: kReelBlack,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                height: 1.15,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${o.capital} · ${o.language}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: kReelMuted,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${o.lat.abs().toStringAsFixed(1)}°${o.lat >= 0 ? 'N' : 'S'}, ${o.lon.abs().toStringAsFixed(1)}°${o.lon >= 0 ? 'E' : 'W'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: widget.accentColor,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 8),
           _infoRow(Icons.category_outlined, 'Category', o.category,
               'origin-category'),
           const Divider(height: 1, color: Color(0xFFECE5DA)),
-          _infoRow(Icons.public_rounded, 'Country', o.country, 'origin-country'),
+          Padding(
+            key: const ValueKey('origin-country'),
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: widget.accentColor.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(Icons.public_rounded,
+                      size: 15, color: widget.accentColor),
+                ),
+                const SizedBox(width: 10),
+                const SizedBox(
+                  width: 78,
+                  child: Text(
+                    'Country',
+                    style: TextStyle(
+                      color: kReelMuted,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      CountryFlagSvg(
+                        country: o.country,
+                        width: 18,
+                        height: 12,
+                      ),
+                      const SizedBox(width: 7),
+                      Flexible(
+                        child: Text(
+                          o.country,
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                            color: kReelBlack,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            height: 1.25,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
           const Divider(height: 1, color: Color(0xFFECE5DA)),
           _infoRow(Icons.location_city_rounded, 'Capital', o.capital,
               'origin-capital'),
