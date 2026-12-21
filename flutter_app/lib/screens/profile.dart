@@ -39,6 +39,7 @@ import '../widgets/user_avatar.dart';
 import 'app_settings.dart';
 import 'auth_gate.dart';
 import 'profile_mind.dart';
+import 'profile_normal/normal_profile_reel.dart';
 import 'saved_words.dart';
 import 'store/cart_pages.dart';
 import 'subscription.dart';
@@ -884,14 +885,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(
-        backgroundColor: _bg,
-        body: Center(
+      return Scaffold(
+        backgroundColor: isNormalProfile(context)
+            ? const Color(0xFFDFE4E0)
+            : _bg,
+        body: const Center(
           child: AppThinkingLoader(
             label: 'Preparing…',
             state: OrbState.listening,
           ),
         ),
+      );
+    }
+
+    if (isNormalProfile(context)) {
+      return NormalProfileReelBody(
+        displayName: _nameController.text.trim().isEmpty
+            ? 'Practitioner'
+            : _nameController.text.trim(),
+        photo: _photo,
+        avatarUrl: _avatarUrl,
+        soundOn: _soundOn,
+        durationMinutes: _duration,
+        durationText: _durationText,
+        reminderText: _reminderText,
+        memberSince: _memberSince,
+        onEditName: _editName,
+        onOpenPhotoChoices: _openPhotoChoices,
+        onToggleSound: (v) async {
+          AppHaptics.selection();
+          setState(() => _soundOn = v);
+          await _prefs.setString('nowssb_sound', v ? 'on' : 'off');
+          AppHaptics.syncFromPrefs(_prefs);
+        },
+        onStepDuration: _stepDuration,
+        onPickReminder: _pickReminder,
+        onOpenShop: _openShop,
+        onSignOut: _doSignOut,
       );
     }
 
