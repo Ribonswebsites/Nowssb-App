@@ -134,8 +134,8 @@ class _NormalStoreWordDetailScreenState
         : widget.price <= 0
             ? 'Free'
             : inr(widget.price);
-    const bgColor = kReelObsidian;
-    const bgGradient = kReelObsidianHeroGradient;
+    const bgColor = Color(0xFFF5F5F7);
+    const bgGradient = LinearGradient(colors: [Color(0xFFF5F5F7), Color(0xFFF5F5F7)]);
     final accentColor = widget.meaning ? kReelGreen : kReelTerracotta;
     final (tabHead, tabBody) = _tabCopy(stages);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -161,7 +161,7 @@ class _NormalStoreWordDetailScreenState
                         child: SafeArea(
                           bottom: false,
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(26, 10, 16, 0),
+                            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
@@ -171,7 +171,7 @@ class _NormalStoreWordDetailScreenState
                                     NormalStoreCircleButton(
                                       key: const ValueKey('normal-detail-back'),
                                       icon: Icons.arrow_back_rounded,
-                                      dark: true,
+                                      dark: false,
                                       semanticLabel: 'Back',
                                       onTap: () => Navigator.of(context).pop(),
                                     ),
@@ -183,11 +183,11 @@ class _NormalStoreWordDetailScreenState
                                           vertical: 6,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF17181E),
+                                          color: const Color(0xFFFFFFFF),
                                           borderRadius:
                                               BorderRadius.circular(999),
                                           border: Border.all(
-                                            color: const Color(0x2EFFFFFF),
+                                            color: const Color(0x2E000000),
                                           ),
                                         ),
                                         child: Row(
@@ -206,7 +206,7 @@ class _NormalStoreWordDetailScreenState
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
-                                                  color: kReelWhite,
+                                                  color: kReelBlack,
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w700,
                                                   letterSpacing: 0.4,
@@ -248,7 +248,7 @@ class _NormalStoreWordDetailScreenState
                                           key: const ValueKey(
                                               'word-detail-cart-btn'),
                                           icon: Icons.shopping_bag_outlined,
-                                          dark: true,
+                                          dark: false,
                                           semanticLabel: 'Cart',
                                           onTap: () => Navigator.of(context)
                                               .push(MaterialPageRoute<void>(
@@ -256,7 +256,7 @@ class _NormalStoreWordDetailScreenState
                                                       const CartPage())),
                                           child: NormalSvgIcon(
                                             svg: svgCartBag(
-                                              kReelWhite,
+                                              kReelBlack,
                                               checked: CartBag
                                                   .instance.cart.isNotEmpty,
                                             ),
@@ -276,14 +276,14 @@ class _NormalStoreWordDetailScreenState
                                                   const EdgeInsets.symmetric(
                                                       horizontal: 4),
                                               decoration: const BoxDecoration(
-                                                color: kReelWhite,
+                                                color: kReelBlack,
                                                 shape: BoxShape.circle,
                                               ),
                                               child: Center(
                                                 child: Text(
                                                   '${CartBag.instance.cart.length}',
                                                   style: const TextStyle(
-                                                    color: kReelBlack,
+                                                    color: kReelWhite,
                                                     fontSize: 10,
                                                     fontWeight: FontWeight.w800,
                                                   ),
@@ -302,13 +302,13 @@ class _NormalStoreWordDetailScreenState
                                       height: 40,
                                       decoration: BoxDecoration(
                                         color: wished
-                                            ? kReelWhite
-                                            : const Color(0xFF1A1B22),
+                                            ? kReelBlack
+                                            : const Color(0xFFFFFFFF),
                                         shape: BoxShape.circle,
                                         border: Border.all(
                                           color: wished
-                                              ? kReelWhite
-                                              : const Color(0x38FFFFFF),
+                                              ? kReelBlack
+                                              : const Color(0x38000000),
                                         ),
                                         boxShadow: wished
                                             ? const [
@@ -325,7 +325,7 @@ class _NormalStoreWordDetailScreenState
                                           wished: wished,
                                           size: 20,
                                           activeColor: const Color(0xFFE53935),
-                                          inactiveColor: kReelWhite,
+                                          inactiveColor: kReelBlack,
                                           burstColor: const Color(0xFFFFD166),
                                           onTap: () {
                                             AppHaptics.selection();
@@ -342,7 +342,7 @@ class _NormalStoreWordDetailScreenState
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 14),
+                                const SizedBox(height: 20),
 
                                 // Rich editorial header block: micro-category pill + bold Anton title on left, Animated Category SVG medallion on RIGHT
                                 Row(
@@ -389,7 +389,7 @@ class _NormalStoreWordDetailScreenState
                                               maxLines: 1,
                                               style: reelDisplay(
                                                 size: 46,
-                                                color: kReelWhite,
+                                                color: kReelBlack,
                                                 height: 0.92,
                                                 letterSpacing: 0.5,
                                               ),
@@ -401,7 +401,7 @@ class _NormalStoreWordDetailScreenState
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
-                                              color: Color(0xCCFFFFFF),
+                                              color: Color(0xCC000000),
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -409,18 +409,10 @@ class _NormalStoreWordDetailScreenState
                                         ],
                                       ),
                                     ),
-                                    const SizedBox(width: 10),
-                                    AnimatedCategorySvg(
-                                      key: const ValueKey(
-                                          'detail-category-svg'),
-                                      word: widget.title,
-                                      root: originText,
-                                      size: 56,
-                                      showLabel: true,
-                                    ),
+                                    
                                   ],
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 18),
 
                                 // Complex engineered telemetry/bento strip directly below header
                                 Container(
@@ -430,10 +422,10 @@ class _NormalStoreWordDetailScreenState
                                     vertical: 9,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF15161B),
+                                    color: const Color(0xFFFFFFFF),
                                     borderRadius: BorderRadius.circular(18),
                                     border: Border.all(
-                                      color: const Color(0x28FFFFFF),
+                                      color: const Color(0x28000000),
                                     ),
                                   ),
                                   child: Row(
@@ -459,7 +451,7 @@ class _NormalStoreWordDetailScreenState
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     style: const TextStyle(
-                                                      color: kReelWhite,
+                                                      color: kReelBlack,
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w700,
@@ -474,7 +466,7 @@ class _NormalStoreWordDetailScreenState
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: const TextStyle(
-                                                color: Color(0xA6FFFFFF),
+                                                color: Color(0xA6000000),
                                                 fontSize: 10.5,
                                                 fontWeight: FontWeight.w600,
                                               ),
@@ -487,7 +479,7 @@ class _NormalStoreWordDetailScreenState
                                         height: 30,
                                         margin: const EdgeInsets.symmetric(
                                             horizontal: 8),
-                                        color: const Color(0x24FFFFFF),
+                                        color: const Color(0x24000000),
                                       ),
                                       // Mini country silhouette map reticle
                                       Container(
@@ -501,14 +493,14 @@ class _NormalStoreWordDetailScreenState
                                           borderRadius:
                                               BorderRadius.circular(10),
                                           border: Border.all(
-                                            color: const Color(0x24FFFFFF),
+                                            color: const Color(0x24000000),
                                           ),
                                         ),
                                         child: Center(
                                           child: CountryMapSvg(
                                             country: origin.country,
                                             fill: accentColor,
-                                            stroke: kReelWhite,
+                                            stroke: kReelBlack,
                                             size: 30,
                                           ),
                                         ),
@@ -518,7 +510,7 @@ class _NormalStoreWordDetailScreenState
                                         height: 30,
                                         margin: const EdgeInsets.symmetric(
                                             horizontal: 8),
-                                        color: const Color(0x24FFFFFF),
+                                        color: const Color(0x24000000),
                                       ),
                                       // Stage & audio spec readout
                                       Column(
@@ -528,7 +520,7 @@ class _NormalStoreWordDetailScreenState
                                           const Text(
                                             'INCLUDES',
                                             style: TextStyle(
-                                              color: Color(0x88FFFFFF),
+                                              color: Color(0x88000000),
                                               fontSize: 9,
                                               fontWeight: FontWeight.w700,
                                               letterSpacing: 0.8,
@@ -538,7 +530,7 @@ class _NormalStoreWordDetailScreenState
                                           Text(
                                             'All $stages stages',
                                             style: const TextStyle(
-                                              color: kReelWhite,
+                                              color: kReelBlack,
                                               fontSize: 11.5,
                                               fontWeight: FontWeight.w800,
                                             ),
@@ -548,7 +540,7 @@ class _NormalStoreWordDetailScreenState
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 18),
 
                                 // Crisp SVG action buttons: Buy now + Add to Cart
                                 Row(
@@ -565,7 +557,7 @@ class _NormalStoreWordDetailScreenState
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 14),
                                           decoration: BoxDecoration(
-                                            color: kReelWhite,
+                                            color: kReelBlack,
                                             borderRadius:
                                                 BorderRadius.circular(999),
                                             boxShadow: const [
@@ -583,7 +575,7 @@ class _NormalStoreWordDetailScreenState
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   NormalSvgIcon(
-                                                    svg: svgBuyBag(kReelBlack),
+                                                    svg: svgBuyBag(kReelWhite),
                                                     size: 19,
                                                   ),
                                                   const SizedBox(width: 7),
@@ -593,7 +585,7 @@ class _NormalStoreWordDetailScreenState
                                                         : 'Buy now · $priceText',
                                                     maxLines: 1,
                                                     style: const TextStyle(
-                                                      color: kReelBlack,
+                                                      color: kReelWhite,
                                                       fontSize: 14.5,
                                                       fontWeight:
                                                           FontWeight.w800,
@@ -626,11 +618,11 @@ class _NormalStoreWordDetailScreenState
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 14),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF1C1C22),
+                                              color: const Color(0xFFFFFFFF),
                                               borderRadius:
                                                   BorderRadius.circular(999),
                                               border: Border.all(
-                                                color: const Color(0x38FFFFFF),
+                                                color: const Color(0x38000000),
                                               ),
                                               boxShadow: const [
                                                 BoxShadow(
@@ -649,7 +641,7 @@ class _NormalStoreWordDetailScreenState
                                                   children: [
                                                     NormalSvgIcon(
                                                       svg: svgCartBag(
-                                                        kReelWhite,
+                                                        kReelBlack,
                                                         checked: inCart,
                                                       ),
                                                       size: 19,
@@ -661,7 +653,7 @@ class _NormalStoreWordDetailScreenState
                                                           : 'Add to Cart',
                                                       maxLines: 1,
                                                       style: const TextStyle(
-                                                        color: kReelWhite,
+                                                        color: kReelBlack,
                                                         fontSize: 14.5,
                                                         fontWeight:
                                                             FontWeight.w700,
@@ -677,7 +669,7 @@ class _NormalStoreWordDetailScreenState
                                     ],
                                   ],
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 18),
 
                                 // Meaning / Listen / Practice mode tabs
                                 Row(
@@ -708,7 +700,7 @@ class _NormalStoreWordDetailScreenState
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 14),
+                                const SizedBox(height: 20),
 
                                 // 3-card stacked deck: Card 1 uncropped NOWSSB STORE -> Card 2 word visual -> Card 3 white/black word
                                 StoreWordFlipCard(
@@ -719,7 +711,7 @@ class _NormalStoreWordDetailScreenState
                                   height: 264,
                                   radius: 22,
                                 ),
-                                const SizedBox(height: 14),
+                                const SizedBox(height: 20),
 
                                 // Dynamic tab copy + meta chips
                                 AnimatedSwitcher(
@@ -731,7 +723,7 @@ class _NormalStoreWordDetailScreenState
                                         tabHead,
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
-                                          color: kReelWhite,
+                                          color: kReelBlack,
                                           fontSize: 18,
                                           fontWeight: FontWeight.w800,
                                           height: 1.2,
@@ -742,7 +734,7 @@ class _NormalStoreWordDetailScreenState
                                         tabBody,
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
-                                          color: Color(0xDCFFFFFF),
+                                          color: Color(0xDC000000),
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w500,
                                           height: 1.4,
@@ -751,7 +743,7 @@ class _NormalStoreWordDetailScreenState
                                     ],
                                   ),
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 18),
                                 Wrap(
                                   alignment: WrapAlignment.center,
                                   spacing: 14,
@@ -796,7 +788,7 @@ class _NormalStoreWordDetailScreenState
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 12),
+                                const SizedBox(height: 18),
 
                                 const SizedBox(height: 22),
 
@@ -837,7 +829,7 @@ class _NormalStoreWordDetailScreenState
                                           'RELATED WORDS',
                                           style: reelDisplay(
                                             size: 18,
-                                            color: kReelBlack,
+                                            color: kReelWhite,
                                             height: 1.0,
                                           ),
                                         ),
@@ -868,7 +860,7 @@ class _NormalStoreWordDetailScreenState
                                                   child: Text(
                                                     l.title,
                                                     style: const TextStyle(
-                                                      color: kReelBlack,
+                                                      color: kReelWhite,
                                                       fontSize: 13,
                                                       fontWeight:
                                                           FontWeight.w700,
@@ -941,10 +933,10 @@ class _DetailModeTab extends StatelessWidget {
           height: 40,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: selected ? kReelWhite : const Color(0x24FFFFFF),
+            color: selected ? kReelBlack : const Color(0x24000000),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected ? kReelWhite : const Color(0x30FFFFFF),
+              color: selected ? kReelBlack : const Color(0x30000000),
             ),
             boxShadow: selected
                 ? const [
@@ -965,14 +957,14 @@ class _DetailModeTab extends StatelessWidget {
                   Icon(
                     icon,
                     size: 15,
-                    color: selected ? kReelBlack : kReelWhite,
+                    color: selected ? kReelWhite : kReelBlack,
                   ),
                   const SizedBox(width: 5),
                   Text(
                     label,
                     maxLines: 1,
                     style: TextStyle(
-                      color: selected ? kReelBlack : kReelWhite,
+                      color: selected ? kReelWhite : kReelBlack,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),

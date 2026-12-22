@@ -786,14 +786,7 @@ class NormalStoreGridCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  AnimatedCategorySvg(
-                    key: ValueKey('card-category-svg-${word.toLowerCase()}'),
-                    word: word,
-                    root: subtitle,
-                    size: 30,
-                    compact: true,
-                  ),
+                  
                 ],
               ),
               const SizedBox(height: 10),
@@ -1477,7 +1470,7 @@ class NormalStoreSearchFilterBar extends StatelessWidget {
   }
 }
 
-// ── Uniform Rich Obsidian Editorial Header for Store Sub-Screens ────────────
+// ── Clean, airy Store sub-screen header (separated light blocks) ──────────
 class NormalStoreRichHeader extends StatelessWidget {
   const NormalStoreRichHeader({
     super.key,
@@ -1502,157 +1495,55 @@ class NormalStoreRichHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cat = wordCategoryFor(categoryWord, categoryRoot);
-    return ClipRRect(
-      borderRadius: const BorderRadius.only(
-        bottomLeft: Radius.circular(28),
-        bottomRight: Radius.circular(28),
-      ),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: kReelObsidian,
-          gradient: kReelObsidianHeroGradient,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x2B000000),
-              blurRadius: 20,
-              offset: Offset(0, 8),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    NormalStoreCircleButton(
-                      icon: Icons.arrow_back_rounded,
-                      dark: true,
-                      semanticLabel: 'Back',
-                      onTap: onBack ?? () => Navigator.of(context).pop(),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF17181E),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: const Color(0x2BFFFFFF)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  color: cat.accent,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  telemetryLabel ?? 'NOWSSB · 3 STAGES',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Color(0xE6FFFFFF),
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.9,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+    return Container(
+      key: const ValueKey('normal-store-clean-header'),
+      color: const Color(0xFFF5F5F7),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  NormalStoreCircleButton(
+                    icon: Icons.arrow_back_rounded,
+                    semanticLabel: 'Back',
+                    onTap: onBack ?? () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: reelDisplay(
+                        size: 24,
+                        color: kReelBlack,
+                        height: 1.02,
                       ),
                     ),
-                    if (trailing != null) ...[
-                      const SizedBox(width: 8),
-                      trailing!,
-                    ],
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: 8),
+                    trailing!,
                   ],
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: kReelMuted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  height: 1.35,
                 ),
-                const SizedBox(height: 14),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: cat.accent.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: cat.accent.withValues(alpha: 0.36),
-                              ),
-                            ),
-                            child: Text(
-                              eyebrow,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: cat.accent,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: reelDisplay(
-                              size: 28,
-                              color: kReelWhite,
-                              height: 1.02,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xB8FFFFFF),
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
-                              height: 1.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    AnimatedCategorySvg(
-                      word: categoryWord,
-                      root: categoryRoot,
-                      size: 46,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

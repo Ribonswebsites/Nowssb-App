@@ -125,7 +125,7 @@ class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
                                 'WORD STORE · ${all.length} WORDS',
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                            padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
                             child: NormalStoreSearchFilterBar(
                               controller: _searchCtrl,
                               query: _query,
@@ -391,7 +391,7 @@ class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
                                 'MEANING STORE · ${shown.length} ORIGINS',
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                            padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
                             child: NormalStoreSearchFilterBar(
                               controller: _searchCtrl,
                               query: _query,

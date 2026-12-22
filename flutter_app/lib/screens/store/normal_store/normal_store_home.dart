@@ -179,30 +179,16 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                     // ── Rich Obsidian Top Hero (Full-Height LEFT Flag Stripe + Animated RIGHT Category SVG + Flipping Word Photo)
                     SliverToBoxAdapter(
                       child: ClipRRect(
-                        borderRadius: const BorderRadius.only(
-                          bottomLeft: Radius.circular(32),
-                          bottomRight: Radius.circular(32),
-                        ),
+                        borderRadius: BorderRadius.zero,
                         child: Container(
                           key: const ValueKey('normal-store-hero'),
-                          decoration: const BoxDecoration(
-                            color: kReelObsidian,
-                            gradient: kReelObsidianHeroGradient,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x33000000),
-                                blurRadius: 24,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
-                          ),
+                          decoration: const BoxDecoration(color: Color(0xFFF5F5F7)),
                           child: Stack(
                             children: [
                               SafeArea(
                                 bottom: false,
                                 child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                      16, 10, 16, 22),
+                                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
@@ -214,7 +200,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                             key: const ValueKey(
                                                 'normal-store-back'),
                                             icon: Icons.arrow_back_rounded,
-                                            dark: true,
+                                            dark: false,
                                             semanticLabel: 'Back',
                                             onTap: () {
                                               if (Navigator.of(context)
@@ -226,59 +212,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                             },
                                           ),
                                           const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Align(
-                                              alignment: Alignment.centerLeft,
-                                              child: Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 10,
-                                                  vertical: 6,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      const Color(0xFF17181E),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          999),
-                                                  border: Border.all(
-                                                    color:
-                                                        const Color(0x2BFFFFFF),
-                                                  ),
-                                                ),
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Container(
-                                                      width: 6,
-                                                      height: 6,
-                                                      decoration: BoxDecoration(
-                                                        color: heroCat.accent,
-                                                        shape: BoxShape.circle,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 6),
-                                                    Flexible(
-                                                      child: Text(
-                                                        'STORE · $wordCount WORDS',
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                        style: const TextStyle(
-                                                          color: kReelWhite,
-                                                          fontSize: 10.5,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          letterSpacing: 0.7,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
+                                          Expanded(child: Text('Store', key: const ValueKey('normal-store-title'), maxLines: 1, overflow: TextOverflow.ellipsis, style: reelDisplay(size: 26, color: kReelBlack, height: 1.0))),
                                           const SizedBox(width: 6),
                                           AnimatedTapBounce(
                                             onTap: () => _push(context,
@@ -289,12 +223,12 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                   const EdgeInsets.symmetric(
                                                       horizontal: 12),
                                               decoration: BoxDecoration(
-                                                color: const Color(0x26FFFFFF),
+                                                color: const Color(0x0F000000),
                                                 borderRadius:
                                                     BorderRadius.circular(999),
                                                 border: Border.all(
                                                   color:
-                                                      const Color(0x30FFFFFF),
+                                                      const Color(0x1F000000),
                                                 ),
                                               ),
                                               child: const Row(
@@ -303,7 +237,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                   Text(
                                                     'See all',
                                                     style: TextStyle(
-                                                      color: kReelWhite,
+                                                      color: kReelBlack,
                                                       fontSize: 12,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -313,7 +247,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                   Icon(
                                                     Icons.chevron_right_rounded,
                                                     size: 16,
-                                                    color: kReelWhite,
+                                                    color: kReelBlack,
                                                   ),
                                                 ],
                                               ),
@@ -322,7 +256,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                           const SizedBox(width: 6),
                                           NormalStoreCircleButton(
                                             icon: Icons.favorite_border_rounded,
-                                            dark: true,
+                                            dark: false,
                                             semanticLabel: 'Wishlist',
                                             onTap: () => _push(
                                                 context, const WishlistPage()),
@@ -330,7 +264,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                               svg: svgWishlistHeart(
                                                 wishCount > 0
                                                     ? const Color(0xFFFFD166)
-                                                    : kReelWhite,
+                                                    : kReelBlack,
                                                 filled: wishCount > 0,
                                               ),
                                               size: 17,
@@ -344,13 +278,13 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                 key: const ValueKey(
                                                     'normal-store-cart-btn'),
                                                 icon: Icons.shopping_bag_outlined,
-                                                dark: true,
+                                                dark: false,
                                                 semanticLabel: 'Cart',
                                                 onTap: () => _push(
                                                     context, const CartPage()),
                                                 child: NormalSvgIcon(
                                                   svg: svgCartBag(
-                                                    kReelWhite,
+                                                    kReelBlack,
                                                     checked: cartCount > 0,
                                                   ),
                                                   size: 17,
@@ -372,14 +306,14 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                     ),
                                                     decoration:
                                                         const BoxDecoration(
-                                                      color: kReelWhite,
+                                                      color: kReelBlack,
                                                       shape: BoxShape.circle,
                                                     ),
                                                     child: Center(
                                                       child: Text(
                                                         '$cartCount',
                                                         style: const TextStyle(
-                                                          color: kReelBlack,
+                                                          color: kReelWhite,
                                                           fontSize: 10,
                                                           fontWeight:
                                                               FontWeight.w800,
@@ -392,7 +326,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                           ),
                                         ],
                                       ),
-                                      const SizedBox(height: 12),
+                                      const SizedBox(height: 18),
                                       // Top Search Bar + Filter Chips (modeled on Home Search pill)
                                       NormalStoreSearchFilterBar(
                                         controller: _searchCtrl,
@@ -403,9 +337,9 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                         selectedFilter: _filter,
                                         onFilterSelected: (v) =>
                                             setState(() => _filter = v),
-                                        darkSurface: true,
+                                        darkSurface: false,
                                       ),
-                                      const SizedBox(height: 14),
+                                      const SizedBox(height: 20),
 
                                       // Complex hero header row: eyebrow + condensed title on left, Animated Category SVG on RIGHT
                                       Row(
@@ -417,40 +351,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.start,
                                               children: [
-                                                Container(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                    horizontal: 8,
-                                                    vertical: 3,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color: heroCat.accent
-                                                        .withValues(
-                                                            alpha: 0.14),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            999),
-                                                    border: Border.all(
-                                                      color: heroCat.accent
-                                                          .withValues(
-                                                              alpha: 0.36),
-                                                    ),
-                                                  ),
-                                                  child: Text(
-                                                    'FEATURED · ${heroCat.label.toUpperCase()}',
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: TextStyle(
-                                                      color: heroCat.accent,
-                                                      fontSize: 10,
-                                                      fontWeight:
-                                                          FontWeight.w800,
-                                                      letterSpacing: 0.9,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 6),
+                                                
                                                 FittedBox(
                                                   fit: BoxFit.scaleDown,
                                                   alignment:
@@ -459,7 +360,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                     hero.word.toUpperCase(),
                                                     style: reelDisplay(
                                                       size: 38,
-                                                      color: kReelWhite,
+                                                      color: kReelBlack,
                                                       height: 0.94,
                                                       letterSpacing: 0.5,
                                                     ),
@@ -483,7 +384,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                             .ellipsis,
                                                         style: const TextStyle(
                                                           color:
-                                                              Color(0xC8FFFFFF),
+                                                              Color(0x99000000),
                                                           fontSize: 11,
                                                           fontWeight:
                                                               FontWeight.w700,
@@ -496,18 +397,10 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                               ],
                                             ),
                                           ),
-                                          const SizedBox(width: 10),
-                                          AnimatedCategorySvg(
-                                            key: const ValueKey(
-                                                'hero-category-svg'),
-                                            word: hero.word,
-                                            root: hero.root,
-                                            size: 52,
-                                            showLabel: true,
-                                          ),
+                                          
                                         ],
                                       ),
-                                      const SizedBox(height: 14),
+                                      const SizedBox(height: 20),
 
                                       // 3-card stacked deck: Card 1 uncropped NOWSSB STORE -> Card 2 word visual -> Card 3 white/black word
                                       StoreWordThreeCardStack(
@@ -522,7 +415,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                         card3Key:
                                             const ValueKey('hero-flip-back'),
                                       ),
-                                      const SizedBox(height: 12),
+                                      const SizedBox(height: 18),
 
                                       // Prominent Buy now + Add to Cart action row (or Owned · Practice)
                                       if (heroOwned)
@@ -535,7 +428,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 18),
                                             decoration: BoxDecoration(
-                                              color: kReelWhite,
+                                              color: kReelBlack,
                                               borderRadius:
                                                   BorderRadius.circular(999),
                                             ),
@@ -545,12 +438,12 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                 children: [
                                                   Icon(Icons.play_arrow_rounded,
                                                       size: 18,
-                                                      color: kReelBlack),
+                                                      color: kReelWhite),
                                                   SizedBox(width: 6),
                                                   Text(
                                                     'Owned · Practice',
                                                     style: TextStyle(
-                                                      color: kReelBlack,
+                                                      color: kReelWhite,
                                                       fontSize: 14,
                                                       fontWeight:
                                                           FontWeight.w800,
@@ -581,7 +474,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                       .symmetric(
                                                       horizontal: 14),
                                                   decoration: BoxDecoration(
-                                                    color: kReelWhite,
+                                                    color: kReelBlack,
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             999),
@@ -603,7 +496,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                         children: [
                                                           NormalSvgIcon(
                                                             svg: svgBuyBag(
-                                                                kReelBlack),
+                                                                kReelWhite),
                                                             size: 16,
                                                           ),
                                                           const SizedBox(
@@ -613,7 +506,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                             maxLines: 1,
                                                             style:
                                                                 const TextStyle(
-                                                              color: kReelBlack,
+                                                              color: kReelWhite,
                                                               fontSize: 14,
                                                               fontWeight:
                                                                   FontWeight
@@ -650,18 +543,18 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                   decoration: BoxDecoration(
                                                     color: heroInCart
                                                         ? const Color(
-                                                            0x337AE582)
+                                                            0x1F2E9E4F)
                                                         : const Color(
-                                                            0x22FFFFFF),
+                                                            0xFFFFFFFF),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             999),
                                                     border: Border.all(
                                                       color: heroInCart
                                                           ? const Color(
-                                                              0xAA7AE582)
+                                                              0xFF2E9E4F)
                                                           : const Color(
-                                                              0x4DFFFFFF),
+                                                              0x26000000),
                                                       width: 1.2,
                                                     ),
                                                   ),
@@ -674,7 +567,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                         children: [
                                                           NormalSvgIcon(
                                                             svg: svgCartBag(
-                                                              kReelWhite,
+                                                              kReelBlack,
                                                               checked:
                                                                   heroInCart,
                                                             ),
@@ -689,7 +582,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                             maxLines: 1,
                                                             style:
                                                                 const TextStyle(
-                                                              color: kReelWhite,
+                                                              color: kReelBlack,
                                                               fontSize: 13.5,
                                                               fontWeight:
                                                                   FontWeight
