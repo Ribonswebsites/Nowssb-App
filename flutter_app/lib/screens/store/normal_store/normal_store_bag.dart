@@ -89,7 +89,7 @@ class NormalCartPage extends StatelessWidget {
                             crossAxisCount: 2,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            mainAxisExtent: 274,
+                            mainAxisExtent: 302,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) {
@@ -254,7 +254,7 @@ class NormalWishlistPage extends StatelessWidget {
                             crossAxisCount: 2,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            mainAxisExtent: 274,
+                            mainAxisExtent: 302,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) {

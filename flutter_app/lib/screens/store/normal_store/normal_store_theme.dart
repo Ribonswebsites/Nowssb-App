@@ -636,6 +636,7 @@ class NormalStoreGridCard extends StatelessWidget {
     required this.onOpen,
     required this.onToggleWish,
     required this.onPrimaryAction,
+    this.onBuy,
     this.meaning = false,
     this.cutout = false,
     this.country,
@@ -660,6 +661,7 @@ class NormalStoreGridCard extends StatelessWidget {
   final VoidCallback onOpen;
   final VoidCallback onToggleWish;
   final VoidCallback onPrimaryAction;
+  final VoidCallback? onBuy;
   final VoidCallback? onSecondaryAction;
   final IconData secondaryIcon;
   final String? centerLabel;
@@ -795,75 +797,187 @@ class NormalStoreGridCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              // Translucent pill action bar with custom Buy/Cart SVG action
-              Container(
-                height: 38,
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0x2EFFFFFF),
-                  borderRadius: BorderRadius.circular(999),
+              if (centerLabel != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  centerLabel!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xAAFFFFFF),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                child: Row(
+              ],
+              // Clear e-commerce action buttons: Buy + Add to Cart (or Cart Buy + Remove, or Owned · Practice)
+              if (onSecondaryAction != null && !owned)
+                Row(
                   children: [
                     AnimatedTapBounce(
-                      onTap: onSecondaryAction ?? onOpen,
+                      onTap: onSecondaryAction!,
                       child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: const BoxDecoration(
-                          color: Color(0x28FFFFFF),
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0x22FFFFFF),
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(0x45FFFFFF),
+                            width: 1,
+                          ),
                         ),
-                        child: Icon(secondaryIcon, size: 16, color: kReelWhite),
+                        child: Icon(secondaryIcon, size: 17, color: kReelWhite),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Expanded(
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Text(
-                              centerLabel ??
-                                  (owned
-                                      ? 'Owned'
-                                      : inCart
-                                          ? 'In cart'
-                                          : priceLabel),
-                              maxLines: 1,
-                              style: const TextStyle(
-                                color: kReelWhite,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
+                      child: AnimatedTapBounce(
+                        key: ValueKey('grid-buy-${word.toLowerCase()}'),
+                        onTap: onBuy ?? onPrimaryAction,
+                        child: Container(
+                          height: 36,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: kReelWhite,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'Buy now',
+                                maxLines: 1,
+                                style: TextStyle(
+                                  color: kReelBlack,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                    AnimatedTapBounce(
-                      onTap: onPrimaryAction,
-                      child: Container(
-                        width: 30,
-                        height: 30,
-                        decoration: const BoxDecoration(
-                          color: kReelWhite,
-                          shape: BoxShape.circle,
+                  ],
+                )
+              else if (owned)
+                AnimatedTapBounce(
+                  key: ValueKey('grid-owned-${word.toLowerCase()}'),
+                  onTap: onOpen,
+                  child: Container(
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: kReelWhite,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.play_arrow_rounded,
+                                size: 16, color: kReelBlack),
+                            SizedBox(width: 4),
+                            Text(
+                              'Owned · Practice',
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: kReelBlack,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
                         ),
-                        child: Center(
-                          child: owned
-                              ? const Icon(Icons.play_arrow_rounded,
-                                  size: 18, color: kReelBlack)
-                              : NormalSvgIcon(
-                                  svg: svgCartBag(kReelBlack, checked: inCart),
-                                  size: 16,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: AnimatedTapBounce(
+                        key: ValueKey('grid-buy-${word.toLowerCase()}'),
+                        onTap: onBuy ?? onOpen,
+                        child: Container(
+                          height: 36,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: kReelWhite,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                'Buy',
+                                maxLines: 1,
+                                style: TextStyle(
+                                  color: kReelBlack,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
                                 ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      flex: 7,
+                      child: AnimatedTapBounce(
+                        key: ValueKey('grid-cart-${word.toLowerCase()}'),
+                        onTap: onPrimaryAction,
+                        child: Container(
+                          height: 36,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: inCart
+                                ? const Color(0x337AE582)
+                                : const Color(0x1EFFFFFF),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: inCart
+                                  ? const Color(0xAA7AE582)
+                                  : const Color(0x45FFFFFF),
+                              width: 1,
+                            ),
+                          ),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  NormalSvgIcon(
+                                    svg: svgCartBag(kReelWhite, checked: inCart),
+                                    size: 13,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    inCart ? 'In Cart' : 'Add to Cart',
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      color: kReelWhite,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
-              ),
             ],
           ),
         ),
@@ -1073,9 +1187,6 @@ class _NormalStoreNotchedTicketState extends State<NormalStoreNotchedTicket>
                         ? Curves.easeOutCubic.transform(
                             ((t - 0.28) / 0.45).clamp(0.0, 1.0))
                         : 0.0;
-                    final burstProgress = _celebrating
-                        ? ((t - 0.22) / 0.78).clamp(0.0, 1.0)
-                        : 0.0;
                     final pillW =
                         constraints.maxWidth - (constraints.maxWidth - 52) * morph;
 
@@ -1085,16 +1196,6 @@ class _NormalStoreNotchedTicketState extends State<NormalStoreNotchedTicket>
                         alignment: Alignment.center,
                         clipBehavior: Clip.none,
                         children: [
-                          if (burstProgress > 0 && burstProgress < 1)
-                            Positioned.fill(
-                              child: IgnorePointer(
-                                child: CustomPaint(
-                                  painter: CheckoutSparkleBurstPainter(
-                                    progress: burstProgress,
-                                  ),
-                                ),
-                              ),
-                            ),
                           GestureDetector(
                             key: const ValueKey('normal-ticket-cta'),
                             onTap: widget.busy ? null : _handleTap,

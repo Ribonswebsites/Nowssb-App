@@ -60,24 +60,6 @@ String svgCartBag(Color color, {bool checked = false}) {
 </svg>''';
 }
 
-/// Crisp 4-point editorial sparkle SVG.
-String svgSparkle(Color color) {
-  final h = _hex(color);
-  return '''
-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" fill="$h"/>
-</svg>''';
-}
-
-/// Crisp 5-point golden star SVG (matching scene_02 floating stars).
-String svgStar(Color color) {
-  final h = _hex(color);
-  return '''
-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M12 2.4L14.8 8.4L21.4 9.2L16.5 13.7L17.8 20.2L12 17L6.2 20.2L7.5 13.7L2.6 9.2L9.2 8.4L12 2.4Z" fill="$h"/>
-</svg>''';
-}
-
 /// Crisp Store Home icon SVG.
 String svgNavStore(Color color) {
   final h = _hex(color);
@@ -230,15 +212,6 @@ class _AnimatedWishlistHeartSvgState extends State<AnimatedWishlistHeartSvg>
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 children: [
-                  if (t > 0 && t < 1)
-                    CustomPaint(
-                      size: Size(widget.size * 2.1, widget.size * 2.1),
-                      painter: _HeartBurstPainter(
-                        progress: t,
-                        ringColor: widget.activeColor,
-                        sparkleColor: widget.burstColor,
-                      ),
-                    ),
                   Transform.scale(
                     scale: scale,
                     child: NormalSvgIcon(
@@ -255,46 +228,6 @@ class _AnimatedWishlistHeartSvgState extends State<AnimatedWishlistHeartSvg>
     );
   }
 }
-
-class _HeartBurstPainter extends CustomPainter {
-  const _HeartBurstPainter({
-    required this.progress,
-    required this.ringColor,
-    required this.sparkleColor,
-  });
-
-  final double progress;
-  final Color ringColor;
-  final Color sparkleColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final maxR = size.width * 0.48;
-    final fade = (1.0 - progress).clamp(0.0, 1.0);
-
-    // Expanding burst ring
-    final ringPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0 * fade
-      ..color = ringColor.withValues(alpha: 0.65 * fade);
-    canvas.drawCircle(center, maxR * (0.35 + progress * 0.65), ringPaint);
-
-    // 6 radiating sparkle dots
-    final dotPaint = Paint()..color = sparkleColor.withValues(alpha: 0.9 * fade);
-    for (int i = 0; i < 6; i++) {
-      final a = (i * math.pi / 3) - math.pi / 6;
-      final dist = maxR * (0.45 + progress * 0.65);
-      final p = center + Offset(math.cos(a) * dist, math.sin(a) * dist);
-      canvas.drawCircle(p, 2.3 * fade + 0.6, dotPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_HeartBurstPainter old) => old.progress != progress;
-}
-
-// ── Animated Tap-Bounce Wrapper for Buy / Cart SVG buttons ──────────────────
 
 class AnimatedTapBounce extends StatefulWidget {
   const AnimatedTapBounce({
@@ -406,189 +339,6 @@ class _GentleFloatWidgetState extends State<GentleFloatWidget>
         );
       },
       child: widget.child,
-    );
-  }
-}
-
-// ── Floating Golden Star Arc (matching reel scene_02_008.92s.jpg) ───────────
-
-class FloatingSparkleArc extends StatefulWidget {
-  const FloatingSparkleArc({
-    super.key,
-    this.color = const Color(0xFFE7A93B),
-  });
-
-  final Color color;
-
-  @override
-  State<FloatingSparkleArc> createState() => _FloatingSparkleArcState();
-}
-
-class _FloatingSparkleArcState extends State<FloatingSparkleArc>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2800),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const spots = [
-      (Offset(-10, 12), 10.0, 0.0),
-      (Offset(4, -6), 12.0, 0.2),
-      (Offset(23, -12), 13.0, 0.4),
-      (Offset(42, -5), 11.0, 0.6),
-      (Offset(53, 12), 9.5, 0.8),
-    ];
-    return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _ctrl,
-        builder: (context, _) {
-          return SizedBox(
-            width: 60,
-            height: 28,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                for (final (offset, size, delay) in spots)
-                  Positioned(
-                    left: offset.dx,
-                    top: offset.dy +
-                        math.sin((_ctrl.value + delay) * 2 * math.pi) * 2.5,
-                    child: Opacity(
-                      opacity: 0.65 +
-                          0.35 *
-                              (0.5 +
-                                  0.5 *
-                                      math.sin(
-                                          (_ctrl.value + delay) * 2 * math.pi)),
-                      child: Transform.scale(
-                        scale: 0.85 +
-                            0.2 *
-                                (0.5 +
-                                    0.5 *
-                                        math.cos((_ctrl.value + delay) *
-                                            2 *
-                                            math.pi)),
-                        child: NormalSvgIcon(
-                          svg: svgStar(widget.color),
-                          size: size,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ── Ambient Floating Hero Sparkles (Store Home & Word Detail) ───────────────
-
-class FloatingHeroSparkles extends StatefulWidget {
-  const FloatingHeroSparkles({
-    super.key,
-    this.color = const Color(0xFFDCEFD8),
-  });
-
-  final Color color;
-
-  @override
-  State<FloatingHeroSparkles> createState() => _FloatingHeroSparklesState();
-}
-
-class _FloatingHeroSparklesState extends State<FloatingHeroSparkles>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3600),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _ctrl,
-        builder: (context, _) {
-          final p = _ctrl.value * 2 * math.pi;
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: 22,
-                top: 24 + math.sin(p) * 5,
-                child: Opacity(
-                  opacity: 0.45 + 0.35 * (0.5 + 0.5 * math.sin(p)),
-                  child: NormalSvgIcon(
-                    svg: svgSparkle(widget.color),
-                    size: 16,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 26,
-                top: 14 + math.cos(p + 1.1) * 5,
-                child: Opacity(
-                  opacity: 0.5 + 0.35 * (0.5 + 0.5 * math.cos(p + 1.1)),
-                  child: NormalSvgIcon(
-                    svg: svgSparkle(const Color(0xFFFFD166)),
-                    size: 13,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 18,
-                bottom: 22 + math.sin(p + 2.2) * 4,
-                child: Opacity(
-                  opacity: 0.4 + 0.35 * (0.5 + 0.5 * math.sin(p + 2.2)),
-                  child: NormalSvgIcon(
-                    svg: svgSparkle(widget.color),
-                    size: 18,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 34,
-                bottom: 18 + math.cos(p + 0.6) * 4,
-                child: Opacity(
-                  opacity: 0.35 + 0.35 * (0.5 + 0.5 * math.cos(p + 0.6)),
-                  child: NormalSvgIcon(
-                    svg: svgStar(const Color(0xFFFFD166)),
-                    size: 11,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
     );
   }
 }
@@ -720,55 +470,6 @@ class _CheckStrokePainter extends CustomPainter {
   bool shouldRepaint(_CheckStrokePainter old) =>
       old.progress != progress || old.color != color;
 }
-
-class CheckoutSparkleBurstPainter extends CustomPainter {
-  const CheckoutSparkleBurstPainter({required this.progress});
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final t = progress.clamp(0.0, 1.0);
-    if (t <= 0 || t >= 1) return;
-    final fade = (1.0 - t).clamp(0.0, 1.0);
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-
-    const colors = [
-      Color(0xFFFFD166),
-      Color(0xFFA84C21),
-      Color(0xFF4ADE80),
-      Color(0xFFFFFFFF),
-      Color(0xFFF3C3A3),
-    ];
-
-    for (int i = 0; i < 12; i++) {
-      final angle = (i / 12.0) * 2 * math.pi + 0.2;
-      final dist = 24 + t * (48 + (i % 3) * 14);
-      final pos = Offset(cx + math.cos(angle) * dist, cy + math.sin(angle) * dist);
-      final paint = Paint()..color = colors[i % colors.length].withValues(alpha: fade);
-      if (i.isEven) {
-        canvas.drawCircle(pos, 3.8 * fade + 1.0, paint);
-      } else {
-        final r = 4.5 * fade + 1.2;
-        final star = Path()
-          ..moveTo(pos.dx, pos.dy - r)
-          ..lineTo(pos.dx + r * 0.35, pos.dy - r * 0.35)
-          ..lineTo(pos.dx + r, pos.dy)
-          ..lineTo(pos.dx + r * 0.35, pos.dy + r * 0.35)
-          ..lineTo(pos.dx, pos.dy + r)
-          ..lineTo(pos.dx - r * 0.35, pos.dy + r * 0.35)
-          ..lineTo(pos.dx - r, pos.dy)
-          ..lineTo(pos.dx - r * 0.35, pos.dy - r * 0.35)
-          ..close();
-        canvas.drawPath(star, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(CheckoutSparkleBurstPainter old) => old.progress != progress;
-}
-
 
 // ── Country Flag SVGs (all countries in word_origin.dart) ────────────────────
 
@@ -1300,7 +1001,8 @@ String svgCategoryEmblem(WordCategoryKind kind, Color accent) {
     case WordCategoryKind.sacred:
       return '''
 <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M16 4L19.6 12.4L28 16L19.6 19.6L16 28L12.4 19.6L4 16L12.4 12.4L16 4Z" fill="$h" fill-opacity="0.2" stroke="$h" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="10.5" fill="$h" fill-opacity="0.16" stroke="$h" stroke-width="1.6"/>
+  <circle cx="16" cy="16" r="7.2" stroke="$h" stroke-width="1.3" stroke-opacity="0.65"/>
   <circle cx="16" cy="16" r="4.5" stroke="$h" stroke-width="1.5"/>
   <circle cx="16" cy="16" r="1.8" fill="#FFFFFF"/>
 </svg>''';
@@ -1343,9 +1045,8 @@ String svgCategoryEmblem(WordCategoryKind kind, Color accent) {
   }
 }
 
-/// Animated Category SVG medallion with rotating orbital ring and gentle
-/// breathing pulse, placed on the RIGHT side of headers, heroes, and cards.
-class AnimatedCategorySvg extends StatefulWidget {
+/// Static Category SVG medallion placed on the RIGHT side of headers, heroes, and cards.
+class AnimatedCategorySvg extends StatelessWidget {
   const AnimatedCategorySvg({
     super.key,
     required this.word,
@@ -1362,209 +1063,76 @@ class AnimatedCategorySvg extends StatefulWidget {
   final bool showLabel;
 
   @override
-  State<AnimatedCategorySvg> createState() => _AnimatedCategorySvgState();
-}
-
-class _AnimatedCategorySvgState extends State<AnimatedCategorySvg>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 5200),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final info = wordCategoryFor(widget.word, widget.root);
-    final disableAnim = MediaQuery.disableAnimationsOf(context);
+    final info = wordCategoryFor(word, root);
     final svg = svgCategoryEmblem(info.kind, info.accent);
 
-    Widget buildOrb(double t) {
-      final pulse = disableAnim ? 0.5 : (0.5 + 0.5 * math.sin(t * math.pi * 2));
-      final angle = disableAnim ? 0.0 : t * math.pi * 2;
-      final iconScale = 0.94 + pulse * 0.1;
-
-      if (widget.compact) {
-        return Container(
-          width: widget.size,
-          height: widget.size,
-          decoration: BoxDecoration(
-            color: info.accent.withValues(alpha: 0.12 + pulse * 0.06),
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(
-              color: info.accent.withValues(alpha: 0.36 + pulse * 0.18),
-              width: 0.9,
-            ),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Transform.rotate(
-                angle: angle,
-                child: CustomPaint(
-                  size: Size.square(widget.size - 4),
-                  painter: _OrbitalRingPainter(
-                    color: info.accent.withValues(alpha: 0.45),
-                    strokeWidth: 1.0,
-                  ),
-                ),
-              ),
-              Transform.scale(
-                scale: iconScale,
-                child: SvgPicture.string(
-                  svg,
-                  width: widget.size * 0.62,
-                  height: widget.size * 0.62,
-                ),
-              ),
-            ],
-          ),
-        );
-      }
-
+    if (compact) {
       return Container(
-        padding: EdgeInsets.fromLTRB(
-          8,
-          8,
-          8,
-          widget.showLabel ? 6 : 8,
-        ),
+        width: size,
+        height: size,
         decoration: BoxDecoration(
-          color: const Color(0xFF15161B),
-          borderRadius: BorderRadius.circular(18),
+          color: info.accent.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(11),
           border: Border.all(
-            color: info.accent.withValues(alpha: 0.34 + pulse * 0.16),
-            width: 1.0,
+            color: info.accent.withValues(alpha: 0.42),
+            width: 0.9,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: info.accent.withValues(alpha: 0.14 + pulse * 0.1),
-              blurRadius: 16,
-              spreadRadius: 0.5,
-            ),
-          ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: widget.size,
-              height: widget.size,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Soft radial glow behind vector
-                  Container(
-                    width: widget.size * 0.82,
-                    height: widget.size * 0.82,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          info.accent.withValues(alpha: 0.22 + pulse * 0.12),
-                          info.accent.withValues(alpha: 0.0),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Rotating precision orbital arc
-                  Transform.rotate(
-                    angle: angle,
-                    child: CustomPaint(
-                      size: Size.square(widget.size),
-                      painter: _OrbitalRingPainter(
-                        color: info.accent.withValues(alpha: 0.62),
-                        strokeWidth: 1.25,
-                      ),
-                    ),
-                  ),
-                  // Gently pulsing bespoke category SVG
-                  Transform.scale(
-                    scale: iconScale,
-                    child: SvgPicture.string(
-                      svg,
-                      width: widget.size * 0.56,
-                      height: widget.size * 0.56,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (widget.showLabel) ...[
-              const SizedBox(height: 4),
-              Text(
-                info.shortLabel,
-                maxLines: 1,
-                style: TextStyle(
-                  color: info.accent,
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                ),
-              ),
-            ],
-          ],
+        child: Center(
+          child: SvgPicture.string(
+            svg,
+            width: size * 0.62,
+            height: size * 0.62,
+          ),
         ),
       );
     }
 
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (_, __) => buildOrb(_ctrl.value),
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        8,
+        8,
+        8,
+        showLabel ? 6 : 8,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF15161B),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: info.accent.withValues(alpha: 0.38),
+          width: 1.0,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: size,
+            height: size,
+            child: Center(
+              child: SvgPicture.string(
+                svg,
+                width: size * 0.58,
+                height: size * 0.58,
+              ),
+            ),
+          ),
+          if (showLabel) ...[
+            const SizedBox(height: 4),
+            Text(
+              info.shortLabel,
+              maxLines: 1,
+              style: TextStyle(
+                color: info.accent,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.1,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
-}
-
-class _OrbitalRingPainter extends CustomPainter {
-  const _OrbitalRingPainter({
-    required this.color,
-    required this.strokeWidth,
-  });
-
-  final Color color;
-  final double strokeWidth;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = (math.min(size.width, size.height) - strokeWidth) / 2;
-    final c = Offset(size.width / 2, size.height / 2);
-    final rect = Rect.fromCircle(center: c, radius: r);
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawArc(rect, -math.pi * 0.35, math.pi * 0.75, false, paint);
-    canvas.drawArc(
-      rect,
-      math.pi * 0.75,
-      math.pi * 0.45,
-      false,
-      paint..color = color.withValues(alpha: color.a * 0.5),
-    );
-
-    final dotPaint = Paint()..color = const Color(0xE6FFFFFF);
-    final dotAngle = -math.pi * 0.35;
-    canvas.drawCircle(
-      Offset(c.dx + r * math.cos(dotAngle), c.dy + r * math.sin(dotAngle)),
-      strokeWidth * 1.1,
-      dotPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_OrbitalRingPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
 }

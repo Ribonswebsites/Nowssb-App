@@ -132,15 +132,29 @@ void main() {
       'nwsb_terms_ebooks': '1',
     });
     await CartBag.instance.load();
+    for (final it in List.of(CartBag.instance.cart)) {
+      await CartBag.instance.removeCart(it.id);
+    }
+    for (final it in List.of(CartBag.instance.wishlist)) {
+      await CartBag.instance.removeWishlist(it.id);
+    }
     Entitlements.instance.debugSet(uid: 'u-test', owned: {});
   });
 
-  testWidgets('01: Normal Store Home (radial green hero, floating sparkles, SVGs, sliding nav, zero video)', (t) async {
+  testWidgets('01: Normal Store Home (obsidian hero, Buy & Add to Cart, zero star animations, zero video)', (t) async {
     await _pumpNormal(t, const StoreScreen());
     expect(find.byType(NormalStoreHomeScreen), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
     expect(find.byType(SvgPicture), findsWidgets);
-    expect(find.byType(FloatingSparkleArc), findsOneWidget);
+    expect(find.byKey(const ValueKey('normal-store-cart-btn')), findsOneWidget);
+    expect(find.byKey(const ValueKey('normal-hero-buy')), findsOneWidget);
+    expect(find.byKey(const ValueKey('normal-hero-cart')), findsOneWidget);
+    expect(find.byKey(const ValueKey('normal-featured-buy')), findsOneWidget);
+    expect(find.byKey(const ValueKey('normal-featured-cart')), findsOneWidget);
+    expect(find.textContaining('Buy now'), findsWidgets);
+    expect(find.text('Add to Cart'), findsWidgets);
+    expect(find.textContaining('Google Play'), findsNothing);
+    expect(find.textContaining('Apple'), findsNothing);
     expect(find.byKey(const ValueKey('normal-store-hero')), findsOneWidget);
     expect(find.byType(CountryFlagVerticalStripe), findsNothing);
     expect(find.byKey(const ValueKey('store-search-bar')), findsOneWidget);
@@ -161,6 +175,31 @@ void main() {
     expect(find.text('EXPLORE STORE'), findsOneWidget);
     expect(t.takeException(), isNull);
     await _cap(t, '01_store_home');
+
+    // Tap Hero Add to Cart -> adds to real CartBag and flips label to In Cart
+    await t.tap(find.byKey(const ValueKey('normal-hero-cart')));
+    await t.pump(const Duration(milliseconds: 220));
+    expect(CartBag.instance.cart.length, 1);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('normal-hero-cart')),
+        matching: find.text('In Cart'),
+      ),
+      findsOneWidget,
+    );
+
+    // Tap again -> removes from CartBag
+    await t.tap(find.byKey(const ValueKey('normal-hero-cart')));
+    await t.pump(const Duration(milliseconds: 220));
+    expect(CartBag.instance.cart.length, 0);
+
+    // Tap Hero Buy now -> navigates to CheckoutPage
+    await t.tap(find.byKey(const ValueKey('normal-hero-buy')));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(CheckoutPage), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('02-04: Normal Store Word Detail (clean hero, tabs, flip card, warm map, Discover card, zero video)', (t) async {
@@ -185,13 +224,26 @@ void main() {
     expect(find.text('Includes'), findsOneWidget);
     expect(find.text('All 3 stages'), findsWidgets);
     expect(find.textContaining('Google Play'), findsNothing);
+    expect(find.textContaining('Apple'), findsNothing);
+    expect(find.byKey(const ValueKey('normal-detail-buy')), findsOneWidget);
+    expect(find.byKey(const ValueKey('normal-detail-cart')), findsOneWidget);
+    expect(find.byKey(const ValueKey('word-detail-cart-btn')), findsOneWidget);
     expect(find.byKey(const ValueKey('word-wish')), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-detail-tabs')), findsOneWidget);
     expect(find.text('Meaning'), findsOneWidget);
     expect(find.text('Listen'), findsOneWidget);
     expect(find.text('Practice'), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _cap(t, '02_word_detail_top');
+    await _cap(t, '02_word_detail');
+
+    // Toggle Add to Cart <-> In Cart on Word Detail
+    await t.tap(find.byKey(const ValueKey('normal-detail-cart')));
+    await t.pump(const Duration(milliseconds: 220));
+    expect(CartBag.instance.inCart('word:ohayo'), isTrue);
+    expect(find.text('In Cart'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('normal-detail-cart')));
+    await t.pump(const Duration(milliseconds: 220));
+    expect(CartBag.instance.inCart('word:ohayo'), isFalse);
 
     // Switch tab to Listen & back to Meaning
     await t.tap(find.text('Listen'));
@@ -254,8 +306,20 @@ void main() {
     expect(countryFlagColors('Azerbaijan').length, 3);
     expect(countryFlagColors('Japan').length, 3);
     expect(countryFlagColors('India').length, 3);
+    expect(find.text('Buy'), findsWidgets);
+    expect(find.text('Add to Cart'), findsWidgets);
+    expect(find.textContaining('Google Play'), findsNothing);
+    expect(find.textContaining('Apple'), findsNothing);
     expect(t.takeException(), isNull);
-    await _cap(t, '05_word_store_grid_search_filter');
+    await _cap(t, '03_word_store_grid');
+
+    // Tap first grid card Add to Cart -> updates real CartBag
+    final firstCart = find.text('Add to Cart').first;
+    await t.tap(firstCart);
+    await t.pump(const Duration(milliseconds: 220));
+    expect(CartBag.instance.cart.isNotEmpty, isTrue);
+    expect(find.text('In Cart'), findsWidgets);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('06-07: Normal Cart renders notched green ticket and plays Checkout celebration animation', (t) async {
@@ -375,8 +439,23 @@ void main() {
     }
     expect(find.byType(NormalWordStoreScreen), findsNothing);
     expect(find.byType(UncroppedStoreMarkBox), findsWidgets);
+    expect(find.textContaining('Google Play'), findsNothing);
+    expect(find.textContaining('Apple'), findsNothing);
     expect(t.takeException(), isNull);
-    await _cap(t, '06_dark_store_home');
+    await _cap(t, '04_dark_store_home');
+  });
+
+  testWidgets('09: Zero overflow at 360px width & 1.3x text scale across Store Home, Word Detail, and Word Store grid', (t) async {
+    for (final page in <Widget>[
+      const StoreScreen(),
+      _ohayo,
+      const WordAtelierScreen(),
+    ]) {
+      await _pumpNormal(t, page, width: 360, height: 800, scale: 1.3);
+      expect(t.takeException(), isNull);
+      expect(find.textContaining('Google Play'), findsNothing);
+      expect(find.textContaining('Apple'), findsNothing);
+    }
   });
 }
 

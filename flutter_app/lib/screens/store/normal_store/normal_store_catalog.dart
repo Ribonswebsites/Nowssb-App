@@ -158,7 +158,7 @@ class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
                             crossAxisCount: 2,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            mainAxisExtent: 274,
+                            mainAxisExtent: 302,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) {
@@ -204,6 +204,10 @@ class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
                                   } else {
                                     CartBag.instance.addWishlist(bagItem);
                                   }
+                                },
+                                onBuy: () {
+                                  AppHaptics.selection();
+                                  storeBuyNow(context, bagItem);
                                 },
                                 onPrimaryAction: () {
                                   AppHaptics.selection();
@@ -420,7 +424,7 @@ class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
                             crossAxisCount: 2,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            mainAxisExtent: 274,
+                            mainAxisExtent: 302,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) {
@@ -461,6 +465,10 @@ class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
                                   } else {
                                     CartBag.instance.addWishlist(bagItem);
                                   }
+                                },
+                                onBuy: () {
+                                  AppHaptics.selection();
+                                  storeBuyNow(context, bagItem);
                                 },
                                 onPrimaryAction: () {
                                   AppHaptics.selection();
@@ -559,7 +567,7 @@ class NormalEbooksStoreScreen extends StatelessWidget {
                           crossAxisCount: 2,
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
-                          mainAxisExtent: 274,
+                          mainAxisExtent: 302,
                         ),
                         delegate: SliverChildBuilderDelegate(
                           (context, i) {

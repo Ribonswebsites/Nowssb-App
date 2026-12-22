@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import '../../../data/app_haptics.dart';
 import '../../../data/cart_bag.dart';
+import '../cart_pages.dart';
 import '../../../data/content.dart';
 import '../../../data/word_origin.dart';
 import '../../../features/stage_practice/stage_pack.dart';
@@ -238,6 +239,59 @@ class _NormalStoreWordDetailScreenState
                                           ],
                                         ),
                                       ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        NormalStoreCircleButton(
+                                          key: const ValueKey(
+                                              'word-detail-cart-btn'),
+                                          icon: Icons.shopping_bag_outlined,
+                                          dark: true,
+                                          semanticLabel: 'Cart',
+                                          onTap: () => Navigator.of(context)
+                                              .push(MaterialPageRoute<void>(
+                                                  builder: (_) =>
+                                                      const CartPage())),
+                                          child: NormalSvgIcon(
+                                            svg: svgCartBag(
+                                              kReelWhite,
+                                              checked: CartBag
+                                                  .instance.cart.isNotEmpty,
+                                            ),
+                                            size: 18,
+                                          ),
+                                        ),
+                                        if (CartBag.instance.cart.isNotEmpty)
+                                          Positioned(
+                                            right: -2,
+                                            top: -2,
+                                            child: Container(
+                                              constraints: const BoxConstraints(
+                                                minWidth: 18,
+                                                minHeight: 18,
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 4),
+                                              decoration: const BoxDecoration(
+                                                color: kReelWhite,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  '${CartBag.instance.cart.length}',
+                                                  style: const TextStyle(
+                                                    color: kReelBlack,
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w800,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                     const SizedBox(width: 8),
                                     AnimatedContainer(
@@ -496,6 +550,135 @@ class _NormalStoreWordDetailScreenState
                                 ),
                                 const SizedBox(height: 12),
 
+                                // Crisp SVG action buttons: Buy now + Add to Cart
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: AnimatedTapBounce(
+                                        key: const ValueKey(
+                                            'normal-detail-buy'),
+                                        onTap: widget.open
+                                            ? widget.onOpenOwned
+                                            : widget.onBuy,
+                                        child: Container(
+                                          height: 52,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 14),
+                                          decoration: BoxDecoration(
+                                            color: kReelWhite,
+                                            borderRadius:
+                                                BorderRadius.circular(999),
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: Color(0x22000000),
+                                                blurRadius: 14,
+                                                offset: Offset(0, 5),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Center(
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  NormalSvgIcon(
+                                                    svg: svgBuyBag(kReelBlack),
+                                                    size: 19,
+                                                  ),
+                                                  const SizedBox(width: 7),
+                                                  Text(
+                                                    widget.open
+                                                        ? 'Owned · Practice'
+                                                        : 'Buy now · $priceText',
+                                                    maxLines: 1,
+                                                    style: const TextStyle(
+                                                      color: kReelBlack,
+                                                      fontSize: 14.5,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    if (!widget.open) ...[
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: AnimatedTapBounce(
+                                          key: const ValueKey(
+                                              'normal-detail-cart'),
+                                          onTap: () {
+                                            AppHaptics.selection();
+                                            if (inCart) {
+                                              CartBag.instance
+                                                  .removeCart(widget.itemId);
+                                            } else {
+                                              widget.onAddToCart();
+                                            }
+                                          },
+                                          child: Container(
+                                            height: 52,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 14),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFF1C1C22),
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
+                                              border: Border.all(
+                                                color: const Color(0x38FFFFFF),
+                                              ),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: Color(0x28000000),
+                                                  blurRadius: 14,
+                                                  offset: Offset(0, 5),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Center(
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    NormalSvgIcon(
+                                                      svg: svgCartBag(
+                                                        kReelWhite,
+                                                        checked: inCart,
+                                                      ),
+                                                      size: 19,
+                                                    ),
+                                                    const SizedBox(width: 7),
+                                                    Text(
+                                                      inCart
+                                                          ? 'In Cart'
+                                                          : 'Add to Cart',
+                                                      maxLines: 1,
+                                                      style: const TextStyle(
+                                                        color: kReelWhite,
+                                                        fontSize: 14.5,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+
                                 // Meaning / Listen / Practice mode tabs
                                 Row(
                                   key: const ValueKey('normal-detail-tabs'),
@@ -615,125 +798,6 @@ class _NormalStoreWordDetailScreenState
                                 ),
                                 const SizedBox(height: 12),
 
-                                // Crisp SVG action buttons: Buy now + Add to Cart
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: AnimatedTapBounce(
-                                        key: const ValueKey(
-                                            'normal-detail-buy'),
-                                        onTap: widget.open
-                                            ? widget.onOpenOwned
-                                            : widget.onBuy,
-                                        child: Container(
-                                          height: 52,
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 14),
-                                          decoration: BoxDecoration(
-                                            color: kReelWhite,
-                                            borderRadius:
-                                                BorderRadius.circular(999),
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                color: Color(0x22000000),
-                                                blurRadius: 14,
-                                                offset: Offset(0, 5),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Center(
-                                            child: FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  NormalSvgIcon(
-                                                    svg: svgBuyBag(kReelBlack),
-                                                    size: 19,
-                                                  ),
-                                                  const SizedBox(width: 7),
-                                                  Text(
-                                                    widget.open
-                                                        ? 'Open in Library'
-                                                        : 'Buy now · $priceText',
-                                                    maxLines: 1,
-                                                    style: const TextStyle(
-                                                      color: kReelBlack,
-                                                      fontSize: 14.5,
-                                                      fontWeight:
-                                                          FontWeight.w800,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    if (!widget.open) ...[
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: AnimatedTapBounce(
-                                          key: const ValueKey(
-                                              'normal-detail-cart'),
-                                          onTap: widget.onAddToCart,
-                                          child: Container(
-                                            height: 52,
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 14),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFF1C1C22),
-                                              borderRadius:
-                                                  BorderRadius.circular(999),
-                                              border: Border.all(
-                                                color: const Color(0x38FFFFFF),
-                                              ),
-                                              boxShadow: const [
-                                                BoxShadow(
-                                                  color: Color(0x28000000),
-                                                  blurRadius: 14,
-                                                  offset: Offset(0, 5),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Center(
-                                              child: FittedBox(
-                                                fit: BoxFit.scaleDown,
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    NormalSvgIcon(
-                                                      svg: svgCartBag(
-                                                        kReelWhite,
-                                                        checked: inCart,
-                                                      ),
-                                                      size: 19,
-                                                    ),
-                                                    const SizedBox(width: 7),
-                                                    Text(
-                                                      inCart
-                                                          ? 'In Cart'
-                                                          : 'Add to Cart',
-                                                      maxLines: 1,
-                                                      style: const TextStyle(
-                                                        color: kReelWhite,
-                                                        fontSize: 14.5,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
                                 const SizedBox(height: 22),
 
                                 // Refined Warm Editorial Origin & Map Card
@@ -1570,7 +1634,7 @@ class _DiscoverEditorialCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            open ? 'Open' : 'Buy now',
+                            open ? 'Owned · Practice' : 'Buy now',
                             style: const TextStyle(
                               color: kReelBlack,
                               fontSize: 13.5,

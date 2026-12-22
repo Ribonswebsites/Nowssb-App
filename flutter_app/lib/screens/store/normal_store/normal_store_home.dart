@@ -2,11 +2,11 @@
 /// DhK882ltxsf (Frame 1 / scene_01 & scene_02):
 ///   · Radial-lit deep forest green (#17402D) rounded-bottom top hero, ZERO video.
 ///   · Minimal top bar (translucent back + See all >), gently floating featured
-///     word showcase with soft shadow & ambient SVG sparkles, crisp condensed
+///     word showcase with 3-card stacked deck, crisp condensed
 ///     Anton display title, and pure white price pill with Buy Bag SVG.
 ///   · Solid off-white (#F4F4F2) lower canvas with featured word pill row,
 ///     black '+ Word Store' and white 'Meaning Store' SVG pills, EXPLORE STORE
-///     2-column white cards with animated floating golden star SVG arc, and
+///     2-column white cards with clean icons, and
 ///     floating white pill bottom nav bar with sliding black active pill.
 library;
 
@@ -24,6 +24,8 @@ import '../cart_pages.dart';
 import '../ebooks_store.dart';
 import '../meaning_store.dart';
 import '../product_detail.dart';
+import '../../../data/app_haptics.dart';
+import '../store_actions.dart';
 import '../store_art.dart';
 import '../store_cards.dart' show StoreNetImage;
 import '../store_word_page.dart' show storeWordFrontPicture, storeWordPicture;
@@ -138,8 +140,33 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
             final heroCat = wordCategoryFor(hero.word, hero.root);
             final heroOrigin = wordOriginFor(hero.word, hero.root);
             final secondOrigin = wordOriginFor(second.word, second.root);
-            final heroPrice = _priceLabel('word:${hero.word.toLowerCase()}');
-            final secondPrice = _priceLabel('word:${second.word.toLowerCase()}');
+            final heroId = 'word:${hero.word.toLowerCase()}';
+            final heroRawPrice = StorePrices.instance.priceFor(heroId);
+            final heroOwned =
+                Entitlements.instance.ownsOrIncluded(heroId, price: heroRawPrice);
+            final heroInCart = CartBag.instance.inCart(heroId);
+            final heroBagItem = wordBagItem(
+              name: hero.word,
+              root: hero.root,
+              img: heroPic,
+              price: heroRawPrice,
+            );
+            final secondId = 'word:${second.word.toLowerCase()}';
+            final secondRawPrice = StorePrices.instance.priceFor(secondId);
+            final secondOwned = Entitlements.instance
+                .ownsOrIncluded(secondId, price: secondRawPrice);
+            final secondInCart = CartBag.instance.inCart(secondId);
+            final secondBagItem = wordBagItem(
+              name: second.word,
+              root: second.root,
+              img: secondPic,
+              price: secondRawPrice,
+            );
+            final heroPrice = _priceLabel(heroId);
+            final secondPrice = _priceLabel(secondId);
+            final hasFilter = _query.trim().isNotEmpty || _filter != 'All';
+            final filteredEntries =
+                hasFilter ? entries.where(_matches).toList() : const <RmWordEntry>[];
             final wordCount = entries.length;
             final cartCount = CartBag.instance.cart.length;
             final wishCount = CartBag.instance.wishlist.length;
@@ -309,6 +336,60 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                               size: 17,
                                             ),
                                           ),
+                                          const SizedBox(width: 6),
+                                          Stack(
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              NormalStoreCircleButton(
+                                                key: const ValueKey(
+                                                    'normal-store-cart-btn'),
+                                                icon: Icons.shopping_bag_outlined,
+                                                dark: true,
+                                                semanticLabel: 'Cart',
+                                                onTap: () => _push(
+                                                    context, const CartPage()),
+                                                child: NormalSvgIcon(
+                                                  svg: svgCartBag(
+                                                    kReelWhite,
+                                                    checked: cartCount > 0,
+                                                  ),
+                                                  size: 17,
+                                                ),
+                                              ),
+                                              if (cartCount > 0)
+                                                Positioned(
+                                                  right: -2,
+                                                  top: -2,
+                                                  child: Container(
+                                                    constraints:
+                                                        const BoxConstraints(
+                                                      minWidth: 18,
+                                                      minHeight: 18,
+                                                    ),
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal: 4,
+                                                    ),
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                      color: kReelWhite,
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                    child: Center(
+                                                      child: Text(
+                                                        '$cartCount',
+                                                        style: const TextStyle(
+                                                          color: kReelBlack,
+                                                          fontSize: 10,
+                                                          fontWeight:
+                                                              FontWeight.w800,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
                                         ],
                                       ),
                                       const SizedBox(height: 12),
@@ -443,89 +524,34 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                       ),
                                       const SizedBox(height: 12),
 
-                                      // Bottom telemetry + crisp white price CTA row
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 10,
-                                                vertical: 9,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFF16171C),
-                                                borderRadius:
-                                                    BorderRadius.circular(16),
-                                                border: Border.all(
-                                                  color:
-                                                      const Color(0x24FFFFFF),
-                                                ),
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  const Icon(
-                                                    Icons.layers_rounded,
-                                                    size: 14,
-                                                    color: kReelWarmCream,
-                                                  ),
-                                                  const SizedBox(width: 6),
-                                                  Expanded(
-                                                    child: Text(
-                                                      'All 3 stages · ${heroOrigin.capital}',
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: const TextStyle(
-                                                        color:
-                                                            Color(0xD9FFFFFF),
-                                                        fontSize: 11.5,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
+                                      // Prominent Buy now + Add to Cart action row (or Owned · Practice)
+                                      if (heroOwned)
+                                        AnimatedTapBounce(
+                                          key: const ValueKey(
+                                              'normal-hero-owned'),
+                                          onTap: () => _openWord(context, hero),
+                                          child: Container(
+                                            height: 46,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 18),
+                                            decoration: BoxDecoration(
+                                              color: kReelWhite,
+                                              borderRadius:
+                                                  BorderRadius.circular(999),
                                             ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          AnimatedTapBounce(
-                                            onTap: () =>
-                                                _openWord(context, hero),
-                                            child: Container(
-                                              key: const ValueKey(
-                                                  'normal-hero-price-pill'),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 20,
-                                                vertical: 11,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: kReelWhite,
-                                                borderRadius:
-                                                    BorderRadius.circular(999),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: Color(0x2E000000),
-                                                    blurRadius: 14,
-                                                    offset: Offset(0, 5),
-                                                  ),
-                                                ],
-                                              ),
+                                            child: const Center(
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  NormalSvgIcon(
-                                                    svg: svgBuyBag(kReelBlack),
-                                                    size: 16,
-                                                  ),
-                                                  const SizedBox(width: 7),
+                                                  Icon(Icons.play_arrow_rounded,
+                                                      size: 18,
+                                                      color: kReelBlack),
+                                                  SizedBox(width: 6),
                                                   Text(
-                                                    heroPrice,
-                                                    style: const TextStyle(
+                                                    'Owned · Practice',
+                                                    style: TextStyle(
                                                       color: kReelBlack,
-                                                      fontSize: 15,
+                                                      fontSize: 14,
                                                       fontWeight:
                                                           FontWeight.w800,
                                                     ),
@@ -534,8 +560,151 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                               ),
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                        )
+                                      else
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: AnimatedTapBounce(
+                                                key: const ValueKey(
+                                                    'normal-hero-buy'),
+                                                onTap: () {
+                                                  AppHaptics.selection();
+                                                  storeBuyNow(
+                                                      context, heroBagItem);
+                                                },
+                                                child: Container(
+                                                  key: const ValueKey(
+                                                      'normal-hero-price-pill'),
+                                                  height: 46,
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 14),
+                                                  decoration: BoxDecoration(
+                                                    color: kReelWhite,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            999),
+                                                    boxShadow: const [
+                                                      BoxShadow(
+                                                        color:
+                                                            Color(0x2E000000),
+                                                        blurRadius: 14,
+                                                        offset: Offset(0, 5),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  child: Center(
+                                                    child: FittedBox(
+                                                      fit: BoxFit.scaleDown,
+                                                      child: Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          NormalSvgIcon(
+                                                            svg: svgBuyBag(
+                                                                kReelBlack),
+                                                            size: 16,
+                                                          ),
+                                                          const SizedBox(
+                                                              width: 6),
+                                                          Text(
+                                                            'Buy now · $heroPrice',
+                                                            maxLines: 1,
+                                                            style:
+                                                                const TextStyle(
+                                                              color: kReelBlack,
+                                                              fontSize: 14,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w800,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: AnimatedTapBounce(
+                                                key: const ValueKey(
+                                                    'normal-hero-cart'),
+                                                onTap: () {
+                                                  AppHaptics.selection();
+                                                  if (heroInCart) {
+                                                    CartBag.instance
+                                                        .removeCart(heroId);
+                                                  } else {
+                                                    storeAddToCart(
+                                                        context, heroBagItem);
+                                                  }
+                                                },
+                                                child: Container(
+                                                  height: 46,
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 14),
+                                                  decoration: BoxDecoration(
+                                                    color: heroInCart
+                                                        ? const Color(
+                                                            0x337AE582)
+                                                        : const Color(
+                                                            0x22FFFFFF),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            999),
+                                                    border: Border.all(
+                                                      color: heroInCart
+                                                          ? const Color(
+                                                              0xAA7AE582)
+                                                          : const Color(
+                                                              0x4DFFFFFF),
+                                                      width: 1.2,
+                                                    ),
+                                                  ),
+                                                  child: Center(
+                                                    child: FittedBox(
+                                                      fit: BoxFit.scaleDown,
+                                                      child: Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          NormalSvgIcon(
+                                                            svg: svgCartBag(
+                                                              kReelWhite,
+                                                              checked:
+                                                                  heroInCart,
+                                                            ),
+                                                            size: 16,
+                                                          ),
+                                                          const SizedBox(
+                                                              width: 6),
+                                                          Text(
+                                                            heroInCart
+                                                                ? 'In Cart'
+                                                                : 'Add to Cart',
+                                                            maxLines: 1,
+                                                            style:
+                                                                const TextStyle(
+                                                              color: kReelWhite,
+                                                              fontSize: 13.5,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w700,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -553,75 +722,108 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Featured word pill row (circular thumb + title + price + black '>' circle)
-                            AnimatedTapBounce(
+                            // Live search / filter results when active
+                            if (hasFilter) ...[
+                              if (filteredEntries.isEmpty)
+                                Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: kReelWhite,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          'No words match "${_query.trim().isNotEmpty ? _query.trim() : _filter}"',
+                                          style: const TextStyle(
+                                            color: kReelMuted,
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: () => setState(() {
+                                          _query = '';
+                                          _searchCtrl.clear();
+                                          _filter = 'All';
+                                        }),
+                                        child: const Text('Reset'),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              else
+                                ...filteredEntries.take(6).map((entry) {
+                                  final eid = 'word:${entry.word.toLowerCase()}';
+                                  final eRaw =
+                                      StorePrices.instance.priceFor(eid);
+                                  final eOwned = Entitlements.instance
+                                      .ownsOrIncluded(eid, price: eRaw);
+                                  final eInCart = CartBag.instance.inCart(eid);
+                                  final ePic =
+                                      normalStoreWordFrontImage(entry.word);
+                                  final eOrig =
+                                      wordOriginFor(entry.word, entry.root);
+                                  final eItem = wordBagItem(
+                                    name: entry.word,
+                                    root: entry.root,
+                                    img: ePic,
+                                    price: eRaw,
+                                  );
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: _FeaturedWordPurchaseCard(
+                                      word: entry.word,
+                                      subtitle: eOrig.language,
+                                      priceLabel: _priceLabel(eid),
+                                      imageUrl: ePic,
+                                      owned: eOwned,
+                                      inCart: eInCart,
+                                      onOpen: () => _openWord(context, entry),
+                                      onBuy: () {
+                                        AppHaptics.selection();
+                                        storeBuyNow(context, eItem);
+                                      },
+                                      onToggleCart: () {
+                                        AppHaptics.selection();
+                                        if (eInCart) {
+                                          CartBag.instance.removeCart(eid);
+                                        } else {
+                                          storeAddToCart(context, eItem);
+                                        }
+                                      },
+                                    ),
+                                  );
+                                }),
+                              const SizedBox(height: 6),
+                            ],
+
+                            // Featured word card with direct Buy + Add to Cart actions
+                            _FeaturedWordPurchaseCard(
                               key: const ValueKey('normal-featured-row'),
-                              onTap: () => _openWord(context, second),
-                              child: Container(
-                                padding:
-                                    const EdgeInsets.fromLTRB(10, 10, 10, 10),
-                                decoration: BoxDecoration(
-                                  color: kReelWhite,
-                                  borderRadius: BorderRadius.circular(999),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x0D000000),
-                                      blurRadius: 14,
-                                      offset: Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    ClipOval(
-                                      child: SizedBox(
-                                        width: 44,
-                                        height: 44,
-                                        child: StoreNetImage(
-                                          url: secondPic,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        '${second.word}, ${secondOrigin.language}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: kReelBlack,
-                                          fontSize: 14.5,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      secondPrice,
-                                      style: const TextStyle(
-                                        color: kReelBlack,
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: const BoxDecoration(
-                                        color: kReelBlack,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.chevron_right_rounded,
-                                        color: kReelWhite,
-                                        size: 22,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              buyKey: const ValueKey('normal-featured-buy'),
+                              cartKey: const ValueKey('normal-featured-cart'),
+                              word: second.word,
+                              subtitle: secondOrigin.language,
+                              priceLabel: secondPrice,
+                              imageUrl: secondPic,
+                              owned: secondOwned,
+                              inCart: secondInCart,
+                              onOpen: () => _openWord(context, second),
+                              onBuy: () {
+                                AppHaptics.selection();
+                                storeBuyNow(context, secondBagItem);
+                              },
+                              onToggleCart: () {
+                                AppHaptics.selection();
+                                if (secondInCart) {
+                                  CartBag.instance.removeCart(secondId);
+                                } else {
+                                  storeAddToCart(context, secondBagItem);
+                                }
+                              },
                             ),
                             const SizedBox(height: 12),
 
@@ -682,7 +884,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                             ),
                             const SizedBox(height: 14),
 
-                            // 2-column crisp white cards row 1 (with floating golden star arc like scene_02!)
+                            // 2-column crisp white cards row 1
                             Row(
                               children: [
                                 Expanded(
@@ -706,7 +908,6 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                     title: 'Meanings',
                                     subtitle: 'Word origins',
                                     pillLabel: 'Explore',
-                                    showSparkleArc: true,
                                     onTap: () => _push(
                                         context, const MeaningStoreScreen()),
                                   ),
@@ -838,7 +1039,6 @@ class _ReelActivityCard extends StatelessWidget {
     required this.subtitle,
     required this.pillLabel,
     required this.onTap,
-    this.showSparkleArc = false,
   });
 
   final Color badgeColor;
@@ -848,7 +1048,6 @@ class _ReelActivityCard extends StatelessWidget {
   final String subtitle;
   final String pillLabel;
   final VoidCallback onTap;
-  final bool showSparkleArc;
 
   @override
   Widget build(BuildContext context) {
@@ -873,27 +1072,16 @@ class _ReelActivityCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: badgeColor,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: NormalSvgIcon(svg: svg, size: 19),
-                      ),
-                    ),
-                    if (showSparkleArc)
-                      const Positioned(
-                        left: -10,
-                        top: -8,
-                        child: FloatingSparkleArc(),
-                      ),
-                  ],
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: badgeColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: NormalSvgIcon(svg: svg, size: 19),
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -963,6 +1151,237 @@ class _ReelActivityCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FeaturedWordPurchaseCard extends StatelessWidget {
+  const _FeaturedWordPurchaseCard({
+    super.key,
+    this.buyKey,
+    this.cartKey,
+    required this.word,
+    required this.subtitle,
+    required this.priceLabel,
+    required this.imageUrl,
+    required this.owned,
+    required this.inCart,
+    required this.onOpen,
+    required this.onBuy,
+    required this.onToggleCart,
+  });
+
+  final Key? buyKey;
+  final Key? cartKey;
+  final String word;
+  final String subtitle;
+  final String priceLabel;
+  final String imageUrl;
+  final bool owned;
+  final bool inCart;
+  final VoidCallback onOpen;
+  final VoidCallback onBuy;
+  final VoidCallback onToggleCart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kReelWhite,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D000000),
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onOpen,
+            child: Row(
+              children: [
+                ClipOval(
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: StoreNetImage(
+                      url: imageUrl,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        word,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: kReelBlack,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: kReelMuted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  priceLabel,
+                  style: const TextStyle(
+                    color: kReelBlack,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: kReelMuted,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (owned)
+            AnimatedTapBounce(
+              onTap: onOpen,
+              child: Container(
+                height: 38,
+                decoration: BoxDecoration(
+                  color: kReelBlack,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.play_arrow_rounded,
+                          size: 16, color: kReelWhite),
+                      SizedBox(width: 4),
+                      Text(
+                        'Owned · Practice',
+                        style: TextStyle(
+                          color: kReelWhite,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: AnimatedTapBounce(
+                    key: buyKey,
+                    onTap: onBuy,
+                    child: Container(
+                      height: 38,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: kReelBlack,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              NormalSvgIcon(
+                                svg: svgBuyBag(kReelWhite),
+                                size: 14,
+                              ),
+                              const SizedBox(width: 6),
+                              const Text(
+                                'Buy',
+                                maxLines: 1,
+                                style: TextStyle(
+                                  color: kReelWhite,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: AnimatedTapBounce(
+                    key: cartKey,
+                    onTap: onToggleCart,
+                    child: Container(
+                      height: 38,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: inCart ? const Color(0xFFE6F7EC) : kReelSoftPill,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: inCart
+                              ? const Color(0xFF2E9E5B)
+                              : const Color(0x22000000),
+                        ),
+                      ),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              NormalSvgIcon(
+                                svg: svgCartBag(kReelBlack, checked: inCart),
+                                size: 14,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                inCart ? 'In Cart' : 'Add to Cart',
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  color: kReelBlack,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }
