@@ -1,8 +1,10 @@
-/// Normal-home Profile screen matched dot-to-dot to Instagram reel Dg_zn6wgHAV.
+/// Normal-home Profile screen matched dot-to-dot to the tactile neumorphic
+/// sage-gray (#DFE4E0) + glowing coral-orange (#FF6D3F) aesthetic.
 ///
-/// Soft tactile sage-gray (#DFE4E0) sculpted neumorphic cards with glowing
-/// coral-orange (#FF6D3F) accents, zero background video, smooth animations,
-/// and 100% real NowssB data and working destinations.
+/// Zero background video, smooth animations, and 100% real NowssB features:
+/// active word selector & Player launcher, today's practice dial, persisted
+/// audio volume slider, word mastery card, daily reminder switch, streak ring,
+/// weekly rhythm, Earn, Cart, Plus, and account preferences.
 library;
 
 import 'dart:async';
@@ -15,17 +17,23 @@ import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
 import '../../data/cart_bag.dart';
+import '../../data/content.dart';
 import '../../data/earn_wallet.dart';
 import '../../data/entitlements.dart';
 import '../../data/firebase.dart';
+import '../../data/models.dart';
 import '../../data/practice_progress.dart';
+import '../../data/settings.dart';
 import '../../features/account/complete_profile_page.dart';
 import '../../features/economy/economy_api.dart';
 import '../../features/economy/money.dart';
-import '../../features/notifications/inbox_screen.dart';
+import '../../features/notifications/notif_categories.dart';
+import '../../features/notifications/notif_prefs.dart';
+import '../../features/notifications/notif_scheduler.dart';
 import '../../features/programs/program_router.dart';
 import '../../shell/nav_shell.dart';
 import '../app_settings.dart';
+import '../practice_player.dart';
 import '../saved_words.dart';
 import '../store/normal_store/normal_store_theme.dart'
     show NormalStoreFilmGuard, NormalStoreScope;
@@ -98,20 +106,15 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
     with TickerProviderStateMixin {
   late final AnimationController _entranceCtrl;
   late final AnimationController _ambientCtrl;
-  late final AnimationController _focusFillCtrl;
-  late final AnimationController _breatheCtrl;
+  late final AnimationController _launchFillCtrl;
+  late final AnimationController _orbPulseCtrl;
 
-  bool _focusActive = false;
-  bool _breatheRunning = true;
-  int _extraFocusSeconds = 0;
-  int _breatheCycle = 3;
-  double _ambienceLevel = 0.64;
-  Timer? _focusTimer;
+  int _wordIndex = 0;
+  bool _launching = false;
 
   @override
   void initState() {
     super.initState();
-    _ambienceLevel = widget.soundOn ? 0.64 : 0.22;
 
     _entranceCtrl = AnimationController(
       vsync: this,
@@ -123,95 +126,103 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
       duration: const Duration(seconds: 7),
     )..repeat();
 
-    _focusFillCtrl = AnimationController(
+    _launchFillCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 460),
+      duration: const Duration(milliseconds: 380),
     );
 
-    // 4s inhale + 7s hold + 8s exhale = 19s rhythm
-    _breatheCtrl = AnimationController(
+    _orbPulseCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 19),
-    )
-      ..addStatusListener((status) {
-        if (status == AnimationStatus.completed && mounted) {
-          setState(() {
-            _breatheCycle = _breatheCycle >= 6 ? 1 : _breatheCycle + 1;
-          });
-          _breatheCtrl.forward(from: 0);
-        }
-      })
-      ..forward(from: 0.12);
-  }
-
-  @override
-  void didUpdateWidget(covariant NormalProfileReelBody oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.soundOn != widget.soundOn) {
-      if (!widget.soundOn && _ambienceLevel > 0.25) {
-        _ambienceLevel = 0.20;
-      } else if (widget.soundOn && _ambienceLevel < 0.30) {
-        _ambienceLevel = 0.64;
-      }
-    }
+      duration: const Duration(milliseconds: 3200),
+    )..repeat(reverse: true);
   }
 
   @override
   void dispose() {
-    _focusTimer?.cancel();
     _entranceCtrl.dispose();
     _ambientCtrl.dispose();
-    _focusFillCtrl.dispose();
-    _breatheCtrl.dispose();
+    _launchFillCtrl.dispose();
+    _orbPulseCtrl.dispose();
     super.dispose();
   }
 
-  void _toggleFocus() {
+  /// Real words available to practice from [ContentStore.instance.library].
+  /// Prefers unlocked/owned words first, falling back to the full library.
+  List<Word> _availableWords() {
+    final all = ContentStore.instance.library;
+    if (all.isEmpty) return const [];
+    final unlocked =
+        all.where((w) => Entitlements.instance.canOpenWord(w)).toList();
+    return unlocked.isNotEmpty ? unlocked : all;
+  }
+
+  Word? _activeWord(List<Word> words) {
+    if (words.isEmpty) return null;
+    final idx = ((_wordIndex % words.length) + words.length) % words.length;
+    return words[idx];
+  }
+
+  void _cycleWord(int delta, List<Word> words) {
     AppHaptics.selection();
+    if (words.isEmpty) {
+      NavScope.goTo(context, 1);
+      return;
+    }
     setState(() {
-      _focusActive = !_focusActive;
+      _wordIndex = ((_wordIndex + delta) % words.length + words.length) %
+          words.length;
     });
-    if (_focusActive) {
-      _focusFillCtrl.forward();
-      _focusTimer?.cancel();
-      _focusTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (!mounted) return;
-        setState(() => _extraFocusSeconds++);
-      });
+  }
+
+  void _openWordInPlayer(Word? word) {
+    AppHaptics.selection();
+    if (word == null) {
+      NavScope.goTo(context, 1);
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PracticePlayerScreen(
+          words: [word],
+          title: word.word,
+          showIntro: false,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _startPracticeCapsule(Word? word) async {
+    if (_launching) return;
+    AppHaptics.selection();
+    setState(() => _launching = true);
+    await _launchFillCtrl.forward();
+    if (!mounted) return;
+    if (word != null) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PracticePlayerScreen(
+            words: [word],
+            title: word.word,
+            showIntro: false,
+          ),
+        ),
+      );
     } else {
-      _focusFillCtrl.reverse();
-      _focusTimer?.cancel();
+      NavScope.goTo(context, 1);
     }
+    if (!mounted) return;
+    setState(() => _launching = false);
+    unawaited(_launchFillCtrl.reverse());
   }
 
-  void _toggleBreathe() {
+  Future<void> _toggleDailyReminder(bool enabled) async {
     AppHaptics.selection();
-    setState(() {
-      _breatheRunning = !_breatheRunning;
-      if (_breatheRunning) {
-        _breatheCtrl.forward();
-      } else {
-        _breatheCtrl.stop();
-      }
-    });
-  }
-
-  String _breathePhaseLabel(double t) {
-    if (t < 4 / 19) return 'inhale';
-    if (t < 11 / 19) return 'hold';
-    return 'exhale';
-  }
-
-  double _breatheOrbScale(double t) {
-    if (t < 4 / 19) {
-      final p = Curves.easeInOutSine.transform(t / (4 / 19));
-      return 0.72 + 0.34 * p;
+    await NotifPrefs.instance.setOn(NotifCategories.wordOfDay, enabled);
+    try {
+      await NotifScheduler.instance.replan();
+    } catch (e) {
+      debugPrint('NowssB reminder toggle replan: $e');
     }
-    if (t < 11 / 19) {
-      return 1.06;
-    }
-    final p = Curves.easeInOutSine.transform((t - 11 / 19) / (8 / 19));
-    return 1.06 - 0.34 * p;
   }
 
   String _formatDateLine(DateTime now) {
@@ -225,163 +236,6 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
     final min = now.minute.toString().padLeft(2, '0');
     final ampm = now.hour >= 12 ? 'PM' : 'AM';
     return '$h12:$min $ampm';
-  }
-
-  String _formatMmSs(int totalSeconds) {
-    final m = (totalSeconds ~/ 60).toString().padLeft(2, '0');
-    final s = (totalSeconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
-
-  void _openQuickSheet() {
-    AppHaptics.selection();
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: kNeuBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-      ),
-      builder: (ctx) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    color: kNeuRecessDark,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Quick Actions',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: kNeuInk,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              const SizedBox(height: 14),
-              _sheetRow(
-                icon: Icons.graphic_eq_rounded,
-                title: 'Start Practice Session',
-                subtitle: 'Jump right into Practice',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  NavScope.goTo(context, 1);
-                },
-              ),
-              const SizedBox(height: 10),
-              _sheetRow(
-                icon: Icons.bookmark_border_rounded,
-                title: 'Saved Words',
-                subtitle: 'Your bookmarked origins',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SavedWordsScreen(),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 10),
-              _sheetRow(
-                icon: Icons.person_outline_rounded,
-                title: 'Edit Name or Photo',
-                subtitle: widget.displayName,
-                onTap: () {
-                  Navigator.pop(ctx);
-                  widget.onEditName();
-                },
-              ),
-              const SizedBox(height: 10),
-              _sheetRow(
-                icon: Icons.tune_rounded,
-                title: 'App Settings',
-                subtitle: 'Theme, playback & notifications',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AppSettingsScreen(),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _sheetRow({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        AppHaptics.selection();
-        onTap();
-      },
-      child: NeuRaisedBox(
-        radius: 20,
-        depth: 0.65,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: kNeuCoral.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 19, color: kNeuCoral),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: kNeuInk,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: kNeuMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, size: 20, color: kNeuMuted),
-          ],
-        ),
-      ),
-    );
   }
 
   @override
@@ -412,24 +266,24 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                 EarnWallet.instance,
                 CartBag.instance,
                 Entitlements.instance,
+                ContentStore.instance,
+                Settings.instance,
+                NotifPrefs.instance,
               ]),
               builder: (context, _) {
                 final streak = EconomyMirror.instance.live
                     ? EconomyMirror.instance.streak
                     : PracticeProgress.instance.streak;
-                final level = PracticeProgress.instance.level;
                 final coins = EconomyMirror.instance.coins;
-                final goalMin =
-                    widget.durationMinutes > 0 ? widget.durationMinutes : 25;
-                final baseSec = PracticeProgress.instance.totalMinutes > 0
-                    ? (PracticeProgress.instance.totalMinutes % goalMin) * 60
-                    : 0;
-                final elapsedSec = baseSec + _extraFocusSeconds;
-                final dialProgress = _focusActive
-                    ? ((elapsedSec / (goalMin * 60)).clamp(0.06, 1.0))
-                    : (baseSec > 0
-                        ? (baseSec / (goalMin * 60)).clamp(0.05, 1.0)
-                        : 0.0);
+                final words = _availableWords();
+                final activeWord = _activeWord(words);
+                final todayCount = PracticeProgress.instance.todaySessions;
+                const dailyGoal = PracticeProgress.dailyPracticeGoal;
+                final dialProgress =
+                    (todayCount / dailyGoal).clamp(0.0, 1.0);
+                final unlockedCount = words.isNotEmpty
+                    ? words.length
+                    : Entitlements.instance.owned.length;
 
                 return SlideTransition(
                   position: Tween<Offset>(
@@ -448,21 +302,25 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                       18,
                       14,
                       18,
-                      132 + MediaQuery.paddingOf(context).bottom,
+                      136 + MediaQuery.paddingOf(context).bottom,
                     ),
                     children: [
                       _buildHeroCard(
                         streak: streak,
-                        level: level,
-                        coins: coins,
-                        goalMin: goalMin,
-                        elapsedSec: elapsedSec,
+                        words: words,
+                        activeWord: activeWord,
+                        todayCount: todayCount,
+                        dailyGoal: dailyGoal,
                         dialProgress: dialProgress,
                       ),
                       const SizedBox(height: 18),
-                      _buildFocusCapsule(),
+                      _buildPracticeCapsule(activeWord: activeWord),
                       const SizedBox(height: 20),
-                      _buildThreeColumnBento(streak: streak),
+                      _buildThreeColumnBento(
+                        streak: streak,
+                        unlockedCount: unlockedCount,
+                        practicedWords: PracticeProgress.instance.uniqueWords,
+                      ),
                       const SizedBox(height: 24),
                       _buildWeekRhythmCard(),
                       const SizedBox(height: 18),
@@ -484,22 +342,25 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
 
   Widget _buildHeroCard({
     required int streak,
-    required int level,
-    required int coins,
-    required int goalMin,
-    required int elapsedSec,
+    required List<Word> words,
+    required Word? activeWord,
+    required int todayCount,
+    required int dailyGoal,
     required double dialProgress,
   }) {
     final now = DateTime.now();
     final initial = widget.displayName.trim().isNotEmpty
         ? widget.displayName.trim()[0].toUpperCase()
         : 'P';
-    final levelCode = 'L${level.toString().padLeft(2, '0')}';
     final streakCode = streak.toString().padLeft(2, '0');
-    final activeTier = Entitlements.instance.activeTier;
-    final tierTag = activeTier != null
-        ? activeTier.toUpperCase()
-        : (coins > 0 ? '$coins COINS' : 'DEEP');
+    final wordTitle = activeWord?.word.isNotEmpty == true
+        ? activeWord!.word
+        : 'Ohayo';
+    final stageCount = activeWord?.stages.length ?? 0;
+    final stagePill =
+        stageCount > 1 ? '$stageCount STAGES' : 'STAGE 1';
+    final stageSub =
+        stageCount > 1 ? '$wordTitle · $stageCount stages' : '$wordTitle · Stage 1';
 
     return NeuRaisedBox(
       key: const ValueKey('normal-profile-hero-card'),
@@ -591,7 +452,9 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
           ),
           const SizedBox(height: 16),
 
+          // Current word & practice stage recessed well
           NeuRecessedWell(
+            key: const ValueKey('normal-profile-current-word-well'),
             radius: 24,
             depth: 0.9,
             padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
@@ -600,20 +463,13 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                 Expanded(
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      AppHaptics.selection();
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const SubscriptionScreen(),
-                        ),
-                      );
-                    },
+                    onTap: () => _openWordInPlayer(activeWord),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text(
-                          'Current block',
+                          'Current word',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -626,37 +482,39 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              levelCode,
-                              style: const TextStyle(
-                                fontSize: 21,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.5,
-                                color: kNeuInk,
-                                fontFeatures: [FontFeature.tabularFigures()],
+                            Flexible(
+                              child: Text(
+                                wordTitle.toUpperCase(),
+                                key: const ValueKey('normal-profile-active-word'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.5,
+                                  color: kNeuInk,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Flexible(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: kNeuRecessDark.withValues(alpha: 0.45),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  tierTag,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.6,
-                                    color: kNeuMuted,
-                                  ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: kNeuRecessDark.withValues(alpha: 0.45),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                stagePill,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.6,
+                                  color: kNeuMuted,
                                 ),
                               ),
                             ),
@@ -669,12 +527,8 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                 const SizedBox(width: 8),
                 NeuCircleButton(
                   size: 40,
-                  tooltip: 'Inbox',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const InboxScreen(),
-                    ),
-                  ),
+                  tooltip: 'Daily Reminder',
+                  onTap: widget.onPickReminder,
                   child: neuSvg(svgBellMuted(kNeuInk), size: 17),
                 ),
                 const SizedBox(width: 8),
@@ -703,7 +557,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                 children: [
                   GestureDetector(
                     key: const ValueKey('normal-profile-dial'),
-                    onTap: () => widget.onStepDuration(15),
+                    onTap: () => _openWordInPlayer(activeWord),
                     child: SizedBox(
                       width: dialSize,
                       height: dialSize,
@@ -717,7 +571,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                             CustomPaint(
                               painter: NeuDialPainter(
                                 progress: dialProgress,
-                                active: _focusActive,
+                                active: todayCount > 0,
                               ),
                             ),
                             Align(
@@ -732,7 +586,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        _formatMmSs(elapsedSec),
+                                        '$todayCount / $dailyGoal',
                                         style: const TextStyle(
                                           fontSize: 17,
                                           fontWeight: FontWeight.w700,
@@ -743,9 +597,9 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                                           ],
                                         ),
                                       ),
-                                      Text(
-                                        'of $goalMin min',
-                                        style: const TextStyle(
+                                      const Text(
+                                        'words today',
+                                        style: TextStyle(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w500,
                                           color: kNeuMuted,
@@ -768,10 +622,8 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         GestureDetector(
-                          onTap: () {
-                            AppHaptics.selection();
-                            NavScope.goTo(context, 1);
-                          },
+                          key: const ValueKey('normal-profile-word-orb'),
+                          onTap: () => _openWordInPlayer(activeWord),
                           child: AspectRatio(
                             aspectRatio: 1.05,
                             child: Container(
@@ -823,16 +675,14 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                         ),
                         const SizedBox(height: 8),
                         GestureDetector(
-                          onTap: () {
-                            AppHaptics.selection();
-                            NavScope.goTo(context, 1);
-                          },
-                          child: const FittedBox(
+                          onTap: () => _openWordInPlayer(activeWord),
+                          child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              'Practice / NowssB',
-                              style: TextStyle(
+                              stageSub,
+                              maxLines: 1,
+                              style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                                 color: kNeuInk,
@@ -842,9 +692,11 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                         ),
                         const SizedBox(height: 10),
                         NeuPeanutControl(
-                          playing: _focusActive,
-                          onLeftTap: () => NavScope.goTo(context, 1),
-                          onRightTap: _toggleFocus,
+                          playing: false,
+                          leftKey: const ValueKey('normal-profile-word-prev'),
+                          rightKey: const ValueKey('normal-profile-word-next'),
+                          onLeftTap: () => _cycleWord(-1, words),
+                          onRightTap: () => _cycleWord(1, words),
                         ),
                       ],
                     ),
@@ -921,9 +773,9 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
     );
   }
 
-  Widget _buildFocusCapsule() {
+  Widget _buildPracticeCapsule({required Word? activeWord}) {
     return NeuRaisedBox(
-      key: const ValueKey('normal-profile-focus-capsule'),
+      key: const ValueKey('normal-profile-practice-capsule'),
       radius: 34,
       depth: 0.95,
       padding: const EdgeInsets.all(10),
@@ -931,18 +783,18 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
         children: [
           Expanded(
             child: GestureDetector(
-              key: const ValueKey('normal-profile-focus-toggle'),
-              onTap: _toggleFocus,
+              key: const ValueKey('normal-profile-start-practice'),
+              onTap: () => _startPracticeCapsule(activeWord),
               child: SizedBox(
                 height: 54,
                 child: NeuRecessedWell(
                   radius: 27,
                   depth: 0.9,
                   child: AnimatedBuilder(
-                    animation: _focusFillCtrl,
+                    animation: _launchFillCtrl,
                     builder: (context, _) {
                       final fill = Curves.easeOutCubic.transform(
-                        _focusFillCtrl.value,
+                        _launchFillCtrl.value,
                       );
                       return Stack(
                         fit: StackFit.expand,
@@ -993,9 +845,9 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                                             ),
                                           ),
                                           const SizedBox(width: 8),
-                                          const Text(
-                                            'focusing · deep practice',
-                                            style: TextStyle(
+                                          Text(
+                                            'Opening ${activeWord?.word ?? 'Practice'}…',
+                                            style: const TextStyle(
                                               fontSize: 14.5,
                                               fontWeight: FontWeight.w600,
                                               letterSpacing: -0.2,
@@ -1007,18 +859,15 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                                     : Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          neuSvg(
-                                            svgSparkle(kNeuMuted),
-                                            size: 14,
-                                          ),
+                                          neuSvg(svgSparkle(kNeuInk), size: 16),
                                           const SizedBox(width: 8),
                                           const Text(
-                                            'start focus',
+                                            'Start Practice',
                                             style: TextStyle(
                                               fontSize: 14.5,
                                               fontWeight: FontWeight.w600,
                                               letterSpacing: -0.2,
-                                              color: kNeuMuted,
+                                              color: kNeuInk,
                                             ),
                                           ),
                                         ],
@@ -1035,23 +884,15 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
             ),
           ),
           const SizedBox(width: 12),
-          SizedBox(
-            width: 54,
-            height: 54,
-            child: NeuRecessedWell(
-              circle: true,
-              depth: 0.75,
-              padding: const EdgeInsets.all(6),
-              child: NeuCircleButton(
-                size: 42,
-                tooltip: 'Quick actions',
-                onTap: _openQuickSheet,
-                child: const Icon(
-                  Icons.add_rounded,
-                  size: 20,
-                  color: kNeuInk,
-                ),
-              ),
+          NeuCircleButton(
+            key: const ValueKey('normal-profile-open-store'),
+            size: 54,
+            tooltip: 'Word Store',
+            onTap: () => NavScope.goTo(context, 3),
+            child: const Icon(
+              Icons.add_rounded,
+              size: 24,
+              color: kNeuInk,
             ),
           ),
         ],
@@ -1059,7 +900,11 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
     );
   }
 
-  Widget _buildThreeColumnBento({required int streak}) {
+  Widget _buildThreeColumnBento({
+    required int streak,
+    required int unlockedCount,
+    required int practicedWords,
+  }) {
     const bentoHeight = 258.0;
     return SizedBox(
       height: bentoHeight,
@@ -1068,12 +913,15 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
         children: [
           Expanded(
             flex: 10,
-            child: _buildAmbiencePill(),
+            child: _buildAudioVolumePill(),
           ),
           const SizedBox(width: 12),
           Expanded(
             flex: 11,
-            child: _buildBreathePill(),
+            child: _buildMasteryPill(
+              unlockedCount: unlockedCount,
+              practicedWords: practicedWords,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1092,16 +940,17 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
     );
   }
 
-  Widget _buildAmbiencePill() {
-    final pct = (_ambienceLevel * 100).round();
+  Widget _buildAudioVolumePill() {
+    final vol = Settings.instance.practiceVolume;
+    final pct = (vol * 100).round();
     return NeuRaisedBox(
-      key: const ValueKey('normal-profile-ambience-pill'),
+      key: const ValueKey('normal-profile-volume-pill'),
       radius: 44,
       depth: 0.95,
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
       child: Column(
         children: [
-          neuSvg(svgCloudDrop(kNeuInk), size: 18),
+          neuSvg(svgVolumeWave(kNeuInk), size: 18),
           const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -1117,7 +966,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
             ),
           ),
           const Text(
-            'ambience',
+            'audio',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -1132,15 +981,12 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
               builder: (context, constraints) {
                 void updateFromDy(double dy) {
                   final next =
-                      (1.0 - (dy / constraints.maxHeight)).clamp(0.10, 1.0);
-                  setState(() => _ambienceLevel = next);
-                  final wantSound = next >= 0.25;
-                  if (wantSound != widget.soundOn) {
-                    widget.onToggleSound(wantSound);
-                  }
+                      (1.0 - (dy / constraints.maxHeight)).clamp(0.0, 1.0);
+                  unawaited(Settings.instance.setPracticeVolume(next));
                 }
 
                 return GestureDetector(
+                  key: const ValueKey('normal-profile-volume-slider'),
                   behavior: HitTestBehavior.opaque,
                   onTapDown: (d) {
                     AppHaptics.selection();
@@ -1156,7 +1002,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                         animation: _ambientCtrl,
                         builder: (_, __) => CustomPaint(
                           painter: LiquidWavePainter(
-                            level: _ambienceLevel,
+                            level: vol.clamp(0.08, 1.0),
                             phase: _ambientCtrl.value,
                           ),
                         ),
@@ -1172,86 +1018,105 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
     );
   }
 
-  Widget _buildBreathePill() {
+  Widget _buildMasteryPill({
+    required int unlockedCount,
+    required int practicedWords,
+  }) {
     return GestureDetector(
-      key: const ValueKey('normal-profile-breathe-pill'),
-      onTap: _toggleBreathe,
+      key: const ValueKey('normal-profile-mastery-pill'),
+      onTap: () {
+        AppHaptics.selection();
+        NavScope.goTo(context, 2);
+      },
       child: NeuRaisedBox(
         radius: 44,
         depth: 0.95,
         padding: const EdgeInsets.fromLTRB(10, 18, 10, 16),
         child: AnimatedBuilder(
-          animation: _breatheCtrl,
+          animation: _orbPulseCtrl,
           builder: (context, _) {
-            final t = _breatheCtrl.value;
-            final phase = _breathePhaseLabel(t);
-            final orbScale = _breatheOrbScale(t);
+            final pulse = Curves.easeInOutSine.transform(_orbPulseCtrl.value);
+            final scale = 0.88 + 0.14 * pulse;
             return Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Text(
-                      'Breathe',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: kNeuInk,
-                      ),
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Your Words',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                      color: kNeuInk,
                     ),
-                    SizedBox(height: 2),
-                    Text(
-                      '4 · 7 · 8 rhythm',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w500,
-                        color: kNeuMuted,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-                SizedBox(
-                  width: 84,
-                  height: 84,
-                  child: NeuRecessedWell(
-                    circle: true,
-                    depth: 0.95,
-                    child: Center(
-                      child: Transform.scale(
-                        scale: orbScale,
-                        child: SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: NeuRaisedBox(
-                            circle: true,
-                            depth: 0.7,
-                            color: kNeuSurfaceLight,
-                            child: Center(
-                              child: Container(
-                                width: 20,
-                                height: 20,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      Color(0xFFFFB296),
-                                      kNeuCoral,
-                                      Color(0x00FF6D3F),
-                                    ],
-                                    stops: [0.0, 0.55, 1.0],
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$unlockedCount unlocked',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: kNeuMuted,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Center(
+                    child: SizedBox(
+                      width: 80,
+                      height: 80,
+                      child: NeuRecessedWell(
+                        circle: true,
+                        depth: 0.9,
+                        child: Center(
+                          child: Transform.scale(
+                            scale: scale,
+                            child: Container(
+                              width: 50,
+                              height: 50,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: kNeuSurfaceLight,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: kNeuHighlight,
+                                    offset: Offset(-3, -3),
+                                    blurRadius: 6,
                                   ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: kNeuCoralGlow,
-                                      blurRadius: 10,
-                                      spreadRadius: 2,
+                                  BoxShadow(
+                                    color: kNeuShadow,
+                                    offset: Offset(4, 4),
+                                    blurRadius: 8,
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: const RadialGradient(
+                                      colors: [
+                                        kNeuCoral,
+                                        kNeuCoralMid,
+                                        Color(0x00FF6D3F),
+                                      ],
+                                      stops: [0.0, 0.55, 1.0],
                                     ),
-                                  ],
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: kNeuCoral.withValues(
+                                          alpha: 0.48 + 0.16 * pulse,
+                                        ),
+                                        blurRadius: 10 + 4 * pulse,
+                                        spreadRadius: 1.5,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -1261,31 +1126,30 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                     ),
                   ),
                 ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      phase,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: kNeuInk,
-                      ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$practicedWords',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                      color: kNeuInk,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
-                    const SizedBox(height: 1),
-                    Text(
-                      'cycle $_breatheCycle of 6',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w500,
-                        color: kNeuMuted,
-                      ),
+                  ),
+                ),
+                const SizedBox(height: 1),
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'practiced',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w500,
+                      color: kNeuMuted,
                     ),
-                  ],
+                  ),
                 ),
               ],
             );
@@ -1296,52 +1160,59 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
   }
 
   Widget _buildReminderSquircle() {
+    final reminderOn = NotifPrefs.instance.isOn(NotifCategories.wordOfDay);
     return NeuRaisedBox(
-      key: const ValueKey('normal-profile-reminder-squircle'),
+      key: const ValueKey('normal-profile-reminder-card'),
       radius: 28,
       depth: 0.9,
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: widget.onPickReminder,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Sound',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: kNeuInk,
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Reminder',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                      color: kNeuInk,
+                    ),
                   ),
                 ),
-                Text(
-                  'daily ${widget.reminderText}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w500,
-                    color: kNeuMuted,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                const SizedBox(height: 1),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'daily ${widget.reminderText}',
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w500,
+                      color: kNeuMuted,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+          const Spacer(),
           Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: NeuCoralSwitch(
-                value: widget.soundOn,
-                onChanged: widget.onToggleSound,
-              ),
+            child: NeuCoralSwitch(
+              key: const ValueKey('normal-profile-reminder-switch'),
+              value: reminderOn,
+              onChanged: (v) => unawaited(_toggleDailyReminder(v)),
             ),
           ),
         ],
@@ -1350,14 +1221,13 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
   }
 
   Widget _buildStreakSquircle({required int streak}) {
-    final progress = (streak / 14).clamp(0.14, 1.0);
+    final progress = streak <= 0 ? 0.14 : (streak / 30).clamp(0.14, 1.0);
     return NeuRaisedBox(
-      key: const ValueKey('normal-profile-streak-squircle'),
+      key: const ValueKey('normal-profile-streak-card'),
       radius: 28,
       depth: 0.9,
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 9),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
             child: Center(
@@ -1858,3 +1728,4 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
     );
   }
 }
+

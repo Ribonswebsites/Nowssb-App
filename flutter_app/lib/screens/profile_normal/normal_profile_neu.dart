@@ -72,6 +72,16 @@ String svgSparkle(Color color) {
 </svg>''';
 }
 
+String svgVolumeWave(Color color) {
+  final h = _hex(color);
+  return '''
+<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M11 5L6 9H3v6h3l5 4V5Z" stroke="$h" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="$h" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M18.5 5.8a8.5 8.5 0 0 1 0 12.4" stroke="$h" stroke-width="1.7" stroke-linecap="round"/>
+</svg>''';
+}
+
 String svgCloudDrop(Color color) {
   final h = _hex(color);
   return '''
@@ -355,11 +365,15 @@ class NeuPeanutControl extends StatelessWidget {
     required this.playing,
     required this.onLeftTap,
     required this.onRightTap,
+    this.leftKey,
+    this.rightKey,
   });
 
   final bool playing;
   final VoidCallback onLeftTap;
   final VoidCallback onRightTap;
+  final Key? leftKey;
+  final Key? rightKey;
 
   @override
   Widget build(BuildContext context) {
@@ -371,18 +385,20 @@ class NeuPeanutControl extends StatelessWidget {
           children: [
             Expanded(
               child: GestureDetector(
+                key: leftKey,
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
                   AppHaptics.selection();
                   onLeftTap();
                 },
                 child: Center(
-                  child: neuSvg(svgPlaySmall(kNeuMuted), size: 15),
+                  child: neuSvg(svgPlaySmall(kNeuInk), size: 15),
                 ),
               ),
             ),
             Expanded(
               child: GestureDetector(
+                key: rightKey,
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
                   AppHaptics.selection();

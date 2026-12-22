@@ -146,7 +146,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   var _liked = false;
   var _loop = false;
   var _shuffle = false;
-  var _volume = 1.0;
+  var _volume = Settings.instance.practiceVolume;
   var _fadeToken = 0;
   var _pull = 0.0;
   var _pullStamp = 0;
@@ -1084,6 +1084,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   void _setVolumeLive(double v) {
     _fadeToken++; // stop crossfade ramp from fighting the slider
     setState(() => _volume = v);
+    unawaited(Settings.instance.setPracticeVolume(v));
     final effective = _effectiveVolume(v);
     unawaited(WordVoice.instance.setVolume(effective));
   }

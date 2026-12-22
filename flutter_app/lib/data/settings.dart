@@ -40,6 +40,7 @@ class Settings extends ChangeNotifier {
   static const _kStageBed = 'nwsb_stage_bed';
   static const _kVoiceBoost = 'nwsb_voice_boost';
   static const _kSpeed = 'nwsb_player_speed';
+  static const _kPracticeVolume = 'nwsb_practice_volume';
   static const _kCrossfade = 'nwsb_player_crossfade';
   static const _kSleep = 'nwsb_player_sleep';
   static const _kDownload = 'nwsb_player_download';
@@ -152,6 +153,7 @@ class Settings extends ChangeNotifier {
   String _stageBed = 'chords';
   int _voiceBoost = 0;
   double _speed = 1.0;
+  double _practiceVolume = 0.80;
   String _crossfade = 'Off';
   String _sleepTimer = 'Off';
   bool _downloadOnly = false;
@@ -247,6 +249,7 @@ class Settings extends ChangeNotifier {
   /// Extra loudness for the teacher's recordings, in dB: 0, 6 or 12.
   int get voiceBoost => _voiceBoost;
   double get speed => _speed;
+  double get practiceVolume => _practiceVolume;
   String get crossfade => _crossfade;
   String get sleepTimer => _sleepTimer;
   bool get downloadOnly => _downloadOnly;
@@ -339,6 +342,7 @@ class Settings extends ChangeNotifier {
       _voiceBoost = p.getInt(_kVoiceBoost) ?? _voiceBoost;
       if (![0, 6, 12].contains(_voiceBoost)) _voiceBoost = 0;
       _speed = p.getDouble(_kSpeed) ?? _speed;
+      _practiceVolume = (p.getDouble(_kPracticeVolume) ?? _practiceVolume).clamp(0.0, 1.0);
       _crossfade = p.getString(_kCrossfade) ?? _crossfade;
       _sleepTimer = p.getString(_kSleep) ?? _sleepTimer;
       _downloadOnly = p.getBool(_kDownload) ?? _downloadOnly;
@@ -595,6 +599,14 @@ class Settings extends ChangeNotifier {
   Future<void> setSpeed(double value) async {
     _speed = value;
     await _saveDouble(_kSpeed, value);
+    notifyListeners();
+  }
+
+  Future<void> setPracticeVolume(double value) async {
+    final next = value.clamp(0.0, 1.0);
+    if ((_practiceVolume - next).abs() < 0.005) return;
+    _practiceVolume = next;
+    await _saveDouble(_kPracticeVolume, next);
     notifyListeners();
   }
 

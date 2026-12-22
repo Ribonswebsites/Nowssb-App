@@ -1,7 +1,9 @@
-// Normal-home Profile reel UI (Dg_zn6wgHAV): verifies sage-gray neumorphic
-// layout, zero NwsbVideo, interactive focus sweep + breathe + ambience + coral
-// toggle, Dark/Zen Plus Profile untouched, 360px x 1.3x text scale with zero
-// overflow, and captures verification screenshots when NWSB_PROFILE_REEL_SHOTS=1.
+// Normal-home Profile reel UI: verifies sage-gray neumorphic layout, zero
+// NwsbVideo, 100% real NowssB controls (Current word, today's practice dial,
+// Start Practice + Store, persisted audio volume slider, Your Words mastery,
+// Daily Reminder toggle, Day Streak), zero non-NowssB placeholders, Dark/Zen
+// Plus Profile untouched, 360px x 1.3x text scale with zero overflow, and
+// captures verification screenshots when NWSB_PROFILE_REEL_SHOTS=1.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -9,7 +11,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nowssb/data/content.dart';
+import 'package:nowssb/data/practice_progress.dart';
 import 'package:nowssb/data/settings.dart';
+import 'package:nowssb/features/notifications/notif_categories.dart';
+import 'package:nowssb/features/notifications/notif_prefs.dart';
 import 'package:nowssb/media/nwsb_video.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/profile.dart';
@@ -28,7 +34,7 @@ const _faces = {
   '$_g/Roboto Mono/RobotoMono-VariableFont_wght.ttf': ['Roboto Mono'],
 };
 
-const _shotsDir = '/workspace/team-plan/shots/normal_profile_reel';
+const _shotsDir = '/workspace/team-plan/shots/normal_profile_real';
 final _capture = Platform.environment['NWSB_PROFILE_REEL_SHOTS'] == '1';
 
 Future<void> _saveShot(WidgetTester t, GlobalKey key, String filename) async {
@@ -63,21 +69,27 @@ void main() {
       'nowssb_name': 'Ribon',
       'nowssb_sound': 'on',
       'nowssb_reminder': '07:00',
+      'nwsb_practice_volume': 0.80,
     });
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
     await Settings.instance.load();
     await Settings.instance.setFashionHome(false);
     await Settings.instance.setSleepTimer('Off');
+    await Settings.instance.setPracticeVolume(0.80);
+    await NotifPrefs.instance.load(fresh: true);
+    await NotifPrefs.instance.setOn(NotifCategories.wordOfDay, true);
+    PracticeProgress.instance.debugSetSessionsForTest({});
   });
 
   testWidgets(
-    'Normal-home Profile renders reel UI cleanly with zero NwsbVideo and interactive focus/breathe/toggle',
+    'Normal-home Profile renders real NowssB controls with zero placeholders and working interactions',
     (t) async {
       t.view.physicalSize = const Size(390 * 3, 844 * 3);
       t.view.devicePixelRatio = 3;
       addTearDown(t.view.reset);
 
+      final navigatedTabs = <int>[];
       final shotKey = GlobalKey();
       await t.pumpWidget(
         RepaintBoundary(
@@ -85,7 +97,10 @@ void main() {
           child: NormalStoreHost(
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
-              home: NavScope(go: (_) {}, child: const ProfileScreen()),
+              home: NavScope(
+                go: navigatedTabs.add,
+                child: const ProfileScreen(),
+              ),
             ),
           ),
         ),
@@ -99,31 +114,73 @@ void main() {
       );
       expect(scaffold.backgroundColor, kNeuBg);
       expect(find.byType(NwsbVideo), findsNothing);
+
+      // All real NowssB widgets present
       expect(find.byKey(const ValueKey('normal-profile-hero-card')), findsOneWidget);
-      expect(find.byKey(const ValueKey('normal-profile-focus-capsule')), findsOneWidget);
-      expect(find.byKey(const ValueKey('normal-profile-ambience-pill')), findsOneWidget);
-      expect(find.byKey(const ValueKey('normal-profile-breathe-pill')), findsOneWidget);
-      expect(find.byKey(const ValueKey('normal-profile-reminder-squircle')), findsOneWidget);
-      expect(find.byKey(const ValueKey('normal-profile-streak-squircle')), findsOneWidget);
+      expect(find.byKey(const ValueKey('normal-profile-current-word-well')), findsOneWidget);
+      expect(find.byKey(const ValueKey('normal-profile-practice-capsule')), findsOneWidget);
+      expect(find.byKey(const ValueKey('normal-profile-volume-pill')), findsOneWidget);
+      expect(find.byKey(const ValueKey('normal-profile-mastery-pill')), findsOneWidget);
+      expect(find.byKey(const ValueKey('normal-profile-reminder-card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('normal-profile-streak-card')), findsOneWidget);
+
       expect(find.text('Ribon'), findsOneWidget);
-      expect(find.text('start focus'), findsOneWidget);
-      expect(find.text('Breathe'), findsOneWidget);
+      expect(find.text('Current word'), findsOneWidget);
+      expect(find.text('words today'), findsOneWidget);
+      expect(find.text('Start Practice'), findsOneWidget);
+      expect(find.text('80%'), findsOneWidget);
+      expect(find.text('audio'), findsOneWidget);
+      expect(find.text('Your Words'), findsOneWidget);
+      expect(find.text('Reminder'), findsOneWidget);
+      expect(find.text('daily 07:00'), findsOneWidget);
       expect(find.text('day streak'), findsOneWidget);
+
+      // Zero non-NowssB reel placeholders anywhere
+      expect(find.textContaining('Breathe'), findsNothing);
+      expect(find.textContaining('ambience'), findsNothing);
+      expect(find.textContaining('start focus'), findsNothing);
+      expect(find.textContaining('Current block'), findsNothing);
+      expect(find.textContaining('Practice / NowssB'), findsNothing);
+      expect(find.textContaining('4 · 7 · 8'), findsNothing);
 
       await _saveShot(t, shotKey, '01_profile_top.png');
 
-      // Tap focus capsule -> liquid coral fill & active focusing state
-      await t.tap(find.byKey(const ValueKey('normal-profile-focus-toggle')));
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 600));
-      expect(find.text('focusing · deep practice'), findsOneWidget);
+      // Word cycling via peanut control (if library has >1 word)
+      if (ContentStore.instance.library.length > 1) {
+        final beforeWord = t
+            .widget<Text>(find.byKey(const ValueKey('normal-profile-active-word')))
+            .data;
+        await t.tap(find.byKey(const ValueKey('normal-profile-word-next')));
+        await t.pump(const Duration(milliseconds: 100));
+        final afterWord = t
+            .widget<Text>(find.byKey(const ValueKey('normal-profile-active-word')))
+            .data;
+        expect(afterWord, isNot(equals(beforeWord)));
+      }
 
-      await _saveShot(t, shotKey, '02_profile_focus_active.png');
+      // '+' button opens Word Store (tab 3)
+      await t.tap(find.byKey(const ValueKey('normal-profile-open-store')));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(navigatedTabs, contains(3));
+
+      // Tapping audio slider updates & persists Settings.instance.practiceVolume
+      final sliderRect = t.getRect(
+        find.byKey(const ValueKey('normal-profile-volume-slider')),
+      );
+      await t.tapAt(Offset(sliderRect.center.dx, sliderRect.top + sliderRect.height * 0.65));
+      await t.pump(const Duration(milliseconds: 150));
+      expect(Settings.instance.practiceVolume, lessThan(0.55));
+
+      // Tapping Reminder switch updates & persists NotifPrefs
+      expect(NotifPrefs.instance.isOn(NotifCategories.wordOfDay), isTrue);
+      await t.tap(find.byKey(const ValueKey('normal-profile-reminder-switch')));
+      await t.pump(const Duration(milliseconds: 250));
+      expect(NotifPrefs.instance.isOn(NotifCategories.wordOfDay), isFalse);
 
       // Scroll down to below-the-fold real Profile sections
       await t.drag(
         find.byKey(const ValueKey('normal-profile-reel-scroll')),
-        const Offset(0, -680),
+        const Offset(0, -720),
       );
       await t.pump(const Duration(milliseconds: 400));
 
@@ -133,23 +190,22 @@ void main() {
       expect(find.text('NowssB Earn'), findsOneWidget);
       expect(find.text('Cart & Orders'), findsOneWidget);
       expect(find.text('NowssB Plus'), findsOneWidget);
-      await _saveShot(t, shotKey, '03_profile_scrolled.png');
 
       await t.drag(
         find.byKey(const ValueKey('normal-profile-reel-scroll')),
-        const Offset(0, -320),
+        const Offset(0, -360),
       );
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text('Sign Out'), findsOneWidget);
+      await _saveShot(t, shotKey, '02_profile_scrolled.png');
 
-      // Cleanly dispose animations & timers
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(milliseconds: 100));
     },
   );
 
   testWidgets(
-    'Dark/Zen Plus home (fashionHome == true) keeps existing ProfileScreen untouched',
+    'Dark / Zen Plus Profile is untouched when fashionHome is true',
     (t) async {
       await Settings.instance.setFashionHome(true);
       t.view.physicalSize = const Size(390 * 3, 844 * 3);
@@ -207,7 +263,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 600));
 
       expect(t.takeException(), isNull);
-      await _saveShot(t, shotKey, '04_profile_360_1.3x.png');
+      await _saveShot(t, shotKey, '03_profile_360_1.3x.png');
 
       await t.drag(
         find.byKey(const ValueKey('normal-profile-reel-scroll')),
