@@ -10,6 +10,7 @@ import '../programs/earn_program.dart' show payoutReady;
 import '../earn/earn_start.dart';
 import '../account/payout_details_page.dart';
 import '../economy/money.dart';
+import '../../widgets/earn_tier_svg.dart';
 
 /// NowssB Earn, simplified (Ribon, Dec 18): one clean white page, no
 /// background video, three plain cards and nothing else.
@@ -326,16 +327,7 @@ class _SummaryCard extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFFE6E7EC)),
-            ),
-            child: const Icon(Icons.account_balance_wallet_outlined, color: _plum, size: 28),
-          ),
+          const AnimatedEarnCoinsSvg(size: 64, borderRadius: 18),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -348,7 +340,9 @@ class _SummaryCard extends StatelessWidget {
                     style: const TextStyle(color: Color(0xFF141416), fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
               ),
               const SizedBox(height: 4),
-              FittedBox(
+              Row(children: [
+                Flexible(
+                  child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(sub,
@@ -356,7 +350,38 @@ class _SummaryCard extends StatelessWidget {
                         maxLines: 1,
                         style: const TextStyle(color: Color(0xFF5C5F66), fontSize: 13, height: 1.3)),
                   ),
+                ),
+                if (!signedOut) ...[
+                  const SizedBox(width: 5),
+                  EarnVerificationBadgeSvg(
+                    tier: earnTierSpecFor(title: t.title, wordsSold: t.words),
+                    size: 16,
+                  ),
+                ],
+              ]),
             ]),
+          ),
+          const SizedBox(width: 8),
+          Material(
+            color: _ink,
+            borderRadius: BorderRadius.circular(999),
+            child: InkWell(
+              key: const ValueKey('earn-rank-progress-btn'),
+              borderRadius: BorderRadius.circular(999),
+              onTap: () => showEarnTierProgressSheet(
+                context,
+                wordsSold: t.words,
+                currentTierTitle: t.title,
+                showOpenEarnButton: false,
+              ),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                child: Text(
+                  'Progress',
+                  style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
           ),
         ]),
         const SizedBox(height: 16),
@@ -516,29 +541,40 @@ class _FocusCard extends StatelessWidget {
         ]),
       ),
     );
+    final tierSpec = earnTierSpecFor(title: t.title, wordsSold: t.words);
     // The pill hangs 10dp past the card's left edge, as on Focus today.
-    return Padding(
-      padding: const EdgeInsets.only(left: 10),
-      child: Stack(clipBehavior: Clip.none, children: [
-        card,
-        Positioned(
-          left: -10,
-          bottom: height * .06,
-          child: IgnorePointer(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 32 - 88 - 24),
-              child: _LevelPill(name: t.title, sub: pillSub),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => showEarnTierProgressSheet(
+        context,
+        wordsSold: t.words,
+        currentTierTitle: t.title,
+        showOpenEarnButton: false,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 10),
+        child: Stack(clipBehavior: Clip.none, children: [
+          card,
+          Positioned(
+            left: -10,
+            bottom: height * .06,
+            child: IgnorePointer(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 32 - 88 - 24),
+                child: _LevelPill(tier: tierSpec, name: t.title, sub: pillSub),
+              ),
             ),
           ),
-        ),
-      ]),
+        ]),
+      ),
     );
   }
 }
 
 /// Floating dark-glass status pill, exactly like the streak pill on Focus today.
 class _LevelPill extends StatelessWidget {
-  const _LevelPill({required this.name, required this.sub});
+  const _LevelPill({required this.tier, required this.name, required this.sub});
+  final EarnTierSpec tier;
   final String name;
   final String sub;
 
@@ -553,23 +589,24 @@ class _LevelPill extends StatelessWidget {
           boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 18, offset: Offset(0, 8))],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: const BoxDecoration(color: _accentBg, shape: BoxShape.circle),
-            child: const Icon(Icons.workspace_premium_rounded, size: 14, color: Colors.white),
-          ),
+          AnimatedEarnTierSvg(tier: tier, size: 28, borderRadius: 9, showHalo: false),
           const SizedBox(width: 8),
           Flexible(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(name,
-                    key: const ValueKey('earn-level'),
-                    maxLines: 1,
-                    style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600)),
-              ),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(name,
+                        key: const ValueKey('earn-level'),
+                        maxLines: 1,
+                        style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                EarnVerificationBadgeSvg(tier: tier, size: 13),
+              ]),
               const SizedBox(height: 1),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -744,7 +781,15 @@ class _StatsRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: _Bento(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showEarnTierProgressSheet(
+                context,
+                wordsSold: t.words,
+                currentTierTitle: t.title,
+                showOpenEarnButton: false,
+              ),
+              child: _Bento(
               key: const ValueKey('earn-target-card'),
               color: _plumDeep,
               title: 'Target and promotion',
@@ -775,6 +820,7 @@ class _StatsRow extends StatelessWidget {
                   ]),
                 ),
               ],
+            ),
             ),
           ),
         ]),
@@ -1019,41 +1065,52 @@ class _LevelRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final min = sInt(x['minWords']);
-    final reached = min <= words;
     final need = min == 0 ? 'Start' : 'From $min words';
     final fg = current ? Colors.white : _ink;
     final sub = current ? const Color(0xCCFFFFFF) : _soft;
-    return Container(
-      key: ValueKey('earn-level-row-$index'),
-      margin: const EdgeInsets.symmetric(vertical: 3),
-      padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
-      decoration: BoxDecoration(
-        color: current ? _ink : _softBg,
-        borderRadius: BorderRadius.circular(16),
+    final tierSpec = earnTierSpecFor(title: '${x['title']}', index: index);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => showEarnTierProgressSheet(
+        context,
+        wordsSold: words,
+        showOpenEarnButton: false,
       ),
-      child: Row(children: [
-        Container(
-          width: 26,
-          height: 26,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: current ? Colors.white.withValues(alpha: 0.16) : Colors.white,
-            shape: BoxShape.circle,
+      child: Container(
+        key: ValueKey('earn-level-row-$index'),
+        margin: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
+        decoration: BoxDecoration(
+          color: current ? _ink : _softBg,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(children: [
+          AnimatedEarnTierSvg(
+            tier: tierSpec,
+            size: 36,
+            borderRadius: 10,
+            showHalo: current,
           ),
-          child: reached
-              ? Icon(Icons.check_rounded, size: 16, color: current ? Colors.white : _plum)
-              : Text('${index + 1}', style: const TextStyle(color: Color(0xFF8A8A90), fontSize: 11.5, fontWeight: FontWeight.w700)),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${x['title']}', style: TextStyle(color: fg, fontSize: 13.5, fontWeight: FontWeight.w700)),
-            Text(current ? 'You are here · $need' : need, style: TextStyle(color: sub, fontSize: 12)),
-          ]),
-        ),
-        const SizedBox(width: 8),
-        Text('${_pct(sNum(x['ratePct']))}%', style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w800)),
-      ]),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(
+                  child: Text('${x['title']}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: fg, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(width: 5),
+                EarnVerificationBadgeSvg(tier: tierSpec, size: 16),
+              ]),
+              Text(current ? 'You are here · $need' : need, style: TextStyle(color: sub, fontSize: 12)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Text('${_pct(sNum(x['ratePct']))}%', style: TextStyle(color: fg, fontSize: 14, fontWeight: FontWeight.w800)),
+        ]),
+      ),
     );
   }
 }

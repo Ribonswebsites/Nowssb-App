@@ -22,6 +22,7 @@ import '../../widgets/home_parts.dart';
 import '../../widgets/home_skin.dart';
 import '../../widgets/neumorphic.dart';
 import '../../widgets/nwsb_icon.dart';
+import '../../widgets/earn_tier_svg.dart';
 import '../bazaar/bazaar_screen.dart';
 import '../circle/circle_screen.dart';
 import '../economy/economy_api.dart';
@@ -430,30 +431,42 @@ class _EarnUmbrellaSectionState extends State<EarnUmbrellaSection> {
   }
 
   Widget _tierBox(_EarnTier tier) {
+    final spec = earnTierSpecFor(title: tier.name);
     return GestureDetector(
       onTap: _openEarn,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+        padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
         decoration: BoxDecoration(
           color: const Color(0xFF000000),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
+            AnimatedEarnTierSvg(tier: spec, size: 28, borderRadius: 8, showHalo: false),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    tier.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          tier.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      EarnVerificationBadgeSvg(tier: spec, size: 13),
+                    ],
                   ),
                   const SizedBox(height: 1),
                   Text(

@@ -31,6 +31,7 @@ import '../../features/notifications/notif_categories.dart';
 import '../../features/notifications/notif_prefs.dart';
 import '../../features/notifications/notif_scheduler.dart';
 import '../../features/programs/program_router.dart';
+import '../../widgets/earn_tier_svg.dart';
 import '../../shell/nav_shell.dart';
 import '../app_settings.dart';
 import '../practice_player.dart';
@@ -1426,12 +1427,30 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _hubTile(
-                icon: Icons.account_balance_wallet_outlined,
-                title: 'NowssB Earn',
-                subtitle: earned,
-                accent: true,
-                onTap: () => Programmes.open(context, Programme.earn),
+              child: Builder(
+                builder: (context) {
+                  final tierSpec = earnTierSpecFor(
+                    title: EconomyMirror.instance.live
+                        ? EconomyMirror.instance.sellerTier
+                        : null,
+                    wordsSold: EconomyMirror.instance.wordsSold,
+                  );
+                  return _hubTile(
+                    icon: Icons.account_balance_wallet_outlined,
+                    leadingWidget: const AnimatedEarnCoinsSvg(
+                      size: 38,
+                      borderRadius: 12,
+                    ),
+                    titleBadge: EarnVerificationBadgeSvg(
+                      tier: tierSpec,
+                      size: 14,
+                    ),
+                    title: 'NowssB Earn',
+                    subtitle: earned,
+                    accent: true,
+                    onTap: () => Programmes.open(context, Programme.earn),
+                  );
+                },
               ),
             ),
           ],
@@ -1471,6 +1490,8 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
 
   Widget _hubTile({
     required IconData icon,
+    Widget? leadingWidget,
+    Widget? titleBadge,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
@@ -1487,36 +1508,47 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: accent
-                    ? kNeuCoral.withValues(alpha: 0.16)
-                    : kNeuRecessDark.withValues(alpha: 0.32),
-              ),
-              child: Icon(
-                icon,
-                size: 18,
-                color: accent ? kNeuCoral : kNeuInk,
-              ),
-            ),
+            leadingWidget ??
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: accent
+                        ? kNeuCoral.withValues(alpha: 0.16)
+                        : kNeuRecessDark.withValues(alpha: 0.32),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 18,
+                    color: accent ? kNeuCoral : kNeuInk,
+                  ),
+                ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: kNeuInk,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: kNeuInk,
+                          ),
+                        ),
+                      ),
+                      if (titleBadge != null) ...[
+                        const SizedBox(width: 4),
+                        titleBadge,
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 1),
                   Text(

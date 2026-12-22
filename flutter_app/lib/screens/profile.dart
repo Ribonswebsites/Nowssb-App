@@ -34,6 +34,7 @@ import '../features/programs/program_router.dart';
 import '../shell/nav_shell.dart';
 import '../shell/tablet.dart';
 import '../widgets/app_thinking_loader.dart';
+import '../widgets/earn_tier_svg.dart';
 import '../widgets/swipe_away.dart';
 import '../widgets/user_avatar.dart';
 import 'app_settings.dart';
@@ -1446,7 +1447,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ? EarnWallet.instance.code
                 : '—');
         final refs = EconomyMirror.instance.paidReferrals;
-        final tier = live ? EconomyMirror.instance.circleTier : 'Member';
+        final wordsSold = EconomyMirror.instance.wordsSold;
+        final rawTier = live ? EconomyMirror.instance.sellerTier : '';
+        final tierSpec = earnTierSpecFor(title: rawTier, wordsSold: wordsSold);
         final earned = live ? EconomyMirror.instance.lifetimeCents : 0;
 
         return Container(
@@ -1489,6 +1492,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   Material(
+                    color: _ink,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: InkWell(
+                      key: const ValueKey('profile-earn-rank-progress-btn'),
+                      onTap: () => showEarnTierProgressSheet(
+                        context,
+                        wordsSold: wordsSold,
+                        paidReferrals: refs,
+                        currentTierTitle: tierSpec.title,
+                      ),
+                      borderRadius: BorderRadius.circular(999),
+                      child: const Padding(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                        child: Text(
+                          'Rank',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Material(
                     color: _card,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(999),
@@ -1518,20 +1550,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               _earnTile(
-                asset: 'assets/rails/member-card.png',
+                key: const ValueKey('profile-earn-member-tile'),
+                leading: AnimatedEarnTierSvg(
+                  tier: tierSpec,
+                  size: 62,
+                  borderRadius: 13,
+                ),
+                badge: EarnVerificationBadgeSvg(tier: tierSpec, size: 17),
                 eyebrow: code == '—'
                     ? 'EARN · $refs PAID REFERRALS'
                     : 'EARN · $code · $refs PAID',
-                title: tier,
+                title: tierSpec.title,
                 subtitle: 'Open NowssB Earn',
-                onTap: () {
-                  AppHaptics.selection();
-                  Programmes.open(context, Programme.earn);
-                },
+                onTap: () => showEarnTierProgressSheet(
+                  context,
+                  wordsSold: wordsSold,
+                  paidReferrals: refs,
+                  currentTierTitle: tierSpec.title,
+                ),
               ),
               const SizedBox(height: 10),
               _earnTile(
-                asset: 'assets/rails/earnings-02.jpg',
+                key: const ValueKey('profile-earn-coins-tile'),
+                leading: const AnimatedEarnCoinsSvg(
+                  size: 62,
+                  borderRadius: 13,
+                ),
                 eyebrow: 'EARNINGS',
                 title: live ? FxBook.instance.formatCents(earned) : 'Sign in',
                 subtitle: 'Sales and referrals',
@@ -1572,13 +1616,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _earnTile({
-    required String asset,
+    Key? key,
+    required Widget leading,
+    Widget? badge,
     required String eyebrow,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
   }) =>
       Material(
+        key: key,
         color: _card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
@@ -1591,22 +1638,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.all(12),
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(13),
-                  child: Image.asset(
-                    asset,
-                    width: 62,
-                    height: 62,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      width: 62,
-                      height: 62,
-                      color: _surface,
-                      child: const Icon(Icons.card_giftcard_rounded,
-                          color: _inkMuted),
-                    ),
-                  ),
-                ),
+                leading,
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -1624,15 +1656,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: _ink,
-                        ),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (badge != null) ...[
+                            const SizedBox(width: 6),
+                            badge,
+                          ],
+                        ],
                       ),
                       const SizedBox(height: 2),
                       Text(
