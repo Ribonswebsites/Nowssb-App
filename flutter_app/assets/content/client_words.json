@@ -106,7 +106,7 @@
             "musicSeconds": 9.04,
             "akshara": [
               [
-                0.0,
+                0,
                 0.34
               ],
               [
@@ -124,8 +124,8 @@
       }
     },
     {
-      "key": "manaat",
-      "word": "MANAAT",
+      "key": "manat",
+      "word": "MANAT",
       "deva": "मनात",
       "translit": "",
       "phonetic": "",
@@ -133,9 +133,9 @@
       "audioMale": "",
       "audioFemale": "",
       "organ": "",
-      "origin": "Natural Origin",
+      "origin": "Azerbaijani",
       "benefit": "",
-      "meaning": "",
+      "meaning": "The official currency of Azerbaijan (AZN), issued by the Central Bank of Azerbaijan in Baku.",
       "mouthPos": "",
       "resonance": "",
       "mistake": "",

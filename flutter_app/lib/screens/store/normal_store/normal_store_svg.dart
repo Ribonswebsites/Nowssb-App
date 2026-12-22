@@ -777,6 +777,13 @@ String svgCountryFlag(String country) {
   final c = country.trim().toLowerCase();
   String inner;
   switch (c) {
+    case 'azerbaijan':
+      inner = '<rect width="24" height="5.34" y="0" fill="#00B5E2"/>'
+          '<rect width="24" height="5.34" y="5.33" fill="#EF3340"/>'
+          '<rect width="24" height="5.34" y="10.66" fill="#509E2F"/>'
+          '<circle cx="11.4" cy="8" r="2.15" fill="#FFFFFF"/>'
+          '<circle cx="12.15" cy="8" r="1.75" fill="#EF3340"/>'
+          '<circle cx="14.1" cy="8" r="0.85" fill="#FFFFFF"/>';
     case 'japan':
       inner = '<rect width="24" height="16" fill="#FFFFFF"/>'
           '<circle cx="12" cy="8" r="4.5" fill="#BC002D"/>';
@@ -923,6 +930,12 @@ String svgCountryMap(
   String paths;
   double px = 60, py = 60;
   switch (c) {
+    case 'azerbaijan':
+      // Azerbaijan silhouette along the Caspian coast with Absheron peninsula (Baku)
+      paths = '<path d="M18 44L34 26L52 24L72 34L86 46L102 52L96 60L84 62L88 78L76 92L64 88L58 76L44 74L32 66L20 56Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>'
+          '<path d="M22 76L36 74L42 84L30 88Z" fill="$f" stroke="$s" stroke-width="1.6" stroke-linejoin="round"/>';
+      px = 93;
+      py = 55;
     case 'japan':
       // Hokkaido, Honshu, Shikoku, Kyushu
       paths = '<path d="M77 14L88 18L95 25L91 34L81 36L74 31L75 21Z" fill="$f" stroke="$s" stroke-width="2" stroke-linejoin="round"/>'
@@ -1046,6 +1059,8 @@ class CountryMapSvg extends StatelessWidget {
 /// (plus China and South Korea) used on the right-side vertical accent stripe.
 List<Color> countryFlagColors(String country) {
   switch (country.trim().toLowerCase()) {
+    case 'azerbaijan':
+      return const [Color(0xFF00B5E2), Color(0xFFEF3340), Color(0xFF509E2F)];
     case 'japan':
       return const [Color(0xFFFFFFFF), Color(0xFFBC002D), Color(0xFFFFFFFF)];
     case 'india':

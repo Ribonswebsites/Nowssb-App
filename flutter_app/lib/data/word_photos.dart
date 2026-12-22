@@ -93,6 +93,8 @@ const kWordPhotos = <String, String>{
   'light': '$kWordPhotoDir/light.webp',
   'love': '$kWordPhotoDir/love.webp',
   'man': '$kWordPhotoDir/man.webp',
+  'manat': '$kWordPhotoDir/manat.webp',
+  'manaat': '$kWordPhotoDir/manat.webp',
   'mantra': '$kWordPhotoDir/mantra.webp',
   'memory': '$kWordPhotoDir/memory.webp',
   'midnight': '$kWordPhotoDir/midnight.webp',

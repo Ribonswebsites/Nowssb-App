@@ -48,32 +48,18 @@ class NormalCartPage extends StatelessWidget {
                   physics: const BouncingScrollPhysics(),
                   slivers: [
                     SliverToBoxAdapter(
-                      child: SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                          child: Row(
-                            children: [
-                              NormalStoreCircleButton(
-                                icon: Icons.arrow_back_rounded,
-                                semanticLabel: 'Back',
-                                onTap: () => Navigator.of(context).pop(),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  'YOUR CART',
-                                  textAlign: TextAlign.center,
-                                  style: reelDisplay(
-                                    size: 24,
-                                    color: kReelBlack,
-                                    height: 1.0,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 52),
-                            ],
-                          ),
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: NormalStoreRichHeader(
+                          title: 'YOUR CART',
+                          eyebrow: 'ALL 3 STAGES INCLUDED',
+                          subtitle:
+                              'Permanent access to every stage once checked out.',
+                          categoryWord: items.isNotEmpty
+                              ? items.first.title
+                              : 'Ohayo',
+                          telemetryLabel:
+                              'CART · ${items.length} ${items.length == 1 ? 'ITEM' : 'ITEMS'}',
                         ),
                       ),
                     ),
@@ -103,7 +89,7 @@ class NormalCartPage extends StatelessWidget {
                             crossAxisCount: 2,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            mainAxisExtent: 256,
+                            mainAxisExtent: 274,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) {
@@ -227,32 +213,18 @@ class NormalWishlistPage extends StatelessWidget {
                   physics: const BouncingScrollPhysics(),
                   slivers: [
                     SliverToBoxAdapter(
-                      child: SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                          child: Row(
-                            children: [
-                              NormalStoreCircleButton(
-                                icon: Icons.arrow_back_rounded,
-                                semanticLabel: 'Back',
-                                onTap: () => Navigator.of(context).pop(),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  'WISHLIST',
-                                  textAlign: TextAlign.center,
-                                  style: reelDisplay(
-                                    size: 24,
-                                    color: kReelBlack,
-                                    height: 1.0,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 52),
-                            ],
-                          ),
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: NormalStoreRichHeader(
+                          title: 'WISHLIST',
+                          eyebrow: 'SAVED FOR LATER',
+                          subtitle:
+                              'Your saved words and meanings, ready whenever you are.',
+                          categoryWord: items.isNotEmpty
+                              ? items.first.title
+                              : 'Ananda',
+                          telemetryLabel:
+                              'WISHLIST · ${items.length} SAVED',
                         ),
                       ),
                     ),
@@ -282,7 +254,7 @@ class NormalWishlistPage extends StatelessWidget {
                             crossAxisCount: 2,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            mainAxisExtent: 256,
+                            mainAxisExtent: 274,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) {

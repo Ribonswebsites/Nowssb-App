@@ -35,12 +35,27 @@ class NormalWordStoreScreen extends StatefulWidget {
 }
 
 class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _query = '';
   String _filter = 'All';
 
-  static const _filters = ['All', 'Japanese', 'Sanskrit', 'Owned', 'In Cart'];
+  static const _filters = [
+    'All',
+    'Japanese',
+    'Sanskrit',
+    'Azerbaijani',
+    'Owned',
+    'In Cart',
+  ];
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   List<RmWordEntry> _filtered(List<RmWordEntry> all) {
-    if (_filter == 'All') return all;
+    if (_filter == 'All' && _query.trim().isEmpty) return all;
     return [
       for (final e in all)
         if (_matches(e)) e,
@@ -51,10 +66,19 @@ class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
     final id = 'word:${e.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
     final origin = wordOriginFor(e.word, e.root);
+    final q = _query.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      final hay =
+          '${e.word} ${e.root} ${origin.country} ${origin.capital} ${origin.language} ${origin.currency}'
+              .toLowerCase();
+      if (!hay.contains(q)) return false;
+    }
     return switch (_filter) {
       'Japanese' => origin.language.toLowerCase().contains('japanese'),
       'Sanskrit' => origin.language.toLowerCase().contains('sanskrit') ||
           origin.language.toLowerCase().contains('hindi'),
+      'Azerbaijani' => origin.country.toLowerCase().contains('azerbaijan') ||
+          origin.language.toLowerCase().contains('azerbaijani'),
       'Owned' => Entitlements.instance.ownsOrIncluded(id, price: price),
       'In Cart' => CartBag.instance.inCart(id),
       _ => true,
@@ -84,35 +108,35 @@ class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
                   physics: const BouncingScrollPhysics(),
                   slivers: [
                     SliverToBoxAdapter(
-                      child: SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const _CatalogHeader(title: 'WORD STORE'),
-                              const SizedBox(height: 16),
-                              Text(
-                                'CATEGORIES',
-                                style: reelDisplay(
-                                  size: 18,
-                                  color: kReelBlack,
-                                  height: 1.0,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              _FilterPillRow(
-                                options: _filters,
-                                selected: _filter,
-                                onSelect: (v) {
-                                  AppHaptics.selection();
-                                  setState(() => _filter = v);
-                                },
-                              ),
-                            ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          NormalStoreRichHeader(
+                            title: 'WORD STORE',
+                            eyebrow: 'ALL 3 STAGES · SOUND PRACTICE',
+                            subtitle:
+                                'Tap any card stack to flip between Store, Word Visual & Word Face.',
+                            categoryWord:
+                                shown.isNotEmpty ? shown.first.word : 'Ohayo',
+                            categoryRoot: shown.isNotEmpty
+                                ? shown.first.root
+                                : 'Natural Origin',
+                            telemetryLabel:
+                                'WORD STORE · ${all.length} WORDS',
                           ),
-                        ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                            child: NormalStoreSearchFilterBar(
+                              controller: _searchCtrl,
+                              query: _query,
+                              onQueryChanged: (v) => setState(() => _query = v),
+                              filters: _filters,
+                              selectedFilter: _filter,
+                              onFilterSelected: (v) =>
+                                  setState(() => _filter = v),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     if (shown.isEmpty)
@@ -134,7 +158,7 @@ class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
                             crossAxisCount: 2,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            mainAxisExtent: 256,
+                            mainAxisExtent: 274,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) {
@@ -250,8 +274,22 @@ class NormalMeaningStoreScreen extends StatefulWidget {
 }
 
 class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _query = '';
   String _filter = 'All';
-  static const _filters = ['All', 'Japanese', 'Sanskrit', 'Owned'];
+  static const _filters = [
+    'All',
+    'Japanese',
+    'Sanskrit',
+    'Azerbaijani',
+    'Owned',
+  ];
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   List<MsMeaning> _allMeanings() {
     final baseByKey = {
@@ -287,13 +325,22 @@ class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
   }
 
   bool _matches(MsMeaning m) {
-    if (_filter == 'All') return true;
     final id = 'meaning:${m.word.toLowerCase()}';
     final origin = wordOriginFor(m.word, m.root);
+    final q = _query.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      final hay =
+          '${m.word} ${m.root} ${origin.country} ${origin.capital} ${origin.language} ${origin.currency}'
+              .toLowerCase();
+      if (!hay.contains(q)) return false;
+    }
+    if (_filter == 'All') return true;
     return switch (_filter) {
       'Japanese' => origin.language.toLowerCase().contains('japanese'),
       'Sanskrit' => origin.language.toLowerCase().contains('sanskrit') ||
           origin.language.toLowerCase().contains('hindi'),
+      'Azerbaijani' => origin.country.toLowerCase().contains('azerbaijan') ||
+          origin.language.toLowerCase().contains('azerbaijani'),
       'Owned' => Entitlements.instance.ownsOrIncluded(id, price: m.price),
       _ => true,
     };
@@ -323,35 +370,35 @@ class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
                   physics: const BouncingScrollPhysics(),
                   slivers: [
                     SliverToBoxAdapter(
-                      child: SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const _CatalogHeader(title: 'MEANING STORE'),
-                              const SizedBox(height: 16),
-                              Text(
-                                'ORIGINS',
-                                style: reelDisplay(
-                                  size: 18,
-                                  color: kReelBlack,
-                                  height: 1.0,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              _FilterPillRow(
-                                options: _filters,
-                                selected: _filter,
-                                onSelect: (v) {
-                                  AppHaptics.selection();
-                                  setState(() => _filter = v);
-                                },
-                              ),
-                            ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          NormalStoreRichHeader(
+                            title: 'MEANING STORE',
+                            eyebrow: 'ORIGINS · COUNTRIES & ROOTS',
+                            subtitle:
+                                'Explore etymology, country origins, and 3-card word visuals.',
+                            categoryWord:
+                                shown.isNotEmpty ? shown.first.word : 'Prana',
+                            categoryRoot: shown.isNotEmpty
+                                ? shown.first.root
+                                : 'Sanskrit',
+                            telemetryLabel:
+                                'MEANING STORE · ${shown.length} ORIGINS',
                           ),
-                        ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                            child: NormalStoreSearchFilterBar(
+                              controller: _searchCtrl,
+                              query: _query,
+                              onQueryChanged: (v) => setState(() => _query = v),
+                              filters: _filters,
+                              selectedFilter: _filter,
+                              onFilterSelected: (v) =>
+                                  setState(() => _filter = v),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     if (shown.isEmpty)
@@ -373,7 +420,7 @@ class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
                             crossAxisCount: 2,
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
-                            mainAxisExtent: 256,
+                            mainAxisExtent: 274,
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) {
@@ -512,7 +559,7 @@ class NormalEbooksStoreScreen extends StatelessWidget {
                           crossAxisCount: 2,
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
-                          mainAxisExtent: 256,
+                          mainAxisExtent: 274,
                         ),
                         delegate: SliverChildBuilderDelegate(
                           (context, i) {

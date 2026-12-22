@@ -52,6 +52,7 @@ import '../../widgets/faint_film.dart';
 import '../../widgets/glass_wrap.dart';
 import '../../widgets/nwsb_coin_fly.dart' show NwsbCoinDisc;
 import '../../widgets/routine_deck.dart' show StoreWordTextCard;
+import '../../widgets/store_word_three_card_stack.dart';
 import '../../widgets/word_practice_stack.dart';
 import '../practice_player.dart';
 import '../poster/poster_kit.dart' show inr;
@@ -1604,16 +1605,19 @@ class _WordBackdropState extends State<_WordBackdrop> with SingleTickerProviderS
 
 
 
-/// The Store word flip card. Front: the word's own picture. Tap: it flips
-/// to a pure white card with the word in bold black. Tap again: back.
-class StoreWordFlipCard extends StatefulWidget {
+/// The Store word 3-card stacked / flipping deck.
+/// Card 1 (1/3): Uncropped NOWSSB STORE image on black.
+/// Card 2 (2/3): The word's own meaning photograph.
+/// Card 3 (3/3): Pure white card with the word in bold black.
+class StoreWordFlipCard extends StatelessWidget {
   const StoreWordFlipCard({
     super.key,
     required this.word,
     required this.front,
     this.meaning = false,
-    this.height = 230,
+    this.height = 264,
     this.radius = 22,
+    this.initialIndex = 0,
   });
 
   final String word;
@@ -1621,85 +1625,20 @@ class StoreWordFlipCard extends StatefulWidget {
   final bool meaning;
   final double height;
   final double radius;
-
-  @override
-  State<StoreWordFlipCard> createState() => _StoreWordFlipCardState();
-}
-
-class _StoreWordFlipCardState extends State<StoreWordFlipCard> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
-  bool _back = false;
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  void _toggle() {
-    AppHaptics.selection();
-    setState(() => _back = !_back);
-    if (_back) {
-      _c.forward();
-    } else {
-      _c.reverse();
-    }
-  }
+  final int initialIndex;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: _back ? '${widget.word}, showing the word. Tap to see the picture' : '${widget.word} picture. Tap to flip',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _toggle,
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final t = Curves.easeInOutCubic.transform(_c.value);
-            final angle = t * math.pi;
-            final showBack = t >= 0.5;
-            final face = showBack
-                ? Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()..rotateY(math.pi),
-                    child: KeyedSubtree(
-                      key: const ValueKey('word-flip-back'),
-                      child: StoreWordTextCard(
-                        word: widget.word,
-                        subtitle: widget.meaning ? 'Meaning' : null,
-                        height: widget.height,
-                        radius: widget.radius,
-                        fontSize: 44,
-                      ),
-                    ),
-                  )
-                : KeyedSubtree(
-                    key: const ValueKey('word-flip-front'),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(widget.radius),
-                      child: SizedBox(
-                        height: widget.height,
-                        width: double.infinity,
-                        child: Stack(fit: StackFit.expand, children: [
-                          const ColoredBox(color: Colors.black),
-                          StoreNetImage(url: widget.front, fit: BoxFit.cover),
-                        ]),
-                      ),
-                    ),
-                  );
-            return Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.0012)
-                ..rotateY(angle),
-              child: SizedBox(height: widget.height, child: face),
-            );
-          },
-        ),
-      ),
+    return StoreWordThreeCardStack(
+      word: word,
+      visualImage: front,
+      meaning: meaning,
+      height: height,
+      radius: radius,
+      initialIndex: initialIndex,
+      card1Key: const ValueKey('word-flip-front'),
+      card2Key: const ValueKey('word-flip-visual'),
+      card3Key: const ValueKey('word-flip-back'),
     );
   }
 }

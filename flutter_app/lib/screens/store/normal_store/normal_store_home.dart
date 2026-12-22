@@ -29,10 +29,58 @@ import '../store_cards.dart' show StoreNetImage;
 import '../store_word_page.dart' show storeWordFrontPicture, storeWordPicture;
 import '../word_atelier.dart';
 import 'normal_store_svg.dart';
+import '../../../widgets/store_word_three_card_stack.dart';
 import 'normal_store_theme.dart';
 
-class NormalStoreHomeScreen extends StatelessWidget {
+class NormalStoreHomeScreen extends StatefulWidget {
   const NormalStoreHomeScreen({super.key});
+
+  @override
+  State<NormalStoreHomeScreen> createState() => _NormalStoreHomeScreenState();
+}
+
+class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _query = '';
+  String _filter = 'All';
+
+  static const _filters = [
+    'All',
+    'Japanese',
+    'Sanskrit',
+    'Azerbaijani',
+    'Owned',
+    'In Cart',
+  ];
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  bool _matches(RmWordEntry e) {
+    final id = 'word:${e.word.toLowerCase()}';
+    final price = StorePrices.instance.priceFor(id);
+    final origin = wordOriginFor(e.word, e.root);
+    final q = _query.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      final hay =
+          '${e.word} ${e.root} ${origin.country} ${origin.capital} ${origin.language} ${origin.currency}'
+              .toLowerCase();
+      if (!hay.contains(q)) return false;
+    }
+    return switch (_filter) {
+      'Japanese' => origin.language.toLowerCase().contains('japanese'),
+      'Sanskrit' => origin.language.toLowerCase().contains('sanskrit') ||
+          origin.language.toLowerCase().contains('hindi'),
+      'Azerbaijani' => origin.country.toLowerCase().contains('azerbaijan') ||
+          origin.language.toLowerCase().contains('azerbaijani'),
+      'Owned' => Entitlements.instance.ownsOrIncluded(id, price: price),
+      'In Cart' => CartBag.instance.inCart(id),
+      _ => true,
+    };
+  }
 
   String _priceLabel(String id) {
     final p = StorePrices.instance.priceFor(id);
@@ -123,24 +171,11 @@ class NormalStoreHomeScreen extends StatelessWidget {
                           ),
                           child: Stack(
                             children: [
-                              // Full-height top-to-bottom country-flag stripe flush on the LEFT edge
-                              Positioned(
-                                left: 0,
-                                top: 0,
-                                bottom: 0,
-                                child: IgnorePointer(
-                                  child: CountryFlagVerticalStripe(
-                                    key: const ValueKey('hero-flag-stripe'),
-                                    country: heroOrigin.country,
-                                    width: 12,
-                                  ),
-                                ),
-                              ),
                               SafeArea(
                                 bottom: false,
                                 child: Padding(
                                   padding: const EdgeInsets.fromLTRB(
-                                      26, 10, 16, 22),
+                                      16, 10, 16, 22),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
@@ -276,6 +311,19 @@ class NormalStoreHomeScreen extends StatelessWidget {
                                           ),
                                         ],
                                       ),
+                                      const SizedBox(height: 12),
+                                      // Top Search Bar + Filter Chips (modeled on Home Search pill)
+                                      NormalStoreSearchFilterBar(
+                                        controller: _searchCtrl,
+                                        query: _query,
+                                        onQueryChanged: (v) =>
+                                            setState(() => _query = v),
+                                        filters: _filters,
+                                        selectedFilter: _filter,
+                                        onFilterSelected: (v) =>
+                                            setState(() => _filter = v),
+                                        darkSurface: true,
+                                      ),
                                       const SizedBox(height: 14),
 
                                       // Complex hero header row: eyebrow + condensed title on left, Animated Category SVG on RIGHT
@@ -380,72 +428,18 @@ class NormalStoreHomeScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 14),
 
-                                      // Restored flipping word photograph (tap flips 3D to white bold-black word card)
-                                      SizedBox(
-                                        height: 174,
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            NormalStoreFlipArt(
-                                              word: hero.word,
-                                              frontImage: heroPic,
-                                              cutout: false,
-                                              height: 174,
-                                              width: double.infinity,
-                                              radius: 20,
-                                              fontSize: 36,
-                                              frontKey: const ValueKey(
-                                                  'hero-flip-front'),
-                                              backKey: const ValueKey(
-                                                  'hero-flip-back'),
-                                            ),
-                                            Positioned(
-                                              right: 10,
-                                              bottom: 10,
-                                              child: IgnorePointer(
-                                                child: Container(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                    horizontal: 9,
-                                                    vertical: 4,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color:
-                                                        const Color(0x99000000),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            999),
-                                                    border: Border.all(
-                                                      color: const Color(
-                                                          0x30FFFFFF),
-                                                    ),
-                                                  ),
-                                                  child: const Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      Icon(
-                                                        Icons.flip_rounded,
-                                                        size: 12,
-                                                        color: kReelWhite,
-                                                      ),
-                                                      SizedBox(width: 4),
-                                                      Text(
-                                                        'Tap to flip',
-                                                        style: TextStyle(
-                                                          color: kReelWhite,
-                                                          fontSize: 10.5,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
+                                      // 3-card stacked deck: Card 1 uncropped NOWSSB STORE -> Card 2 word visual -> Card 3 white/black word
+                                      StoreWordThreeCardStack(
+                                        word: hero.word,
+                                        visualImage: heroPic,
+                                        height: 248,
+                                        radius: 20,
+                                        card1Key:
+                                            const ValueKey('hero-flip-front'),
+                                        card2Key:
+                                            const ValueKey('hero-flip-visual'),
+                                        card3Key:
+                                            const ValueKey('hero-flip-back'),
                                       ),
                                       const SizedBox(height: 12),
 

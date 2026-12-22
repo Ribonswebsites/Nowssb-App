@@ -527,57 +527,14 @@ class _NormalStoreWordDetailScreenState
                                 ),
                                 const SizedBox(height: 14),
 
-                                // Last month's exact verified StoreWordFlipCard (real photo front <-> pure-white bold-black word card on tap)
-                                Stack(
-                                  children: [
-                                    StoreWordFlipCard(
-                                      key: const ValueKey('word-flip'),
-                                      word: widget.title,
-                                      front: frontImg,
-                                      meaning: widget.meaning,
-                                      height: 226,
-                                      radius: 22,
-                                    ),
-                                    Positioned(
-                                      right: 12,
-                                      bottom: 12,
-                                      child: IgnorePointer(
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 5,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0x99000000),
-                                            borderRadius:
-                                                BorderRadius.circular(999),
-                                            border: Border.all(
-                                              color: const Color(0x30FFFFFF),
-                                            ),
-                                          ),
-                                          child: const Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.flip_rounded,
-                                                size: 13,
-                                                color: kReelWhite,
-                                              ),
-                                              SizedBox(width: 4),
-                                              Text(
-                                                'Tap to flip',
-                                                style: TextStyle(
-                                                  color: kReelWhite,
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                // 3-card stacked deck: Card 1 uncropped NOWSSB STORE -> Card 2 word visual -> Card 3 white/black word
+                                StoreWordFlipCard(
+                                  key: const ValueKey('word-flip'),
+                                  word: widget.title,
+                                  front: frontImg,
+                                  meaning: widget.meaning,
+                                  height: 264,
+                                  radius: 22,
                                 ),
                                 const SizedBox(height: 14),
 
@@ -872,19 +829,7 @@ class _NormalStoreWordDetailScreenState
                     ],
                   ),
 
-                  // Full-height top-to-bottom country-flag stripe flush on the LEFT edge
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    child: IgnorePointer(
-                      child: CountryFlagVerticalStripe(
-                        key: const ValueKey('detail-flag-stripe'),
-                        country: origin.country,
-                        width: 12,
-                      ),
-                    ),
-                  ),
+
                   Positioned(
                     left: 0,
                     right: 0,

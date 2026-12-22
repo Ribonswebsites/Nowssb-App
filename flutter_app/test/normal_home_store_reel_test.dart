@@ -24,6 +24,7 @@ import 'package:nowssb/screens/store/store_cards.dart' show StoreNetImage;
 import 'package:nowssb/screens/store/store_word_page.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:nowssb/widgets/routine_deck.dart' show StoreWordTextCard;
+import 'package:nowssb/widgets/store_word_three_card_stack.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
@@ -92,6 +93,20 @@ const _ohayo = StoreProductPage(
   ],
 );
 
+const _manat = StoreProductPage(
+  kind: 'Azerbaijani',
+  title: 'Manat',
+  root: 'Azerbaijani',
+  img: '',
+  price: 99,
+  about:
+      'The official currency of Azerbaijan (AZN), issued by the Central Bank of Azerbaijan in Baku. Three stages to listen and practise.',
+  highlights: [
+    '3 stages, voice only or with music',
+    'Permanent access — owned words never expire',
+  ],
+);
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -127,19 +142,17 @@ void main() {
     expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byType(FloatingSparkleArc), findsOneWidget);
     expect(find.byKey(const ValueKey('normal-store-hero')), findsOneWidget);
-    expect(find.byKey(const ValueKey('hero-flag-stripe')), findsOneWidget);
-    expect(find.byType(CountryFlagVerticalStripe), findsOneWidget);
+    expect(find.byType(CountryFlagVerticalStripe), findsNothing);
+    expect(find.byKey(const ValueKey('store-search-bar')), findsOneWidget);
+    expect(find.byKey(const ValueKey('store-filter-azerbaijani')), findsOneWidget);
     final heroBox = t.widget<Container>(find.byKey(const ValueKey('normal-store-hero')));
     expect((heroBox.decoration! as BoxDecoration).color, kReelObsidian);
+    expect(find.byType(StoreWordThreeCardStack), findsWidgets);
     expect(find.byKey(const ValueKey('hero-flip-front')), findsOneWidget);
+    expect(find.byType(UncroppedStoreMarkBox), findsWidgets);
     expect(find.byKey(const ValueKey('hero-category-svg')), findsOneWidget);
     expect(find.byType(AnimatedCategorySvg), findsOneWidget);
     final heroRect = t.getRect(find.byKey(const ValueKey('normal-store-hero')));
-    final heroStripeRect = t.getRect(find.byKey(const ValueKey('hero-flag-stripe')));
-    expect(heroStripeRect.left, closeTo(heroRect.left, 1.0));
-    expect(heroStripeRect.top, closeTo(heroRect.top, 1.0));
-    expect(heroStripeRect.bottom, closeTo(heroRect.bottom, 1.0));
-    expect(heroStripeRect.width, greaterThanOrEqualTo(10.0));
     final heroCatRect = t.getRect(find.byKey(const ValueKey('hero-category-svg')));
     expect(heroCatRect.right, greaterThan(heroRect.width * 0.65));
     expect(find.byType(CountryFlagSvg), findsOneWidget);
@@ -157,19 +170,15 @@ void main() {
     expect(find.byType(SvgPicture), findsWidgets);
     final detailScaffold = t.widget<Scaffold>(find.byKey(const ValueKey('normal-store-word-detail')));
     expect(detailScaffold.backgroundColor, kReelObsidian);
-    expect(find.byKey(const ValueKey('detail-flag-stripe')), findsOneWidget);
+    expect(find.byType(CountryFlagVerticalStripe), findsNothing);
     expect(find.byKey(const ValueKey('detail-word-world-box')), findsOneWidget);
     expect(find.byKey(const ValueKey('detail-mini-world-map')), findsOneWidget);
     expect(find.byKey(const ValueKey('detail-category-svg')), findsOneWidget);
     expect(find.byType(AnimatedCategorySvg), findsOneWidget);
     expect(find.byType(StoreWordFlipCard), findsOneWidget);
+    expect(find.byType(StoreWordThreeCardStack), findsOneWidget);
     expect(find.byKey(const ValueKey('word-flip-front')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('word-flip-front')), matching: find.byType(StoreNetImage)), findsOneWidget);
-    final detailStripeRect = t.getRect(find.byKey(const ValueKey('detail-flag-stripe')));
-    expect(detailStripeRect.left, closeTo(0.0, 1.0));
-    expect(detailStripeRect.top, closeTo(0.0, 1.0));
-    expect(detailStripeRect.bottom, closeTo(844.0, 1.0));
-    expect(detailStripeRect.width, greaterThanOrEqualTo(10.0));
+    expect(find.byType(UncroppedStoreMarkBox), findsOneWidget);
     final detailCatRect = t.getRect(find.byKey(const ValueKey('detail-category-svg')));
     expect(detailCatRect.right, greaterThan(390 * 0.65));
     expect(find.byKey(const ValueKey('detail-top-flag')), findsOneWidget);
@@ -196,14 +205,20 @@ void main() {
     await t.pump(const Duration(milliseconds: 250));
     expect(CartBag.instance.inWish('word:ohayo'), isTrue);
 
-    // Tap to flip card to white with black bold word
+    // 1st tap -> Card 2 (Word visual photo)
     await t.tap(find.byKey(const ValueKey('word-flip-front')));
-    for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 110));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const ValueKey('word-flip-visual')), findsOneWidget);
+
+    // 2nd tap -> Card 3 (White card with bold black word)
+    await t.tap(find.byKey(const ValueKey('word-flip-visual')));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const ValueKey('word-flip-back')), findsOneWidget);
     expect(find.byType(StoreWordTextCard), findsOneWidget);
-    await _cap(t, '03_word_detail_flipped');
 
     // Scroll down to warm editorial Origin & Map + Discover section
     await t.drag(find.byType(CustomScrollView), const Offset(0, -640));
@@ -231,15 +246,16 @@ void main() {
     expect(find.byType(NwsbVideo), findsNothing);
     expect(find.byType(SvgPicture), findsWidgets);
     expect(find.byType(NormalStoreGridCard), findsWidgets);
-    expect(find.byType(CountryFlagVerticalStripe), findsWidgets);
+    expect(find.byType(CountryFlagVerticalStripe), findsNothing);
+    expect(find.byKey(const ValueKey('store-search-bar')), findsOneWidget);
+    expect(find.byKey(const ValueKey('store-filter-azerbaijani')), findsOneWidget);
     expect(find.byType(AnimatedCategorySvg), findsWidgets);
     expect(find.text('WORD STORE'), findsOneWidget);
+    expect(countryFlagColors('Azerbaijan').length, 3);
     expect(countryFlagColors('Japan').length, 3);
     expect(countryFlagColors('India').length, 3);
-    expect(countryFlagColors('France').length, 3);
-    expect(countryFlagColors('Germany').length, 3);
     expect(t.takeException(), isNull);
-    await _cap(t, '04_word_store_grid');
+    await _cap(t, '05_word_store_grid_search_filter');
   });
 
   testWidgets('06-07: Normal Cart renders notched green ticket and plays Checkout celebration animation', (t) async {
@@ -263,7 +279,7 @@ void main() {
     expect(find.byType(NormalCartPage), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
     expect(find.byKey(const ValueKey('normal-store-ticket')), findsOneWidget);
-    expect(find.byType(CountryFlagVerticalStripe), findsWidgets);
+    expect(find.byType(CountryFlagVerticalStripe), findsNothing);
     expect(find.text('YOUR CART'), findsOneWidget);
     expect(find.text('All 3 stages'), findsWidgets);
     expect(find.text('1'), findsNothing);
@@ -313,6 +329,54 @@ void main() {
     expect(find.byType(NormalStoreHomeScreen), findsNothing);
 
     await Settings.instance.setFashionHome(false);
+  });
+
+  testWidgets('10: Manat Word Detail (Azerbaijan) 3-card stack + Dark Store Home shots', (t) async {
+    await _pumpNormal(t, _manat);
+    expect(find.byType(NormalStoreWordDetailScreen), findsOneWidget);
+    expect(find.byType(CountryFlagVerticalStripe), findsNothing);
+    expect(find.byKey(const ValueKey('word-flip-front')), findsOneWidget);
+    expect(find.textContaining('AZERBAIJAN'), findsWidgets);
+    expect(t.takeException(), isNull);
+    await _cap(t, '02_word_detail_card1_store');
+
+    // Tap -> Card 2: Azerbaijani Manat currency visual
+    await t.tap(find.byKey(const ValueKey('word-flip-front')));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const ValueKey('word-flip-visual')), findsOneWidget);
+    await _cap(t, '03_word_detail_card2_manat_visual');
+
+    // Tap -> Card 3: Pure white + bold black MANAT text
+    await t.tap(find.byKey(const ValueKey('word-flip-visual')));
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const ValueKey('word-flip-back')), findsOneWidget);
+    expect(find.byType(StoreWordTextCard), findsOneWidget);
+    await _cap(t, '04_word_detail_card3_white_text');
+
+    // Dark / Zen Plus Store Home (NormalStoreScope active: false)
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    await t.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        builder: (c, child) => NormalStoreScope(
+          active: false,
+          child: RepaintBoundary(key: _key, child: child!),
+        ),
+        home: NavScope(go: (_) {}, child: const WordAtelierScreen()),
+      ),
+    );
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(NormalWordStoreScreen), findsNothing);
+    expect(find.byType(UncroppedStoreMarkBox), findsWidgets);
+    expect(t.takeException(), isNull);
+    await _cap(t, '06_dark_store_home');
   });
 }
 

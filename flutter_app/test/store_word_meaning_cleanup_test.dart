@@ -147,10 +147,10 @@ void main() {
     await _pumpPage(t, const MeaningStoreScreen(), width: 390, height: 844);
 
     expect(find.byType(StoreRoomDeck), findsNothing);
-    expect(find.byType(StoreWordTextCard), findsWidgets);
+    expect(find.byType(StoreWordFlipPicture), findsWidgets);
 
     final expectedWords = wordStoreEntries().map((e) => e.word.toUpperCase()).toSet();
-    final renderedCards = t.widgetList<StoreWordTextCard>(find.byType(StoreWordTextCard));
+    final renderedCards = t.widgetList<StoreWordFlipPicture>(find.byType(StoreWordFlipPicture));
     for (final card in renderedCards) {
       expect(expectedWords.contains(card.word.trim().toUpperCase()), isTrue,
           reason: 'Meaning Store rendered ${card.word} which is not in Word Store');
@@ -200,11 +200,15 @@ void main() {
     expect(CartBag.instance.inWish(id), isTrue);
     expect(find.byKey(const ValueKey('word-wish')), findsOneWidget);
 
-    // Tap the flip card -> white card with the word in bold black.
+    // 1st tap -> Card 2 word visual, 2nd tap -> Card 3 white card with bold black word.
     await t.ensureVisible(find.byKey(const ValueKey('word-flip-card')));
     await t.tap(find.byKey(const ValueKey('word-flip-card')));
     await t.pump();
-    await t.pump(const Duration(milliseconds: 700));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('word-flip-visual')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('word-flip-card')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('word-flip-back')), findsOneWidget);
 
     // Mark owned -> updates to "Yours · Open in Library" and opens WordDetail

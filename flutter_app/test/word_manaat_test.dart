@@ -27,7 +27,7 @@ const _stages = ['त्मनात', 'त्मन्नात', 'म्ळन
 
 Map<String, dynamic> _item() {
   final d = jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map<String, dynamic>;
-  return (d['items'] as List).cast<Map<String, dynamic>>().firstWhere((i) => i['key'] == 'manaat');
+  return (d['items'] as List).cast<Map<String, dynamic>>().firstWhere((i) => i['key'] == 'manat');
 }
 
 void main() {
@@ -36,7 +36,7 @@ void main() {
 
   test('MANAAT is bundled with its three stage spellings', () {
     final m = _item();
-    expect(m['word'], 'MANAAT');
+    expect(m['word'], 'MANAT');
     expect(m['deva'], 'मनात');
     final stages = (m['stages'] as List).cast<Map<String, dynamic>>();
     final practice = ((m['practice'] as Map)['stages'] as List).cast<Map<String, dynamic>>();
@@ -63,12 +63,12 @@ void main() {
     }
   });
 
-  test('MANAAT comes from India, in Marathi', () {
-    final o = wordOriginFor('MANAAT', 'Natural Origin');
-    expect(o.country, 'India');
-    expect(o.capital, 'New Delhi');
-    expect(o.currency, 'Indian Rupee (INR)');
-    expect(o.language, 'Marathi');
+  test('MANAT comes from Azerbaijan, in Azerbaijani', () {
+    final o = wordOriginFor('MANAT', 'Azerbaijani');
+    expect(o.country, 'Azerbaijan');
+    expect(o.capital, 'Baku');
+    expect(o.currency, 'Azerbaijani Manat (AZN)');
+    expect(o.language, 'Azerbaijani');
   });
 
   final key = GlobalKey();
@@ -89,10 +89,10 @@ void main() {
     await t.runAsync(() async {
       await ContentStore.instance.start().timeout(const Duration(seconds: 5), onTimeout: () {});
     });
-    final w = ContentStore.instance.library.where((w) => w.word.toUpperCase() == 'MANAAT').toList();
+    final w = ContentStore.instance.library.where((w) => w.word.toUpperCase() == 'MANAT').toList();
     expect(w, isNotEmpty);
     expect(w.first.stages.length, 3);
-    await t.runAsync(() => PlaybackSession.instance.start(words: w, title: 'MANAAT', autoplay: false));
+    await t.runAsync(() => PlaybackSession.instance.start(words: w, title: 'MANAT', autoplay: false));
     await t.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
       builder: (c, child) => RepaintBoundary(
@@ -109,7 +109,7 @@ void main() {
     }
     await precacheAll(t);
     await t.pump(const Duration(milliseconds: 200));
-    expect(find.text('MANAAT'), findsWidgets);
+    expect(find.text('MANAT'), findsWidgets);
     if (_out.isNotEmpty) {
       final ro = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       await t.runAsync(() async {

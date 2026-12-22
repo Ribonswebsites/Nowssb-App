@@ -4,7 +4,6 @@
 /// for Normal-home Store screens — zero background video.
 library;
 
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -15,7 +14,7 @@ import '../../../shell/nav_shell.dart';
 import '../../../widgets/faint_film.dart';
 import '../../../data/word_origin.dart';
 import '../../../data/word_posters.dart';
-import '../../../widgets/routine_deck.dart' show StoreWordTextCard;
+import '../../../widgets/store_word_three_card_stack.dart';
 import '../../../widgets/word_poster_art.dart';
 import '../../store.dart';
 import '../cart_pages.dart';
@@ -569,18 +568,20 @@ class NormalStoreWordArtwork extends StatelessWidget {
   }
 }
 
-class NormalStoreFlipArt extends StatefulWidget {
+class NormalStoreFlipArt extends StatelessWidget {
   const NormalStoreFlipArt({
     super.key,
     required this.word,
     required this.frontImage,
     this.meaning = false,
     this.cutout = false,
-    this.height = 176,
+    this.compact = true,
+    this.height = 140,
     this.width,
-    this.radius = 22,
-    this.fontSize = 30,
+    this.radius = 16,
+    this.fontSize = 22,
     this.frontKey,
+    this.visualKey,
     this.backKey,
     this.onTapWhenNotFlipping,
   });
@@ -589,157 +590,34 @@ class NormalStoreFlipArt extends StatefulWidget {
   final String frontImage;
   final bool meaning;
   final bool cutout;
+  final bool compact;
   final double height;
   final double? width;
   final double radius;
   final double fontSize;
   final Key? frontKey;
+  final Key? visualKey;
   final Key? backKey;
   final VoidCallback? onTapWhenNotFlipping;
 
   @override
-  State<NormalStoreFlipArt> createState() => _NormalStoreFlipArtState();
-}
-
-class _NormalStoreFlipArtState extends State<NormalStoreFlipArt>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  late final Animation<double> _curved;
-  bool _flipped = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 520),
-    );
-    _curved = CurvedAnimation(
-      parent: _ctrl,
-      curve: Curves.easeOutBack,
-      reverseCurve: Curves.easeInOutCubic,
-    );
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  void _toggle() {
-    AppHaptics.selection();
-    _flipped = !_flipped;
-    if (_flipped) {
-      _ctrl.forward();
-    } else {
-      _ctrl.reverse();
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: _flipped
-          ? '${widget.word} — tap to show image'
-          : '${widget.word} — tap to flip and read word',
-      child: GestureDetector(
-        onTap: _toggle,
-        child: AnimatedBuilder(
-          animation: _curved,
-          builder: (context, _) {
-            final v = _curved.value.clamp(0.0, 1.0);
-            final angle = v * math.pi;
-            final showBack = angle > math.pi / 2;
-            // Subtle lift during mid-flip for tactile depth
-            final lift = 1.0 + math.sin(v * math.pi) * 0.04;
-            final face = showBack
-                ? Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()..rotateY(math.pi),
-                    child: Container(
-                      key: widget.backKey,
-                      decoration: BoxDecoration(
-                        color: kReelWhite,
-                        borderRadius: BorderRadius.circular(widget.radius),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x30000000),
-                            blurRadius: 24,
-                            offset: Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: StoreWordTextCard(
-                        word: widget.word,
-                        subtitle: widget.meaning ? 'Meaning' : null,
-                        fontSize: widget.fontSize,
-                      ),
-                    ),
-                  )
-                : widget.cutout
-                    ? SizedBox(
-                        key: widget.frontKey,
-                        child: Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: NormalStoreWordArtwork(
-                            word: widget.word,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      )
-                    : Container(
-                        key: widget.frontKey,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(widget.radius),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x38000000),
-                              blurRadius: 24,
-                              offset: Offset(0, 12),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(widget.radius),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              const ColoredBox(color: kReelBlack),
-                              if (widget.frontImage.isEmpty ||
-                                  isLivePoster(widget.frontImage))
-                                WordPosterArt(
-                                  word: isLivePoster(widget.frontImage)
-                                      ? livePosterWord(widget.frontImage)
-                                      : widget.word,
-                                )
-                              else
-                                StoreNetImage(
-                                  url: widget.frontImage,
-                                  fit: BoxFit.cover,
-                                ),
-                            ],
-                          ),
-                        ),
-                      );
-            return Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.0014)
-                ..rotateY(angle)
-                ..scaleByDouble(lift, lift, 1.0, 1.0),
-              child: SizedBox(
-                height: widget.height,
-                width: widget.width,
-                child: face,
-              ),
-            );
-          },
-        ),
-      ),
+    final stack = StoreWordThreeCardStack(
+      word: word,
+      visualImage: frontImage,
+      meaning: meaning,
+      height: height,
+      radius: radius,
+      compact: compact,
+      fontSize: fontSize,
+      card1Key: frontKey,
+      card2Key: visualKey ?? ValueKey('grid-flip-visual-${word.toLowerCase()}'),
+      card3Key: backKey,
     );
+    if (width != null) {
+      return SizedBox(width: width, height: height, child: stack);
+    }
+    return stack;
   }
 }
 
@@ -761,7 +639,7 @@ class NormalStoreGridCard extends StatelessWidget {
     this.meaning = false,
     this.cutout = false,
     this.country,
-    this.showFlagStripe = true,
+    this.showFlagStripe = false,
     this.onSecondaryAction,
     this.secondaryIcon = Icons.open_in_new_rounded,
     this.centerLabel,
@@ -814,195 +692,186 @@ class NormalStoreGridCard extends StatelessWidget {
           ],
         ),
         clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            // Full-height top-to-bottom country-flag stripe flush on the LEFT edge
-            if (showFlagStripe)
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                child: IgnorePointer(
-                  child: CountryFlagVerticalStripe(
-                    key: ValueKey('card-flag-stripe-${word.toLowerCase()}'),
-                    country: resolvedCountry,
-                    width: 9,
-                  ),
-                ),
-              ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                showFlagStripe ? 18 : 12,
-                12,
-                12,
-                12,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 3-card stacked deck (Card 1 uncropped NOWSSB STORE -> Card 2 word visual -> Card 3 white/black word)
+              Stack(
                 children: [
-                  // Flippable real word photo (taps flip to white bold-black word card)
-                  Stack(
-                    children: [
-                      NormalStoreFlipArt(
-                        word: word,
-                        frontImage: resolvedFront,
-                        meaning: meaning,
-                        cutout: false,
-                        height: 124,
-                        radius: 16,
-                        fontSize: 22,
-                        frontKey: ValueKey('grid-flip-front-${word.toLowerCase()}'),
-                        backKey: ValueKey('grid-flip-back-${word.toLowerCase()}'),
-                      ),
-                      Positioned(
-                        top: 6,
-                        right: 6,
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: const BoxDecoration(
-                            color: Color(0x7A000000),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: AnimatedWishlistHeartSvg(
-                              wished: wished,
-                              onTap: onToggleWish,
-                              size: 15,
-                              activeColor: const Color(0xFFFF6B6B),
-                              inactiveColor: kReelWhite,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                  NormalStoreFlipArt(
+                    word: word,
+                    frontImage: resolvedFront,
+                    meaning: meaning,
+                    compact: true,
+                    height: 140,
+                    radius: 16,
+                    fontSize: 22,
+                    frontKey: ValueKey('grid-flip-front-${word.toLowerCase()}'),
+                    visualKey: ValueKey('grid-flip-visual-${word.toLowerCase()}'),
+                    backKey: ValueKey('grid-flip-back-${word.toLowerCase()}'),
                   ),
-                  const SizedBox(height: 10),
-                  // Title + subtitle on the left, Animated Category SVG on the RIGHT
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              word,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: kReelWhite,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                height: 1.15,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '$subtitle · $priceLabel',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xCCFFFFFF),
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w500,
-                                height: 1.2,
-                              ),
-                            ),
-                          ],
+                  Positioned(
+                    bottom: 6,
+                    right: 6,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: const BoxDecoration(
+                        color: Color(0xA6000000),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: AnimatedWishlistHeartSvg(
+                          wished: wished,
+                          onTap: onToggleWish,
+                          size: 14,
+                          activeColor: const Color(0xFFFF6B6B),
+                          inactiveColor: kReelWhite,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      AnimatedCategorySvg(
-                        key: ValueKey('card-category-svg-${word.toLowerCase()}'),
-                        word: word,
-                        root: subtitle,
-                        size: 30,
-                        compact: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  // Translucent pill action bar with custom Buy/Cart SVG action
-                  Container(
-                    height: 38,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0x2EFFFFFF),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      children: [
-                        AnimatedTapBounce(
-                          onTap: onSecondaryAction ?? onOpen,
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: const BoxDecoration(
-                              color: Color(0x28FFFFFF),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(secondaryIcon, size: 16, color: kReelWhite),
-                          ),
-                        ),
-                        Expanded(
-                          child: Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4),
-                                child: Text(
-                                  centerLabel ??
-                                      (owned
-                                          ? 'Owned'
-                                          : inCart
-                                              ? 'In cart'
-                                              : priceLabel),
-                                  maxLines: 1,
-                                  style: const TextStyle(
-                                    color: kReelWhite,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        AnimatedTapBounce(
-                          onTap: onPrimaryAction,
-                          child: Container(
-                            width: 30,
-                            height: 30,
-                            decoration: const BoxDecoration(
-                              color: kReelWhite,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: owned
-                                  ? const Icon(Icons.play_arrow_rounded,
-                                      size: 18, color: kReelBlack)
-                                  : NormalSvgIcon(
-                                      svg: svgCartBag(kReelBlack, checked: inCart),
-                                      size: 16,
-                                    ),
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              // Title + inline Flag SVG & subtitle on the left, Animated Category SVG on the RIGHT
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          word,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: kReelWhite,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(2.5),
+                              child: NormalSvgIcon(
+                                svg: svgCountryFlag(resolvedCountry),
+                                size: 12,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                '$subtitle · $priceLabel',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xCCFFFFFF),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  AnimatedCategorySvg(
+                    key: ValueKey('card-category-svg-${word.toLowerCase()}'),
+                    word: word,
+                    root: subtitle,
+                    size: 30,
+                    compact: true,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              // Translucent pill action bar with custom Buy/Cart SVG action
+              Container(
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0x2EFFFFFF),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  children: [
+                    AnimatedTapBounce(
+                      onTap: onSecondaryAction ?? onOpen,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: const BoxDecoration(
+                          color: Color(0x28FFFFFF),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(secondaryIcon, size: 16, color: kReelWhite),
+                      ),
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Text(
+                              centerLabel ??
+                                  (owned
+                                      ? 'Owned'
+                                      : inCart
+                                          ? 'In cart'
+                                          : priceLabel),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: kReelWhite,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    AnimatedTapBounce(
+                      onTap: onPrimaryAction,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: const BoxDecoration(
+                          color: kReelWhite,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: owned
+                              ? const Icon(Icons.play_arrow_rounded,
+                                  size: 18, color: kReelBlack)
+                              : NormalSvgIcon(
+                                  svg: svgCartBag(kReelBlack, checked: inCart),
+                                  size: 16,
+                                ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// ── Deep forest green notched ticket summary card with Checkout celebration ──
 class NormalStoreNotchedTicket extends StatefulWidget {
   const NormalStoreNotchedTicket({
     super.key,
@@ -1331,4 +1200,361 @@ class _DashedLinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashedLinePainter old) => old.color != color;
+}
+
+// ── Reusable Top Search Bar + Filter Chips (modeled on Home Search pill) ────
+class NormalStoreSearchFilterBar extends StatelessWidget {
+  const NormalStoreSearchFilterBar({
+    super.key,
+    required this.controller,
+    required this.query,
+    required this.onQueryChanged,
+    required this.filters,
+    required this.selectedFilter,
+    required this.onFilterSelected,
+    this.hintText = 'Search any word, country, or meaning...',
+    this.darkSurface = false,
+  });
+
+  final TextEditingController controller;
+  final String query;
+  final ValueChanged<String> onQueryChanged;
+  final List<String> filters;
+  final String selectedFilter;
+  final ValueChanged<String> onFilterSelected;
+  final String hintText;
+  final bool darkSurface;
+
+  @override
+  Widget build(BuildContext context) {
+    final pillBg = darkSurface ? const Color(0xFF191A20) : kReelWhite;
+    final pillBorder =
+        darkSurface ? const Color(0x2BFFFFFF) : const Color(0x16000000);
+    final textColor = darkSurface ? kReelWhite : kReelBlack;
+    final hintColor = darkSurface ? const Color(0x88FFFFFF) : kReelMuted;
+    final iconBg =
+        darkSurface ? const Color(0x22FFFFFF) : const Color(0xFFF2F2F0);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          key: const ValueKey('store-search-bar'),
+          height: 48,
+          padding: const EdgeInsets.only(left: 14, right: 6),
+          decoration: BoxDecoration(
+            color: pillBg,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: pillBorder, width: 1),
+            boxShadow: darkSurface
+                ? null
+                : const [
+                    BoxShadow(
+                      color: Color(0x12000000),
+                      blurRadius: 14,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.search_rounded, size: 19, color: hintColor),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('store-search-input'),
+                  controller: controller,
+                  onChanged: onQueryChanged,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  cursorColor: darkSurface ? kReelWhite : kReelBlack,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
+                    hintText: hintText,
+                    hintStyle: TextStyle(
+                      color: hintColor,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                ),
+              ),
+              if (query.trim().isNotEmpty)
+                GestureDetector(
+                  key: const ValueKey('store-search-clear'),
+                  onTap: () {
+                    AppHaptics.selection();
+                    controller.clear();
+                    onQueryChanged('');
+                  },
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: iconBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.close_rounded, size: 16, color: textColor),
+                  ),
+                )
+              else
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: iconBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.tune_rounded,
+                    size: 16,
+                    color: darkSurface ? kReelWhite : kReelGreen,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        if (filters.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: [
+                for (var i = 0; i < filters.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  GestureDetector(
+                    key: ValueKey('store-filter-${filters[i].toLowerCase()}'),
+                    onTap: () {
+                      AppHaptics.selection();
+                      onFilterSelected(filters[i]);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: filters[i] == selectedFilter
+                            ? (darkSurface ? kReelWhite : kReelBlack)
+                            : (darkSurface
+                                ? const Color(0xFF191A20)
+                                : kReelWhite),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: filters[i] == selectedFilter
+                              ? (darkSurface ? kReelWhite : kReelBlack)
+                              : pillBorder,
+                        ),
+                      ),
+                      child: Text(
+                        filters[i],
+                        style: TextStyle(
+                          color: filters[i] == selectedFilter
+                              ? (darkSurface ? kReelBlack : kReelWhite)
+                              : textColor,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+// ── Uniform Rich Obsidian Editorial Header for Store Sub-Screens ────────────
+class NormalStoreRichHeader extends StatelessWidget {
+  const NormalStoreRichHeader({
+    super.key,
+    required this.title,
+    required this.eyebrow,
+    required this.subtitle,
+    required this.categoryWord,
+    this.categoryRoot = 'Natural Origin',
+    this.telemetryLabel,
+    this.trailing,
+    this.onBack,
+  });
+
+  final String title;
+  final String eyebrow;
+  final String subtitle;
+  final String categoryWord;
+  final String categoryRoot;
+  final String? telemetryLabel;
+  final Widget? trailing;
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final cat = wordCategoryFor(categoryWord, categoryRoot);
+    return ClipRRect(
+      borderRadius: const BorderRadius.only(
+        bottomLeft: Radius.circular(28),
+        bottomRight: Radius.circular(28),
+      ),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: kReelObsidian,
+          gradient: kReelObsidianHeroGradient,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x2B000000),
+              blurRadius: 20,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    NormalStoreCircleButton(
+                      icon: Icons.arrow_back_rounded,
+                      dark: true,
+                      semanticLabel: 'Back',
+                      onTap: onBack ?? () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF17181E),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: const Color(0x2BFFFFFF)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: cat.accent,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  telemetryLabel ?? 'NOWSSB · 3 STAGES',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xE6FFFFFF),
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.9,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (trailing != null) ...[
+                      const SizedBox(width: 8),
+                      trailing!,
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: cat.accent.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: cat.accent.withValues(alpha: 0.36),
+                              ),
+                            ),
+                            child: Text(
+                              eyebrow,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: cat.accent,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: reelDisplay(
+                              size: 28,
+                              color: kReelWhite,
+                              height: 1.02,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xB8FFFFFF),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    AnimatedCategorySvg(
+                      word: categoryWord,
+                      root: categoryRoot,
+                      size: 46,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

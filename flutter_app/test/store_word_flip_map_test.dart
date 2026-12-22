@@ -120,6 +120,13 @@ void main() {
     expect(find.byType(StoreWordTextCard), findsNothing);
     await cap(t, '01_detail_front');
 
+    // 1st tap -> Card 2 (Word visual photo)
+    await t.tap(find.byKey(const ValueKey('word-flip-card')));
+    await settleFlip(t);
+    expect(find.byKey(const ValueKey('word-flip-visual')), findsOneWidget);
+    expect(find.byKey(const ValueKey('word-flip-front')), findsNothing);
+
+    // 2nd tap -> Card 3 (White card with bold black word)
     await t.tap(find.byKey(const ValueKey('word-flip-card')));
     await settleFlip(t);
     expect(find.byKey(const ValueKey('word-flip-back')), findsOneWidget);
@@ -128,7 +135,7 @@ void main() {
     expect(back.word.toUpperCase(), 'OHAYO');
     await cap(t, '02_detail_flipped');
 
-    // Tap again flips back to the picture.
+    // 3rd tap -> back to Card 1 (Uncropped NOWSSB STORE image)
     await t.tap(find.byKey(const ValueKey('word-flip-card')));
     await settleFlip(t);
     expect(find.byKey(const ValueKey('word-flip-front')), findsOneWidget);
@@ -167,6 +174,9 @@ void main() {
     expect(f, findsWidgets);
     await cap(t, '04_atelier_front');
     await t.ensureVisible(f.first);
+    await t.tap(f.first);
+    await settleFlip(t);
+    expect(find.byKey(const ValueKey('card-flip-visual')), findsWidgets);
     await t.tap(f.first);
     await settleFlip(t);
     expect(find.byKey(const ValueKey('card-flip-back')), findsWidgets);

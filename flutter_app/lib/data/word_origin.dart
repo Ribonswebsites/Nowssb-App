@@ -52,6 +52,7 @@ const _saudi = _Place('Saudi Arabia', 'Riyadh', 'Saudi Riyal (SAR)', 'Arabic', 2
 const _scotland = _Place('Scotland', 'Edinburgh', 'Pound Sterling (GBP)', 'Scottish Gaelic', 56.8, -4.2);
 const _canada = _Place('Canada', 'Ottawa', 'Canadian Dollar (CAD)', 'Ojibwe', 50.0, -90.0);
 const _russia = _Place('Russia', 'Moscow', 'Russian Ruble (RUB)', 'Tungusic', 60.0, 100.0);
+const _azerbaijan = _Place('Azerbaijan', 'Baku', 'Azerbaijani Manat (AZN)', 'Azerbaijani', 40.4093, 49.8671);
 const _eurasia = _Place('Eurasia', 'Eurasian Steppe', 'Various', 'Proto-Indo-European', 48.0, 50.0);
 
 /// Words whose language is known from the word itself.
@@ -62,7 +63,8 @@ const Map<String, _Place> _byWord = {
   'arigatou': _japan,
   'namaskar': _indiaHindi,
   'ramram': _indiaHindi,
-  'manaat': _indiaMarathi,
+  'manat': _azerbaijan,
+  'manaat': _azerbaijan,
   'ragazzo': _italy,
   'abudhabi': _uae,
   'america': _usa,
@@ -93,6 +95,7 @@ const Map<String, _Place> _byWord = {
 /// Source language (the catalogue's origin label) to its home country.
 const Map<String, _Place> _byLanguage = {
   'japanese': _japan,
+  'azerbaijani': _azerbaijan,
   'sanskrit': _indiaSanskrit,
   'hindi': _indiaHindi,
   'italian': _italy,
