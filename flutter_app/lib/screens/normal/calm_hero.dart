@@ -327,15 +327,15 @@ class _PreviewBoxCard extends StatelessWidget {
             if (video != null)
               NwsbVideo(
                 asset: video!,
-                fit: BoxFit.contain,
-                alignment: Alignment.center,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, -0.25),
                 slot: 'calm_hero.preview',
               )
             else
               Image.asset(
                 image,
-                fit: BoxFit.contain,
-                alignment: Alignment.center,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, -0.25),
                 filterQuality: FilterQuality.high,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
@@ -373,10 +373,12 @@ class _PreviewBoxCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Color(0xFF8E8E93), fontSize: 13, fontWeight: FontWeight.w500, height: 1.1)),
                 const SizedBox(height: 12),
-                Text(title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 40, height: 1.02, fontWeight: FontWeight.w800, letterSpacing: -1.1)),
+                Flexible(
+                  child: Text(title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 40, height: 1.02, fontWeight: FontWeight.w800, letterSpacing: -1.1)),
+                ),
                 const Spacer(),
                 const Center(child: Text('Preview app', style: TextStyle(color: Color(0xFFD0D0D4), fontSize: 16, fontWeight: FontWeight.w500))),
                 const SizedBox(height: 18),
@@ -958,8 +960,8 @@ class _SomaReel extends StatelessWidget {
                     color: Color(0xFFF3F3F1),
                     child: NwsbVideo(
                       asset: 'assets/video/soma-white.mp4',
-                      fit: BoxFit.contain,
-                      alignment: Alignment.center,
+                      fit: BoxFit.cover,
+                      alignment: Alignment(0, -0.25),
                       slot: 'calm_hero.somaReel',
                     ),
                   ),
@@ -1008,10 +1010,12 @@ class _SomaChip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Color(0xFF8A8A8E), fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text(line,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF161616), fontSize: 13, height: 1.15, fontWeight: FontWeight.w700)),
+            Flexible(
+              child: Text(line,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0xFF161616), fontSize: 13, height: 1.15, fontWeight: FontWeight.w700)),
+            ),
           ]),
         ),
       );
