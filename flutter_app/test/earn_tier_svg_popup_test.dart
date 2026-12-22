@@ -277,7 +277,7 @@ void main() {
         child: RepaintBoundary(key: shotKey, child: child!),
       ),
       home: Scaffold(
-        backgroundColor: const Color(0xFF0A0B0E),
+        backgroundColor: const Color(0xFF000000),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -293,7 +293,7 @@ void main() {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'NowssB Earn · Designer SVGs',
+                            'NowssB Earn · Minimal line tiers',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 18,
@@ -325,10 +325,10 @@ void main() {
                       return Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF14161C),
+                          color: const Color(0xFF050505),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: spec.accent.withValues(alpha: 0.28),
+                            color: const Color(0x24FFFFFF),
                           ),
                         ),
                         child: Row(
@@ -368,7 +368,7 @@ void main() {
                                   Text(
                                     spec.perkSummary,
                                     style: TextStyle(
-                                      color: spec.accent,
+                                      color: const Color(0xFF8E8E93),
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -379,13 +379,13 @@ void main() {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                               decoration: BoxDecoration(
-                                color: spec.accent.withValues(alpha: 0.14),
+                                color: const Color(0xFF0A0A0A),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
                                 'T${spec.rankNumber}',
                                 style: TextStyle(
-                                  color: spec.accent,
+                                  color: Colors.white,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                 ),

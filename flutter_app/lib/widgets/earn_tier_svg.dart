@@ -22,8 +22,8 @@ import '../features/economy/money.dart';
 import '../features/programs/program_router.dart';
 
 /// Bundled designer SVG asset for NowssB Coins / Earnings
-/// (Microsoft Fluent UI Color `coin-multiple-48`, MIT).
-const kEarnCoinsSvgAsset = 'assets/earn_svgs/coins_fluent.svg';
+/// (Lucide `coins`, ISC — minimal white line).
+const kEarnCoinsSvgAsset = 'assets/earn_svgs/coins_minimal.svg';
 
 /// Metadata + unique bundled vector SVG assets for each of the 6 NowssB Earn tiers.
 class EarnTierSpec {
@@ -242,9 +242,51 @@ EarnTierSpec earnTierSpecFor({String? title, int? wordsSold, int? index}) {
   return kEarnTierSpecs[earnTierIndexFor(title: title, wordsSold: wordsSold)];
 }
 
-/// High-craft per-tier vector SVG emblem with a subtle luxury diagonal glass sheen.
-/// Respects [MediaQuery.disableAnimationsOf].
-class AnimatedEarnTierSvg extends StatefulWidget {
+
+const _kSurface = Color(0xFF0A0A0A);
+const _kHair = Color(0x24FFFFFF); // rgba(255,255,255,0.14)
+const _kMuted = Color(0xFF8E8E93);
+
+/// Minimal rounded-square icon box (My routine style): #0A0A0A, hairline
+/// border, crisp white line SVG centred. No animation, no gradients.
+class _MinimalIconBox extends StatelessWidget {
+  const _MinimalIconBox({
+    required this.asset,
+    required this.size,
+    this.borderRadius,
+    this.boxKey,
+  });
+
+  final String asset;
+  final double size;
+  final double? borderRadius;
+  final Key? boxKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = borderRadius ?? math.min(12.0, size * 0.28);
+    return Container(
+      key: boxKey,
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: _kSurface,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: _kHair, width: 1),
+      ),
+      alignment: Alignment.center,
+      child: SizedBox(
+        width: size * 0.46,
+        height: size * 0.46,
+        child: SvgPicture.asset(asset, fit: BoxFit.contain),
+      ),
+    );
+  }
+}
+
+/// Minimal white line tier emblem (Lucide/Tabler) in a #0A0A0A box with a
+/// tiny restrained tier-coloured micro-dot baked into the SVG.
+class AnimatedEarnTierSvg extends StatelessWidget {
   const AnimatedEarnTierSvg({
     super.key,
     required this.tier,
@@ -259,125 +301,21 @@ class AnimatedEarnTierSvg extends StatefulWidget {
   final bool showHalo;
 
   @override
-  State<AnimatedEarnTierSvg> createState() => _AnimatedEarnTierSvgState();
-}
-
-class _AnimatedEarnTierSvgState extends State<AnimatedEarnTierSvg>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 5600),
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final disabled = MediaQuery.disableAnimationsOf(context);
-    if (disabled) {
-      _ctrl.stop();
-      _ctrl.value = 0.0;
-    } else if (!_ctrl.isAnimating) {
-      _ctrl.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final radius = widget.borderRadius ?? (widget.size * 0.24);
-    final tier = widget.tier;
-    final disabled = MediaQuery.disableAnimationsOf(context);
-
-    final icon = Padding(
-      padding: EdgeInsets.all(widget.size * 0.14),
-      child: SvgPicture.asset(
-        tier.emblemAsset,
-        key: ValueKey('earn-tier-svg-${tier.index}'),
-        fit: BoxFit.contain,
-      ),
-    );
-
     return Semantics(
-      label: '${tier.title} tier emblem',
-      child: Container(
-        width: widget.size,
-        height: widget.size,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [tier.bgTop, tier.bgBottom],
-          ),
-          border: Border.all(
-            color: tier.accent.withValues(alpha: 0.34),
-            width: 1.1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.28),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(math.max(0, radius - 1)),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Soft radial back-glow matching the tier metal
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0, -0.2),
-                      radius: 0.85,
-                      colors: [
-                        tier.accent.withValues(alpha: 0.14),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              icon,
-              if (widget.showHalo && !disabled)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: AnimatedBuilder(
-                      animation: _ctrl,
-                      builder: (context, _) => CustomPaint(
-                        painter: _SubtleSheenPainter(
-                          progress: _ctrl.value,
-                          tint: tier.accent,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+      label: '${tier.title} emblem',
+      child: _MinimalIconBox(
+        boxKey: ValueKey('earn-tier-svg-${tier.index}'),
+        asset: tier.emblemAsset,
+        size: size,
+        borderRadius: borderRadius,
       ),
     );
   }
 }
 
-/// High-craft NowssB Coins / Earnings vector SVG emblem with a subtle glass sheen.
-/// Replaces static bitmap card images on Earnings / Coins rows.
-class AnimatedEarnCoinsSvg extends StatefulWidget {
+/// Minimal white line coins (Lucide coins) with a tiny warm-gold dot.
+class AnimatedEarnCoinsSvg extends StatelessWidget {
   const AnimatedEarnCoinsSvg({
     super.key,
     this.size = 56,
@@ -388,116 +326,14 @@ class AnimatedEarnCoinsSvg extends StatefulWidget {
   final double? borderRadius;
 
   @override
-  State<AnimatedEarnCoinsSvg> createState() => _AnimatedEarnCoinsSvgState();
-}
-
-class _AnimatedEarnCoinsSvgState extends State<AnimatedEarnCoinsSvg>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 5200),
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final disabled = MediaQuery.disableAnimationsOf(context);
-    if (disabled) {
-      _ctrl.stop();
-      _ctrl.value = 0.0;
-    } else if (!_ctrl.isAnimating) {
-      _ctrl.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final radius = widget.borderRadius ?? (widget.size * 0.24);
-    const gold = Color(0xFFF5C451);
-    final disabled = MediaQuery.disableAnimationsOf(context);
-
-    final icon = Padding(
-      padding: EdgeInsets.all(widget.size * 0.14),
-      child: SvgPicture.asset(
-        kEarnCoinsSvgAsset,
-        key: const ValueKey('earn-coins-svg'),
-        fit: BoxFit.contain,
-      ),
-    );
-
     return Semantics(
-      label: 'NowssB Earn coins emblem',
-      child: Container(
-        width: widget.size,
-        height: widget.size,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF211C12), Color(0xFF0C0C0E)],
-          ),
-          border: Border.all(
-            color: gold.withValues(alpha: 0.36),
-            width: 1.1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.28),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(math.max(0, radius - 1)),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0, -0.2),
-                      radius: 0.85,
-                      colors: [
-                        gold.withValues(alpha: 0.15),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              icon,
-              if (!disabled)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: AnimatedBuilder(
-                      animation: _ctrl,
-                      builder: (context, _) => CustomPaint(
-                        painter: _SubtleSheenPainter(
-                          progress: _ctrl.value,
-                          tint: gold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
+      label: 'NowssB Coins',
+      child: _MinimalIconBox(
+        boxKey: const ValueKey('earn-coins-svg'),
+        asset: kEarnCoinsSvgAsset,
+        size: size,
+        borderRadius: borderRadius,
       ),
     );
   }
@@ -532,47 +368,6 @@ class EarnVerificationBadgeSvg extends StatelessWidget {
   }
 }
 
-/// Restrained diagonal glass-sheen sweep clipped inside the metallic tile.
-/// Sweeps once briefly per cycle and rests quietly between sweeps.
-class _SubtleSheenPainter extends CustomPainter {
-  const _SubtleSheenPainter({required this.progress, required this.tint});
-
-  final double progress;
-  final Color tint;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Active sweep occupies only the first 28% of the cycle; quiet the rest.
-    if (progress > 0.28) return;
-    final p = Curves.easeInOut.transform(progress / 0.28);
-    final travel = size.width * 2.2;
-    final cx = -size.width * 0.6 + travel * p;
-    final band = size.width * 0.32;
-    final rect = Rect.fromLTWH(cx - band, -size.height * 0.3, band * 2, size.height * 1.6);
-
-    canvas.save();
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.rotate(-0.42);
-    canvas.translate(-size.width / 2, -size.height / 2);
-    final paint = Paint()
-      ..shader = LinearGradient(
-        colors: [
-          Colors.transparent,
-          Colors.white.withValues(alpha: 0.14),
-          tint.withValues(alpha: 0.10),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.45, 0.6, 1.0],
-      ).createShader(rect);
-    canvas.drawRect(rect, paint);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_SubtleSheenPainter old) =>
-      old.progress != progress || old.tint != tint;
-}
-
 /// Interactive Tier Progress Popup showing current position, promotion progress
 /// bar, exact promotion milestone, and the full 6-tier promotion ladder.
 ///
@@ -605,7 +400,7 @@ Future<void> showEarnTierProgressSheet(
     enableDrag: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0x99000000),
+    barrierColor: const Color(0xB3000000),
     builder: (ctx) => _EarnTierProgressSheet(
       currentIndex: resolvedIndex,
       wordsSold: words,
@@ -639,9 +434,8 @@ class _EarnTierProgressSheet extends StatelessWidget {
     final current = kEarnTierSpecs[currentIndex];
     final hasNext = currentIndex < kEarnTierSpecs.length - 1;
     final nextTier = hasNext ? kEarnTierSpecs[currentIndex + 1] : null;
-    final remaining = nextTier == null
-        ? 0
-        : math.max(0, nextTier.minWords - wordsSold);
+    final remaining =
+        nextTier == null ? 0 : math.max(0, nextTier.minWords - wordsSold);
     final span = nextTier == null
         ? 1
         : math.max(1, nextTier.minWords - current.minWords);
@@ -658,190 +452,145 @@ class _EarnTierProgressSheet extends StatelessWidget {
         child: Container(
           key: const ValueKey('earn-tier-progress-sheet'),
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            color: Colors.black,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border(top: BorderSide(color: _kHair)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 10),
               Container(
-                width: 40,
+                width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD4D4D8),
+                  color: const Color(0x33FFFFFF),
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
                 child: Row(
                   children: [
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'NOWSSB EARN',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
-                              color: Color(0xFF71717A),
-                            ),
+                    Semantics(
+                      button: true,
+                      label: 'Close',
+                      child: GestureDetector(
+                        key: const ValueKey('earn-tier-progress-close'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          AppHaptics.selection();
+                          Navigator.of(context).maybePop();
+                        },
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
                           ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Rank & Promotion Progress',
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                              color: Color(0xFF111114),
-                            ),
-                          ),
-                        ],
+                          child: const Icon(Icons.close_rounded,
+                              size: 20, color: Colors.black),
+                        ),
                       ),
                     ),
-                    IconButton(
-                      key: const ValueKey('earn-tier-progress-close'),
-                      tooltip: 'Close',
-                      onPressed: () {
-                        AppHaptics.selection();
-                        Navigator.of(context).maybePop();
-                      },
-                      icon: const Icon(Icons.close_rounded, color: Color(0xFF111114)),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Text(
+                        'Rank & Promotion Progress',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // ── Current Position Hero ────────────────────────
-                      Container(
+                      _MinimalCard(
                         key: const ValueKey('earn-tier-progress-hero'),
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF111114),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                            color: current.accent.withValues(alpha: 0.35),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                        padding: const EdgeInsets.fromLTRB(20, 20, 16, 20),
+                        child: Row(
                           children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                AnimatedEarnTierSvg(
-                                  tier: current,
-                                  size: 64,
-                                  borderRadius: 16,
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
                                     children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: current.accent.withValues(alpha: 0.16),
-                                          borderRadius: BorderRadius.circular(999),
-                                        ),
+                                      Flexible(
                                         child: Text(
-                                          'Tier ${current.rankNumber} of ${kEarnTierSpecs.length} · ${current.metalLabel}',
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: current.accent,
+                                          current.title,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 22,
+                                            height: 1.15,
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: -0.4,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: 6),
-                                      Row(
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              current.title,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontSize: 19,
-                                                fontWeight: FontWeight.w800,
-                                                color: Colors.white,
-                                                height: 1.15,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          EarnVerificationBadgeSvg(
-                                            tier: current,
-                                            size: 20,
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        current.perkSummary,
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFFB4B6BE),
-                                        ),
-                                      ),
+                                      const SizedBox(width: 6),
+                                      EarnVerificationBadgeSvg(
+                                          tier: current, size: 18),
                                     ],
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                _HeroStatChip(
-                                  label: 'Words sold',
-                                  value: '$wordsSold',
-                                ),
-                                _HeroStatChip(
-                                  label: 'Paid referrals',
-                                  value: '$paidReferrals',
-                                ),
-                                _HeroStatChip(
-                                  label: 'Coins',
-                                  value: '$coins',
-                                ),
-                                if (lifetimeCents > 0)
-                                  _HeroStatChip(
-                                    label: 'Lifetime',
-                                    value: FxBook.instance.formatCents(lifetimeCents),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'Tier ${current.rankNumber} of ${kEarnTierSpecs.length} · ${current.perkSummary}',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: _kMuted, fontSize: 12.5),
                                   ),
-                              ],
+                                ],
+                              ),
                             ),
+                            const SizedBox(width: 12),
+                            AnimatedEarnTierSvg(tier: current, size: 52),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
-
-                      // ── Next Promotion Progress Card ─────────────────
-                      Container(
-                        key: const ValueKey('earn-tier-progress-bar-card'),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF6F7F8),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFE6E7EC)),
+                      const SizedBox(height: 12),
+                      _MinimalCard(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 14),
+                        child: Row(
+                          children: [
+                            _StatCell(label: 'Words sold', value: '$wordsSold'),
+                            const _VDivider(),
+                            _StatCell(
+                                label: 'Referrals', value: '$paidReferrals'),
+                            const _VDivider(),
+                            _StatCell(label: 'Coins', value: '$coins'),
+                            if (lifetimeCents > 0) ...[
+                              const _VDivider(),
+                              _StatCell(
+                                  label: 'Lifetime',
+                                  value: FxBook.instance
+                                      .formatCents(lifetimeCents)),
+                            ],
+                          ],
                         ),
+                      ),
+                      const SizedBox(height: 12),
+                      _MinimalCard(
+                        key: const ValueKey('earn-tier-progress-bar-card'),
+                        padding: const EdgeInsets.all(18),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
@@ -850,96 +599,96 @@ class _EarnTierProgressSheet extends StatelessWidget {
                                     nextTier == null
                                         ? 'Top tier reached'
                                         : 'Next promotion: ${nextTier.title}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF111114),
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
                                 Text(
                                   '$pct%',
                                   style: const TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF111114),
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 12),
                             ClipRRect(
                               borderRadius: BorderRadius.circular(999),
                               child: LinearProgressIndicator(
                                 value: progress,
-                                minHeight: 8,
-                                backgroundColor: const Color(0xFFE2E4E9),
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                  Color(0xFF111114),
-                                ),
+                                minHeight: 3,
+                                backgroundColor: const Color(0x1FFFFFFF),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                    (nextTier ?? current).accent),
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 10),
                             Text(
                               nextTier == null
                                   ? 'Top tier reached — verified ${current.title} (${_fmtNum(current.ratePct)}% commission).'
                                   : '$remaining more words sold to unlock ${nextTier.title} (${_fmtNum(nextTier.ratePct)}% commission). Promotion happens automatically at ${nextTier.minWords} words.',
                               style: const TextStyle(
                                 fontSize: 12.5,
-                                height: 1.35,
-                                color: Color(0xFF52525B),
+                                height: 1.4,
+                                color: _kMuted,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
-
-                      // ── Full 6-Tier Promotion Ladder ─────────────────
+                      const SizedBox(height: 26),
                       const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 2),
+                        padding: EdgeInsets.only(left: 4, bottom: 12),
                         child: Text(
                           'All 6 Promotion Tiers',
                           style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF111114),
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.3,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      for (var i = 0; i < kEarnTierSpecs.length; i++)
+                      for (final t in kEarnTierSpecs) ...[
                         _LadderTierRow(
-                          tier: kEarnTierSpecs[i],
-                          isCurrent: i == currentIndex,
-                          isUnlocked: i < currentIndex,
-                          isNext: i == currentIndex + 1,
+                          tier: t,
+                          isCurrent: t.index == currentIndex,
+                          isUnlocked: t.index < currentIndex,
+                          isNext: t.index == currentIndex + 1,
                         ),
-
+                        const SizedBox(height: 10),
+                      ],
                       if (showOpenEarnButton) ...[
-                        const SizedBox(height: 14),
-                        SizedBox(
-                          height: 48,
-                          child: ElevatedButton(
+                        const SizedBox(height: 8),
+                        Center(
+                          child: GestureDetector(
                             key: const ValueKey('earn-tier-progress-open-earn'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF111114),
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            onPressed: () {
+                            onTap: () {
                               AppHaptics.selection();
                               Navigator.of(context).pop();
                               Programmes.open(context, Programme.earn);
                             },
-                            child: const Text(
-                              'Open NowssB Earn',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 22, vertical: 13),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Text(
+                                'Open NowssB Earn',
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
@@ -957,37 +706,59 @@ class _EarnTierProgressSheet extends StatelessWidget {
   }
 }
 
-class _HeroStatChip extends StatelessWidget {
-  const _HeroStatChip({required this.label, required this.value});
+class _MinimalCard extends StatelessWidget {
+  const _MinimalCard({super.key, required this.child, required this.padding});
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: const Color(0xFF050505),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _kHair),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _VDivider extends StatelessWidget {
+  const _VDivider();
+  @override
+  Widget build(BuildContext context) =>
+      Container(width: 1, height: 30, color: _kHair);
+}
+
+class _StatCell extends StatelessWidget {
+  const _StatCell({required this.label, required this.value});
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+    return Expanded(
+      child: Column(
         children: [
-          Text(
-            '$label: ',
-            style: const TextStyle(
-              fontSize: 11.5,
-              color: Color(0xFFA1A1AA),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
+          const SizedBox(height: 3),
           Text(
-            value,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-            ),
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: _kMuted, fontSize: 11),
           ),
         ],
       ),
@@ -1010,53 +781,32 @@ class _LadderTierRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isCurrent ? const Color(0xFF111114) : const Color(0xFFF6F7F8);
-    final fg = isCurrent ? Colors.white : const Color(0xFF111114);
-    final sub = isCurrent ? const Color(0xFFD4D4D8) : const Color(0xFF52525B);
-
-    final String statusText;
-    final Color statusBg;
-    final Color statusFg;
-    if (isCurrent) {
-      statusText = 'Current';
-      statusBg = tier.accent;
-      statusFg = const Color(0xFF111114);
-    } else if (isUnlocked) {
-      statusText = 'Unlocked';
-      statusBg = const Color(0xFF111114);
-      statusFg = Colors.white;
-    } else if (isNext) {
-      statusText = 'Next';
-      statusBg = const Color(0xFFE4E4E7);
-      statusFg = const Color(0xFF111114);
-    } else {
-      statusText = 'Locked';
-      statusBg = const Color(0xFFEAECEF);
-      statusFg = const Color(0xFF71717A);
-    }
-
+    final String statusText = isCurrent
+        ? 'Current'
+        : isUnlocked
+            ? 'Unlocked'
+            : isNext
+                ? 'Next'
+                : 'Locked';
     return Container(
       key: ValueKey('earn-ladder-tier-${tier.index}'),
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(11),
+      padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
+        color: const Color(0xFF050505),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isCurrent
-              ? tier.accent.withValues(alpha: 0.5)
-              : const Color(0xFFE6E7EC),
+          color: isCurrent ? const Color(0x59FFFFFF) : _kHair,
         ),
       ),
       child: Row(
         children: [
-          AnimatedEarnTierSvg(
-            tier: tier,
-            size: 44,
-            borderRadius: 12,
-            showHalo: isCurrent,
+          AnimatedEarnTierSvg(tier: tier, size: 42),
+          Container(
+            width: 1,
+            height: 34,
+            margin: const EdgeInsets.symmetric(horizontal: 14),
+            color: _kHair,
           ),
-          const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1068,51 +818,44 @@ class _LadderTierRow extends StatelessWidget {
                         tier.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: fg,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 5),
-                    EarnVerificationBadgeSvg(tier: tier, size: 16),
+                    const SizedBox(width: 6),
+                    EarnVerificationBadgeSvg(tier: tier, size: 15),
                   ],
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
-                  tier.promotionSummary,
+                  '${tier.promotionSummary} · ${tier.perkSummary}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5, color: sub),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  tier.perkSummary,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: isCurrent ? tier.accent : const Color(0xFF3F3F46),
-                  ),
+                  style: const TextStyle(
+                      color: _kMuted, fontSize: 12, height: 1.3),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
             decoration: BoxDecoration(
-              color: statusBg,
+              color: isCurrent ? Colors.white : null,
               borderRadius: BorderRadius.circular(999),
+              border: isCurrent ? null : Border.all(color: _kHair),
             ),
             child: Text(
               statusText,
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: statusFg,
+                color: isCurrent
+                    ? Colors.black
+                    : (isUnlocked ? Colors.white : _kMuted),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
