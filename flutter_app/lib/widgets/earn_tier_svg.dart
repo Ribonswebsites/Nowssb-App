@@ -1,9 +1,14 @@
-/// Animated SVG emblems, per-tier verification badges, and interactive
-/// Tier Progress sheet for NowssB Earn & Profile.
+/// Designer-crafted vector SVG emblems, per-tier verification badges, and
+/// interactive Tier Progress sheet for NowssB Earn & Profile.
+///
+/// Assets are bundled under `assets/earn_svgs/` from open-source icon libraries:
+/// - Microsoft Fluent UI Color & Fluent Emoji (MIT)
+/// - Google Noto Color Emoji & Material Symbols (Apache 2.0)
+/// - Lucide (ISC), Phosphor (MIT), Solar (CC BY 4.0), MingCute (Apache 2.0)
 ///
 /// Palette: crisp obsidian black / monochrome with subtle metallic tier accents
-/// (Graphite -> Bronze -> Silver -> Gold -> Platinum -> Royal Diamond).
-/// Zero purple/plum/lavender UI colors; zero background video.
+/// (Slate -> Bronze -> Silver -> Gold -> Ice Diamond -> Platinum Diamond).
+/// Zero purple/plum/lavender UI colors; zero background video; zero orbital rings.
 library;
 
 import 'dart:math' as math;
@@ -16,7 +21,11 @@ import '../features/economy/economy_api.dart';
 import '../features/economy/money.dart';
 import '../features/programs/program_router.dart';
 
-/// Metadata + unique vector SVG assets for each of the 6 NowssB Earn tiers.
+/// Bundled designer SVG asset for NowssB Coins / Earnings
+/// (Microsoft Fluent UI Color `coin-multiple-48`, MIT).
+const kEarnCoinsSvgAsset = 'assets/earn_svgs/coins_fluent.svg';
+
+/// Metadata + unique bundled vector SVG assets for each of the 6 NowssB Earn tiers.
 class EarnTierSpec {
   const EarnTierSpec({
     required this.index,
@@ -33,8 +42,8 @@ class EarnTierSpec {
     required this.accentSoft,
     required this.badgeFill,
     required this.badgeCheck,
-    required this.emblemSvg,
-    required this.verificationBadgeSvg,
+    required this.emblemAsset,
+    required this.verificationBadgeAsset,
   });
 
   final int index; // 0..5
@@ -51,8 +60,8 @@ class EarnTierSpec {
   final Color accentSoft;
   final Color badgeFill;
   final Color badgeCheck;
-  final String emblemSvg;
-  final String verificationBadgeSvg;
+  final String emblemAsset;
+  final String verificationBadgeAsset;
 
   int get rankNumber => index + 1;
 
@@ -77,7 +86,7 @@ String _fmtNum(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
 
 /// The 6 canonical NowssB Earn promotion tiers (matching earn.ranks).
 const kEarnTierSpecs = <EarnTierSpec>[
-  // 1. Assistant Officer — Obsidian / Graphite Hex Crest + Circle Seal
+  // 1. Assistant Officer — Fluent Shield Checkmark + Lucide Badge Check (Slate)
   EarnTierSpec(
     index: 0,
     title: 'Assistant Officer',
@@ -87,40 +96,17 @@ const kEarnTierSpecs = <EarnTierSpec>[
     teamL1Pct: 0,
     teamL2Pct: 0,
     metalLabel: 'Obsidian',
-    bgTop: Color(0xFF1A1B1F),
-    bgBottom: Color(0xFF0C0C0F),
-    accent: Color(0xFFD4D8E0),
-    accentSoft: Color(0xFF7D8492),
-    badgeFill: Color(0xFF2B2E36),
+    bgTop: Color(0xFF1A1C22),
+    bgBottom: Color(0xFF0C0D10),
+    accent: Color(0xFF94A3B8),
+    accentSoft: Color(0xFF64748B),
+    badgeFill: Color(0xFF64748B),
     badgeCheck: Color(0xFFFFFFFF),
-    emblemSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="ao_metal" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F2F4F8"/>
-      <stop offset="50%" stop-color="#B8C0CC"/>
-      <stop offset="100%" stop-color="#6B7280"/>
-    </linearGradient>
-    <linearGradient id="ao_inner" x1="20" y1="16" x2="44" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#272A32"/>
-      <stop offset="100%" stop-color="#111216"/>
-    </linearGradient>
-  </defs>
-  <polygon points="32,7 53,19 53,45 32,57 11,45 11,19" fill="url(#ao_inner)" stroke="url(#ao_metal)" stroke-width="2.4" stroke-linejoin="round"/>
-  <polygon points="32,13 47,22 47,42 32,51 17,42 17,22" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2"/>
-  <path d="M22 36L32 25L42 36" stroke="url(#ao_metal)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="32" cy="40" r="2.6" fill="#E5E7EB"/>
-</svg>
-''',
-    verificationBadgeSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <circle cx="12" cy="12" r="10" fill="#23262E" stroke="#C8CDD6" stroke-width="1.6"/>
-  <path d="M8.2 12.2L10.8 14.8L16 9.4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-''',
+    emblemAsset: 'assets/earn_svgs/tier_1_assistant_officer.svg',
+    verificationBadgeAsset: 'assets/earn_svgs/badge_1_assistant_officer.svg',
   ),
 
-  // 2. Officer — Warm Bronze Double-Chevron Shield + Scalloped Seal
+  // 2. Officer — Fluent Ribbon Star Medal + Phosphor Seal Check (Bronze)
   EarnTierSpec(
     index: 1,
     title: 'Officer',
@@ -130,241 +116,96 @@ const kEarnTierSpecs = <EarnTierSpec>[
     teamL1Pct: 3,
     teamL2Pct: 0,
     metalLabel: 'Bronze',
-    bgTop: Color(0xFF21170F),
-    bgBottom: Color(0xFF0E0A07),
-    accent: Color(0xFFE0A46A),
+    bgTop: Color(0xFF211810),
+    bgBottom: Color(0xFF0E0B08),
+    accent: Color(0xFFD99B5E),
     accentSoft: Color(0xFF9C6635),
-    badgeFill: Color(0xFF8C5A2B),
+    badgeFill: Color(0xFFC98544),
     badgeCheck: Color(0xFFFFF4E6),
-    emblemSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="of_metal" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F6CFA3"/>
-      <stop offset="48%" stop-color="#D18E52"/>
-      <stop offset="100%" stop-color="#7B4820"/>
-    </linearGradient>
-    <linearGradient id="of_inner" x1="18" y1="12" x2="46" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2D1E12"/>
-      <stop offset="100%" stop-color="#140D08"/>
-    </linearGradient>
-  </defs>
-  <path d="M32 7L51 14V31C51 43.5 42.6 52.8 32 57C21.4 52.8 13 43.5 13 31V14L32 7Z" fill="url(#of_inner)" stroke="url(#of_metal)" stroke-width="2.4" stroke-linejoin="round"/>
-  <path d="M22 31L32 21L42 31" stroke="url(#of_metal)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M22 40L32 30L42 40" stroke="url(#of_metal)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="32" cy="15" r="2.2" fill="#F6CFA3"/>
-</svg>
-''',
-    verificationBadgeSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <path d="M12 2L14.8 4.1L18.3 4.3L19.6 7.5L22 10.1L20.8 13.4L21.3 16.9L18.2 18.6L16.3 21.5L12.8 20.9L9.5 22L7.1 19.4L3.8 18.3L3.9 14.8L2 11.8L4.1 9L4.5 5.5L7.8 4.4L10.3 2L12 2Z" fill="#8C5A2B" stroke="#F3C998" stroke-width="1.3" stroke-linejoin="round"/>
-  <path d="M8.3 12.2L10.8 14.7L15.9 9.5" stroke="#FFF7ED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-''',
+    emblemAsset: 'assets/earn_svgs/tier_2_officer.svg',
+    verificationBadgeAsset: 'assets/earn_svgs/badge_2_officer.svg',
   ),
 
-  // 3. Executive Officer I — Brushed Silver Star-Shield + Octagonal Rosette Seal
+  // 3. Executive Officer I — Noto Gold Trophy + Material Verified (Silver)
   EarnTierSpec(
     index: 2,
     title: 'Executive Officer I',
-    shortCode: 'EO I',
+    shortCode: 'EO1',
     minWords: 500,
-    ratePct: 30,
-    teamL1Pct: 5,
+    ratePct: 28,
+    teamL1Pct: 4,
     teamL2Pct: 1.5,
     metalLabel: 'Silver',
-    bgTop: Color(0xFF1A2029),
-    bgBottom: Color(0xFF0C0F14),
-    accent: Color(0xFFE2E8F0),
-    accentSoft: Color(0xFF94A3B8),
-    badgeFill: Color(0xFF475569),
+    bgTop: Color(0xFF1F2228),
+    bgBottom: Color(0xFF0E1014),
+    accent: Color(0xFFD6DCE6),
+    accentSoft: Color(0xFF8C96A6),
+    badgeFill: Color(0xFF9BA5B5),
     badgeCheck: Color(0xFFFFFFFF),
-    emblemSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="eo1_metal" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="45%" stop-color="#CBD5E1"/>
-      <stop offset="100%" stop-color="#64748B"/>
-    </linearGradient>
-    <linearGradient id="eo1_inner" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#27313F"/>
-      <stop offset="100%" stop-color="#0F141B"/>
-    </linearGradient>
-  </defs>
-  <polygon points="32,6 49,13 56,30 49,48 32,58 15,48 8,30 15,13" fill="url(#eo1_inner)" stroke="url(#eo1_metal)" stroke-width="2.4" stroke-linejoin="round"/>
-  <polygon points="32,16 36.2,26.2 47,27.2 38.8,34.3 41.3,45 32,39.2 22.7,45 25.2,34.3 17,27.2 27.8,26.2" fill="url(#eo1_metal)"/>
-  <circle cx="32" cy="32" r="4" fill="#0F141B"/>
-</svg>
-''',
-    verificationBadgeSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <polygon points="12,2 18.8,4.8 22,12 18.8,19.2 12,22 5.2,19.2 2,12 5.2,4.8" fill="#475569" stroke="#E2E8F0" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M8.1 12.1L10.7 14.8L16.1 9.3" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-''',
+    emblemAsset: 'assets/earn_svgs/tier_3_executive_officer_1.svg',
+    verificationBadgeAsset: 'assets/earn_svgs/badge_3_executive_officer_1.svg',
   ),
 
-  // 4. Executive Officer II — Sovereign Gold Laurel Crest + 12-Point Sunburst Seal
+  // 4. Executive Officer II — Noto Royal Crown + Fluent Starburst Check (Gold)
   EarnTierSpec(
     index: 3,
     title: 'Executive Officer II',
-    shortCode: 'EO II',
+    shortCode: 'EO2',
     minWords: 1000,
-    ratePct: 38,
+    ratePct: 34,
     teamL1Pct: 5,
-    teamL2Pct: 1.5,
+    teamL2Pct: 2,
     metalLabel: 'Gold',
-    bgTop: Color(0xFF241C0C),
-    bgBottom: Color(0xFF100C05),
-    accent: Color(0xFFF6C756),
-    accentSoft: Color(0xFFB8860B),
-    badgeFill: Color(0xFFB8860B),
-    badgeCheck: Color(0xFF141008),
-    emblemSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="eo2_gold" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF2B2"/>
-      <stop offset="45%" stop-color="#F5C451"/>
-      <stop offset="100%" stop-color="#9A6B10"/>
-    </linearGradient>
-    <linearGradient id="eo2_inner" x1="18" y1="12" x2="46" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#33260F"/>
-      <stop offset="100%" stop-color="#140F06"/>
-    </linearGradient>
-  </defs>
-  <circle cx="32" cy="32" r="24" fill="url(#eo2_inner)" stroke="url(#eo2_gold)" stroke-width="2.5"/>
-  <path d="M17 38C15 29 19 21 25 17" stroke="url(#eo2_gold)" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M47 38C49 29 45 21 39 17" stroke="url(#eo2_gold)" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M23 27L32 19L41 27" stroke="url(#eo2_gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M23 35L32 27L41 35" stroke="url(#eo2_gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M23 43L32 35L41 43" stroke="url(#eo2_gold)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-''',
-    verificationBadgeSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <polygon points="12,1.8 14.5,4.4 18,3.6 18.8,7.1 22.2,8.6 20.6,12 22.2,15.4 18.8,16.9 18,20.4 14.5,19.6 12,22.2 9.5,19.6 6,20.4 5.2,16.9 1.8,15.4 3.4,12 1.8,8.6 5.2,7.1 6,3.6 9.5,4.4" fill="#EAB308" stroke="#FEF08A" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M8.1 12.2L10.8 14.9L16.1 9.3" stroke="#181205" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-''',
+    bgTop: Color(0xFF241D0F),
+    bgBottom: Color(0xFF0E0B06),
+    accent: Color(0xFFF5C451),
+    accentSoft: Color(0xFFB88924),
+    badgeFill: Color(0xFFE5AE2E),
+    badgeCheck: Color(0xFF111111),
+    emblemAsset: 'assets/earn_svgs/tier_4_executive_officer_2.svg',
+    verificationBadgeAsset: 'assets/earn_svgs/badge_4_executive_officer_2.svg',
   ),
 
-  // 5. Diamond I — Platinum Ice Faceted Gem + Diamond-Cut Verification Seal
+  // 5. Diamond I — Fluent Faceted Sapphire-Ice Diamond + Solar Verified (Ice Blue)
   EarnTierSpec(
     index: 4,
     title: 'Diamond I',
-    shortCode: 'D I',
+    shortCode: 'D1',
     minWords: 2000,
-    ratePct: 45,
-    teamL1Pct: 7,
-    teamL2Pct: 3,
-    metalLabel: 'Platinum',
-    bgTop: Color(0xFF101C26),
-    bgBottom: Color(0xFF080D13),
-    accent: Color(0xFFBAE6FD),
-    accentSoft: Color(0xFF38BDF8),
-    badgeFill: Color(0xFF0284C7),
-    badgeCheck: Color(0xFFFFFFFF),
-    emblemSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="d1_gem" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F0F9FF"/>
-      <stop offset="45%" stop-color="#7DD3FC"/>
-      <stop offset="100%" stop-color="#0369A1"/>
-    </linearGradient>
-    <linearGradient id="d1_facet" x1="20" y1="14" x2="44" y2="50" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#0C4A6E" stop-opacity="0.85"/>
-    </linearGradient>
-  </defs>
-  <polygon points="20,13 44,13 55,26 32,54 9,26" fill="url(#d1_facet)" stroke="url(#d1_gem)" stroke-width="2.4" stroke-linejoin="round"/>
-  <polyline points="9,26 55,26" stroke="#E0F2FE" stroke-width="1.6"/>
-  <polyline points="20,13 25,26 32,54 39,26 44,13" stroke="#BAE6FD" stroke-width="1.5" stroke-linejoin="round"/>
-  <polygon points="25,26 32,16 39,26" fill="#FFFFFF" fill-opacity="0.35"/>
-</svg>
-''',
-    verificationBadgeSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <polygon points="12,1.8 22.2,12 12,22.2 1.8,12" fill="#0284C7" stroke="#BAE6FD" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M8.3 12.1L10.9 14.7L16 9.4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-''',
+    ratePct: 40,
+    teamL1Pct: 6,
+    teamL2Pct: 2.5,
+    metalLabel: 'Ice Diamond',
+    bgTop: Color(0xFF111D29),
+    bgBottom: Color(0xFF090E14),
+    accent: Color(0xFF56CCF2),
+    accentSoft: Color(0xFF2D9CDB),
+    badgeFill: Color(0xFF38BDF8),
+    badgeCheck: Color(0xFF08141E),
+    emblemAsset: 'assets/earn_svgs/tier_5_diamond_1.svg',
+    verificationBadgeAsset: 'assets/earn_svgs/badge_5_diamond_1.svg',
   ),
 
-  // 6. Diamond II — Sovereign Obsidian & Royal Gold-Diamond Crown + Imperial Seal
+  // 6. Diamond II — Noto Radiant Platinum Diamond + MingCute Diamond Seal (Platinum)
   EarnTierSpec(
     index: 5,
     title: 'Diamond II',
-    shortCode: 'D II',
+    shortCode: 'D2',
     minWords: 3000,
-    ratePct: 50,
+    ratePct: 45,
     teamL1Pct: 7,
     teamL2Pct: 3,
-    metalLabel: 'Crown Diamond',
-    bgTop: Color(0xFF1F1A10),
-    bgBottom: Color(0xFF09090B),
-    accent: Color(0xFFFFE58F),
-    accentSoft: Color(0xFFEAB308),
-    badgeFill: Color(0xFF111114),
-    badgeCheck: Color(0xFFFFE58F),
-    emblemSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="d2_crown" x1="10" y1="8" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFBEB"/>
-      <stop offset="40%" stop-color="#FDE047"/>
-      <stop offset="100%" stop-color="#B45309"/>
-    </linearGradient>
-    <linearGradient id="d2_gem" x1="22" y1="24" x2="42" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="50%" stop-color="#BAE6FD"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
-    </linearGradient>
-  </defs>
-  <path d="M12 29L18 16L27 24L32 11L37 24L46 16L52 29H12Z" fill="url(#d2_crown)" stroke="#FFFBEB" stroke-width="1.4" stroke-linejoin="round"/>
-  <rect x="14" y="31" width="36" height="5" rx="2.5" fill="url(#d2_crown)"/>
-  <polygon points="22,39 42,39 32,55" fill="url(#d2_gem)" stroke="#FFFBEB" stroke-width="1.4" stroke-linejoin="round"/>
-  <circle cx="32" cy="11" r="2.2" fill="#FFFFFF"/>
-  <circle cx="18" cy="16" r="1.8" fill="#FFFBEB"/>
-  <circle cx="46" cy="16" r="1.8" fill="#FFFBEB"/>
-</svg>
-''',
-    verificationBadgeSvg: '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <circle cx="12" cy="12" r="10.2" fill="#111114" stroke="#FDE047" stroke-width="1.7"/>
-  <circle cx="12" cy="12" r="7.5" fill="none" stroke="#FDE047" stroke-opacity="0.45" stroke-width="1"/>
-  <path d="M8.1 12.2L10.8 14.9L16.2 9.2" stroke="#FFE58F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
-''',
+    metalLabel: 'Platinum Diamond',
+    bgTop: Color(0xFF18222B),
+    bgBottom: Color(0xFF0A0D12),
+    accent: Color(0xFFE2F1FF),
+    accentSoft: Color(0xFF93C5FD),
+    badgeFill: Color(0xFFBAE6FD),
+    badgeCheck: Color(0xFF0A0E14),
+    emblemAsset: 'assets/earn_svgs/tier_6_diamond_2.svg',
+    verificationBadgeAsset: 'assets/earn_svgs/badge_6_diamond_2.svg',
   ),
 ];
-
-/// Stacked metallic NowssB coins vector emblem (zero raster image).
-const kEarnCoinsSvg = '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="coin_gold" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF5C4"/>
-      <stop offset="45%" stop-color="#F5C451"/>
-      <stop offset="100%" stop-color="#9A6B10"/>
-    </linearGradient>
-    <linearGradient id="coin_face" x1="18" y1="14" x2="46" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#27221A"/>
-      <stop offset="100%" stop-color="#111114"/>
-    </linearGradient>
-  </defs>
-  <ellipse cx="32" cy="46" rx="18" ry="6.5" fill="#7A520C"/>
-  <ellipse cx="32" cy="42.5" rx="18" ry="6.5" fill="url(#coin_gold)" stroke="#FFF5C4" stroke-width="1"/>
-  <ellipse cx="32" cy="34.5" rx="18" ry="6.5" fill="#8C5E0F"/>
-  <ellipse cx="32" cy="31" rx="18" ry="6.5" fill="url(#coin_gold)" stroke="#FFF5C4" stroke-width="1"/>
-  <circle cx="32" cy="24" r="14.5" fill="url(#coin_face)" stroke="url(#coin_gold)" stroke-width="2.6"/>
-  <circle cx="32" cy="24" r="10.2" fill="none" stroke="#F5C451" stroke-opacity="0.45" stroke-width="1.2"/>
-  <path d="M27.5 29V19L36.5 29V19" stroke="url(#coin_gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M49 12L50.4 15.6L54 17L50.4 18.4L49 22L47.6 18.4L44 17L47.6 15.6L49 12Z" fill="#FFF5C4"/>
-</svg>
-''';
 
 /// Resolves a tier name or [wordsSold] count to its canonical 0..5 index.
 int earnTierIndexFor({String? title, int? wordsSold}) {
@@ -376,6 +217,12 @@ int earnTierIndexFor({String? title, int? wordsSold}) {
         return spec.index;
       }
     }
+    if (norm.contains('diamond ii') || norm.contains('diamond 2')) return 5;
+    if (norm.contains('diamond')) return 4;
+    if (norm.contains('executive officer ii') || norm.contains('eo2')) return 3;
+    if (norm.contains('executive')) return 2;
+    if (norm == 'officer') return 1;
+    if (norm.contains('assistant')) return 0;
   }
   if (wordsSold != null && wordsSold >= 0) {
     var best = 0;
@@ -395,7 +242,7 @@ EarnTierSpec earnTierSpecFor({String? title, int? wordsSold, int? index}) {
   return kEarnTierSpecs[earnTierIndexFor(title: title, wordsSold: wordsSold)];
 }
 
-/// Animated per-tier vector SVG emblem with a subtle orbital halo & metallic pulse.
+/// High-craft per-tier vector SVG emblem with a subtle luxury diagonal glass sheen.
 /// Respects [MediaQuery.disableAnimationsOf].
 class AnimatedEarnTierSvg extends StatefulWidget {
   const AnimatedEarnTierSvg({
@@ -424,7 +271,7 @@ class _AnimatedEarnTierSvgState extends State<AnimatedEarnTierSvg>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 5200),
+      duration: const Duration(milliseconds: 5600),
     );
   }
 
@@ -434,7 +281,7 @@ class _AnimatedEarnTierSvgState extends State<AnimatedEarnTierSvg>
     final disabled = MediaQuery.disableAnimationsOf(context);
     if (disabled) {
       _ctrl.stop();
-      _ctrl.value = 0.25;
+      _ctrl.value = 0.0;
     } else if (!_ctrl.isAnimating) {
       _ctrl.repeat();
     }
@@ -450,61 +297,77 @@ class _AnimatedEarnTierSvgState extends State<AnimatedEarnTierSvg>
   Widget build(BuildContext context) {
     final radius = widget.borderRadius ?? (widget.size * 0.24);
     final tier = widget.tier;
+    final disabled = MediaQuery.disableAnimationsOf(context);
+
+    final icon = Padding(
+      padding: EdgeInsets.all(widget.size * 0.14),
+      child: SvgPicture.asset(
+        tier.emblemAsset,
+        key: ValueKey('earn-tier-svg-${tier.index}'),
+        fit: BoxFit.contain,
+      ),
+    );
+
     return Semantics(
       label: '${tier.title} tier emblem',
-      child: AnimatedBuilder(
-        animation: _ctrl,
-        builder: (context, child) {
-          final t = _ctrl.value;
-          final pulse = 1.0 + 0.03 * math.sin(t * math.pi * 2);
-          return Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [tier.bgTop, tier.bgBottom],
-              ),
-              border: Border.all(
-                color: tier.accent.withValues(alpha: 0.42),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: tier.accent.withValues(alpha: 0.16),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+      child: Container(
+        width: widget.size,
+        height: widget.size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [tier.bgTop, tier.bgBottom],
+          ),
+          border: Border.all(
+            color: tier.accent.withValues(alpha: 0.34),
+            width: 1.1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
             ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                if (widget.showHalo)
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _OrbitalHaloPainter(
-                        progress: t,
-                        color: tier.accent,
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(math.max(0, radius - 1)),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Soft radial back-glow matching the tier metal
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.2),
+                      radius: 0.85,
+                      colors: [
+                        tier.accent.withValues(alpha: 0.14),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              icon,
+              if (widget.showHalo && !disabled)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedBuilder(
+                      animation: _ctrl,
+                      builder: (context, _) => CustomPaint(
+                        painter: _SubtleSheenPainter(
+                          progress: _ctrl.value,
+                          tint: tier.accent,
+                        ),
                       ),
                     ),
                   ),
-                Transform.scale(
-                  scale: pulse,
-                  child: child,
                 ),
-              ],
-            ),
-          );
-        },
-        child: Padding(
-          padding: EdgeInsets.all(widget.size * 0.11),
-          child: SvgPicture.string(
-            tier.emblemSvg,
-            key: ValueKey('earn-tier-svg-${tier.index}'),
-            fit: BoxFit.contain,
+            ],
           ),
         ),
       ),
@@ -512,7 +375,7 @@ class _AnimatedEarnTierSvgState extends State<AnimatedEarnTierSvg>
   }
 }
 
-/// Animated NowssB Coins / Earnings vector SVG emblem with gentle float & glint.
+/// High-craft NowssB Coins / Earnings vector SVG emblem with a subtle glass sheen.
 /// Replaces static bitmap card images on Earnings / Coins rows.
 class AnimatedEarnCoinsSvg extends StatefulWidget {
   const AnimatedEarnCoinsSvg({
@@ -537,7 +400,7 @@ class _AnimatedEarnCoinsSvgState extends State<AnimatedEarnCoinsSvg>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 4600),
+      duration: const Duration(milliseconds: 5200),
     );
   }
 
@@ -547,7 +410,7 @@ class _AnimatedEarnCoinsSvgState extends State<AnimatedEarnCoinsSvg>
     final disabled = MediaQuery.disableAnimationsOf(context);
     if (disabled) {
       _ctrl.stop();
-      _ctrl.value = 0.2;
+      _ctrl.value = 0.0;
     } else if (!_ctrl.isAnimating) {
       _ctrl.repeat();
     }
@@ -563,57 +426,76 @@ class _AnimatedEarnCoinsSvgState extends State<AnimatedEarnCoinsSvg>
   Widget build(BuildContext context) {
     final radius = widget.borderRadius ?? (widget.size * 0.24);
     const gold = Color(0xFFF5C451);
+    final disabled = MediaQuery.disableAnimationsOf(context);
+
+    final icon = Padding(
+      padding: EdgeInsets.all(widget.size * 0.14),
+      child: SvgPicture.asset(
+        kEarnCoinsSvgAsset,
+        key: const ValueKey('earn-coins-svg'),
+        fit: BoxFit.contain,
+      ),
+    );
+
     return Semantics(
       label: 'NowssB Earn coins emblem',
-      child: AnimatedBuilder(
-        animation: _ctrl,
-        builder: (context, child) {
-          final t = _ctrl.value;
-          final bob = math.sin(t * math.pi * 2) * (widget.size * 0.025);
-          return Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF1F1B12), Color(0xFF0C0C0E)],
-              ),
-              border: Border.all(
-                color: gold.withValues(alpha: 0.45),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: gold.withValues(alpha: 0.16),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+      child: Container(
+        width: widget.size,
+        height: widget.size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF211C12), Color(0xFF0C0C0E)],
+          ),
+          border: Border.all(
+            color: gold.withValues(alpha: 0.36),
+            width: 1.1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
             ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _OrbitalHaloPainter(progress: t, color: gold),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(math.max(0, radius - 1)),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.2),
+                      radius: 0.85,
+                      colors: [
+                        gold.withValues(alpha: 0.15),
+                        Colors.transparent,
+                      ],
+                    ),
                   ),
                 ),
-                Transform.translate(
-                  offset: Offset(0, bob),
-                  child: child,
+              ),
+              icon,
+              if (!disabled)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedBuilder(
+                      animation: _ctrl,
+                      builder: (context, _) => CustomPaint(
+                        painter: _SubtleSheenPainter(
+                          progress: _ctrl.value,
+                          tint: gold,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ],
-            ),
-          );
-        },
-        child: Padding(
-          padding: EdgeInsets.all(widget.size * 0.09),
-          child: SvgPicture.string(
-            kEarnCoinsSvg,
-            key: const ValueKey('earn-coins-svg'),
-            fit: BoxFit.contain,
+            ],
           ),
         ),
       ),
@@ -621,7 +503,7 @@ class _AnimatedEarnCoinsSvgState extends State<AnimatedEarnCoinsSvg>
   }
 }
 
-/// Unique verification seal SVG for each of the 6 NowssB Earn tiers.
+/// Unique designer verification seal SVG for each of the 6 NowssB Earn tiers.
 class EarnVerificationBadgeSvg extends StatelessWidget {
   const EarnVerificationBadgeSvg({
     super.key,
@@ -639,49 +521,56 @@ class EarnVerificationBadgeSvg extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: SvgPicture.string(
-          tier.verificationBadgeSvg,
+        child: SvgPicture.asset(
+          tier.verificationBadgeAsset,
           key: ValueKey('earn-verify-badge-${tier.index}'),
           fit: BoxFit.contain,
+          colorFilter: ColorFilter.mode(tier.badgeFill, BlendMode.srcIn),
         ),
       ),
     );
   }
 }
 
-class _OrbitalHaloPainter extends CustomPainter {
-  const _OrbitalHaloPainter({required this.progress, required this.color});
+/// Restrained diagonal glass-sheen sweep clipped inside the metallic tile.
+/// Sweeps once briefly per cycle and rests quietly between sweeps.
+class _SubtleSheenPainter extends CustomPainter {
+  const _SubtleSheenPainter({required this.progress, required this.tint});
+
   final double progress;
-  final Color color;
+  final Color tint;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) * 0.43;
-    final start = progress * math.pi * 2;
-    final arcPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.3
-      ..strokeCap = StrokeCap.round
-      ..color = color.withValues(alpha: 0.34);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      start,
-      math.pi * 0.55,
-      false,
-      arcPaint,
-    );
-    final dotAngle = start + math.pi * 0.55;
-    final dot = Offset(
-      center.dx + math.cos(dotAngle) * radius,
-      center.dy + math.sin(dotAngle) * radius,
-    );
-    canvas.drawCircle(dot, 1.8, Paint()..color = color.withValues(alpha: 0.85));
+    // Active sweep occupies only the first 28% of the cycle; quiet the rest.
+    if (progress > 0.28) return;
+    final p = Curves.easeInOut.transform(progress / 0.28);
+    final travel = size.width * 2.2;
+    final cx = -size.width * 0.6 + travel * p;
+    final band = size.width * 0.32;
+    final rect = Rect.fromLTWH(cx - band, -size.height * 0.3, band * 2, size.height * 1.6);
+
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(-0.42);
+    canvas.translate(-size.width / 2, -size.height / 2);
+    final paint = Paint()
+      ..shader = LinearGradient(
+        colors: [
+          Colors.transparent,
+          Colors.white.withValues(alpha: 0.14),
+          tint.withValues(alpha: 0.10),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.45, 0.6, 1.0],
+      ).createShader(rect);
+    canvas.drawRect(rect, paint);
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_OrbitalHaloPainter old) =>
-      old.progress != progress || old.color != color;
+  bool shouldRepaint(_SubtleSheenPainter old) =>
+      old.progress != progress || old.tint != tint;
 }
 
 /// Interactive Tier Progress Popup showing current position, promotion progress

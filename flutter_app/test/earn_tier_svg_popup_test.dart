@@ -105,12 +105,17 @@ void main() {
 
   test('all 6 Earn tiers have distinct SVG emblems and distinct verification badges', () {
     expect(kEarnTierSpecs.length, 6);
-    final emblems = kEarnTierSpecs.map((t) => t.emblemSvg).toSet();
-    final badges = kEarnTierSpecs.map((t) => t.verificationBadgeSvg).toSet();
+    final emblems = kEarnTierSpecs.map((t) => t.emblemAsset).toSet();
+    final badges = kEarnTierSpecs.map((t) => t.verificationBadgeAsset).toSet();
     final titles = kEarnTierSpecs.map((t) => t.title).toSet();
     expect(emblems.length, 6);
     expect(badges.length, 6);
     expect(titles.length, 6);
+    expect(File(kEarnCoinsSvgAsset).existsSync(), isTrue);
+    for (final spec in kEarnTierSpecs) {
+      expect(File(spec.emblemAsset).existsSync(), isTrue, reason: spec.emblemAsset);
+      expect(File(spec.verificationBadgeAsset).existsSync(), isTrue, reason: spec.verificationBadgeAsset);
+    }
 
     expect(earnTierSpecFor(wordsSold: 0).title, 'Assistant Officer');
     expect(earnTierSpecFor(wordsSold: 100).title, 'Officer');
@@ -252,9 +257,159 @@ void main() {
     await _settle(t, 8);
 
     expect(find.byKey(const ValueKey('earn-tier-progress-sheet')), findsOneWidget);
-    await _saveShot(t, shotKey, '04_tier_progress_360_1.3x.png');
+    
 
     expect(errors.where((e) => e.contains('overflowed')), isEmpty);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('All 6 Earn tiers + Coins designer SVG showcase renders cleanly', (t) async {
+    final shotKey = GlobalKey();
+    t.view.physicalSize = const Size(420 * 2.5, 760 * 2.5);
+    t.view.devicePixelRatio = 2.5;
+    addTearDown(t.view.reset);
+
+    await t.pumpWidget(MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(fontFamily: 'DM Sans'),
+      builder: (c, child) => MediaQuery(
+        data: MediaQuery.of(c).copyWith(disableAnimations: true),
+        child: RepaintBoundary(key: shotKey, child: child!),
+      ),
+      home: Scaffold(
+        backgroundColor: const Color(0xFF0A0B0E),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const AnimatedEarnCoinsSvg(size: 56, borderRadius: 16),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'NowssB Earn · Designer SVGs',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '6 distinct promotion emblems, verification seals & coins',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.65),
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: ListView.separated(
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: kEarnTierSpecs.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) {
+                      final spec = kEarnTierSpecs[i];
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF14161C),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: spec.accent.withValues(alpha: 0.28),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            AnimatedEarnTierSvg(tier: spec, size: 54, borderRadius: 15),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          spec.title,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      EarnVerificationBadgeSvg(tier: spec, size: 18),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '${spec.metalLabel} · ${spec.promotionSummary}',
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.62),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    spec.perkSummary,
+                                    style: TextStyle(
+                                      color: spec.accent,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: spec.accent.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                'T${spec.rankNumber}',
+                                style: TextStyle(
+                                  color: spec.accent,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ));
+    await _settle(t, 8);
+
+    expect(find.byType(AnimatedEarnCoinsSvg), findsOneWidget);
+    expect(find.byType(AnimatedEarnTierSvg), findsNWidgets(6));
+    expect(find.byType(EarnVerificationBadgeSvg), findsNWidgets(6));
+    expect(t.takeException(), isNull);
+
+    await _saveShot(t, shotKey, '04_all_6_tiers_showcase.png');
   });
 }

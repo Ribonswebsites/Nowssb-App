@@ -189,6 +189,7 @@ flutter:
     - assets/onboarding/
     - assets/home/ez/
     - assets/earn/
+    - assets/earn_svgs/
     - assets/home/hc/
     - assets/home/hx/
     - assets/home/dl/
