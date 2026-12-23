@@ -23,6 +23,7 @@ import '../programs/earn_program.dart';
 import '../programs/program_router.dart';
 import '../circle/circle_screen.dart';
 import '../account/payout_details_page.dart';
+import 'earn_performance.dart';
 
 class EarningsScreen extends StatefulWidget {
   const EarningsScreen({super.key});
@@ -221,6 +222,23 @@ class _EarningsScreenState extends State<EarningsScreen> {
                 buttonLabel: canPay ? 'Request payout' : (w.payoutRail.isEmpty ? 'Set account' : 'Nothing yet'),
                 onButton: payTap,
               ),
+              // Daily earnings and performance on frosted NowssB glass.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: EarnDailyBuilder(
+                  builder: (context, daily) {
+                    final (progress, leftNote, rightNote) = earnTargetNotes(w);
+                    return EarnWeekCard(
+                      dark: true,
+                      daily: daily,
+                      progress: progress,
+                      leftNote: leftNote,
+                      rightNote: rightNote,
+                      onInsights: () => open('targets'),
+                    );
+                  },
+                ),
+              ),
               KitPane(
                 key: const ValueKey('earnings-earning-pane'),
                 mark: NwsbMarks.earn,
@@ -288,7 +306,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
   Widget _ultraEarnings(BuildContext context) {
     return Scaffold(
       key: const ValueKey('ultra-earn'),
-      backgroundColor: U.bg,
+      backgroundColor: EG.page,
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
@@ -312,81 +330,68 @@ class _EarningsScreenState extends State<EarningsScreen> {
             return ListView(
               padding: const EdgeInsets.only(bottom: 32),
               children: [
-                UTopBar(
-                  title: 'Earn',
-                  onBack: () => Navigator.of(context).maybePop(),
-                ),
-                Container(
-                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-                  decoration: BoxDecoration(
-                    color: U.dark,
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  child: Column(
+                // Daily earnings + performance, laid out like the banking
+                // reference: avatar row, centred balance, action row, week card.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+                  child: Row(
                     children: [
-                      Text('Available',
-                          style: uText(13.5, FontWeight.w500,
-                              color: U.darkMuted)),
-                      const SizedBox(height: 4),
-                      Text(FxBook.instance.formatCents(w.cash),
-                          style: uText(32, FontWeight.w700,
-                              color: Colors.white, spacing: -0.5)),
-                      Text(
-                          'Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
-                          style: uText(13, FontWeight.w500,
-                              color: U.darkMuted)),
-                      const SizedBox(height: 18),
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: payTap,
-                        child: Container(
-                          height: 56,
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          decoration: BoxDecoration(
-                            color: U.darkPill,
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  canPay
-                                      ? Icons.north_east_rounded
-                                      : Icons.account_balance_outlined,
-                                  color: U.dark,
-                                ),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  canPay
-                                      ? 'Request payout'
-                                      : (w.payoutRail.isEmpty
-                                          ? 'Set account'
-                                          : 'Nothing yet'),
-                                  textAlign: TextAlign.center,
-                                  style: uText(15, FontWeight.w600,
-                                      color: Colors.white),
-                                ),
-                              ),
-                              const Padding(
-                                padding: EdgeInsets.only(right: 12),
-                                child: Icon(
-                                    Icons.keyboard_double_arrow_right_rounded,
-                                    color: Color(0xCCFFFFFF)),
-                              ),
-                            ],
-                          ),
-                        ),
+                      // Avatar alone on the left like the reference; system back
+                      // and the iOS edge swipe close the page.
+                      const _EarnAvatar(),
+                      const Spacer(),
+                      EarnRoundButton(
+                        key: const Key('earn-perf-invite-link'),
+                        icon: Icons.qr_code_scanner_rounded,
+                        tooltip: 'Your reference link',
+                        child: const EarnScanMark(),
+                        onTap: () => open('invite'),
+                      ),
+                      const SizedBox(width: 10),
+                      EarnRoundButton(
+                        key: const Key('earn-perf-activity'),
+                        icon: Icons.notifications_none_rounded,
+                        tooltip: 'Sales activity',
+                        dot: w.unread > 0,
+                        onTap: () => open('sales'),
                       ),
                     ],
                   ),
+                ),
+                EarnDailyBuilder(
+                  builder: (context, daily) {
+                    final (progress, leftNote, rightNote) = earnTargetNotes(w);
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 62),
+                          EarnBalanceHero(
+                            key: const ValueKey('earn-perf-hero'),
+                            cents: w.cash,
+                            monthCents: daily.monthCents,
+                          ),
+                          const SizedBox(height: 74),
+                          EarnActionRow(
+                            // Without a saved account this opens the account sheet first.
+                            primaryLabel: 'Withdraw',
+                            onPrimary: payTap,
+                            secondaryLabel: 'Invite',
+                            onSecondary: () => open('invite'),
+                            onPlus: () => open('team'),
+                          ),
+                          const SizedBox(height: 12),
+                          EarnWeekCard(
+                            daily: daily,
+                            progress: progress,
+                            leftNote: leftNote,
+                            rightNote: rightNote,
+                            onInsights: () => open('targets'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
                 const USectionHead('Your earning'),
                 Padding(
@@ -571,6 +576,26 @@ class _BankMark extends StatelessWidget {
     return const DecoratedBox(
       decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3B2585), Color(0xFF120C26)])),
       child: Center(child: Icon(Icons.account_balance_rounded, color: NwsbColors.goldLight, size: 22)),
+    );
+  }
+}
+
+/// The signed-in person's photo (or a soft person mark), like the reference's
+/// round avatar at the top left.
+class _EarnAvatar extends StatelessWidget {
+  const _EarnAvatar();
+
+  @override
+  Widget build(BuildContext context) {
+    final url = NwsbFirebase.ready ? FirebaseAuth.instance.currentUser?.photoURL : null;
+    return Container(
+      width: 50,
+      height: 50,
+      clipBehavior: Clip.antiAlias,
+      decoration: const BoxDecoration(color: EG.pill, shape: BoxShape.circle),
+      child: url != null && url.startsWith('http')
+          ? Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.person_rounded, color: EG.pillInk))
+          : const Icon(Icons.person_rounded, size: 26, color: EG.pillInk),
     );
   }
 }
