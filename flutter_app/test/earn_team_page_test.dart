@@ -109,6 +109,10 @@ Future<void> _app(WidgetTester t, Widget home, double scale) async {
 
 Future<void> _shot(WidgetTester t, String name) async {
   if (_out.isEmpty) return;
+  final prevShadows = debugDisableShadows;
+  debugDisableShadows = false;
+  try {
+  await t.pump();
   await _settle(t, 4);
   final ro = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await t.runAsync(() async {
@@ -118,6 +122,9 @@ Future<void> _shot(WidgetTester t, String name) async {
       ..createSync(recursive: true)
       ..writeAsBytesSync(bytes!.buffer.asUint8List());
   });
+  } finally {
+    debugDisableShadows = prevShadows;
+  }
 }
 
 List<String> _cut(WidgetTester t) {

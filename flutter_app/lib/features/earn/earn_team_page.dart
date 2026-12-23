@@ -22,30 +22,30 @@ import 'earn_start.dart';
 ///    "Waiting on …"), Joined / Pending rows with a black Remind pill.
 /// Everything is real server data (earnSummary); every button does something.
 const _ink = Color(0xFF111111);
-const _muted = Color(0xFF8A8A8A);
-const _card = Color(0xFFF5F5F5);
-const _pill = Color(0xFFEAEAE8);
+const _muted = Color(0xFF888A8E);
+const _card = Color(0xFFF5F6F7);
+const _pill = Color(0xFFEAECEB);
 const _orange = Color(0xFFF25A12);
 const _green = Color(0xFF1E9E55);
 const _amber = Color(0xFFD9820B);
 const _red = Color(0xFFE5484D);
 
-/// Avatar and split-bar colours (no purple; Ribon's Earn rule).
+/// Rich studio-lit avatar and split-bar colours (zero purple; Ribon's Earn rule).
 const _avatarTones = [
-  Color(0xFFE7B48C),
-  Color(0xFF8DB3D8),
-  Color(0xFFE6C55C),
-  Color(0xFF97C79B),
-  Color(0xFFDC9A8E),
-  Color(0xFFB9B3A8),
+  Color(0xFFC98355), // warm terracotta-amber
+  Color(0xFF4F7FA8), // deep ocean-slate
+  Color(0xFFD4A033), // sunlit ochre-gold
+  Color(0xFF589167), // forest-sage
+  Color(0xFFBF6D64), // rosewood-clay
+  Color(0xFF6E757D), // graphite-stone
 ];
 const _barTones = [
   Color(0xFFF25A12),
-  Color(0xFFFFD21F),
-  Color(0xFF9E8A84),
-  Color(0xFFB4B4B4),
-  Color(0xFF5DB6A3),
-  Color(0xFF6FA2D8),
+  Color(0xFFFFCE1A),
+  Color(0xFF9B8380),
+  Color(0xFFB5B8BC),
+  Color(0xFF47A693),
+  Color(0xFF5A91C7),
 ];
 
 class EarnTeamPage extends StatefulWidget {
@@ -221,10 +221,14 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
     final r = _r;
     return Scaffold(
       key: const ValueKey('earn-team-page'),
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Stack(children: [
-          Center(
+      backgroundColor: const Color(0xFFFAFBFC),
+      body: Stack(children: [
+        // Subtle ambient luminous light washes behind the frosted glass cards
+        // so BackdropFilter visibly refracts depth without muddying the clean canvas.
+        const Positioned.fill(child: IgnorePointer(child: _GlassBackdropCanvas())),
+        SafeArea(
+          child: Stack(children: [
+            Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
@@ -278,8 +282,9 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
                 }),
               ),
             ),
-        ]),
-      ),
+          ]),
+        ),
+      ]),
     );
   }
 
@@ -489,21 +494,16 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
           ),
         ),
     ];
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
-        child: Container(
-          key: const ValueKey('earn-add-panel'),
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.55),
-          decoration: BoxDecoration(
-            color: const Color(0xBDF4F4F4),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 28, offset: const Offset(0, 14))],
-          ),
-          child: SingleChildScrollView(
+    return _LiquidGlassSurface(
+      key: const ValueKey('earn-add-panel'),
+      radius: 26,
+      blurSigma: 7.5,
+      fillAlphaTop: 0.72,
+      fillAlphaMid: 0.58,
+      fillAlphaBottom: 0.70,
+      padding: const EdgeInsets.fromLTRB(15, 15, 15, 10),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.55),
+      child: SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               Text('Add people', style: uText(15.5, FontWeight.w600, color: _ink, spacing: -0.2)),
               const SizedBox(height: 9),
@@ -558,9 +558,7 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
               ],
             ]),
           ),
-        ),
-      ),
-    );
+        );
   }
 
   // Card 2: "Dinner at Grofers / Total" → "Team word sales".
@@ -606,8 +604,8 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
               alignment: Alignment.centerRight,
               child: Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: _fmt(total), style: uText(42, FontWeight.w600, color: _ink, spacing: -1.6, height: 1.0)),
-                  TextSpan(text: ' words', style: uText(20, FontWeight.w600, color: const Color(0xFF9A9A9A), spacing: -0.3)),
+                  TextSpan(text: _fmt(total), style: uText(44, FontWeight.w700, color: _ink, spacing: -1.8, height: 0.98)),
+                  TextSpan(text: ' words', style: uText(19, FontWeight.w600, color: const Color(0xFF96989C), spacing: -0.3)),
                 ]),
                 key: const ValueKey('earn-team-total'),
               ),
@@ -698,8 +696,8 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
           ]),
           const SizedBox(height: 14),
           Text.rich(TextSpan(children: [
-            TextSpan(text: '$joined', style: uText(44, FontWeight.w600, color: _ink, spacing: -1.6, height: 1.0)),
-            TextSpan(text: '  of ${sent.length} invited', style: uText(15, FontWeight.w500, color: const Color(0xFF8E8E8E))),
+            TextSpan(text: '$joined', style: uText(44, FontWeight.w700, color: _ink, spacing: -1.8, height: 0.98)),
+            TextSpan(text: '  of ${sent.length} invited', style: uText(15.5, FontWeight.w500, color: const Color(0xFF8A8C90))),
           ])),
           const SizedBox(height: 20),
           ClipRRect(
@@ -799,11 +797,10 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
               key: const ValueKey('earn-team-code'),
               behavior: HitTestBehavior.opaque,
               onTap: _copyCode,
-              child: Container(
+              child: _Card(
                 padding: const EdgeInsets.fromLTRB(12, 11, 16, 11),
-                decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22)),
                 child: Row(children: [
-                  const _Avatar(name: 'You', seed: 0, size: 40, ring: true),
+                  const _Avatar(name: 'You', seed: 0, size: 40, ring: true, elevate: true),
                   const SizedBox(width: 12),
                   Expanded(
                     child: FittedBox(
@@ -848,15 +845,222 @@ String _ago(int now, int at) {
   return d == 1 ? '1 day ago' : '$d days ago';
 }
 
-class _Card extends StatelessWidget {
-  const _Card({super.key, required this.child});
-  final Widget child;
+/// Ultra-soft luminous ambient radial washes so frosted glass cards visibly
+/// refract light and depth instead of looking like flat grey boxes.
+class _GlassBackdropCanvas extends StatelessWidget {
+  const _GlassBackdropCanvas();
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22)),
-        child: child,
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFAFBFD), Color(0xFFF4F6F8), Color(0xFFFAF9F7)],
+          ),
+        ),
+        child: Stack(children: [
+          Positioned(
+            top: -80,
+            left: -70,
+            child: Container(
+              width: 300,
+              height: 300,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [Color(0x28F6D8BC), Color(0x00F6D8BC)]),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 210,
+            right: -90,
+            child: Container(
+              width: 320,
+              height: 320,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [Color(0x26BFDDF8), Color(0x00BFDDF8)]),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 40,
+            left: -80,
+            child: Container(
+              width: 280,
+              height: 280,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [Color(0x22E8DFD5), Color(0x00E8DFD5)]),
+              ),
+            ),
+          ),
+        ]),
       );
+}
+
+/// True iOS 26 Liquid Glass floating surface (outer multi-layer shadow outside
+/// ClipRRect + translucent BackdropFilter blur + prismatic cyan/amber/white
+/// specular rim highlight).
+class _LiquidGlassSurface extends StatelessWidget {
+  const _LiquidGlassSurface({
+    super.key,
+    required this.child,
+    this.radius = 24,
+    this.blurSigma = 7.5,
+    this.fillAlphaTop = 0.72,
+    this.fillAlphaMid = 0.58,
+    this.fillAlphaBottom = 0.70,
+    this.padding,
+    this.constraints,
+  });
+
+  final Widget child;
+  final double radius;
+  final double blurSigma;
+  final double fillAlphaTop;
+  final double fillAlphaMid;
+  final double fillAlphaBottom;
+  final EdgeInsetsGeometry? padding;
+  final BoxConstraints? constraints;
+
+  @override
+  Widget build(BuildContext context) {
+    final br = BorderRadius.circular(radius);
+    return Container(
+      constraints: constraints,
+      decoration: BoxDecoration(
+        borderRadius: br,
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.11), blurRadius: 38, spreadRadius: -2, offset: const Offset(0, 14)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.045), blurRadius: 12, spreadRadius: -1, offset: const Offset(0, 3)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: br,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+          child: CustomPaint(
+            foregroundPainter: _LiquidGlassRimPainter(radius: radius),
+            child: Container(
+              padding: padding,
+              decoration: BoxDecoration(
+                borderRadius: br,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  stops: const [0.0, 0.48, 1.0],
+                  colors: [
+                    Colors.white.withValues(alpha: fillAlphaTop),
+                    const Color(0xFFF6F8FA).withValues(alpha: fillAlphaMid),
+                    Colors.white.withValues(alpha: fillAlphaBottom),
+                  ],
+                ),
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Prismatic specular inner highlight rim matching the DhF43S7mAPi Liquid Glass
+/// modals: delicate cool-ice & warm-apricot chromatic edge refraction + crisp
+/// pure-white top/left specular highlight (no purple).
+class _LiquidGlassRimPainter extends CustomPainter {
+  const _LiquidGlassRimPainter({required this.radius});
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final outer = RRect.fromRectAndRadius(rect.deflate(0.75), Radius.circular(radius - 0.75));
+
+    // Soft chromatic refraction edge halo (cool cyan-ice to warm amber-peach)
+    final chromaPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color(0x4288CEFF),
+          Color(0x14FFFFFF),
+          Color(0x36FFB888),
+          Color(0x389BD4FF),
+        ],
+        stops: [0.0, 0.35, 0.72, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(1.6), Radius.circular(radius - 1.6)), chromaPaint);
+
+    // Crisp pure-white specular glass rim
+    final specPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.35
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.96),
+          Colors.white.withValues(alpha: 0.55),
+          Colors.white.withValues(alpha: 0.88),
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(outer, specPaint);
+
+    // Subtle outer hairline for crisp separation on bright white backgrounds
+    final hairline = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.6
+      ..color = Colors.black.withValues(alpha: 0.035);
+    canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(0.3), Radius.circular(radius - 0.3)), hairline);
+  }
+
+  @override
+  bool shouldRepaint(covariant _LiquidGlassRimPainter oldDelegate) => oldDelegate.radius != radius;
+}
+
+class _Card extends StatelessWidget {
+  const _Card({super.key, required this.child, this.padding = const EdgeInsets.fromLTRB(16, 16, 16, 16)});
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  @override
+  Widget build(BuildContext context) {
+    final br = BorderRadius.circular(24);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: br,
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.032), blurRadius: 16, spreadRadius: -2, offset: const Offset(0, 4)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.018), blurRadius: 3, offset: const Offset(0, 1)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: br,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: br,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.82),
+                  const Color(0xFFF2F3F5).withValues(alpha: 0.74),
+                ],
+              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.92), width: 1.15),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _RoundBtn extends StatelessWidget {
@@ -868,16 +1072,31 @@ class _RoundBtn extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: label,
-        child: Material(
-          color: const Color(0xFFF2F2F2),
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () {
-              AppHaptics.selection();
-              onTap();
-            },
-            child: SizedBox(width: 40, height: 40, child: Icon(icon, color: _ink, size: 24)),
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 10, spreadRadius: -1, offset: const Offset(0, 3)),
+            ],
+          ),
+          child: ClipOval(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+              child: Material(
+                color: Colors.white.withValues(alpha: 0.76),
+                shape: CircleBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.94), width: 1.1)),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () {
+                    AppHaptics.selection();
+                    onTap();
+                  },
+                  child: SizedBox(width: 42, height: 42, child: Icon(icon, color: _ink, size: 24)),
+                ),
+              ),
+            ),
           ),
         ),
       );
@@ -956,28 +1175,21 @@ class _MoreMenuState extends State<_MoreMenu> {
                   type: MaterialType.transparency,
                   child: SizedBox(
                     width: 214,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                        child: Container(
-                          key: const ValueKey('earn-more-menu'),
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xC4F7F7F7),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
-                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 28, offset: const Offset(0, 14))],
-                          ),
-                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            item('add', Icons.person_add_alt_1_rounded, 'Add people', widget.onAdd),
-                            item('share', Icons.send_rounded, 'Share my link', widget.onShare),
-                            item('copy', Icons.content_copy_rounded, 'Copy my code', widget.onCopy),
-                            const Divider(height: 10, thickness: 0.8, color: Color(0x22000000)),
-                            item('refresh', Icons.refresh_rounded, 'Refresh team', widget.onRefresh),
-                          ]),
-                        ),
-                      ),
+                    child: _LiquidGlassSurface(
+                      key: const ValueKey('earn-more-menu'),
+                      radius: 26,
+                      blurSigma: 7.5,
+                      fillAlphaTop: 0.74,
+                      fillAlphaMid: 0.62,
+                      fillAlphaBottom: 0.72,
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        item('add', Icons.person_add_alt_1_rounded, 'Add people', widget.onAdd),
+                        item('share', Icons.send_rounded, 'Share my link', widget.onShare),
+                        item('copy', Icons.content_copy_rounded, 'Copy my code', widget.onCopy),
+                        const Divider(height: 10, thickness: 0.8, color: Color(0x22000000)),
+                        item('refresh', Icons.refresh_rounded, 'Refresh team', widget.onRefresh),
+                      ]),
                     ),
                   ),
                 ),
@@ -995,10 +1207,27 @@ class _MoreMenuState extends State<_MoreMenu> {
               setState(() => _ctl.isShowing ? _ctl.hide() : _ctl.show());
             },
             child: Container(
-              width: 40,
-              height: 40,
-              decoration: const BoxDecoration(color: Color(0xFFF2F2F2), shape: BoxShape.circle),
-              child: const Icon(Icons.more_horiz_rounded, color: _ink, size: 22),
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 10, spreadRadius: -1, offset: const Offset(0, 3)),
+                ],
+              ),
+              child: ClipOval(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.76),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.94), width: 1.1),
+                    ),
+                    child: const Icon(Icons.more_horiz_rounded, color: _ink, size: 22),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -1019,35 +1248,82 @@ Color _toneFor(String name) {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.name, required this.seed, required this.size, this.ring = false, this.badge, this.badgeIcon});
+  const _Avatar({
+    required this.name,
+    required this.seed,
+    this.size = 44,
+    this.ring = false,
+    this.elevate = false,
+    this.badge,
+    this.badgeIcon,
+  });
   final String name;
   // Kept for call sites; the tone comes from the name so a person looks the same everywhere.
   final int seed;
   final double size;
   final bool ring;
+  final bool elevate;
   final Color? badge;
   final IconData? badgeIcon;
 
   @override
   Widget build(BuildContext context) {
     final tone = _toneFor(name);
+    final hi = Color.lerp(tone, Colors.white, 0.46)!;
+    final deep = Color.lerp(tone, const Color(0xFF141618), 0.28)!;
     final you = name == 'You';
-    final initials = you ? 'You' : name.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).take(2).map((s) => s[0].toUpperCase()).join();
+    final initials = you
+        ? 'You'
+        : name.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).take(2).map((s) => s[0].toUpperCase()).join();
     final circle = Container(
       width: size,
       height: size,
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color.lerp(tone, Colors.white, 0.3)!, tone],
+        gradient: RadialGradient(
+          center: const Alignment(-0.34, -0.38),
+          radius: 0.95,
+          stops: const [0.0, 0.56, 1.0],
+          colors: [hi, tone, deep],
         ),
-        border: ring ? Border.all(color: Colors.white, width: 2.5) : null,
+        border: ring ? Border.all(color: Colors.white, width: 2.5) : Border.all(color: Colors.white.withValues(alpha: 0.72), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: elevate ? 0.14 : 0.09),
+            blurRadius: elevate ? 8 : 6,
+            offset: const Offset(0, 2.5),
+          ),
+        ],
       ),
-      child: Text(initials.isEmpty ? '•' : initials,
-          maxLines: 1, textScaler: TextScaler.noScaling, style: uText(you ? size * 0.26 : size * 0.3, FontWeight.w600, color: const Color(0xFF2A2420))),
+      child: Stack(alignment: Alignment.center, children: [
+        Positioned(
+          top: size * 0.08,
+          left: size * 0.16,
+          right: size * 0.16,
+          height: size * 0.32,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.white.withValues(alpha: 0.38), Colors.white.withValues(alpha: 0.0)],
+              ),
+            ),
+          ),
+        ),
+        Text(
+          initials.isEmpty ? '•' : initials,
+          maxLines: 1,
+          textScaler: TextScaler.noScaling,
+          style: uText(
+            you ? size * 0.27 : size * 0.31,
+            FontWeight.w700,
+            color: Colors.white,
+            spacing: -0.2,
+          ).copyWith(shadows: [Shadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 3, offset: const Offset(0, 1))]),
+        ),
+      ]),
     );
     if (badge == null) return circle;
     return SizedBox(
@@ -1059,9 +1335,14 @@ class _Avatar extends StatelessWidget {
           right: 0,
           bottom: 0,
           child: Container(
-            width: size * 0.4,
-            height: size * 0.4,
-            decoration: BoxDecoration(color: badge, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+            width: size * 0.42,
+            height: size * 0.42,
+            decoration: BoxDecoration(
+              color: badge,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.14), blurRadius: 4, offset: const Offset(0, 1.5))],
+            ),
             child: Icon(badgeIcon, size: size * 0.22, color: Colors.white),
           ),
         ),
@@ -1260,42 +1541,59 @@ class _Segments extends StatelessWidget {
   final int index;
   final ValueChanged<int> onChanged;
   @override
-  Widget build(BuildContext context) => Container(
-        key: const ValueKey('earn-team-tabs'),
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: const Color(0xFFEFEFEF), borderRadius: BorderRadius.circular(999)),
-        child: Row(children: [
-          for (var i = 0; i < labels.length; i++)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: i == index,
-                label: labels[i],
-                child: GestureDetector(
-                  key: ValueKey('earn-team-tab-$i'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () {
-                    AppHaptics.selection();
-                    onChanged(i);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    constraints: const BoxConstraints(minHeight: 34),
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: i == index ? Colors.white : Colors.transparent,
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: i == index ? [BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 6, offset: const Offset(0, 2))] : null,
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: const Color(0xC8E8EAEB),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1),
+            ),
+            child: Row(children: [
+              for (var i = 0; i < labels.length; i++)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: i == index,
+                    label: labels[i],
+                    child: GestureDetector(
+                      key: ValueKey('earn-team-tab-$i'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        AppHaptics.selection();
+                        onChanged(i);
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        constraints: const BoxConstraints(minHeight: 36),
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: i == index ? Colors.white : Colors.transparent,
+                          borderRadius: BorderRadius.circular(999),
+                          border: i == index ? Border.all(color: Colors.white, width: 1) : null,
+                          boxShadow: i == index
+                              ? [
+                                  BoxShadow(color: Colors.black.withValues(alpha: 0.075), blurRadius: 8, spreadRadius: -1, offset: const Offset(0, 2)),
+                                  BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 2, offset: const Offset(0, 1)),
+                                ]
+                              : null,
+                        ),
+                        child: Text(
+                          labels[i],
+                          maxLines: 1,
+                          style: uText(14, i == index ? FontWeight.w700 : FontWeight.w500, color: i == index ? _ink : const Color(0xFF6B6E72)),
+                        ),
+                      ),
                     ),
-                    child: Text(labels[i],
-                        maxLines: 1,
-                        style: uText(14, i == index ? FontWeight.w600 : FontWeight.w400, color: i == index ? _ink : const Color(0xFF707070))),
                   ),
                 ),
-              ),
-            ),
-        ]),
+            ]),
+          ),
+        ),
       );
 }
 
@@ -1345,19 +1643,14 @@ class _ToastState extends State<_Toast> {
   Widget build(BuildContext context) => GestureDetector(
         onTap: widget.onDone,
         onVerticalDragEnd: (_) => widget.onDone(),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              key: const ValueKey('earn-team-toast'),
-              padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
-              decoration: BoxDecoration(
-                color: const Color(0xE6FFFFFF),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8))],
-              ),
+        child: _LiquidGlassSurface(
+          key: const ValueKey('earn-team-toast'),
+          radius: 26,
+          blurSigma: 9.0,
+          fillAlphaTop: 0.78,
+          fillAlphaMid: 0.66,
+          fillAlphaBottom: 0.76,
+          padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
               child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 SizedBox(
                   width: 48,
@@ -1405,7 +1698,5 @@ class _ToastState extends State<_Toast> {
                 ],
               ]),
             ),
-          ),
-        ),
-      );
+          );
 }
