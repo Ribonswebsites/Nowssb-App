@@ -53,15 +53,29 @@ Future<void> _shot(WidgetTester t, GlobalKey key, String name) async {
   });
 }
 
-/// Every video on screen must be a wave accent (TrendWaveArt) — never a
-/// page background film.
+/// No background or strip video anywhere: the only film allowed is the
+/// wave framed inside Practice's ring (T2WaveCircle, natural 16:9 size).
+/// And every word picture is the Store's real photography — never a text
+/// poster — with no photo repeated on screen.
 void _onlyWaveVideos(WidgetTester t) {
   final all = find.byType(NwsbVideo).evaluate().length;
-  final accents = find
-      .descendant(of: find.byType(TrendWaveArt), matching: find.byType(NwsbVideo))
+  final framed = find
+      .descendant(of: find.byType(T2WaveCircle), matching: find.byType(NwsbVideo))
       .evaluate()
       .length;
-  expect(all, accents, reason: 'a background video is playing behind a Trending page');
+  expect(all, framed, reason: 'a video is playing outside the framed Practice ring');
+  expect(all, lessThanOrEqualTo(1));
+  final photos = <String>[];
+  for (final img in t.widgetList<Image>(find.byType(Image))) {
+    final p = img.image;
+    final name = p is AssetImage ? p.assetName : (p is ResizeImage && p.imageProvider is AssetImage ? (p.imageProvider as AssetImage).assetName : '');
+    expect(name.contains('word_posters'), isFalse, reason: 'text poster on screen: $name');
+  }
+  for (final ph in t.widgetList<T2Photo>(find.byType(T2Photo))) {
+    expect(ph.asset.startsWith('assets/word_photos/'), isTrue, reason: 'word card is not a Store photo: ${ph.asset}');
+    photos.add(ph.asset);
+  }
+  expect(photos.toSet().length, photos.length, reason: 'a Store photo repeats on screen');
 }
 
 void _noPlatformNames(WidgetTester t) {
@@ -84,6 +98,7 @@ final _pages = <String, (TrendHue, Widget Function(), String, String)>{
 
 const _homeSections = [
   'f2-home-status',
+  'f2-home-stories',
   'f2-home-hero',
   'f2-home-bento',
   'trend-home-trending',

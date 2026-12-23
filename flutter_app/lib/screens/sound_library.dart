@@ -314,7 +314,9 @@ class _SoundLibraryScreenState extends State<SoundLibraryScreen> {
       // tab root; pushed sheets still get SafeArea bottom from the modal.
       // Match home_normal: safe-area + 112 so Buy Request clears the pill.
       // Tablet frame: no floating nav to clear.
-      final bottom = Navigator.of(context).canPop() || TabletScope.framedOf(context)
+      // NowssB Trending draws its own full-bleed page and clears the nav
+      // itself, so it takes no outer inset (no gap under its backdrop).
+      final bottom = Navigator.of(context).canPop() || TabletScope.framedOf(context) || FashionTrendingScope.of(context)
           ? 0.0
           : MediaQuery.paddingOf(context).bottom + 112;
       return Material(
@@ -410,7 +412,6 @@ class _SlmFeed extends StatelessWidget {
         onOpenWord: onOpenWord,
         onMeanings: onMeanings,
         onPractice: onPractice,
-        art: art,
         embedded: embedded,
         onBack: onBack,
       );

@@ -1,12 +1,21 @@
 /// NowssB Trending v2 (Ribon, Dec 23): the shared pieces of the rebuilt
 /// Fashion #2 look — a static editorial backdrop picture (never a film),
+/// real Store photography for word cards (never a text poster),
 /// matte hairline cards, pills and section heads. Each page composes its own
 /// layout from these so no two sections or pages look alike.
 library;
 
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
-import '../../theme/fashion_trending.dart';
+import '../../media/nwsb_video.dart';
+import '../../theme/fashion_trending.dart' show TrendWaveArt;
+
+import '../../data/word_art.dart';
+import '../../data/word_photos.dart';
+import '../store/store_word_page.dart' show kBannedWordPhotos;
 
 /// The one background picture behind every Fashion #2 page. A still image —
 /// no background video plays in this look.
@@ -68,8 +77,9 @@ class TrendV2Backdrop extends StatelessWidget {
             kTrendV2Backdrop,
             key: const ValueKey('trend-v2-backdrop-image'),
             fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
+            alignment: Alignment.center,
             gaplessPlayback: true,
+            filterQuality: FilterQuality.medium,
             errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black),
           ),
           const IgnorePointer(
@@ -114,26 +124,38 @@ class T2Box extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: r,
-          border: Border.all(color: border),
-          gradient: glow == null
-              ? null
-              : RadialGradient(
-                  center: glowAt,
-                  radius: 1.1,
-                  colors: [glow!.withValues(alpha: 0.20), color],
-                  stops: const [0, 0.75],
-                ),
-        ),
-        child: InkWell(
-          borderRadius: r,
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
+    // NowssB glass: the backdrop blurred through a dark frosted pane with a
+    // crisp 1px hairline and a soft top-left sheen.
+    final pane = Color.alphaBlend(const Color(0x10FFFFFF), color.withValues(alpha: color.a * 0.58));
+    return ClipRRect(
+      borderRadius: r,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: r,
+              border: Border.all(color: border == T2.line ? const Color(0x24FFFFFF) : border),
+              gradient: glow == null
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color.alphaBlend(const Color(0x0DFFFFFF), pane), pane],
+                    )
+                  : RadialGradient(
+                      center: glowAt,
+                      radius: 1.1,
+                      colors: [Color.alphaBlend(glow!.withValues(alpha: 0.20), pane), pane],
+                      stops: const [0, 0.75],
+                    ),
+            ),
+            child: InkWell(
+              borderRadius: r,
+              onTap: onTap,
+              child: Padding(padding: padding, child: child),
+            ),
+          ),
         ),
       ),
     );
@@ -234,23 +256,30 @@ class T2Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: selected ? Colors.white : const Color(0xFF121318),
-        shape: StadiumBorder(side: BorderSide(color: selected ? Colors.white : T2.line)),
+        color: selected ? Colors.white : const Color(0xB3121318),
+        shape: StadiumBorder(side: BorderSide(color: selected ? Colors.white : const Color(0x24FFFFFF))),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
+            child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
               if (dot != null) ...[
                 T2Dot(dot!),
                 const SizedBox(width: 6),
               ],
-              Text(label,
-                  style: TextStyle(
-                      color: selected ? Colors.black : Colors.white,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600)),
+              // Shrinks to fit a tight slot instead of clipping.
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label,
+                      maxLines: 1,
+                      style: TextStyle(
+                          color: selected ? Colors.black : Colors.white,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600)),
+                ),
+              ),
             ]),
           ),
         ),
@@ -289,45 +318,89 @@ class T2Badge extends StatelessWidget {
       );
 }
 
-/// The Trending wave film used as an accent (a strip, a panel) — never as
-/// the page background.
-class T2Wave extends StatelessWidget {
-  const T2Wave({super.key, required this.hue, this.radius = 0});
-  final TrendHue hue;
-  final double radius;
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: TrendWaveArt(hue: hue),
-      );
+/// The Store's real photography (assets/word_photos) for every Fashion #2
+/// word card — never a text poster, never a film. A word with its own Store
+/// photo shows it; a word without one borrows an unused photo from the Store
+/// set so no two cards on a page repeat.
+final List<String> _kT2PhotoPool = () {
+  final s = <String>{
+    for (final e in kWordPhotos.entries)
+      if (!kBannedWordPhotos.contains(e.key)) e.value,
+  };
+  return s.toList()..sort();
+}();
+
+String? _t2OwnPhoto(String word) {
+  final k = WordArt.keyOf(word);
+  if (k.isEmpty || kBannedWordPhotos.contains(k)) return null;
+  return wordPhotoFor(word);
 }
 
-/// The wave film cropped to a slim strip. The film carries its own title
-/// in its left half, so the strip lays the film out in a tall box (the
-/// hero panel's shape, where only the wave shows) and crops the middle.
-class T2WaveStrip extends StatelessWidget {
-  const T2WaveStrip({super.key, required this.hue, required this.height, this.radius = 0});
-  final TrendHue hue;
-  final double height;
+int _t2Hash(String s) {
+  var h = 7;
+  for (final c in s.codeUnits) {
+    h = (h * 31 + c) & 0x7fffffff;
+  }
+  return h;
+}
+
+/// One distinct Store photo for each word in [words] (keys are the words as
+/// given). Own photos first, then unused Store photos for the rest.
+Map<String, String> t2PhotoMap(Iterable<String> words) {
+  final list = words.toList();
+  final out = <String, String>{};
+  final used = <String>{};
+  for (final w in list) {
+    if (out.containsKey(w)) continue;
+    final own = _t2OwnPhoto(w);
+    if (own != null && !used.contains(own)) {
+      out[w] = own;
+      used.add(own);
+    }
+  }
+  final pool = _kT2PhotoPool;
+  var overflow = 0;
+  for (final w in list) {
+    if (out.containsKey(w) || pool.isEmpty) continue;
+    var i = _t2Hash(WordArt.keyOf(w)) % pool.length;
+    var n = 0;
+    while (n < pool.length && used.contains(pool[i])) {
+      i = (i + 1) % pool.length;
+      n++;
+    }
+    // Every Store photo is already on the page: cycle from the start so a
+    // repeat lands a whole catalogue away, never next to its twin.
+    final pic = n < pool.length ? pool[i] : pool[overflow++ % pool.length];
+    out[w] = pic;
+    used.add(pic);
+  }
+  return out;
+}
+
+/// A single word's Store photo (own photo, else a stable Store photo).
+String t2WordPhoto(String word) =>
+    _t2OwnPhoto(word) ??
+    (_kT2PhotoPool.isEmpty ? kTrendV2Backdrop : _kT2PhotoPool[_t2Hash(WordArt.keyOf(word)) % _kT2PhotoPool.length]);
+
+/// A Store photo filling its box (BoxFit.cover), cleanly clipped.
+class T2Photo extends StatelessWidget {
+  const T2Photo(this.asset, {super.key, this.radius = 0, this.alignment = Alignment.center});
+  final String asset;
   final double radius;
+  final Alignment alignment;
   @override
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: SizedBox(
-          height: height,
-          child: LayoutBuilder(builder: (context, k) {
-            final w = k.maxWidth;
-            final tall = w * 1.08 < height ? height : w * 1.08;
-            return ClipRect(
-              child: OverflowBox(
-                minWidth: w,
-                maxWidth: w,
-                minHeight: tall,
-                maxHeight: tall,
-                child: TrendWaveArt(hue: hue),
-              ),
-            );
-          }),
+        child: Image.asset(
+          asset,
+          key: ValueKey('t2-photo:$asset'),
+          fit: BoxFit.cover,
+          alignment: alignment,
+          width: double.infinity,
+          height: double.infinity,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
+          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1B21)),
         ),
       );
 }
@@ -373,6 +446,221 @@ class T2Row extends StatelessWidget {
             if (dot != null) ...[T2Dot(dot!), const SizedBox(width: 10)],
             trailing ?? const Icon(Icons.chevron_right_rounded, color: T2.muted, size: 22),
           ]),
+        ),
+      );
+}
+
+
+/// A round glass icon button (header actions, prev/next).
+class T2Round extends StatelessWidget {
+  const T2Round(this.icon, {super.key, required this.onTap, this.size = 44, this.tooltip, this.badge = 0});
+  final IconData icon;
+  final VoidCallback? onTap;
+  final double size;
+  final String? tooltip;
+  final int badge;
+  @override
+  Widget build(BuildContext context) {
+    final b = SizedBox(
+      width: size,
+      height: size,
+      child: T2Box(
+        radius: size / 2,
+        padding: EdgeInsets.zero,
+        color: const Color(0xCC14151A),
+        onTap: onTap,
+        child: Center(child: Icon(icon, size: size * 0.45, color: onTap == null ? T2.muted : Colors.white)),
+      ),
+    );
+    final w = badge <= 0
+        ? b
+        : Stack(clipBehavior: Clip.none, children: [
+            b,
+            Positioned(
+              right: -2,
+              top: -2,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+                child: Text('$badge', style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ]);
+    return tooltip == null ? w : Tooltip(message: tooltip!, child: w);
+  }
+}
+
+/// A circular progress ring (the reference's readiness / reps ring).
+class T2Ring extends StatelessWidget {
+  const T2Ring({super.key, required this.value, required this.size, this.stroke = 6, this.child, this.colors = const [Color(0xFFFF8A3D), Color(0xFF9C7BFF)]});
+  final double value;
+  final double size;
+  final double stroke;
+  final Widget? child;
+  final List<Color> colors;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _RingPainter(value.clamp(0.0, 1.0), stroke, colors),
+          child: child == null ? null : Center(child: child),
+        ),
+      );
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.v, this.stroke, this.colors);
+  final double v;
+  final double stroke;
+  final List<Color> colors;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final r = rect.deflate(stroke / 2);
+    canvas.drawArc(r, 0, math.pi * 2, false, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..color = const Color(0x2EFFFFFF));
+    if (v <= 0) return;
+    canvas.drawArc(r, -math.pi / 2, math.pi * 2 * v, false, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..shader = SweepGradient(colors: colors, startAngle: -math.pi / 2, endAngle: math.pi * 1.5, transform: const GradientRotation(-math.pi / 2)).createShader(rect));
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.v != v || old.stroke != stroke;
+}
+
+/// NowssB's wave film, framed at its natural 16:9 size inside a circle:
+/// only the film's own wave (its right half) shows — never its baked-in
+/// title, and the film is never stretched or squished (BoxFit.cover inside
+/// an exact 16:9 box).
+class T2WaveCircle extends StatelessWidget {
+  const T2WaveCircle({super.key, required this.size});
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    // The film is laid out 2.16x the circle wide (so its right half is a
+    // touch wider than the circle and its centre divider stays out) at an
+    // exact 16:9 height, then pinned to its right edge.
+    final w = size * 2.16;
+    final h = w * 9 / 16;
+    return ClipOval(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: OverflowBox(
+          minWidth: w,
+          maxWidth: w,
+          minHeight: h,
+          maxHeight: h,
+          alignment: Alignment.centerRight,
+          child: SizedBox(
+            width: w,
+            height: h,
+            child: const NwsbVideo(
+              key: ValueKey('t2-wave-film'),
+              asset: TrendWaveArt.wave,
+              poster: TrendWaveArt.wavePoster,
+              fit: BoxFit.cover,
+              autoplay: true,
+              loop: true,
+              obeyMotion: true,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A glass search field with an optional trailing pill action.
+class T2Search extends StatelessWidget {
+  const T2Search({super.key, required this.controller, required this.hint, required this.onChanged, this.action, this.onAction, this.actionIcon = Icons.add_circle_outline_rounded});
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final String? action;
+  final VoidCallback? onAction;
+  final IconData actionIcon;
+  @override
+  Widget build(BuildContext context) => T2Box(
+        radius: 28,
+        padding: const EdgeInsets.fromLTRB(16, 5, 5, 5),
+        color: const Color(0xCC111216),
+        child: Row(children: [
+          const Icon(Icons.search_rounded, color: T2.sub, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+              cursorColor: Colors.white,
+              decoration: InputDecoration(
+                isCollapsed: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: InputBorder.none,
+                hintText: hint,
+                hintStyle: const TextStyle(color: T2.muted, fontSize: 14),
+              ),
+            ),
+          ),
+          if (controller.text.isNotEmpty)
+            IconButton(
+              onPressed: () {
+                controller.clear();
+                onChanged('');
+              },
+              icon: const Icon(Icons.close_rounded, color: T2.sub, size: 18),
+            ),
+          if (action != null)
+            Material(
+              color: Colors.white,
+              shape: const StadiumBorder(),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: onAction,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(actionIcon, size: 16, color: Colors.black),
+                    const SizedBox(width: 6),
+                    Text(action!, style: const TextStyle(color: Colors.black, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
+            ),
+        ]),
+      );
+}
+
+/// A small frosted label pill laid over a photo.
+class T2Tag extends StatelessWidget {
+  const T2Tag(this.text, {super.key, this.icon, this.light = false});
+  final String text;
+  final IconData? icon;
+  final bool light;
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(
+              color: light ? const Color(0xF2FFFFFF) : const Color(0x59000000),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0x33FFFFFF)),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (icon != null) ...[Icon(icon, size: 12, color: light ? Colors.black : Colors.white), const SizedBox(width: 4)],
+              Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: light ? Colors.black : Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700))),
+            ]),
+          ),
         ),
       );
 }

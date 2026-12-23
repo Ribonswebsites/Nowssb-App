@@ -1,17 +1,18 @@
-/// NowssB Trending v2 — Sound Library (Ribon, Dec 23). Its own layout:
-/// a slim title bar, a recommended-audio banner topped by a thin wave strip,
-/// horizontal category chips and a compact two-column audio tile grid —
-/// over the static editorial backdrop, no background video.
+/// NowssB Trending v2 — Sound Library (Ribon, Dec 23), on a normal app's
+/// "find" structure (Ribon's Instagram reference): title with quick round
+/// actions, a search bar with a Practise pill, filter chips, one big
+/// featured photo card with a frosted info bar, a "Recommended for you"
+/// rail and the full two-column grid — NowssB frosted glass over the static
+/// editorial backdrop, the Store's real photography on every card, no video.
 library;
 
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
 import '../../shell/nav_shell.dart' show NavClearance;
-import '../../theme/fashion_trending.dart';
 import 'trend_v2_kit.dart';
 
-class TrendV2Library extends StatelessWidget {
+class TrendV2Library extends StatefulWidget {
   const TrendV2Library({
     super.key,
     required this.words,
@@ -22,7 +23,6 @@ class TrendV2Library extends StatelessWidget {
     required this.onOpenWord,
     required this.onMeanings,
     required this.onPractice,
-    required this.art,
     required this.embedded,
     required this.onBack,
   });
@@ -35,13 +35,37 @@ class TrendV2Library extends StatelessWidget {
   final ValueChanged<Word> onOpenWord;
   final VoidCallback onMeanings;
   final VoidCallback onPractice;
-  final String Function(String word) art;
   final bool embedded;
   final VoidCallback onBack;
 
   @override
+  State<TrendV2Library> createState() => _TrendV2LibraryState();
+}
+
+class _TrendV2LibraryState extends State<TrendV2Library> {
+  final _search = TextEditingController();
+  String _q = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final q = _q.trim().toLowerCase();
+    final all = widget.words;
+    final words = q.isEmpty
+        ? all
+        : all.where((w) => w.word.toLowerCase().contains(q) || w.meaning.toLowerCase().contains(q)).toList();
     final featured = words.isEmpty ? null : words[DateTime.now().hour % words.length];
+    final rec = [for (final w in words) if (w != featured) w].take(6).toList();
+    final photos = t2PhotoMap([
+      if (featured != null) 'featured:${featured.word}',
+      for (final w in rec) 'rec:${w.word}',
+      for (final w in words) w.word,
+    ]);
     final rows = (words.length / 2).ceil();
     final bottom = NavClearance.of(context) > 0 ? NavClearance.of(context) : MediaQuery.paddingOf(context).bottom + 48;
     return Scaffold(
@@ -54,66 +78,106 @@ class TrendV2Library extends StatelessWidget {
           child: CustomScrollView(slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 16, 4),
+                padding: const EdgeInsets.fromLTRB(12, 10, 16, 4),
                 child: Row(children: [
-                  if (!embedded)
-                    IconButton(onPressed: onBack, icon: const Icon(Icons.arrow_back_rounded, color: Colors.white))
+                  if (!widget.embedded)
+                    IconButton(onPressed: widget.onBack, icon: const Icon(Icons.arrow_back_rounded, color: Colors.white))
                   else
                     const SizedBox(width: 8),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('SHABDAPATHY · ${words.length} WORDS', style: T2.eyebrow, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Sound Library', style: T2.h1, maxLines: 1)),
                       const SizedBox(height: 4),
-                      const Text('Sound Library', style: T2.h1, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Row(children: [
+                        const Icon(Icons.graphic_eq_rounded, size: 14, color: Color(0xFFFF8A3D)),
+                        const SizedBox(width: 4),
+                        Flexible(child: Text('Shabdapathy · ${all.length} words', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      ]),
                     ]),
                   ),
-                  const T2Badge(Icons.graphic_eq_rounded, size: 42, color: Color(0xFFFFC566)),
+                  T2Round(Icons.auto_stories_outlined, key: const ValueKey('f2-library-meanings'), tooltip: 'Meanings', onTap: widget.onMeanings),
+                  const SizedBox(width: 8),
+                  T2Round(Icons.mic_none_rounded, key: const ValueKey('f2-library-practice'), tooltip: 'Practise now', onTap: widget.onPractice),
                 ]),
               ),
             ),
-            if (featured != null)
-              SliverToBoxAdapter(child: _Featured(word: featured, art: art(featured.word), onPlay: () => onPlayWord(featured), onOpen: () => onOpenWord(featured))),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: T2Search(
+                  key: const ValueKey('f2-library-search'),
+                  controller: _search,
+                  hint: 'Search words',
+                  onChanged: (v) => setState(() => _q = v),
+                  action: 'Practise',
+                  actionIcon: Icons.mic_none_rounded,
+                  onAction: widget.onPractice,
+                ),
+              ),
+            ),
             SliverToBoxAdapter(
               child: SizedBox(
                 height: 58,
                 child: ListView.separated(
                   key: const ValueKey('f2-library-chips'),
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                  itemCount: chips.length,
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                  itemCount: widget.chips.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) => T2Chip(chips[i], selected: chips[i] == chip, onTap: () => onChip(chips[i])),
+                  itemBuilder: (context, i) => T2Chip(widget.chips[i], selected: widget.chips[i] == widget.chip, onTap: () => widget.onChip(widget.chips[i])),
                 ),
               ),
             ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                child: Row(children: [
-                  Expanded(child: _Gate(key: const ValueKey('f2-library-practice'), icon: Icons.mic_none_rounded, label: 'Practise now', onTap: onPractice)),
-                  const SizedBox(width: 10),
-                  Expanded(child: _Gate(key: const ValueKey('f2-library-meanings'), icon: Icons.auto_stories_outlined, label: 'Meanings', onTap: onMeanings)),
-                ]),
+            if (featured != null)
+              SliverToBoxAdapter(
+                child: _Featured(
+                  word: featured,
+                  count: words.length,
+                  art: photos['featured:${featured.word}'] ?? t2WordPhoto(featured.word),
+                  onPlay: () => widget.onPlayWord(featured),
+                  onOpen: () => widget.onOpenWord(featured),
+                ),
               ),
-            ),
-            const SliverToBoxAdapter(child: T2Head('All sounds', eyebrow: 'Tap to play', padding: EdgeInsets.fromLTRB(20, 16, 12, 10))),
+            if (rec.isNotEmpty) ...[
+              const SliverToBoxAdapter(child: T2Head('Recommended for you', padding: EdgeInsets.fromLTRB(20, 24, 12, 12))),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 176,
+                  child: ListView.separated(
+                    key: const ValueKey('f2-library-rec'),
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: rec.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 12),
+                    itemBuilder: (context, i) => _RecCard(
+                      key: ValueKey('f2-library-rec-$i'),
+                      word: rec[i],
+                      art: photos['rec:${rec[i].word}'] ?? t2WordPhoto(rec[i].word),
+                      onPlay: () => widget.onPlayWord(rec[i]),
+                      onOpen: () => widget.onOpenWord(rec[i]),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            SliverToBoxAdapter(child: T2Head(q.isEmpty ? 'All sounds' : 'Results', eyebrow: '${words.length} words', padding: const EdgeInsets.fromLTRB(20, 24, 12, 12))),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, bottom + 24),
               sliver: SliverList.builder(
                 itemCount: rows,
                 itemBuilder: (context, r) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     for (var c = 0; c < 2; c++) ...[
-                      if (c == 1) const SizedBox(width: 10),
+                      if (c == 1) const SizedBox(width: 12),
                       Expanded(
                         child: r * 2 + c < words.length
                             ? _Tile(
                                 key: ValueKey('f2-library-tile-${r * 2 + c}'),
                                 word: words[r * 2 + c],
-                                art: art(words[r * 2 + c].word),
-                                onPlay: () => onPlayWord(words[r * 2 + c]),
-                                onOpen: () => onOpenWord(words[r * 2 + c]),
+                                art: photos[words[r * 2 + c].word] ?? t2WordPhoto(words[r * 2 + c].word),
+                                onPlay: () => widget.onPlayWord(words[r * 2 + c]),
+                                onOpen: () => widget.onOpenWord(words[r * 2 + c]),
                               )
                             : const SizedBox.shrink(),
                       ),
@@ -129,84 +193,142 @@ class TrendV2Library extends StatelessWidget {
   }
 }
 
+Widget _playButton({Key? key, required VoidCallback onTap, double size = 44, bool light = true}) => InkWell(
+      key: key,
+      onTap: onTap,
+      customBorder: const CircleBorder(),
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: light ? Colors.white : const Color(0x33FFFFFF),
+          shape: BoxShape.circle,
+          border: light ? null : Border.all(color: const Color(0x4DFFFFFF)),
+        ),
+        child: Icon(Icons.play_arrow_rounded, color: light ? Colors.black : Colors.white, size: size * 0.6),
+      ),
+    );
+
+/// The big featured card: a Store photo with a frosted info bar at its foot.
 class _Featured extends StatelessWidget {
-  const _Featured({required this.word, required this.art, required this.onPlay, required this.onOpen});
+  const _Featured({required this.word, required this.count, required this.art, required this.onPlay, required this.onOpen});
   final Word word;
+  final int count;
   final String art;
   final VoidCallback onPlay;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-        child: T2Box(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        child: GestureDetector(
           key: const ValueKey('f2-library-featured'),
-          padding: EdgeInsets.zero,
-          color: const Color(0xF0090909),
-          radius: 24,
           onTap: onOpen,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // The wave film as a slim waveform strip — an accent, not a page film.
-            const ClipRRect(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(23)),
-              child: T2WaveStrip(key: ValueKey('f2-library-wave-strip'), hue: TrendHue.amber, height: 58),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
-              child: Row(children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: SizedBox(width: 64, height: 64, child: Image.asset(art, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1B21)))),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('RECOMMENDED THIS HOUR', style: T2.eyebrow, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 5),
-                    Text(word.word, style: T2.h2, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: 2),
-                    Text(word.meaning.isNotEmpty ? word.meaning : word.benefit, style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ]),
-                ),
-                const SizedBox(width: 10),
-                InkWell(
-                  key: const ValueKey('f2-library-play-featured'),
-                  onTap: onPlay,
-                  customBorder: const CircleBorder(),
-                  child: Container(
-                    width: 50,
-                    height: 50,
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.play_arrow_rounded, color: Colors.black, size: 30),
+          child: AspectRatio(
+            aspectRatio: 1.2,
+            child: Container(
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0x24FFFFFF))),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
+                child: Stack(fit: StackFit.expand, children: [
+                  T2Photo(art, key: const ValueKey('f2-library-featured-photo')),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x33000000), Color(0x00000000), Color(0x66000000)],
+                        stops: [0, 0.5, 1],
+                      ),
+                    ),
                   ),
-                ),
-              ]),
+                  Positioned(left: 12, top: 12, child: T2Tag('Recommended this hour · $count words', icon: Icons.headphones_rounded)),
+                  Positioned(
+                    left: 10,
+                    right: 10,
+                    bottom: 10,
+                    child: T2Box(
+                      radius: 20,
+                      color: const Color(0xA60B0B0E),
+                      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+                      child: Row(children: [
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(word.word, style: T2.h2, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            const SizedBox(height: 2),
+                            Text('Tap to play · 2 min', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ]),
+                        ),
+                        const SizedBox(width: 10),
+                        _playButton(key: const ValueKey('f2-library-play-featured'), onTap: onPlay, size: 46),
+                      ]),
+                    ),
+                  ),
+                ]),
+              ),
             ),
-          ]),
+          ),
         ),
       );
 }
 
-class _Gate extends StatelessWidget {
-  const _Gate({super.key, required this.icon, required this.label, required this.onTap});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+/// "Recommended for you" photo card: tags on top, title and play at the foot.
+class _RecCard extends StatelessWidget {
+  const _RecCard({super.key, required this.word, required this.art, required this.onPlay, required this.onOpen});
+  final Word word;
+  final String art;
+  final VoidCallback onPlay;
+  final VoidCallback onOpen;
+
   @override
-  Widget build(BuildContext context) => T2Box(
-        radius: 16,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        color: const Color(0xE6111216),
-        onTap: onTap,
-        child: Row(children: [
-          Icon(icon, size: 18, color: Colors.white),
-          const SizedBox(width: 8),
-          Expanded(child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis)),
-          const Icon(Icons.arrow_outward_rounded, size: 16, color: T2.muted),
-        ]),
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onOpen,
+        child: SizedBox(
+          width: 250,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Stack(fit: StackFit.expand, children: [
+              T2Photo(art),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x14000000), Color(0xCC000000)],
+                    stops: [0.3, 1],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 10,
+                top: 10,
+                right: 10,
+                child: Row(children: [
+                                    const T2Tag('2 min', icon: Icons.timer_outlined),
+                ]),
+              ),
+              Positioned(
+                left: 14,
+                right: 10,
+                bottom: 12,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(word.word, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text('Tap to play', style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ]),
+                  ),
+                  const SizedBox(width: 8),
+                  _playButton(onTap: onPlay, size: 36),
+                ]),
+              ),
+            ]),
+          ),
+        ),
       );
 }
 
+/// Grid tile: Store photo, word and a play button.
 class _Tile extends StatelessWidget {
   const _Tile({super.key, required this.word, required this.art, required this.onPlay, required this.onOpen});
   final Word word;
@@ -216,38 +338,21 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => T2Box(
-        radius: 18,
+        radius: 20,
         padding: const EdgeInsets.all(8),
-        color: const Color(0xEB111216),
         onTap: onOpen,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AspectRatio(
-            aspectRatio: 1.35,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset(art, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1B21))),
-            ),
-          ),
+          AspectRatio(aspectRatio: 1.15, child: T2Photo(art, radius: 14)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(word.word, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-                if (word.deva.isNotEmpty)
-                  Text(word.deva, style: const TextStyle(color: T2.sub, fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(word.deva.isNotEmpty ? word.deva : '2 min', style: const TextStyle(color: T2.sub, fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
               ]),
             ),
             const SizedBox(width: 6),
-            InkWell(
-              onTap: onPlay,
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0x4DFFFFFF))),
-                child: const Icon(Icons.play_arrow_rounded, size: 18, color: Colors.white),
-              ),
-            ),
+            _playButton(onTap: onPlay, size: 32, light: false),
           ]),
         ]),
       );

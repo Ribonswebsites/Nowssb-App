@@ -1,8 +1,10 @@
-/// NowssB Trending v2 — Store (Ribon, Dec 23). A dark editorial magazine:
-/// slim search, a featured drop spotlight with a subtle wave accent,
-/// department chips, two-column matte product cards with Buy now and Add to
-/// Cart, and Meaning Store / eBooks gateway tiles. Static editorial
-/// backdrop, no background video, no platform store names.
+/// NowssB Trending v2 — Store (Ribon, Dec 23), on a normal app's "find"
+/// structure (Ribon's Instagram reference): title with round actions, a
+/// search bar with a Request pill, department chips, one big featured photo
+/// card with a frosted info bar, a two-column grid of photo cards with Buy
+/// now and Add to Cart, and Meaning Store / eBooks gateways. NowssB frosted
+/// glass over the static editorial backdrop; every card shows the Store's
+/// real photography (never a text poster); no video; no platform names.
 library;
 
 import 'package:flutter/material.dart';
@@ -13,10 +15,8 @@ import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
 import '../../shell/nav_shell.dart' show NavClearance;
 import '../../shell/nwsb_links.dart';
-import '../../theme/fashion_trending.dart';
 import '../store/product_detail.dart' show openAtelierWord;
 import '../store/store_actions.dart';
-import '../ultra/ultra_tabs.dart' show ultraWordPic;
 import 'home_trending_v2.dart' show t2PriceLabel;
 import 'trend_v2_kit.dart';
 
@@ -37,11 +37,11 @@ class _TrendV2StoreState extends State<TrendV2Store> {
     super.dispose();
   }
 
-  void _open(RmWordEntry e) => openAtelierWord(
+  void _open(RmWordEntry e, String pic) => openAtelierWord(
         context,
         word: e.word,
         root: e.root,
-        img: ultraWordPic(e.word),
+        img: pic,
         price: StorePrices.instance.priceFor('word:${e.word.toLowerCase()}'),
       );
 
@@ -59,6 +59,9 @@ class _TrendV2StoreState extends State<TrendV2Store> {
     final shown = q.isEmpty ? inDept : inDept.where((e) => e.word.toLowerCase().contains(q) || e.root.toLowerCase().contains(q)).toList();
     final featured = all.isEmpty ? null : all[DateTime.now().day % (all.length < 6 ? all.length : 6)];
     final rows = (shown.length / 2).ceil();
+    // One distinct Store photo per card on the page.
+    final photos = t2PhotoMap([if (featured != null && q.isEmpty) 'drop:${featured.word}', for (final e in shown) e.word]);
+    String pic(RmWordEntry e) => photos[e.word] ?? t2WordPhoto(e.word);
     final bottom = NavClearance.of(context) > 0 ? NavClearance.of(context) : MediaQuery.paddingOf(context).bottom + 48;
 
     return Scaffold(
@@ -75,60 +78,38 @@ class _TrendV2StoreState extends State<TrendV2Store> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 10, 16, 0),
                   child: Row(children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('THE NOWSSB ISSUE', style: T2.eyebrow, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        SizedBox(height: 4),
-                        Text('Store', style: TextStyle(color: Colors.white, fontSize: 34, height: 1, fontWeight: FontWeight.w700, letterSpacing: -1)),
+                        const Text('Store', style: T2.h1, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        const SizedBox(height: 4),
+                        Row(children: [
+                          const Icon(Icons.storefront_outlined, size: 14, color: Color(0xFFFF8A3D)),
+                          const SizedBox(width: 4),
+                          Flexible(child: Text('${all.length} words', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        ]),
                       ]),
                     ),
+                    T2Round(Icons.favorite_border_rounded, key: const ValueKey('f2-store-wishlist'), tooltip: 'Wishlist', onTap: () => NwsbLinks.wishlist(context)),
+                    const SizedBox(width: 8),
                     _CartButton(count: CartBag.instance.cartCount),
                   ]),
                 ),
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  child: Container(
-                    height: 46,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xE6121318),
-                      borderRadius: BorderRadius.circular(23),
-                      border: Border.all(color: T2.line),
-                    ),
-                    child: Row(children: [
-                      const Icon(Icons.search_rounded, color: T2.sub, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          key: const ValueKey('f2-store-search'),
-                          controller: _search,
-                          onChanged: (v) => setState(() => _q = v),
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
-                          cursorColor: Colors.white,
-                          decoration: const InputDecoration(
-                            isCollapsed: true,
-                            border: InputBorder.none,
-                            hintText: 'Search words and meanings',
-                            hintStyle: TextStyle(color: T2.muted, fontSize: 14),
-                          ),
-                        ),
-                      ),
-                      if (_q.isNotEmpty)
-                        GestureDetector(
-                          onTap: () => setState(() {
-                            _search.clear();
-                            _q = '';
-                          }),
-                          child: const Icon(Icons.close_rounded, color: T2.sub, size: 18),
-                        ),
-                    ]),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: T2Search(
+                    key: const ValueKey('f2-store-search'),
+                    controller: _search,
+                    hint: 'Search words',
+                    onChanged: (v) => setState(() => _q = v),
+                    action: 'Request',
+                    onAction: () => NwsbLinks.requestWord(context),
                   ),
                 ),
               ),
               if (featured != null && q.isEmpty)
-                SliverToBoxAdapter(child: _Drop(entry: featured, onOpen: () => _open(featured))),
+                SliverToBoxAdapter(child: _Drop(entry: featured, pic: photos['drop:${featured.word}'] ?? t2WordPhoto(featured.word), onOpen: () => _open(featured, photos['drop:${featured.word}'] ?? t2WordPhoto(featured.word)))),
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: 60,
@@ -160,7 +141,7 @@ class _TrendV2StoreState extends State<TrendV2Store> {
                           if (c == 1) const SizedBox(width: 12),
                           Expanded(
                             child: r * 2 + c < shown.length
-                                ? _Product(key: ValueKey('f2-store-card-${r * 2 + c}'), entry: shown[r * 2 + c], onOpen: () => _open(shown[r * 2 + c]))
+                                ? _Product(key: ValueKey('f2-store-card-${r * 2 + c}'), entry: shown[r * 2 + c], pic: pic(shown[r * 2 + c]), onOpen: () => _open(shown[r * 2 + c], pic(shown[r * 2 + c])))
                                 : const SizedBox.shrink(),
                           ),
                         ],
@@ -210,89 +191,90 @@ class _CartButton extends StatelessWidget {
   const _CartButton({required this.count});
   final int count;
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) => T2Round(
+        Icons.shopping_bag_outlined,
         key: const ValueKey('f2-store-cart'),
+        tooltip: 'Cart',
+        badge: count,
         onTap: () => NwsbLinks.cart(context),
-        customBorder: const CircleBorder(),
-        child: Stack(clipBehavior: Clip.none, children: [
-          const T2Badge(Icons.shopping_bag_outlined, size: 44),
-          if (count > 0)
-            Positioned(
-              right: -2,
-              top: -2,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
-                child: Text('$count', style: const TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.w800)),
-              ),
-            ),
-        ]),
       );
 }
 
 class _Drop extends StatelessWidget {
-  const _Drop({required this.entry, required this.onOpen});
+  const _Drop({required this.entry, required this.pic, required this.onOpen});
   final RmWordEntry entry;
+  final String pic;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final id = 'word:${entry.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
-    final pic = ultraWordPic(entry.word);
     final owned = Entitlements.instance.ownsOrIncluded(id, price: price);
     final inCart = CartBag.instance.inCart(id);
     final item = wordBagItem(name: entry.word, root: entry.root, img: pic, price: price);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      child: T2Box(
         key: const ValueKey('f2-store-drop'),
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: T2.line),
-        ),
-        clipBehavior: Clip.antiAlias,
+        radius: 28,
+        padding: const EdgeInsets.all(8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(
-            height: 190,
-            child: Stack(fit: StackFit.expand, children: [
-              Image.asset(pic, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1B21))),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x00000000), Color(0xE6000000)],
-                    stops: [0.35, 1],
+          GestureDetector(
+            onTap: onOpen,
+            child: AspectRatio(
+              aspectRatio: 1.2,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Stack(fit: StackFit.expand, children: [
+                  T2Photo(pic, key: const ValueKey('f2-store-drop-photo')),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x33000000), Color(0x00000000), Color(0x66000000)],
+                        stops: [0, 0.5, 1],
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Positioned(
-                left: 16,
-                top: 14,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                  child: const Text("TODAY'S DROP", style: TextStyle(color: Colors.black, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                ),
-              ),
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 12,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(entry.word, style: const TextStyle(color: Colors.white, fontSize: 30, height: 1, fontWeight: FontWeight.w700, letterSpacing: -0.6), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 4),
-                  Text('${entry.root.isEmpty ? 'Healing word' : entry.root} · ${t2PriceLabel(id)}', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  const Positioned(left: 12, top: 12, child: T2Tag("TODAY'S DROP", icon: Icons.local_fire_department_rounded, light: true)),
+                  Positioned(
+                    left: 10,
+                    right: 10,
+                    bottom: 10,
+                    child: T2Box(
+                      radius: 20,
+                      color: const Color(0xA60B0B0E),
+                      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+                      child: Row(children: [
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(entry.word, style: T2.h2, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            const SizedBox(height: 2),
+                            Text('${entry.root.isEmpty ? 'Word' : entry.root} · ${t2PriceLabel(id)}', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ]),
+                        ),
+                        const SizedBox(width: 10),
+                        InkWell(
+                          onTap: onOpen,
+                          customBorder: const CircleBorder(),
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                            child: const Icon(Icons.arrow_outward_rounded, color: Colors.black, size: 20),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
                 ]),
               ),
-            ]),
+            ),
           ),
-          // The wave film as a thin emerald accent line under the picture.
-          const T2WaveStrip(key: ValueKey('f2-store-drop-wave'), hue: TrendHue.emerald, height: 12),
           Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 4),
             child: Row(children: [
               Expanded(
                 child: T2Button(owned ? 'Open' : 'Buy now', key: const ValueKey('f2-store-drop-buy'), onTap: owned ? onOpen : () => storeBuyNow(context, item)),
@@ -315,44 +297,53 @@ class _Drop extends StatelessWidget {
 }
 
 class _Product extends StatelessWidget {
-  const _Product({super.key, required this.entry, required this.onOpen});
+  const _Product({super.key, required this.entry, required this.pic, required this.onOpen});
   final RmWordEntry entry;
+  final String pic;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final id = 'word:${entry.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
-    final pic = ultraWordPic(entry.word);
     final owned = Entitlements.instance.ownsOrIncluded(id, price: price);
     final inCart = CartBag.instance.inCart(id);
     final item = wordBagItem(name: entry.word, root: entry.root, img: pic, price: price);
     return T2Box(
-      color: T2.card2,
-      radius: 20,
+      radius: 22,
       padding: const EdgeInsets.all(8),
       onTap: onOpen,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         AspectRatio(
-          aspectRatio: 0.92,
+          aspectRatio: 0.95,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: Image.asset(pic, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1B21))),
+            borderRadius: BorderRadius.circular(16),
+            child: Stack(fit: StackFit.expand, children: [
+              T2Photo(pic),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00000000), Color(0xB3000000)],
+                    stops: [0.45, 1],
+                  ),
+                ),
+              ),
+              Positioned(right: 8, top: 8, child: T2Tag(t2PriceLabel(id), light: true)),
+              Positioned(
+                left: 10,
+                right: 10,
+                bottom: 8,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(entry.word, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(entry.root.isEmpty ? 'Word' : entry.root, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                ]),
+              ),
+            ]),
           ),
         ),
         const SizedBox(height: 10),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(children: [
-            Expanded(child: Text(entry.word, style: T2.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
-            const SizedBox(width: 6),
-            Text(t2PriceLabel(id), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
-          ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
-          child: Text(entry.root.isEmpty ? 'Healing word' : entry.root, style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis),
-        ),
         const Spacer(),
         T2Button(owned ? 'Open' : 'Buy now', dense: true, height: 34, onTap: owned ? onOpen : () => storeBuyNow(context, item)),
         const SizedBox(height: 6),
