@@ -62,11 +62,7 @@ class _TrendV2LibraryState extends State<TrendV2Library> {
         : all.where((w) => w.word.toLowerCase().contains(q) || w.meaning.toLowerCase().contains(q)).toList();
     final featured = words.isEmpty ? null : words[DateTime.now().hour % words.length];
     final rec = [for (final w in words) if (w != featured) w].take(6).toList();
-    final photos = t2PhotoMap([
-      if (featured != null) 'featured:${featured.word}',
-      for (final w in rec) 'rec:${w.word}',
-      for (final w in words) w.word,
-    ]);
+
     final rows = (words.length / 2).ceil();
     final bottom = NavClearance.of(context) > 0 ? NavClearance.of(context) : MediaQuery.paddingOf(context).bottom + 48;
     return Scaffold(
@@ -134,7 +130,6 @@ class _TrendV2LibraryState extends State<TrendV2Library> {
                 child: _Featured(
                   word: featured,
                   count: words.length,
-                  art: photos['featured:${featured.word}'] ?? t2WordPhoto(featured.word),
                   onPlay: () => widget.onPlayWord(featured),
                   onOpen: () => widget.onOpenWord(featured),
                 ),
@@ -153,7 +148,6 @@ class _TrendV2LibraryState extends State<TrendV2Library> {
                     itemBuilder: (context, i) => _RecCard(
                       key: ValueKey('f2-library-rec-$i'),
                       word: rec[i],
-                      art: photos['rec:${rec[i].word}'] ?? t2WordPhoto(rec[i].word),
                       onPlay: () => widget.onPlayWord(rec[i]),
                       onOpen: () => widget.onOpenWord(rec[i]),
                     ),
@@ -176,7 +170,6 @@ class _TrendV2LibraryState extends State<TrendV2Library> {
                             ? _Tile(
                                 key: ValueKey('f2-library-tile-${r * 2 + c}'),
                                 word: words[r * 2 + c],
-                                art: photos[words[r * 2 + c].word] ?? t2WordPhoto(words[r * 2 + c].word),
                                 onPlay: () => widget.onPlayWord(words[r * 2 + c]),
                                 onOpen: () => widget.onOpenWord(words[r * 2 + c]),
                               )
@@ -212,10 +205,9 @@ Widget _playButton({Key? key, required VoidCallback onTap, double size = 44, boo
 
 /// The big featured card: a Store photo with a frosted info bar at its foot.
 class _Featured extends StatelessWidget {
-  const _Featured({required this.word, required this.count, required this.art, required this.onPlay, required this.onOpen});
+  const _Featured({required this.word, required this.count, required this.onPlay, required this.onOpen});
   final Word word;
   final int count;
-  final String art;
   final VoidCallback onPlay;
   final VoidCallback onOpen;
 
@@ -232,7 +224,7 @@ class _Featured extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(26),
                 child: Stack(fit: StackFit.expand, children: [
-                  T2Photo(art, key: const ValueKey('f2-library-featured-photo')),
+                  const T2StoreMark(key: ValueKey('f2-library-featured-mark'), radius: 26, padding: EdgeInsets.fromLTRB(24, 38, 24, 86)),
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -275,9 +267,8 @@ class _Featured extends StatelessWidget {
 
 /// "Recommended for you" photo card: tags on top, title and play at the foot.
 class _RecCard extends StatelessWidget {
-  const _RecCard({super.key, required this.word, required this.art, required this.onPlay, required this.onOpen});
+  const _RecCard({super.key, required this.word, required this.onPlay, required this.onOpen});
   final Word word;
-  final String art;
   final VoidCallback onPlay;
   final VoidCallback onOpen;
 
@@ -289,7 +280,7 @@ class _RecCard extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
             child: Stack(fit: StackFit.expand, children: [
-              T2Photo(art),
+              const T2StoreMark(radius: 22, padding: EdgeInsets.fromLTRB(20, 26, 20, 56), showBorder: true),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -331,9 +322,8 @@ class _RecCard extends StatelessWidget {
 
 /// Grid tile: Store photo, word and a play button.
 class _Tile extends StatelessWidget {
-  const _Tile({super.key, required this.word, required this.art, required this.onPlay, required this.onOpen});
+  const _Tile({super.key, required this.word, required this.onPlay, required this.onOpen});
   final Word word;
-  final String art;
   final VoidCallback onPlay;
   final VoidCallback onOpen;
 
@@ -343,7 +333,7 @@ class _Tile extends StatelessWidget {
         padding: const EdgeInsets.all(8),
         onTap: onOpen,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AspectRatio(aspectRatio: 1.15, child: T2Photo(art, radius: 14)),
+          const AspectRatio(aspectRatio: 1.15, child: T2StoreMark(radius: 14, padding: EdgeInsets.all(14), showBorder: true)),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(

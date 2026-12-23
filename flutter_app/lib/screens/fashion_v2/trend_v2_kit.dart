@@ -1,6 +1,7 @@
 /// NowssB Trending v2 (Ribon, Dec 23): the shared pieces of the rebuilt
 /// Fashion #2 look — a static editorial backdrop picture (never a film),
-/// real Store photography for word cards (never a text poster),
+/// the approved NowssB Store bag-with-headphones mark framed in pure-black /
+/// frosted glass containers for word cards (never random photos or posters),
 /// matte hairline cards, pills and section heads. Each page composes its own
 /// layout from these so no two sections or pages look alike.
 library;
@@ -14,13 +15,13 @@ import 'package:flutter/material.dart';
 import '../../media/nwsb_video.dart';
 import '../../theme/fashion_trending.dart' show TrendWaveArt;
 
-import '../../data/word_art.dart';
-import '../../data/word_photos.dart';
-import '../store/store_word_page.dart' show kBannedWordPhotos;
-
 /// The one background picture behind every Fashion #2 page. A still image —
 /// no background video plays in this look.
 const kTrendV2Backdrop = 'assets/fashion_v2/editorial_bg.webp';
+
+/// The approved NowssB Store bag-with-headphones artwork used across Fashion #2
+/// word cards and Store items — never random photos or text posters.
+const kTrendV2StoreMark = 'assets/store/nowssb-bag-headphones.webp';
 
 abstract final class T2 {
   static const card = Color(0xFF111216);
@@ -319,89 +320,46 @@ class T2Badge extends StatelessWidget {
       );
 }
 
-/// The Store's real photography (assets/word_photos) for every Fashion #2
-/// word card — never a text poster, never a film. A word with its own Store
-/// photo shows it; a word without one borrows an unused photo from the Store
-/// set so no two cards on a page repeat.
-final List<String> _kT2PhotoPool = () {
-  final s = <String>{
-    for (final e in kWordPhotos.entries)
-      if (!kBannedWordPhotos.contains(e.key)) e.value,
-  };
-  return s.toList()..sort();
-}();
+/// Approved NowssB Store bag-with-headphones artwork framed cleanly inside a
+/// pure-black container with `BoxFit.contain` so the bag, headphones, and
+/// `NowssB` lettering are never cropped.
+class T2StoreMark extends StatelessWidget {
+  const T2StoreMark({
+    super.key,
+    this.radius = 0,
+    this.padding = const EdgeInsets.all(14),
+    this.alignment = Alignment.center,
+    this.showBorder = false,
+  });
 
-String? _t2OwnPhoto(String word) {
-  final k = WordArt.keyOf(word);
-  if (k.isEmpty || kBannedWordPhotos.contains(k)) return null;
-  return wordPhotoFor(word);
-}
-
-int _t2Hash(String s) {
-  var h = 7;
-  for (final c in s.codeUnits) {
-    h = (h * 31 + c) & 0x7fffffff;
-  }
-  return h;
-}
-
-/// One distinct Store photo for each word in [words] (keys are the words as
-/// given). Own photos first, then unused Store photos for the rest.
-Map<String, String> t2PhotoMap(Iterable<String> words) {
-  final list = words.toList();
-  final out = <String, String>{};
-  final used = <String>{};
-  for (final w in list) {
-    if (out.containsKey(w)) continue;
-    final own = _t2OwnPhoto(w);
-    if (own != null && !used.contains(own)) {
-      out[w] = own;
-      used.add(own);
-    }
-  }
-  final pool = _kT2PhotoPool;
-  var overflow = 0;
-  for (final w in list) {
-    if (out.containsKey(w) || pool.isEmpty) continue;
-    var i = _t2Hash(WordArt.keyOf(w)) % pool.length;
-    var n = 0;
-    while (n < pool.length && used.contains(pool[i])) {
-      i = (i + 1) % pool.length;
-      n++;
-    }
-    // Every Store photo is already on the page: cycle from the start so a
-    // repeat lands a whole catalogue away, never next to its twin.
-    final pic = n < pool.length ? pool[i] : pool[overflow++ % pool.length];
-    out[w] = pic;
-    used.add(pic);
-  }
-  return out;
-}
-
-/// A single word's Store photo (own photo, else a stable Store photo).
-String t2WordPhoto(String word) =>
-    _t2OwnPhoto(word) ??
-    (_kT2PhotoPool.isEmpty ? kTrendV2Backdrop : _kT2PhotoPool[_t2Hash(WordArt.keyOf(word)) % _kT2PhotoPool.length]);
-
-/// A Store photo filling its box (BoxFit.cover), cleanly clipped.
-class T2Photo extends StatelessWidget {
-  const T2Photo(this.asset, {super.key, this.radius = 0, this.alignment = Alignment.center});
-  final String asset;
   final double radius;
+  final EdgeInsetsGeometry padding;
   final Alignment alignment;
+  final bool showBorder;
+
   @override
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: Image.asset(
-          asset,
-          key: ValueKey('t2-photo:$asset'),
-          fit: BoxFit.cover,
-          alignment: alignment,
-          width: double.infinity,
-          height: double.infinity,
-          gaplessPlayback: true,
-          filterQuality: FilterQuality.medium,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1B21)),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.black,
+            borderRadius: BorderRadius.circular(radius),
+            border: showBorder ? Border.all(color: T2.line) : null,
+          ),
+          child: Padding(
+            padding: padding,
+            child: Align(
+              alignment: alignment,
+              child: Image.asset(
+                kTrendV2StoreMark,
+                key: const ValueKey('t2-store-mark'),
+                fit: BoxFit.contain,
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.medium,
+                errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black),
+              ),
+            ),
+          ),
         ),
       );
 }

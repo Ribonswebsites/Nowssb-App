@@ -38,11 +38,11 @@ class _TrendV2StoreState extends State<TrendV2Store> {
     super.dispose();
   }
 
-  void _open(RmWordEntry e, String pic) => openAtelierWord(
+  void _open(RmWordEntry e) => openAtelierWord(
         context,
         word: e.word,
         root: e.root,
-        img: pic,
+        img: kTrendV2StoreMark,
         price: StorePrices.instance.priceFor('word:${e.word.toLowerCase()}'),
       );
 
@@ -60,9 +60,7 @@ class _TrendV2StoreState extends State<TrendV2Store> {
     final shown = q.isEmpty ? inDept : inDept.where((e) => e.word.toLowerCase().contains(q) || e.root.toLowerCase().contains(q)).toList();
     final featured = all.isEmpty ? null : all[DateTime.now().day % (all.length < 6 ? all.length : 6)];
     final rows = (shown.length / 2).ceil();
-    // One distinct Store photo per card on the page.
-    final photos = t2PhotoMap([if (featured != null && q.isEmpty) 'drop:${featured.word}', for (final e in shown) e.word]);
-    String pic(RmWordEntry e) => photos[e.word] ?? t2WordPhoto(e.word);
+
     final bottom = NavClearance.of(context) > 0 ? NavClearance.of(context) : MediaQuery.paddingOf(context).bottom + 48;
 
     return Scaffold(
@@ -110,7 +108,7 @@ class _TrendV2StoreState extends State<TrendV2Store> {
                 ),
               ),
               if (featured != null && q.isEmpty)
-                SliverToBoxAdapter(child: _Drop(entry: featured, pic: photos['drop:${featured.word}'] ?? t2WordPhoto(featured.word), onOpen: () => _open(featured, photos['drop:${featured.word}'] ?? t2WordPhoto(featured.word)))),
+                SliverToBoxAdapter(child: _Drop(entry: featured, onOpen: () => _open(featured))),
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: 60,
@@ -142,7 +140,7 @@ class _TrendV2StoreState extends State<TrendV2Store> {
                           if (c == 1) const SizedBox(width: 12),
                           Expanded(
                             child: r * 2 + c < shown.length
-                                ? _Product(key: ValueKey('f2-store-card-${r * 2 + c}'), entry: shown[r * 2 + c], pic: pic(shown[r * 2 + c]), onOpen: () => _open(shown[r * 2 + c], pic(shown[r * 2 + c])))
+                                ? _Product(key: ValueKey('f2-store-card-${r * 2 + c}'), entry: shown[r * 2 + c], onOpen: () => _open(shown[r * 2 + c]))
                                 : const SizedBox.shrink(),
                           ),
                         ],
@@ -202,9 +200,8 @@ class _CartButton extends StatelessWidget {
 }
 
 class _Drop extends StatelessWidget {
-  const _Drop({required this.entry, required this.pic, required this.onOpen});
+  const _Drop({required this.entry, required this.onOpen});
   final RmWordEntry entry;
-  final String pic;
   final VoidCallback onOpen;
 
   @override
@@ -213,7 +210,7 @@ class _Drop extends StatelessWidget {
     final price = StorePrices.instance.priceFor(id);
     final owned = Entitlements.instance.ownsOrIncluded(id, price: price);
     final inCart = CartBag.instance.inCart(id);
-    final item = wordBagItem(name: entry.word, root: entry.root, img: pic, price: price);
+    final item = wordBagItem(name: entry.word, root: entry.root, img: kTrendV2StoreMark, price: price);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
       child: T2Box(
@@ -228,7 +225,7 @@ class _Drop extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(22),
                 child: Stack(fit: StackFit.expand, children: [
-                  T2Photo(pic, key: const ValueKey('f2-store-drop-photo')),
+                  const T2StoreMark(key: ValueKey('f2-store-drop-mark'), radius: 22, padding: EdgeInsets.fromLTRB(24, 38, 24, 86), showBorder: true),
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -298,9 +295,8 @@ class _Drop extends StatelessWidget {
 }
 
 class _Product extends StatelessWidget {
-  const _Product({super.key, required this.entry, required this.pic, required this.onOpen});
+  const _Product({super.key, required this.entry, required this.onOpen});
   final RmWordEntry entry;
-  final String pic;
   final VoidCallback onOpen;
 
   @override
@@ -309,7 +305,7 @@ class _Product extends StatelessWidget {
     final price = StorePrices.instance.priceFor(id);
     final owned = Entitlements.instance.ownsOrIncluded(id, price: price);
     final inCart = CartBag.instance.inCart(id);
-    final item = wordBagItem(name: entry.word, root: entry.root, img: pic, price: price);
+    final item = wordBagItem(name: entry.word, root: entry.root, img: kTrendV2StoreMark, price: price);
     return T2Box(
       radius: 22,
       padding: const EdgeInsets.all(8),
@@ -320,7 +316,7 @@ class _Product extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),
             child: Stack(fit: StackFit.expand, children: [
-              T2Photo(pic),
+              const T2StoreMark(radius: 16, padding: EdgeInsets.fromLTRB(16, 28, 16, 54), showBorder: true),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(

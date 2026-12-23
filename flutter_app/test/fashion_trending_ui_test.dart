@@ -55,8 +55,9 @@ Future<void> _shot(WidgetTester t, GlobalKey key, String name) async {
 
 /// No background or strip video anywhere: the only film allowed is the
 /// wave framed inside Practice's ring (T2WaveCircle, natural 16:9 size).
-/// And every word picture is the Store's real photography — never a text
-/// poster — with no photo repeated on screen.
+/// ZERO random word_photos and ZERO word_posters anywhere in Fashion #2:
+/// word cards / Store items use ONLY the approved NowssB Store
+/// bag-with-headphones mark (`kTrendV2StoreMark`).
 void _onlyWaveVideos(WidgetTester t) {
   final all = find.byType(NwsbVideo).evaluate().length;
   final framed = find
@@ -65,17 +66,17 @@ void _onlyWaveVideos(WidgetTester t) {
       .length;
   expect(all, framed, reason: 'a video is playing outside the framed Practice ring');
   expect(all, lessThanOrEqualTo(1));
-  final photos = <String>[];
   for (final img in t.widgetList<Image>(find.byType(Image))) {
     final p = img.image;
     final name = p is AssetImage ? p.assetName : (p is ResizeImage && p.imageProvider is AssetImage ? (p.imageProvider as AssetImage).assetName : '');
+    expect(name.contains('word_photos'), isFalse, reason: 'random word photo on screen: $name');
     expect(name.contains('word_posters'), isFalse, reason: 'text poster on screen: $name');
   }
-  for (final ph in t.widgetList<T2Photo>(find.byType(T2Photo))) {
-    expect(ph.asset.startsWith('assets/word_photos/'), isTrue, reason: 'word card is not a Store photo: ${ph.asset}');
-    photos.add(ph.asset);
+  for (final mark in t.widgetList<Image>(find.descendant(of: find.byType(T2StoreMark), matching: find.byType(Image)))) {
+    final p = mark.image;
+    final name = p is AssetImage ? p.assetName : (p is ResizeImage && p.imageProvider is AssetImage ? (p.imageProvider as AssetImage).assetName : '');
+    expect(name, kTrendV2StoreMark, reason: 'T2StoreMark must render only the approved Store bag-with-headphones image');
   }
-  expect(photos.toSet().length, photos.length, reason: 'a Store photo repeats on screen');
 }
 
 void _noPlatformNames(WidgetTester t) {
@@ -242,6 +243,9 @@ void main() {
               await _shot(t, key, '07_fashion2_home_lower.png');
             }
           }
+        }
+        if (e.key == 'library' || e.key == 'store') {
+          expect(find.byType(T2StoreMark), findsWidgets, reason: '${e.key} should render approved Store bag-with-headphones mark');
         }
         if (e.key == 'home') {
           expect(seen, _homeSections.toSet(), reason: 'every Home section is present');

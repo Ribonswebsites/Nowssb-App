@@ -3,8 +3,9 @@
 /// Upgrade pill, a stories row, one photo hero with a progress ring and
 /// stat pills, a practice sheet, a tabbed feed card, a Recommended rail and
 /// the usual shortcuts — all in NowssB frosted glass over the static
-/// editorial backdrop. Word cards show the Store's real photography (never
-/// a text poster); no video plays on Home.
+/// editorial backdrop. Word cards use the approved NowssB Store
+/// bag-with-headphones mark in pure-black / frosted glass frames; stories and
+/// hero use clean dark frosted glassmorphism typography surfaces.
 library;
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
@@ -28,7 +29,7 @@ const _slotTitle = {
   'morning': 'Morning ritual',
   'afternoon': 'Afternoon session',
   'evening': 'Evening practice',
-  'night': 'Night restoration',
+  'night': 'Night session',
 };
 
 String t2PriceLabel(String id) {
@@ -84,31 +85,22 @@ List<Widget> trendV2HomeSections(BuildContext context, {required String name, re
     ('New drops', store.length > 8 ? store[8 + day % (store.length - 8)].word : at(day + 5), 'Just landed in the Store'),
     ('For you', at(day + 7), 'Picked for your ${(_slotTitle[slot] ?? 'session').toLowerCase()}'),
   ];
-  // One distinct Store photo per card across the whole Home.
-  final photos = t2PhotoMap([
-    'hero:$heroWord',
-    for (final w in stories) 'story:${w.word}',
-    for (var k = 0; k < feed.length; k++) 'feed$k:${feed[k].$2}',
-    for (final e in rail) e.word,
-  ]);
-  String pic(String key, String word) => photos[key] ?? t2WordPhoto(word);
   return [
     _StatusBar(key: const ValueKey('f2-home-status'), name: name, onUpgrade: go.plans, onQuick: go.quick),
     _Stories(
       key: const ValueKey('f2-home-stories'),
       words: stories,
-      photos: [for (final w in stories) pic('story:${w.word}', w.word)],
       onStart: go.practice,
       onOpen: go.library,
     ),
-    _PracticeHero(key: const ValueKey('f2-home-hero'), photo: pic('hero:$heroWord', heroWord), count: count, onStart: go.practice),
+    _PracticeHero(key: const ValueKey('f2-home-hero'), heroWord: heroWord, count: count, onStart: go.practice),
     _Bento(key: const ValueKey('f2-home-bento'), count: count, onPractice: go.practice, onLibrary: go.library, onRoutine: go.routine),
     _TrendingCard(
       key: const ValueKey('trend-home-trending'),
-      feed: [for (var k = 0; k < feed.length; k++) (feed[k].$1, feed[k].$2, feed[k].$3, pic('feed$k:${feed[k].$2}', feed[k].$2))],
+      feed: feed,
       onTap: go.trending,
     ),
-    _StoreRail(key: const ValueKey('f2-home-store-rail'), entries: rail, photos: photos, onViewStore: go.store),
+    _StoreRail(key: const ValueKey('f2-home-store-rail'), entries: rail, onViewStore: go.store),
     _PillStrip(key: const ValueKey('f2-home-pills'), onQuotes: go.quotes, onPlans: go.plans),
     _Spotlight(key: const ValueKey('f2-home-spotlight'), onEbooks: go.ebooks, onCoach: go.coach),
     _EarnCard(key: const ValueKey('f2-home-earn'), onOpen: go.earn),
@@ -166,11 +158,16 @@ class _StatusBar extends StatelessWidget {
 
 /// Stories row: start today's session, then one pill photo per word.
 class _Stories extends StatelessWidget {
-  const _Stories({super.key, required this.words, required this.photos, required this.onStart, required this.onOpen});
+  const _Stories({super.key, required this.words, required this.onStart, required this.onOpen});
   final List<Word> words;
-  final List<String> photos;
   final VoidCallback onStart;
   final VoidCallback onOpen;
+
+  static String _mono(String word) {
+    final t = word.trim();
+    if (t.isEmpty) return 'N';
+    return (t.length >= 2 ? t.substring(0, 2) : t).toUpperCase();
+  }
 
   Widget _item({Key? key, required Widget face, required String label, required VoidCallback onTap}) => SizedBox(
         width: 68,
@@ -217,9 +214,35 @@ class _Stories extends StatelessWidget {
                 key: ValueKey('f2-story-$i'),
                 label: w.word,
                 onTap: onOpen,
-                face: DecoratedBox(
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(32), border: Border.all(color: const Color(0x40FFFFFF))),
-                  child: Padding(padding: const EdgeInsets.all(2), child: T2Photo(photos[i - 1], radius: 30)),
+                face: T2Box(
+                  radius: 32,
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                  color: const Color(0xCC111216),
+                  border: const Color(0x33FFFFFF),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _mono(w.word),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
+                        maxLines: 1,
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: 18,
+                        height: 2,
+                        decoration: BoxDecoration(
+                          color: const Color(0x4DFFFFFF),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -228,11 +251,11 @@ class _Stories extends StatelessWidget {
       );
 }
 
-/// Photo hero (reference 1): date, headline, a session pill, today's ring
-/// and three frosted stat pills.
+/// Frosted glass hero: date, headline, session pill, today's ring, and
+/// three frosted stat pills over a clean dark obsidian glass surface.
 class _PracticeHero extends StatelessWidget {
-  const _PracticeHero({super.key, required this.photo, required this.count, required this.onStart});
-  final String photo;
+  const _PracticeHero({super.key, required this.heroWord, required this.count, required this.onStart});
+  final String heroWord;
   final int count;
   final VoidCallback onStart;
 
@@ -242,40 +265,25 @@ class _PracticeHero extends StatelessWidget {
     final slot = nwsbSlot();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: Container(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), border: Border.all(color: const Color(0x24FFFFFF))),
-          child: Stack(children: [
-            // A still Store photo — no video, nothing stretched.
-            Positioned.fill(child: T2Photo(photo, key: const ValueKey('f2-home-hero-photo'))),
-            const Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x33000000), Color(0x40000000), Color(0xE6000000)],
-                      stops: [0, 0.35, 1],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-              child: ListenableBuilder(
-                listenable: PracticeProgress.instance,
-                builder: (context, _) {
-                  final p = PracticeProgress.instance;
-                  const goal = PracticeProgress.dailyPracticeGoal;
-                  final done = p.todaySessions > goal ? goal : p.todaySessions;
-                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Row(children: [
-                      T2Tag((_slotTitle[slot] ?? 'Session').toUpperCase(), icon: Icons.graphic_eq_rounded),
-                    ]),
-                    const SizedBox(height: 92),
+      child: T2Box(
+        key: const ValueKey('f2-home-hero-surface'),
+        radius: 28,
+        color: const Color(0xE60E0F14),
+        border: const Color(0x2BFFFFFF),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+        child: ListenableBuilder(
+          listenable: PracticeProgress.instance,
+          builder: (context, _) {
+            final p = PracticeProgress.instance;
+            const goal = PracticeProgress.dailyPracticeGoal;
+            final done = p.todaySessions > goal ? goal : p.todaySessions;
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                T2Tag((_slotTitle[slot] ?? 'Session').toUpperCase(), icon: Icons.graphic_eq_rounded),
+                const Spacer(),
+                T2Tag(heroWord.toUpperCase()),
+              ]),
+              const SizedBox(height: 36),
                     Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -314,11 +322,8 @@ class _PracticeHero extends StatelessWidget {
                         _stat(Icons.timer_outlined, '${count * 2} min', 'Session', const Color(0xFF2FD3A6)),
                       ]),
                     ),
-                  ]);
-                },
-              ),
-            ),
-          ]),
+            ]);
+          },
         ),
       ),
     );
@@ -451,7 +456,7 @@ class _Bento extends StatelessWidget {
 /// NowssB author row, a big Store photo with frosted stats along its foot.
 class _TrendingCard extends StatefulWidget {
   const _TrendingCard({super.key, required this.feed, required this.onTap});
-  final List<(String, String, String, String)> feed;
+  final List<(String, String, String)> feed;
   final VoidCallback onTap;
 
   @override
@@ -463,7 +468,7 @@ class _TrendingCardState extends State<_TrendingCard> {
 
   @override
   Widget build(BuildContext context) {
-    final (label, word, sub, photo) = widget.feed[_tab];
+    final (label, word, sub) = widget.feed[_tab];
     final id = 'word:${word.toLowerCase()}';
     Widget stat(String k, String v) => Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -518,8 +523,18 @@ class _TrendingCardState extends State<_TrendingCard> {
             aspectRatio: 1.32,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
-              child: Stack(fit: StackFit.expand, children: [
-                T2Photo(photo, key: ValueKey('f2-home-trending-photo-$_tab')),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: T2.line),
+                ),
+                child: Stack(fit: StackFit.expand, children: [
+                T2StoreMark(
+                  key: ValueKey('f2-home-trending-mark-$_tab'),
+                  radius: 24,
+                  padding: const EdgeInsets.fromLTRB(24, 34, 24, 84),
+                ),
                 const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -550,6 +565,7 @@ class _TrendingCardState extends State<_TrendingCard> {
                   ),
                 ),
               ]),
+              ),
             ),
           ),
         ),
@@ -561,9 +577,8 @@ class _TrendingCardState extends State<_TrendingCard> {
 /// Recommended rail (reference 2): compact glass cards — Store photo,
 /// word, price — that open the word.
 class _StoreRail extends StatelessWidget {
-  const _StoreRail({super.key, required this.entries, required this.photos, required this.onViewStore});
+  const _StoreRail({super.key, required this.entries, required this.onViewStore});
   final List<RmWordEntry> entries;
-  final Map<String, String> photos;
   final VoidCallback onViewStore;
 
   @override
@@ -586,7 +601,7 @@ class _StoreRail extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: entries.length,
             separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (context, i) => _RailCard(entry: entries[i], index: i, pic: photos[entries[i].word] ?? t2WordPhoto(entries[i].word)),
+            itemBuilder: (context, i) => _RailCard(entry: entries[i], index: i),
           ),
         ),
       ),
@@ -595,16 +610,15 @@ class _StoreRail extends StatelessWidget {
 }
 
 class _RailCard extends StatelessWidget {
-  const _RailCard({required this.entry, required this.index, required this.pic});
+  const _RailCard({required this.entry, required this.index});
   final RmWordEntry entry;
   final int index;
-  final String pic;
 
   @override
   Widget build(BuildContext context) {
     final id = 'word:${entry.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
-    void open() => openAtelierWord(context, word: entry.word, root: entry.root, img: pic, price: price);
+    void open() => openAtelierWord(context, word: entry.word, root: entry.root, img: kTrendV2StoreMark, price: price);
     return SizedBox(
       width: 212,
       child: T2Box(
@@ -613,7 +627,7 @@ class _RailCard extends StatelessWidget {
         radius: 20,
         onTap: open,
         child: Row(children: [
-          AspectRatio(aspectRatio: 1, child: T2Photo(pic, radius: 14)),
+          const AspectRatio(aspectRatio: 1, child: T2StoreMark(radius: 14, padding: EdgeInsets.all(6), showBorder: true)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
