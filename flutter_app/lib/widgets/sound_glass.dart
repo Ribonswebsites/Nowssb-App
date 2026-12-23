@@ -133,7 +133,6 @@ abstract final class SoundArtPool {
     'assets/login/card-11.jpg',
     'assets/login/card-16.jpg',
     'assets/home/ez/ez-med-beach.webp',
-    'assets/home/hc/hc-f-heal.webp',
   ];
 
   static const List<String> avatars = [

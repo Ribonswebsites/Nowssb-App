@@ -623,7 +623,7 @@ class ReaderStore extends ChangeNotifier {
           root: m.root,
           body: [
             'The word ${m.word} comes down to us through ${m.root.replaceFirst(' · ', ', from the root ')}.',
-            'Spoken aloud, it is the sound that carries — not the spelling, and not the dictionary entry that came long after. The body answers the vibration first.',
+            'Spoken aloud, it is the sound that carries — not the spelling, and not the dictionary entry that came long after.',
             'Sit with it. Say it slowly. Notice where in you it lands before you reach for what it means.',
           ],
         ));

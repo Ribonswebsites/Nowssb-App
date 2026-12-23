@@ -141,7 +141,7 @@ class _StoreTermsSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   const EditableLabel('store_terms_sheet.StoreTermsSheet',
-                    'This store describes words and meanings by their sounds, under a hypothesis offered for testing. It is not an established finding of historical linguistics, and it is not medical advice. Purchases unlock written work produced under that framework.',
+                    'This store describes words and meanings by their sounds, under a hypothesis offered for testing. It is not an established finding of historical linguistics. Purchases unlock written work produced under that framework.',
                     style: TextStyle(
                       color: Color(0x9EFFFFFF),
                       fontSize: 13,

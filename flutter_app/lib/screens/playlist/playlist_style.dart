@@ -27,7 +27,7 @@ String playlistGreeting() {
 }
 
 /// Prefs name, else the signed-in display name, else [fallback].
-Future<String> loadPlaylistUserName({String fallback = 'Healer'}) async {
+Future<String> loadPlaylistUserName({String fallback = 'Listener'}) async {
   try {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('nowssb_name')?.trim() ?? '';
@@ -50,7 +50,7 @@ List<String> splitDisplayName(String name) {
   if (parts.length >= 2) {
     return [parts.first, parts.sublist(1).join(' ')];
   }
-  return [name.trim().isEmpty ? 'Healer' : name.trim()];
+  return [name.trim().isEmpty ? 'Listener' : name.trim()];
 }
 
 /// First word, for the Playlist home greeting.

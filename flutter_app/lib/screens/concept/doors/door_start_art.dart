@@ -241,7 +241,7 @@ class _BlackPlate extends StatelessWidget {
                 Text('NowssB.', textScaler: TextScaler.noScaling, style: doorBody(30, w: FontWeight.w800)),
                 const SizedBox(height: 14),
                 Text(dayPartFor(DayClock.now()).greeting, textScaler: TextScaler.noScaling, style: doorGreet(color: const Color(0xFFB9B9C3))),
-                Text('Healer', textScaler: TextScaler.noScaling, style: doorTitle()),
+                Text('Listener', textScaler: TextScaler.noScaling, style: doorTitle()),
                 const SizedBox(height: 16),
                 Container(
                   width: 54,

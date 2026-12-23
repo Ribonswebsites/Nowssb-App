@@ -39,7 +39,7 @@ class _PlaylistHomePageState extends State<PlaylistHomePage>
     duration: const Duration(milliseconds: 320),
     value: widget.startWithMenu ? 1 : 0,
   );
-  var _name = 'Healer';
+  var _name = 'Listener';
   var _allLists = false;
   var _allRecent = false;
 

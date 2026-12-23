@@ -548,7 +548,7 @@ const Map<String, MsSignatureEntry> kMsSignature = {
 
 const Map<String, String> kMsWordBlurb = {
   "earth": "Earth is the place where we live — solid ground beneath every step.",
-  "water": "Water is what moves through everything alive, the first thing the body remembers.",
+  "water": "Water is what moves through everything alive, the first sound of every river.",
   "sun": "Sun is the source every living rhythm on this planet keeps time by.",
   "moon": "Moon is the quiet pull that shapes tides, sleep, and the turning of months.",
   "light": "Light is what makes anything visible at all — the first sense to arrive.",
@@ -556,11 +556,11 @@ const Map<String, String> kMsWordBlurb = {
   "body": "Body is the vessel every sound, breath, and feeling moves through.",
   "mind": "Mind is the quiet voice that names, remembers, and decides.",
   "soul": "Soul is the part of you that stays the same through every change.",
-  "blood": "Blood is the current that carries life to every corner of the body.",
+  "blood": "Blood is the word for the current of life and of family lines.",
   "breath": "Breath is the one rhythm that never stops until everything else does.",
   "love": "Love is the pull that makes distance feel like the wrong direction.",
-  "fear": "Fear is the body&rsquo;s oldest warning, still firing long after the danger is real.",
-  "joy": "Joy is what the body does when nothing needs fixing anymore.",
+  "fear": "Fear is the oldest warning, still sounding long after the danger has passed.",
+  "joy": "Joy is what is left when nothing needs fixing anymore.",
   "god": "God is the word every culture reaches for when explaining feels impossible.",
   "time": "Time is the one thing spent by everyone, saved by no one.",
   "space": "Space is the distance that makes it possible for anything to move at all.",
@@ -589,11 +589,11 @@ const List<EbBook> kEbBooks = [
     sub: "The complete origin science, in one volume.",
     price: 499,
     cover: "https://media.nowssb.com/migrated-images/4ee1d0740a290ecc_file_000000007fec81f4b097aaae4e7ac297_ohtqy9.png",
-    about: "The foundational text of Shabdapathy — how sound carried meaning long before dictionaries existed, and why the human body still responds to the original vibration of a word rather than its spelling.",
+    about: "The foundational text of Shabdapathy — how sound carried meaning long before dictionaries existed, and why the original sound of a word matters more than its spelling.",
     contents: [
       "What Shabdapathy is, and what it is not",
       "The natural origin of sound, before written language",
-      "Why the body reacts to vibration, not definition",
+      "Why sound comes before definition",
       "Reading a word back to its first sound",
       "Daily practice: building your own routine",
     ],
@@ -615,23 +615,23 @@ const List<EbBook> kEbBooks = [
   ),
   EbBook(
     key: "sound-healing-atlas",
-    title: "The Sound Healing Atlas",
-    sub: "Which sounds reach which parts of the body.",
+    title: "The Sound Placement Atlas",
+    sub: "How each syllable is shaped and voiced.",
     price: 599,
     cover: "https://media.nowssb.com/migrated-images/2f10e08211dd8561_file_00000000ee688208950f4126ed15d9b3_esohnw.png",
-    about: "A mapped reference of sound to the body — which syllables carry to which regions, why speaking aloud lands differently than thinking a word, and how to build a session around the area you actually want to work on.",
+    about: "A mapped reference of sound placement — how each syllable is shaped by the lips, tongue and voice, why speaking aloud lands differently than thinking a word, and how to build a practice session around one sound family.",
     contents: [
-      "The body map: sound to region",
+      "The sound map: syllable to placement",
       "Why aloud differs from silent",
       "Breath, pitch and placement",
-      "Building a session around one area",
+      "Building a session around one sound family",
       "Sequencing and how long to hold",
     ],
   ),
 ];
 
 const kEbDisclaimer =
-    'For educational and wellness purposes only — not medical advice, and not a replacement for professional diagnosis or treatment.';
+    'For language, pronunciation and listening practice only.';
 
 const kEbHeroImg =
     'https://media.nowssb.com/migrated-images/fba7611b6670d593_grok_image_1784957219264_oulqx7.jpg';

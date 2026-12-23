@@ -211,7 +211,7 @@ class _Hero extends StatelessWidget {
                   const Text('NOWSSB',
                       style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
                   const SizedBox(height: 8),
-                  const Text('Listen to healing\nwords all the time',
+                  const Text('Listen to natural\nwords all the time',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Colors.white, fontSize: 25, height: 1.15, fontWeight: FontWeight.w800)),

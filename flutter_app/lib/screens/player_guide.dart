@@ -87,7 +87,7 @@ const kPlayerGuideSlides = <PlayerGuideSlide>[
     img: 'assets/player/guide/05.webp',
     heading: 'Word Info & Player Settings',
     desc:
-        'Tap the info icon to see the word’s meaning, the organ it benefits, and healing detail. Tap the settings gear to switch the voice (male or female), turn Loop on, or change your rep target.',
+        'Tap the info icon to see the word’s meaning, origin and pronunciation notes. Tap the settings gear to switch the voice (male or female), turn Loop on, or change your rep target.',
   ),
   PlayerGuideSlide(
     title: 'Player Store',

@@ -107,12 +107,12 @@ class _WordDetailState extends State<WordDetail> {
         _Fact(label: 'MEANING', value: word.meaning, icon: Icons.translate),
       if (word.benefit.isNotEmpty)
         _Fact(
-            label: 'WHAT IT DOES',
+            label: 'ABOUT THE SOUND',
             value: word.benefit,
-            icon: Icons.favorite_border),
+            icon: Icons.record_voice_over_outlined),
       if (word.organ.isNotEmpty)
         _Fact(
-            label: 'WHERE IT WORKS',
+            label: 'SOUND TYPE',
             value: word.organ,
             icon: Icons.my_location),
       if (word.mouthPos.isNotEmpty)

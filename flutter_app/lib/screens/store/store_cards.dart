@@ -70,13 +70,13 @@ const kEbIntroArt = 'assets/ebooks/ebooks-pair.png';
 String wordVibrationTag(String name) {
   switch (name.toLowerCase()) {
     case 'fire':
-      return 'Ignites clarity and transformation';
+      return 'The sound of fire, spoken clearly';
     case 'earth':
-      return 'Grounds presence and steady growth';
+      return 'The sound of earth, slow and steady';
     case 'water':
-      return 'Restores flow, feeling, and release';
+      return 'The sound of water, smooth and flowing';
     case 'air':
-      return 'Opens movement, breath, and insight';
+      return 'The sound of air, light and open';
     default:
       return 'A sound signature for focused practice';
   }

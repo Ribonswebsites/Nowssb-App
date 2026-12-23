@@ -178,7 +178,7 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
             eyebrow: 'THE WORD LIBRARY · PERSONAL COLLECTIONS',
             title: 'Build Your Personal Library',
             sub:
-                'Heart Health · Immunity · Mental Clarity · Gut Health · Skin & Glow · Lung & Breath.',
+                'Daily Words · Language Origins · Listening Set · Voice Practice · Sound Collection.',
             icon: Icons.menu_book_outlined,
             onTap: () => _push(context, const WordAtelierScreen()),
           ),
@@ -233,7 +233,7 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
           _MiniStoreCard(
             eyebrow: 'Read · Learn · Practice',
             title: 'NowssB Ebooks',
-            sub: 'Deep-dive guides on word science and sound healing.',
+            sub: 'Deep-dive guides on word science and natural origins.',
             icon: Icons.menu_book_outlined,
             onTap: () => _push(context, const EbooksStoreScreen()),
           ),

@@ -731,7 +731,7 @@ class StoreBannerSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const PaneHead(
-            eyebrow: 'Own the sounds that heal',
+            eyebrow: 'Own the sounds you love',
             title: 'Inside the Store',
             mark: NwsbMarks.bag,
           ),
@@ -955,7 +955,7 @@ class EbooksSection extends StatelessWidget {
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'Word science and sound healing, read anywhere.',
+                    'Word science and natural origins, read anywhere.',
                     style: TextStyle(fontSize: 14, color: Colors.white, height: 1.35),
                   ),
                 ],

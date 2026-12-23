@@ -261,7 +261,7 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
     final words = ContentStore.instance.library;
     final featured =
         words.isEmpty ? null : words[(DateTime.now().day + 1) % words.length];
-    final organ = (featured?.organ ?? 'immune system').toUpperCase();
+    final organ = (featured?.organ ?? 'natural origin').toUpperCase();
     final word = featured?.word ?? 'AAROGYA';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,7 +294,7 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
                     SizedBox(height: 4),
                     EditableLabel(
                       'enter_curve_stage.EnterCurveStage',
-                      'A featured healing word for mind and body.',
+                      'A featured natural-origin word to practise today.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -417,7 +417,7 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'HEALS $organ',
+                        'SOUND · $organ',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

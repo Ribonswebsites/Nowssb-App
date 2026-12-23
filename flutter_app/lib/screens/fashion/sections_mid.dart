@@ -105,7 +105,7 @@ class _TilesRail extends StatelessWidget {
         const SizedBox(width: 10),
         const Flexible(
           child: EditableLabel('sections_mid.TilesRail',
-            'Begin your healing',
+            'Begin your practice',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 11.5, color: Color(0x8CFFFFFF)),
@@ -315,7 +315,7 @@ class FashStore extends StatelessWidget {
   static const _pills = [
     'Word Library',
     'Meaning Library',
-    'Organ Targeting',
+    'Origin Collection',
     'AI-Decoded',
   ];
 
@@ -492,7 +492,7 @@ class FashTrending extends StatelessWidget {
           const SizedBox(height: 14),
           SecBanner(
             title: "Today's Trending",
-            sub: 'See which words are healing the most people right now',
+            sub: 'See which words people are practising most right now',
             mark: NwsbMarks.trending,
             markViewBox: 22,
             onTap: onTap,
@@ -572,7 +572,7 @@ class FashPrescription extends StatelessWidget {
                     // Own line, wraps on word boundaries (B022: no ellipsis).
                     const Expanded(
                       child: EditableLabel('sections_mid.FashPrescription',
-                        'AI PRESCRIPTION',
+                        'AI PICK',
                         maxLines: 2,
                         softWrap: true,
                         style: TextStyle(
@@ -601,8 +601,8 @@ class FashPrescription extends StatelessWidget {
                 Container(height: 1, color: const Color(0x14FFFFFF)),
                 const SizedBox(height: 14),
                 Text(
-                  '"Your $slot prescription — aligned to your current time '
-                  'and healing goals."',
+                  '"Your $slot practice — aligned to your current time '
+                  'and word goals."',
                   style: HomeText.subline.copyWith(color: const Color(0xCCFFFFFF), height: 1.5),
                 ),
                 const SizedBox(height: 16),
@@ -647,7 +647,7 @@ class FashPrescription extends StatelessWidget {
                             ),
                             const Spacer(),
                             Text(
-                              'Targeted for $slot healing.',
+                              'Picked for $slot practice.',
                               maxLines: 2,
                               style: const TextStyle(
                                 fontSize: 11.5,
@@ -759,7 +759,7 @@ class FashConnect extends StatelessWidget {
                           const Text(
                             'The social space of NowssB — share your daily '
                             'practice, post your frequency journey, and '
-                            'connect with a community of sound healers and '
+                            'connect with a community of word learners and '
                             'word-science practitioners.',
                             style: TextStyle(
                               fontSize: 12.5,

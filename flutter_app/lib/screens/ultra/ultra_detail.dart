@@ -1050,8 +1050,8 @@ class UltraWordDetail extends StatelessWidget {
 
     final facts = <(String, String)>[
       if (open && w.meaning.isNotEmpty) ('Meaning', w.meaning),
-      if (w.benefit.isNotEmpty) ('What it does', w.benefit),
-      if (w.organ.isNotEmpty) ('Where it works', w.organ),
+      if (w.benefit.isNotEmpty) ('About the sound', w.benefit),
+      if (w.organ.isNotEmpty) ('Sound type', w.organ),
       if (w.mouthPos.isNotEmpty) ('Your mouth', w.mouthPos),
       if (w.resonance.isNotEmpty) ('Where you feel it', w.resonance),
       if (w.mistake.isNotEmpty) ('The common mistake', w.mistake),

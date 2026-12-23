@@ -194,7 +194,7 @@ const kNormalSectionTitles = <String, String>{
 const kNormalCarousels = <String>{'herovid', 'tiles'};
 
 class HomeNormal extends StatefulWidget {
-  const HomeNormal({super.key, this.name = 'Healer'});
+  const HomeNormal({super.key, this.name = 'Listener'});
 
   final String name;
 

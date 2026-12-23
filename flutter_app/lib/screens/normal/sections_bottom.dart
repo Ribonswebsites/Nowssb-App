@@ -234,7 +234,7 @@ class NmTrendShop extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        w == null ? 'HEALS' : 'HEALS ${w.organ.toUpperCase()}',
+                        w == null ? 'SOUND' : 'SOUND · ${w.organ.toUpperCase()}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

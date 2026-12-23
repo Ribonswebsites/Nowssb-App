@@ -113,7 +113,7 @@ const _tiers = <_Tier>[
     benefits: [
       'Everything in Resonance',
       'Full frequency library',
-      'Custom healing routines',
+      'Custom practice routines',
       'Advanced word meanings',
     ],
   ),

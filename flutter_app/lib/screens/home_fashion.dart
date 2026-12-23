@@ -167,7 +167,7 @@ const kFashionSectionTitles = <String, String>{
   'custom': 'Customize',
   'fashplus': 'Zen Plus',
   'enterCurve': 'Enter curve',
-  'rx': 'Word prescription',
+  'rx': 'Word pick',
   'trendvid': 'Shop now video',
   'storeban': 'Store banner',
   'edition': 'Edition',
@@ -187,7 +187,7 @@ const kFashionSectionTitles = <String, String>{
 const kFashionCarousels = <String>{'tiles'};
 
 class HomeFashion extends StatefulWidget {
-  const HomeFashion({super.key, this.name = 'Healer'});
+  const HomeFashion({super.key, this.name = 'Listener'});
 
   final String name;
 

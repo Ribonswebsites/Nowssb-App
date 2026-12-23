@@ -52,7 +52,7 @@ IconData nmGreetMark([DateTime? at]) => switch (dayPartFor(at ?? DayClock.now())
 
 /// The greeting's subline for each part of the day.
 const nmGreetSublines = <DayPart, String>{
-  DayPart.morning: "Ready for today's healing practice?",
+  DayPart.morning: "Ready for today's word practice?",
   DayPart.afternoon: 'Time for a midday reset?',
   DayPart.evening: 'Ready to slow down this evening?',
   DayPart.night: 'Ready to wind down tonight?',
@@ -69,7 +69,7 @@ class NmGreetSubline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const original = EditableLabel(slot, "Ready for today's healing practice?", style: _style);
+    const original = EditableLabel(slot, "Ready for today's word practice?", style: _style);
     final o = effectiveOverride(context, original.slotKey);
     if (o != null && o.textSet) return original;
     final part = dayPartFor(at);
@@ -87,7 +87,7 @@ bool nmGreetSun([DateTime? at]) {
 /// 1 · greet — index.html:908. `.nmh-greet-block`: a raised disc holding a
 /// mark for the time of day, then the greeting, the name and one line.
 class NmGreeting extends StatelessWidget {
-  const NmGreeting({super.key, this.name = 'Healer'});
+  const NmGreeting({super.key, this.name = 'Listener'});
   final String name;
 
   @override
@@ -282,7 +282,7 @@ class NmPromoDisc extends StatefulWidget {
   static const storeSlides = [
     (
       'https://media.nowssb.com/migrated-images/3cccf351ff9cc39f_1000038291_no_bg-1778521337465_slhlrx.png',
-      ['Enter the NowssB Store.', 'Own words that heal — yours alone.'],
+      ['Enter the NowssB Store.', 'Own words you love — yours alone.'],
     ),
     (
       'https://media.nowssb.com/migrated-images/256d08a157cfa2a2_c9c4e860-56cf-11f1-8fad-095787cce754_t6k8gb.png',
@@ -572,7 +572,7 @@ class NmPractice extends StatelessWidget {
         children: [
           RoutineStyleBlackBanner(
             title: "Today's Practice",
-            subtitle: 'Begin your healing path',
+            subtitle: 'Begin your word path',
             onTap: onTap,
           ),
           const SizedBox(height: 12),
@@ -652,7 +652,7 @@ class NmTiles extends StatelessWidget {
             const SizedBox(width: 10),
             const Flexible(
               child: EditableLabel('normal_sections_top.NmTiles',
-                'Begin your healing',
+                'Begin your practice',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 11.5, color: NwsbColors.inkFaint),
@@ -782,7 +782,7 @@ class NmStore extends StatelessWidget {
   const NmStore({super.key, this.onTap});
   final VoidCallback? onTap;
 
-  static const _pills = ['Word Library', 'Meaning Library', 'Organ Targeting'];
+  static const _pills = ['Word Library', 'Meaning Library', 'Origin Collection'];
 
   @override
   Widget build(BuildContext context) {
@@ -850,7 +850,7 @@ class NmStore extends StatelessWidget {
                         const Spacer(),
                         const Text(
                           'Word Library & Meaning Library — own the sounds '
-                          'that heal, unlock the origins that were hidden.',
+                          'you love, unlock the origins that were hidden.',
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Color(0xB3FFFFFF),
@@ -969,7 +969,7 @@ class NmTrending extends StatelessWidget {
         ),
         SecBanner(
           title: "Today's Trending",
-          sub: 'See which words are healing the most people right now',
+          sub: 'See which words people are practising most right now',
           mark: NwsbMarks.trending,
           markViewBox: 22,
           onTap: onTap,

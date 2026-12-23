@@ -232,7 +232,7 @@ class LoginStage extends StatelessWidget {
         const SizedBox(height: 18),
         const EditableLabel(
           'login_stage.LoginStage',
-          'YOUR MIND DESERVES\nBETTER FREQUENCIES',
+          'YOUR WORDS DESERVE\nBETTER FREQUENCIES',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: Colors.white,

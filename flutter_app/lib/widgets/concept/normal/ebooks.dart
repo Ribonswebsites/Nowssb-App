@@ -120,7 +120,7 @@ class _NEbooksState extends State<NEbooks> with SingleTickerProviderStateMixin, 
             ),
           ]),
           const SizedBox(height: 4),
-          const Text('Word science and sound healing, page by page.', style: nSub),
+          const Text('Word science and natural origins, page by page.', style: nSub),
           const SizedBox(height: 14),
           Container(decoration: neu(r: 22, pressed: true), padding: const EdgeInsets.all(10),
             child: AnimatedBuilder(animation: loop, builder: (_, __) => Row(crossAxisAlignment: CrossAxisAlignment.center, children: [

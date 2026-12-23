@@ -119,7 +119,7 @@ void openMeaningDetail(
         heroVideo: nwsbVideo(kMsMeaningVidFile),
         highlights: const [
           'Decoded phonetic origin',
-          'Organ & vibration notes',
+          'Origin & sound notes',
           'Owned forever once unlocked',
         ],
       ),

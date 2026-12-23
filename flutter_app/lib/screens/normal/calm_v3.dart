@@ -205,7 +205,7 @@ class CalmGreeting extends StatelessWidget {
               const SizedBox(height: 2),
               Text(name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: _ink, height: 1.15)),
               const SizedBox(height: 6),
-              const EditableLabel('normal_sections_top.NmGreeting', "Ready for today's healing practice?", style: _sub),
+              const EditableLabel('normal_sections_top.NmGreeting', "Ready for today's word practice?", style: _sub),
             ]),
           ),
           const SizedBox(width: 8),
@@ -518,7 +518,7 @@ class CalmTrending extends StatelessWidget {
               const SizedBox(height: 8),
               if (word.isNotEmpty) Text(word, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w300, color: _ink, letterSpacing: 1)),
               const SizedBox(height: 4),
-              const Text('See which words are healing the most people right now', style: _sub),
+              const Text('See which words people are practising most right now', style: _sub),
               const SizedBox(height: 14),
               SizedBox(
                 height: 84,
@@ -611,7 +611,7 @@ class CalmEbooks extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('NowssB eBooks', style: _h),
               const SizedBox(height: 4),
-              const Text('Word science and sound healing, read anywhere.', style: _sub),
+              const Text('Word science and natural origins, read anywhere.', style: _sub),
               const SizedBox(height: 12),
               CalmGo(label: 'Browse eBooks', onTap: onTap),
             ]),

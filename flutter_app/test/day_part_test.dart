@@ -187,7 +187,7 @@ void main() {
 
   group('greeting subline', () {
     for (final (h, m, want) in [
-      (7, 0, "Ready for today's healing practice?"),
+      (7, 0, "Ready for today's word practice?"),
       (13, 0, 'Time for a midday reset?'),
       (18, 30, 'Ready to slow down this evening?'),
       (1, 22, 'Ready to wind down tonight?'),
@@ -203,7 +203,7 @@ void main() {
     testWidgets("a user-edited subline is kept at night", (tester) async {
       final preview = EditorPreviewController();
       addTearDown(preview.dispose);
-      final k = '${NmGreetSubline.slot}.${slotSlug("Ready for today's healing practice?")}';
+      final k = '${NmGreetSubline.slot}.${slotSlug("Ready for today's word practice?")}';
       preview.draftOverrides[k] = const UiOverride(slot: NmGreetSubline.slot, type: SlotType.text, text: 'My own words');
       await tester.pumpWidget(MaterialApp(
         home: EditorPreviewScope(controller: preview, child: NmGreetSubline(at: ist(1, 22))),

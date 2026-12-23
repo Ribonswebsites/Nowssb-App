@@ -109,7 +109,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       benefits: [
         'Everything in Resonance',
         'Full frequency library',
-        'Custom healing routines',
+        'Custom practice routines',
         'Advanced word meanings',
       ],
     ),
@@ -1042,8 +1042,8 @@ class SubscriptionTermsScreen extends StatelessWidget {
       'Cancel anytime in your device’s Subscriptions settings. Cancellation stops the next renewal. You keep access until the period you already paid for ends. Purchases are final once a period has started, except where local law says otherwise.',
     ),
     (
-      'Wellness, not medical advice',
-      'Words, meanings, sound sessions and healing associations in NowssB are for educational and wellness purposes only. They are not medical advice and do not replace diagnosis or treatment by a qualified professional.',
+      'Language practice only',
+      'Words, meanings and sound sessions in NowssB are for language, pronunciation and listening practice only.',
     ),
     (
       'Confidentiality',

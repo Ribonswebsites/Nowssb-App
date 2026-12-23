@@ -55,7 +55,7 @@ class FashGreeting extends StatelessWidget {
                   children: [
                     Flexible(
                       child: EditableLabel('fashion_sections_top.FashGreeting',
-                        'Begin Your\nHealing Path',
+                        'Begin Your\nWord Path',
                         style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white, height: 1.12),
                       ),
                     ),
@@ -87,8 +87,8 @@ class RotatingSubtitle extends StatefulWidget {
   const RotatingSubtitle({super.key});
   static const lines = [
     ('Natural Origin of ', 'Word Science'),
-    ('Every word carries a ', 'healing sound'),
-    ('Speak it, feel it, ', 'heal with it'),
+    ('Every word carries a ', 'natural sound'),
+    ('Speak it, hear it, ', 'learn with it'),
     ('Ancient roots, ', 'modern practice'),
     ('One word a day ', 'changes the day'),
   ];

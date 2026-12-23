@@ -66,15 +66,15 @@ class _PlayerIntroScreenState extends State<PlayerIntroScreen> {
 
   static const _descs = {
     'Morning':
-        'Begin the day with natural origin sound. Each word activates a living frequency within your body.',
+        'Begin the day with natural origin sound. Listen to each word, then say it aloud.',
     'Midday':
-        'Restore balance at the centre of the day. Natural sounds realign your healing flow.',
+        'Pause at the centre of the day and practise a few natural-origin words.',
     'Afternoon':
-        'Deepen your practice. Root sounds carry grounding, focusing resonance through the body.',
+        'Deepen your practice. Listen closely to the root sounds and repeat them.',
     'Evening':
-        'Wind down with intention. These words calm the nervous system and restore inner balance.',
+        'Wind down with intention. Listen to these words and say them slowly.',
     'Night':
-        'Deep healing begins at night. Root sounds work while your body rests and repairs.',
+        'Close the day with root sounds. Listen softly and repeat each word.',
   };
 
   @override

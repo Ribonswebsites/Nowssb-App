@@ -28,16 +28,16 @@ Word _word({
 final _day1 = DateTime(2026, 11, 17, 9);
 
 final _sample = [
-  _word(key: 'aarogya', word: 'AAROGYA', organ: 'Immune System'),
-  _word(key: 'prana', word: 'PRANA', organ: 'Lungs · Heart'),
-  _word(key: 'shakti', word: 'SHAKTI', organ: 'Solar Plexus'),
+  _word(key: 'aarogya', word: 'AAROGYA', organ: 'Long vowels'),
+  _word(key: 'prana', word: 'PRANA', organ: 'Blended consonants'),
+  _word(key: 'shakti', word: 'SHAKTI', organ: 'Soft sibilants'),
   _word(
       key: 'soma',
       word: 'SOMA',
-      organ: 'Brain',
+      organ: 'Rounded vowels',
       meaning: 'Nectar of consciousness'),
-  _word(key: 'pitta', word: 'PITTA', organ: 'Liver · Digestion'),
-  _word(key: 'kapha', word: 'KAPHA', organ: 'Lungs · Joints'),
+  _word(key: 'pitta', word: 'PITTA', organ: 'Double consonants'),
+  _word(key: 'kapha', word: 'KAPHA', organ: 'Aspirated sounds'),
   _word(key: 'chandra', word: 'CHANDRA', organ: 'Mind · Emotions'),
 ];
 
@@ -107,7 +107,7 @@ void main() {
   });
 
   test('newReleaseSubtitle prefers organ, then meaning, then benefit', () {
-    expect(newReleaseSubtitle(_sample.first), 'Immune System');
+    expect(newReleaseSubtitle(_sample.first), 'Long vowels');
     expect(
       newReleaseSubtitle(
           _word(key: 'x', word: 'X', meaning: 'A short meaning')),
@@ -115,8 +115,8 @@ void main() {
     );
     expect(
       newReleaseSubtitle(
-          _word(key: 'y', word: 'Y', benefit: 'Builds immunity')),
-      'Builds immunity',
+          _word(key: 'y', word: 'Y', benefit: 'Practise the long vowels')),
+      'Practise the long vowels',
     );
     expect(newReleaseSubtitle(_word(key: 'z', word: 'Z')), isEmpty);
   });

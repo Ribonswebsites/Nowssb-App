@@ -171,7 +171,7 @@ void main() {
     for (final k in ['trio-quick', 'trio-earnings']) {
       expect(find.byKey(ValueKey(k)), findsOneWidget);
     }
-    final begin = t.getRect(find.text('Begin Your\nHealing Path'));
+    final begin = t.getRect(find.text('Begin Your\nWord Path'));
     expect(t.getRect(find.byKey(const ValueKey('home-trio-section'))).top, greaterThan(begin.bottom));
     // The big earnings content is not on home any more.
     expect(find.byKey(const ValueKey('earn-hero-cash')), findsNothing);

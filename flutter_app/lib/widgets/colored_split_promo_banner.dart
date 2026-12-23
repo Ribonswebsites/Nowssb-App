@@ -438,7 +438,7 @@ abstract final class SplitPromoExtras {
       SplitPromoArts.pose01,
     ),
     (
-      'A word for\nthe body now.',
+      'A word for\nright now.',
       'Begin Practice',
       0xFF3B1528,
       0xFFE07A32,
@@ -466,7 +466,7 @@ abstract final class SplitPromoExtras {
       SplitPromoArts.pose05,
     ),
     (
-      'Shop the word\nthat heals.',
+      'Shop the word\nyou love.',
       'Open Store',
       0xFF3A2410,
       0xFFC47B2B,
@@ -508,7 +508,7 @@ abstract final class SplitPromoExtras {
       SplitPromoArts.pose01,
     ),
     (
-      'Practice the\norgan it heals.',
+      'Practice the\nsound it carries.',
       'Begin Practice',
       0xFF142033,
       0xFF3498DB,

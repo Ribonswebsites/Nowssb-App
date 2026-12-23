@@ -2143,7 +2143,7 @@ class _ProfileHeader extends StatelessWidget {
             children: [
               EditableLabel(
                 'practice_player.ProfileHeader',
-                'Healer',
+                'Listener',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -2159,7 +2159,7 @@ class _ProfileHeader extends StatelessWidget {
               const SizedBox(height: 2),
               EditableLabel(
                 'practice_player.ProfileHeader',
-                'Healing through words',
+                'Learning through words',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -4580,7 +4580,7 @@ class _PracticeNotesSheet extends StatelessWidget {
                           : word.tip,
                     ),
                     if (word.organ.isNotEmpty)
-                      _noteBlock('BODY FOCUS', word.organ),
+                      _noteBlock('SOUND TYPE', word.organ),
                     if (word.parts.isNotEmpty)
                       _noteBlock(
                         'SOUND MAP',

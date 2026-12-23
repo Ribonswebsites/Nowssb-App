@@ -495,8 +495,8 @@ class StoreFeaturedBundleSection extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               meanings
-                                  ? 'A curated set of strength & courage meanings for daily healing practice.'
-                                  : 'A curated set of strength & courage words for daily healing practice.',
+                                  ? 'A curated set of strength & courage meanings for daily speaking practice.'
+                                  : 'A curated set of strength & courage words for daily speaking practice.',
                               style: const TextStyle(
                                 fontSize: 11,
                                 height: 1.4,
@@ -830,7 +830,7 @@ class StoreLimitedTimeFreeSection extends StatelessWidget {
             accent: _tealTop,
             sub: meanings
                 ? 'Free meanings — request one if yours is missing.'
-                : 'Free healing tracks — request a word if yours is missing.',
+                : 'Free listening tracks — request a word if yours is missing.',
             pillLabel: 'FREE NOW',
           ),
           const SizedBox(height: 12),
@@ -854,7 +854,7 @@ class StoreLimitedTimeFreeSection extends StatelessWidget {
                   Text(
                     meanings
                         ? 'Explore Free Meanings'
-                        : 'Listen to Healing Frequencies',
+                        : 'Listen to Root Frequencies',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 17,
@@ -866,7 +866,7 @@ class StoreLimitedTimeFreeSection extends StatelessWidget {
                   Text(
                     meanings
                         ? 'Open a free meaning to begin.'
-                        : 'Calm your mind with a free track.',
+                        : 'Start with a free track.',
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF)),
                   ),
@@ -1110,22 +1110,22 @@ class StoreFeaturedPlaylistSection extends StatelessWidget {
 
   static const _wordRows = <_BundleRow>[
     _BundleRow(
-      'Deep Healing',
-      'Emotional & Physical',
+      'Deep Listening',
+      'Origin & Meaning',
       'peace',
       'Latin',
       kStoreProductArt,
     ),
     _BundleRow(
-      'Healing Frequency',
-      'Healing Meditation',
+      'Root Frequency',
+      'Listening Set',
       'spirit',
       'Latin',
       kStoreProductArt,
     ),
     _BundleRow(
-      'Remove Negative',
-      'Healing Reiki Music',
+      'Ground Words',
+      'Sound Collection',
       'earth',
       'Proto-Germanic',
       kStoreProductArt,
@@ -1134,8 +1134,8 @@ class StoreFeaturedPlaylistSection extends StatelessWidget {
 
   static const _meaningRows = <_BundleRow>[
     _BundleRow(
-      'Deep Healing',
-      'Emotional & Physical',
+      'Deep Listening',
+      'Origin & Meaning',
       'peace',
       'Calm meaning',
       kMsMeaningIconAsset,
@@ -1148,8 +1148,8 @@ class StoreFeaturedPlaylistSection extends StatelessWidget {
       kMsMeaningProductArt,
     ),
     _BundleRow(
-      'Remove Negative',
-      'Healing Reiki Music',
+      'Ground Words',
+      'Sound Collection',
       'earth',
       'Grounding meaning',
       kMsMeaningIntroArt,
@@ -1194,7 +1194,7 @@ class StoreFeaturedPlaylistSection extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             EditableLabel('store_home_sections.StoreFeaturedPlaylistSection',
-                              'Inner Balance',
+                              'Balance',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
@@ -1203,7 +1203,7 @@ class StoreFeaturedPlaylistSection extends StatelessWidget {
                             ),
                             SizedBox(height: 4),
                             EditableLabel('store_home_sections.StoreFeaturedPlaylistSection',
-                              'If you\'re looking for some chill tones to restore balance and deep focus…',
+                              'A gentle set of tones to listen to and practise along with…',
                               style: TextStyle(
                                 fontSize: 11,
                                 height: 1.4,
@@ -1264,7 +1264,7 @@ class StoreGlassPlaylistCarousel extends StatelessWidget {
     ),
     _GlassPlaylistCardData(
       title: 'Sacred Frequency',
-      desc: 'Divine codes and soft healing tones.',
+      desc: 'Divine codes and soft tones.',
       count: '8 SESSIONS',
       art: kStoreProductArt,
       rows: [('Spirit', 'Latin'), ('Peace', 'Latin'), ('Om', 'Sanskrit')],

@@ -103,15 +103,15 @@ class FashShabdapathy extends StatelessWidget {
             ),
             label: 'Featured',
             title: 'Shabdapathy Foundations',
-            sub: 'Ancient word science meets modern wellness. Explore the '
-                'healing power of natural word origins.',
+            sub: 'Ancient word science meets modern listening. Explore the '
+                'sound of natural word origins.',
             darkSurface: true,
             onTap: onTap,
           ),
           const SizedBox(height: 14),
           SecBanner(
             title: 'Shabdapathy Foundations',
-            sub: 'Ancient word science, meets modern wellness',
+            sub: 'Ancient word science, meets modern listening',
             mark: NwsbMarks.book,
             onTap: onTap,
           ),
@@ -179,7 +179,7 @@ class FashWordSearch extends StatelessWidget {
           _SearchPanel(
             eyebrow: 'Shabdapathy',
             title: 'Word Search',
-            sub: 'Discover the natural origin and healing frequency of any '
+            sub: 'Discover the natural origin and root frequency of any '
                 'word.',
             hint: 'Enter a word...',
             clip: 'assets/video/word-acts.mp4',

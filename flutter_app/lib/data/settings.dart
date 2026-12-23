@@ -325,7 +325,7 @@ class Settings extends ChangeNotifier {
     const fallback = <String>[
       'A quiet word is enough to begin the day.',
       'Without a weapon in hand, words guided the world.',
-      'Sit with the sound until the body answers.',
+      'Sit with the sound until the word feels natural to say.',
       'Without a weapon in hand, the enlightened Mahaveer Buddha guided the world, not by the sword, but by the power of Natural Origin Words',
       'What you repeat becomes the path you walk.',
       'Last light is for the word you still need.',

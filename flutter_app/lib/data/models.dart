@@ -12,6 +12,8 @@
 /// A half-filled word renders as a word with blanks, exactly as on the web.
 library;
 
+import 'compliance_text.dart';
+
 /// One pronunciation box: three to five of them make a word.
 ///
 /// A NowssB word is not an English word — it is a sound written in
@@ -434,17 +436,17 @@ class Word {
       parts: parts,
       audioMale: _str(raw['audioMale']),
       audioFemale: _str(raw['audioFemale']),
-      organ: _str(raw['organ']),
+      organ: claimFree(_str(raw['organ'])),
       origin:
           _str(raw['origin']).isEmpty ? 'Natural Origin' : _str(raw['origin']),
-      benefit: _str(raw['benefit']),
-      meaning: _str(raw['meaning']),
-      mouthPos: _str(raw['mouthPos']),
-      resonance: _str(raw['resonance']),
-      mistake: _str(raw['mistake']),
-      tip: _str(raw['tip']),
+      benefit: claimFree(_str(raw['benefit'])),
+      meaning: claimFree(_str(raw['meaning'])),
+      mouthPos: claimFree(_str(raw['mouthPos'])),
+      resonance: claimFree(_str(raw['resonance'])),
+      mistake: claimFree(_str(raw['mistake'])),
+      tip: claimFree(_str(raw['tip'])),
       categories: raw['categories'] is List
-          ? (raw['categories'] as List).map((c) => '$c').toList()
+          ? claimFreeList((raw['categories'] as List).map((c) => '$c'))
           : const [],
       gender: const ['M', 'F', 'both'].contains(gender) ? gender : 'both',
       time: const ['morning', 'evening', 'night', 'any'].contains(time)
@@ -453,11 +455,11 @@ class Word {
       price: _num(raw['price']),
       img: _str(raw['img']),
       audio: _str(raw['audio']),
-      description: _str(raw['description']),
+      description: claimFree(_str(raw['description'])),
       meanings: raw['meanings'] is List
           ? (raw['meanings'] as List)
               .map((m) => '$m'.trim())
-              .where((m) => m.isNotEmpty)
+              .where((m) => m.isNotEmpty && !hasHealthClaim(m))
               .toList()
           : const [],
       stage: _str(raw['stage']),

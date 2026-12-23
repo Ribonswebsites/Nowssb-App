@@ -52,7 +52,7 @@ class _NormalPromoRailState extends State<NormalPromoRail>
   List<_PromoDoorData> get _doors => [
         _PromoDoorData(
           title: NormalPromoRailLabels.store,
-          subtitle: 'Words that heal',
+          subtitle: 'Words to practise',
           icon: 'assets/banners/promo/store.png',
           onTap: widget.onStore,
         ),

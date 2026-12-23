@@ -140,7 +140,7 @@ const kFstSteps = <FstStep>[
       ('Listen', 'The word plays, each syllable lighting as it sounds.'),
       ('Record', 'Speak it back and it is scored 0–100.'),
       ('Repeat', 'Count your reps — 3, 7 or 21.'),
-      ('Meaning', 'The organ it targets and where the sound comes from.'),
+      ('Meaning', 'What it means and where the sound comes from.'),
       ('Guide', 'Mouth position, resonance, and the common mistake.'),
     ],
   ),
@@ -163,9 +163,9 @@ const kFstSteps = <FstStep>[
     goTab: 3,
     lead: 'Two libraries under one roof. You own what you buy.',
     points: [
-      ('Word Library', 'Sounds that heal, each with its organ and frequency.'),
+      ('Word Library', 'Natural-origin sounds, each with its origin and frequency.'),
       ('Meaning Library', 'The natural meaning under the dictionary one.'),
-      ('Organ targeting', 'Shop by the part of the body, not by the word.'),
+      ('Origin collections', 'Shop by sound family, not by the word.'),
     ],
   ),
   FstStep(
@@ -187,7 +187,7 @@ const kFstSteps = <FstStep>[
     lead: 'Everything you own, arranged to be listened to.',
     points: [
       ('Listen first', 'Hear any word before you add it to your routine.'),
-      ('Words', 'The phonetic breakdown and organ tag on every one.'),
+      ('Words', 'The phonetic breakdown and origin tag on every one.'),
       ('Straight through', 'Tap any word and it opens where you practise it.'),
     ],
   ),
@@ -196,10 +196,10 @@ const kFstSteps = <FstStep>[
     title: 'Word Science',
     goLabel: 'Open Word Science',
     goTab: 2,
-    lead: 'The system underneath all of it. Ten letters, ten organs.',
+    lead: 'The system underneath all of it. Ten letters, ten sound families.',
     points: [
-      ('N O W S B A N S I U', 'Every letter maps to a target in the body.'),
-      ('Tap a letter', 'Its organ, the science, and the words that show it.'),
+      ('N O W S B A N S I U', 'Every letter maps to a sound family.'),
+      ('Tap a letter', 'Its sound family, the science, and the words that show it.'),
     ],
   ),
   FstStep(
@@ -216,22 +216,22 @@ const kFstSteps = <FstStep>[
       ),
       (
         'What it activates',
-        'The organ it reaches and the frequency it carries.'
+        'The origin it comes from and the frequency it carries.'
       ),
       ('How to say it', 'The correct pronunciation, in the same player.'),
     ],
   ),
   FstStep(
     mark: FstMarks.heart,
-    title: 'Personalised Healing',
+    title: 'Personalised Practice',
     goLabel: 'Choose your path',
     goTab: 1,
     lead: 'Words chosen for a body, not for a vocabulary.',
     points: [
-      ('Choose your path', 'Female or male, ten health categories each.'),
+      ('Choose your path', 'Female or male voice, ten word collections each.'),
       (
         'Every category is a set',
-        'Chosen for that organ system, not by topic.'
+        'Chosen for that sound family, not by topic.'
       ),
     ],
   ),

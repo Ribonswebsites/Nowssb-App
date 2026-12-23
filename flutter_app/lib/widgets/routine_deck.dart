@@ -22,7 +22,6 @@ import 'store_word_three_card_stack.dart';
 const kRoutineArts = <String>[
   'assets/routine/trusting-the-breath.png',
   'assets/routine/positive-self-talk.png',
-  'assets/routine/your-body-knows.png',
   'assets/routine/stillness.png',
   'assets/routine/softer-voice.png',
   'assets/routine/quiet-within.png',
