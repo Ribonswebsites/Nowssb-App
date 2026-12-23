@@ -881,6 +881,84 @@ export async function today(deps, body = {}) {
   return { ok: true, day, tzOffsetMin: tz, total: rows.length, online: rows.filter((r) => r.online).length, rows: rows.slice(0, 1000) };
 }
 
+/* ═════════════════ Earnings (read-only) ═════════════════ */
+// Daily earnings and performance for the Dashboard card: cleared Google
+// Play sales (sales/{orderId}.payINR, ex-tax INR, what the economy pipeline
+// recorded). Test purchases are left out and counted; reversed sales count
+// as refunds, not earnings. Days are local days for tzOffsetMin (India by
+// default). Nothing is estimated: a day with no sales is 0.
+const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export async function earnings(deps, body = {}) {
+  const { db, now } = deps;
+  const tz = Math.max(-840, Math.min(840, num(body.tzOffsetMin, DAY_TZ_MIN)));
+  const off = tz * 60000;
+  const todayStart = dayStartOf(now, tz);
+  const loc = new Date(now + off);
+  const dow = (loc.getUTCDay() + 6) % 7; // Monday = 0
+  const weekStart = todayStart - dow * DAY;
+  const lastWeekStart = weekStart - 7 * DAY;
+  const monthStart = Date.UTC(loc.getUTCFullYear(), loc.getUTCMonth(), 1) - off;
+  const prevMonthStart = Date.UTC(loc.getUTCFullYear(), loc.getUTCMonth() - 1, 1) - off;
+  const dailyStart = todayStart - 29 * DAY;
+  const from = Math.min(lastWeekStart, prevMonthStart, dailyStart);
+  const LIMIT = 5000;
+  const rows = await db.query({ collection: 'sales', where: [['at', '>=', from]], select: ['payINR', 'status', 'test', 'kind', 'at', 'isRenewal'], limit: LIMIT });
+  const daily = [];
+  for (let i = 29; i >= 0; i--) daily.push({ day: dayKeyOf(todayStart - i * DAY + 1, tz), start: todayStart - i * DAY, paise: 0, orders: 0, refunds: 0 });
+  const week = DOW.map((d, i) => ({ dow: d, day: dayKeyOf(weekStart + i * DAY + 1, tz), start: weekStart + i * DAY, paise: 0, orders: 0, refunds: 0, future: i > dow }));
+  let month = 0, monthOrders = 0, monthRefunds = 0, prevMonth = 0, prevMonthToDate = 0, lastWeek = 0, lastWeekToDate = 0, tests = 0;
+  const byKind = {};
+  const elapsed = now - weekStart;
+  const monthElapsed = now - monthStart;
+  for (const r of rows) {
+    const d = r.data || {};
+    const at = toMs(d.at);
+    if (!at || at > now) continue;
+    if (d.test === true) { tests++; continue; }
+    const reversed = d.status === 'reversed';
+    const paise = reversed ? 0 : Math.max(0, Math.round(num(d.payINR) * 100));
+    const bump = (b) => { if (reversed) b.refunds++; else { b.paise += paise; b.orders++; } };
+    const di = Math.floor((at - dailyStart) / DAY);
+    if (di >= 0 && di < 30) bump(daily[di]);
+    const wi = Math.floor((at - weekStart) / DAY);
+    if (wi >= 0 && wi < 7) bump(week[wi]);
+    if (at >= monthStart) {
+      if (reversed) monthRefunds++; else { month += paise; monthOrders++; }
+    } else if (at >= prevMonthStart) {
+      prevMonth += paise;
+      if (at - prevMonthStart <= monthElapsed) prevMonthToDate += paise;
+    }
+    if (at >= lastWeekStart && at < weekStart) {
+      lastWeek += paise;
+      if (at - lastWeekStart <= elapsed) lastWeekToDate += paise;
+    }
+    if (at >= dailyStart && !reversed) { const k = String(d.kind || 'other'); byKind[k] = (byKind[k] || 0) + paise; }
+  }
+  const inr = (p) => Math.round(p) / 100;
+  const out = (b) => ({ day: b.day, inr: inr(b.paise), orders: b.orders, refunds: b.refunds });
+  const t = daily[29];
+  const weekPaise = week.reduce((a, b) => a + b.paise, 0);
+  return {
+    ok: true,
+    at: now,
+    currency: 'INR',
+    tzOffsetMin: tz,
+    source: 'sales',
+    today: out(t),
+    week: {
+      start: week[0].day, todayIndex: dow, inr: inr(weekPaise), orders: week.reduce((a, b) => a + b.orders, 0),
+      refunds: week.reduce((a, b) => a + b.refunds, 0), lastWeekInr: inr(lastWeek), lastWeekToDateInr: inr(lastWeekToDate),
+      days: week.map((b) => ({ ...out(b), dow: b.dow, future: b.future })),
+    },
+    month: { name: MONTHS[loc.getUTCMonth()], inr: inr(month), orders: monthOrders, refunds: monthRefunds, prevInr: inr(prevMonth), prevToDateInr: inr(prevMonthToDate) },
+    daily: daily.map(out),
+    byKind30d: Object.fromEntries(Object.entries(byKind).map(([k, v]) => [k, inr(v)])),
+    testOrders: tests,
+    truncated: rows.length >= LIMIT,
+  };
+}
+
 /* ═════════════════ Free items and gifts ═════════════════ */
 export const ITEM_KINDS = { word: 'Word', meaning: 'Meaning', ebook: 'E-book', signature: 'Signature' };
 const cleanItemId = (s) => {
@@ -1385,7 +1463,7 @@ export const ACTIONS = {
   'fulfil-request': fulfilRequest, broadcast,
   'payout-decide': decidePayout, 'gift-codes': createGiftCodes, 'gift-void': voidGift,
   earn: earnOverview, network, feed, 'ui-assets': uiAssets,
-  today, 'grant-item': grantItem, 'send-gift': sendGift, alerts,
+  today, earnings, 'grant-item': grantItem, 'send-gift': sendGift, alerts,
   orbs, 'orb-set': orbSet, 'orb-undo': orbUndo,
   sections, 'section-set': sectionSet, 'section-undo': sectionUndo,
 };

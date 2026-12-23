@@ -15,6 +15,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'admin_api.dart';
+import 'earnings_calc.dart';
 
 const kDay = 86400000;
 const kOnlineMs = 5 * 60 * 1000;
@@ -70,6 +71,7 @@ class AdminData {
 
   static final _local = <String, Future<Map<String, dynamic>> Function(Map<String, dynamic>)>{
     'stats': _stats,
+    'earnings': _earnings,
     'users': _users,
     'user': _user,
     'grant-sub': _grantSub,
@@ -917,6 +919,17 @@ Future<Map<String, dynamic>> _today(Map<String, dynamic> body) async {
     r['online'] = (r['last'] as int) > now - kOnlineMs;
   }
   return {'ok': true, 'day': day, 'tzOffsetMin': tz, 'total': rows.length, 'online': rows.where((r) => r['online'] == true).length, 'rows': rows};
+}
+
+/* ───────────────────────── earnings ───────────────────────── */
+
+/// Read-only: cleared Google Play sales by day (same maths as the server).
+Future<Map<String, dynamic>> _earnings(Map<String, dynamic> body) async {
+  final now = DateTime.now().millisecondsSinceEpoch;
+  final tz = _num(body['tzOffsetMin'], kDayTzMin).toInt();
+  // Not _list: a denied read must show as an error, never as ₹0.
+  final docs = (await _db.collection('sales').where('at', isGreaterThanOrEqualTo: earningsFrom(now, tz)).limit(kEarnRowLimit).get()).docs;
+  return earningsFromSales(docs.map((d) => d.data()), now: now, tzMin: tz, truncated: docs.length >= kEarnRowLimit);
 }
 
 /* ───────────────────────── free items ───────────────────────── */

@@ -13,6 +13,7 @@ import 'admin_kit.dart';
 import 'people_admin.dart';
 import 'requests_admin.dart';
 import 'earn_admin.dart';
+import 'earnings_admin.dart';
 import 'activity_admin.dart';
 import 'today_admin.dart';
 import 'person_admin.dart';
@@ -120,6 +121,8 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
         Text('Updated ${fmtDate(s['at'], time: true)}${local ? ' · in-app count' : ' · server count'}',
             style: const TextStyle(color: kFaint, fontSize: 11)),
         const SizedBox(height: 10),
+        const EarningsSection(),
+        const SizedBox(height: 14),
         _Hero(
           online: n(u, 'online'),
           today: n(u, 'signedInToday'),
