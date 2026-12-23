@@ -98,7 +98,8 @@ class IGGlass extends StatelessWidget {
 /// The Store bag-with-headphones image, uncropped on pure black.
 class IGStoreImage extends StatelessWidget {
   const IGStoreImage(
-      {super.key, this.radius = 0, this.padding = EdgeInsets.zero, this.circle = false});
+      {super.key, this.radius = 0, this.padding = EdgeInsets.zero, this.circle = false, this.bg = Colors.black});
+  final Color bg;
   final double radius;
   final EdgeInsetsGeometry padding;
   final bool circle;
@@ -106,7 +107,7 @@ class IGStoreImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final box = ColoredBox(
-      color: Colors.black,
+      color: bg,
       child: Padding(
         padding: padding,
         child: Center(
@@ -1164,6 +1165,15 @@ class _TimelineSlot extends StatelessWidget {
 
 // ───────────────────────────── Session (screen 2) ─────────────────────────────
 
+/// Session screen palette, kept exactly as the original lecture screen.
+class _SP {
+  static const session = Color(0xFFC9C0D5);
+  static const ink = Color(0xFF141416);
+  static const ink2 = Color(0xFF4A4852);
+  static const muted = Color(0xFF7D7A86);
+  static const stroke = Color(0x33141416);
+}
+
 class UltraSessionPage extends StatefulWidget {
   const UltraSessionPage({super.key, required this.slot});
   final String slot;
@@ -1215,11 +1225,11 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                      color: IG.line,
+                      color: const Color(0xFFDAD8DE),
                       borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: 8),
               ListTile(
-                leading: const IconlyIcon(Icons.play_arrow_rounded, color: IG.ink),
+                leading: const Icon(Icons.play_arrow_rounded, color: _SP.ink),
                 title: Text('Start this session',
                     style: igText(15, FontWeight.w400)),
                 onTap: () {
@@ -1228,7 +1238,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                 },
               ),
               ListTile(
-                leading: const IconlyIcon(Icons.grid_view_rounded, color: IG.ink),
+                leading: const Icon(Icons.grid_view_rounded, color: _SP.ink),
                 title: Text('Open Sound Library',
                     style: igText(15, FontWeight.w400)),
                 onTap: () {
@@ -1261,7 +1271,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
 
     return Scaffold(
       key: const ValueKey('ultra-session'),
-      backgroundColor: IG.session,
+      backgroundColor: _SP.session,
       body: Stack(
         children: [
           ListView(
@@ -1272,25 +1282,30 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Pure black header with the NowssB Store bag-with-
-                    // headphones image on the right, rounded into the page.
+                    // Full-bleed lilac 3D sculpture, like the reference
+                    // lecture header: big close-up spheres on the right that
+                    // melt into the page colour on the left and bottom.
+                    // NowssB Store bag-with-headphones image on the right
+                    // of the lilac header.
+                    Positioned(
+                      right: 18,
+                      top: top + 82,
+                      width: MediaQuery.sizeOf(context).width * 0.44,
+                      height: MediaQuery.sizeOf(context).width * 0.44,
+                      child: const IGStoreImage(
+                          radius: 28, padding: EdgeInsets.all(10)),
+                    ),
                     const Positioned.fill(
-                      bottom: 0,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.black,
-                          borderRadius: BorderRadius.vertical(
-                              bottom: Radius.circular(34)),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x00C9C0D5), Color(0x00C9C0D5), _SP.session],
+                            stops: [0, 0.78, 1],
+                          ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      top: top + 58,
-                      bottom: 10,
-                      width: MediaQuery.sizeOf(context).width * 0.5,
-                      child: const IGStoreImage(
-                          padding: EdgeInsets.fromLTRB(4, 0, 14, 0)),
                     ),
                     Positioned(
                       left: 20,
@@ -1327,7 +1342,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                         children: [
                           Text('Session',
                               style: igText(15, FontWeight.w400,
-                                  color: Colors.white70)),
+                                  color: _SP.ink2)),
                           const SizedBox(height: 6),
                           ConstrainedBox(
                             constraints: BoxConstraints(
@@ -1338,7 +1353,6 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                               child: Text(twoLine,
                                   maxLines: 2,
                                   style: igText(38, FontWeight.w400,
-                                      color: Colors.white,
                                       height: 1.06, spacing: -0.8)),
                             ),
                           ),
@@ -1367,13 +1381,13 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: _tab == t
-                                    ? IG.ink
-                                    : Colors.white.withValues(alpha: 0.7),
+                                    ? _SP.ink
+                                    : Colors.white.withValues(alpha: 0.42),
                                 borderRadius: BorderRadius.circular(22),
                                 border: Border.all(
                                     color: _tab == t
-                                        ? IG.ink
-                                        : IG.line),
+                                        ? _SP.ink
+                                        : Colors.white.withValues(alpha: 0.75)),
                               ),
                               child: Text(t,
                                   maxLines: 1,
@@ -1381,7 +1395,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                                   style: igText(13, FontWeight.w400,
                                       color: _tab == t
                                           ? Colors.white
-                                          : IG.ink)),
+                                          : _SP.ink)),
                             ),
                           ),
                         ),
@@ -1390,12 +1404,13 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: IGGlass(
-                radius: 30,
-                alpha: 0.5,
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 8),
                 padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFBCB3CB).withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(30),
+                ),
                 child: Column(
                   children: [
                     if (words.isEmpty)
@@ -1403,12 +1418,11 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                         padding: const EdgeInsets.all(24),
                         child: Text('Your words are loading.',
                             style:
-                                igText(14, FontWeight.w400, color: IG.ink2)),
+                                igText(14, FontWeight.w400, color: _SP.ink2)),
                       ),
                     for (final w in words) _lessonRow(w),
                   ],
                 ),
-              ),
               ),
             ],
           ),
@@ -1444,9 +1458,9 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.85),
+            color: Colors.white.withValues(alpha: 0.42),
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: IG.line),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
           ),
           child: Row(
             children: [
@@ -1455,14 +1469,14 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                 height: 44,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: IG.ink2.withValues(alpha: 0.35)),
+                  border: Border.all(color: _SP.ink2.withValues(alpha: 0.35)),
                 ),
-                child: IconlyIcon(
+                child: Icon(
                     playable
                         ? Icons.play_arrow_outlined
                         : Icons.menu_book_outlined,
                     size: 20,
-                    color: IG.ink2),
+                    color: _SP.ink2),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1478,13 +1492,13 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style:
-                              igText(11.5, FontWeight.w400, color: IG.muted)),
+                              igText(11.5, FontWeight.w400, color: _SP.muted)),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
               Text(_clock(wordSeconds(w)),
-                  style: igText(14, FontWeight.w400, color: IG.ink)),
+                  style: igText(14, FontWeight.w400, color: _SP.ink)),
             ],
           ),
         ),
@@ -1512,7 +1526,7 @@ class _ProgressCard extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
+              color: const Color(0xFF6E5C8A).withValues(alpha: 0.16),
               blurRadius: 24,
               offset: const Offset(0, -6)),
         ],
@@ -1528,7 +1542,7 @@ class _ProgressCard extends StatelessWidget {
               height: 200,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: IG.line),
+                border: Border.all(color: const Color(0xFFE7E3EC)),
               ),
             ),
           ),
@@ -1540,7 +1554,7 @@ class _ProgressCard extends StatelessWidget {
               height: 170,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: IG.line),
+                border: Border.all(color: const Color(0xFFE7E3EC)),
               ),
             ),
           ),
@@ -1548,11 +1562,10 @@ class _ProgressCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Padding(
-                padding: EdgeInsets.fromLTRB(14, 16, 0, 16),
+                padding: EdgeInsets.only(left: 8, top: 10),
                 child: SizedBox(
-                    width: 118,
-                    child: IGStoreImage(
-                        radius: 24, padding: EdgeInsets.fromLTRB(8, 12, 8, 6))),
+                    width: 128,
+                    child: IGStoreImage(radius: 22, padding: EdgeInsets.all(6))),
               ),
               Expanded(
                 child: Padding(
@@ -1568,7 +1581,7 @@ class _ProgressCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: igText(12.5, FontWeight.w400,
-                                    color: IG.ink2)),
+                                    color: _SP.ink2)),
                           ),
                           Semantics(
                             button: true,
@@ -1581,10 +1594,10 @@ class _ProgressCard extends StatelessWidget {
                                 height: 34,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: IG.stroke),
+                                  border: Border.all(color: _SP.stroke),
                                 ),
-                                child: const IconlyIcon(Icons.play_arrow_rounded,
-                                    size: 18, color: IG.ink),
+                                child: const Icon(Icons.play_arrow_rounded,
+                                    size: 18, color: _SP.ink),
                               ),
                             ),
                           ),
@@ -1602,7 +1615,7 @@ class _ProgressCard extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: igText(12, FontWeight.w400,
-                                color: IG.ink2, height: 1.3)),
+                                color: _SP.ink2, height: 1.3)),
                       ),
                     ],
                   ),
