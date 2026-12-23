@@ -217,13 +217,12 @@ void main() {
     await t.runAsync(() => RoutineStore.instance.start());
     await _settle(t);
     expect(find.text('My routine'), findsOneWidget);
-    await _shot(t, '02_my_routine_top');
-    await _scrollTo(t, find.text('Create your routine').last);
     expect(find.text('Create your routine'), findsWidgets);
-    await _shot(t, '03_my_routine_empty');
+    expect(find.byKey(const ValueKey('routine-start')), findsNothing);
+    await _shot(t, '02_my_routine_empty');
 
     // ── create ──
-    await t.tap(find.widgetWithText(RoutinePill, 'Create your routine'));
+    await t.tap(find.byKey(const ValueKey('routine-create')));
     await _settle(t, 6);
     expect(find.text('New routine'), findsOneWidget);
     await t.enterText(find.byKey(const ValueKey('routine-name')), 'Morning calm');
@@ -288,9 +287,45 @@ void main() {
     expect(saved.daysLabel, 'Weekdays');
     expect(saved.reminder, isTrue);
     expect(RoutineStore.instance.reminders.single.id, saved.id);
-    await _scrollTo(t, find.text('Morning calm'));
-    expect(find.text('7:00 AM · Weekdays'), findsOneWidget);
+    expect(find.text('Morning calm'), findsOneWidget);
+    expect(find.text('Word 1 of 3'), findsOneWidget);
+    expect(find.text('1 min · 7:00 AM · Weekdays'), findsOneWidget);
+    expect(find.text('Next ${w[0].word}', findRichText: true), findsOneWidget);
     await _shot(t, '06_saved_routine');
+
+    // ── the session controls: minutes and time steppers, next word, reminder ──
+    Routine one() => RoutineStore.instance.routines.single;
+    await t.tap(find.bySemanticsLabel('More Minutes'));
+    await _settle(t, 4);
+    expect(one().items.first.minutes, 2);
+    expect(find.text('2 min · 7:00 AM · Weekdays'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Less Minutes'));
+    await _settle(t, 4);
+    expect(one().items.first.minutes, 1);
+    await t.tap(find.bySemanticsLabel('More Time'));
+    await _settle(t, 4);
+    expect(one().minuteOfDay, 7 * 60 + 15);
+    await t.tap(find.bySemanticsLabel('Less Time'));
+    await _settle(t, 4);
+    expect(one().minuteOfDay, 7 * 60);
+    await t.tap(find.byKey(const ValueKey('routine-next')));
+    await _settle(t, 4);
+    expect(find.text('Word 2 of 3'), findsOneWidget);
+    expect(find.text('2 min · 7:00 AM · Weekdays'), findsOneWidget);
+    expect(find.text('Next ${w[1].word}', findRichText: true), findsOneWidget);
+    await _shot(t, '06b_next_word');
+    await t.tap(find.byKey(const ValueKey('routine-seg-0')));
+    await _settle(t, 4);
+    expect(find.text('Word 1 of 3'), findsOneWidget);
+    await t.tap(find.text('Turn off'));
+    await _settle(t, 4);
+    expect(one().reminder, isFalse);
+    expect(RoutineStore.instance.reminders, isEmpty);
+    await t.tap(find.text('Remind me'));
+    await _settle(t, 4);
+    expect(one().reminder, isTrue);
+    await t.pump(const Duration(seconds: 5));
+    await _settle(t, 6);
 
     // ── restart: a fresh store reads it back from the phone ──
     await t.pumpWidget(const SizedBox());
@@ -300,12 +335,13 @@ void main() {
     await t.pumpWidget(_app(const MyRoutineScreen()));
     await t.runAsync(() => RoutineStore.instance.start());
     await _settle(t);
-    await _scrollTo(t, find.text('Morning calm'));
     expect(find.text('Morning calm'), findsOneWidget);
-    expect(find.text('${w[2].word} · ${w[0].word} · ${w[1].word}'), findsOneWidget);
+    expect(find.text('Word 1 of 3'), findsOneWidget);
+    expect(find.byKey(const ValueKey('routine-seg-2')), findsOneWidget);
+    expect(find.text('Next ${w[0].word}', findRichText: true), findsOneWidget);
 
     // ── edit: rename and drop the last word ──
-    await t.tap(find.widgetWithText(RoutinePill, 'Edit'));
+    await t.tap(find.byKey(const ValueKey('routine-edit')));
     await _settle(t, 6);
     expect(find.text('Edit routine'), findsOneWidget);
     await t.enterText(find.byKey(const ValueKey('routine-name')), 'Evening calm');
@@ -321,8 +357,13 @@ void main() {
     expect(saved.items.map((i) => i.word), [w[2].word, w[0].word]);
 
     // ── delete, then undo ──
-    await _scrollTo(t, find.text('Evening calm'));
-    await t.tap(find.bySemanticsLabel('Delete Evening calm'));
+    expect(find.text('Evening calm'), findsOneWidget);
+    expect(find.byKey(const ValueKey('routine-seg-2')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('routine-picker')));
+    await _settle(t, 6);
+    await _shot(t, '06c_routine_picker');
+    expect(find.byTooltip('Delete Evening calm'), findsOneWidget);
+    await t.tap(find.byKey(ValueKey('routine-delete-${RoutineStore.instance.routines.single.id}')));
     await _settle(t, 6);
     await t.tap(find.widgetWithText(RoutinePill, 'Delete'));
     await _settle(t, 6);
@@ -336,8 +377,8 @@ void main() {
     // ── Start: the Player plays them in order, each for its minutes ──
     played.clear();
     _playerFontSlack();
-    await _scrollTo(t, find.text('Evening calm'));
-    await t.tap(find.widgetWithText(RoutinePill, 'Start'));
+    expect(find.text('Evening calm'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('routine-start')));
     await _settle(t, 20);
     expect(find.byType(PracticePlayerScreen), findsOneWidget);
     expect(find.textContaining('Evening calm · 1 of 2'), findsOneWidget);
@@ -398,30 +439,51 @@ void main() {
     await _settle(t, 30);
   });
 
-  for (final w in [320.0, 390.0]) {
-    testWidgets('the top banner subtitle is still and whole at $w', (t) async {
+  for (final (w, sc) in [(320.0, 1.0), (360.0, 1.3), (390.0, 1.0)]) {
+    testWidgets('the session page is whole at $w@$sc', (t) async {
       t.view.physicalSize = Size(w, 844);
       t.view.devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = sc;
       addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
+      await t.runAsync(() async {
+        await RoutineStore.instance.debugReset();
+        await RoutineStore.instance.start().timeout(const Duration(seconds: 5), onTimeout: () {});
+        await RoutineStore.instance.save(const Routine(
+          id: 'shot',
+          name: 'Morning calm',
+          items: [
+            RoutineItem(wordKey: 'a', word: 'Shanti', minutes: 3),
+            RoutineItem(wordKey: 'b', word: 'Prakash', minutes: 2),
+            RoutineItem(wordKey: 'c', word: 'Dhara', minutes: 2),
+            RoutineItem(wordKey: 'd', word: 'Ananda', minutes: 1),
+          ],
+          minuteOfDay: 7 * 60 + 30,
+          days: {1, 2, 3, 4, 5},
+        ));
+      });
+      await t.pumpWidget(_app(const MyRoutineScreen()));
+      await _settle(t);
+      expect(t.takeException(), isNull);
+      expect(find.text('Lower body power'), findsNothing);
+      expect(find.text('Word 1 of 4'), findsOneWidget);
+      expect(find.text('Next Prakash', findRichText: true), findsOneWidget);
+      expect(find.text('3 min · 7:30 AM · Weekdays'), findsOneWidget);
+      expect(find.text('5 to go'), findsOneWidget);
+      final start = t.getRect(find.byKey(const ValueKey('routine-start')));
+      expect(start.right, lessThanOrEqualTo(w - 16));
+      expect(start.bottom, lessThanOrEqualTo(844));
+      await _shot(t, '10_session_${w.toInt()}_${(sc * 10).round()}');
+      SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
+      await t.pumpWidget(const SizedBox());
       await t.runAsync(() => RoutineStore.instance.debugReset());
       await t.pumpWidget(_app(const MyRoutineScreen()));
       await t.runAsync(() => RoutineStore.instance.start().timeout(const Duration(seconds: 5), onTimeout: () {}));
       await _settle(t);
-      final sub = find.text('Your words, in your order, at your time');
-      expect(sub, findsOneWidget);
-      final p = t.renderObject<RenderParagraph>(sub);
-      // Line count only means something with real glyph widths (font cache).
-      if (homeFontCache != null) {
-        expect(p.didExceedMaxLines, isFalse, reason: 'fits in two lines');
-        expect(p.size.height, lessThanOrEqualTo(12 * 1.35 * 2 + 1));
-      }
-      expect(p.maxLines, 2);
-      expect(t.getRect(sub).right, lessThanOrEqualTo(w - 16));
-      final before = t.getTopLeft(sub);
-      await t.pump(const Duration(seconds: 3));
-      expect(t.getTopLeft(sub), before, reason: 'does not scroll');
-      await _shot(t, '10_banner_${w.toInt()}');
+      expect(t.takeException(), isNull);
+      expect(find.byKey(const ValueKey('routine-create')), findsOneWidget);
+      await _shot(t, '11_empty_${w.toInt()}_${(sc * 10).round()}');
       await t.pumpWidget(const SizedBox());
       await _settle(t, 30);
     });

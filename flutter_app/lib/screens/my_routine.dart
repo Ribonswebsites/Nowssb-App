@@ -1,21 +1,24 @@
 /// My routine — the user's own practice routines (Flutter surface).
 ///
-/// Same page language as the Player's other pages: round back button and
-/// title, black top banner, black nested action rows, a heading and one
-/// heavy glass panel. Black and white only. A routine is built from the
-/// words this account can open, ordered by dragging, each with its own
-/// minutes, a time of day, days and an optional reminder. Start plays it
-/// in order in the Player.
+/// The main page shows one routine as a live session card: light page,
+/// segmented word bar, segmented gradient minutes ring, stats pill and a
+/// bottom control sheet (reminder tip, minutes / time steppers, edit · Start
+/// · next word). The editor builds a routine from the words this account can
+/// open, ordered by dragging, each with its own minutes, a time of day, days
+/// and an optional reminder. Start plays it in order in the Player.
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/app_haptics.dart';
 import '../data/content.dart';
 import '../data/entitlements.dart';
 import '../data/models.dart';
+import '../data/practice_progress.dart';
 import '../data/word_voice.dart';
 import '../features/routine/routine_store.dart';
 import '../widgets/black_glass_banner.dart';
@@ -87,9 +90,26 @@ class MyRoutineScreen extends StatefulWidget {
   State<MyRoutineScreen> createState() => _MyRoutineScreenState();
 }
 
+// ─── My routine: one routine as a live session card ─────────────────────────
+//
+// Light page in the shape of the reference session screen: round back
+// button, routine title with "Word 1 of N" and a time pill; a segmented word
+// bar ("Next …"); a segmented gradient ring with the minutes; the word name;
+// a stats pill; and a bottom sheet with a tip pill, two steppers (minutes of
+// this word, time of day) and edit / Start / next word.
+
+const _ink = Color(0xFF111114);
+const _muted = Color(0xFF8A8A93);
+const _soft = Color(0xFFF2F2F5);
+const _go = Color(0xFF2FA36B);
+const _ringColors = [Color(0xFFF2C94C), Color(0xFFB6DA62), Color(0xFF5ECB7E), Color(0xFF33BFA7)];
+
+String _clock24(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+
 class _MyRoutineScreenState extends State<MyRoutineScreen> {
   final _store = RoutineStore.instance;
-  final _listKey = GlobalKey();
+  String? _routineId;
+  int _index = 0;
 
   @override
   void initState() {
@@ -98,12 +118,14 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
     unawaited(ContentStore.instance.start());
     _store.addListener(_changed);
     ContentStore.instance.addListener(_changed);
+    PracticeProgress.instance.addListener(_changed);
   }
 
   @override
   void dispose() {
     _store.removeListener(_changed);
     ContentStore.instance.removeListener(_changed);
+    PracticeProgress.instance.removeListener(_changed);
     super.dispose();
   }
 
@@ -111,12 +133,29 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
     if (mounted) setState(() {});
   }
 
+  Routine? get _routine {
+    final list = _store.routines;
+    if (list.isEmpty) return null;
+    return (_routineId == null ? null : _store.byId(_routineId!)) ?? list.first;
+  }
+
   Future<void> _create() async {
     AppHaptics.selection();
+    final before = {for (final r in _store.routines) r.id};
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RoutineEditorScreen()));
+    if (!mounted) return;
+    for (final r in _store.routines) {
+      if (!before.contains(r.id)) {
+        setState(() {
+          _routineId = r.id;
+          _index = 0;
+        });
+      }
+    }
   }
 
   Future<void> _edit(Routine r) async {
+    AppHaptics.selection();
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RoutineEditorScreen(routine: r)));
   }
 
@@ -134,96 +173,1028 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
       ));
   }
 
+  void _stepMinutes(Routine r, int i, int d) {
+    if (r.items.isEmpty) return;
+    final item = r.items[i];
+    final m = (item.minutes + d).clamp(1, 60);
+    if (m == item.minutes) return;
+    AppHaptics.selection();
+    final items = [...r.items];
+    items[i] = item.copyWith(minutes: m);
+    unawaited(_store.save(r.copyWith(items: items)));
+  }
+
+  void _stepTime(Routine r, int d) {
+    AppHaptics.selection();
+    unawaited(_store.save(r.copyWith(minuteOfDay: (r.minuteOfDay + d * 15 + 1440) % 1440)));
+  }
+
+  Future<void> _pickTime(Routine r) async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: r.minuteOfDay ~/ 60, minute: r.minuteOfDay % 60),
+    );
+    if (t == null || !mounted) return;
+    unawaited(_store.save(r.copyWith(minuteOfDay: t.hour * 60 + t.minute)));
+  }
+
+  void _toggleReminder(Routine r) {
+    AppHaptics.selection();
+    final on = !r.reminder;
+    unawaited(_store.save(r.copyWith(reminder: on, days: on && r.days.isEmpty ? const {1, 2, 3, 4, 5, 6, 7} : null)));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(on ? 'Reminder on · ${r.timeLabel}' : 'Reminder off'),
+        behavior: SnackBarBehavior.floating,
+      ));
+  }
+
+  void _next(Routine r) {
+    if (r.items.length < 2) return;
+    AppHaptics.selection();
+    setState(() => _index = (_index + 1) % r.items.length);
+  }
+
+  void _push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+  Future<void> _openPicker() async {
+    AppHaptics.selection();
+    final current = _routine;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => _RoutinePickerSheet(
+        routines: _store.routines,
+        selectedId: current?.id,
+        onSelect: (r) {
+          Navigator.of(ctx).pop();
+          setState(() {
+            _routineId = r.id;
+            _index = 0;
+          });
+        },
+        onDelete: (r) {
+          Navigator.of(ctx).pop();
+          unawaited(_delete(r));
+        },
+        onCreate: () {
+          Navigator.of(ctx).pop();
+          unawaited(_create());
+        },
+        onSounds: () {
+          Navigator.of(ctx).pop();
+          _push(const SoundLibraryScreen());
+        },
+        onStore: () {
+          Navigator.of(ctx).pop();
+          _push(const WordAtelierScreen());
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final routines = _store.routines;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            RoutinePageHeader(
-              title: 'My routine',
-              trailing: routines.isEmpty
-                  ? null
-                  : Text('${routines.length} SAVED',
-                      style: const TextStyle(
-                          color: Color(0x99FFFFFF), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
-            ),
-            Expanded(
-              child: ListView(
-                key: const ValueKey('my-routine-list'),
-                padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + bottom),
+    final r = _routine;
+    final items = r?.items ?? const <RoutineItem>[];
+    final idx = items.isEmpty ? 0 : _index.clamp(0, items.length - 1);
+    final item = items.isEmpty ? null : items[idx];
+    final total = r?.totalMinutes ?? 0;
+    var through = 0;
+    for (var i = 0; i <= idx && i < items.length; i++) {
+      through += items[i].minutes;
+    }
+    final progress = total == 0 ? 0.0 : through / total;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF4F5F7),
+        // The control sheet is the bottom bar, so snack bars float above it
+        // and never cover Start; the page runs on under its round corners.
+        extendBody: true,
+        bottomNavigationBar: r == null
+            ? _ControlSheet(
+                bottom: bottom,
                 children: [
-                  CustomizeBlackBanner(
-                    title: 'Build your\nroutine',
-                    subtitle: 'Your words, in your order, at your time',
-                    scrollSubtitle: false,
-                    onTap: _create,
+                  _TipPill(
+                    text: 'Your words, in your order, at your time.',
+                    action: 'Store',
+                    onAction: () => _push(const WordAtelierScreen()),
                   ),
-                  NestedDarkWrap(
-                    onTap: _create,
-                    child: const RoutineActionRow(
-                      mark: '<path d="M12 5v14M5 12h14"/>',
-                      title: 'Create a routine',
-                      sub: 'Pick words, set the order, the time and the days',
-                    ),
+                  const SizedBox(height: 12),
+                  _ActionRow(
+                    leftIcon: Icons.graphic_eq_rounded,
+                    leftLabel: 'Sound Library',
+                    onLeft: () => _push(const SoundLibraryScreen()),
+                    mainKey: const ValueKey('routine-create'),
+                    mainIcon: Icons.add_rounded,
+                    mainLabel: 'Create your routine',
+                    onMain: _create,
+                    rightIcon: Icons.shopping_bag_outlined,
+                    rightLabel: 'Get more words',
+                    onRight: () => _push(const WordAtelierScreen()),
                   ),
-                  NestedDarkWrap(
-                    onTap: () =>
-                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoundLibraryScreen())),
-                    child: RoutineActionRow(
-                      mark: NwsbMarks.sound,
-                      title: 'Sound Library',
-                      sub: 'Listen to your words before you add them',
-                    ),
+                ],
+              )
+            : _ControlSheet(
+                bottom: bottom,
+                children: [
+                  _TipPill(
+                    key: const ValueKey('routine-reminder-tip'),
+                    text: r.reminder
+                        ? 'Reminder on for ${r.timeLabel}, ${r.daysLabel.toLowerCase()}.'
+                        : 'Practise daily at ${r.timeLabel}?',
+                    action: r.reminder ? 'Turn off' : 'Remind me',
+                    onAction: () => _toggleReminder(r),
                   ),
-                  NestedDarkWrap(
-                    onTap: () =>
-                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WordAtelierScreen())),
-                    child: RoutineActionRow(
-                      mark: NwsbMarks.bag,
-                      title: 'Get more words',
-                      sub: 'Grow your library in the Store',
-                    ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _Stepper(
+                          key: const ValueKey('routine-minutes'),
+                          value: '${item?.minutes ?? 0}',
+                          label: 'Minutes',
+                          onLess: () => _stepMinutes(r, idx, -1),
+                          onMore: () => _stepMinutes(r, idx, 1),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _Stepper(
+                          key: const ValueKey('routine-time-step'),
+                          value: r.timeLabel.split(' ').first,
+                          unit: r.timeLabel.split(' ').last,
+                          label: 'Time',
+                          onLess: () => _stepTime(r, -1),
+                          onMore: () => _stepTime(r, 1),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(4, 10, 4, 12),
-                    child: Text('Your routines',
-                        style: TextStyle(
-                            color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.35)),
-                  ),
-                  KeyedSubtree(
-                    key: _listKey,
-                    child: HeavyGlassPanel(
-                      child: !_store.loaded
-                          ? const SizedBox(height: 120)
-                          : routines.isEmpty
-                              ? _Empty(onCreate: _create)
-                              : Column(
-                                  children: [
-                                    for (final r in routines)
-                                      _RoutineCard(
-                                        routine: r,
-                                        onStart: () => startRoutine(context, r),
-                                        onEdit: () => _edit(r),
-                                        onDelete: () => _delete(r),
-                                      ),
-                                  ],
-                                ),
-                    ),
+                  const SizedBox(height: 10),
+                  _ActionRow(
+                    leftKey: const ValueKey('routine-edit'),
+                    leftIcon: Icons.edit_outlined,
+                    leftLabel: 'Edit routine',
+                    onLeft: () => _edit(r),
+                    mainKey: const ValueKey('routine-start'),
+                    mainIcon: Icons.check_rounded,
+                    mainLabel: 'Start routine',
+                    onMain: () => startRoutine(context, r),
+                    rightKey: const ValueKey('routine-next'),
+                    rightIcon: Icons.skip_next_outlined,
+                    rightLabel: 'Next word',
+                    onRight: items.length < 2 ? null : () => _next(r),
                   ),
                 ],
               ),
+        body: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFF6ECF2), Color(0xFFF5F4F9), Color(0xFFF4F5F7)],
+              stops: [0, 0.45, 1],
             ),
-          ],
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                _SessionHeader(
+                  title: r?.name ?? 'My routine',
+                  sub: r == null
+                      ? 'No routine yet'
+                      : items.isEmpty
+                          ? 'No words yet'
+                          : 'Word ${idx + 1} of ${items.length}',
+                  time: _clock24(r?.minuteOfDay ?? 7 * 60),
+                  onTitle: r == null ? null : _openPicker,
+                  onTime: r == null ? null : () => _pickTime(r),
+                ),
+                if (items.isNotEmpty)
+                  _WordBar(
+                    items: items,
+                    index: idx,
+                    onSelect: (i) {
+                      AppHaptics.selection();
+                      setState(() => _index = i);
+                    },
+                  ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    key: const ValueKey('my-routine-list'),
+                    padding: EdgeInsets.fromLTRB(20, 8, 20, 20 + MediaQuery.paddingOf(context).bottom),
+                    child: Column(
+                      children: [
+                        _MinutesRing(
+                          progress: progress,
+                          segments: total == 0 ? 12 : total,
+                          value: item?.minutes ?? 0,
+                          total: total,
+                          toGo: total - through,
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          item?.word ?? (r == null ? 'Create your routine' : 'Add your words'),
+                          key: const ValueKey('routine-word'),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: _ink,
+                              fontSize: 30,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: -0.6,
+                              height: 1.15),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          r == null
+                              ? 'Pick words, set the order, the time and the days'
+                              : '${item == null ? '' : '${item.minutes} min · '}${r.timeLabel} · ${r.daysLabel}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: _muted, fontSize: 14, height: 1.35),
+                        ),
+                        const SizedBox(height: 20),
+                        _StatsPill(
+                          words: items.length,
+                          streak: PracticeProgress.instance.streak,
+                          minutes: total,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+class _SessionHeader extends StatelessWidget {
+  const _SessionHeader({required this.title, required this.sub, required this.time, this.onTitle, this.onTime});
+  final String title;
+  final String sub;
+  final String time;
+  final VoidCallback? onTitle;
+  final VoidCallback? onTime;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.1,
+        child: SizedBox(
+          height: 72,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned(
+                left: 16,
+                child: Semantics(
+                  button: true,
+                  label: 'Back',
+                  child: _RoundButton(
+                    size: 48,
+                    color: Colors.white,
+                    shadow: true,
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: const Icon(Icons.chevron_left_rounded, color: _ink, size: 24),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 104),
+                child: Semantics(
+                  button: onTitle != null,
+                  label: onTitle == null ? null : 'Switch routine',
+                  child: GestureDetector(
+                    key: const ValueKey('routine-picker'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onTitle,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      color: _ink, fontSize: 19, fontWeight: FontWeight.w500, letterSpacing: -0.3)),
+                            ),
+                            if (onTitle != null) const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: _muted),
+                          ],
+                        ),
+                        const SizedBox(height: 1),
+                        Text(sub,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: _muted, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 16,
+                child: Semantics(
+                  button: onTime != null,
+                  label: 'Routine time $time',
+                  child: GestureDetector(
+                    key: const ValueKey('routine-time'),
+                    onTap: onTime,
+                    child: Container(
+                      height: 40,
+                      padding: const EdgeInsets.symmetric(horizontal: 13),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 12, offset: Offset(0, 3))],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.schedule_rounded, size: 16, color: _ink),
+                          const SizedBox(width: 6),
+                          Text(time,
+                              textScaler: TextScaler.noScaling,
+                              style: const TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _WordBar extends StatelessWidget {
+  const _WordBar({required this.items, required this.index, required this.onSelect});
+  final List<RoutineItem> items;
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = index + 1 < items.length ? items[index + 1].word : null;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(items[index].word,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: _ink, fontSize: 12.5, fontWeight: FontWeight.w500)),
+              ),
+              const SizedBox(width: 12),
+              Flexible(
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: next == null ? 'Last word' : 'Next ', style: const TextStyle(color: _muted)),
+                    if (next != null)
+                      TextSpan(text: next, style: const TextStyle(color: _ink, fontWeight: FontWeight.w600)),
+                  ]),
+                  key: const ValueKey('routine-next-label'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: GestureDetector(
+                    key: ValueKey('routine-seg-$i'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onSelect(i),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Container(
+                        height: 4,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(2),
+                          color: i < index ? _ink : (i > index ? const Color(0xFFDFDFE5) : null),
+                          gradient: i == index
+                              ? const LinearGradient(colors: [
+                                  Color(0xFFF08DB5),
+                                  Color(0xFFF2C94C),
+                                  Color(0xFF5ECB7E),
+                                  Color(0xFF33BFA7),
+                                  _ink,
+                                  _ink,
+                                ], stops: [
+                                  0,
+                                  0.3,
+                                  0.55,
+                                  0.72,
+                                  0.74,
+                                  1
+                                ])
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MinutesRing extends StatelessWidget {
+  const _MinutesRing(
+      {required this.progress, required this.segments, required this.value, required this.total, required this.toGo});
+  final double progress;
+  final int segments;
+  final int value;
+  final int total;
+  final int toGo;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, c) {
+          final size = math.min(c.maxWidth - 40, 268.0);
+          return SizedBox(
+            width: size,
+            height: size,
+            child: CustomPaint(
+              painter: _RingPainter(progress: progress, segments: segments),
+              child: Padding(
+                padding: EdgeInsets.all(size * 0.25),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('MINUTES',
+                          style:
+                              TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 2.4)),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text('$value',
+                              key: const ValueKey('routine-ring-value'),
+                              style: const TextStyle(
+                                  color: _ink,
+                                  fontSize: 84,
+                                  fontWeight: FontWeight.w200,
+                                  height: 1.1,
+                                  letterSpacing: -2)),
+                          const SizedBox(width: 4),
+                          Text('/$total', style: const TextStyle(color: _muted, fontSize: 20)),
+                        ],
+                      ),
+                      Text(total == 0 ? 'No words yet' : (toGo == 0 ? 'Last word' : '$toGo to go'),
+                          style: const TextStyle(color: _go, fontSize: 13, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.progress, required this.segments});
+  final double progress;
+  final int segments;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    canvas.drawCircle(
+        c,
+        r - 1,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0x14000000));
+    final ringR = r - 16;
+    final rect = Rect.fromCircle(center: c, radius: ringR);
+    final n = segments.clamp(8, 24);
+    final seg = 2 * math.pi / n;
+    final gap = math.min(0.2, seg * 0.38);
+    final p = progress.clamp(0.0, 1.0);
+    var done = (p * n).round();
+    if (p > 0 && done == 0) done = 1;
+    final shader = SweepGradient(
+      endAngle: math.max(done * seg, 0.6),
+      colors: _ringColors,
+      transform: const GradientRotation(-math.pi / 2),
+    ).createShader(rect);
+    for (var i = 0; i < n; i++) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 9
+        ..strokeCap = StrokeCap.round;
+      if (i < done) {
+        paint.shader = shader;
+      } else {
+        paint.color = const Color(0xFFD7D7DD);
+      }
+      canvas.drawArc(rect, -math.pi / 2 + i * seg + gap / 2, seg - gap, false, paint);
+    }
+    final innerR = ringR - 24;
+    canvas.drawCircle(
+        c + const Offset(0, 4),
+        innerR,
+        Paint()
+          ..color = const Color(0x12000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14));
+    canvas.drawCircle(c, innerR, Paint()..color = const Color(0xFFFAFAFB));
+    canvas.drawCircle(
+        c,
+        innerR,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = const Color(0x12000000));
+    if (done > 0 && done < n) {
+      final a = -math.pi / 2 + done * seg;
+      final dot = c + Offset(math.cos(a), math.sin(a)) * ringR;
+      canvas.drawCircle(dot, 7.5, Paint()..color = Colors.white);
+      canvas.drawCircle(dot, 5.5, Paint()..color = _ink);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.progress != progress || oldDelegate.segments != segments;
+}
+
+class _StatsPill extends StatelessWidget {
+  const _StatsPill({required this.words, required this.streak, required this.minutes});
+  final int words;
+  final int streak;
+  final int minutes;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: const [BoxShadow(color: Color(0x0D000000), blurRadius: 18, offset: Offset(0, 6))],
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              Expanded(
+                  child: _Stat(
+                      icon: Icons.favorite_border_rounded,
+                      tint: const Color(0xFFE0559B),
+                      value: '$words',
+                      label: words == 1 ? 'word' : 'words')),
+              const VerticalDivider(width: 1, thickness: 1, color: Color(0x14000000)),
+              Expanded(
+                  child: _Stat(
+                      icon: Icons.local_fire_department_outlined,
+                      tint: const Color(0xFFE59A1A),
+                      value: '$streak',
+                      label: 'day streak')),
+              const VerticalDivider(width: 1, thickness: 1, color: Color(0x14000000)),
+              Expanded(
+                  child: _Stat(
+                      icon: Icons.timer_outlined,
+                      tint: const Color(0xFF3D7BE0),
+                      value: '$minutes:00',
+                      label: 'routine time')),
+            ],
+          ),
+        ),
+      );
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.icon, required this.tint, required this.value, required this.label});
+  final IconData icon;
+  final Color tint;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: tint, size: 22),
+              const SizedBox(width: 8),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(value,
+                      style: const TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w700, height: 1.1)),
+                  Text(label, style: const TextStyle(color: _muted, fontSize: 11.5)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _ControlSheet extends StatelessWidget {
+  const _ControlSheet({required this.bottom, required this.children});
+  final double bottom;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: EdgeInsets.fromLTRB(16, 10, 16, 14 + bottom),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          boxShadow: [BoxShadow(color: Color(0x0F000000), blurRadius: 24, offset: Offset(0, -6))],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(color: const Color(0xFFDADAE0), borderRadius: BorderRadius.circular(2)),
+            ),
+            const SizedBox(height: 12),
+            ...children,
+          ],
+        ),
+      );
+}
+
+class _TipPill extends StatelessWidget {
+  const _TipPill({super.key, required this.text, required this.action, required this.onAction});
+  final String text;
+  final String action;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          gradient: const LinearGradient(colors: [Color(0xFFFCE3D8), Color(0xFFF5D5E3), Color(0xFF9FE3D4)]),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            gradient: const LinearGradient(
+              colors: [Color(0xFFFDE8DE), Color(0xFFF8DCE8), Color(0xFFD6D6F2), Color(0xFFA9E6D9)],
+              stops: [0, 0.35, 0.72, 1],
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: const Icon(Icons.auto_awesome_outlined, size: 17, color: _ink),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: _ink, fontSize: 13.5, fontWeight: FontWeight.w500, height: 1.25)),
+              ),
+              const SizedBox(width: 8),
+              Material(
+                color: _ink,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: onAction,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                    child: Text(action,
+                        style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _Stepper extends StatelessWidget {
+  const _Stepper(
+      {super.key, required this.value, this.unit, required this.label, required this.onLess, required this.onMore});
+  final String value;
+  final String? unit;
+  final String label;
+  final VoidCallback onLess;
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 64,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(color: _soft, borderRadius: BorderRadius.circular(28)),
+        child: Row(
+          children: [
+            Semantics(
+              button: true,
+              label: 'Less $label',
+              child: _RoundButton(
+                size: 40,
+                color: Colors.white,
+                onTap: onLess,
+                child: const Icon(Icons.remove_rounded, size: 18, color: _ink),
+              ),
+            ),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(value,
+                            style:
+                                const TextStyle(color: _ink, fontSize: 21, fontWeight: FontWeight.w700, height: 1.1)),
+                        if (unit != null) ...[
+                          const SizedBox(width: 2),
+                          Text(unit!, style: const TextStyle(color: _muted, fontSize: 11)),
+                        ],
+                      ],
+                    ),
+                    Text(label, style: const TextStyle(color: _muted, fontSize: 11.5)),
+                  ],
+                ),
+              ),
+            ),
+            Semantics(
+              button: true,
+              label: 'More $label',
+              child: _RoundButton(
+                size: 40,
+                color: _ink,
+                onTap: onMore,
+                child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({
+    this.leftKey,
+    required this.leftIcon,
+    required this.leftLabel,
+    required this.onLeft,
+    required this.mainKey,
+    required this.mainIcon,
+    required this.mainLabel,
+    required this.onMain,
+    this.rightKey,
+    required this.rightIcon,
+    required this.rightLabel,
+    required this.onRight,
+  });
+  final Key? leftKey;
+  final IconData leftIcon;
+  final String leftLabel;
+  final VoidCallback? onLeft;
+  final Key mainKey;
+  final IconData mainIcon;
+  final String mainLabel;
+  final VoidCallback onMain;
+  final Key? rightKey;
+  final IconData rightIcon;
+  final String rightLabel;
+  final VoidCallback? onRight;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Semantics(
+            button: true,
+            label: leftLabel,
+            child: _RoundButton(
+              key: leftKey,
+              size: 56,
+              color: _soft,
+              onTap: onLeft,
+              child: Icon(leftIcon, size: 22, color: _ink),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Material(
+              key: mainKey,
+              color: _ink,
+              shape: const StadiumBorder(),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: onMain,
+                child: SizedBox(
+                  height: 56,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(mainIcon, size: 20, color: Colors.white),
+                          const SizedBox(width: 10),
+                          Text(mainLabel,
+                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Semantics(
+            button: true,
+            label: rightLabel,
+            child: Opacity(
+              opacity: onRight == null ? 0.4 : 1,
+              child: _RoundButton(
+                key: rightKey,
+                size: 56,
+                color: _soft,
+                onTap: onRight,
+                child: Icon(rightIcon, size: 24, color: _ink),
+              ),
+            ),
+          ),
+        ],
+      );
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton(
+      {super.key, required this.size, required this.color, required this.child, this.onTap, this.shadow = false});
+  final double size;
+  final Color color;
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool shadow;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: shadow ? const [BoxShadow(color: Color(0x12000000), blurRadius: 12, offset: Offset(0, 3))] : null,
+        ),
+        child: Material(
+          color: color,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(width: size, height: size, child: Center(child: child)),
+          ),
+        ),
+      );
+}
+
+class _RoutinePickerSheet extends StatelessWidget {
+  const _RoutinePickerSheet({
+    required this.routines,
+    required this.selectedId,
+    required this.onSelect,
+    required this.onDelete,
+    required this.onCreate,
+    required this.onSounds,
+    required this.onStore,
+  });
+  final List<Routine> routines;
+  final String? selectedId;
+  final ValueChanged<Routine> onSelect;
+  final ValueChanged<Routine> onDelete;
+  final VoidCallback onCreate;
+  final VoidCallback onSounds;
+  final VoidCallback onStore;
+
+  Widget _row(IconData icon, String title, String sub, VoidCallback onTap, {Widget? trailing}) => InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(color: _soft, shape: BoxShape.circle),
+                child: Icon(icon, size: 19, color: _ink),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: _ink, fontSize: 15, fontWeight: FontWeight.w600)),
+                    Text(sub,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: _muted, fontSize: 12.5)),
+                  ],
+                ),
+              ),
+              if (trailing != null) trailing,
+            ],
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(color: const Color(0xFFDADAE0), borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(8, 14, 8, 6),
+                  child: Text('Your routines',
+                      style: TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
+                ),
+                for (final r in routines)
+                  _row(
+                    r.id == selectedId ? Icons.check_rounded : Icons.event_repeat_rounded,
+                    r.name,
+                    '${r.items.length} word${r.items.length == 1 ? '' : 's'} · ${r.timeLabel} · ${r.daysLabel}',
+                    () => onSelect(r),
+                    trailing: IconButton(
+                      key: ValueKey('routine-delete-${r.id}'),
+                      tooltip: 'Delete ${r.name}',
+                      onPressed: () => onDelete(r),
+                      icon: const Icon(Icons.delete_outline_rounded, color: _muted, size: 21),
+                    ),
+                  ),
+                const Divider(height: 18, color: Color(0x14000000)),
+                _row(Icons.add_rounded, 'Create a routine', 'Pick words, set the order, the time and the days',
+                    onCreate),
+                _row(Icons.graphic_eq_rounded, 'Sound Library', 'Listen to your words before you add them', onSounds),
+                _row(Icons.shopping_bag_outlined, 'Get more words', 'Grow your library in the Store', onStore),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 Future<bool?> confirmDeleteRoutine(BuildContext context, Routine r) => showModalBottomSheet<bool>(
@@ -259,111 +1230,6 @@ Future<bool?> confirmDeleteRoutine(BuildContext context, Routine r) => showModal
         ),
       ),
     );
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.onCreate});
-  final VoidCallback onCreate;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 6),
-        child: Column(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0x38FFFFFF)),
-              ),
-              alignment: Alignment.center,
-              child: const NwsbIcon(kRoutineMark, size: 24, color: Colors.white),
-            ),
-            const SizedBox(height: 14),
-            const Text('Create your routine',
-                style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
-            const Text(
-              'Choose the words you practise, put them in order and pick the time and days. Start plays them one after another in the Player.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, height: 1.45),
-            ),
-            const SizedBox(height: 16),
-            RoutinePill(label: 'Create your routine', onTap: onCreate),
-          ],
-        ),
-      );
-}
-
-class _RoutineCard extends StatelessWidget {
-  const _RoutineCard({required this.routine, required this.onStart, required this.onEdit, required this.onDelete});
-  final Routine routine;
-  final VoidCallback onStart;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = routine;
-    final words = r.items.map((i) => i.word).join(' · ');
-    return NestedDarkWrap(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const RoutineIconBox(mark: kRoutineMark),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(r.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 2),
-                    Text('${r.timeLabel} · ${r.daysLabel}',
-                        style: const TextStyle(color: Color(0x8CFFFFFF), fontSize: 11.5, height: 1.35)),
-                  ],
-                ),
-              ),
-              if (r.reminder)
-                const Padding(
-                  padding: EdgeInsets.only(left: 8),
-                  child: NwsbIcon(NwsbMarks.bell, size: 16, color: Color(0xB8FFFFFF)),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(words,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600, height: 1.4)),
-          const SizedBox(height: 4),
-          Text('${r.items.length} word${r.items.length == 1 ? '' : 's'} · ${r.totalMinutes} min',
-              style: const TextStyle(color: Color(0x73FFFFFF), fontSize: 11)),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(flex: 3, child: RoutinePill(label: 'Start', icon: Icons.play_arrow_rounded, onTap: onStart)),
-              const SizedBox(width: 8),
-              Expanded(flex: 2, child: RoutinePill(label: 'Edit', outline: true, onTap: onEdit)),
-              const SizedBox(width: 8),
-              Semantics(
-                button: true,
-                label: 'Delete ${r.name}',
-                child: RoutineRoundButton(icon: Icons.delete_outline_rounded, onTap: onDelete),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 // ─── Editor ─────────────────────────────────────────────────────────────────
 
