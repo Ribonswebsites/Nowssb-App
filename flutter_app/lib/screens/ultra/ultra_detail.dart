@@ -88,11 +88,16 @@ class UltraDetailFrame extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Expanded(
-                          child: Text(title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: uText(19, FontWeight.w700,
-                                  color: Colors.white)),
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: uText(
+                              19,
+                              FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                         if (trailing != null) trailing!,
                       ],
@@ -107,7 +112,11 @@ class UltraDetailFrame extends StatelessWidget {
                   if (bottom != null)
                     Padding(
                       padding: EdgeInsets.fromLTRB(
-                          16, 8, 16, 14 + MediaQuery.paddingOf(context).bottom),
+                        16,
+                        8,
+                        16,
+                        14 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       child: bottom!,
                     ),
                 ],
@@ -128,9 +137,10 @@ class _W {
   static const tag = Color(0xFFF8E9A6); // "Dish of the day" pill
   static const tagInk = Color(0xFF2B2716);
   static const outline = Color(0xFFE3E3E8);
-  static const card = Color(0xFF0C0C0E); // black bottom card
-  static const tile = Color(0xFF1C1C20);
-  static const tileLine = Color(0xFF2A2A30);
+  static const tile = Color(
+    0xFF000000,
+  ); // pure-black boxes inside the glass card
+  static const tileLine = Color(0x1FFFFFFF); // white hairline, alpha 0.12
   static const dial = Color(0xFF2B2B30);
   static const yellow = Color(0xFFF3D77A);
   static const blue = Color(0xFFA9C4E6);
@@ -225,8 +235,10 @@ class _Circle extends StatelessWidget {
                     right: -2,
                     top: -2,
                     child: Container(
-                      constraints:
-                          const BoxConstraints(minWidth: 18, minHeight: 18),
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 18,
+                      ),
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
@@ -234,9 +246,10 @@ class _Circle extends StatelessWidget {
                         borderRadius: BorderRadius.circular(9),
                         border: Border.all(color: Colors.white, width: 1.5),
                       ),
-                      child: Text(badge > 9 ? '9+' : '$badge',
-                          style:
-                              uText(9.5, FontWeight.w700, color: Colors.white)),
+                      child: Text(
+                        badge > 9 ? '9+' : '$badge',
+                        style: uText(9.5, FontWeight.w700, color: Colors.white),
+                      ),
                     ),
                   ),
               ],
@@ -278,8 +291,11 @@ class _Header extends StatelessWidget {
                     border: Border.all(color: _W.outline, width: 1.2),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(Icons.arrow_back_rounded,
-                      size: 20, color: U.ink),
+                  child: const Icon(
+                    Icons.arrow_back_rounded,
+                    size: 20,
+                    color: U.ink,
+                  ),
                 ),
               ),
             ),
@@ -289,10 +305,11 @@ class _Header extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text('NowssB',
-                  maxLines: 1,
-                  style:
-                      uText(20, FontWeight.w600, spacing: -0.2, color: U.ink)),
+              child: Text(
+                'NowssB',
+                maxLines: 1,
+                style: uText(20, FontWeight.w600, spacing: -0.2, color: U.ink),
+              ),
             ),
           ),
           const Spacer(),
@@ -329,175 +346,203 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final w = box.maxWidth;
-      final h = (w * 1.16).clamp(380.0, 560.0);
-      return Stack(
-        children: [
-          // Full-bleed photo, running behind the black card to its bottom.
-          Positioned(
-            left: 0,
-            right: 0,
-            top: h * 0.30,
-            bottom: 0,
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (r) => const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x00000000),
-                  Color(0xFF000000),
-                  Color(0xFF000000)
-                ],
-                stops: [0, 0.22, 1],
-              ).createShader(r),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = box.maxWidth;
+        final h = (w * 1.16).clamp(380.0, 560.0);
+        return Stack(
+          children: [
+            // Full-bleed photo, running behind the black card to its bottom.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: h * 0.30,
+              bottom: 0,
               child: ShaderMask(
                 blendMode: BlendMode.dstIn,
                 shaderCallback: (r) => const LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [Color(0x33000000), Color(0xFF000000)],
-                  stops: [0, 0.34],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x00000000),
+                    Color(0xFF000000),
+                    Color(0xFF000000),
+                  ],
+                  stops: [0, 0.22, 1],
                 ).createShader(r),
-                child: UImage(photo, word: word),
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [Color(0x33000000), Color(0xFF000000)],
+                    stops: [0, 0.34],
+                  ).createShader(r),
+                  child: UImage(photo, word: word),
+                ),
               ),
             ),
-          ),
-          Column(
-            children: [
-              SizedBox(
-                height: h,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // Ringed hotspots on the photo.
-                    for (final p in const [
-                      (0.70, 0.52),
-                      (0.46, 0.80),
-                      (0.80, 0.92)
-                    ])
+            Column(
+              children: [
+                SizedBox(
+                  height: h,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // Ringed hotspots on the photo.
+                      for (final p in const [
+                        (0.70, 0.52),
+                        (0.46, 0.80),
+                        (0.80, 0.92),
+                      ])
+                        Positioned(
+                          left: w * p.$1 - 15,
+                          top: h * p.$2 - 15,
+                          child: const IgnorePointer(child: _Hotspot()),
+                        ),
+                      // Title block.
                       Positioned(
-                        left: w * p.$1 - 15,
-                        top: h * p.$2 - 15,
-                        child: const IgnorePointer(child: _Hotspot()),
-                      ),
-                    // Title block.
-                    Positioned(
-                      left: 20,
-                      right: 20,
-                      top: 18,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            key: const ValueKey('ultra-word-tag'),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: _W.tag,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(tag,
+                        left: 20,
+                        right: 20,
+                        top: 18,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              key: const ValueKey('ultra-word-tag'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _W.tag,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                tag,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: uText(13.5, FontWeight.w500,
-                                    color: _W.tagInk)),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(title,
-                              key: const ValueKey('ultra-word-title'),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: uText(36, FontWeight.w400,
-                                  height: 1.04, spacing: -0.6)),
-                          const SizedBox(height: 10),
-                          ClipRRect(
-                            key: const ValueKey('ultra-word-tab-glass'),
-                            borderRadius: BorderRadius.circular(20),
-                            child: BackdropFilter(
-                              filter: ui.ImageFilter.blur(
-                                  sigmaX: 16, sigmaY: 16),
-                              child: Container(
-                                padding: const EdgeInsets.all(5),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.62),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: const Color(0xFF17171C)
-                                        .withValues(alpha: 0.08),
-                                    width: 1,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.05),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
-                                  children: [
-                                    for (final ch in chips)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 5),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.78),
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          border: Border.all(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.85),
-                                            width: 1,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(ch.$1,
-                                                size: 14,
-                                                color:
-                                                    const Color(0xFFE2B33C)),
-                                            const SizedBox(width: 4),
-                                            Text(ch.$2,
-                                                maxLines: 1,
-                                                style: uText(
-                                                    12.5, FontWeight.w500,
-                                                    color: U.ink2)),
-                                          ],
-                                        ),
-                                      ),
-                                  ],
+                                style: uText(
+                                  13.5,
+                                  FontWeight.w500,
+                                  color: _W.tagInk,
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 12),
+                            Text(
+                              title,
+                              key: const ValueKey('ultra-word-title'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: uText(
+                                36,
+                                FontWeight.w400,
+                                height: 1.04,
+                                spacing: -0.6,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              key: const ValueKey('ultra-word-tab-glass'),
+                              borderRadius: BorderRadius.circular(20),
+                              child: BackdropFilter(
+                                filter: ui.ImageFilter.blur(
+                                  sigmaX: 16,
+                                  sigmaY: 16,
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.62),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: const Color(0xFF17171C)
+                                          .withValues(alpha: 0.08),
+                                      width: 1,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.05,
+                                        ),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: [
+                                      for (final ch in chips)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 5,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.78,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              15,
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.85,
+                                              ),
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                ch.$1,
+                                                size: 14,
+                                                color: const Color(0xFFE2B33C),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                ch.$2,
+                                                maxLines: 1,
+                                                style: uText(
+                                                  12.5,
+                                                  FontWeight.w500,
+                                                  color: U.ink2,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    // Frosted glass chip.
-                    Positioned(
-                      left: 14,
-                      top: h * 0.60,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: w * 0.62),
-                        child: _GlassChip(title: glassTitle, sub: glassSub),
+                      // Frosted glass chip.
+                      Positioned(
+                        left: 14,
+                        top: h * 0.60,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: w * 0.62),
+                          child: _GlassChip(title: glassTitle, sub: glassSub),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              card,
-            ],
-          ),
-        ],
-      );
-    });
+                card,
+              ],
+            ),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -511,15 +556,19 @@ class _Hotspot extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Colors.white.withValues(alpha: 0.18),
-        border:
-            Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1.4),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.9),
+          width: 1.4,
+        ),
       ),
       alignment: Alignment.center,
       child: Container(
         width: 7,
         height: 7,
-        decoration:
-            const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
       ),
     );
   }
@@ -541,10 +590,12 @@ class _GlassChip extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(6, 6, 18, 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            gradient: LinearGradient(colors: [
-              const Color(0xFF3A3A40).withValues(alpha: 0.56),
-              const Color(0xFF8A8A92).withValues(alpha: 0.26),
-            ]),
+            gradient: LinearGradient(
+              colors: [
+                const Color(0xFF3A3A40).withValues(alpha: 0.56),
+                const Color(0xFF8A8A92).withValues(alpha: 0.26),
+              ],
+            ),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.36),
               width: 1,
@@ -557,10 +608,15 @@ class _GlassChip extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: const BoxDecoration(
-                    color: Colors.white, shape: BoxShape.circle),
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.graphic_eq_rounded,
-                    size: 20, color: U.ink),
+                child: const Icon(
+                  Icons.graphic_eq_rounded,
+                  size: 20,
+                  color: U.ink,
+                ),
               ),
               const SizedBox(width: 10),
               Flexible(
@@ -568,15 +624,22 @@ class _GlassChip extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: uText(14, FontWeight.w600, color: Colors.white)),
-                    Text(sub,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: uText(12, FontWeight.w400,
-                            color: Colors.white.withValues(alpha: 0.72))),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(14, FontWeight.w600, color: Colors.white),
+                    ),
+                    Text(
+                      sub,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(
+                        12,
+                        FontWeight.w400,
+                        color: Colors.white.withValues(alpha: 0.72),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -610,6 +673,7 @@ class _DialTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
+        key: const ValueKey('ultra-word-tile'),
         padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
         decoration: BoxDecoration(
           color: _W.tile,
@@ -621,15 +685,19 @@ class _DialTile extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text.rich(
-                TextSpan(children: [
-                  TextSpan(
-                      text: value,
-                      style: uText(26, FontWeight.w400, color: Colors.white)),
-                  if (suffix.isNotEmpty)
+                TextSpan(
+                  children: [
                     TextSpan(
+                      text: value,
+                      style: uText(26, FontWeight.w400, color: Colors.white),
+                    ),
+                    if (suffix.isNotEmpty)
+                      TextSpan(
                         text: suffix,
-                        style: uText(15, FontWeight.w400, color: Colors.white)),
-                ]),
+                        style: uText(15, FontWeight.w400, color: Colors.white),
+                      ),
+                  ],
+                ),
                 maxLines: 1,
               ),
             ),
@@ -639,17 +707,23 @@ class _DialTile extends StatelessWidget {
               height: 92,
               child: CustomPaint(
                 painter: _DialPainter(
-                    fraction: fraction.clamp(0.0, 1.0),
-                    color: color,
-                    segments: segments),
+                  fraction: fraction.clamp(0.0, 1.0),
+                  color: color,
+                  segments: segments,
+                ),
               ),
             ),
             const SizedBox(height: 10),
-            Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: uText(13.5, FontWeight.w400,
-                    color: Colors.white.withValues(alpha: 0.82))),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: uText(
+                13.5,
+                FontWeight.w400,
+                color: Colors.white.withValues(alpha: 0.82),
+              ),
+            ),
           ],
         ),
       ),
@@ -658,8 +732,11 @@ class _DialTile extends StatelessWidget {
 }
 
 class _DialPainter extends CustomPainter {
-  _DialPainter(
-      {required this.fraction, required this.color, this.segments = 0});
+  _DialPainter({
+    required this.fraction,
+    required this.color,
+    this.segments = 0,
+  });
   final double fraction;
   final Color color;
   final int segments;
@@ -689,8 +766,13 @@ class _DialPainter extends CustomPainter {
       }
     }
     if (fraction > 0) {
-      canvas.drawArc(Rect.fromCircle(center: c, radius: inner), -math.pi / 2,
-          math.pi * 2 * fraction, true, Paint()..color = color);
+      canvas.drawArc(
+        Rect.fromCircle(center: c, radius: inner),
+        -math.pi / 2,
+        math.pi * 2 * fraction,
+        true,
+        Paint()..color = color,
+      );
     }
     if (segments > 1) {
       final sep = Paint()
@@ -738,60 +820,97 @@ class _BlackCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const radius = BorderRadius.all(Radius.circular(34));
     return Container(
       key: const ValueKey('ultra-word-card'),
       margin: const EdgeInsets.symmetric(horizontal: 12),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      decoration: BoxDecoration(
-        color: _W.card,
-        borderRadius: BorderRadius.circular(34),
-        boxShadow: const [
+      decoration: const BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
           BoxShadow(
-              color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 10)),
+            color: Color(0x2E000000),
+            blurRadius: 30,
+            offset: Offset(0, 12),
+          ),
         ],
       ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border:
-                      Border.all(color: const Color(0xFF4A4A52), width: 1.2),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          key: const ValueKey('ultra-word-card-glass'),
+          filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              // Frosted smoke glass: the photo blurs through it.
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.30),
+                  const Color(0xFF8E8E96).withValues(alpha: 0.26),
+                  const Color(0xFF2A2A30).withValues(alpha: 0.34),
+                ],
+                stops: const [0.0, 0.45, 1.0],
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.45),
+                width: 1,
+              ),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.55),
+                          width: 1.2,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(icon, size: 20, color: Colors.white),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: uText(17, FontWeight.w500, color: Colors.white),
+                      ),
+                    ),
+                    _Circle(
+                      widgetKey: const ValueKey('ultra-word-arrow'),
+                      icon: Icons.arrow_outward_rounded,
+                      tooltip: arrowTooltip,
+                      onTap: onArrow,
+                      size: 46,
+                    ),
+                  ],
                 ),
-                alignment: Alignment.center,
-                child: Icon(icon, size: 20, color: Colors.white),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: uText(17, FontWeight.w500, color: Colors.white)),
-              ),
-              _Circle(
-                widgetKey: const ValueKey('ultra-word-arrow'),
-                icon: Icons.arrow_outward_rounded,
-                tooltip: arrowTooltip,
-                onTap: onArrow,
-                size: 46,
-              ),
-            ],
+                const SizedBox(height: 14),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: tiles,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(flex: 11, child: primary),
+                    const SizedBox(width: 10),
+                    Expanded(flex: 9, child: secondary),
+                  ],
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 14),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: tiles),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(flex: 11, child: primary),
-              const SizedBox(width: 10),
-              Expanded(flex: 9, child: secondary),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -814,12 +933,15 @@ class _InfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title.toUpperCase(),
-              style:
-                  uText(11.5, FontWeight.w600, color: U.muted, spacing: 0.8)),
+          Text(
+            title.toUpperCase(),
+            style: uText(11.5, FontWeight.w600, color: U.muted, spacing: 0.8),
+          ),
           const SizedBox(height: 6),
-          Text(body,
-              style: uText(15, FontWeight.w400, color: U.ink, height: 1.45)),
+          Text(
+            body,
+            style: uText(15, FontWeight.w400, color: U.ink, height: 1.45),
+          ),
         ],
       ),
     );
@@ -896,13 +1018,13 @@ class _ListenCircleState extends State<_ListenCircle> {
 
   @override
   Widget build(BuildContext context) => _Circle(
-        widgetKey: const ValueKey('ultra-word-listen'),
-        icon: _playing ? Icons.stop_rounded : Icons.headphones_rounded,
-        tooltip: _playing ? 'Stop' : 'Listen',
-        fill: U.ink,
-        ink: Colors.white,
-        onTap: _toggle,
-      );
+    widgetKey: const ValueKey('ultra-word-listen'),
+    icon: _playing ? Icons.stop_rounded : Icons.headphones_rounded,
+    tooltip: _playing ? 'Stop' : 'Listen',
+    fill: U.ink,
+    ink: Colors.white,
+    onTap: _toggle,
+  );
 }
 
 // ───────────────────────────── Word detail ─────────────────────────────
@@ -938,8 +1060,10 @@ class UltraWordDetail extends StatelessWidget {
     final stages = w.stages.isNotEmpty ? w.stages.length : 3;
 
     return ListenableBuilder(
-      listenable:
-          Listenable.merge([CartBag.instance, PracticeProgress.instance]),
+      listenable: Listenable.merge([
+        CartBag.instance,
+        PracticeProgress.instance,
+      ]),
       builder: (context, _) {
         final saved = CartBag.instance.inWish(saveId);
         // Real practice numbers for the dial tiles.
@@ -972,14 +1096,16 @@ class UltraWordDetail extends StatelessWidget {
                 if (saved) {
                   CartBag.instance.removeWishlist(saveId);
                 } else {
-                  CartBag.instance.addWishlist(BagItem(
-                    id: saveId,
-                    title: w.word,
-                    subtitle: w.origin,
-                    image: photo,
-                    price: w.price,
-                    kind: 'Word',
-                  ));
+                  CartBag.instance.addWishlist(
+                    BagItem(
+                      id: saveId,
+                      title: w.word,
+                      subtitle: w.origin,
+                      image: photo,
+                      price: w.price,
+                      kind: 'Word',
+                    ),
+                  );
                 }
               },
             ),
@@ -989,12 +1115,11 @@ class UltraWordDetail extends StatelessWidget {
             word: w.word,
             tag: open ? 'Your word' : 'Locked word',
             title: w.word,
-            chips: [
-              (Icons.graphic_eq_rounded, '$stages stages'),
-            ],
+            chips: [(Icons.graphic_eq_rounded, '$stages stages')],
             glassTitle: w.origin.isNotEmpty ? w.origin : 'Natural origin',
-            glassSub:
-                w.phonetic.isNotEmpty ? w.phonetic : 'Listen and practise',
+            glassSub: w.phonetic.isNotEmpty
+                ? w.phonetic
+                : 'Listen and practise',
             card: _BlackCard(
               title: 'Practice status',
               icon: Icons.insights_rounded,
@@ -1034,8 +1159,7 @@ class UltraWordDetail extends StatelessWidget {
             if (!open)
               const _InfoCard(
                 title: 'Locked',
-                body:
-                    'Recordings, video and meaning open when you own the word or have a plan.',
+                body: 'Recordings, video and meaning open when you own the word or have a plan.',
               ),
             if (w.deva.isNotEmpty) _InfoCard(title: 'Written as', body: w.deva),
             if (w.description.isNotEmpty)
@@ -1094,8 +1218,8 @@ class UltraProductDetail extends StatelessWidget {
         final priceText = price <= 0 ? 'Free' : (open ? 'Owned' : inr(price));
         final listenWord =
             (libWord != null && open && WordVoice.hasVoice(libWord))
-                ? libWord
-                : null;
+            ? libWord
+            : null;
         void toggleSave() {
           if (wished) {
             CartBag.instance.removeWishlist(itemId);
@@ -1186,8 +1310,8 @@ class UltraProductDetail extends StatelessWidget {
                 onTap: open
                     ? () => Navigator.of(context).maybePop()
                     : inCart
-                        ? () => _push(context, const CartPage())
-                        : onAddToCart,
+                    ? () => _push(context, const CartPage())
+                    : onAddToCart,
               ),
             ),
           ),

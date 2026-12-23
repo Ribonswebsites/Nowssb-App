@@ -78,6 +78,39 @@ Widget _storePage(RmWordEntry e) => StoreProductPage(
       highlights: const ['3 stages, voice only or with music'],
     );
 
+/// "What you get" / status card is frosted glass; both boxes inside are pure black.
+void _expectGlassCardBlackTiles(WidgetTester t) {
+  final card = find.byKey(const ValueKey('ultra-word-card'));
+  final glass = find.byKey(const ValueKey('ultra-word-card-glass'));
+  expect(glass, findsOneWidget);
+  expect(find.descendant(of: card, matching: find.byType(ClipRRect)),
+      findsWidgets);
+  final bf = t.widget<BackdropFilter>(glass);
+  expect(bf.filter, isNotNull);
+  // Glass fill is a translucent gradient, never a solid opaque colour.
+  final fill = t
+      .widgetList<Container>(
+          find.descendant(of: glass, matching: find.byType(Container)))
+      .first;
+  final deco = fill.decoration! as BoxDecoration;
+  expect(deco.color, isNull);
+  expect(deco.gradient, isA<LinearGradient>());
+  for (final c in (deco.gradient! as LinearGradient).colors) {
+    expect(c.a, lessThan(0.6));
+  }
+  final border = deco.border! as Border;
+  expect(border.top.width, 1);
+  final tiles = find.byKey(const ValueKey('ultra-word-tile'));
+  expect(tiles, findsNWidgets(2));
+  for (final tile in t.widgetList<Container>(tiles)) {
+    final d = tile.decoration! as BoxDecoration;
+    expect(d.color, const Color(0xFF000000));
+    final line = (d.border! as Border).top.color;
+    expect(line.r, 1.0);
+    expect(line.a, closeTo(0.12, 0.01));
+  }
+}
+
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -144,6 +177,7 @@ void main() {
     expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
     expect(find.textContaining('Google Play'), findsNothing);
     expect(find.textContaining('Apple'), findsNothing);
+    _expectGlassCardBlackTiles(t);
     await _cap(t, '01_owned_word');
 
     await t.tap(find.byKey(const ValueKey('ultra-word-save')));
@@ -168,6 +202,7 @@ void main() {
     expect(find.text('What you get'), findsOneWidget);
     expect(find.textContaining('Google Play'), findsNothing);
     expect(find.textContaining('Apple'), findsNothing);
+    _expectGlassCardBlackTiles(t);
     await _cap(t, '03_store_word');
 
     await t.tap(find.byKey(const ValueKey('ultra-word-save')));
