@@ -13,6 +13,7 @@ library;
 
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -303,27 +304,123 @@ class _AvatarDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initial = name.trim().isEmpty ? '' : name.trim()[0].toUpperCase();
+    const size = 46.0;
     return Container(
       key: const ValueKey('earn-avatar'),
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
+      width: size,
+      height: size,
+      padding: const EdgeInsets.all(2.5),
+      decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFFD5E6D2),
-        border: Border.all(color: Colors.white, width: 2),
-        image: photo.isEmpty ? null : DecorationImage(image: NetworkImage(photo), fit: BoxFit.cover),
+        // soft white glass ring
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFE9F0E8)]),
+        boxShadow: [
+          BoxShadow(color: Color(0x1A1E4A26), blurRadius: 14, offset: Offset(0, 6), spreadRadius: -2),
+          BoxShadow(color: Color(0x0F000000), blurRadius: 3, offset: Offset(0, 1)),
+        ],
       ),
-      child: photo.isNotEmpty
-          ? null
-          : initial.isEmpty
-              ? const Icon(Icons.admin_panel_settings_outlined, size: 20, color: kEarnPillInk)
-              : Text(initial, style: _t(16, FontWeight.w500, kEarnPillInk)),
+      child: ClipOval(
+        child: photo.isNotEmpty ? Image.network(photo, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _AdminFace(initial: initial)) : _AdminFace(initial: initial),
+      ),
     );
   }
 }
 
-/// Soft white circle button (top bar and the round action).
+/// No photo: a full sage-to-forest disc with a monogram (or a portrait
+/// silhouette), inner gloss and a small verified-admin badge.
+class _AdminFace extends StatelessWidget {
+  const _AdminFace({required this.initial});
+  final String initial;
+  @override
+  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(-0.35, -0.45),
+              radius: 1.05,
+              colors: [Color(0xFFB9DDA8), Color(0xFF5FA25E), Color(0xFF235F33)],
+              stops: [0, 0.55, 1],
+            ),
+          ),
+        ),
+        if (initial.isNotEmpty)
+          Center(child: Text(initial, style: _t(18, FontWeight.w600, Colors.white, height: 1)))
+        else
+          const Align(
+            alignment: Alignment(0, 1.25),
+            child: Icon(Icons.person_rounded, size: 40, color: Color(0xF2FFFFFF)),
+          ),
+        // inner gloss on the upper half
+        const Align(
+          alignment: Alignment.topCenter,
+          child: FractionallySizedBox(
+            heightFactor: 0.55,
+            widthFactor: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x55FFFFFF), Color(0x00FFFFFF)]),
+              ),
+            ),
+          ),
+        ),
+        const CustomPaint(painter: _RimPainter(top: Color(0x99FFFFFF), bottom: Color(0x00FFFFFF), circle: true, width: 1)),
+      ]);
+}
+
+/// A rounded-rect (or circle) inner rim: bright on top, fading down the
+/// sides — the specular edge of thick glass.
+class _RimPainter extends CustomPainter {
+  const _RimPainter({required this.top, required this.bottom, this.radius = 0, this.width = 1, this.circle = false, this.fadeAt = 0.55});
+  final Color top;
+  final Color bottom;
+  final double radius;
+  final double width;
+  final bool circle;
+  final double fadeAt;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = (Offset.zero & size).deflate(width / 2);
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom], stops: [0, fadeAt]).createShader(Offset.zero & size);
+    if (circle) {
+      canvas.drawOval(r, p);
+    } else {
+      canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(math.max(0, radius - width / 2))), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RimPainter o) => o.top != top || o.bottom != bottom || o.radius != radius || o.width != width || o.circle != circle;
+}
+
+/// Very faint deterministic speckle: the grain of real frosted glass.
+class _FrostGrain extends CustomPainter {
+  const _FrostGrain({this.alpha = 0.035});
+  final double alpha;
+  @override
+  void paint(Canvas canvas, Size size) {
+    var seed = 0x2545F491;
+    double next() {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    }
+
+    final light = Paint()..color = Colors.white.withValues(alpha: alpha);
+    final dark = Paint()..color = Colors.black.withValues(alpha: alpha * 0.7);
+    final n = (size.width * size.height / 70).round();
+    for (var i = 0; i < n; i++) {
+      final o = Offset(next() * size.width, next() * size.height);
+      canvas.drawRect(Rect.fromLTWH(o.dx, o.dy, 1, 1), i.isEven ? light : dark);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FrostGrain o) => o.alpha != alpha;
+}
+
+/// Soft elevated frosted-glass disc (top bar and the round action).
 class _Circle extends StatelessWidget {
   const _Circle({super.key, required this.icon, required this.tip, this.onTap, this.size = 48, this.dot = false, this.iconColor = const Color(0xFF263028)});
   final IconData icon;
@@ -338,35 +435,54 @@ class _Circle extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: kEarnCircle,
-            border: Border.all(color: kEarnCircleEdge),
-            boxShadow: _softShadow,
+            boxShadow: [
+              BoxShadow(color: Color(0x141E3A22), blurRadius: 22, offset: Offset(0, 10), spreadRadius: -4),
+              BoxShadow(color: Color(0x0D000000), blurRadius: 5, offset: Offset(0, 2)),
+            ],
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onTap == null ? null : () => onTap!(),
-              child: Stack(alignment: Alignment.center, children: [
-                Icon(icon, size: size * 0.42, color: iconColor),
-                if (dot)
-                  Positioned(
-                    top: size * 0.24,
-                    right: size * 0.26,
-                    child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF3FA34D), shape: BoxShape.circle)),
+          child: ClipOval(
+            child: Stack(fit: StackFit.expand, children: [
+              BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xF7FFFFFF), Color(0xD9F3F7F2), Color(0xCCEAF0E9)],
+                    ),
                   ),
-              ]),
-            ),
+                ),
+              ),
+              // crisp white specular top edge, a faint darker lower edge
+              const CustomPaint(painter: _RimPainter(top: Colors.white, bottom: Color(0x66FFFFFF), circle: true, width: 1.2)),
+              const CustomPaint(painter: _RimPainter(top: Color(0x00000000), bottom: Color(0x14243A28), circle: true, width: 1, fadeAt: 1)),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onTap == null ? null : () => onTap!(),
+                  child: Stack(alignment: Alignment.center, children: [
+                    Icon(icon, size: size * 0.42, color: iconColor),
+                    if (dot)
+                      Positioned(
+                        top: size * 0.24,
+                        right: size * 0.26,
+                        child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF3FA34D), shape: BoxShape.circle)),
+                      ),
+                  ]),
+                ),
+              ),
+            ]),
           ),
         ),
       );
 }
 
 class _Amount extends StatelessWidget {
-  const _Amount(this.v,
-      {required this.size, required this.sign, required this.whole, required this.decimals, this.spacedSign = false, this.wholeWeight = FontWeight.w500});
+  const _Amount(this.v, {required this.size, required this.sign, required this.whole, required this.decimals, this.spacedSign = false, this.wholeWeight = FontWeight.w500});
   final num v;
   final double size;
   final Color sign;
@@ -423,17 +539,26 @@ class _WhitePill extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        child: InkWell(
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 28),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
-              child: Text(label, maxLines: 1, style: _t(12.5, FontWeight.w500, kEarnPillInk)),
+          boxShadow: const [
+            BoxShadow(color: Color(0x261B4D22), blurRadius: 12, offset: Offset(0, 4), spreadRadius: -2),
+            BoxShadow(color: Color(0x0F000000), blurRadius: 2, offset: Offset(0, 1)),
+          ],
+        ),
+        child: Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(30),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 28),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+                child: Text(label, maxLines: 1, style: _t(12.5, FontWeight.w500, kEarnPillInk)),
+              ),
             ),
           ),
         ),
@@ -456,9 +581,8 @@ class _WeekCard extends StatelessWidget {
     final weekInr = _n(week['inr']);
     final lastWeek = _n(week['lastWeekInr']);
     final sel = picked != null && picked! < days.length ? days[picked!] : null;
-    final label = sel == null
-        ? 'Earned this week'
-        : '${_dayLabel('${sel['day']}')} · ${_orders(_n(sel['orders']).toInt())}${_n(sel['refunds']) > 0 ? ' · ${_refunds(_n(sel['refunds']).toInt())}' : ''}';
+    final label =
+        sel == null ? 'Earned this week' : '${_dayLabel('${sel['day']}')} · ${_orders(_n(sel['orders']).toInt())}${_n(sel['refunds']) > 0 ? ' · ${_refunds(_n(sel['refunds']).toInt())}' : ''}';
     final shown = sel == null ? weekInr : _n(sel['inr']);
     final dark = picked ?? todayIx; // the dark bar: picked day, else today
     final maxV = days.fold<num>(0, (a, x) => math.max(a, _n(x['inr'])));
@@ -479,123 +603,190 @@ class _WeekCard extends StatelessWidget {
     }
     final note = _t(12, FontWeight.w400, Colors.white.withValues(alpha: 0.92));
 
-    return Container(
-      key: const ValueKey('earn-week-card'),
-      clipBehavior: Clip.antiAlias,
+    return DecoratedBox(
+      // lifts off the sage page: green-tinted ambient shadow + soft contact
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        // sunlit lime at the top, fresh green through the middle
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFC6E79A), Color(0xFF9ACA80), Color(0xFF6DAE5E)],
-          stops: [0, 0.38, 1],
-        ),
+        boxShadow: const [
+          BoxShadow(color: Color(0x3D2F8436), blurRadius: 34, offset: Offset(0, 16), spreadRadius: -10),
+          BoxShadow(color: Color(0x1A1E5A2A), blurRadius: 10, offset: Offset(0, 4), spreadRadius: -3),
+        ],
       ),
-      child: Stack(children: [
-        // deep forest pool low in the middle, like the reference
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0, 0.85),
-                radius: 0.95,
-                colors: [const Color(0xFF2F8436), const Color(0xFF2F8436).withValues(alpha: 0.55), const Color(0x002F8436)],
-                stops: const [0, 0.45, 1],
-              ),
-            ),
+      child: Container(
+        key: const ValueKey('earn-week-card'),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFC6E79A), Color(0xFF8CC277), Color(0xFF4E9C4C)],
+            stops: [0, 0.4, 1],
           ),
         ),
-        // silky light at the top corners
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(1.05, -1.1),
-                radius: 0.7,
-                colors: [const Color(0xFFD4EDAA).withValues(alpha: 0.85), const Color(0x00D4EDAA)],
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(26, 28, 22, 22),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(13, FontWeight.w400, Colors.white.withValues(alpha: 0.94))),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: hidden
-                        ? Text('₹••••', style: _t(31, FontWeight.w500, Colors.white, spacing: -0.8))
-                        : _Amount(shown, size: 31, sign: Colors.white, whole: Colors.white, decimals: Colors.white.withValues(alpha: 0.62)),
-                  ),
+        child: Stack(children: [
+          const Positioned.fill(child: _LuminousBackdrop()),
+          const Positioned.fill(child: _FrostSurface()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(26, 28, 22, 22),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(13, FontWeight.w400, Colors.white.withValues(alpha: 0.94))),
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: hidden
+                          ? Text('₹••••', style: _t(31, FontWeight.w500, Colors.white, spacing: -0.8))
+                          : _Amount(shown, size: 31, sign: Colors.white, whole: Colors.white, decimals: Colors.white.withValues(alpha: 0.62)),
+                    ),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                _WhitePill('Insights', onTap: onInsights),
+              ]),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 52,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  for (var i = 0; i < days.length; i++)
+                    Expanded(
+                      child: _Bar(
+                        key: ValueKey('earn-bar-$i'),
+                        value: _n(days[i]['inr']),
+                        max: maxV,
+                        dark: i == dark,
+                        future: days[i]['future'] == true,
+                        onTap: () => onPick(i),
+                      ),
+                    ),
                 ]),
               ),
-              const SizedBox(width: 8),
-              _WhitePill('Insights', onTap: onInsights),
-            ]),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 52,
-              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              const SizedBox(height: 7),
+              Row(children: [
                 for (var i = 0; i < days.length; i++)
                   Expanded(
-                    child: _Bar(
-                      key: ValueKey('earn-bar-$i'),
-                      value: _n(days[i]['inr']),
-                      max: maxV,
-                      dark: i == dark,
-                      future: days[i]['future'] == true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
                       onTap: () => onPick(i),
+                      child: Text('${days[i]['dow'] ?? ''}',
+                          textAlign: TextAlign.center, maxLines: 1, textScaler: TextScaler.noScaling, style: _t(11.5, FontWeight.w400, Colors.white.withValues(alpha: 0.92))),
                     ),
                   ),
               ]),
-            ),
-            const SizedBox(height: 7),
-            Row(children: [
-              for (var i = 0; i < days.length; i++)
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => onPick(i),
-                    child: Text('${days[i]['dow'] ?? ''}',
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        textScaler: TextScaler.noScaling,
-                        style: _t(11.5, FontWeight.w400, Colors.white.withValues(alpha: 0.92))),
-                  ),
+              const SizedBox(height: 15),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: SizedBox(
+                  height: 4.5,
+                  child: Stack(children: [
+                    Container(color: Colors.white.withValues(alpha: 0.3)),
+                    FractionallySizedBox(widthFactor: frac, child: Container(color: kEarnDark)),
+                  ]),
                 ),
-            ]),
-            const SizedBox(height: 15),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: SizedBox(
-                height: 4.5,
-                child: Stack(children: [
-                  Container(color: Colors.white.withValues(alpha: 0.3)),
-                  FractionallySizedBox(widthFactor: frac, child: Container(color: kEarnDark)),
+              ),
+              const SizedBox(height: 11),
+              // Left and right on one line like the reference; the right one
+              // drops under the left when big numbers or large text need room.
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, runSpacing: 3, children: [
+                  Text(left, style: note),
+                  Text(right, style: note),
                 ]),
               ),
-            ),
-            const SizedBox(height: 11),
-            // Left and right on one line like the reference; the right one
-            // drops under the left when big numbers or large text need room.
-            SizedBox(
-              width: double.infinity,
-              child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 10, runSpacing: 3, children: [
-                Text(left, style: note),
-                Text(right, style: note),
-              ]),
-            ),
-          ]),
-        ),
-      ]),
+            ]),
+          ),
+          // crisp specular rim: bright along the top, fading down the sides
+          const Positioned.fill(
+            child: IgnorePointer(child: CustomPaint(painter: _RimPainter(top: Color(0xCCFFFFFF), bottom: Color(0x0FFFFFFF), radius: 28, width: 1.3, fadeAt: 0.6))),
+          ),
+        ]),
+      ),
     );
   }
+}
+
+/// Blurred organic light blobs behind the card's glass: forest pools low
+/// and mid-left, chartreuse and lime glow up top, a cream bloom at the edge.
+class _LuminousBackdrop extends StatelessWidget {
+  const _LuminousBackdrop();
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final w = c.maxWidth, h = c.maxHeight;
+        Widget blob(double cx, double cy, double r, Color color) => Positioned(
+              left: cx * w - r,
+              top: cy * h - r,
+              width: r * 2,
+              height: r * 2,
+              child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: color)),
+            );
+        return ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(sigmaX: 30, sigmaY: 30, tileMode: TileMode.clamp),
+          child: Stack(clipBehavior: Clip.none, children: [
+            // solid base past the edges, so the blur never fades to the page
+            const Positioned(
+              left: -60,
+              top: -60,
+              right: -60,
+              bottom: -60,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFC6E79A), Color(0xFFB4DA8D), Color(0xFF86BE73), Color(0xFF4F9D4C)],
+                    stops: [0, 0.22, 0.5, 1],
+                  ),
+                ),
+              ),
+            ),
+            blob(0.50, 1.08, w * 0.34, const Color(0xFF237A36)), // deep forest pool, bottom-center
+            blob(0.12, 0.70, w * 0.20, const Color(0xCC2F8A3E)), // emerald, mid-left
+            blob(0.92, 0.78, w * 0.20, const Color(0xB35DAA54)), // softer green, low right
+            blob(0.06, 0.02, w * 0.33, const Color(0xB3D3EE9A)), // chartreuse, top-left
+            blob(0.94, 0.04, w * 0.30, const Color(0xBFC6E78F)), // lime, upper-right
+            blob(0.55, -0.16, w * 0.26, const Color(0x73F7F3C8)), // cream-yellow bloom, top edge
+          ]),
+        );
+      });
+}
+
+/// Frosted glass over the blurred backdrop: a top-to-bottom sheen, an
+/// inner top glow and a whisper of grain.
+class _FrostSurface extends StatelessWidget {
+  const _FrostSurface();
+  @override
+  Widget build(BuildContext context) => const Stack(fit: StackFit.expand, children: [
+        // The light behind is already truly blurred (_LuminousBackdrop's
+        // ImageFilter.blur); a full-card BackdropFilter here would also pull
+        // the sage page in at the rim, so the frost is sheen + glow + grain.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x1FFFFFFF), Color(0x06FFFFFF), Color(0x00FFFFFF), Color(0x0AFFFFFF)],
+              stops: [0, 0.32, 0.7, 1],
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.topCenter,
+          child: FractionallySizedBox(
+            widthFactor: 1,
+            heightFactor: 0.18,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x24FFFFFF), Color(0x00FFFFFF)]),
+              ),
+            ),
+          ),
+        ),
+        IgnorePointer(child: CustomPaint(painter: _FrostGrain(alpha: 0.032))),
+      ]);
 }
 
 class _Bar extends StatelessWidget {
@@ -609,6 +800,7 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     const minH = 18.0, maxH = 48.0;
     final h = max > 0 && value > 0 ? minH + (maxH - minH) * (value / max) : minH;
+    final wash = future ? 0.6 : 1.0;
     return Semantics(
       button: true,
       label: inr(value),
@@ -624,8 +816,41 @@ class _Bar extends StatelessWidget {
               curve: Curves.easeOutCubic,
               height: h,
               decoration: BoxDecoration(
-                color: dark ? kEarnDark : Colors.white.withValues(alpha: future ? 0.22 : 0.34),
                 borderRadius: BorderRadius.circular(9),
+                boxShadow: dark ? const [BoxShadow(color: Color(0x40102A18), blurRadius: 8, offset: Offset(0, 3), spreadRadius: -1)] : null,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: Stack(fit: StackFit.expand, children: [
+                  if (dark)
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF233F2C), kEarnDark]),
+                      ),
+                    )
+                  else
+                    // frosted glass pill: the luminous backdrop bleeds through
+                    BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.white.withValues(alpha: 0.48 * wash), Colors.white.withValues(alpha: 0.26 * wash)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  CustomPaint(
+                    painter: _RimPainter(
+                      top: Colors.white.withValues(alpha: dark ? 0.22 : 0.75 * wash),
+                      bottom: Colors.white.withValues(alpha: 0),
+                      radius: 9,
+                      width: 1,
+                    ),
+                  ),
+                ]),
               ),
             ),
           ),
@@ -772,9 +997,7 @@ class EarningsInsights extends StatelessWidget {
                       Text(_dayLabel('${x['day']}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(13.5, FontWeight.w500, kEarnInk)),
                       const SizedBox(height: 2),
                       Text(
-                        _n(x['orders']) == 0 && _n(x['refunds']) == 0
-                            ? 'No sales'
-                            : '${_orders(_n(x['orders']).toInt())}${_n(x['refunds']) > 0 ? ' · ${_refunds(_n(x['refunds']).toInt())}' : ''}',
+                        _n(x['orders']) == 0 && _n(x['refunds']) == 0 ? 'No sales' : '${_orders(_n(x['orders']).toInt())}${_n(x['refunds']) > 0 ? ' · ${_refunds(_n(x['refunds']).toInt())}' : ''}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: _t(11.5, FontWeight.w400, const Color(0xFF7A827B)),
