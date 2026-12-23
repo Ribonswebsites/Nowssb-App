@@ -243,17 +243,38 @@ void main() {
   });
 
 
-  testWidgets('practice follows the lilac syllabus reference', (t) async {
+  testWidgets('practice is monochrome glass with a stacked word deck', (t) async {
     await _pump(t, const UltraSyllabus());
     expect(t.takeException(), isNull);
     expect(find.text('Your Practice\nPlan'), findsOneWidget);
     expect(find.byKey(const ValueKey('ig-course-card')), findsOneWidget);
     expect(find.byType(NwsbVideo), findsNothing);
     await _cap(t, '20_ig_practice');
+    // Only the Store bag-with-headphones image; no ultra_ig artwork.
+    for (final img in t.widgetList<Image>(find.byType(Image))) {
+      final p = img.image;
+      if (p is AssetImage) {
+        expect(p.assetName.contains('ultra_ig'), isFalse);
+      }
+    }
     await _pump(t, const UltraSyllabus(), height: 2300);
     expect(t.takeException(), isNull);
     expect(find.byKey(const ValueKey('ig-calendar')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ig-word-deck')), findsOneWidget);
     await _cap(t, '21_ig_practice_full');
+    final count = find.byKey(const ValueKey('ig-deck-count'));
+    final before = (t.widget<Text>(count)).data;
+    final peeks = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('ig-deck-peek-'));
+    if (peeks.evaluate().isNotEmpty) {
+      await t.tapAt(t.getTopLeft(peeks.last) + const Offset(40, 10));
+      await _settle(t);
+      expect(t.widget<Text>(count).data, isNot(before));
+      await _cap(t, '21b_ig_practice_deck_next');
+    }
+    expect(find.textContaining('Restoration'), findsNothing);
+    expect(find.textContaining('breath'), findsNothing);
 
     await _pump(t, const UltraSessionPage(slot: 'evening'));
     expect(t.takeException(), isNull);

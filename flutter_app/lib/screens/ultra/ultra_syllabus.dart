@@ -1,17 +1,14 @@
 /// Ultra Simple — Practice, laid out like Ribon's Instagram reference
-/// (@uiuxcenter, post DhGzqE_IgHr): a soft grey-to-lilac page, avatar with
-/// round frosted search / menu buttons, "Hello, name" over a big light
-/// two-line title, outlined topic chips with a round filter button, a large
-/// lilac course card with two big stat numbers, a picture and a black ↗
-/// button, pastel pill rows, then the calendar block: month title, a
-/// seven-day strip with today in black and a timeline of pastel session
-/// cards. Tapping a session opens [UltraSessionPage] — the lecture screen of
-/// the reference: big picture header, round back / play / more buttons, a
-/// small label over a big two-line title, a three-way pill switch, play rows
-/// with durations and a white progress card at the bottom. Real NowssB words;
-/// the artwork is the reference's own soft lilac 3D sculpture look (pink and
-/// violet spheres on grey lattice rods) in assets/ultra_ig; no background
-/// video.
+/// (@uiuxcenter, post DhGzqE_IgHr) but strictly monochrome: white, black,
+/// neutral greys and frosted glass only. Avatar with round frosted search /
+/// menu buttons, "Hello, name" over a big light two-line title, outlined
+/// topic chips, a frosted course card with two big stat numbers, the NowssB
+/// Store bag-with-headphones image on black and a black ↗ button, then every
+/// word of the plan as a vertical stacked card deck inside a frosted glass
+/// wrapper (front card pure black with the Store image, the next words
+/// peeking as tabs above it), then the calendar block. Tapping a session
+/// opens [UltraSessionPage]. The only picture used anywhere is the NowssB
+/// Store bag-with-headphones image; no background video.
 library;
 
 import 'dart:ui' show ImageFilter;
@@ -31,22 +28,98 @@ import '../word_detail.dart';
 import 'ultra_kit.dart';
 import 'ultra_tabs.dart' show UltraLibrary;
 
-/// Reference palette.
+/// Monochrome palette: white, black, neutral greys. Glass comes from
+/// translucent white over the page with a backdrop blur.
 abstract final class IG {
-  static const top = Color(0xFFE8E7E5);
-  static const bottom = Color(0xFFD2CADD);
-  static const session = Color(0xFFC9C0D5);
-  static const lilac = Color(0xFFD6CCE4);
-  static const lilacDeep = Color(0xFFC9BCDB);
-  static const lilacRow = Color(0xFFDCD3E8);
-  static const pink = Color(0xFFE6C3CE);
-  static const pinkDeep = Color(0xFFDDB1C0);
-  static const teal = Color(0xFFC8E2DF);
-  static const peach = Color(0xFFEBD9C8);
-  static const ink = Color(0xFF141416);
-  static const ink2 = Color(0xFF4A4852);
-  static const muted = Color(0xFF7D7A86);
-  static const stroke = Color(0x33141416);
+  static const top = Color(0xFFF7F7F8);
+  static const bottom = Color(0xFFE6E6E8);
+  static const session = Color(0xFFF2F2F3);
+  static const soft = Color(0xFFF3F3F4);
+  static const line = Color(0xFFE6E6E8);
+  static const ink = Color(0xFF111111);
+  static const ink2 = Color(0xFF4A4A4D);
+  static const muted = Color(0xFF7C7C80);
+  static const stroke = Color(0x33111111);
+}
+
+/// The one picture NowssB uses here: the Store bag with headphones.
+const kIgStoreImage = 'assets/store/nowssb-store-mark.png';
+
+/// Frosted glass surface: blur + translucent white + 1px hairline.
+class IGGlass extends StatelessWidget {
+  const IGGlass(
+      {super.key,
+      required this.child,
+      this.radius = 30,
+      this.padding = EdgeInsets.zero,
+      this.alpha = 0.55,
+      this.shadow = true});
+  final Widget child;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+  final double alpha;
+  final bool shadow;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(radius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: shadow
+            ? [
+                BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.07),
+                    blurRadius: 26,
+                    offset: const Offset(0, 10)),
+              ]
+            : null,
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: r,
+              color: Colors.white.withValues(alpha: alpha),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The Store bag-with-headphones image, uncropped on pure black.
+class IGStoreImage extends StatelessWidget {
+  const IGStoreImage(
+      {super.key, this.radius = 0, this.padding = EdgeInsets.zero, this.circle = false});
+  final double radius;
+  final EdgeInsetsGeometry padding;
+  final bool circle;
+
+  @override
+  Widget build(BuildContext context) {
+    final box = ColoredBox(
+      color: Colors.black,
+      child: Padding(
+        padding: padding,
+        child: Center(
+          child: Image.asset(kIgStoreImage,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+        ),
+      ),
+    );
+    if (circle) return ClipOval(child: box);
+    if (radius == 0) return box;
+    return ClipRRect(borderRadius: BorderRadius.circular(radius), child: box);
+  }
 }
 
 TextStyle igText(double size, FontWeight weight,
@@ -64,7 +137,7 @@ const _slotTitle = {
   'morning': 'Morning Ritual',
   'afternoon': 'Afternoon Session',
   'evening': 'Evening Practice',
-  'night': 'Night Restoration',
+  'night': 'Night Session',
 };
 
 const _slotChip = {
@@ -75,10 +148,10 @@ const _slotChip = {
 };
 
 const _slotAbout = {
-  'morning': 'Wake the voice gently: long, open sounds to start the day.',
-  'afternoon': 'A short reset between tasks to steady breath and focus.',
-  'evening': 'Unwind the day with warm, slow resonance practice.',
-  'night': 'Soft, low sounds that settle the body before sleep.',
+  'morning': 'Start the day by listening to your words and saying them back.',
+  'afternoon': 'A short midday round: listen, say each word, see your score.',
+  'evening': "Go back over today's words at an easy pace.",
+  'night': 'One last quiet round of listening and speaking.',
 };
 
 const _slotHour = {
@@ -87,15 +160,6 @@ const _slotHour = {
   'evening': ('6', 'PM'),
   'night': ('9', 'PM'),
 };
-
-const _slotColor = {
-  'morning': IG.pinkDeep,
-  'afternoon': IG.teal,
-  'evening': IG.lilacDeep,
-  'night': IG.peach,
-};
-
-const _rowColors = [IG.pink, IG.teal, IG.lilacRow, IG.peach];
 
 const _months = [
   'January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -168,33 +232,6 @@ class IGRound extends StatelessWidget {
     );
   }
 }
-
-/// Reference-style 3D artwork / portrait from assets/ultra_ig.
-class _Art extends StatelessWidget {
-  const _Art(this.name,
-      {this.radius = 0,
-      this.circle = false,
-      this.alignment = Alignment.center});
-  final String name;
-  final double radius;
-  final bool circle;
-  final Alignment alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    final img = Image.asset('assets/ultra_ig/$name.webp',
-        fit: BoxFit.cover,
-        alignment: alignment,
-        filterQuality: FilterQuality.high,
-        errorBuilder: (_, __, ___) => const ColoredBox(color: IG.lilac));
-    if (circle) return ClipOval(child: img);
-    if (radius == 0) return img;
-    return ClipRRect(borderRadius: BorderRadius.circular(radius), child: img);
-  }
-}
-
-/// Small round 3D icons for the pastel rows, like the reference's icon tiles.
-const _rowIcons = ['ig_icon_b', 'ig_icon_c', 'ig_icon_a'];
 
 // ───────────────────────────── Practice (screens 1 + 3) ─────────────────────────────
 
@@ -371,21 +408,14 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                       textAlign: TextAlign.center,
                       style: igText(14, FontWeight.w400, color: IG.muted)),
                 ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < shownRows.length && i < 6; i++)
-                      _PastelRow(
-                        index: i,
-                        word: shownRows[i],
-                        color: _rowColors[i % _rowColors.length],
-                        onTap: () =>
-                            _push(context, WordDetail(word: shownRows[i])),
-                      ),
-                  ],
+              if (shownRows.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: _WordDeck(
+                    words: shownRows,
+                    onOpen: (w) => _push(context, WordDetail(word: w)),
+                  ),
                 ),
-              ),
               _Calendar(
                 current: now,
                 onOpen: _openSession,
@@ -407,8 +437,8 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
       height: 46,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: IG.lilac,
-        border: Border.all(color: Colors.white, width: 2),
+        color: Colors.white,
+        border: Border.all(color: IG.line, width: 1),
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
@@ -480,23 +510,10 @@ class _CourseCard extends StatelessWidget {
     return GestureDetector(
       key: const ValueKey('ig-course-card'),
       onTap: onOpen,
-      child: Container(
+      child: IGGlass(
+        radius: 30,
+        alpha: 0.6,
         padding: const EdgeInsets.fromLTRB(18, 18, 10, 10),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [IG.lilac, IG.lilacDeep],
-          ),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.7)),
-          boxShadow: [
-            BoxShadow(
-                color: const Color(0xFF8E7FA6).withValues(alpha: 0.18),
-                blurRadius: 24,
-                offset: const Offset(0, 10)),
-          ],
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -528,9 +545,9 @@ class _CourseCard extends StatelessWidget {
             Container(
               height: 170,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.28),
+                color: Colors.white.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+                border: Border.all(color: IG.line),
               ),
               clipBehavior: Clip.antiAlias,
               child: Row(
@@ -562,7 +579,7 @@ class _CourseCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Container(width: 1, color: Colors.white.withValues(alpha: 0.6)),
+                  Container(width: 1, color: IG.line),
                   Expanded(
                     flex: 8,
                     child: Padding(
@@ -578,8 +595,8 @@ class _CourseCard extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        const _Art('ig_card',
-                            alignment: Alignment(0.15, 0)),
+                        const IGStoreImage(
+                            padding: EdgeInsets.fromLTRB(6, 14, 6, 18)),
                         Positioned(
                           right: 10,
                           bottom: 10,
@@ -593,9 +610,9 @@ class _CourseCard extends StatelessWidget {
                                 width: 40,
                                 height: 40,
                                 decoration: const BoxDecoration(
-                                    color: IG.ink, shape: BoxShape.circle),
+                                    color: Colors.white, shape: BoxShape.circle),
                                 child: const Icon(Icons.north_east_rounded,
-                                    size: 18, color: Colors.white),
+                                    size: 18, color: IG.ink),
                               ),
                             ),
                           ),
@@ -638,55 +655,272 @@ class _Stat extends StatelessWidget {
   }
 }
 
-class _PastelRow extends StatelessWidget {
-  const _PastelRow(
-      {required this.index,
-      required this.word,
-      required this.color,
-      required this.onTap});
-  final int index;
-  final Word word;
-  final Color color;
-  final VoidCallback onTap;
+/// Every word of the plan as a vertical stacked card deck (like the Store
+/// word deck: `STORE · STAGE 1` front, the next cards peeking as tabs
+/// above), inside a frosted glass wrapper. Works for any number of words:
+/// the front card shows the Store bag-with-headphones image on pure black,
+/// up to three following words peek above it. Tap a peeking tab to bring
+/// that word to the front, swipe the deck to cycle, tap the front card to
+/// open the word.
+class _WordDeck extends StatefulWidget {
+  const _WordDeck({required this.words, required this.onOpen});
+  final List<Word> words;
+  final void Function(Word w) onOpen;
+
+  @override
+  State<_WordDeck> createState() => _WordDeckState();
+}
+
+class _WordDeckState extends State<_WordDeck> {
+  int _front = 0;
+  double _drag = 0;
+
+  int get _n => widget.words.length;
+
+  void _go(int i) {
+    if (_n == 0) return;
+    setState(() => _front = ((i % _n) + _n) % _n);
+  }
+
+  @override
+  void didUpdateWidget(covariant _WordDeck old) {
+    super.didUpdateWidget(old);
+    if (_front >= _n) _front = 0;
+  }
+
+  static String _sub(Word w) {
+    final o = w.origin.trim();
+    final stages = w.stages.isNotEmpty ? w.stages.length : 3;
+    return o.isNotEmpty ? '$o · $stages stages' : '$stages stages to listen and say';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final sub = word.meaning.isNotEmpty ? word.meaning : word.organ;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+    final n = _n;
+    final peeks = n <= 1 ? 0 : (n - 1).clamp(0, 3);
+    const step = 26.0;
+    const frontH = 300.0;
+    final w = widget.words[_front];
+    // Tabs from the back-most (furthest) to the one right behind the front.
+    final peekIdx = [
+      for (var k = peeks; k >= 1; k--) (_front + k) % n,
+    ];
+    Color tabBg(int depth) => switch (depth) {
+          3 => const Color(0xFFF4F4F5),
+          2 => const Color(0xFFE6E6E8),
+          _ => const Color(0xFF232325),
+        };
+    // Depth 1 = right behind the front (charcoal), further back = lighter,
+    // like the reference: light top tab, charcoal middle, black front.
+    Color tabFg(int depth) => depth == 1 ? Colors.white70 : IG.ink2;
+
+    return IGGlass(
+      key: const ValueKey('ig-word-deck'),
+      radius: 32,
+      alpha: 0.5,
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 4, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text('Your words',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: igText(17, FontWeight.w500)),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: IG.line),
+                  ),
+                  child: Text(n == 1 ? '1 word' : '$n words',
+                      style: igText(12, FontWeight.w500)),
+                ),
+              ],
+            ),
           ),
-          child: Row(
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (_) => _drag = 0,
+            onHorizontalDragUpdate: (d) => _drag += d.delta.dx,
+            onHorizontalDragEnd: (d) {
+              final v = d.primaryVelocity ?? 0;
+              if (_drag.abs() > 24 || v.abs() > 180) {
+                _go(_front + ((_drag < 0 || v < -180) ? 1 : -1));
+              }
+              _drag = 0;
+            },
+            onVerticalDragStart: (_) => _drag = 0,
+            onVerticalDragUpdate: (d) => _drag += d.delta.dy,
+            onVerticalDragEnd: (d) {
+              final v = d.primaryVelocity ?? 0;
+              if (_drag.abs() > 28 || v.abs() > 220) {
+                _go(_front + ((_drag > 0 || v > 220) ? 1 : -1));
+              }
+              _drag = 0;
+            },
+            child: SizedBox(
+              height: frontH + step * peeks,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (var k = 0; k < peekIdx.length; k++)
+                    _peek(
+                      index: peekIdx[k],
+                      depth: peeks - k,
+                      top: step * k,
+                      bg: tabBg(peeks - k),
+                      fg: tabFg(peeks - k),
+                      frontH: frontH,
+                    ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: step * peeks,
+                    height: frontH,
+                    child: _frontCard(w, n),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _peek({
+    required int index,
+    required int depth,
+    required double top,
+    required Color bg,
+    required Color fg,
+    required double frontH,
+  }) {
+    final word = widget.words[index];
+    final inset = 12.0 * depth;
+    return Positioned(
+      left: inset,
+      right: inset,
+      top: top,
+      height: frontH,
+      child: Semantics(
+        button: true,
+        label: 'Show ${word.word}',
+        child: GestureDetector(
+          key: ValueKey('ig-deck-peek-${word.word}'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _go(index),
+          child: Container(
+            alignment: Alignment.topLeft,
+            padding: const EdgeInsets.fromLTRB(18, 5, 18, 0),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                  color: depth == 1
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.black.withValues(alpha: 0.08)),
+            ),
+            child: Text(
+              '${word.word.toUpperCase()} · WORD ${index + 1}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: igText(11.5, FontWeight.w600, color: fg, spacing: 1.2),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _frontCard(Word w, int n) {
+    Widget pill(Widget child) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.black,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+          ),
+          child: child,
+        );
+    return Semantics(
+      button: true,
+      label: 'Open ${w.word}',
+      child: GestureDetector(
+        key: const ValueKey('ig-deck-front'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => widget.onOpen(w),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.black,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.22),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8)),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                  width: 42,
-                  height: 42,
-                  child: _Art(_rowIcons[index % _rowIcons.length], circle: true)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(word.word,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: igText(15, FontWeight.w500)),
-                    if (sub.isNotEmpty)
-                      Text(sub,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: igText(12, FontWeight.w400, color: IG.ink2)),
-                  ],
+              Row(
+                children: [
+                  Flexible(
+                    child: pill(Text(
+                      'WORD · ${_front + 1}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: igText(11.5, FontWeight.w700,
+                          color: Colors.white, spacing: 1.2),
+                    )),
+                  ),
+                  const Spacer(),
+                  pill(Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('${_front + 1}/$n',
+                          key: const ValueKey('ig-deck-count'),
+                          style: igText(11.5, FontWeight.w700,
+                              color: Colors.white)),
+                      const SizedBox(width: 5),
+                      const Icon(Icons.filter_none_rounded,
+                          size: 12, color: Colors.white),
+                    ],
+                  )),
+                ],
+              ),
+              const Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: IGStoreImage(),
                 ),
               ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(w.word.toUpperCase(),
+                    maxLines: 1,
+                    style: igText(24, FontWeight.w700,
+                        color: Colors.white, spacing: 0.5)),
+              ),
+              const SizedBox(height: 2),
+              Text(_sub(w),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: igText(12.5, FontWeight.w400,
+                      color: Colors.white.withValues(alpha: 0.62))),
             ],
           ),
         ),
@@ -755,7 +989,7 @@ class _Calendar extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
-            child: Container(height: 1, color: const Color(0xFFE6E4EA)),
+            child: Container(height: 1, color: IG.line),
           ),
           for (final s in _slots)
             _TimelineSlot(
@@ -788,7 +1022,7 @@ class _DayPill extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 2.5),
       padding: const EdgeInsets.symmetric(vertical: 9),
       decoration: BoxDecoration(
-        color: today ? IG.ink : const Color(0xFFF3F2F5),
+        color: today ? IG.ink : IG.soft,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -862,12 +1096,10 @@ class _TimelineSlot extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(14, 14, 10, 12),
                 decoration: BoxDecoration(
-                  color: _slotColor[slot],
+                  color: IG.soft,
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(
-                      color: current
-                          ? IG.ink
-                          : Colors.white.withValues(alpha: 0.7),
+                      color: current ? IG.ink : IG.line,
                       width: current ? 1.4 : 1),
                 ),
                 child: Column(
@@ -898,10 +1130,9 @@ class _TimelineSlot extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.25),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.55)),
+                        border: Border.all(color: IG.line),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -914,7 +1145,8 @@ class _TimelineSlot extends StatelessWidget {
                             const SizedBox(
                                 width: 34,
                                 height: 34,
-                                child: _Art('ig_face', circle: true)),
+                                child: IGStoreImage(
+                                    circle: true, padding: EdgeInsets.all(3))),
                         ],
                       ),
                     ),
@@ -982,7 +1214,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                      color: const Color(0xFFDAD8DE),
+                      color: IG.line,
                       borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: 8),
               ListTile(
@@ -1039,27 +1271,25 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Full-bleed lilac 3D sculpture, like the reference
-                    // lecture header: big close-up spheres on the right that
-                    // melt into the page colour on the left and bottom.
-                    Positioned(
-                      right: -MediaQuery.sizeOf(context).width * 0.22,
-                      top: -24,
-                      width: MediaQuery.sizeOf(context).width * 1.3,
-                      height: MediaQuery.sizeOf(context).width * 1.3 * 4 / 3,
-                      child: const _Art('ig_hero', alignment: Alignment.topCenter),
-                    ),
+                    // Pure black header with the NowssB Store bag-with-
+                    // headphones image on the right, rounded into the page.
                     const Positioned.fill(
+                      bottom: 0,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x00C9C0D5), Color(0x00C9C0D5), IG.session],
-                            stops: [0, 0.78, 1],
-                          ),
+                          color: Colors.black,
+                          borderRadius: BorderRadius.vertical(
+                              bottom: Radius.circular(34)),
                         ),
                       ),
+                    ),
+                    Positioned(
+                      right: 0,
+                      top: top + 58,
+                      bottom: 10,
+                      width: MediaQuery.sizeOf(context).width * 0.5,
+                      child: const IGStoreImage(
+                          padding: EdgeInsets.fromLTRB(4, 0, 14, 0)),
                     ),
                     Positioned(
                       left: 20,
@@ -1096,7 +1326,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                         children: [
                           Text('Session',
                               style: igText(15, FontWeight.w400,
-                                  color: IG.ink2)),
+                                  color: Colors.white70)),
                           const SizedBox(height: 6),
                           ConstrainedBox(
                             constraints: BoxConstraints(
@@ -1107,6 +1337,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                               child: Text(twoLine,
                                   maxLines: 2,
                                   style: igText(38, FontWeight.w400,
+                                      color: Colors.white,
                                       height: 1.06, spacing: -0.8)),
                             ),
                           ),
@@ -1136,12 +1367,12 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                               decoration: BoxDecoration(
                                 color: _tab == t
                                     ? IG.ink
-                                    : Colors.white.withValues(alpha: 0.42),
+                                    : Colors.white.withValues(alpha: 0.7),
                                 borderRadius: BorderRadius.circular(22),
                                 border: Border.all(
                                     color: _tab == t
                                         ? IG.ink
-                                        : Colors.white.withValues(alpha: 0.75)),
+                                        : IG.line),
                               ),
                               child: Text(t,
                                   maxLines: 1,
@@ -1158,13 +1389,12 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: IGGlass(
+                radius: 30,
+                alpha: 0.5,
                 padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFBCB3CB).withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(30),
-                ),
                 child: Column(
                   children: [
                     if (words.isEmpty)
@@ -1177,6 +1407,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                     for (final w in words) _lessonRow(w),
                   ],
                 ),
+              ),
               ),
             ],
           ),
@@ -1197,11 +1428,9 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
 
   Widget _lessonRow(Word w) {
     final sub = switch (_tab) {
-      'Meanings' => w.meaning.isNotEmpty ? w.meaning : w.organ,
-      'Origins' => w.origin.isNotEmpty
-          ? w.origin
-          : (w.deva.isNotEmpty ? w.deva : w.organ),
-      _ => w.organ.isNotEmpty ? w.organ : w.meaning,
+      'Meanings' => w.meaning.isNotEmpty ? w.meaning : w.origin,
+      'Origins' => w.origin.isNotEmpty ? w.origin : w.deva,
+      _ => w.origin.isNotEmpty ? w.origin : 'Listen and say it back',
     };
     final playable = _tab == 'Words';
     return Padding(
@@ -1214,9 +1443,9 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.42),
+            color: Colors.white.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+            border: Border.all(color: IG.line),
           ),
           child: Row(
             children: [
@@ -1282,7 +1511,7 @@ class _ProgressCard extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         boxShadow: [
           BoxShadow(
-              color: const Color(0xFF6E5C8A).withValues(alpha: 0.16),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 24,
               offset: const Offset(0, -6)),
         ],
@@ -1298,7 +1527,7 @@ class _ProgressCard extends StatelessWidget {
               height: 200,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFE7E3EC)),
+                border: Border.all(color: IG.line),
               ),
             ),
           ),
@@ -1310,7 +1539,7 @@ class _ProgressCard extends StatelessWidget {
               height: 170,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFE7E3EC)),
+                border: Border.all(color: IG.line),
               ),
             ),
           ),
@@ -1318,10 +1547,11 @@ class _ProgressCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Padding(
-                padding: EdgeInsets.only(left: 8, top: 10),
+                padding: EdgeInsets.fromLTRB(14, 16, 0, 16),
                 child: SizedBox(
-                    width: 128,
-                    child: _Art('ig_person', alignment: Alignment.topCenter)),
+                    width: 118,
+                    child: IGStoreImage(
+                        radius: 24, padding: EdgeInsets.fromLTRB(8, 12, 8, 6))),
               ),
               Expanded(
                 child: Padding(
