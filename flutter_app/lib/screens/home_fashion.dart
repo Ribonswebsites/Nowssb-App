@@ -25,6 +25,7 @@
 /// further down come and go.
 library;
 
+import '../theme/fashion_trending.dart';
 import 'package:nowssb/data/content.dart' show ContentStore;
 import 'poster/poster_pages.dart' show TrendingScreen, posterPush;
 import '../data/fashion_bg_dim.dart';
@@ -703,6 +704,120 @@ class _HomeFashionState extends State<HomeFashion> {
         ('footer', HomeFooterSection(onLink: _footerLink)),
       ];
 
+  /// NowssB style "Trending" (Ribon, Dec 23): the home is a run of Today's
+  /// Trending cards — same frame, same black split hero, same silk film,
+  /// a different hue and destination for each section.
+  List<Widget> _trendingSections() {
+    final words = ContentStore.instance.library;
+    final word = words.isEmpty
+        ? ''
+        : words[(DateTime.now().day + 3) % words.length].word;
+    return [
+      HeroGreeting(name: widget.name, onQuickAccess: _openQuickActions),
+      TrendCard(
+        key: const ValueKey('trend-home-practice'),
+        title: "Today's Practice",
+        hue: TrendHue.ember,
+        eyebrow: 'Begin',
+        action: "Start today's practice",
+        actionSub: 'Three words picked for you, ready to speak aloud',
+        actionIcon: Icons.graphic_eq_rounded,
+        onTap: () => _go(1),
+      ),
+      TrendCard(
+        key: const ValueKey('trend-home-trending'),
+        title: "Today's Trending",
+        hue: TrendHue.violet,
+        word: word,
+        action: "Today's Trending",
+        actionSub: 'See which words are healing the most people right now',
+        onTap: () => posterPush(context, const TrendingScreen()),
+      ),
+      TrendCard(
+        key: const ValueKey('trend-home-store'),
+        title: 'Inside the Store',
+        hue: TrendHue.emerald,
+        eyebrow: 'NowssB Store',
+        action: 'Own the sounds that heal',
+        actionSub: 'Words, meanings and eBooks — Buy now or add to cart',
+        actionIcon: Icons.shopping_bag_outlined,
+        onTap: () => _go(3),
+      ),
+      TrendCard(
+        key: const ValueKey('trend-home-library'),
+        title: 'Sound Library',
+        hue: TrendHue.amber,
+        eyebrow: 'Shabdapathy',
+        action: 'Open the library',
+        actionSub: 'Every healing word, ready to play',
+        actionIcon: Icons.library_music_outlined,
+        onTap: () => _go(2),
+      ),
+      TrendCard(
+        key: const ValueKey('trend-home-routine'),
+        title: 'My Routine',
+        hue: TrendHue.ember,
+        eyebrow: 'Daily',
+        action: 'Your routine for today',
+        actionSub: 'Morning, afternoon and night sessions',
+        actionIcon: Icons.wb_twilight_rounded,
+        onTap: () => _push(const MyRoutineScreen()),
+      ),
+      TrendCard(
+        key: const ValueKey('trend-home-earn'),
+        title: 'NowssB Earn',
+        hue: TrendHue.platinum,
+        eyebrow: 'Coins & rank',
+        action: 'Your earnings',
+        actionSub: 'Coins, referrals and your rank in one place',
+        actionIcon: Icons.toll_rounded,
+        onTap: () => _go(4),
+      ),
+      TrendCard(
+        key: const ValueKey('trend-home-plans'),
+        title: 'Your Edition',
+        hue: TrendHue.rose,
+        eyebrow: 'All-Access',
+        action: 'Plans and editions',
+        actionSub: 'Unlock every word, every stage',
+        actionIcon: Icons.workspace_premium_outlined,
+        onTap: () => _push(const SubscriptionScreen()),
+      ),
+      TrendCard(
+        key: const ValueKey('trend-home-ebooks'),
+        title: 'eBooks Shelf',
+        hue: TrendHue.amber,
+        eyebrow: 'Read',
+        action: 'NowssB eBooks',
+        actionSub: 'Read the science of sacred sound',
+        actionIcon: Icons.menu_book_outlined,
+        onTap: () => _push(const EbooksStoreScreen()),
+      ),
+      TrendCard(
+        key: const ValueKey('trend-home-coach'),
+        title: 'Personal Coach',
+        hue: TrendHue.cobalt,
+        eyebrow: 'Guided',
+        action: 'Talk to your coach',
+        actionSub: 'A plan shaped around your voice',
+        actionIcon: Icons.record_voice_over_outlined,
+        onTap: () => _push(const PersonalCoachScreen()),
+      ),
+      TrendCard(
+        key: const ValueKey('trend-home-quotes'),
+        title: 'Words This Week',
+        hue: TrendHue.violet,
+        eyebrow: 'Quotes',
+        action: 'This week in quotes',
+        actionSub: 'A line a day to carry with you',
+        actionIcon: Icons.format_quote_rounded,
+        onTap: () => _push(const QuotesWeekScreen()),
+      ),
+      const SizedBox(height: 12),
+      HomeFooterSection(onLink: _footerLink),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final built = _sections();
@@ -731,7 +846,9 @@ class _HomeFashionState extends State<HomeFashion> {
     // Server-driven order (Admin → UI Editor). The hero block is a section
     // of its own; empty rows stay as glue so the spacing is unchanged. With
     // no saved layout this is the bundled order, as is.
-    final shown = layoutChildren(
+    final shown = FashionTrendingScope.of(context)
+        ? _trendingSections()
+        : layoutChildren(
       context,
       'home.fashion',
       [

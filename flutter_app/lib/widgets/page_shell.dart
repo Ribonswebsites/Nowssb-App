@@ -6,6 +6,7 @@
 /// which is the mistake the website's stylesheet is still paying for.
 library;
 
+import '../theme/fashion_trending.dart';
 import '../data/fashion_bg_dim.dart';
 import 'dart:math' as math;
 
@@ -107,6 +108,8 @@ class _PageShellState extends State<PageShell> {
 
   @override
   Widget build(BuildContext context) {
+    final trending = !(widget.light || widget.neutral) &&
+        FashionTrendingScope.of(context);
     final page = Scaffold(
       backgroundColor: (widget.light || widget.neutral) ? Colors.white : NwsbColors.deep,
       body: Stack(
@@ -228,6 +231,9 @@ class _PageShellState extends State<PageShell> {
                               ),
                               const SizedBox(width: 14),
                             ],
+                            if (trending)
+                              const Spacer()
+                            else
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,6 +375,36 @@ class _PageShellState extends State<PageShell> {
                         ),
                       ),
                     ),
+                    // Trending style: the page title IS a Today's
+                    // Trending card — hero over the page's own line.
+                    if (trending)
+                      SliverToBoxAdapter(
+                        child: TrendFrame(
+                          margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              TrendHero(
+                                key: const ValueKey('page-trend-hero'),
+                                title: widget.title.replaceAll('\n', ' '),
+                                eyebrow: widget.eyebrow,
+                              ),
+                              if (widget.subtitle != null &&
+                                  widget.subtitle!.trim().isNotEmpty) ...[
+                                const SizedBox(height: 12),
+                                TrendActionBar(
+                                  title: widget.subtitle!,
+                                  subtitle: widget.eyebrow,
+                                  icon: Icons.auto_awesome_outlined,
+                                  hue: TrendHue.forTitle(widget.title,
+                                      fallback: TrendHueScope.of(context)),
+                                  trailing: const SizedBox.shrink(),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
                     ...widget.slivers,
                     // Clear of the bottom nav.
                     // 108 on pushed pages; nav + pill + safe area inside the shell.

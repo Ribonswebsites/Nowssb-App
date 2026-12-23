@@ -15,6 +15,7 @@
 ///     lib/media/video_pool.dart is where that ceiling is enforced.
 library;
 
+import 'theme/fashion_trending.dart';
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -268,7 +269,8 @@ class _NowssbAppState extends State<NowssbApp> with WidgetsBindingObserver {
         // Without it, text in a showGeneralDialog / OverlayEntry that has no
         // Material above it falls back to Flutter's debug style (monospace,
         // yellow double underline).
-        builder: (context, child) => DefaultTextStyle(
+        builder: (context, child) => FashionTrendingHost(
+          child: DefaultTextStyle(
           style: Theme.of(context).textTheme.bodyMedium ?? const TextStyle(fontSize: 14),
           child: NwsbUpdateLayer(
             navigatorKey: _navigatorKey,
@@ -295,7 +297,7 @@ class _NowssbAppState extends State<NowssbApp> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-            ))),
+            )))),
         title: 'NowssB',
         debugShowCheckedModeBanner: false,
         theme: NwsbTheme.light,

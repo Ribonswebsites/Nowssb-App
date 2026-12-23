@@ -4,6 +4,7 @@
 /// subtitle · arrow). Every Menu and Settings screen is built from it.
 library;
 
+import '../theme/fashion_trending.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -81,6 +82,7 @@ class GlassListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (SettingsNeutralScope.of(context)) return _neutral();
     if (SettingsLightScope.of(context)) return _light();
+    if (FashionTrendingScope.of(context)) return _trending(context);
     return Padding(
       padding: margin,
       child: ClipRRect(
@@ -143,6 +145,31 @@ class GlassListCard extends StatelessWidget {
   }
 
   /// Clean white / neutral grey card: no coloured header band.
+  /// Trending style: matte frame, the action-strip head, then the rows.
+  Widget _trending(BuildContext context) {
+    return TrendFrame(
+      margin: margin,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TrendActionBar(
+            title: title,
+            subtitle: subtitle ?? overline,
+            icon: icon,
+            trailing: trailing ?? const SizedBox.shrink(),
+          ),
+          if (children.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const SizedBox(height: 8),
+              children[i],
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _neutral() {
     return Padding(
       padding: margin,

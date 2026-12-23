@@ -9,6 +9,7 @@
 /// Artwork is Word Atelier collection renders in `assets/store/collections/`.
 library;
 
+import '../theme/fashion_trending.dart';
 import '../shell/tablet.dart' show TabletAspectRatio, TabletScope;
 import '../features/downloads/downloads_screen.dart';
 import '../data/word_voice.dart';
@@ -443,7 +444,21 @@ class _SlmFeed extends StatelessWidget {
                         : MediaQuery.paddingOf(context).bottom + 48,
                   ),
                   // Server-driven order (Admin → UI Editor); bundled order by default.
-                  children: layoutIndexed(context, 'sound.library', const {
+                  children: [
+                    // Trending style: the page opens with its own Today's
+                    // Trending card (amber film).
+                    if (FashionTrendingScope.of(context))
+                      TrendCard(
+                        key: const ValueKey('trend-page-library'),
+                        title: 'Sound Library',
+                        hue: TrendHue.amber,
+                        eyebrow: 'Shabdapathy',
+                        action: pool.isEmpty ? 'Healing words' : 'Play the library',
+                        actionSub: 'Every healing word, ready to play',
+                        actionIcon: Icons.play_arrow_rounded,
+                        onTap: pool.isEmpty ? null : () => onPlayWord(pool.first),
+                      ),
+                    ...layoutIndexed(context, 'sound.library', const {
                     0: ('hype', 'Most hyped'),
                     1: ('feed', 'Library'),
                   }, noCopy: const {'feed'}, [
@@ -565,7 +580,7 @@ class _SlmFeed extends StatelessWidget {
                       _promoAt(2),
                       _meaningRows(),
                     ],
-                  ]),
+                  ])],
                 ),
               ),
             ],

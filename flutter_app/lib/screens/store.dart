@@ -5,6 +5,7 @@
 /// Ebooks (part017).
 library;
 
+import '../theme/fashion_trending.dart';
 import '../shell/tablet.dart';
 import 'dart:async';
 
@@ -349,7 +350,22 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
               bottom: true,
               child: ListView(
                   padding: const EdgeInsets.only(bottom: 120),
-                  children: laid)),
+                  children: [
+                    // Trending style: the store opens with its own Today's
+                    // Trending card (emerald film).
+                    if (FashionTrendingScope.of(context))
+                      TrendCard(
+                        key: const ValueKey('trend-page-store'),
+                        title: 'Inside the Store',
+                        hue: TrendHue.emerald,
+                        eyebrow: 'Own the sounds that heal',
+                        action: 'Your cart',
+                        actionSub: 'Buy now or check out what you saved',
+                        actionIcon: Icons.shopping_bag_outlined,
+                        onTap: () => NwsbLinks.cart(context),
+                      ),
+                    ...laid,
+                  ])),
         ],
       ),
     );

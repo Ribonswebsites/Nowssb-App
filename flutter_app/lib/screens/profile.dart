@@ -1,4 +1,6 @@
 import 'dart:convert';
+import '../theme/fashion_trending.dart';
+import 'profile_trending.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -923,6 +925,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         onPickReminder: _pickReminder,
         onOpenShop: _openShop,
         onSignOut: _doSignOut,
+      );
+    }
+
+    if (FashionTrendingScope.of(context)) {
+      return ProfileTrendingBody(
+        displayName: _nameController.text.trim().isEmpty
+            ? 'Practitioner'
+            : _nameController.text.trim(),
+        reminderText: _reminderText,
+        onEditName: _editName,
+        onPickReminder: _pickReminder,
+        fullProfile: (_) => const FashionTrendingScope(
+          on: false,
+          child: ProfileScreen(),
+        ),
       );
     }
 

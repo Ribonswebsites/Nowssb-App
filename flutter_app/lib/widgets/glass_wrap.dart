@@ -25,6 +25,7 @@
 /// rather than a guess.
 library;
 
+import '../theme/fashion_trending.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -62,6 +63,9 @@ class GlassWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
+    if (FashionTrendingScope.of(context)) {
+      return TrendFrame(padding: padding, margin: margin, child: child);
+    }
     if (SettingsNeutralScope.of(context)) {
       return Padding(
         padding: margin,
@@ -156,6 +160,22 @@ class SectionHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (FashionTrendingScope.of(context)) {
+      // Trending style: the section opens with the Today's Trending hero.
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: TrendHero(
+          title: title,
+          eyebrow: eyebrow,
+          aspectRatio: 16 / 7.4,
+          art: art ??
+              Center(
+                child: NwsbIcon(mark ?? NwsbMarks.arrow,
+                    size: 15, viewBox: markViewBox, color: Colors.white),
+              ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 0, 2, 14),
       child: Row(

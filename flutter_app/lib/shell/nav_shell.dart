@@ -1,6 +1,7 @@
 /// The bottom nav — #ig-bottomnav. Five destinations, the active one gold.
 library;
 
+import '../theme/fashion_trending.dart';
 import '../features/economy/coin_collect.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -275,6 +276,45 @@ class _NavShellState extends State<NavShell> {
           words: session.words,
           title: session.title.isEmpty ? 'NowssB' : session.title,
           showIntro: false,
+        ),
+      ),
+    );
+  }
+
+  /// NowssB style: Classic ↔ Trending, right beside the Normal/NowssB pill
+  /// so both looks of the NowssB home are one tap away (Ribon, Dec 23).
+  Widget _zenStyleChip() {
+    final trending = Settings.instance.zenStyle == 1;
+    return Material(
+      color: Colors.transparent,
+      child: GestureDetector(
+        key: const ValueKey('zen-style-pill'),
+        onTap: () {
+          AppHaptics.selection();
+          Settings.instance.setZenStyle(trending ? 0 : 1);
+        },
+        child: HeroGlass(
+          radius: 16,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                trending ? Icons.grid_view_rounded : Icons.trending_up_rounded,
+                size: 14,
+                color: Colors.white,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                trending ? 'Classic' : 'Trending',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -570,14 +610,30 @@ class _NavShellState extends State<NavShell> {
                     // laid out in the frame's centre column: the old
                     // tablet-only home showed one banner and one playlist
                     // card over an empty panel (Ribon, Nov 25).
-                    _fashion ? const HomeFashion() : const HomeNormal()),
-                _tabAlive(1, const PracticeScreen()),
+                    _fashion
+                        ? const TrendHueScope(
+                            hue: TrendHue.ember, child: HomeFashion())
+                        : const HomeNormal()),
+                _tabAlive(
+                    1,
+                    const TrendHueScope(
+                        hue: TrendHue.cobalt, child: PracticeScreen())),
                 // Bottom-nav Library must be the media-rich Sound Library (website
                 // SLM), NOT the old plain letter list in library.dart.
-                _tabAlive(2, const SoundLibraryScreen(embedded: true)),
-                _tabAlive(3, const StoreScreen()),
+                _tabAlive(
+                    2,
+                    const TrendHueScope(
+                        hue: TrendHue.amber,
+                        child: SoundLibraryScreen(embedded: true))),
+                _tabAlive(
+                    3,
+                    const TrendHueScope(
+                        hue: TrendHue.emerald, child: StoreScreen())),
                 // Tab 4 is always account Profile.
-                _tabAlive(4, const ProfileScreen()),
+                _tabAlive(
+                    4,
+                    const TrendHueScope(
+                        hue: TrendHue.platinum, child: ProfileScreen())),
               ],
             ),
             // Normal/NowssB switch + mini player share one row above the nav.
@@ -592,6 +648,10 @@ class _NavShellState extends State<NavShell> {
                   child: Row(
                     children: [
                       if (_i == 0) _fashionHomeChip(),
+                      if (_i == 0 && _fashion) ...[
+                        const SizedBox(width: 8),
+                        _zenStyleChip(),
+                      ],
                       if (_i == 0 && PlaybackSession.instance.showPill) ...[
                         const SizedBox(width: 8),
                         Container(

@@ -26,6 +26,7 @@ class Settings extends ChangeNotifier {
 
   static const _kPlus = 'nwsb_fashplus';
   static const _kHome = 'nwsb_home_mode';
+  static const _kZenStyle = 'nwsb_zen_style';
   static const _kVideo = 'nwsb_fashplus_video';
   static const _kImage = 'nwsb_fashplus_image';
   static const _kHomeBgVideo = 'nwsb_home_bg_video';
@@ -138,6 +139,7 @@ class Settings extends ChangeNotifier {
   // the dark Fashion home from the visible controls.
   bool _fashionPlus = true;
   bool _fashionHome = false;
+  int _zenStyle = 0;
   int _fashionVideo = 1;
   int _fashionImage = -1;
   int _backgroundTransition = 0;
@@ -203,6 +205,16 @@ class Settings extends ChangeNotifier {
 
   /// Which home is behind the Connect tab.
   bool get fashionHome => _fashionHome;
+
+  /// Which look the NowssB (Zen) home wears: 0 Classic (the glass look it
+  /// has always had), 1 Trending (every section and page in the Today's
+  /// Trending card grammar — theme/fashion_trending.dart).
+  int get zenStyle => _zenStyle;
+  static const zenStyleNames = <String>['Classic', 'Trending'];
+  String get zenStyleName => zenStyleNames[_zenStyle];
+
+  /// Trending is on AND the user is on the NowssB home.
+  bool get zenTrendingActive => _fashionHome && _zenStyle == 1;
 
   int get fashionVideoIndex => _fashionVideo;
   int get fashionImageIndex => _fashionImage;
@@ -318,6 +330,7 @@ class Settings extends ChangeNotifier {
       final p = await SharedPreferences.getInstance();
       _fashionPlus = p.getBool(_kPlus) ?? true;
       _fashionHome = p.getBool(_kHome) ?? false;
+      _zenStyle = _validIndex(p.getInt(_kZenStyle) ?? 0, zenStyleNames.length, fallback: 0);
       _fashionVideo = _validIndex(
         p.getInt(_kVideo) ?? _fashionVideo,
         fashionVideos.length,
@@ -413,6 +426,14 @@ class Settings extends ChangeNotifier {
     _fashionHome = on;
     _advanceBackgroundTransition();
     await _save(_kHome, on);
+    notifyListeners();
+  }
+
+  Future<void> setZenStyle(int style) async {
+    final next = _validIndex(style, zenStyleNames.length, fallback: 0);
+    if (_zenStyle == next) return;
+    _zenStyle = next;
+    await _saveInt(_kZenStyle, next);
     notifyListeners();
   }
 

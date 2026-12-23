@@ -160,6 +160,30 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     if (mounted) _toast('Home set to ${_homeLabel(chosen)}');
   }
 
+  Future<void> _pickZenStyle() async {
+    final s = Settings.instance;
+    final chosen = await showSettingsChoiceSheet<int>(
+      context: context,
+      icon: Icons.auto_awesome_mosaic_outlined,
+      overline: 'Look',
+      title: 'NowssB style',
+      current: s.zenStyle,
+      choices: const [
+        SettingsChoice(
+            value: 0, label: 'Classic', icon: Icons.blur_on_outlined),
+        SettingsChoice(
+            value: 1, label: 'Trending', icon: Icons.trending_up_rounded),
+      ],
+    );
+    if (chosen == null || !mounted) return;
+    await Settings.instance.setZenStyle(chosen);
+    // The style belongs to the NowssB home, so picking it turns that home on.
+    if (!Settings.instance.fashionHome) {
+      await Settings.instance.setFashionHome(true);
+    }
+    if (mounted) _toast('NowssB style set to ${Settings.zenStyleNames[chosen]}');
+  }
+
   Future<void> _pickMotion() async {
     final s = Settings.instance;
     final chosen = await showSettingsChoiceSheet<bool>(
@@ -291,6 +315,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             pill: _homeLabel(s.fashionHome),
             pillSub: _homeLabel(s.fashionHome),
             onTap: _pickHome),
+        GlassItemCard(
+            key: const ValueKey('settings-zen-style'),
+            icon: Icons.auto_awesome_mosaic_outlined,
+            overline: 'Look',
+            title: 'NowssB style',
+            pill: s.zenStyleName,
+            pillSub: s.zenStyle == 1 ? 'Today\'s Trending cards' : 'Glass sections',
+            onTap: _pickZenStyle),
         GlassItemCard(
             icon: Icons.dashboard_customize_outlined,
             overline: 'Navigation',
