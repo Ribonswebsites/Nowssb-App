@@ -1731,24 +1731,30 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                               caption: _ritual?.caption,
                               fill: constraints.maxHeight - 28 >= 560,
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 4),
                             Padding(
                               padding: const EdgeInsets.only(left: 8),
-                              child: Text(
-                              _prettyTitle(_word.word),
-                              key: const ValueKey('player-title'),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: kSottoInk,
-                                fontSize: 31,
-                                fontWeight: FontWeight.w500,
-                                height: 1.12,
-                                letterSpacing: -0.6,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _prettyTitle(_word.word),
+                                    key: const ValueKey('player-title'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: kSottoInk, fontSize: 36, fontWeight: FontWeight.w500, height: 1.06, letterSpacing: -0.8),
+                                  ),
+                                  Text(
+                                    'Normal Voice',
+                                    key: const ValueKey('player-title-sub'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: kSottoInk, fontSize: 36, fontWeight: FontWeight.w500, height: 1.06, letterSpacing: -0.8),
+                                  ),
+                                ],
                               ),
                             ),
-                            ),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 18),
                             SottoQuotePill(
                               lead: _word.deva.isNotEmpty
                                   ? _word.deva

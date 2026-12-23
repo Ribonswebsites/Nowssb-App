@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+import 'dart:typed_data';
 // Player UI rebuilt dot-to-dot from Ribon's reference (Instagram DhDj3aHDZyu,
 // slide 2 — the "Find Your Normal Voice" screen): a black canvas, a halftone
 // dotted-mesh field with a metallic earbud orb in it, a large white two-line
@@ -161,7 +163,7 @@ class SottoVisual extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = LayoutBuilder(builder: (context, c) {
           final w = c.maxWidth;
-          final orb = math.min(w, c.maxHeight) * .27;
+          final orb = math.min(w, c.maxHeight) * .24;
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -169,10 +171,10 @@ class SottoVisual extends StatelessWidget {
                 child: ShaderMask(
                   blendMode: BlendMode.dstIn,
                   shaderCallback: (r) => const RadialGradient(
-                    center: Alignment(-.1, -.1),
-                    radius: .78,
+                    center: Alignment(-.1, .1),
+                    radius: .72,
                     colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                    stops: [0, .62, 1],
+                    stops: [0, .6, 1],
                   ).createShader(r),
                   child: RepaintBoundary(
                     child: CustomPaint(
@@ -184,7 +186,7 @@ class SottoVisual extends StatelessWidget {
               ),
               Positioned(
                 left: w * .5 - orb / 2,
-                top: c.maxHeight * .5 - orb / 2,
+                top: c.maxHeight * .56 - orb / 2,
                 child: Semantics(
                   button: true,
                   label: 'Replay',
@@ -204,11 +206,11 @@ class SottoVisual extends StatelessWidget {
                 Positioned(
                   left: 2,
                   top: 4,
-                  child: Text(
+                  child: Opacity(opacity: 0, child: Text(
                     'Stage $stage',
                     key: const ValueKey('player-artwork-stage'),
                     style: const TextStyle(color: kSottoGrey, fontSize: 13, fontWeight: FontWeight.w500, height: 1.2),
-                  ),
+                  )),
                 ),
               if (caption != null)
                 Positioned(
@@ -234,41 +236,126 @@ class SottoVisual extends StatelessWidget {
   }
 }
 
-/// Halftone dots: an ear-like C swoosh, a diagonal "finger" band from the
-/// lower left and faint wave rows to the right — the reference's dotted mesh,
-/// drawn as crisp vector dots.
+/// Organic white stipple: an anatomical ear (helix, antihelix, concha), a
+/// pointing finger from the lower left and a soft halftone field behind —
+/// thousands of particles of varying size/opacity, drawn once and cached.
 class SottoDotFieldPainter extends CustomPainter {
   const SottoDotFieldPainter();
+  static final Map<Size, List<(Float32List, double, double)>> _cache = {};
+
+  static List<(Float32List, double, double)> _build(Size size) {
+    final w = size.width, h = size.height;
+    final cx = w * .5, cy = h * .56, k = math.min(w, h * .95) * .5;
+    final rnd = math.Random(11);
+    // buckets: [radius][alpha] -> points
+    final buckets = <int, List<double>>{};
+    void dot(double x, double y, double v) {
+      if (x < 0 || y < 0 || x > w || y > h) return;
+      final v2 = v.clamp(0.0, 1.0);
+      final int key = (math.min(3, (v2 * 3.99).floor())) * 10 + math.min(5, (rnd.nextDouble() * 6).floor());
+      (buckets[key] ??= <double>[])..add(x)..add(y);
+    }
+    Offset P(double u, double v) => Offset(cx + u * k, cy + v * k);
+    Offset cat(List<Offset> pts, double t) {
+      final n = pts.length - 1;
+      final double f = (t * n).clamp(0.0, n - 1e-6).toDouble();
+      final i = f.floor();
+      final s = f - i;
+      final p0 = pts[math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[math.min(n, i + 2)];
+      final s2 = s * s, s3 = s2 * s;
+      return (p1 * 2 + (p2 - p0) * s + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * s2 + (p3 - p0 + (p1 - p2) * 3) * s3) * .5;
+    }
+    // A shaded tube: rim-lit edges, lit from the upper right.
+    void tube(List<Offset> pts, double r0, double r1, int n, double bright) {
+      for (var i = 0; i < n; i++) {
+        final t = rnd.nextDouble();
+        final c = cat(pts, t);
+        final c2 = cat(pts, math.min(1, t + .004));
+        var d = c2 - c;
+        if (d.distance < 1e-6) d = const Offset(1, 0);
+        d = d / d.distance;
+        final nrm = Offset(-d.dy, d.dx);
+        final r = (r0 + (r1 - r0) * t) * k;
+        final u = rnd.nextDouble() * 2 - 1;
+        final edge = math.pow(u.abs(), 2.2).toDouble();
+        final lit = .5 + .5 * (nrm.dx * u * .7 - nrm.dy * u * .7);
+        final keep = .14 + .5 * edge + .2 * lit;
+        if (rnd.nextDouble() > keep) continue;
+        final depth = math.sqrt(math.max(0, 1 - u * u));
+        final p = c + nrm * (u * r) + Offset(rnd.nextDouble() - .5, rnd.nextDouble() - .5) * 1.2;
+        dot(p.dx, p.dy, bright * .72 * (.2 + .45 * edge + .35 * lit) * (.7 + .3 * depth));
+      }
+    }
+    // Halftone grid field behind (upper right / around the ear).
+    const step = 7.0;
+    for (double y = step; y < h; y += step) {
+      for (double x = step; x < w; x += step) {
+        final u = (x - cx) / k, v = (y - cy) / k;
+        final f = math.exp(-((u - .35) * (u - .35) / .55 + (v + .05) * (v + .05) / .5));
+        final g = math.exp(-((u + .05) * (u + .05) / .9 + (v - .55) * (v - .55) / .08)) * .6;
+        final a = math.max(f, g) * .5;
+        if (a < .06) continue;
+        (buckets[90 + (a * 9).floor().clamp(0, 5)] ??= <double>[])..add(x)..add(y);
+      }
+    }
+    // Helix: outer rim from the lobe, up the back, over the top, curling in.
+    tube([P(-.42, .42), P(-.60, .10), P(-.62, -.28), P(-.44, -.62), P(-.12, -.78), P(.18, -.68), P(.30, -.42), P(.20, -.18)],
+        .09, .12, 24000, 1);
+    // Antihelix + inner fold.
+    tube([P(-.36, .20), P(-.42, -.12), P(-.28, -.42), P(-.04, -.50), P(.08, -.36)], .05, .04, 6000, .55);
+    // Concha bowl shading around the earbud.
+    for (var i = 0; i < 2500; i++) {
+      final a = rnd.nextDouble() * math.pi * 2, rr = math.sqrt(rnd.nextDouble()) * .42;
+      final p = P(-.05 + math.cos(a) * rr * 1.1, .02 + math.sin(a) * rr);
+      dot(p.dx, p.dy, .05 + .2 * rr);
+    }
+    // Lobe.
+    
+    // Pointing finger from the lower left to the earbud.
+    tube([P(-1.15, 1.10), P(-.80, .80), P(-.50, .52), P(-.26, .36), P(-.13, .26)], .15, .11, 20000, .85);
+    // Fingertip cap + nail.
+    for (var i = 0; i < 1500; i++) {
+      final a = rnd.nextDouble() * math.pi * 2, rr = math.pow(rnd.nextDouble(), .3).toDouble();
+      final p = P(-.13 + math.cos(a) * rr * .11, .26 + math.sin(a) * rr * .11);
+      dot(p.dx, p.dy, .1 + .6 * rr * rr);
+    }
+    
+    // Knuckle creases.
+    for (final c in <Offset>[]) {
+      for (var i = 0; i < 1400; i++) {
+        final t = rnd.nextDouble() * 2 - 1;
+        final p = c + Offset(t * .16 * k, -t * .14 * k) + Offset(0, rnd.nextDouble() * 4);
+        dot(p.dx, p.dy, .5);
+      }
+    }
+    // Second finger behind, lower left.
+    tube([P(-1.2, .70), P(-.98, .78), P(-.80, .95)], .11, .10, 6000, .4);
+    final out = <(Float32List, double, double)>[];
+    buckets.forEach((key, pts) {
+      if (key >= 90) {
+        final a = (key - 90) / 9 + .06;
+        out.add((Float32List.fromList(pts), 1.0 + a * 1.1, .04 + a * .32));
+      } else {
+        final lvl = key ~/ 10, jit = key % 10;
+        out.add((Float32List.fromList(pts), .42 + lvl * .16 + jit * .04, .10 + lvl * .17 + jit * .025));
+      }
+    });
+    return out;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    const step = 4.6;
-    final p = Paint()..isAntiAlias = true;
-    final cx = w * .44, cy = h * .45, rx = w * .27, ry = h * .34;
-    for (double y = step / 2; y < h; y += step) {
-      for (double x = step / 2; x < w; x += step) {
-        // Ear: a thick C (ellipse ring), open on the lower right.
-        final dx = (x - cx) / rx, dy = (y - cy) / ry;
-        final r = math.sqrt(dx * dx + dy * dy);
-        final ang = math.atan2(dy, dx);
-        final open = (ang > 0.15 && ang < 1.35) ? 0.0 : 1.0;
-        final ring = math.exp(-math.pow((r - 1) / .2, 2)) * open;
-        final inner = math.exp(-math.pow((r - .55) / .16, 2)) * open * .55;
-        // Finger: a diagonal band from the lower left towards the orb.
-        final fx = x / w, fy = y / h;
-        final along = (fx + (1 - fy)) / 2;
-        final dist = ((fy - (1.02 - fx * .78)).abs());
-        final finger = math.exp(-math.pow(dist / .07, 2)) * (fx < .52 ? 1.0 : 0.0) * (along > .2 ? 1.0 : 0.0);
-        // Wave rows to the right, fading out.
-        final wave = (0.5 + 0.5 * math.sin(fy * 26 + math.sin(fx * 7) * 2)) *
-            math.max(0.0, (fx - .45) / .55) * math.max(0.0, 1 - (fy - .5).abs() * 2) * .5;
-        final v = math.min(1.0, math.max(ring, math.max(inner, math.max(finger * .85, wave))));
-        if (v < .06) continue;
-        final rad = .3 + v * .85;
-        p.color = Color.fromRGBO(255, 255, 255, .08 + v * .6);
-        canvas.drawCircle(Offset(x, y), rad, p);
-      }
+    if (size.isEmpty) return;
+    final layers = _cache.putIfAbsent(size, () => _build(size));
+    if (_cache.length > 6) _cache.remove(_cache.keys.first);
+    final p = Paint()
+      ..isAntiAlias = true
+      ..strokeCap = StrokeCap.round;
+    for (final (pts, r, a) in layers) {
+      p
+        ..strokeWidth = r * 2
+        ..color = Color.fromRGBO(255, 255, 255, a.clamp(0.0, 1.0));
+      canvas.drawRawPoints(ui.PointMode.points, pts, p);
     }
   }
 
@@ -276,8 +363,9 @@ class SottoDotFieldPainter extends CustomPainter {
   bool shouldRepaint(covariant SottoDotFieldPainter oldDelegate) => false;
 }
 
-/// The metallic earbud: a brushed silver ring around an iridescent face with
-/// three soft white dots.
+/// The metallic earbud: a beveled chrome bezel around a glass face with a
+/// warm amber glow top right, a sapphire sheen bottom left and a soft white
+/// three-lobe mark.
 class SottoEarbud extends StatelessWidget {
   const SottoEarbud({super.key, required this.size});
   final double size;
@@ -286,39 +374,50 @@ class SottoEarbud extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         width: size,
         height: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: SweepGradient(colors: [
-                  Color(0xFF3A3A3F), Color(0xFFE9E9EE), Color(0xFF55555B), Color(0xFF1A1A1D),
-                  Color(0xFFBDBDC4), Color(0xFF3A3A3F),
-                ]),
-                boxShadow: [BoxShadow(color: Color(0xB3000000), blurRadius: 18, offset: Offset(0, 8))],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(size * .09),
-              child: SottoIridescent(size: size * .82, glyph: false),
-            ),
-            for (final o in const [Offset(-.12, .06), Offset(.0, -.1), Offset(.11, .08)])
-              Transform.translate(
-                offset: Offset(o.dx * size, o.dy * size),
-                child: Container(
-                  width: size * .16,
-                  height: size * .16,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(0xE6FFFFFF),
-                    boxShadow: [BoxShadow(color: Color(0x99FFFFFF), blurRadius: 6)],
-                  ),
-                ),
-              ),
-          ],
-        ),
+        child: CustomPaint(painter: _EarbudPainter()),
       );
+}
+
+class _EarbudPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final c = s.center(Offset.zero);
+    final r = s.width / 2;
+    canvas.drawCircle(c + Offset(0, r * .12), r * 1.02,
+        Paint()..color = const Color(0xCC000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
+    final ring = Rect.fromCircle(center: c, radius: r);
+    canvas.drawCircle(c, r, Paint()..shader = const SweepGradient(colors: [
+      Color(0xFF2A2A2E), Color(0xFFF2F2F6), Color(0xFF6A6A72), Color(0xFF151518),
+      Color(0xFF8E8E96), Color(0xFFE6E6EC), Color(0xFF2A2A2E),
+    ], stops: [0, .12, .3, .5, .7, .85, 1]).createShader(ring));
+    canvas.drawCircle(c, r * .93, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFFDADAE0), Color(0xFF3C3C42), Color(0xFF0E0E10)]).createShader(ring));
+    final fr = r * .84;
+    final face = Rect.fromCircle(center: c, radius: fr);
+    canvas.save();
+    canvas.clipPath(Path()..addOval(face));
+    canvas.drawRect(face, Paint()..color = const Color(0xFF0D1220));
+    canvas.drawCircle(c + Offset(fr * .45, -fr * .35), fr * 1.0, Paint()..shader = RadialGradient(colors: const [
+      Color(0xFFFFC27A), Color(0xCCF08A2C), Color(0x00F08A2C)], stops: const [0, .35, 1])
+        .createShader(Rect.fromCircle(center: c + Offset(fr * .45, -fr * .35), radius: fr)));
+    canvas.drawCircle(c + Offset(-fr * .5, fr * .45), fr * .95, Paint()..shader = RadialGradient(colors: const [
+      Color(0xFF4F8CFF), Color(0xAA1F4DB8), Color(0x001F4DB8)], stops: const [0, .4, 1])
+        .createShader(Rect.fromCircle(center: c + Offset(-fr * .5, fr * .45), radius: fr * .95)));
+    canvas.drawCircle(c + Offset(-fr * .2, -fr * .55), fr * .5, Paint()..shader = RadialGradient(colors: const [
+      Color(0x55FFFFFF), Color(0x00FFFFFF)]).createShader(Rect.fromCircle(center: c + Offset(-fr * .2, -fr * .55), radius: fr * .5)));
+    final glow = Paint()..color = const Color(0xCCFFFFFF)..maskFilter = MaskFilter.blur(BlurStyle.normal, fr * .1);
+    final core = Paint()..color = const Color(0xF2FFFFFF)..maskFilter = MaskFilter.blur(BlurStyle.normal, fr * .03);
+    final lobes = [Offset(0, -fr * .2), Offset(-fr * .2, fr * .14), Offset(fr * .2, fr * .14)];
+    for (final o in lobes) { canvas.drawCircle(c + o, fr * .2, glow); }
+    final mark = Path();
+    for (final o in lobes) { mark.addOval(Rect.fromCircle(center: c + o, radius: fr * .15)); }
+    mark.addPolygon([for (final o in lobes) c + o * .9], true);
+    canvas.drawPath(mark, core);
+    canvas.restore();
+    canvas.drawCircle(c, fr, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x66FFFFFF));
+  }
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// The iridescent orb: navy rim, a blue band across the top, an orange/red
@@ -463,16 +562,17 @@ class SottoQuotePill extends StatelessWidget {
     Widget quote() => Text.rich(
           TextSpan(children: [
             TextSpan(text: '\u201C$lead', style: const TextStyle(color: kSottoInk)),
-            if (rest.isNotEmpty) TextSpan(text: ', $rest', style: const TextStyle(color: kSottoGrey)),
+            if (rest.isNotEmpty) TextSpan(text: ' — $rest', style: const TextStyle(color: Color(0xFFA9A9B2))),
             const TextSpan(text: '\u201D', style: TextStyle(color: kSottoInk)),
           ]),
           key: const ValueKey('player-quote-text'),
           maxLines: 2,
+          textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
           textHeightBehavior: const TextHeightBehavior(leadingDistribution: TextLeadingDistribution.even),
           style: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w400,
+            fontSize: 17.5,
+            fontWeight: FontWeight.w500,
             height: 1.3,
             letterSpacing: -.1,
             fontFamilyFallback: ['Noto Sans Devanagari'],
@@ -502,7 +602,7 @@ class SottoQuotePill extends StatelessWidget {
       key: const ValueKey('player-quote-pill'),
       onTap: onTap,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(26),
         child: Stack(
           children: [
             Positioned.fill(
@@ -513,7 +613,7 @@ class SottoQuotePill extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
-                      colors: [Color(0xFF3A2A30), Color(0xFF26242A), Color(0xFF222126), Color(0xFF2A2B31)],
+                      colors: [Color(0xD10B0B0D), Color(0xD10B0B0D), Color(0xD10B0B0D), Color(0xD10B0B0D)],
                       stops: [0, .22, .75, 1],
                     ),
                   ),
@@ -532,22 +632,22 @@ class SottoQuotePill extends StatelessWidget {
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0x1FFFFFFF)),
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: const Color(0x33FFFFFF), width: .8),
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x14FFFFFF), Color(0x00FFFFFF)],
+                      colors: [Color(0x1AFFFFFF), Color(0x00FFFFFF), Color(0x0FFFFFFF)],
                     ),
                   ),
                 ),
               ),
             ),
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 84),
+              constraints: const BoxConstraints(minHeight: 80),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 22, 20, 22),
-                child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: body),
+                padding: const EdgeInsets.fromLTRB(22, 14, 22, 14),
+                child: SizedBox(height: 52, child: Center(child: body)),
               ),
             ),
           ],
@@ -566,7 +666,7 @@ class _PillGlowPainter extends CustomPainter {
     canvas.drawOval(Rect.fromCenter(center: Offset(h * .05, h * .55), width: h * .45, height: h * .75), p);
     p.color = const Color(0x66B04A8C);
     canvas.drawOval(Rect.fromCenter(center: Offset(h * .45, h * .78), width: h * .7, height: h * .35), p);
-    p.color = const Color(0x40C8D6FF);
+    p.color = const Color(0x8C9FB4FF);
     canvas.drawOval(Rect.fromCenter(center: Offset(s.width - h * .1, h * .45), width: h * .55, height: h * .55), p);
   }
 
@@ -599,7 +699,7 @@ class SottoBottomRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: SizedBox(
-      height: 96,
+      height: 84,
       child: Row(
         children: [
           Expanded(
@@ -629,7 +729,7 @@ class SottoBottomRow extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [BoxShadow(color: Color(0x405AA7EC), blurRadius: 24, spreadRadius: 1)],
                   ),
-                  child: SottoIridescent(size: 88, live: playing),
+                  child: SottoIridescent(size: 70, live: playing),
                 ),
               ),
             ),
