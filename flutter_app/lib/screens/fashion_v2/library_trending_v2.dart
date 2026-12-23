@@ -1,13 +1,18 @@
-/// NowssB Trending v2 — Sound Library (Ribon, Dec 23), on a normal app's
-/// "find" structure (Ribon's Instagram reference): title with quick round
-/// actions, a search bar with a Practise pill, filter chips, one big
-/// featured photo card with a frosted info bar, a "Recommended for you"
-/// rail and the full two-column grid — NowssB frosted glass over the static
-/// editorial backdrop, the Store's real photography on every card, no video.
+/// NowssB Trending v2 — Sound Library (Fashion #2).
+/// Dot-to-dot rebuild on Instagram DgnJNzVGDZZ slide 1 LEFT ("Find Your Ride"):
+/// * Bold header + orange waveform subline + two 40pt frosted round buttons.
+/// * Frosted search pill with inline warm orange Practise pill.
+/// * Filter chips row (solid white active + frosted inactive).
+/// * Large featured card with NowssB Store mark, top-left frosted pill,
+///   two stacked top-right round buttons, and bottom floating frosted overlay
+///   bar with 40pt Store mark thumb + solid white play button.
+/// * "Recommended for you" horizontal dark studio cards with top micro-pills,
+///   white badge, and bottom-right warm orange circular arrow button.
+/// * "All sounds" 2-column grid using ONLY `assets/store/nowssb-store-mark.png`.
 library;
 
-import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:nowssb/widgets/nowssb_icon.dart';
 
 import '../../data/models.dart';
 import '../../shell/nav_shell.dart' show NavClearance;
@@ -56,273 +61,373 @@ class _TrendV2LibraryState extends State<TrendV2Library> {
   @override
   Widget build(BuildContext context) {
     final q = _q.trim().toLowerCase();
-    final all = widget.words;
-    final words = q.isEmpty
-        ? all
-        : all.where((w) => w.word.toLowerCase().contains(q) || w.meaning.toLowerCase().contains(q)).toList();
-    final featured = words.isEmpty ? null : words[DateTime.now().hour % words.length];
-    final rec = [for (final w in words) if (w != featured) w].take(6).toList();
-
-    final rows = (words.length / 2).ceil();
+    final filtered = q.isEmpty
+        ? widget.words
+        : widget.words.where((w) => w.word.toLowerCase().contains(q) || w.meaning.toLowerCase().contains(q)).toList();
+    final featured = filtered.isEmpty ? null : filtered[DateTime.now().hour % filtered.length];
+    final rec = filtered.where((w) => featured == null || w.word != featured.word).take(6).toList();
+    final rows = (filtered.length / 2).ceil();
     final bottom = NavClearance.of(context) > 0 ? NavClearance.of(context) : MediaQuery.paddingOf(context).bottom + 48;
+
     return Scaffold(
       key: const ValueKey('f2-library'),
       backgroundColor: Colors.black,
-      body: Stack(fit: StackFit.expand, children: [
-        const Positioned.fill(child: TrendV2Backdrop()),
-        SafeArea(
-          bottom: false,
-          child: CustomScrollView(slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 16, 4),
-                child: Row(children: [
-                  if (!widget.embedded)
-                    IconButton(onPressed: widget.onBack, icon: const IconlyIcon(Icons.arrow_back_rounded, color: Colors.white))
-                  else
-                    const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Sound Library', style: T2.h1, maxLines: 1)),
-                      const SizedBox(height: 4),
-                      Row(children: [
-                        const IconlyIcon(Icons.graphic_eq_rounded, size: 14, color: Color(0xFFFF8A3D)),
-                        const SizedBox(width: 4),
-                        Flexible(child: Text('Shabdapathy · ${all.length} words', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      ]),
-                    ]),
-                  ),
-                  T2Round(Icons.auto_stories_outlined, key: const ValueKey('f2-library-meanings'), tooltip: 'Meanings', onTap: widget.onMeanings),
-                  const SizedBox(width: 8),
-                  T2Round(Icons.mic_none_rounded, key: const ValueKey('f2-library-practice'), tooltip: 'Practise now', onTap: widget.onPractice),
-                ]),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: T2Search(
-                  key: const ValueKey('f2-library-search'),
-                  controller: _search,
-                  hint: 'Search words',
-                  onChanged: (v) => setState(() => _q = v),
-                  action: 'Practise',
-                  actionIcon: Icons.mic_none_rounded,
-                  onAction: widget.onPractice,
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 58,
-                child: ListView.separated(
-                  key: const ValueKey('f2-library-chips'),
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-                  itemCount: widget.chips.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) => T2Chip(widget.chips[i], selected: widget.chips[i] == widget.chip, onTap: () => widget.onChip(widget.chips[i])),
-                ),
-              ),
-            ),
-            if (featured != null)
-              SliverToBoxAdapter(
-                child: _Featured(
-                  word: featured,
-                  count: words.length,
-                  onPlay: () => widget.onPlayWord(featured),
-                  onOpen: () => widget.onOpenWord(featured),
-                ),
-              ),
-            if (rec.isNotEmpty) ...[
-              const SliverToBoxAdapter(child: T2Head('Recommended for you', padding: EdgeInsets.fromLTRB(20, 24, 12, 12))),
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 176,
-                  child: ListView.separated(
-                    key: const ValueKey('f2-library-rec'),
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: rec.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 12),
-                    itemBuilder: (context, i) => _RecCard(
-                      key: ValueKey('f2-library-rec-$i'),
-                      word: rec[i],
-                      onPlay: () => widget.onPlayWord(rec[i]),
-                      onOpen: () => widget.onOpenWord(rec[i]),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(child: TrendV2Backdrop()),
+          SafeArea(
+            bottom: false,
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Header row (exact DgnJNzVGDZZ slide 1 left)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            if (!widget.embedded) ...[
+                              T2Round(icon: Icons.arrow_back_rounded, size: 40, onTap: widget.onBack),
+                              const SizedBox(width: 10),
+                            ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Sound Library', style: T2.h1, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                  const SizedBox(height: 3),
+                                  Row(
+                                    children: [
+                                      const IconlyIcon(Icons.graphic_eq_rounded, size: 13, color: T2.orange),
+                                      const SizedBox(width: 5),
+                                      Expanded(
+                                        child: Text(
+                                          'Shabdapathy · ${widget.words.length} words',
+                                          style: T2.body,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            T2Round(icon: Icons.menu_book_outlined, size: 40, onTap: widget.onMeanings),
+                            const SizedBox(width: 8),
+                            T2Round(icon: Icons.mic_none_rounded, size: 40, onTap: widget.onPractice),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        // Frosted search pill + inline warm orange Practise CTA
+                        T2Search(
+                          controller: _search,
+                          hint: 'Search words',
+                          onChanged: (v) => setState(() => _q = v),
+                          actionLabel: 'Practise',
+                          actionIcon: Icons.mic_none_rounded,
+                          onAction: widget.onPractice,
+                        ),
+                        const SizedBox(height: 12),
+                        // Filter chips
+                        SizedBox(
+                          height: 36,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: widget.chips.length,
+                            separatorBuilder: (_, __) => const SizedBox(width: 8),
+                            itemBuilder: (_, i) => T2Chip(
+                              label: widget.chips[i],
+                              active: widget.chips[i] == widget.chip,
+                              onTap: () => widget.onChip(widget.chips[i]),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        if (featured != null) ...[
+                          _FeaturedCard(
+                            key: const ValueKey('f2-library-featured'),
+                            word: featured,
+                            total: widget.words.length,
+                            onPlay: () => widget.onPlayWord(featured),
+                            onOpen: () => widget.onOpenWord(featured),
+                            onMeanings: widget.onMeanings,
+                          ),
+                          const SizedBox(height: 22),
+                        ],
+                        if (rec.isNotEmpty) ...[
+                          T2Head(title: 'Recommended for you', onAction: widget.onPractice),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            height: 164,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: rec.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (_, i) => _RecCard(
+                                word: rec[i],
+                                onPlay: () => widget.onPlayWord(rec[i]),
+                                onOpen: () => widget.onOpenWord(rec[i]),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                        ],
+                        T2Head(title: 'All sounds', eyebrow: '${filtered.length} words'),
+                        const SizedBox(height: 12),
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ],
-            SliverToBoxAdapter(child: T2Head(q.isEmpty ? 'All sounds' : 'Results', eyebrow: '${words.length} words', padding: const EdgeInsets.fromLTRB(20, 24, 12, 12))),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, bottom + 24),
-              sliver: SliverList.builder(
-                itemCount: rows,
-                itemBuilder: (context, r) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    for (var c = 0; c < 2; c++) ...[
-                      if (c == 1) const SizedBox(width: 12),
-                      Expanded(
-                        child: r * 2 + c < words.length
-                            ? _Tile(
-                                key: ValueKey('f2-library-tile-${r * 2 + c}'),
-                                word: words[r * 2 + c],
-                                onPlay: () => widget.onPlayWord(words[r * 2 + c]),
-                                onOpen: () => widget.onOpenWord(words[r * 2 + c]),
-                              )
-                            : const SizedBox.shrink(),
+                if (filtered.isEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: SliverToBoxAdapter(
+                      child: T2Box(
+                        padding: const EdgeInsets.all(20),
+                        child: Text(
+                          q.isEmpty ? 'No sounds in this filter yet.' : 'No words matching "$_q".',
+                          style: T2.body,
+                        ),
                       ),
-                    ],
-                  ]),
-                ),
-              ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: SliverList.builder(
+                      itemCount: rows,
+                      itemBuilder: (_, r) {
+                        final a = filtered[r * 2];
+                        final b = r * 2 + 1 < filtered.length ? filtered[r * 2 + 1] : null;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _GridTile(
+                                  word: a,
+                                  onPlay: () => widget.onPlayWord(a),
+                                  onOpen: () => widget.onOpenWord(a),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: b == null
+                                    ? const SizedBox.shrink()
+                                    : _GridTile(
+                                        word: b,
+                                        onPlay: () => widget.onPlayWord(b),
+                                        onOpen: () => widget.onOpenWord(b),
+                                      ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                SliverToBoxAdapter(child: SizedBox(height: bottom)),
+              ],
             ),
-          ]),
-        ),
-      ]),
+          ),
+        ],
+      ),
     );
   }
 }
 
-Widget _playButton({Key? key, required VoidCallback onTap, double size = 44, bool light = true}) => InkWell(
-      key: key,
-      onTap: onTap,
-      customBorder: const CircleBorder(),
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: light ? Colors.white : const Color(0x33FFFFFF),
-          shape: BoxShape.circle,
-          border: light ? null : Border.all(color: const Color(0x4DFFFFFF)),
-        ),
-        child: IconlyIcon(Icons.play_arrow_rounded, color: light ? Colors.black : Colors.white, size: size * 0.6),
-      ),
-    );
+/// Large featured card matching DgnJNzVGDZZ slide 1 left map preview card:
+/// top-left pill, two stacked top-right round buttons, bottom floating bar.
+class _FeaturedCard extends StatelessWidget {
+  const _FeaturedCard({
+    super.key,
+    required this.word,
+    required this.total,
+    required this.onPlay,
+    required this.onOpen,
+    required this.onMeanings,
+  });
 
-/// The big featured card: a Store photo with a frosted info bar at its foot.
-class _Featured extends StatelessWidget {
-  const _Featured({required this.word, required this.count, required this.onPlay, required this.onOpen});
   final Word word;
-  final int count;
+  final int total;
   final VoidCallback onPlay;
   final VoidCallback onOpen;
+  final VoidCallback onMeanings;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-        child: GestureDetector(
-          key: const ValueKey('f2-library-featured'),
-          onTap: onOpen,
-          child: AspectRatio(
-            aspectRatio: 1.2,
-            child: Container(
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0x24FFFFFF))),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(26),
-                child: Stack(fit: StackFit.expand, children: [
-                  const T2StoreMark(key: ValueKey('f2-library-featured-mark'), radius: 26, padding: EdgeInsets.fromLTRB(24, 38, 24, 86)),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x33000000), Color(0x00000000), Color(0x66000000)],
-                        stops: [0, 0.5, 1],
-                      ),
-                    ),
-                  ),
-                  Positioned(left: 12, top: 12, child: T2Tag('Recommended this hour · $count words', icon: Icons.headphones_rounded)),
-                  Positioned(
-                    left: 10,
-                    right: 10,
-                    bottom: 10,
-                    child: T2Box(
-                      radius: 20,
-                      color: const Color(0xA60B0B0E),
-                      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-                      child: Row(children: [
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(word.word, style: T2.h2, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            const SizedBox(height: 2),
-                            Text('Tap to play · 2 min', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          ]),
-                        ),
-                        const SizedBox(width: 10),
-                        _playButton(key: const ValueKey('f2-library-play-featured'), onTap: onPlay, size: 46),
-                      ]),
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-          ),
-        ),
-      );
-}
-
-/// "Recommended for you" photo card: tags on top, title and play at the foot.
-class _RecCard extends StatelessWidget {
-  const _RecCard({super.key, required this.word, required this.onPlay, required this.onOpen});
-  final Word word;
-  final VoidCallback onPlay;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => T2Box(
+        radius: 26,
+        padding: EdgeInsets.zero,
         onTap: onOpen,
         child: SizedBox(
-          width: 250,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: Stack(fit: StackFit.expand, children: [
-              const T2StoreMark(radius: 22, padding: EdgeInsets.fromLTRB(20, 26, 20, 56), showBorder: true),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x14000000), Color(0xCC000000)],
-                    stops: [0.3, 1],
-                  ),
+          height: 236,
+          width: double.infinity,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const T2StoreMark(padding: EdgeInsets.fromLTRB(26, 16, 26, 68)),
+              Positioned(
+                left: 12,
+                top: 12,
+                child: T2Tag('$total words · featured', icon: Icons.headphones_rounded),
+              ),
+              Positioned(
+                right: 12,
+                top: 12,
+                child: Column(
+                  children: [
+                    T2Round(icon: Icons.layers_outlined, size: 36, onTap: onMeanings),
+                    const SizedBox(height: 8),
+                    T2Round(icon: Icons.my_location_rounded, size: 36, onTap: onPlay),
+                  ],
                 ),
               ),
               Positioned(
                 left: 10,
-                top: 10,
                 right: 10,
-                child: Row(children: [
-                                    const T2Tag('2 min', icon: Icons.timer_outlined),
-                ]),
-              ),
-              Positioned(
-                left: 14,
-                right: 10,
-                bottom: 12,
-                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(word.word, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text('Tap to play', style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ]),
+                bottom: 10,
+                child: T2Box(
+                  radius: 20,
+                  padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+                  color: const Color(0xD914151C),
+                  child: Row(
+                    children: [
+                      const SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: T2StoreMark(radius: 12, padding: EdgeInsets.all(2)),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              word.word.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 2),
+                            const Text(
+                              '2 min · 3 stages · Tap to play',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: T2.body,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      T2Round(icon: Icons.play_arrow_rounded, size: 40, light: true, onTap: onPlay),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  _playButton(onTap: onPlay, size: 36),
-                ]),
+                ),
               ),
-            ]),
+            ],
           ),
         ),
       );
 }
 
-/// Grid tile: Store photo, word and a play button.
-class _Tile extends StatelessWidget {
-  const _Tile({super.key, required this.word, required this.onPlay, required this.onOpen});
+/// "Recommended for you" horizontal card matching DgnJNzVGDZZ slide 1 left bottom:
+/// top-left micro-pills, top-right white badge, bottom scrim + orange arrow circle.
+class _RecCard extends StatelessWidget {
+  const _RecCard({required this.word, required this.onPlay, required this.onOpen});
+  final Word word;
+  final VoidCallback onPlay;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 234,
+        child: T2Box(
+          radius: 22,
+          padding: EdgeInsets.zero,
+          onTap: onOpen,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const T2StoreMark(padding: EdgeInsets.fromLTRB(34, 34, 34, 46)),
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0x00000000), Color(0xEB08080B)],
+                      stops: [0.0, 0.48, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+              const Positioned(
+                left: 10,
+                top: 10,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    T2Tag('Shabdapathy'),
+                    SizedBox(width: 6),
+                    T2Tag('2 min'),
+                  ],
+                ),
+              ),
+              const Positioned(
+                right: 10,
+                top: 10,
+                child: T2Tag('4.9', icon: Icons.star_rounded, light: true),
+              ),
+              Positioned(
+                left: 12,
+                right: 10,
+                bottom: 10,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            word.word.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            '2 min · 3 stages',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: T2.sub, fontSize: 11.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    T2Round(icon: Icons.north_east_rounded, size: 36, orange: true, onTap: onPlay),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _GridTile extends StatelessWidget {
+  const _GridTile({required this.word, required this.onPlay, required this.onOpen});
   final Word word;
   final VoidCallback onPlay;
   final VoidCallback onOpen;
@@ -330,21 +435,35 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => T2Box(
         radius: 20,
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(10),
         onTap: onOpen,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const AspectRatio(aspectRatio: 1.15, child: T2StoreMark(radius: 14, padding: EdgeInsets.all(14), showBorder: true)),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(word.word, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(word.deva.isNotEmpty ? word.deva : '2 min', style: const TextStyle(color: T2.sub, fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: 1.08,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const T2StoreMark(radius: 14, padding: EdgeInsets.all(6)),
+                  Positioned(
+                    right: 7,
+                    bottom: 7,
+                    child: T2Round(icon: Icons.play_arrow_rounded, size: 32, light: true, onTap: onPlay),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(width: 6),
-            _playButton(onTap: onPlay, size: 32, light: false),
-          ]),
-        ]),
+            const SizedBox(height: 10),
+            Text(
+              word.word.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: T2.title,
+            ),
+            const SizedBox(height: 2),
+            const Text('2 min · audio', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ),
       );
 }

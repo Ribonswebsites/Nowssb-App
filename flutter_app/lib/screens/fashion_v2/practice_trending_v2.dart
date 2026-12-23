@@ -1,14 +1,21 @@
-/// NowssB Trending v2 — Practice (Ribon, Dec 23), on a normal workout
-/// app's structure (Ribon's Instagram reference): a top bar with the
-/// session and today's count, a segmented progress bar of the session's
-/// words, one big progress ring with NowssB's wave film framed inside it at
-/// its natural size (never stretched), the word, a frosted stat row, a tip
-/// card and the play controls, then the session list. NowssB frosted glass
-/// over the static editorial backdrop.
+/// NowssB Trending v2 — Practice (Fashion #2).
+/// Dot-to-dot rebuild on Instagram DgsBKCwqR5I slide 0 RIGHT ("Upper body strength"):
+/// * Header: round back/audio button | centered title + "Word 1 of N" |
+///   frosted pill with clock icon + session length.
+/// * Segmented linear progress bar with current & next word labels.
+/// * Large 224pt segmented circular ring (T2SegmentedRing) with clean frosted
+///   empty center showing WORDS + thin 1/4 + "3 to go" (ZERO random 3D blobs!).
+/// * Bold centered word title + metadata line.
+/// * Unified 3-column frosted stats pill card with hairline dividers.
+/// * Frosted tip banner with glowing bulb + Meaning pill.
+/// * Two side-by-side stepper cards (Minutes & Stages, matching Reps & Weight).
+/// * Bottom control bar: 48pt round queue/prev | wide solid white Play word |
+///   48pt round next.
+/// * Session queue below with NowssB Store mark mini-thumbnails.
 library;
 
-import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
+import 'package:nowssb/widgets/nowssb_icon.dart';
 
 import '../../data/models.dart';
 import '../../data/practice_progress.dart';
@@ -28,8 +35,6 @@ class TrendV2Practice extends StatefulWidget {
   final String title;
   final List<Word> words;
   final List<Word> also;
-
-  /// Opens the player on [words] starting at the given index.
   final ValueChanged<int> onPlayFrom;
   final ValueChanged<Word> onOpenWord;
 
@@ -39,12 +44,15 @@ class TrendV2Practice extends StatefulWidget {
 
 class _TrendV2PracticeState extends State<TrendV2Practice> {
   int _i = 0;
+  int _minutes = 2;
+  int _stages = 3;
 
   @override
   Widget build(BuildContext context) {
     final words = widget.words;
     final i = words.isEmpty ? 0 : _i.clamp(0, words.length - 1);
     final w = words.isEmpty ? null : words[i];
+    final nextW = words.length > 1 ? words[(i + 1) % words.length] : null;
     final nav = Navigator.of(context).canPop();
     final bottom = NavClearance.of(context) > 0 ? NavClearance.of(context) : MediaQuery.paddingOf(context).bottom + 48;
     final done = PracticeProgress.instance.todaySessions;
@@ -53,257 +61,451 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
     return Scaffold(
       key: const ValueKey('f2-practice'),
       backgroundColor: Colors.black,
-      body: Stack(fit: StackFit.expand, children: [
-        const Positioned.fill(child: TrendV2Backdrop()),
-        SafeArea(
-          bottom: false,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(0, 8, 0, bottom + 24),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                child: Row(children: [
-                  if (nav)
-                    T2Round(Icons.arrow_back_rounded, tooltip: 'Back', onTap: () => Navigator.of(context).maybePop())
-                  else
-                    const T2Badge(Icons.graphic_eq_rounded, size: 44, color: Color(0xFFFF8A3D)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(children: [
-                      Text(widget.title, style: T2.title.copyWith(fontSize: 16), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-                      const SizedBox(height: 2),
-                      Text(words.isEmpty ? 'Practice' : 'Word ${i + 1} of ${words.length}', style: T2.body, maxLines: 1, textAlign: TextAlign.center),
-                    ]),
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    key: const ValueKey('f2-practice-progress'),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const IconlyIcon(Icons.check_circle_outline_rounded, size: 14, color: Colors.black),
-                      const SizedBox(width: 4),
-                      Text('${done > goal ? goal : done}/$goal', style: const TextStyle(color: Colors.black, fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    ]),
-                  ),
-                ]),
-              ),
-              if (words.isNotEmpty) ...[
-                // Segmented progress: one bar per word, tap to jump.
-                Padding(
-                  key: const ValueKey('f2-practice-pills'),
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-                  child: Column(children: [
-                    Row(children: [
-                      Expanded(child: Text(w!.word, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      if (i < words.length - 1)
-                        Flexible(child: Text('Next: ${words[i + 1].word}', style: const TextStyle(color: T2.sub, fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    ]),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      for (var k = 0; k < words.length; k++) ...[
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(child: TrendV2Backdrop()),
+          SafeArea(
+            bottom: false,
+            child: ListView(
+              physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, bottom),
+              children: [
+                // Top bar (exact DgsBKCwqR5I right)
+                Row(
+                  children: [
+                    T2Round(
+                      icon: nav ? Icons.chevron_left_rounded : Icons.graphic_eq_rounded,
+                      size: 40,
+                      onTap: nav ? () => Navigator.of(context).maybePop() : () => widget.onPlayFrom(i),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Text(
+                            widget.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            words.isEmpty ? 'No words yet' : 'Word ${i + 1} of ${words.length}',
+                            style: const TextStyle(color: T2.muted, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        color: const Color(0x1CFFFFFF),
+                        border: Border.all(color: T2.line),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const IconlyIcon(Icons.timer_outlined, size: 14, color: Colors.white),
+                          const SizedBox(width: 5),
+                          Text(
+                            '${_minutes.toString().padLeft(2, '0')}:00',
+                            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Segmented linear progress bar (exact DgsBKCwqR5I right)
+                if (words.isNotEmpty) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          w!.word.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      if (nextW != null)
                         Expanded(
-                          child: GestureDetector(
-                            key: ValueKey('f2-practice-seg-$k'),
-                            onTap: () => setState(() => _i = k),
-                            behavior: HitTestBehavior.opaque,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: Container(
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  gradient: k <= i ? const LinearGradient(colors: [Color(0xFFFF8A3D), Color(0xFFFFB86B)]) : null,
-                                  color: k <= i ? null : const Color(0x26FFFFFF),
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
+                          child: Text(
+                            'Next: ${nextW.word.toUpperCase()}',
+                            textAlign: TextAlign.right,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: T2.muted, fontSize: 12),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      for (var k = 0; k < words.length.clamp(1, 6); k++) ...[
+                        if (k > 0) const SizedBox(width: 5),
+                        Expanded(
+                          child: Container(
+                            height: 4,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(999),
+                              color: k <= i ? T2.ember : const Color(0x1FFFFFFF),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 22),
+                // Large segmented ring with clean frosted empty center (exact DgsBKCwqR5I right)
+                Center(
+                  key: const ValueKey('f2-practice-deck'),
+                  child: GestureDetector(
+                    onTap: words.isEmpty ? null : () => widget.onPlayFrom(i),
+                    child: T2SegmentedRing(
+                      current: words.isEmpty ? 0 : i + 1,
+                      total: words.isEmpty ? 1 : words.length,
+                      topLabel: 'WORDS',
+                      size: 224,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                // Word title & subtitle
+                Text(
+                  w == null ? 'Your session' : w.word.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$_minutes min · $_stages stages · Natural Origin',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: T2.body,
+                ),
+                const SizedBox(height: 16),
+                // Unified 3-column frosted stats pill card (exact DgsBKCwqR5I right)
+                T2Box(
+                  radius: 20,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _StatCol(
+                            icon: Icons.graphic_eq_rounded,
+                            tint: T2.ember,
+                            value: '${words.isEmpty ? 0 : i + 1}/${words.length}',
+                            label: 'Words',
+                          ),
+                        ),
+                        const VerticalDivider(color: T2.lineSoft, width: 1, thickness: 1),
+                        Expanded(
+                          child: _StatCol(
+                            icon: Icons.timer_outlined,
+                            tint: T2.orange,
+                            value: '$_minutes min',
+                            label: 'Per word',
+                          ),
+                        ),
+                        const VerticalDivider(color: T2.lineSoft, width: 1, thickness: 1),
+                        Expanded(
+                          child: _StatCol(
+                            icon: Icons.check_circle_outline_rounded,
+                            tint: T2.violet,
+                            value: '$done/$goal',
+                            label: 'Today',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                // Frosted tip banner (exact DgsBKCwqR5I right)
+                T2Box(
+                  radius: 20,
+                  padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                  child: Row(
+                    children: [
+                      const IconlyIcon(Icons.lightbulb_outline_rounded, size: 18, color: T2.gold),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Speak slowly and clearly.',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                      if (w != null) ...[
+                        const SizedBox(width: 8),
+                        Material(
+                          color: const Color(0xCC6D5DF6),
+                          shape: const StadiumBorder(),
+                          child: InkWell(
+                            onTap: () => widget.onOpenWord(w),
+                            customBorder: const StadiumBorder(),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                              child: Text(
+                                'Meaning',
+                                style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
                               ),
                             ),
                           ),
                         ),
-                        if (k < words.length - 1) const SizedBox(width: 5),
                       ],
-                    ]),
-                  ]),
+                    ],
+                  ),
                 ),
-                _Deck(
-                  word: w,
-                  index: i,
-                  total: words.length,
-                  done: done > goal ? goal : done,
-                  goal: goal,
-                  onPlay: () => widget.onPlayFrom(i),
-                  onPrev: i > 0 ? () => setState(() => _i = i - 1) : null,
-                  onNext: i < words.length - 1 ? () => setState(() => _i = i + 1) : null,
-                  onOpen: () => widget.onOpenWord(w),
+                const SizedBox(height: 12),
+                // Two side-by-side stepper cards (exact DgsBKCwqR5I right: Reps & Weight)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StepperCard(
+                        value: '$_minutes',
+                        unit: 'min',
+                        label: 'Duration',
+                        onMinus: () => setState(() => _minutes = (_minutes - 1).clamp(1, 10)),
+                        onPlus: () => setState(() => _minutes = (_minutes + 1).clamp(1, 10)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _StepperCard(
+                        value: '$_stages',
+                        unit: '',
+                        label: 'Stages',
+                        onMinus: () => setState(() => _stages = (_stages - 1).clamp(1, 5)),
+                        onPlus: () => setState(() => _stages = (_stages + 1).clamp(1, 5)),
+                      ),
+                    ),
+                  ],
                 ),
-                const T2Head('This session', eyebrow: 'Tap a word to open it'),
-                _Rows(key: const ValueKey('f2-practice-rows'), words: words, start: 0, selected: i, onTap: widget.onOpenWord),
+                const SizedBox(height: 14),
+                // Bottom control row (exact DgsBKCwqR5I right)
+                Row(
+                  children: [
+                    T2Round(
+                      icon: Icons.skip_previous_rounded,
+                      size: 48,
+                      onTap: words.length < 2
+                          ? () {}
+                          : () => setState(() => _i = (i - 1 + words.length) % words.length),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: SizedBox(
+                        height: 50,
+                        child: T2Button(
+                          label: 'Play word',
+                          icon: Icons.play_arrow_rounded,
+                          onTap: words.isEmpty ? () {} : () => widget.onPlayFrom(i),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    T2Round(
+                      icon: Icons.skip_next_rounded,
+                      size: 48,
+                      onTap: words.length < 2 ? () {} : () => setState(() => _i = (i + 1) % words.length),
+                    ),
+                  ],
+                ),
+                if (words.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  const T2Head(title: 'This session', eyebrow: 'Tap a word to open it'),
+                  const SizedBox(height: 10),
+                  T2Box(
+                    radius: 22,
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        for (var k = 0; k < words.length; k++) ...[
+                          if (k > 0) const T2Divider(indent: 58),
+                          _QueueRow(
+                            index: k + 1,
+                            word: words[k],
+                            active: k == i,
+                            onTap: () {
+                              setState(() => _i = k);
+                              widget.onOpenWord(words[k]);
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+                if (widget.also.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  const T2Head(title: 'More to practise'),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 36,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: widget.also.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, k) => T2Chip(
+                        label: widget.also[k].word.toUpperCase(),
+                        active: false,
+                        onTap: () => widget.onOpenWord(widget.also[k]),
+                      ),
+                    ),
+                  ),
+                ],
               ],
-              if (widget.also.isNotEmpty) ...[
-                const T2Head('Also today', eyebrow: 'Every other word'),
-                _Rows(words: widget.also.take(8).toList(), start: words.length, selected: -1, onTap: widget.onOpenWord),
-              ],
-            ],
-          ),
-        ),
-      ]),
-    );
-  }
-}
-
-class _Deck extends StatelessWidget {
-  const _Deck({required this.word, required this.index, required this.total, required this.done, required this.goal, required this.onPlay, required this.onPrev, required this.onNext, required this.onOpen});
-  final Word word;
-  final int index;
-  final int total;
-  final int done;
-  final int goal;
-  final VoidCallback onPlay;
-  final VoidCallback? onPrev;
-  final VoidCallback? onNext;
-  final VoidCallback onOpen;
-
-  Widget _stat(IconData icon, Color tint, String value, String label) => Expanded(
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          IconlyIcon(icon, size: 18, color: tint),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(value, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text(label, style: const TextStyle(color: T2.sub, fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
-            ]),
-          ),
-        ]),
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final ring = (MediaQuery.sizeOf(context).width * 0.62).clamp(190.0, 250.0);
-    final line = word.deva;
-    return Padding(
-      key: const ValueKey('f2-practice-deck'),
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(
-          child: T2Ring(
-            key: const ValueKey('f2-practice-ring'),
-            value: (index + 1) / total,
-            size: ring,
-            stroke: 9,
-            // NowssB's wave film inside the ring, at its natural 16:9 size.
-            child: T2WaveCircle(key: const ValueKey('f2-practice-wave-ring'), size: ring - 34),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(word.word, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 30, height: 1.05, fontWeight: FontWeight.w700, letterSpacing: -0.6), maxLines: 1, overflow: TextOverflow.ellipsis),
-        if (line.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(line, textAlign: TextAlign.center, style: T2.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-        ],
-        const SizedBox(height: 16),
-        T2Box(
-          radius: 22,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.1,
-            child: Row(children: [
-              _stat(Icons.graphic_eq_rounded, const Color(0xFFFF6B8B), '${index + 1}/$total', 'Words'),
-              Container(width: 1, height: 28, color: T2.line),
-              _stat(Icons.timer_outlined, const Color(0xFFFFB02E), '2 min', 'Per word'),
-              Container(width: 1, height: 28, color: T2.line),
-              _stat(Icons.check_circle_outline_rounded, const Color(0xFF9C7BFF), '$done/$goal', 'Today'),
-            ]),
-          ),
-        ),
-        const SizedBox(height: 12),
-        T2Box(
-          key: const ValueKey('f2-practice-tip'),
-          radius: 20,
-          color: const Color(0xCC1A1424),
-          glow: const Color(0xFF9C7BFF),
-          glowAt: Alignment.centerLeft,
-          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-          child: Row(children: [
-            const IconlyIcon(Icons.lightbulb_outline_rounded, size: 20, color: Color(0xFFFFC566)),
-            const SizedBox(width: 10),
-            const Expanded(child: Text('Speak slowly — feel each sound.', style: TextStyle(color: Colors.white, fontSize: 12.5), maxLines: 2, overflow: TextOverflow.ellipsis)),
-            const SizedBox(width: 8),
-            T2Button('Meaning', key: const ValueKey('f2-practice-meaning'), dense: true, height: 34, solid: false, onTap: onOpen),
-          ]),
-        ),
-        const SizedBox(height: 14),
-        Row(children: [
-          T2Round(Icons.skip_previous_rounded, key: const ValueKey('f2-practice-prev'), size: 52, tooltip: 'Previous word', onTap: onPrev),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Material(
-              key: const ValueKey('f2-practice-play'),
-              color: Colors.white,
-              shape: const StadiumBorder(),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: onPlay,
-                child: const SizedBox(
-                  height: 52,
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    IconlyIcon(Icons.play_arrow_rounded, color: Colors.black, size: 24),
-                    SizedBox(width: 6),
-                    Text('Play word', style: TextStyle(color: Colors.black, fontSize: 15, fontWeight: FontWeight.w700)),
-                  ]),
-                ),
-              ),
             ),
           ),
-          const SizedBox(width: 12),
-          T2Round(Icons.skip_next_rounded, key: const ValueKey('f2-practice-next'), size: 52, tooltip: 'Next word', onTap: onNext),
-        ]),
-      ]),
+        ],
+      ),
     );
   }
 }
 
-class _Rows extends StatelessWidget {
-  const _Rows({super.key, required this.words, required this.start, required this.selected, required this.onTap});
-  final List<Word> words;
-  final int start;
-  final int selected;
-  final ValueChanged<Word> onTap;
+class _StatCol extends StatelessWidget {
+  const _StatCol({required this.icon, required this.tint, required this.value, required this.label});
+  final IconData icon;
+  final Color tint;
+  final String value;
+  final String label;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Container(
-          decoration: BoxDecoration(color: const Color(0xEB0D0E11), borderRadius: BorderRadius.circular(20), border: Border.all(color: T2.line)),
-          clipBehavior: Clip.antiAlias,
-          child: Material(
-            color: Colors.transparent,
-            child: Column(children: [
-              for (var k = 0; k < words.length; k++) ...[
-                if (k > 0) const T2Divider(indent: 56),
-                InkWell(
-                  onTap: () => onTap(words[k]),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: Row(children: [
-                      SizedBox(
-                        width: 28,
-                        child: Text((start + k + 1).toString().padLeft(2, '0'),
-                            style: TextStyle(color: k == selected ? Colors.white : T2.muted, fontSize: 13, fontWeight: FontWeight.w700)),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(words[k].word, style: T2.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text(words[k].deva.isNotEmpty ? words[k].deva : '2 min · tap to open', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        ]),
-                      ),
-                      if (k == selected) ...[const T2Dot(Color(0xFF2F8BFF)), const SizedBox(width: 10)],
-                      const IconlyIcon(Icons.chevron_right_rounded, color: T2.muted, size: 20),
-                    ]),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            IconlyIcon(icon, size: 16, color: tint),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: T2.muted, fontSize: 10.5)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _StepperCard extends StatelessWidget {
+  const _StepperCard({
+    required this.value,
+    required this.unit,
+    required this.label,
+    required this.onMinus,
+    required this.onPlus,
+  });
+
+  final String value;
+  final String unit;
+  final String label;
+  final VoidCallback onMinus;
+  final VoidCallback onPlus;
+
+  @override
+  Widget build(BuildContext context) => T2Box(
+        radius: 22,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Row(
+          children: [
+            T2Round(icon: Icons.remove_rounded, size: 32, onTap: onMinus),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(value, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                      if (unit.isNotEmpty) ...[
+                        const SizedBox(width: 3),
+                        Text(unit, style: const TextStyle(color: T2.sub, fontSize: 11.5, fontWeight: FontWeight.w500)),
+                      ],
+                    ],
                   ),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: T2.muted, fontSize: 10.5)),
+                ],
+              ),
+            ),
+            T2Round(icon: Icons.add_rounded, size: 32, light: true, onTap: onPlus),
+          ],
+        ),
+      );
+}
+
+class _QueueRow extends StatelessWidget {
+  const _QueueRow({required this.index, required this.word, required this.active, required this.onTap});
+  final int index;
+  final Word word;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          child: Row(
+            children: [
+              const SizedBox(
+                width: 32,
+                height: 32,
+                child: T2StoreMark(radius: 8, padding: EdgeInsets.all(2)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      word.word.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: T2.title,
+                    ),
+                    Text(
+                      '${index.toString().padLeft(2, '0')} · 2 min · tap to open',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: T2.body,
+                    ),
+                  ],
                 ),
+              ),
+              if (active) ...[
+                const T2Dot(T2.orange),
+                const SizedBox(width: 8),
               ],
-            ]),
+              const IconlyIcon(Icons.chevron_right_rounded, color: T2.muted, size: 18),
+            ],
           ),
         ),
       );

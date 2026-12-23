@@ -71,11 +71,13 @@ void _onlyWaveVideos(WidgetTester t) {
     final name = p is AssetImage ? p.assetName : (p is ResizeImage && p.imageProvider is AssetImage ? (p.imageProvider as AssetImage).assetName : '');
     expect(name.contains('word_photos'), isFalse, reason: 'random word photo on screen: $name');
     expect(name.contains('word_posters'), isFalse, reason: 'text poster on screen: $name');
+    expect(name.contains('nowssb-bag-headphones'), isFalse, reason: 'old white bag image on screen: $name');
   }
   for (final mark in t.widgetList<Image>(find.descendant(of: find.byType(T2StoreMark), matching: find.byType(Image)))) {
     final p = mark.image;
     final name = p is AssetImage ? p.assetName : (p is ResizeImage && p.imageProvider is AssetImage ? (p.imageProvider as AssetImage).assetName : '');
-    expect(name, kTrendV2StoreMark, reason: 'T2StoreMark must render only the approved Store bag-with-headphones image');
+    expect(kTrendV2StoreMark, 'assets/store/nowssb-store-mark.png');
+    expect(name, 'assets/store/nowssb-store-mark.png', reason: 'T2StoreMark must render only assets/store/nowssb-store-mark.png');
   }
 }
 
@@ -90,7 +92,7 @@ void _noPlatformNames(WidgetTester t) {
 
 /// Page → (hue, builder, the page's own signature section, screenshot name).
 final _pages = <String, (TrendHue, Widget Function(), String, String)>{
-  'home': (TrendHue.ember, () => const HomeFashion(name: 'Ribon'), 'f2-home-hero', '01_fashion2_home_top.png'),
+  'home': (TrendHue.ember, () => const HomeFashion(name: 'Ribon'), 'f2-home-hero', '01_fashion2_home.png'),
   'library': (TrendHue.amber, () => const SoundLibraryScreen(embedded: true), 'f2-library-featured', '03_fashion2_library.png'),
   'store': (TrendHue.emerald, () => const StoreScreen(), 'f2-store-drop', '04_fashion2_store.png'),
   'profile': (TrendHue.platinum, () => const ProfileScreen(), 'f2-profile-header', '05_fashion2_profile.png'),
