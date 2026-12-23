@@ -12,6 +12,7 @@ import '../data/settings.dart';
 import '../media/nwsb_video.dart';
 import '../media/video_pool.dart';
 import '../theme/tokens.dart';
+import '../screens/fashion_v2/trend_v2_kit.dart';
 
 class AppBackdrop extends StatelessWidget {
   const AppBackdrop({super.key});
@@ -22,6 +23,8 @@ class AppBackdrop extends StatelessWidget {
       animation: Settings.instance,
       builder: (_, __) {
         final s = Settings.instance;
+        // NowssB Trending: a static editorial picture, never a film.
+        if (s.zenTrendingActive) return const TrendV2Backdrop();
         final still = s.homeBgImageAsset;
         return Stack(
           fit: StackFit.expand,

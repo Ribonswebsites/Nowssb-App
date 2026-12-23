@@ -8,6 +8,7 @@ import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import '../theme/fashion_trending.dart';
+import 'fashion_v2/store_trending_v2.dart';
 import '../shell/tablet.dart';
 import 'dart:async';
 
@@ -93,6 +94,8 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
 
   @override
   Widget build(BuildContext context) {
+    // NowssB Trending v2: the store's own editorial layout, no film.
+    if (FashionTrendingScope.of(context)) return const TrendV2Store();
     final items = <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 22, 12, 2),
@@ -355,19 +358,6 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
               child: ListView(
                   padding: const EdgeInsets.only(bottom: 120),
                   children: [
-                    // Trending style: the store opens with its own Today's
-                    // Trending card (emerald film).
-                    if (FashionTrendingScope.of(context))
-                      TrendCard(
-                        key: const ValueKey('trend-page-store'),
-                        title: 'Inside the Store',
-                        hue: TrendHue.emerald,
-                        eyebrow: 'Own the sounds that heal',
-                        action: 'Your cart',
-                        actionSub: 'Buy now or check out what you saved',
-                        actionIcon: Icons.shopping_bag_outlined,
-                        onTap: () => NwsbLinks.cart(context),
-                      ),
                     ...laid,
                   ])),
         ],

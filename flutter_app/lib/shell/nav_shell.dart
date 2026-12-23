@@ -284,84 +284,6 @@ class _NavShellState extends State<NavShell> {
     );
   }
 
-  /// NowssB style: Classic ↔ Trending, right beside the Normal/NowssB pill
-  /// so both looks of the NowssB home are one tap away (Ribon, Dec 23).
-  Widget _zenStyleChip() {
-    final trending = Settings.instance.zenStyle == 1;
-    return Material(
-      color: Colors.transparent,
-      child: GestureDetector(
-        key: const ValueKey('zen-style-pill'),
-        onTap: () {
-          AppHaptics.selection();
-          Settings.instance.setZenStyle(trending ? 0 : 1);
-        },
-        child: HeroGlass(
-          radius: 16,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                trending ? Icons.grid_view_rounded : Icons.trending_up_rounded,
-                size: 14,
-                color: Colors.white,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                trending ? 'Classic' : 'Trending',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _fashionHomeChip() {
-    // Same glass as the hero header (HeroGlass), on both homes. Ink on the
-    // light Normal home, white over the NowssB film.
-    final ink = _fashion ? Colors.white : NwsbColors.ink;
-    return Material(
-      color: Colors.transparent,
-      child: GestureDetector(
-        key: const ValueKey('home-mode-pill'),
-        onTap: () {
-          AppHaptics.selection();
-          Settings.instance.setFashionHome(!_fashion);
-        },
-        child: HeroGlass(
-          radius: 16,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                _fashion ? Icons.light_mode : Icons.dark_mode,
-                size: 14,
-                color: ink,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                _fashion ? 'Normal' : 'NowssB',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: ink,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   /// Progress (and other sub-screens) are pushed on the shell navigator, so
   /// they cover every tab. Without popping them, tapping Profile after opening
   /// Progress still shows My Progress / orb / YOUR NUMBERS — the two feel like
@@ -643,7 +565,7 @@ class _NavShellState extends State<NavShell> {
               ],
             ),
             // Normal/NowssB switch + mini player share one row above the nav.
-            if (!framed && (_i == 0 || PlaybackSession.instance.showPill))
+            if (!framed && PlaybackSession.instance.showPill)
               Positioned(
                 // Inset mode pill from screen/card edge (Normal/NowssB toggle).
                 left: 20,
@@ -653,20 +575,8 @@ class _NavShellState extends State<NavShell> {
                   top: false,
                   child: Row(
                     children: [
-                      if (_i == 0) _fashionHomeChip(),
-                      if (_i == 0 && _fashion) ...[
-                        const SizedBox(width: 8),
-                        _zenStyleChip(),
-                      ],
-                      if (_i == 0 && PlaybackSession.instance.showPill) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          width: 1,
-                          height: 22,
-                          color: const Color(0x66FFFFFF),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
+                      // No look switch on the home (Ribon, Dec 23): the
+                      // four looks are picked in Settings.
                       if (PlaybackSession.instance.showPill)
                         Expanded(
                           child: MiniPlayerPill(

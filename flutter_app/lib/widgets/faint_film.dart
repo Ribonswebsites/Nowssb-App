@@ -9,6 +9,7 @@ import '../media/video_pool.dart';
 import '../theme/tokens.dart';
 import '../data/settings.dart';
 import '../widgets/app_backdrop.dart';
+import '../screens/fashion_v2/trend_v2_kit.dart';
 
 /// While a store word page is open, the app's one background film is
 /// hidden and does not play. Released when the page is popped. This does
@@ -42,6 +43,8 @@ class FaintFilm extends StatelessWidget {
           animation: Settings.instance,
           builder: (context, _) {
             final settings = Settings.instance;
+            // NowssB Trending: static editorial picture, no film.
+            if (settings.zenTrendingActive) return const TrendV2Backdrop();
             final still = settings.homeBgImageAsset;
             final reduce =
                 MediaQuery.maybeOf(context)?.disableAnimations ?? false;

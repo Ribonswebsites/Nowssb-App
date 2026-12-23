@@ -12,6 +12,8 @@
 library;
 import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
+import '../theme/fashion_trending.dart';
+import 'fashion_v2/practice_trending_v2.dart';
 
 import '../shell/tablet.dart' show tabletPairs;
 import 'package:nowssb/data/day_part.dart';
@@ -80,6 +82,24 @@ class _PracticeScreenState extends State<PracticeScreen> {
     void openWord(Word w) => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => WordDetail(word: w)),
         );
+
+    // NowssB Trending v2: Practice's own layout over a still backdrop.
+    if (FashionTrendingScope.of(context)) {
+      return TrendV2Practice(
+        title: _slotTitle[slot] ?? 'Practice',
+        words: sessionWords,
+        also: now.isEmpty ? const <Word>[] : rest,
+        onOpenWord: openWord,
+        onPlayFrom: (i) => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => PracticePlayerScreen(
+              words: [...sessionWords.skip(i), ...sessionWords.take(i)],
+              title: _slotTitle[slot] ?? 'Practice',
+            ),
+          ),
+        ),
+      );
+    }
 
     return PageShell(
       eyebrow: 'Today',

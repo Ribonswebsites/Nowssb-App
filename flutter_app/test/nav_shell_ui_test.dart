@@ -27,7 +27,7 @@ void main() {
   });
 
   test(
-      'mini player is a black rounded rectangle inside glass, beside the Normal/NowssB switch',
+      'mini player is a black rounded rectangle inside glass, with no look switch beside it',
       () {
     final src = File('lib/widgets/mini_player_pill.dart').readAsStringSync();
     expect(src, contains('assets/store/nowssb-bag-headphones.webp'));
@@ -40,19 +40,13 @@ void main() {
     expect(src, isNot(contains('BorderRadius.circular(35)')));
 
     final nav = File('lib/shell/nav_shell.dart').readAsStringSync();
-    expect(nav, contains('_fashionHomeChip'));
-    expect(nav, contains('home-mode-pill'));
-    expect(nav, contains("'NowssB'"));
-    expect(nav, contains("'Normal'"));
-    expect(nav, contains("setFashionHome(!_fashion)"));
+    // No look switch pills on the home: the looks live in Settings.
+    expect(nav, isNot(contains('home-mode-pill')));
+    expect(nav, isNot(contains('zen-style-pill')));
     expect(nav, isNot(contains("'Fashion home'")));
     expect(nav, isNot(contains("'Fashion'")));
     expect(nav, contains('MiniPlayerPill'));
     expect(nav, contains('showLoader: _i != 0'));
-    expect(nav, contains('AppHaptics.selection()'));
-    // Switch chip is HeroGlass on both homes (blur, hairline, radius 16).
-    expect(nav, contains('HeroGlass('));
-    expect(nav, contains('radius: 16'));
     expect(nav, isNot(contains('wnBox')));
   });
 }

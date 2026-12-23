@@ -12,6 +12,7 @@ import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import '../theme/fashion_trending.dart';
+import 'fashion_v2/library_trending_v2.dart';
 import '../shell/tablet.dart' show TabletAspectRatio, TabletScope;
 import '../features/downloads/downloads_screen.dart';
 import '../data/word_voice.dart';
@@ -398,6 +399,22 @@ class _SlmFeed extends StatelessWidget {
     final trending = pool.take(12).toList();
     // One picture per tile across the three glass sections of this page.
     final ledger = SoundArtLedger();
+    // NowssB Trending v2: the library's own layout over a still backdrop.
+    if (FashionTrendingScope.of(context)) {
+      return TrendV2Library(
+        words: pool,
+        chips: chips,
+        chip: chip,
+        onChip: onChip,
+        onPlayWord: onPlayWord,
+        onOpenWord: onOpenWord,
+        onMeanings: onMeanings,
+        onPractice: onPractice,
+        art: art,
+        embedded: embedded,
+        onBack: onBack,
+      );
+    }
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -448,19 +465,6 @@ class _SlmFeed extends StatelessWidget {
                   ),
                   // Server-driven order (Admin → UI Editor); bundled order by default.
                   children: [
-                    // Trending style: the page opens with its own Today's
-                    // Trending card (amber film).
-                    if (FashionTrendingScope.of(context))
-                      TrendCard(
-                        key: const ValueKey('trend-page-library'),
-                        title: 'Sound Library',
-                        hue: TrendHue.amber,
-                        eyebrow: 'Shabdapathy',
-                        action: pool.isEmpty ? 'Healing words' : 'Play the library',
-                        actionSub: 'Every healing word, ready to play',
-                        actionIcon: Icons.play_arrow_rounded,
-                        onTap: pool.isEmpty ? null : () => onPlayWord(pool.first),
-                      ),
                     ...layoutIndexed(context, 'sound.library', const {
                     0: ('hype', 'Most hyped'),
                     1: ('feed', 'Library'),

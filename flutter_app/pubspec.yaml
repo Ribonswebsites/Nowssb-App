@@ -292,6 +292,7 @@ flutter:
     - assets/store/collections/
     - assets/store/store-rotator/
     - assets/fashion/
+    - assets/fashion_v2/
     - assets/drop_studio/
     - assets/player/
     - assets/player/guide/

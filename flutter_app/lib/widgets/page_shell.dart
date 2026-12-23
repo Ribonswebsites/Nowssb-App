@@ -118,7 +118,7 @@ class _PageShellState extends State<PageShell> {
             const Positioned.fill(child: ColoredBox(color: Colors.white))
           else
           Positioned.fill(
-            child: widget.usePageFilm && widget.film.isNotEmpty
+            child: widget.usePageFilm && widget.film.isNotEmpty && !trending
                 ? NwsbVideo(
                     asset: widget.film,
                     priority: ClipPriority.decoration,

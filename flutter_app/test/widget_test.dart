@@ -185,7 +185,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the home switch moves between the two homes', (tester) async {
+  testWidgets('no look switch on the home; Settings moves between the homes', (tester) async {
     tester.view.physicalSize = const Size(412 * 3, 900 * 3);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -193,21 +193,16 @@ void main() {
     await tester.pumpWidget(_testShell());
     await tester.pump(const Duration(milliseconds: 50));
 
-    // The Normal/NowssB switch sits on the left above the nav bar (restored
-    // Nov 17, 0e59bb8). Tapping it moves the shell to the other home, and
-    // Settings.fashionHome follows it.
-    final pill = find.byKey(const ValueKey('home-mode-pill'));
-    expect(pill, findsOneWidget);
-    expect(find.descendant(of: pill, matching: find.text('NowssB')),
-        findsOneWidget);
-    await tester.tap(pill);
+    // Ribon (Dec 23): no theme switch button on the home - the looks are
+    // picked in Settings. Changing the setting swaps the home live.
+    expect(find.byKey(const ValueKey('home-mode-pill')), findsNothing);
+    expect(find.byKey(const ValueKey('zen-style-pill')), findsNothing);
+    await Settings.instance.setFashionHome(true);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
 
     expect(tester.takeException(), isNull);
     expect(Settings.instance.fashionHome, isTrue);
     expect(find.byType(HomeFashion), findsOneWidget);
-    expect(find.descendant(of: pill, matching: find.text('Normal')),
-        findsOneWidget);
   });
 }
