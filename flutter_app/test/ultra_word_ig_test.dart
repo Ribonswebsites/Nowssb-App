@@ -127,6 +127,7 @@ void main() {
     for (final k in [
       'ultra-word-tag',
       'ultra-word-title',
+      'ultra-word-tab-glass',
       'ultra-word-glass',
       'ultra-word-card',
       'ultra-word-arrow',
@@ -137,7 +138,10 @@ void main() {
       expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
     }
     expect(find.text('Practice status'), findsOneWidget);
-    expect(find.text('NOWSSB'), findsOneWidget);
+    expect(find.text('NowssB'), findsOneWidget);
+    expect(find.text('NOWSSB'), findsNothing);
+    expect(find.byKey(const ValueKey('ultra-word-back')), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
     expect(find.textContaining('Google Play'), findsNothing);
     expect(find.textContaining('Apple'), findsNothing);
     await _cap(t, '01_owned_word');

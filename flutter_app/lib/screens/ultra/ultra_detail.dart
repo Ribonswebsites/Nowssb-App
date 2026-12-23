@@ -1,8 +1,8 @@
 /// Normal #2 — Ultra Simple detail pages.
 ///
 /// The opened Word page (owned words from Home / Library and Store words)
-/// follows slide 3 of the DINEOS reference: a white page with a round mark +
-/// spaced wordmark, a black round and an outlined round button top-right, a
+/// follows slide 3 of the DINEOS reference: a white page with a minimal back
+/// button + NowssB wordmark, a black round and an outlined round button top-right, a
 /// soft yellow tag pill, a large light two-line title with a small chip, a
 /// full-bleed photo with a frosted glass chip and ringed hotspots, and a
 /// black rounded card with two dark dial tiles and a white arrow button.
@@ -125,7 +125,6 @@ class UltraDetailFrame extends StatelessWidget {
 /// Slide 3 colours.
 class _W {
   static const page = Colors.white;
-  static const mark = Color(0xFFD3E3F7); // round logo disc
   static const tag = Color(0xFFF8E9A6); // "Dish of the day" pill
   static const tagInk = Color(0xFF2B2716);
   static const outline = Color(0xFFE3E3E8);
@@ -249,7 +248,7 @@ class _Circle extends StatelessWidget {
   }
 }
 
-/// Mark + spaced wordmark on the left, two round buttons on the right.
+/// Minimal back button + NowssB wordmark on the left, two round buttons on the right.
 class _Header extends StatelessWidget {
   const _Header({required this.dark, required this.outlined});
   final Widget dark;
@@ -273,11 +272,14 @@ class _Header extends StatelessWidget {
                 child: Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                      color: _W.mark, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: _W.outline, width: 1.2),
+                  ),
                   alignment: Alignment.center,
                   child: const Icon(Icons.arrow_back_rounded,
-                      size: 21, color: U.ink),
+                      size: 20, color: U.ink),
                 ),
               ),
             ),
@@ -287,10 +289,10 @@ class _Header extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text('NOWSSB',
+              child: Text('NowssB',
                   maxLines: 1,
                   style:
-                      uText(19, FontWeight.w500, spacing: 3.6, color: U.ink)),
+                      uText(20, FontWeight.w600, spacing: -0.2, color: U.ink)),
             ),
           ),
           const Spacer(),
@@ -410,34 +412,70 @@ class _Hero extends StatelessWidget {
                               style: uText(36, FontWeight.w400,
                                   height: 1.04, spacing: -0.6)),
                           const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (final ch in chips)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.85),
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: _W.outline),
+                          ClipRRect(
+                            key: const ValueKey('ultra-word-tab-glass'),
+                            borderRadius: BorderRadius.circular(20),
+                            child: BackdropFilter(
+                              filter: ui.ImageFilter.blur(
+                                  sigmaX: 16, sigmaY: 16),
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.62),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: const Color(0xFF17171C)
+                                        .withValues(alpha: 0.08),
+                                    width: 1,
                                   ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(ch.$1,
-                                          size: 14,
-                                          color: const Color(0xFFE2B33C)),
-                                      const SizedBox(width: 4),
-                                      Text(ch.$2,
-                                          maxLines: 1,
-                                          style: uText(12.5, FontWeight.w500,
-                                              color: U.ink2)),
-                                    ],
-                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.05),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
                                 ),
-                            ],
+                                child: Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: [
+                                    for (final ch in chips)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.78),
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                          border: Border.all(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.85),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(ch.$1,
+                                                size: 14,
+                                                color:
+                                                    const Color(0xFFE2B33C)),
+                                            const SizedBox(width: 4),
+                                            Text(ch.$2,
+                                                maxLines: 1,
+                                                style: uText(
+                                                    12.5, FontWeight.w500,
+                                                    color: U.ink2)),
+                                          ],
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -497,17 +535,20 @@ class _GlassChip extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(30),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Container(
           key: const ValueKey('ultra-word-glass'),
           padding: const EdgeInsets.fromLTRB(6, 6, 18, 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
             gradient: LinearGradient(colors: [
-              const Color(0xFF3A3A40).withValues(alpha: 0.62),
-              const Color(0xFF8A8A92).withValues(alpha: 0.30),
+              const Color(0xFF3A3A40).withValues(alpha: 0.56),
+              const Color(0xFF8A8A92).withValues(alpha: 0.26),
             ]),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.36),
+              width: 1,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
