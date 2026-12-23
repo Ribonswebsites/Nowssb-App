@@ -1,0 +1,1249 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../data/app_haptics.dart';
+import '../../screens/nwsb_sign_in_sheet.dart';
+import '../../screens/ultra/ultra_kit.dart' show uText;
+import '../economy/economy_api.dart';
+import '../economy/reward_fx.dart' show runReward;
+import '../programs/program_kit.dart' show sInt, sList, sMap, sNum;
+import 'earn_start.dart';
+
+/// NowssB Earn · Your team (Ribon, Dec 23): the "Split bill" reference
+/// (Instagram DhF43S7mAPi) applied to the team and its two legs.
+///  * "Your team" card with the overlapping avatar pill and a round + that
+///    opens the floating "Add people" panel (search by NowssB code, Add).
+///  * Team sales card with the big total, then an Equally / Amounts / Shares
+///    style switch: Leg 1 · Leg 2 · Invites.
+///  * Each leg: colour split bar + legend, then one row per member.
+///  * Invites: the "Collected" card (joined of invited, orange bar, badges,
+///    "Waiting on …"), Joined / Pending rows with a black Remind pill.
+/// Everything is real server data (earnSummary); every button does something.
+const _ink = Color(0xFF111111);
+const _muted = Color(0xFF8A8A8A);
+const _card = Color(0xFFF5F5F5);
+const _pill = Color(0xFFEAEAE8);
+const _orange = Color(0xFFF25A12);
+const _green = Color(0xFF1E9E55);
+const _amber = Color(0xFFD9820B);
+const _red = Color(0xFFE5484D);
+
+/// Avatar and split-bar colours (no purple; Ribon's Earn rule).
+const _avatarTones = [
+  Color(0xFFE7B48C),
+  Color(0xFF8DB3D8),
+  Color(0xFFE6C55C),
+  Color(0xFF97C79B),
+  Color(0xFFDC9A8E),
+  Color(0xFFB9B3A8),
+];
+const _barTones = [
+  Color(0xFFF25A12),
+  Color(0xFFFFD21F),
+  Color(0xFF9E8A84),
+  Color(0xFFB4B4B4),
+  Color(0xFF5DB6A3),
+  Color(0xFF6FA2D8),
+];
+
+class EarnTeamPage extends StatefulWidget {
+  const EarnTeamPage({super.key, this.openAdd = false});
+
+  /// Opens with the Add people panel showing.
+  final bool openAdd;
+
+  static Future<void> open(BuildContext context, {bool openAdd = false}) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => EarnTeamPage(openAdd: openAdd)));
+
+  @override
+  State<EarnTeamPage> createState() => _EarnTeamPageState();
+}
+
+class _EarnTeamPageState extends State<EarnTeamPage> {
+  Map<String, dynamic>? _r;
+  Object? _error;
+  var _tab = 0;
+  final _addCtl = OverlayPortalController();
+  final _link = LayerLink();
+  final _search = TextEditingController();
+  String? _rank;
+  var _adding = false;
+  final _reminded = <String>{};
+  String? _toast;
+  String? _toastWho;
+
+  @override
+  void initState() {
+    super.initState();
+    _r = EarnData.peek('earnSummary');
+    _load();
+    if (widget.openAdd) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _toggleAdd();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    if (EconomyMirror.instance.uid == null) {
+      if (mounted) setState(() => _r ??= const {});
+      return;
+    }
+    try {
+      final r = await EconomyApi.call('earnSummary');
+      if (mounted) {
+        setState(() {
+          _r = r;
+          _error = null;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  // ── data ──────────────────────────────────────────────────────────────
+  Map<String, dynamic> get _st => sMap(_r?['standing']);
+  List<Map<String, dynamic>> get _team => sList(_r?['team']);
+  List<Map<String, dynamic>> _leg(int level) => _team.where((m) => (sInt(m['level']) == 2 ? 2 : 1) == level).toList();
+  List<Map<String, dynamic>> get _sent => sList(_r?['sentInvites']);
+  List<Map<String, dynamic>> get _incoming => sList(_r?['invites']);
+  List<String> get _appoints => ((_st['appoints'] as List?) ?? const []).map((e) => '$e').toList();
+  int get _teamMax => sInt(_st['teamMax']);
+  List<num> get _legPct {
+    final l = (_st['leg'] as List?) ?? const [0, 0];
+    return [sNum(l.isNotEmpty ? l[0] : 0), sNum(l.length > 1 ? l[1] : 0)];
+  }
+
+  String _rankTitle(String id) {
+    for (final x in sList(_r?['ranks'])) {
+      if ('${x['id']}' == id) return '${x['title']}';
+    }
+    return switch (id) {
+      'assistant' => 'Assistant Officer',
+      'officer' => 'Officer',
+      'executive1' => 'Executive Officer I',
+      'executive2' => 'Executive Officer II',
+      _ => id,
+    };
+  }
+
+  /// The first level that may add people, for the "not yet" note.
+  ({String title, int words}) get _firstAppointLevel {
+    for (final x in sList(_r?['ranks'])) {
+      final a = (x['appoints'] as List?) ?? const [];
+      if (a.isNotEmpty) return (title: '${x['title']}', words: sInt(x['minWords']));
+    }
+    return (title: 'Officer', words: 100);
+  }
+
+  // ── actions ───────────────────────────────────────────────────────────
+  void _toggleAdd() {
+    AppHaptics.selection();
+    if (EconomyMirror.instance.uid == null) {
+      NwsbSignInPage.open(context);
+      return;
+    }
+    setState(() => _addCtl.isShowing ? _addCtl.hide() : _addCtl.show());
+  }
+
+  void _closeAdd() {
+    if (_addCtl.isShowing) setState(_addCtl.hide);
+  }
+
+  Future<void> _add() async {
+    final code = _search.text.trim().toUpperCase();
+    if (code.length < 3 || _adding) return;
+    final rank = _rank ?? (_appoints.isEmpty ? 'assistant' : _appoints.first);
+    setState(() => _adding = true);
+    final r = await runReward(context, () => EconomyApi.call('appoint', {'code': code, 'rank': rank}), title: 'Invite sent');
+    if (!mounted) return;
+    setState(() => _adding = false);
+    if (r != null) {
+      _search.clear();
+      _addCtl.hide();
+      setState(() {
+        _tab = 2;
+        _toast = 'Invite sent to $code';
+        _toastWho = code;
+      });
+      _load();
+    }
+  }
+
+  Future<void> _answer(String id, bool accept) async {
+    final r = await runReward(context, () => EconomyApi.call('answerAppointment', {'id': id, 'accept': accept}));
+    if (r != null) _load();
+  }
+
+  Future<void> _remind(Map<String, dynamic> i) async {
+    await shareEarnInvite(context);
+    if (!mounted) return;
+    final name = _nameOf(i);
+    setState(() {
+      _reminded.add('${i['id']}');
+      _toast = 'Reminder ready for $name';
+      _toastWho = name;
+    });
+  }
+
+  Future<void> _copyCode() async {
+    var code = EconomyMirror.instance.code;
+    if (code.isEmpty) code = (await EarnData.invite()).code;
+    if (code.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: code));
+    AppHaptics.selection();
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Code $code copied')));
+  }
+
+  String _nameOf(Map<String, dynamic> i) {
+    final n = '${i['toName'] ?? i['name'] ?? ''}'.trim();
+    return n.isEmpty ? 'Invite' : n;
+  }
+
+  // ── build ─────────────────────────────────────────────────────────────
+  @override
+  Widget build(BuildContext context) {
+    final r = _r;
+    return Scaffold(
+      key: const ValueKey('earn-team-page'),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Stack(children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+                children: [
+                  _header(context),
+                  const SizedBox(height: 18),
+                  if (r == null && _error == null)
+                    const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: _ink)))
+                  else if (r == null)
+                    _retry()
+                  else ...[
+                    _teamCard(),
+                    const SizedBox(height: 12),
+                    _salesCard(),
+                    const SizedBox(height: 14),
+                    _Segments(
+                      labels: const ['Leg 1', 'Leg 2', 'Invites'],
+                      index: _tab,
+                      onChanged: (i) => setState(() => _tab = i),
+                    ),
+                    const SizedBox(height: 14),
+                    if (_tab < 2) ..._legView(_tab + 1) else ..._invitesView(),
+                    const SizedBox(height: 14),
+                    _codeCard(),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (_toast != null)
+            Positioned(
+              left: 16,
+              right: 16,
+              top: 6,
+              child: _Toast(
+                key: ValueKey(_toast),
+                title: _toast!,
+                who: _toastWho ?? '',
+                sub: 'They accept it in NowssB Earn · Your team',
+                onDone: () => setState(() => _toast = null),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context) => Row(children: [
+        _RoundBtn(
+          key: const ValueKey('earn-team-back'),
+          icon: Icons.chevron_left_rounded,
+          label: 'Back',
+          onTap: () => Navigator.of(context).maybePop(),
+        ),
+        Expanded(
+          child: Text('Your team',
+              key: const ValueKey('earn-team-title'),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: uText(19, FontWeight.w600, color: _ink, spacing: -0.3)),
+        ),
+        _MoreMenu(
+          onShare: () => shareEarnInvite(context),
+          onCopy: _copyCode,
+          onAdd: _toggleAdd,
+          onRefresh: _load,
+        ),
+      ]);
+
+  Widget _retry() => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(children: [
+          Text('Your team could not load.', style: uText(15, FontWeight.w500, color: _muted)),
+          const SizedBox(height: 12),
+          _BlackPill(label: 'Try again', icon: Icons.refresh_rounded, onTap: _load),
+        ]),
+      );
+
+  // Card 1: "Split with" → "Your team".
+  Widget _teamCard() {
+    final team = _team;
+    final count = team.length;
+    final people = <({String name, int seed})>[
+      (name: 'You', seed: 0),
+      for (var i = 0; i < team.length; i++) (name: '${team[i]['name'] ?? 'Team member'}', seed: i + 1),
+    ];
+    final shown = people.take(5).toList();
+    final more = people.length - shown.length;
+    return _Card(
+      key: const ValueKey('earn-team-card'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text('Team with you', style: uText(18, FontWeight.w600, color: _ink, spacing: -0.2))),
+          Text(count == 1 ? '1 person' : '$count people', style: uText(14.5, FontWeight.w400, color: _muted)),
+        ]),
+        const SizedBox(height: 14),
+        CompositedTransformTarget(
+          link: _link,
+          child: OverlayPortal(
+            controller: _addCtl,
+            overlayChildBuilder: (context) => _addOverlay(),
+            child: Container(
+              key: const ValueKey('earn-team-avatars'),
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(color: _pill, borderRadius: BorderRadius.circular(999)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                for (var i = 0; i < shown.length; i++)
+                  Align(
+                    widthFactor: 0.8,
+                    child: _Avatar(name: shown[i].name, seed: shown[i].seed, size: 50, ring: true),
+                  ),
+                if (more > 0)
+                  Align(
+                    widthFactor: 0.8,
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: const Color(0xFFDADAD7), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2.5)),
+                      child: Text('+$more', style: uText(14, FontWeight.w700, color: _ink)),
+                    ),
+                  ),
+                const SizedBox(width: 6),
+                Semantics(
+                  button: true,
+                  label: _addCtl.isShowing ? 'Close add people' : 'Add people',
+                  child: GestureDetector(
+                    key: const ValueKey('earn-team-add'),
+                    onTap: _toggleAdd,
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))],
+                      ),
+                      child: Icon(_addCtl.isShowing ? Icons.close_rounded : Icons.add_rounded, color: _ink, size: 24),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  // The floating, frosted "Add people" panel under the avatar pill. A tap
+  // or drag outside, or Back, closes it.
+  Widget _addOverlay() {
+    final w = MediaQuery.sizeOf(context).width;
+    final panelW = (w - 64).clamp(260.0, 360.0);
+    return Stack(children: [
+      Positioned.fill(
+        child: GestureDetector(
+          key: const ValueKey('earn-add-barrier'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _closeAdd,
+          onVerticalDragStart: (_) => _closeAdd(),
+        ),
+      ),
+      CompositedTransformFollower(
+        link: _link,
+        targetAnchor: Alignment.bottomLeft,
+        followerAnchor: Alignment.topLeft,
+        offset: const Offset(10, 10),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) _closeAdd();
+            },
+            child: Material(
+              type: MaterialType.transparency,
+              child: SizedBox(width: panelW, child: _addPanel()),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _addPanel() {
+    final can = _appoints.isNotEmpty;
+    final full = _teamMax > 0 && _team.length >= _teamMax;
+    final q = _search.text.trim().toLowerCase();
+    final code = _search.text.trim().toUpperCase();
+    final members = _team.where((m) => q.isEmpty || '${m['name']}'.toLowerCase().contains(q)).toList();
+    final waiting = _sent.where((i) => '${i['status']}' == 'invited' && (q.isEmpty || _nameOf(i).toLowerCase().contains(q))).toList();
+    final first = _firstAppointLevel;
+    final rows = <Widget>[
+      if (can && !full && code.length >= 3)
+        _PersonRow(
+          key: const ValueKey('earn-add-code-row'),
+          name: code,
+          sub: 'Invite as ${_rankTitle(_rank ?? _appoints.first)}',
+          seed: code.hashCode,
+          trailing: _SmallPill(
+            key: const ValueKey('earn-add-send'),
+            label: _adding ? '…' : 'Add',
+            onTap: _add,
+          ),
+        ),
+      for (final m in members)
+        _PersonRow(
+          name: '${m['name'] ?? 'Team member'}',
+          sub: 'Leg ${sInt(m['level']) == 2 ? 2 : 1} · ${m['rank'] ?? 'Member'}',
+          seed: _team.indexOf(m) + 1,
+          trailing: const _Tag(label: 'In team', bg: Color(0x1A1E9E55), fg: _green),
+        ),
+      for (final i in waiting)
+        _PersonRow(
+          name: _nameOf(i),
+          sub: 'Invited as ${_rankTitle('${i['rank']}')}',
+          seed: '${i['id']}'.hashCode,
+          trailing: const _Tag(label: 'Invited', bg: Color(0x1AD9820B), fg: _amber),
+        ),
+    ];
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(26),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          key: const ValueKey('earn-add-panel'),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.55),
+          decoration: BoxDecoration(
+            color: const Color(0xF2F7F7F7),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: Colors.white, width: 1.2),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 30, offset: const Offset(0, 12))],
+          ),
+          child: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+              Text('Add people', style: uText(17, FontWeight.w600, color: _ink, spacing: -0.2)),
+              const SizedBox(height: 10),
+              Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(color: const Color(0xFFE9E9E9), borderRadius: BorderRadius.circular(999)),
+                child: Row(children: [
+                  const Icon(Icons.search_rounded, size: 20, color: _muted),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey('earn-add-search'),
+                      controller: _search,
+                      textCapitalization: TextCapitalization.characters,
+                      onChanged: (_) => setState(() {}),
+                      onSubmitted: (_) => _add(),
+                      style: uText(15, FontWeight.w500, color: _ink),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                        hintText: can ? 'Their NowssB code' : 'Search your team',
+                        hintStyle: uText(15, FontWeight.w400, color: _muted),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+              if (can && !full && _appoints.length > 1) ...[
+                const SizedBox(height: 10),
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final a in _appoints)
+                    _Choice(
+                      key: ValueKey('earn-add-rank-$a'),
+                      label: _rankTitle(a),
+                      selected: (_rank ?? _appoints.first) == a,
+                      onTap: () => setState(() => _rank = a),
+                    ),
+                ]),
+              ],
+              const SizedBox(height: 6),
+              ...rows,
+              if (!can || full) ...[
+                const SizedBox(height: 6),
+                Text(
+                  full
+                      ? 'Your team is full (${_team.length} of $_teamMax). Reach the next level for more places.'
+                      : 'From ${first.title} (${first.words} words sold) you can add people by their code. Until then, share your link.',
+                  style: uText(13.5, FontWeight.w400, color: _muted, height: 1.35),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _SmallPill(key: const ValueKey('earn-add-share'), label: 'Share my link', onTap: () => shareEarnInvite(context)),
+                ),
+                const SizedBox(height: 6),
+              ] else if (rows.isEmpty) ...[
+                const SizedBox(height: 8),
+                Text('Type their NowssB code to add them. Nobody pays to join.',
+                    style: uText(13.5, FontWeight.w400, color: _muted, height: 1.35)),
+                const SizedBox(height: 8),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Card 2: "Dinner at Grofers / Total" → "Team word sales".
+  Widget _salesCard() {
+    final total = _team.fold<int>(0, (a, m) => a + sInt(m['words']));
+    final p = _legPct;
+    String pct(num v) => v == v.roundToDouble() ? '${v.toInt()}%' : '$v%';
+    return _Card(
+      key: const ValueKey('earn-team-sales'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Team word sales', style: uText(18, FontWeight.w600, color: _ink, spacing: -0.2)),
+              const SizedBox(height: 3),
+              Text('Leg 1 pays you ${pct(p[0])} · Leg 2 ${pct(p[1])}', style: uText(14, FontWeight.w400, color: _muted)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: 'Share my link',
+            child: GestureDetector(
+              key: const ValueKey('earn-team-share'),
+              onTap: () => shareEarnInvite(context),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text('Share', style: uText(15, FontWeight.w600, color: _orange)),
+              ),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 22),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text('Total', style: uText(15, FontWeight.w400, color: _muted)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: _fmt(total), style: uText(44, FontWeight.w700, color: _ink, spacing: -1.2)),
+                  TextSpan(text: ' words', style: uText(20, FontWeight.w500, color: _muted)),
+                ]),
+                key: const ValueKey('earn-team-total'),
+              ),
+            ),
+          ),
+        ]),
+      ]),
+    );
+  }
+
+  // Leg 1 / Leg 2: "Each person pays" split card + rows.
+  List<Widget> _legView(int level) {
+    final legMembers = _leg(level);
+    final words = legMembers.fold<int>(0, (a, m) => a + sInt(m['words']));
+    final myWords = sInt(_r?['words']);
+    final parts = <({String name, int words, Color c})>[
+      for (var i = 0; i < legMembers.length; i++)
+        (name: '${legMembers[i]['name'] ?? 'Team member'}', words: sInt(legMembers[i]['words']), c: _barTones[i % _barTones.length]),
+    ];
+    return [
+      _Card(
+        key: ValueKey('earn-leg-$level-split'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Text(level == 1 ? 'People you added' : 'People they added', style: uText(15, FontWeight.w400, color: _muted))),
+            Text('${legMembers.length} · ${_fmt(words)} words', style: uText(16, FontWeight.w700, color: _ink)),
+          ]),
+          const SizedBox(height: 14),
+          _SplitBar(parts: [for (final p in parts) (weight: words == 0 ? 1 : p.words, c: p.c)]),
+          const SizedBox(height: 12),
+          if (parts.isEmpty)
+            Text(level == 1 ? 'No one in Leg 1 yet. Tap + to add people.' : 'No one in Leg 2 yet. It fills when your team adds people.',
+                style: uText(13.5, FontWeight.w400, color: _muted))
+          else
+            Wrap(spacing: 14, runSpacing: 6, children: [
+              for (final p in parts)
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 9, height: 9, decoration: BoxDecoration(color: p.c, shape: BoxShape.circle)),
+                  const SizedBox(width: 6),
+                  Text(_first(p.name), style: uText(14, FontWeight.w400, color: const Color(0xFF6B6B6B))),
+                ]),
+            ]),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      if (level == 1)
+        _PersonRow(
+          key: const ValueKey('earn-team-you'),
+          name: 'You',
+          sub: '${_st['title'] ?? EconomyMirror.instance.sellerTier}',
+          seed: 0,
+          big: true,
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            const _Tag(label: 'Leader', icon: Icons.lock_outline_rounded, bg: Color(0xFFF0F0EC), fg: Color(0xFF7A7A7A)),
+            const SizedBox(width: 10),
+            Text(_fmt(myWords), style: uText(17, FontWeight.w700, color: _muted)),
+          ]),
+        ),
+      for (final m in legMembers)
+        _PersonRow(
+          name: '${m['name'] ?? 'Team member'}',
+          sub: '${m['rank'] ?? 'Member'}',
+          seed: _team.indexOf(m) + 1,
+          big: true,
+          trailing: _AmountPill(words: sInt(m['words'])),
+        ),
+      if (legMembers.isEmpty && level == 1) ...[
+        const SizedBox(height: 8),
+        Center(child: _BlackPill(key: const ValueKey('earn-leg-add'), label: 'Add people', icon: Icons.person_add_alt_1_rounded, onTap: _toggleAdd)),
+      ],
+    ];
+  }
+
+  // Invites: the "Collected · 2 of 3 paid" card + Joined / Pending rows.
+  List<Widget> _invitesView() {
+    final sent = _sent;
+    final joined = sent.where((i) => '${i['status']}' == 'accepted').length;
+    final pending = sent.where((i) => '${i['status']}' == 'invited').toList();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return [
+      _Card(
+        key: const ValueKey('earn-invites-card'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Text('Joined', style: uText(15, FontWeight.w400, color: const Color(0xFF6B6B6B)))),
+            Text('$joined of ${sent.length} joined', style: uText(15, FontWeight.w500, color: _green)),
+          ]),
+          const SizedBox(height: 10),
+          Text.rich(TextSpan(children: [
+            TextSpan(text: '$joined', style: uText(44, FontWeight.w700, color: _ink, spacing: -1.2)),
+            TextSpan(text: '  of ${sent.length} invited', style: uText(17, FontWeight.w500, color: _muted)),
+          ])),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: SizedBox(
+              height: 8,
+              child: LinearProgressIndicator(
+                value: sent.isEmpty ? 0 : joined / sent.length,
+                backgroundColor: const Color(0xFFE9E9E5),
+                valueColor: const AlwaysStoppedAnimation(_orange),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(children: [
+            for (var i = 0; i < sent.length && i < 4; i++)
+              Align(
+                widthFactor: 0.82,
+                child: _Avatar(
+                  name: _nameOf(sent[i]),
+                  seed: '${sent[i]['id']}'.hashCode,
+                  size: 46,
+                  ring: true,
+                  badge: '${sent[i]['status']}' == 'accepted' ? _green : ('${sent[i]['status']}' == 'invited' ? _amber : const Color(0xFFB4B4B4)),
+                  badgeIcon: '${sent[i]['status']}' == 'accepted'
+                      ? Icons.check_rounded
+                      : ('${sent[i]['status']}' == 'invited' ? Icons.schedule_rounded : Icons.close_rounded),
+                ),
+              ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                sent.isEmpty
+                    ? 'No invites sent yet'
+                    : pending.isEmpty
+                        ? 'Everyone answered'
+                        : 'Waiting on ${pending.map(_nameOf).map(_first).take(2).join(', ')}${pending.length > 2 ? ' +${pending.length - 2}' : ''}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: uText(14.5, FontWeight.w400, color: const Color(0xFF7A7A7A)),
+              ),
+            ),
+          ]),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      for (final i in _incoming)
+        _PersonRow(
+          key: ValueKey('earn-incoming-${i['id']}'),
+          name: '${i['fromName'] ?? 'A NowssB officer'}',
+          subWidget: Text('Asks you to join as ${_rankTitle('${i['rank']}')}',
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(13.5, FontWeight.w400, color: _muted)),
+          seed: '${i['id']}'.hashCode,
+          big: true,
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            _SmallPill(label: 'No', onTap: () => _answer('${i['id']}', false)),
+            const SizedBox(width: 6),
+            _BlackPill(label: 'Join', icon: Icons.check_rounded, onTap: () => _answer('${i['id']}', true)),
+          ]),
+        ),
+      for (final i in sent)
+        _PersonRow(
+          key: ValueKey('earn-sent-${i['id']}'),
+          name: _nameOf(i),
+          subWidget: _StatusLine(status: '${i['status']}', ago: _ago(now, sInt(i['at']))),
+          seed: '${i['id']}'.hashCode,
+          big: true,
+          trailing: '${i['status']}' == 'invited'
+              ? (_reminded.contains('${i['id']}')
+                  ? _SmallPill(key: ValueKey('earn-sent-done-${i['id']}'), label: 'Sent', icon: Icons.check_rounded, onTap: () => _remind(i))
+                  : _BlackPill(key: ValueKey('earn-remind-${i['id']}'), label: 'Remind', icon: Icons.notifications_none_rounded, onTap: () => _remind(i)))
+              : ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 112),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(_rankTitle('${i['rank']}'), style: uText(14, FontWeight.w600, color: _ink)),
+                  ),
+                ),
+        ),
+      if (sent.isEmpty && _incoming.isEmpty) ...[
+        const SizedBox(height: 8),
+        Center(child: _BlackPill(key: const ValueKey('earn-invites-add'), label: 'Add people', icon: Icons.person_add_alt_1_rounded, onTap: _toggleAdd)),
+      ],
+    ];
+  }
+
+  // Bottom strip: "Your share · covered" → your code + Copy.
+  Widget _codeCard() => ListenableBuilder(
+        listenable: EconomyMirror.instance,
+        builder: (context, _) {
+          final code = EconomyMirror.instance.code;
+          return Semantics(
+            button: true,
+            label: 'Copy your code',
+            child: GestureDetector(
+              key: const ValueKey('earn-team-code'),
+              behavior: HitTestBehavior.opaque,
+              onTap: _copyCode,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 12, 18, 12),
+                decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22)),
+                child: Row(children: [
+                  const _Avatar(name: 'You', seed: 0, size: 44, ring: true),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(code.isEmpty ? 'Your code · being made' : 'Your code · $code',
+                          maxLines: 1, style: uText(16, FontWeight.w500, color: const Color(0xFF6B6B6B))),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text('Copy', style: uText(16, FontWeight.w600, color: _muted)),
+                ]),
+              ),
+            ),
+          );
+        },
+      );
+}
+
+// ── pieces ────────────────────────────────────────────────────────────
+
+String _fmt(int n) {
+  final s = '$n';
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
+    b.write(s[i]);
+  }
+  return b.toString();
+}
+
+String _first(String name) => name.trim().split(RegExp(r'\s+')).first;
+
+String _ago(int now, int at) {
+  if (at <= 0) return '';
+  final m = ((now - at) / 60000).floor();
+  if (m < 1) return 'just now';
+  if (m < 60) return '$m min ago';
+  final h = (m / 60).floor();
+  if (h < 24) return '${h}h ago';
+  final d = (h / 24).floor();
+  return d == 1 ? '1 day ago' : '$d days ago';
+}
+
+class _Card extends StatelessWidget {
+  const _Card({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(24)),
+        child: child,
+      );
+}
+
+class _RoundBtn extends StatelessWidget {
+  const _RoundBtn({super.key, required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: const Color(0xFFF2F2F2),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () {
+              AppHaptics.selection();
+              onTap();
+            },
+            child: SizedBox(width: 46, height: 46, child: Icon(icon, color: _ink, size: 26)),
+          ),
+        ),
+      );
+}
+
+class _MoreMenu extends StatelessWidget {
+  const _MoreMenu({required this.onShare, required this.onCopy, required this.onAdd, required this.onRefresh});
+  final VoidCallback onShare;
+  final VoidCallback onCopy;
+  final VoidCallback onAdd;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    PopupMenuItem<int> item(int v, IconData icon, String label) => PopupMenuItem<int>(
+          value: v,
+          height: 44,
+          child: Row(children: [
+            Icon(icon, size: 19, color: _ink),
+            const SizedBox(width: 12),
+            Text(label, style: uText(15, FontWeight.w500, color: _ink)),
+          ]),
+        );
+    return PopupMenuButton<int>(
+      key: const ValueKey('earn-team-more'),
+      tooltip: 'More',
+      color: Colors.white,
+      elevation: 10,
+      shadowColor: const Color(0x33000000),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      offset: const Offset(0, 54),
+      onSelected: (v) => switch (v) {
+        0 => onAdd(),
+        1 => onShare(),
+        2 => onCopy(),
+        _ => onRefresh(),
+      },
+      itemBuilder: (_) => [
+        item(0, Icons.person_add_alt_1_outlined, 'Add people'),
+        item(1, Icons.ios_share_rounded, 'Share my link'),
+        item(2, Icons.copy_rounded, 'Copy my code'),
+        item(3, Icons.refresh_rounded, 'Refresh team'),
+      ],
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: const BoxDecoration(color: Color(0xFFF2F2F2), shape: BoxShape.circle),
+        child: const Icon(Icons.more_horiz_rounded, color: _ink, size: 24),
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.name, required this.seed, required this.size, this.ring = false, this.badge, this.badgeIcon});
+  final String name;
+  final int seed;
+  final double size;
+  final bool ring;
+  final Color? badge;
+  final IconData? badgeIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = _avatarTones[seed.abs() % _avatarTones.length];
+    final you = name == 'You';
+    final initials = you ? 'You' : name.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).take(2).map((s) => s[0].toUpperCase()).join();
+    final circle = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(tone, Colors.white, 0.25)!, tone],
+        ),
+        border: ring ? Border.all(color: Colors.white, width: 2.5) : null,
+      ),
+      child: Text(initials.isEmpty ? '•' : initials,
+          maxLines: 1, textScaler: TextScaler.noScaling, style: uText(you ? size * 0.28 : size * 0.36, FontWeight.w700, color: const Color(0xFF2A2420))),
+    );
+    if (badge == null) return circle;
+    return SizedBox(
+      width: size + 4,
+      height: size + 4,
+      child: Stack(clipBehavior: Clip.none, children: [
+        circle,
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: Container(
+            width: size * 0.42,
+            height: size * 0.42,
+            decoration: BoxDecoration(color: badge, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+            child: Icon(badgeIcon, size: size * 0.24, color: Colors.white),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({super.key, required this.name, this.sub, this.subWidget, required this.seed, required this.trailing, this.big = false});
+  final String name;
+  final String? sub;
+  final Widget? subWidget;
+  final int seed;
+  final Widget trailing;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) {
+    final tight = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(10) > 11.5;
+    return Padding(
+        padding: EdgeInsets.symmetric(vertical: big ? 9 : 7, horizontal: big && !tight ? 4 : 0),
+        child: Row(children: [
+          _Avatar(name: name, seed: seed, size: big && !tight ? 54 : 44),
+          SizedBox(width: big && !tight ? 16 : 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: uText(big ? 17.5 : 16.5, FontWeight.w500, color: _ink, height: 1.2)),
+              const SizedBox(height: 2),
+              subWidget ?? Text(sub ?? '', maxLines: tight ? 3 : 2, overflow: TextOverflow.ellipsis, style: uText(14, FontWeight.w400, color: _muted, height: 1.25)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          trailing,
+        ]),
+      );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({required this.status, required this.ago});
+  final String status;
+  final String ago;
+  @override
+  Widget build(BuildContext context) {
+    final (label, color, icon) = switch (status) {
+      'accepted' => ('Joined', _green, Icons.check_rounded),
+      'invited' => ('Pending', _amber, Icons.schedule_rounded),
+      'declined' => ('Declined', _red, Icons.close_rounded),
+      _ => (status, _muted, Icons.circle_outlined),
+    };
+    return Text.rich(
+      TextSpan(children: [
+        WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(icon, size: 15, color: color)),
+        TextSpan(text: ' $label', style: uText(14, FontWeight.w600, color: color)),
+        if (ago.isNotEmpty) TextSpan(text: '  $ago', style: uText(14, FontWeight.w400, color: _muted)),
+      ]),
+      maxLines: 2,
+    );
+  }
+}
+
+class _AmountPill extends StatelessWidget {
+  const _AmountPill({required this.words});
+  final int words;
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minWidth: 58),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(color: const Color(0xFFF2F2EE), borderRadius: BorderRadius.circular(16)),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(_fmt(words), maxLines: 1, style: uText(17, FontWeight.w700, color: _ink, height: 1.1)),
+          Text('words', maxLines: 1, style: uText(11.5, FontWeight.w500, color: _muted, height: 1.1)),
+        ]),
+      );
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label, required this.bg, required this.fg, this.icon});
+  final String label;
+  final Color bg;
+  final Color fg;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
+          Text(label, style: uText(13, FontWeight.w600, color: fg)),
+        ]),
+      );
+}
+
+class _SmallPill extends StatelessWidget {
+  const _SmallPill({super.key, required this.label, required this.onTap, this.icon});
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: const Color(0xFFEDEDEA),
+          shape: const StadiumBorder(),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () {
+              AppHaptics.selection();
+              onTap();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (icon != null) ...[Icon(icon, size: 16, color: _ink), const SizedBox(width: 5)],
+                Text(label, style: uText(14.5, FontWeight.w600, color: _ink)),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+class _BlackPill extends StatelessWidget {
+  const _BlackPill({super.key, required this.label, required this.onTap, this.icon});
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: _ink,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () {
+              AppHaptics.selection();
+              onTap();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (icon != null) ...[Icon(icon, size: 17, color: Colors.white), const SizedBox(width: 6)],
+                Text(label, style: uText(14.5, FontWeight.w600, color: Colors.white)),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice({super.key, required this.label, required this.selected, required this.onTap});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: GestureDetector(
+          onTap: () {
+            AppHaptics.selection();
+            onTap();
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(color: selected ? _ink : const Color(0xFFE9E9E9), borderRadius: BorderRadius.circular(999)),
+            child: Text(label, style: uText(13, FontWeight.w600, color: selected ? Colors.white : _ink)),
+          ),
+        ),
+      );
+}
+
+class _Segments extends StatelessWidget {
+  const _Segments({required this.labels, required this.index, required this.onChanged});
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onChanged;
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('earn-team-tabs'),
+        padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(color: const Color(0xFFEFEFEF), borderRadius: BorderRadius.circular(999)),
+        child: Row(children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == index,
+                label: labels[i],
+                child: GestureDetector(
+                  key: ValueKey('earn-team-tab-$i'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    AppHaptics.selection();
+                    onChanged(i);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: i == index ? Colors.white : Colors.transparent,
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: i == index ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))] : null,
+                    ),
+                    child: Text(labels[i],
+                        maxLines: 1,
+                        style: uText(15.5, i == index ? FontWeight.w600 : FontWeight.w400, color: i == index ? _ink : const Color(0xFF6B6B6B))),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      );
+}
+
+class _SplitBar extends StatelessWidget {
+  const _SplitBar({required this.parts});
+  final List<({int weight, Color c})> parts;
+  @override
+  Widget build(BuildContext context) {
+    if (parts.isEmpty) {
+      return Container(height: 9, decoration: BoxDecoration(color: const Color(0xFFE2E2E0), borderRadius: BorderRadius.circular(999)));
+    }
+    return Row(children: [
+      for (var i = 0; i < parts.length; i++) ...[
+        if (i > 0) const SizedBox(width: 4),
+        Expanded(
+          flex: parts[i].weight <= 0 ? 1 : parts[i].weight,
+          child: Container(height: 9, decoration: BoxDecoration(color: parts[i].c, borderRadius: BorderRadius.circular(999))),
+        ),
+      ],
+    ]);
+  }
+}
+
+/// The frosted banner that drops over the header (slide 4's "Reminder
+/// sent to Hannah"); it leaves on its own, on a tap or on a swipe.
+class _Toast extends StatefulWidget {
+  const _Toast({super.key, required this.title, required this.who, required this.sub, required this.onDone});
+  final String title;
+  final String who;
+  final String sub;
+  final VoidCallback onDone;
+  @override
+  State<_Toast> createState() => _ToastState();
+}
+
+class _ToastState extends State<_Toast> {
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(seconds: 3), () {
+      if (mounted) widget.onDone();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: widget.onDone,
+        onVerticalDragEnd: (_) => widget.onDone(),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(26),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(
+              key: const ValueKey('earn-team-toast'),
+              padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+              decoration: BoxDecoration(
+                color: const Color(0xF2FFFFFF),
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 24, offset: const Offset(0, 8))],
+              ),
+              child: Row(children: [
+                SizedBox(
+                  width: 50,
+                  height: 50,
+                  child: Stack(children: [
+                    _Avatar(name: widget.who, seed: widget.who.hashCode, size: 46),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(6), border: Border.all(color: Colors.white, width: 1.5)),
+                        child: const Icon(Icons.notifications_rounded, size: 12, color: Colors.white),
+                      ),
+                    ),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(16, FontWeight.w600, color: _ink)),
+                    const SizedBox(height: 2),
+                    Text(widget.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: uText(13.5, FontWeight.w400, color: _muted)),
+                  ]),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      );
+}

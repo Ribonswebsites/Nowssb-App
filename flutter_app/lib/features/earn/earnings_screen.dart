@@ -1,4 +1,5 @@
 import '../../screens/ultra/ultra_kit.dart';
+import 'earn_team_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:nowssb/data/live_cache.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -409,7 +410,8 @@ class _EarningsScreenState extends State<EarningsScreen> {
                       URow(
                         icon: Icons.group_outlined,
                         title: 'Team',
-                        onTap: () => open('team'),
+                        subtitle: 'Add people · Leg 1 and Leg 2',
+                        onTap: () => EarnTeamPage.open(context),
                       ),
                       URow(
                         icon: Icons.link_rounded,

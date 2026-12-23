@@ -17,6 +17,7 @@
 library;
 
 import '../../shell/tablet.dart';
+import 'earn_team_page.dart';
 import '../../data/live_cache.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
@@ -587,7 +588,7 @@ class _YourEarningsSheetState extends State<YourEarningsSheet> {
           EarnStat('Sold', s.live ? '${s.sold}' : '0', sub: !s.live ? 'Sign in to see' : s.sold == 0 ? 'No sales yet' : 'Words and meanings', key: const ValueKey('earn-tile-sold'), onTap: () => _Go.sales(context)),
           if (s.live) ...[
             EarnStat('This month', s.place == null ? 'Not on board' : '#${s.place!.$1} of ${s.place!.$2}', onTap: () => _Go.team(context)),
-            EarnStat('Under you', s.under == 1 ? '1 person' : '${s.under} people', onTap: () => _Go.team(context)),
+            EarnStat('Under you', s.under == 1 ? '1 person' : '${s.under} people', onTap: () => EarnTeamPage.open(context)),
           ],
         ], title: null),
         if (!s.live)
