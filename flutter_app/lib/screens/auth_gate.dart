@@ -324,7 +324,7 @@ class _AuthGateState extends State<AuthGate> {
       case 'invalid-api-key':
         return 'Sign-in is unavailable. Try again later.';
       case 'captcha-check-failed':
-        return 'The security check failed. Make sure Google Play services and your network are available.';
+        return 'The security check failed. Make sure your network and device services are available.';
       case 'quota-exceeded':
         return 'SMS sign-in is temporarily unavailable. Try email sign-in instead.';
       default:

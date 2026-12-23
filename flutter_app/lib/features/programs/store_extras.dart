@@ -113,10 +113,17 @@ class FriendDiscountBadge extends StatelessWidget {
 /// Coupon picker + coin slider + the server's quote, then Pay on Google Play.
 /// [items] are cart lines: {id, kind, title, price, qty}.
 class CheckoutPanel extends StatefulWidget {
-  const CheckoutPanel({super.key, required this.items, this.onPaid, this.payLabel = 'Pay on Google Play'});
+  const CheckoutPanel({
+    super.key,
+    required this.items,
+    this.onPaid,
+    this.payLabel = 'Pay now',
+    this.fallbackTotal,
+  });
   final List<Map<String, dynamic>> items;
   final void Function(Map<String, dynamic> result)? onPaid;
   final String payLabel;
+  final num? fallbackTotal;
 
   @override
   State<CheckoutPanel> createState() => _CheckoutPanelState();
@@ -172,7 +179,9 @@ class _CheckoutPanelState extends State<CheckoutPanel> {
       });
     } on EconomyException catch (e) {
       if (!mounted) return;
-      setState(() => _error = e.message);
+      if (widget.fallbackTotal == null) {
+        setState(() => _error = e.message);
+      }
     }
   }
 
@@ -190,7 +199,7 @@ class _CheckoutPanelState extends State<CheckoutPanel> {
     } on EconomyException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Google Play could not complete the purchase.');
+      if (mounted) setState(() => _error = 'Could not complete the purchase. Try again.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -239,20 +248,41 @@ class _CheckoutPanelState extends State<CheckoutPanel> {
         if (((q['linkOffINR'] as num?) ?? 0) > 0) row('Friend discount', '−${_money(q['linkOffINR'])}'),
         if (((q['coinsINR'] as num?) ?? 0) > 0) row('Coins (${q['coins']})', '−${_money(q['coinsINR'])}'),
         if (((q['absorbedINR'] as num?) ?? 0) > 0) row('NowssB rounds down', '−${_money(q['absorbedINR'])}'),
-        const Divider(color: Color(0x33FFFFFF)),
-        row('You pay on Google Play', _money(q['payINR']), strong: true),
-        const SizedBox(height: 4),
-        Text('Coins can cover up to ${q['coinCapPct'] ?? 30}% of this order. Play shows the final price with tax.', style: label.copyWith(fontSize: 11)),
+        const Divider(color: Color(0x1FFFFFFF), height: 22),
+        row('You pay', _money(q['payINR']), strong: true),
+        const SizedBox(height: 6),
+        Text(
+          'Coins can cover up to ${q['coinCapPct'] ?? 30}% of this order. Final price includes applicable taxes.',
+          style: label.copyWith(fontSize: 11.5, color: const Color(0x8AFFFFFF), height: 1.4),
+        ),
+      ] else if (widget.fallbackTotal != null && widget.fallbackTotal! > 0) ...[
+        row('List price', _money(widget.fallbackTotal)),
+        const Divider(color: Color(0x1FFFFFFF), height: 22),
+        row('You pay', _money(widget.fallbackTotal), strong: true),
+        const SizedBox(height: 6),
+        Text(
+          'Coins can cover up to 30% of this order. Final price includes applicable taxes.',
+          style: label.copyWith(fontSize: 11.5, color: const Color(0x8AFFFFFF), height: 1.4),
+        ),
       ],
       if (_error != null) ...[
         const SizedBox(height: 8),
-        Text(_error!, style: const TextStyle(color: Colors.white)),
+        Text(_error!, style: const TextStyle(color: Color(0xFFFFB4AB), fontSize: 12.5)),
       ],
-      const SizedBox(height: 12),
+      const SizedBox(height: 16),
       FilledButton(
         onPressed: widget.items.isEmpty || _busy ? null : _pay,
-        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: NwsbColors.ink, padding: const EdgeInsets.symmetric(vertical: 14)),
-        child: Text(_busy ? 'Opening Google Play…' : widget.payLabel, style: const TextStyle(fontWeight: FontWeight.w800)),
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: const Color(0xFF0D0E12),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          elevation: 0,
+        ),
+        child: Text(
+          _busy ? 'Processing…' : widget.payLabel,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 0.1),
+        ),
       ),
     ]);
   }

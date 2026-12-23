@@ -415,7 +415,7 @@ class EarnWallet extends ChangeNotifier {
   }) async {
     if (!_ready) await start();
     try {
-      if (kind == 'Subscription') return 'Plans are bought on the Subscription page through Google Play.';
+      if (kind == 'Subscription') return 'Plans are bought on the Subscription page.';
       if (kind == 'Streak') {
         await PlayCheckout.purchase({'kind': 'product', 'productId': 'nowssb_streak_restore'});
       } else {
@@ -430,13 +430,13 @@ class EarnWallet extends ChangeNotifier {
     } on EconomyException catch (e) {
       return e.message;
     } catch (e) {
-      return 'Google Play could not complete the purchase.';
+      return 'Could not complete the purchase. Try again.';
     }
     final pieceId = id.isEmpty ? 'buy:${title.toLowerCase()}' : id;
     if (kind != 'Streak' && !owned.any((o) => o.id == pieceId)) {
       owned.insert(0, OwnedPiece(id: pieceId, title: title, kind: kind, price: price, image: image));
     }
-    _log(title, 'Paid on Google Play', 0);
+    _log(title, 'Paid', 0);
     await _persist();
     return null;
   }
@@ -531,7 +531,7 @@ class EarnWallet extends ChangeNotifier {
       _log('Referral code', entered, 0);
       await _persist();
       await EconomyMirror.instance.refresh();
-      return 'Code applied. Your friend is credited only when you buy for real on Google Play.';
+      return 'Code applied. Your friend is credited only when your purchase clears.';
     } on EconomyException catch (e) {
       return e.message;
     } catch (_) {

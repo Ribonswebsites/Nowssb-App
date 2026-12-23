@@ -178,12 +178,12 @@ class _LockSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${item.kind} · ${money(item.price)} on Google Play. $planNote',
+                    '${item.kind} · ${money(item.price)}. $planNote',
                     style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 13, height: 1.45),
                   ),
                   const SizedBox(height: 18),
                   _SheetBtn(
-                    label: signedIn ? 'Buy on Google Play' : 'Sign in to buy',
+                    label: signedIn ? 'Buy now' : 'Sign in to buy',
                     filled: true,
                     onTap: () async {
                       final nav = Navigator.of(context);

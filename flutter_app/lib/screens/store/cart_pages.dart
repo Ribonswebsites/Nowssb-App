@@ -140,9 +140,9 @@ num _payable(List<BagItem> items) {
 }
 
 /// Checkout for digital items: every word, meaning, Signature piece and
-/// ebook is bought on Google Play, one purchase per item (or ten words as a
-/// bundle). There is no address, no card form and no order on the phone —
-/// an item is yours when the server has confirmed the Play purchase and
+/// ebook is bought via secure in-app checkout, one purchase per item (or ten
+/// words as a bundle). There is no address, no card form and no order on the
+/// phone — an item is yours when the server has confirmed the purchase and
 /// written it to your account (users/{uid}/owned).
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key, this.items});
@@ -156,6 +156,7 @@ class CheckoutPage extends StatefulWidget {
 
 class _CheckoutPageState extends State<CheckoutPage> {
   String? _message;
+  final _paymentCardKey = GlobalKey();
 
   List<BagItem> get _items => widget.items ?? CartBag.instance.cart;
 
@@ -194,12 +195,23 @@ class _CheckoutPageState extends State<CheckoutPage> {
         : 'Your ${bought.length} items are yours. They open on every phone you sign in to.');
   }
 
+  void _scrollToPayment() {
+    final ctx = _paymentCardKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return _BagScaffold(
-      title: 'Checkout',
-      eyebrow: 'NowssB Store',
-      child: ListenableBuilder(
+    const canvas = Color(0xFF0D0E12);
+    return Scaffold(
+      backgroundColor: canvas,
+      body: ListenableBuilder(
         listenable: Listenable.merge([
           CartBag.instance,
           Entitlements.instance,
@@ -208,96 +220,718 @@ class _CheckoutPageState extends State<CheckoutPage> {
         builder: (context, _) {
           final items = _items;
           final toBuy = [for (final it in items) if (!_open(it)) it];
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-            children: [
-              if (items.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 16),
-                  child: EditableLabel('cart_pages.CheckoutPage',
-                    'Your cart is empty.',
-                    style: TextStyle(color: Color(0x99FFFFFF)),
+          final payable = _payable(toBuy);
+          final signedIn = Entitlements.instance.signedIn;
+          final topPad = MediaQuery.paddingOf(context).top;
+
+          return CustomScrollView(
+            slivers: [
+              // ── Top Hero Section (District-style dark gradient, ZERO video) ──
+              SliverToBoxAdapter(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0xFF3A0F1F),
+                        Color(0xFF210B14),
+                        canvas,
+                      ],
+                      stops: [0.0, 0.62, 1.0],
+                    ),
                   ),
-                )
-              else ...[
-                _CheckoutSummary(
-                  total: items.length,
-                  toPay: toBuy.length,
-                ),
-                for (final it in items)
-                  _CheckoutRow(
-                    item: it,
-                    price: _priceLabel(it),
-                    state: _open(it)
-                        ? (StorePrices.instance.priceFor(it.id, shown: it.price) <= 0
-                            ? 'Free'
-                            : Entitlements.instance.ownsItem(it.id)
-                                ? 'Owned'
-                                : 'In your plan')
-                        : null,
+                  padding: EdgeInsets.fromLTRB(16, topPad + 10, 16, 22),
+                  child: Column(
+                    children: [
+                      // Top navigation bar
+                      Row(
+                        children: [
+                          _CheckoutCircleAction(
+                            icon: Icons.arrow_back_rounded,
+                            tooltip: 'Back',
+                            onTap: () => Navigator.of(context).maybePop(),
+                          ),
+                          const Spacer(),
+                          const StoreBagBar(),
+                          const SizedBox(width: 8),
+                          _CheckoutStoresPill(
+                            onTap: () => showStoreSelectSheet(
+                              context,
+                              onSelect: (id) => openStoreFromPicker(context, id, current: ''),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      // Eyebrow
+                      const Text(
+                        'NOWSSB CHECKOUT',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 2.0,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      // Ribbon pill
+                      const _CheckoutRibbon(
+                        text: 'COINS COVER UP TO 30%',
+                      ),
+                      const SizedBox(height: 12),
+                      // Notched white ticket card
+                      _CheckoutTicketCard(
+                        headline: items.isEmpty
+                            ? 'Your cart is empty.'
+                            : toBuy.isEmpty
+                                ? 'All set'
+                                : 'You pay ${_money(payable)}',
+                        subtitle: items.isEmpty
+                            ? 'Add a word, meaning or ebook'
+                            : toBuy.isEmpty
+                                ? '${items.length} item${items.length == 1 ? '' : 's'} · Already yours'
+                                : '${toBuy.length} item${toBuy.length == 1 ? '' : 's'} · Instant digital unlock',
+                      ),
+                      const SizedBox(height: 14),
+                      // Concise unlock note
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          'Unlocks instantly on every device you sign in to',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Color(0xD9FFFFFF),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      // Bordered dark pill CTA
+                      if (items.isEmpty)
+                        _CheckoutHeroPill(
+                          label: 'Back to Store',
+                          onTap: () => Navigator.of(context).maybePop(),
+                        )
+                      else if (toBuy.isNotEmpty)
+                        _CheckoutHeroPill(
+                          label: signedIn ? 'Apply coins & coupons' : 'Sign in to pay',
+                          onTap: signedIn
+                              ? _scrollToPayment
+                              : () => NwsbSignInPage.open(context),
+                        ),
+                    ],
                   ),
-              ],
-              const SizedBox(height: 10),
-              const EditableLabel('cart_pages.CheckoutPage',
-                'HOW YOU PAY',
-                style: TextStyle(
-                  fontSize: 10,
-                  letterSpacing: 2,
-                  color: Color(0xB3FFFFFF),
-                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 8),
-              const EditableLabel('cart_pages.CheckoutPage',
-                'Words, meanings and ebooks are digital: nothing is shipped. You pay securely in your own currency; coupons and coins can lower the price. Items unlock on every phone you sign in to once your payment is confirmed.',
-                style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, height: 1.5),
+
+              // ── Body on solid #0D0E12 ──
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                sliver: SliverList.list(
+                  children: [
+                    if (items.isNotEmpty) ...[
+                      _CheckoutSummary(
+                        total: items.length,
+                        toPay: toBuy.length,
+                      ),
+                      for (final it in items)
+                        _CheckoutRow(
+                          item: it,
+                          price: _priceLabel(it),
+                          state: _open(it)
+                              ? (StorePrices.instance.priceFor(it.id, shown: it.price) <= 0
+                                  ? 'Free'
+                                  : Entitlements.instance.ownsItem(it.id)
+                                      ? 'Owned'
+                                      : 'In your plan')
+                              : null,
+                        ),
+                    ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 14),
-              if (toBuy.isNotEmpty && !Entitlements.instance.signedIn)
-                _GoldBtn(
-                  label: 'Sign in to pay',
-                  onTap: () => NwsbSignInPage.open(context),
-                )
-              else if (toBuy.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0x52000000),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0x17FFFFFF)),
-                  ),
-                  child: CheckoutPanel(
-                    items: _lines(toBuy),
-                    onPaid: (r) => _paid(toBuy, r),
+
+              // ── Full-width Coins / Offer Strip ──
+              if (toBuy.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: _CheckoutOfferStrip(
+                      text: 'Coins can cover up to 30% of this order',
+                      onTap: _scrollToPayment,
+                    ),
                   ),
                 ),
-              if (_message != null) ...[
-                const SizedBox(height: 14),
-                Text(_message!, style: const TextStyle(color: Color(0xFFA5D6A7))),
-              ],
-              const SizedBox(height: 18),
-              if (toBuy.isEmpty && items.isNotEmpty)
-                _GoldBtn(
-                  label: 'Done',
-                  // Free / owned / in-plan items need no payment: Done takes
-                  // them out of the cart (badge follows CartBag).
-                  onTap: () {
-                    for (final it in items) {
-                      if (_open(it)) CartBag.instance.removeCart(it.id);
-                    }
-                    Navigator.of(context).maybePop();
-                  },
-                )
-              else if (toBuy.isNotEmpty)
-                _GoldBtn(
-                  label: 'See plans that include these',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const SubscriptionScreen()),
-                  ),
+
+              // ── Payment Summary Card + Order Confirmed + Plans Banner ──
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 44),
+                sliver: SliverList.list(
+                  children: [
+                    if (_message != null) ...[
+                      _CheckoutConfirmedCard(message: _message!),
+                      const SizedBox(height: 16),
+                    ],
+                    if (toBuy.isNotEmpty)
+                      Container(
+                        key: _paymentCardKey,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1A1B20),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0x14FFFFFF)),
+                          gradient: const RadialGradient(
+                            center: Alignment(0, -1.15),
+                            radius: 1.25,
+                            colors: [
+                              Color(0xFF252D46),
+                              Color(0xFF1A1B20),
+                            ],
+                          ),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+                        child: signedIn
+                            ? CheckoutPanel(
+                                items: _lines(toBuy),
+                                fallbackTotal: payable,
+                                onPaid: (r) => _paid(toBuy, r),
+                              )
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Expanded(
+                                        child: Text(
+                                          'List price',
+                                          style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 12.5),
+                                        ),
+                                      ),
+                                      Text(
+                                        _money(payable),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Divider(color: Color(0x1FFFFFFF), height: 22),
+                                  Row(
+                                    children: [
+                                      const Expanded(
+                                        child: Text(
+                                          'You pay',
+                                          style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 13),
+                                        ),
+                                      ),
+                                      Text(
+                                        _money(payable),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  const Text(
+                                    'Coins can cover up to 30% of this order. Final price includes applicable taxes.',
+                                    style: TextStyle(
+                                      color: Color(0x8AFFFFFF),
+                                      fontSize: 11.5,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  FilledButton(
+                                    onPressed: () => NwsbSignInPage.open(context),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: const Color(0xFF0D0E12),
+                                      shape: const StadiumBorder(),
+                                      padding: const EdgeInsets.symmetric(vertical: 15),
+                                      elevation: 0,
+                                    ),
+                                    child: const Text(
+                                      'Sign in to pay',
+                                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    if (toBuy.isEmpty && items.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      FilledButton(
+                        onPressed: () {
+                          for (final it in items) {
+                            if (_open(it)) CartBag.instance.removeCart(it.id);
+                          }
+                          Navigator.of(context).maybePop();
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFF0D0E12),
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          elevation: 0,
+                        ),
+                        child: const Text(
+                          'Done',
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                        ),
+                      ),
+                    ],
+                    if (toBuy.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      _CheckoutPlansBanner(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const SubscriptionScreen()),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
+              ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _CheckoutCircleAction extends StatelessWidget {
+  const _CheckoutCircleAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: const Color(0x33000000),
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0x26FFFFFF)),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, color: Colors.white, size: 20),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CheckoutStoresPill extends StatelessWidget {
+  const _CheckoutStoresPill({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0x33000000),
+      shape: const StadiumBorder(),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: const Color(0x26FFFFFF)),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.storefront_outlined, color: Colors.white, size: 16),
+              SizedBox(width: 6),
+              Text(
+                'Stores',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CheckoutRibbon extends StatelessWidget {
+  const _CheckoutRibbon({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0x3DFFFFFF),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: const Color(0x26FFFFFF)),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.9,
+        ),
+      ),
+    );
+  }
+}
+
+class _TicketCardClipper extends CustomClipper<Path> {
+  const _TicketCardClipper({this.radius = 14, this.notchRadius = 9});
+  final double radius;
+  final double notchRadius;
+
+  @override
+  Path getClip(Size size) {
+    final w = size.width;
+    final h = size.height;
+    final midY = h * 0.5;
+    final r = radius;
+    final nr = notchRadius;
+
+    final path = Path()
+      ..moveTo(r, 0)
+      ..lineTo(w - r, 0)
+      ..quadraticBezierTo(w, 0, w, r)
+      ..lineTo(w, midY - nr)
+      ..arcToPoint(
+        Offset(w, midY + nr),
+        radius: Radius.circular(nr),
+        clockwise: false,
+      )
+      ..lineTo(w, h - r)
+      ..quadraticBezierTo(w, h, w - r, h)
+      ..lineTo(r, h)
+      ..quadraticBezierTo(0, h, 0, h - r)
+      ..lineTo(0, midY + nr)
+      ..arcToPoint(
+        Offset(0, midY - nr),
+        radius: Radius.circular(nr),
+        clockwise: false,
+      )
+      ..lineTo(0, r)
+      ..quadraticBezierTo(0, 0, r, 0)
+      ..close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant _TicketCardClipper oldClipper) =>
+      oldClipper.radius != radius || oldClipper.notchRadius != notchRadius;
+}
+
+class _CheckoutTicketCard extends StatelessWidget {
+  const _CheckoutTicketCard({
+    required this.headline,
+    required this.subtitle,
+  });
+  final String headline;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 320),
+      child: ClipPath(
+        clipper: const _TicketCardClipper(),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+          decoration: const BoxDecoration(
+            color: Color(0xFFFFF7FA),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                headline,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF1A1016),
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(
+                    width: 24,
+                    child: Divider(color: Color(0x336B4C58), thickness: 1),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF6B4C58),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const SizedBox(
+                    width: 24,
+                    child: Divider(color: Color(0x336B4C58), thickness: 1),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CheckoutHeroPill extends StatelessWidget {
+  const _CheckoutHeroPill({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFF1C151B),
+      shape: const StadiumBorder(),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: const Color(0xCCFFFFFF), width: 1.1),
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CheckoutOfferStrip extends StatelessWidget {
+  const _CheckoutOfferStrip({required this.text, required this.onTap});
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Color(0xFF1D2C3D),
+                Color(0xFF16181E),
+                Color(0xFF16181E),
+              ],
+              stops: [0.0, 0.35, 1.0],
+            ),
+            border: Border.symmetric(
+              horizontal: BorderSide(color: Color(0x14FFFFFF)),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: const Color(0x264DA3FF),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.card_giftcard_rounded,
+                  size: 16,
+                  color: Color(0xFF7CC0FF),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  text,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: Color(0x99FFFFFF),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CheckoutConfirmedCard extends StatelessWidget {
+  const _CheckoutConfirmedCard({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF13221B),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x4D66BB6A)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.check_circle_rounded, color: Color(0xFF81C784), size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Order confirmed',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  message,
+                  style: const TextStyle(
+                    color: Color(0xCCA5D6A7),
+                    fontSize: 12.5,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckoutPlansBanner extends StatelessWidget {
+  const _CheckoutPlansBanner({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x1AFFFFFF)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF1A2924),
+            Color(0xFF15191D),
+          ],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'ALL-ACCESS PLANS',
+            style: TextStyle(
+              color: Color(0xFF8AD8B5),
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.6,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Unlock every word, meaning & ebook with a plan',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 15.5,
+              fontWeight: FontWeight.w800,
+              height: 1.25,
+            ),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            onPressed: onTap,
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: const Color(0xFF0D0E12),
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+              elevation: 0,
+            ),
+            child: const Text(
+              'See plans that include these',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -326,18 +960,30 @@ class _CheckoutSummary extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xCC0B0A14),
+          color: const Color(0xFF16181E),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: toPay == 0 ? const Color(0x80A5D6A7) : const Color(0x33FFFFFF)),
+          border: Border.all(
+            color: toPay == 0 ? const Color(0x66A5D6A7) : const Color(0x14FFFFFF),
+          ),
         ),
         child: Row(
           children: [
-            Icon(toPay == 0 ? Icons.check_circle_rounded : Icons.shopping_bag_outlined,
-                size: 18, color: toPay == 0 ? const Color(0xFFA5D6A7) : NwsbColors.goldLight),
+            Icon(
+              toPay == 0 ? Icons.check_circle_rounded : Icons.shopping_bag_outlined,
+              size: 18,
+              color: toPay == 0 ? const Color(0xFFA5D6A7) : const Color(0xFFD9B675),
+            ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(text(total, toPay),
-                  style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.35)),
+              child: Text(
+                text(total, toPay),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.35,
+                ),
+              ),
             ),
           ],
         ),
@@ -359,35 +1005,92 @@ class _CheckoutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0x52000000),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x17FFFFFF)),
+        color: const Color(0xFF1A1B20),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0x14FFFFFF)),
       ),
       child: Row(
         children: [
-          bagThumb(item.image, wordTitle: item.kind.toLowerCase().contains('ebook') ? null : item.title),
-          const SizedBox(width: 12),
+          bagThumb(
+            item.image,
+            size: 54,
+            wordTitle: item.kind.toLowerCase().contains('ebook') ? null : item.title,
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                // A row that is Free / Owned / In your plan is not for sale:
-                // it never shows a price.
-                Text(state == null ? '${item.kind} · $price' : '${item.kind} · nothing to pay',
-                    style: const TextStyle(fontSize: 11, color: Color(0x80FFFFFF))),
+                Text(
+                  state == null ? '${item.kind} · $price' : '${item.kind} · nothing to pay',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0x99FFFFFF),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  item.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Instant digital unlock · All devices',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0x73FFFFFF),
+                  ),
+                ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           if (state != null)
-            Text(state!, style: const TextStyle(color: Color(0xFFA5D6A7), fontWeight: FontWeight.w700, fontSize: 12)),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0x1FA5D6A7),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: const Color(0x4DA5D6A7)),
+              ),
+              child: Text(
+                state!,
+                style: const TextStyle(
+                  color: Color(0xFFA5D6A7),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11.5,
+                ),
+              ),
+            )
+          else
+            Container(
+              width: 30,
+              height: 30,
+              decoration: const BoxDecoration(
+                color: Color(0xFF262830),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const Icon(
+                Icons.verified_outlined,
+                size: 15,
+                color: Color(0xB3FFFFFF),
+              ),
+            ),
         ],
       ),
     );

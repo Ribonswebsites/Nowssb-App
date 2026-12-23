@@ -140,8 +140,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     // billing period (Ribon, 16 Dec: a subscribed person still saw Subscribe).
     if (PlaySubscriptions.instance.holdsTier(tier)) {
       _say(PlaySubscriptions.instance.isActivePlan(tier, yearly: yearly)
-          ? '${plan.name} is already your plan. Manage it in Google Play → Subscriptions.'
-          : '${plan.name} is already your plan. To change between monthly and yearly, use Google Play → Subscriptions.');
+          ? '${plan.name} is already your plan. Manage it in your device’s Subscriptions settings.'
+          : '${plan.name} is already your plan. To change between monthly and yearly, use your device’s Subscriptions settings.');
       return;
     }
     final r = await PlaySubscriptions.instance.buy(tier, yearly: yearly);
@@ -859,11 +859,11 @@ class SubscriptionTermsScreen extends StatelessWidget {
     ),
     (
       'Billing and renewal',
-      'Paid plans renew automatically at the end of each month or year until you cancel. Subscriptions are bought and billed through Google Play; the price is the one Google Play shows, in your local currency. Taxes may apply where required.',
+      'Paid plans renew automatically at the end of each month or year until you cancel. Subscriptions are billed in your local currency at the price shown at checkout. Taxes may apply where required.',
     ),
     (
       'Cancellation',
-      'Cancel anytime in Google Play → Subscriptions. Cancellation stops the next renewal. You keep access until the period you already paid for ends. Purchases are final once a period has started, except where local law says otherwise.',
+      'Cancel anytime in your device’s Subscriptions settings. Cancellation stops the next renewal. You keep access until the period you already paid for ends. Purchases are final once a period has started, except where local law says otherwise.',
     ),
     (
       'Wellness, not medical advice',

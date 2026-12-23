@@ -116,7 +116,7 @@ class PlayCheckout {
     try {
       final response = await InAppPurchase.instance.queryProductDetails({productId});
       if (response.productDetails.isEmpty) {
-        throw EconomyException('This item is not in the Play Store yet ($productId).', code: 'play-missing');
+        throw EconomyException('This item is not available for purchase yet ($productId).', code: 'play-missing');
       }
       final prefs = await SharedPreferences.getInstance();
       final map = _readMap(prefs);
@@ -128,7 +128,7 @@ class PlayCheckout {
         purchaseParam: GooglePlayPurchaseParam(productDetails: response.productDetails.first, applicationUserName: PlaySubscriptions.accountHash(user.uid)),
         autoConsume: false,
       );
-      if (!started) throw EconomyException('Google Play did not open the purchase.');
+      if (!started) throw EconomyException('Could not open checkout. Try again.');
       final r = await done.future.timeout(const Duration(minutes: 10), onTimeout: () => throw EconomyException('The purchase did not finish. If you were charged it will be added automatically.'));
       return {...r, 'checkout': opened};
     } catch (e) {
@@ -171,11 +171,11 @@ class PlayCheckout {
       if (!_isOneTime(p.productID)) continue;
       switch (p.status) {
         case PurchaseStatus.pending:
-          _resolve(p.productID, error: EconomyException('Payment pending with Google Play. It is added as soon as it goes through.', code: 'pending'));
+          _resolve(p.productID, error: EconomyException('Payment pending. It is added as soon as it goes through.', code: 'pending'));
         case PurchaseStatus.canceled:
           _resolve(p.productID, error: EconomyException('Purchase cancelled.'));
         case PurchaseStatus.error:
-          _resolve(p.productID, error: EconomyException(p.error?.message.isNotEmpty == true ? 'Google Play: ${p.error!.message}' : 'Google Play could not complete the purchase.'));
+          _resolve(p.productID, error: EconomyException(p.error?.message.isNotEmpty == true ? 'Purchase failed: ${p.error!.message}' : 'Could not complete the purchase.'));
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           await _settle(p);
@@ -212,12 +212,12 @@ class PlayCheckout {
         return;
       }
       if (res.statusCode == 202) {
-        _resolve(p.productID, error: EconomyException('Payment pending with Google Play. It is added as soon as it goes through.', code: 'pending'));
+        _resolve(p.productID, error: EconomyException('Payment pending. It is added as soon as it goes through.', code: 'pending'));
         return;
       }
       if (res.statusCode == 501) {
         EconomyApi.switchingOn.value = true;
-        _resolve(p.productID, error: EconomyException('Purchases are switching on. Nothing was charged for good — Google Play refunds an unconfirmed purchase automatically.', code: 'not-configured'));
+        _resolve(p.productID, error: EconomyException('Purchases are switching on. Nothing was charged — any unconfirmed purchase is refunded automatically.', code: 'not-configured'));
         return;
       }
       _resolve(p.productID, error: EconomyException('${body['error'] ?? 'Could not confirm the purchase (${res.statusCode}).'}'));

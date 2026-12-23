@@ -237,7 +237,7 @@ class PlaySubscriptions extends ChangeNotifier {
         unavailableReason = null;
       }
     } catch (e) {
-      unavailableReason = 'Could not reach Google Play. Check your connection and try again.';
+      unavailableReason = 'Could not reach the store. Check your connection and try again.';
     }
     notifyListeners();
   }
@@ -283,7 +283,7 @@ class PlaySubscriptions extends ChangeNotifier {
         // purchase (other Google account, or Play unreachable). Buying now
         // would start a second subscription next to the old one.
         return const PlayResult(false,
-            'Your current plan is billed on another Google Play purchase. Change it in Google Play → Subscriptions, or tap Restore purchases first.');
+            'Your current plan is billed on another subscription. Change it in your device’s Subscriptions settings, or tap Restore purchases first.');
       }
       final offers = details is GooglePlayProductDetails ? details.productDetails.subscriptionOfferDetails : null;
       final idx = details is GooglePlayProductDetails ? details.subscriptionIndex : null;
@@ -300,16 +300,16 @@ class PlaySubscriptions extends ChangeNotifier {
       final launched = await InAppPurchase.instance.buyNonConsumable(purchaseParam: param);
       if (!launched) {
         _waiting.remove(plan.productId);
-        return const PlayResult(false, 'Google Play did not open the purchase.');
+        return const PlayResult(false, 'Could not open checkout. Try again.');
       }
       return await done.future.timeout(
         const Duration(minutes: 10),
         onTimeout: () => const PlayResult(false, 'The purchase did not finish. If you were charged, tap Restore purchases.'),
       );
     } on PlatformException catch (e) {
-      return PlayResult(false, 'Google Play could not start the purchase: ${e.message ?? e.code}');
+      return PlayResult(false, 'Could not start the purchase: ${e.message ?? e.code}');
     } catch (e) {
-      return PlayResult(false, 'Google Play could not start the purchase: $e');
+      return PlayResult(false, 'Could not start the purchase: $e');
     } finally {
       _waiting.remove(plan.productId);
       busy = false;
@@ -383,9 +383,9 @@ class PlaySubscriptions extends ChangeNotifier {
       while (_inflight.isNotEmpty) {
         await Future.wait(List.of(_inflight));
       }
-      if (_restored > 0) return const PlayResult(true, 'Your Google Play subscription is restored.');
+      if (_restored > 0) return const PlayResult(true, 'Your subscription is restored.');
       if (_restoreErrors.isNotEmpty) return PlayResult(false, _restoreErrors.first);
-      return const PlayResult(false, 'No active NowssB subscription was found on this Google account.');
+      return const PlayResult(false, 'No active NowssB subscription was found on this account.');
     } catch (e) {
       return PlayResult(false, 'Could not restore purchases: $e');
     } finally {
@@ -408,7 +408,7 @@ class PlaySubscriptions extends ChangeNotifier {
       switch (p.status) {
         case PurchaseStatus.pending:
           _resolve(p.productID, const PlayResult(false,
-              'Payment pending with Google Play. Your plan unlocks as soon as it goes through.', pending: true));
+              'Payment pending. Your plan unlocks as soon as it goes through.', pending: true));
         case PurchaseStatus.canceled:
           if (p.pendingCompletePurchase) await _complete(p);
           _resolve(p.productID, const PlayResult(false, 'Purchase cancelled.'));
@@ -446,7 +446,7 @@ class PlaySubscriptions extends ChangeNotifier {
 
   Future<PlayResult> _verifyWithServer(PurchaseDetails p) async {
     final user = _user;
-    if (user == null) return const PlayResult(false, 'Sign in first — the purchase is kept by Google Play; tap Restore purchases after signing in.');
+    if (user == null) return const PlayResult(false, 'Sign in first — your purchase is saved to your store account; tap Restore purchases after signing in.');
     try {
       final idToken = await user.getIdToken();
       final res = await http
@@ -470,10 +470,10 @@ class PlaySubscriptions extends ChangeNotifier {
         return PlayResult(true, '$name is active. Thank you!');
       }
       if (res.statusCode == 202) {
-        return const PlayResult(false, 'Payment pending with Google Play. Your plan unlocks as soon as it goes through.', pending: true);
+        return const PlayResult(false, 'Payment pending. Your plan unlocks as soon as it goes through.', pending: true);
       }
       if (res.statusCode == 501) {
-        return const PlayResult(false, 'Purchases are not switched on yet. Nothing was unlocked; Google Play refunds an unconfirmed purchase automatically.');
+        return const PlayResult(false, 'Purchases are not switched on yet. Nothing was unlocked; any unconfirmed purchase is refunded automatically.');
       }
       final msg = '${body['error'] ?? 'Could not confirm the purchase (${res.statusCode}).'}';
       return PlayResult(false, msg);
@@ -503,9 +503,9 @@ class PlaySubscriptions extends ChangeNotifier {
       return 'You already have this subscription. Tap Restore purchases.';
     }
     if (m.contains('unavailable') || m.contains('service')) {
-      return 'Google Play is not available right now. Try again in a moment.';
+      return 'Checkout is not available right now. Try again in a moment.';
     }
-    return e?.message.isNotEmpty == true ? 'Google Play: ${e!.message}' : 'Google Play could not complete the purchase.';
+    return e?.message.isNotEmpty == true ? 'Purchase failed: ${e!.message}' : 'Could not complete the purchase.';
   }
 
   void _watchEntitlement() {

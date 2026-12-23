@@ -362,7 +362,7 @@ class ReferralCapture extends ChangeNotifier {
           ? 'Code added. Your $coins welcome coins are waiting — tap Collect.'
           : legacyCoins > 0
               ? 'Code added. Your welcome set ($legacyCoins coins) is in your wallet.'
-              : 'Code added. Your friend earns only when you buy for real on Google Play.';
+              : 'Code added. Your friend earns only when your purchase clears.';
       unawaited(EconomyMirror.instance.refresh());
       return ReferralOutcome(attached: true, message: lastMessage, welcomeCoins: coins);
     } on EconomyException catch (e) {

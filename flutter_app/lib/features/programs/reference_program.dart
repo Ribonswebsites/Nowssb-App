@@ -312,7 +312,7 @@ List<Widget> _rules(BuildContext context, Map<String, dynamic> s) {
       'The first valid link a friend opens within 30 days is theirs; it locks at their first purchase.',
       'Friend discount: ${sInt(fd['wordPct'])}% off their first ${sInt(fd['wordFirstN'])} words, ${sInt(fd['subscriptionPct'])}% off the first plan period.',
       'Your own purchases, accounts you control, the same device or the same payout identity never count.',
-      'Bonuses land only when a real Google Play purchase clears. Refunds and chargebacks reverse them.',
+      'Bonuses land only when a real purchase clears. Refunds and chargebacks reverse them.',
     ], slot: 'reference_program.rules')),
   ];
 }

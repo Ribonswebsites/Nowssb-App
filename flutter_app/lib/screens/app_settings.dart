@@ -597,7 +597,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             style: TextStyle(color: kNeutralInk, fontWeight: FontWeight.w800)),
         content: const EditableLabel(
           'app_settings.DeleteAccount',
-          'Your profile, practice data, wishlist, notifications and sign-in are erased. Purchases and plans cannot be restored afterwards; cancel any Google Play subscription in the Play Store first. This cannot be undone.',
+          'Your profile, practice data, wishlist, notifications and sign-in are erased. Purchases and plans cannot be restored afterwards; cancel any active subscription in your device settings first. This cannot be undone.',
           style: TextStyle(color: kNeutralMuted, height: 1.45),
         ),
         actions: [

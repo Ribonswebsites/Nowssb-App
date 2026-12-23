@@ -86,7 +86,7 @@ class BannerMix extends StatelessWidget {
 
   String get _blackSub {
     const subs = [
-      'The plans, at today’s Google Play price.',
+      'The plans, at today’s price.',
       'Saved words, meanings, and the ones you own.',
       'One sitting today keeps it.',
       'Sit with it. The recording is the whole practice.',

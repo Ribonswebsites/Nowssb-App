@@ -34,7 +34,7 @@ class BazaarScreen extends StatelessWidget {
           // no boosts, no resale commission. Words you own stay in your library.
           GlassLine(text: 'Resale is paused. You cannot list, boost or buy resold words right now — the words you own stay in your library.'),
           SizedBox(height: 12),
-          EconomyNote('When resale opens it will run through Google Play with the price band and the resale fee shown before you list.'),
+          EconomyNote('When resale opens it will run through secure in-app checkout with the price band and the resale fee shown before you list.'),
         ],
       ),
     );

@@ -564,7 +564,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
         _Step(
             icon: Icons.hourglass_top_rounded,
             title: 'Pending · $hold days',
-            body: 'Google Play and Apple can refund a purchase, so each earning waits out the refund window first. A refunded sale is taken back.',
+            body: 'The store can refund a purchase, so each earning waits out the refund window first. A refunded sale is taken back.',
             value: pending > 0 ? FxBook.instance.formatPrice(pending) : null),
         _Step(
             icon: Icons.lock_open_rounded,

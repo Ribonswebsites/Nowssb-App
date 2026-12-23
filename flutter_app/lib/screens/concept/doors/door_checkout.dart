@@ -121,7 +121,7 @@ class _S extends State<DoorCheckout> with TickerProviderStateMixin, DoorPhase {
                 // Total dock stays docked at the bottom.
                 Expanded(
                   child: ListView( padding: const EdgeInsets.only(bottom: 16), children: [
-                    DoorTicker(items: [for (final i in items) i.title, 'Pay on Google Play', 'Unlock on every phone'], t: t),
+                    DoorTicker(items: [for (final i in items) i.title, 'Pay now', 'Unlock on every phone'], t: t),
                     DoorKicker('$_slot.k1', items.length == 1 ? 'In your bag · 1 piece' : 'In your bag · ${items.length} pieces'),
                     if (items.isEmpty)
                       Padding(
@@ -148,7 +148,7 @@ class _S extends State<DoorCheckout> with TickerProviderStateMixin, DoorPhase {
                   // 320@1.3 has no room for the long kicker: just "TOTAL".
                   kicker: _narrow(context)
                       ? (widget.allInPlan ? 'In your plan' : 'Total')
-                      : (widget.allInPlan ? 'All in your plan' : 'Total · Google Play'),
+                      : (widget.allInPlan ? 'All in your plan' : 'Total'),
                   line: widget.allInPlan ? 'Included' : widget.totalLabel,
                   action: widget.allInPlan ? 'Add to library' : 'Place order',
                   onTap: items.isEmpty
@@ -352,13 +352,13 @@ class _HowYouPay extends StatelessWidget {
           tile('INCLUDED', 'Your plan', 'Every piece here is already in your plan. Nothing to pay.',
               'assets/video/earth-evening-poster.webp', 21, -.03, false)
         else
-          tile('PAY', 'Google Play', 'Securely, in your own currency. Coins lower the price.',
+          tile('PAY', 'Secure checkout', 'Securely, in your own currency. Coins lower the price.',
               'assets/video/earth-evening-poster.webp', 21, -.03, false),
         const SizedBox(height: 10),
         tile('UNLOCK', 'Digital', 'Words, meanings and eBooks are digital. Nothing is shipped.',
             'assets/video/nm-calm-clouds-poster.webp', 22, .03, true),
         const SizedBox(height: 10),
-        tile('KEEP', 'Every phone', 'Unlocks on every phone you sign in to, once Google confirms.',
+        tile('KEEP', 'Every phone', 'Unlocks on every phone you sign in to, once your payment is confirmed.',
             'assets/video/player-box-rings-poster.webp', 23, -.02, false),
       ]),
     );
