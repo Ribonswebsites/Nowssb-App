@@ -71,7 +71,7 @@ class _TrendV2LibraryState extends State<TrendV2Library> {
 
     return Scaffold(
       key: const ValueKey('f2-library'),
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.white,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -274,7 +274,7 @@ class _FeaturedCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              const T2StoreMark(padding: EdgeInsets.fromLTRB(26, 16, 26, 68)),
+              const T2LightArt(size: 120, tone: 1),
               Positioned(
                 left: 12,
                 top: 12,
@@ -298,7 +298,7 @@ class _FeaturedCard extends StatelessWidget {
                 child: T2Box(
                   radius: 20,
                   padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-                  color: const Color(0xD914151C),
+                  color: const Color(0xD9FFFFFF),
                   child: Row(
                     children: [
                       const SizedBox(
@@ -316,7 +316,7 @@ class _FeaturedCard extends StatelessWidget {
                               word.word.toUpperCase(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700),
+                              style: const TextStyle(color: Color(0xFF18181B), fontSize: 15.5, fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 2),
                             const Text(
@@ -358,14 +358,14 @@ class _RecCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              const T2StoreMark(padding: EdgeInsets.fromLTRB(34, 34, 34, 46)),
+              const T2LightArt(size: 84, tone: 2, align: Alignment(0, -0.05)),
               const Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0x00000000), Color(0xEB08080B)],
+                      colors: [Color(0x00000000), Color(0x00000000), Color(0xEBFFFFFF)],
                       stops: [0.0, 0.48, 1.0],
                     ),
                   ),
@@ -403,7 +403,7 @@ class _RecCard extends StatelessWidget {
                             word.word.toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+                            style: const TextStyle(color: Color(0xFF18181B), fontSize: 15, fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 2),
                           const Text(
@@ -445,7 +445,7 @@ class _GridTile extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  const T2StoreMark(radius: 14, padding: EdgeInsets.all(6)),
+                  const ClipRRect(borderRadius: BorderRadius.all(Radius.circular(14)), child: T2LightArt(size: 78, align: Alignment.center)),
                   Positioned(
                     right: 7,
                     bottom: 7,

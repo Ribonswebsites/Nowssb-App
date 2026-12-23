@@ -67,7 +67,7 @@ class _TrendV2StoreState extends State<TrendV2Store> {
 
     return Scaffold(
       key: const ValueKey('f2-store'),
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.white,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -236,7 +236,7 @@ class _DropCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  const T2StoreMark(padding: EdgeInsets.fromLTRB(26, 14, 26, 66)),
+                  const T2LightArt(size: 120, tone: 2),
                   const Positioned(
                     left: 10,
                     top: 10,
@@ -264,7 +264,7 @@ class _DropCard extends StatelessWidget {
                     child: T2Box(
                       radius: 18,
                       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                      color: const Color(0xDB14151C),
+                      color: const Color(0xDBFFFFFF),
                       child: Row(
                         children: [
                           const SizedBox(
@@ -282,7 +282,7 @@ class _DropCard extends StatelessWidget {
                                   entry.word,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                                  style: const TextStyle(color: Color(0xFF18181B), fontSize: 16, fontWeight: FontWeight.w700),
                                 ),
                                 const SizedBox(height: 1),
                                 Text(
@@ -358,7 +358,7 @@ class _ProductTile extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const T2StoreMark(radius: 14, padding: EdgeInsets.all(6)),
+                const ClipRRect(borderRadius: BorderRadius.all(Radius.circular(14)), child: T2LightArt(size: 78, align: Alignment.center)),
                 Positioned(right: 8, top: 8, child: T2Tag(t2PriceLabel(id), light: true)),
                 Positioned(
                   right: 8,

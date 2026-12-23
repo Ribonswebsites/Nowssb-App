@@ -183,15 +183,14 @@ void main() {
     ));
     await _settle(t, 3);
     expect(find.byType(NwsbVideo), findsNothing);
-    expect(find.byKey(const ValueKey('trend-v2-backdrop-image')), findsNWidgets(2));
-    final img = t.widget<Image>(find.byKey(const ValueKey('trend-v2-backdrop-image')).first);
-    expect((img.image as AssetImage).assetName, kTrendV2Backdrop);
-    expect(File(kTrendV2Backdrop).existsSync(), isTrue);
+    // Light-mode Trending: a clean white canvas, no picture behind it.
+    expect(find.byKey(const ValueKey('trend-v2-backdrop')), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('trend-v2-backdrop-image')), findsNothing);
 
     // Classic keeps its film.
     await Settings.instance.setZenStyle(0);
     await _settle(t, 3);
-    expect(find.byKey(const ValueKey('trend-v2-backdrop-image')), findsNothing);
+    expect(find.byKey(const ValueKey('trend-v2-backdrop')), findsNothing);
   });
 
   for (final size in const [(390.0, 1.0), (360.0, 1.3)]) {

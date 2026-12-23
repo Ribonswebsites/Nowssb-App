@@ -54,6 +54,8 @@ class TrendV2HomeActions {
     required this.coach,
     required this.quotes,
     required this.quick,
+    this.menu,
+    this.notifications,
   });
   final VoidCallback practice;
   final VoidCallback trending;
@@ -66,6 +68,8 @@ class TrendV2HomeActions {
   final VoidCallback coach;
   final VoidCallback quotes;
   final VoidCallback quick;
+  final VoidCallback? menu;
+  final VoidCallback? notifications;
 }
 
 List<Widget> trendV2HomeSections(BuildContext context, {required String name, required TrendV2HomeActions go}) {
@@ -85,17 +89,17 @@ List<Widget> trendV2HomeSections(BuildContext context, {required String name, re
     ('For you', at(day + 7), 'Picked for your ${(_slotTitle[slot] ?? 'session').toLowerCase()}'),
   ];
   return [
-    _StatusBar(key: const ValueKey('f2-home-status'), name: name, onUpgrade: go.plans, onQuick: go.quick),
+    _StatusBar(key: const ValueKey('f2-home-status'), name: name, onUpgrade: go.plans, onQuick: go.notifications ?? go.quick, onMenu: go.menu ?? go.quick),
     _Stories(key: const ValueKey('f2-home-stories'), words: stories, onStart: go.practice, onOpen: go.library),
-    _PracticeHero(key: const ValueKey('f2-home-hero'), name: name, heroWord: heroWord, count: count, onStart: go.practice),
-    _Bento(key: const ValueKey('f2-home-bento'), count: count, onPractice: go.practice, onLibrary: go.library, onRoutine: go.routine),
     _TrendingCard(key: const ValueKey('trend-home-trending'), feed: feed, onTap: go.trending),
     _StoreRail(key: const ValueKey('f2-home-store-rail'), entries: rail, onViewStore: go.store),
+    _PracticeHero(key: const ValueKey('f2-home-hero'), name: name, heroWord: heroWord, count: count, onStart: go.practice),
+    _Bento(key: const ValueKey('f2-home-bento'), count: count, onPractice: go.practice, onLibrary: go.library, onRoutine: go.routine),
     _PillStrip(key: const ValueKey('f2-home-pills'), onQuotes: go.quotes, onPlans: go.plans),
     _Spotlight(key: const ValueKey('f2-home-spotlight'), onEbooks: go.ebooks, onCoach: go.coach),
     _EarnCard(key: const ValueKey('f2-home-earn'), onOpen: go.earn),
     const SizedBox(height: 28),
-  ];
+  ].map((w) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: w)).toList();
 }
 
 String _greeting() {
@@ -111,7 +115,8 @@ const _days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday
 /// 1. Top header row — exact DgnJNzVGDZZ slide 0:
 ///    circular avatar + user name | warm orange Upgrade pill + circular bell.
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({super.key, required this.name, required this.onUpgrade, required this.onQuick});
+  const _StatusBar({super.key, required this.name, required this.onUpgrade, required this.onQuick, required this.onMenu});
+  final VoidCallback onMenu;
   final String name;
   final VoidCallback onUpgrade;
   final VoidCallback onQuick;
@@ -127,7 +132,11 @@ class _StatusBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(2, 4, 2, 14),
       child: Row(
         children: [
-          const T2BrandAvatar(size: 40),
+          GestureDetector(
+            key: const ValueKey('f2-home-menu'),
+            onTap: onMenu,
+            child: const T2BrandAvatar(size: 40),
+          ),
           const SizedBox(width: 11),
           Expanded(
             child: Text(
@@ -135,7 +144,7 @@ class _StatusBar extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: Colors.white,
+                color: Color(0xFF18181B),
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
@@ -198,6 +207,14 @@ class _Stories extends StatelessWidget {
   }
 }
 
+const _kStoryPastels = <List<Color>>[
+  [Color(0xFFDCEBFA), Color(0xFFF6E8D8)],
+  [Color(0xFFFBE3D6), Color(0xFFF7F0E4)],
+  [Color(0xFFE6E1FB), Color(0xFFF3EEFB)],
+  [Color(0xFFDDF1E6), Color(0xFFF1F6EE)],
+  [Color(0xFFF8E6EC), Color(0xFFF4EEF6)],
+];
+
 class _StoryOval extends StatelessWidget {
   const _StoryOval({required this.label, required this.onTap, required this.isAdd});
   final String label;
@@ -224,17 +241,18 @@ class _StoryOval extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(999),
                         gradient: isAdd
-                            ? const LinearGradient(
+                            ? null
+                            : LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
-                                colors: [Color(0x33FFA53B), Color(0x18F0730D)],
-                              )
-                            : null,
-                        color: isAdd ? null : Colors.black,
+                                colors: _kStoryPastels[label.codeUnits.fold<int>(0, (a, b) => a + b) % _kStoryPastels.length],
+                              ),
+                        color: isAdd ? const Color(0xFFFFF1E6) : null,
                         border: Border.all(
-                          color: isAdd ? const Color(0x66FFA53B) : const Color(0x33FFFFFF),
-                          width: 1.2,
+                          color: isAdd ? const Color(0x33FF8A00) : Colors.white,
+                          width: 2,
                         ),
+                        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, 4))],
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: isAdd
@@ -244,9 +262,14 @@ class _StoryOval extends StatelessWidget {
                                 child: IconlyIcon(Icons.add_rounded, color: T2.orange, size: 22),
                               ),
                             )
-                          : const T2StoreMark(
-                              padding: EdgeInsets.fromLTRB(4, 10, 4, 14),
-                              fit: BoxFit.contain,
+                          : Center(
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Text(
+                                  label.isEmpty ? 'N' : label[0],
+                                  style: const TextStyle(color: Color(0xFF18181B), fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -1),
+                                ),
+                              ),
                             ),
                     ),
                     // Overlapping bottom mini-badge (exact DgnJNzVGDZZ slide 0)
@@ -257,8 +280,8 @@ class _StoryOval extends StatelessWidget {
                         height: 22,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isAdd ? Colors.black : const Color(0xFF1A1B22),
-                          border: Border.all(color: Colors.white, width: 1.4),
+                          color: isAdd ? Colors.white : const Color(0xFFFFFFFF),
+                          border: Border.all(color: Color(0xFF18181B), width: 1.4),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: isAdd
@@ -276,7 +299,7 @@ class _StoryOval extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: T2.sub, fontSize: 11, fontWeight: FontWeight.w500),
+                style: const TextStyle(color: Color(0xFF18181B), fontSize: 11.5, fontWeight: FontWeight.w500),
               ),
             ],
           ),
@@ -342,7 +365,7 @@ class _PracticeHero extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xD8151520), Color(0x99121118), Color(0xE80C0C10)],
+                    colors: [Color(0xD8FFFFFF), Color(0x99FFFFFF), Color(0xE8FFFFFF)],
                   ),
                 ),
               ),
@@ -374,7 +397,7 @@ class _PracticeHero extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: Color(0xFF18181B),
                                 fontSize: 23,
                                 height: 1.12,
                                 fontWeight: FontWeight.w700,
@@ -386,20 +409,24 @@ class _PracticeHero extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(999),
-                                color: const Color(0x22FFFFFF),
-                                border: Border.all(color: const Color(0x2EFFFFFF)),
+                                color: Colors.white,
+                                border: Border.all(color: const Color(0x14000000)),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   T2Dot(T2.mint, size: 6.5),
                                   SizedBox(width: 7),
-                                  Text(
-                                    'Ready for today',
-                                    style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                                  Flexible(
+                                    child: Text(
+                                      'Ready for today',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(color: Color(0xFF18181B), fontSize: 11.5, fontWeight: FontWeight.w600),
+                                    ),
                                   ),
                                   SizedBox(width: 3),
-                                  IconlyIcon(Icons.chevron_right_rounded, size: 14, color: Colors.white),
+                                  IconlyIcon(Icons.chevron_right_rounded, size: 14, color: Color(0xFF18181B)),
                                 ],
                               ),
                             ),
@@ -448,8 +475,8 @@ class _HeroStatPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          color: const Color(0x1CFFFFFF),
-          border: Border.all(color: const Color(0x28FFFFFF)),
+          color: const Color(0x1C000000),
+          border: Border.all(color: const Color(0x28000000)),
         ),
         child: Row(
           children: [
@@ -464,7 +491,7 @@ class _HeroStatPill extends StatelessWidget {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+                    style: const TextStyle(color: Color(0xFF18181B), fontSize: 12.5, fontWeight: FontWeight.w700),
                   ),
                   Text(
                     label,
@@ -514,7 +541,7 @@ class _Bento extends StatelessWidget {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0x33FFFFFF),
+                  color: const Color(0x33000000),
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -535,7 +562,7 @@ class _Bento extends StatelessWidget {
                           _slotTitle[slot] ?? 'Today\'s session',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: Color(0xFF18181B), fontSize: 16, fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: 3),
                         Text(
@@ -571,7 +598,7 @@ class _Bento extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               '$total words',
-                              style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700),
+                              style: const TextStyle(color: Color(0xFF18181B), fontSize: 17, fontWeight: FontWeight.w700),
                             ),
                           ],
                         ),
@@ -594,7 +621,7 @@ class _Bento extends StatelessWidget {
                           height: 5,
                           width: c.maxWidth,
                           decoration: BoxDecoration(
-                            color: const Color(0x1CFFFFFF),
+                            color: const Color(0x1C000000),
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
@@ -661,15 +688,15 @@ class _TrendingCardState extends State<_TrendingCard> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(999),
-                        color: i == _tab ? Colors.white : const Color(0x14FFFFFF),
-                        border: Border.all(color: i == _tab ? Colors.white : T2.line),
+                        color: i == _tab ? Color(0xFF18181B) : Colors.white,
+                        border: Border.all(color: i == _tab ? Color(0xFF18181B) : T2.line),
                       ),
                       child: Text(
                         widget.feed[i].$1,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: i == _tab ? Colors.black : const Color(0xD9FFFFFF),
+                          color: i == _tab ? Colors.white : const Color(0xD9000000),
                           fontSize: 13,
                           fontWeight: i == _tab ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -715,14 +742,37 @@ class _TrendingCardState extends State<_TrendingCard> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      const T2StoreMark(padding: EdgeInsets.fromLTRB(20, 12, 20, 56)),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFCFE6F7), Color(0xFFE9F2F8), Color(0xFFF4E7D6)],
+                            stops: [0, 0.55, 1],
+                          ),
+                        ),
+                      ),
+                      Align(
+                        alignment: const Alignment(0, -0.25),
+                        child: Container(
+                          width: 112,
+                          height: 112,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: Colors.white, width: 3),
+                            boxShadow: const [BoxShadow(color: Color(0x2E1A3550), blurRadius: 22, offset: Offset(0, 10))],
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: const T2StoreMark(padding: EdgeInsets.zero, fit: BoxFit.cover),
+                        ),
+                      ),
                       const Positioned.fill(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Color(0x00000000), Color(0x00000000), Color(0xE608080B)],
+                              colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0x8CFFFFFF)],
                               stops: [0.0, 0.56, 1.0],
                             ),
                           ),
@@ -741,7 +791,7 @@ class _TrendingCardState extends State<_TrendingCard> {
                           height: 40,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(13),
-                            color: const Color(0xB814151C),
+                            color: const Color(0xB8FFFFFF),
                             border: Border.all(color: T2.line),
                           ),
                           child: const Center(
@@ -810,7 +860,7 @@ class _FeedStat extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: Color(0xFF18181B), fontSize: 13.5, fontWeight: FontWeight.w700),
           ),
         ],
       );
@@ -870,7 +920,7 @@ class _StoreRail extends StatelessWidget {
                                   entry.word,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
+                                  style: const TextStyle(color: Color(0xFF18181B), fontSize: 13.5, fontWeight: FontWeight.w700),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(

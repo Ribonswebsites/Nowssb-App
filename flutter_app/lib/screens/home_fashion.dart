@@ -27,6 +27,7 @@ library;
 
 import '../theme/fashion_trending.dart';
 import 'fashion_v2/home_trending_v2.dart';
+import 'fashion_v2/trend_v2_kit.dart' show TrendV2Backdrop;
 import 'package:nowssb/data/content.dart' show ContentStore;
 import 'poster/poster_pages.dart' show TrendingScreen, posterPush;
 import '../data/fashion_bg_dim.dart';
@@ -723,6 +724,8 @@ class _HomeFashionState extends State<HomeFashion> {
           coach: () => _push(const PersonalCoachScreen()),
           quotes: () => _push(const QuotesWeekScreen()),
           quick: _openQuickActions,
+          menu: () => showHomeMenuDrawer(context, goTab: _go),
+          notifications: () => showNotificationsSheet(context),
         ),
       );
 
@@ -813,14 +816,16 @@ class _HomeFashionState extends State<HomeFashion> {
       hiddenByDefault: kFashionDefOff,
     );
 
+    final trend = FashionTrendingScope.of(context);
     return Scaffold(
-      backgroundColor: NwsbColors.deep,
+      backgroundColor: trend ? const Color(0xFFF7F7F9) : NwsbColors.deep,
       body: Stack(
         children: [
           // One selected Fashion Plus film is shared with every destination;
           // with motion off this resolves to the chosen still or black.
-          const Positioned.fill(child: AppBackdrop()),
-          const Positioned.fill(child: FashionBgDimOverlay()),
+          if (trend) const Positioned.fill(child: TrendV2Backdrop()),
+          if (!trend) const Positioned.fill(child: AppBackdrop()),
+          if (!trend) const Positioned.fill(child: FashionBgDimOverlay()),
           // `#fpBgVeil` — nowssb-nm.css:10853. TWO layers, and the point of
           // both is that the MIDDLE OF THE SCREEN IS LEFT ALONE: a radial
           // that pulls only the corners down, and a light top-and-bottom
@@ -830,7 +835,7 @@ class _HomeFashionState extends State<HomeFashion> {
           // a vignette — it is a lid. The film was playing underneath it and
           // could not be seen at all, which is exactly what the page looked
           // like: black.
-          const Positioned.fill(
+          if (!trend) const Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -849,7 +854,7 @@ class _HomeFashionState extends State<HomeFashion> {
               ),
             ),
           ),
-          const Positioned.fill(
+          if (!trend) const Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -878,7 +883,8 @@ class _HomeFashionState extends State<HomeFashion> {
           // stopped short.
           Column(
             children: [
-              ListenableBuilder(
+              if (trend) SizedBox(height: MediaQuery.paddingOf(context).top + 8),
+              if (!trend) ListenableBuilder(
                 listenable: NotifStore.instance,
                 builder: (context, _) {
                   return HomeHeader(

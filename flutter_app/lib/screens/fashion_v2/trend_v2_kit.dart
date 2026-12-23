@@ -28,14 +28,14 @@ const kTrendV2StoreMark = 'assets/store/nowssb-store-mark.png';
 const kTrendV2Logo = 'assets/icons/logo-disc.webp';
 
 abstract final class T2 {
-  static const card = Color(0xFF111216);
-  static const card2 = Color(0xFF14151B);
-  static const deep = Color(0xFF08080B);
-  static const bar = Color(0xFF0B0B0E);
-  static const line = Color(0x24FFFFFF);
-  static const lineSoft = Color(0x14FFFFFF);
-  static const sub = Color(0x9EFFFFFF);
-  static const muted = Color(0x6BFFFFFF);
+  static const card = Color(0xFFFFFFFF);
+  static const card2 = Color(0xFFFFFFFF);
+  static const deep = Color(0xFFFFFFFF);
+  static const bar = Color(0xFFFFFFFF);
+  static const line = Color(0x24000000);
+  static const lineSoft = Color(0x14000000);
+  static const sub = Color(0x9E000000);
+  static const muted = Color(0x6B000000);
   static const ember = Color(0xFFFF7A3D);
   static const orange = Color(0xFFFF8F24);
   static const orangeDeep = Color(0xFFED6E0A);
@@ -50,27 +50,27 @@ abstract final class T2 {
   );
 
   static const eyebrow = TextStyle(
-    color: Color(0x8CFFFFFF),
+    color: Color(0x8C000000),
     fontSize: 10.5,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.5,
   );
   static const h1 = TextStyle(
-    color: Colors.white,
+    color: Color(0xFF18181B),
     fontSize: 25,
     height: 1.1,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.45,
   );
   static const h2 = TextStyle(
-    color: Colors.white,
+    color: Color(0xFF18181B),
     fontSize: 18,
     height: 1.18,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.25,
   );
   static const title = TextStyle(
-    color: Colors.white,
+    color: Color(0xFF18181B),
     fontSize: 15,
     height: 1.2,
     fontWeight: FontWeight.w600,
@@ -84,45 +84,19 @@ class TrendV2Backdrop extends StatelessWidget {
   const TrendV2Backdrop({super.key});
 
   @override
-  Widget build(BuildContext context) => Stack(
-        key: const ValueKey('trend-v2-backdrop'),
-        fit: StackFit.expand,
-        children: [
-          const ColoredBox(color: Colors.black),
-          Opacity(
-            opacity: 0.12,
-            child: Image.asset(
-              kTrendV2Backdrop,
-              key: const ValueKey('trend-v2-backdrop-image'),
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-              gaplessPlayback: true,
-              filterQuality: FilterQuality.medium,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black),
-            ),
+  Widget build(BuildContext context) => const DecoratedBox(
+        key: ValueKey('trend-v2-backdrop'),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFFFFF), Color(0xFFF7F7F9)],
           ),
-          const IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0x8A000000),
-                    Color(0x2E000000),
-                    Color(0x52000000),
-                    Color(0xC8000000),
-                  ],
-                  stops: [0, 0.24, 0.72, 1],
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
+        child: SizedBox.expand(),
       );
 }
 
-/// Frosted glassmorphism container with translucent sheen and crisp hairline.
 class T2Box extends StatelessWidget {
   const T2Box({
     super.key,
@@ -145,7 +119,7 @@ class T2Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = color ?? const Color(0xCC121318);
+    final base = color ?? Colors.white;
     Widget inner = Container(
       padding: padding,
       decoration: BoxDecoration(
@@ -154,15 +128,15 @@ class T2Box extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.alphaBlend(const Color(0x16FFFFFF), base),
+            base,
             base,
           ],
         ),
-        border: Border.all(color: border ?? T2.line, width: 1),
+        border: Border.all(color: border ?? T2.lineSoft, width: 1),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x40000000),
-            blurRadius: 18,
+            color: Color(0x12000000),
+            blurRadius: 20,
             offset: Offset(0, 8),
           ),
         ],
@@ -184,8 +158,8 @@ class T2Box extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(radius),
-        splashColor: const Color(0x18FFFFFF),
-        highlightColor: const Color(0x0DFFFFFF),
+        splashColor: const Color(0x18000000),
+        highlightColor: const Color(0x0D000000),
         child: inner,
       ),
     );
@@ -203,15 +177,15 @@ class T2BrandAvatar extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.black,
-          border: Border.all(color: const Color(0x33FFFFFF)),
+          color: Colors.white,
+          border: Border.all(color: const Color(0x33000000)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Image.asset(
           kTrendV2Logo,
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => const Center(
-            child: Text('N', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            child: Text('N', style: TextStyle(color: Color(0xFF18181B), fontWeight: FontWeight.w700)),
           ),
         ),
       );
@@ -331,7 +305,7 @@ class T2Head extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(999),
-                    color: const Color(0x14FFFFFF),
+                    color: const Color(0x14000000),
                     border: Border.all(color: T2.lineSoft),
                   ),
                   child: Row(
@@ -339,7 +313,7 @@ class T2Head extends StatelessWidget {
                     children: [
                       Text(action!, style: const TextStyle(color: T2.sub, fontSize: 12, fontWeight: FontWeight.w600)),
                       const SizedBox(width: 4),
-                      const IconlyIcon(Icons.arrow_forward_rounded, size: 13, color: Colors.white),
+                      const IconlyIcon(Icons.arrow_forward_rounded, size: 13, color: Color(0xFF18181B)),
                     ],
                   ),
                 ),
@@ -370,9 +344,9 @@ class T2Button extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = primary ? Colors.black : Colors.white;
+    final fg = primary ? Colors.white : Color(0xFF18181B);
     return Material(
-      color: primary ? Colors.white : const Color(0x16FFFFFF),
+      color: primary ? Color(0xFF18181B) : const Color(0x16000000),
       shape: StadiumBorder(
         side: primary ? BorderSide.none : const BorderSide(color: T2.line),
       ),
@@ -429,9 +403,9 @@ class T2Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: active ? Colors.white : const Color(0x14FFFFFF),
+        color: active ? Color(0xFF18181B) : Colors.white,
         shape: StadiumBorder(
-          side: BorderSide(color: active ? Colors.white : T2.line),
+          side: BorderSide(color: active ? Color(0xFF18181B) : const Color(0x1A000000)),
         ),
         child: InkWell(
           onTap: onTap,
@@ -442,13 +416,13 @@ class T2Chip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  IconlyIcon(icon!, size: 14, color: active ? Colors.black : T2.sub),
+                  IconlyIcon(icon!, size: 14, color: active ? Colors.white : T2.sub),
                   const SizedBox(width: 5),
                 ],
                 Text(
                   label,
                   style: TextStyle(
-                    color: active ? Colors.black : const Color(0xD9FFFFFF),
+                    color: active ? Colors.white : const Color(0xD9000000),
                     fontSize: 12.5,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                   ),
@@ -485,13 +459,13 @@ class T2Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = tint ?? Colors.white;
+    final c = tint ?? Color(0xFF18181B);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: tint == null ? const Color(0x14FFFFFF) : c.withValues(alpha: .16),
+        color: tint == null ? const Color(0x14000000) : c.withValues(alpha: .16),
         border: Border.all(color: tint == null ? T2.line : c.withValues(alpha: .32)),
       ),
       child: Center(child: IconlyIcon(icon, color: c, size: size * .46)),
@@ -502,6 +476,45 @@ class T2Badge extends StatelessWidget {
 /// The approved NowssB Store mark (`assets/store/nowssb-store-mark.png`)
 /// framed on pure black so the luxury bag, headphones and NOWSSB STORE text
 /// stay sharp and uncropped across every word and Store card.
+/// Bright airy editorial surface with the approved Store mark framed in the
+/// middle (light-mode hero / card art for Fashion #2).
+class T2LightArt extends StatelessWidget {
+  const T2LightArt({super.key, this.size = 112, this.align = const Alignment(0, -0.3), this.tone = 0});
+  final double size;
+  final Alignment align;
+  final int tone;
+  static const _tones = <List<Color>>[
+    [Color(0xFFCFE6F7), Color(0xFFE9F2F8), Color(0xFFF4E7D6)],
+    [Color(0xFFEFF2F5), Color(0xFFE7EEE9), Color(0xFFF5EFE6)],
+    [Color(0xFFF7E3D3), Color(0xFFF6EEE6), Color(0xFFE9E6F8)],
+  ];
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: _tones[tone % _tones.length],
+            stops: const [0, 0.55, 1],
+          ),
+        ),
+        child: Align(
+          alignment: align,
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(size * .2),
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: const [BoxShadow(color: Color(0x2E1A3550), blurRadius: 22, offset: Offset(0, 10))],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: const T2StoreMark(padding: EdgeInsets.zero, fit: BoxFit.cover),
+          ),
+        ),
+      );
+}
+
 class T2StoreMark extends StatelessWidget {
   const T2StoreMark({
     super.key,
@@ -517,7 +530,7 @@ class T2StoreMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = ColoredBox(
-      color: Colors.black,
+      color: Colors.white,
       child: Padding(
         padding: padding,
         child: Image.asset(
@@ -526,7 +539,7 @@ class T2StoreMark extends StatelessWidget {
           alignment: Alignment.center,
           gaplessPlayback: true,
           filterQuality: FilterQuality.medium,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black),
+          errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.white),
         ),
       ),
     );
@@ -615,7 +628,7 @@ class T2Round extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: orange ? T2.orange : (light ? Colors.white : const Color(0xCC16171E)),
+        color: orange ? T2.orange : (light ? Color(0xFF18181B) : const Color(0xCCFFFFFF)),
         shape: CircleBorder(
           side: (light || orange) ? BorderSide.none : const BorderSide(color: T2.line),
         ),
@@ -631,7 +644,7 @@ class T2Round extends StatelessWidget {
                 IconlyIcon(
                   icon,
                   size: size * .46,
-                  color: light ? Colors.black : Colors.white,
+                  color: light ? Colors.white : Color(0xFF18181B),
                 ),
                 if (badge != null && badge! > 0)
                   Positioned(
@@ -642,7 +655,7 @@ class T2Round extends StatelessWidget {
                       decoration: const ShapeDecoration(color: T2.orange, shape: StadiumBorder()),
                       child: Text(
                         badge! > 99 ? '99+' : '$badge',
-                        style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800),
+                        style: const TextStyle(color: Color(0xFF18181B), fontSize: 9.5, fontWeight: FontWeight.w800),
                       ),
                     ),
                   ),
@@ -680,8 +693,8 @@ class T2Ring extends StatelessWidget {
               height: size - 14,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0x40141520),
-                border: Border.all(color: const Color(0x18FFFFFF)),
+                color: const Color(0x40FFFFFF),
+                border: Border.all(color: const Color(0x18000000)),
               ),
             ),
             CustomPaint(
@@ -694,7 +707,7 @@ class T2Ring extends StatelessWidget {
                 Text(
                   value,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFF18181B),
                     fontSize: 22,
                     height: 1.05,
                     fontWeight: FontWeight.w400,
@@ -705,7 +718,7 @@ class T2Ring extends StatelessWidget {
                 Text(
                   label.toUpperCase(),
                   style: const TextStyle(
-                    color: Color(0xB3FFFFFF),
+                    color: Color(0xB3000000),
                     fontSize: 8.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.1,
@@ -731,7 +744,7 @@ class _RingPainter extends CustomPainter {
       c,
       r,
       Paint()
-        ..color = const Color(0x22FFFFFF)
+        ..color = const Color(0x22000000)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 5.5,
     );
@@ -799,9 +812,9 @@ class T2SegmentedRing extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0x18FFFFFF), Color(0x0AFFFFFF)],
+                    colors: [Color(0xFFFFFFFF), Color(0xFFFAF9FC)],
                   ),
-                  border: Border.all(color: const Color(0x22FFFFFF)),
+                  border: Border.all(color: const Color(0x22000000)),
                 ),
               ),
             ),
@@ -831,7 +844,7 @@ class T2SegmentedRing extends StatelessWidget {
                   Text(
                     '$safeCur',
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: Color(0xFF18181B),
                       fontSize: 54,
                       height: 1.0,
                       fontWeight: FontWeight.w300,
@@ -884,7 +897,7 @@ class _SegmentedRingPainter extends CustomPainter {
       c,
       outerR,
       Paint()
-        ..color = const Color(0x18FFFFFF)
+        ..color = const Color(0x18000000)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2,
     );
@@ -906,7 +919,7 @@ class _SegmentedRingPainter extends CustomPainter {
         final isWarm = k == 0 || k == segCount - 1;
         paint.color = isWarm ? const Color(0xFFFF7A3D) : const Color(0xFF8B7CF6);
       } else {
-        paint.color = const Color(0x1FFFFFFF);
+        paint.color = const Color(0x1F000000);
       }
       canvas.drawArc(rect, start, segSweep, false, paint);
     }
@@ -914,8 +927,8 @@ class _SegmentedRingPainter extends CustomPainter {
     // Crisp dot marker on the ring matching DgsBKCwqR5I right
     final dotAngle = -math.pi / 2 + filledSegs * (segSweep + gap);
     final dotPos = Offset(c.dx + r * math.cos(dotAngle), c.dy + r * math.sin(dotAngle));
-    canvas.drawCircle(dotPos, 5.5, Paint()..color = Colors.white);
-    canvas.drawCircle(dotPos, 2.5, Paint()..color = const Color(0xFF111216));
+    canvas.drawCircle(dotPos, 5.5, Paint()..color = Color(0xFF18181B));
+    canvas.drawCircle(dotPos, 2.5, Paint()..color = const Color(0xFFFFFFFF));
   }
 
   @override
@@ -940,7 +953,7 @@ class T2WaveCircle extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               child: ClipOval(
                 child: ColoredBox(
-                  color: Colors.black,
+                  color: Colors.white,
                   child: AspectRatio(
                     aspectRatio: 16 / 9,
                     child: NwsbVideo(
@@ -982,7 +995,7 @@ class T2Search extends StatelessWidget {
         padding: const EdgeInsets.only(left: 14, right: 5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
-          color: const Color(0xCC15161D),
+          color: const Color(0xCCFFFFFF),
           border: Border.all(color: T2.line),
         ),
         child: Row(
@@ -993,8 +1006,8 @@ class T2Search extends StatelessWidget {
               child: TextField(
                 controller: controller,
                 onChanged: onChanged,
-                style: const TextStyle(color: Colors.white, fontSize: 13.5),
-                cursorColor: Colors.white,
+                style: const TextStyle(color: Color(0xFF18181B), fontSize: 13.5),
+                cursorColor: Color(0xFF18181B),
                 decoration: InputDecoration(
                   isDense: true,
                   border: InputBorder.none,
@@ -1041,14 +1054,14 @@ class T2Tag extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
-          color: light ? Colors.white : const Color(0xB80E0F14),
-          border: light ? null : Border.all(color: const Color(0x2EFFFFFF)),
+          color: light ? Color(0xFF18181B) : const Color(0xB8FFFFFF),
+          border: light ? null : Border.all(color: const Color(0x2E000000)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              IconlyIcon(icon!, size: 12, color: icon == Icons.star_rounded ? T2.orange : (light ? Colors.black : T2.orange)),
+              IconlyIcon(icon!, size: 12, color: icon == Icons.star_rounded ? T2.orange : (light ? Colors.white : T2.orange)),
               const SizedBox(width: 4),
             ],
             Text(
@@ -1056,7 +1069,7 @@ class T2Tag extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: light ? Colors.black : Colors.white,
+                color: light ? Colors.white : Color(0xFF18181B),
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.2,

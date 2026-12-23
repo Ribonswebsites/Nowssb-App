@@ -60,7 +60,7 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
 
     return Scaffold(
       key: const ValueKey('f2-practice'),
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.white,
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -87,7 +87,7 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                             widget.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                            style: const TextStyle(color: Color(0xFF18181B), fontSize: 16, fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -103,17 +103,18 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(999),
-                        color: const Color(0x1CFFFFFF),
-                        border: Border.all(color: T2.line),
+                        color: Colors.white,
+                        border: Border.all(color: T2.lineSoft),
+                        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 14, offset: Offset(0, 4))],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const IconlyIcon(Icons.timer_outlined, size: 14, color: Colors.white),
+                          const IconlyIcon(Icons.timer_outlined, size: 14, color: Color(0xFF18181B)),
                           const SizedBox(width: 5),
                           Text(
                             '${_minutes.toString().padLeft(2, '0')}:00',
-                            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                            style: const TextStyle(color: Color(0xFF18181B), fontSize: 12.5, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -130,7 +131,7 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                           w!.word.toUpperCase(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: Color(0xFF18181B), fontSize: 12, fontWeight: FontWeight.w700),
                         ),
                       ),
                       if (nextW != null)
@@ -155,7 +156,7 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                             height: 4,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(999),
-                              color: k <= i ? T2.ember : const Color(0x1FFFFFFF),
+                              color: k <= i ? T2.ember : const Color(0x1F000000),
                             ),
                           ),
                         ),
@@ -185,7 +186,7 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFF18181B),
                     fontSize: 26,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
@@ -241,6 +242,8 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                 // Frosted tip banner (exact DgsBKCwqR5I right)
                 T2Box(
                   radius: 20,
+                  color: const Color(0xFFF1ECFF),
+                  border: Colors.white,
                   padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
                   child: Row(
                     children: [
@@ -251,13 +254,13 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                           'Speak slowly and clearly.',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w500),
+                          style: TextStyle(color: Color(0xFF18181B), fontSize: 12.5, fontWeight: FontWeight.w500),
                         ),
                       ),
                       if (w != null) ...[
                         const SizedBox(width: 8),
                         Material(
-                          color: const Color(0xCC6D5DF6),
+                          color: const Color(0xFF5B4CE6),
                           shape: const StadiumBorder(),
                           child: InkWell(
                             onTap: () => widget.onOpenWord(w),
@@ -403,7 +406,7 @@ class _StatCol extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                  Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF18181B), fontSize: 13, fontWeight: FontWeight.w700)),
                   Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: T2.muted, fontSize: 10.5)),
                 ],
               ),
@@ -444,7 +447,7 @@ class _StepperCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.baseline,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Text(value, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                      Text(value, style: const TextStyle(color: Color(0xFF18181B), fontSize: 17, fontWeight: FontWeight.w700)),
                       if (unit.isNotEmpty) ...[
                         const SizedBox(width: 3),
                         Text(unit, style: const TextStyle(color: T2.sub, fontSize: 11.5, fontWeight: FontWeight.w500)),
