@@ -11,6 +11,8 @@
 /// * "All sounds" 2-column grid using ONLY `assets/store/nowssb-store-mark.png`.
 library;
 
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 
@@ -174,6 +176,7 @@ class _TrendV2LibraryState extends State<TrendV2Library> {
                               separatorBuilder: (_, __) => const SizedBox(width: 12),
                               itemBuilder: (_, i) => _RecCard(
                                 word: rec[i],
+                                photo: i.isEven ? kTrendV2Rec1 : kTrendV2Rec2,
                                 onPlay: () => widget.onPlayWord(rec[i]),
                                 onOpen: () => widget.onOpenWord(rec[i]),
                               ),
@@ -264,163 +267,203 @@ class _FeaturedCard extends StatelessWidget {
   final VoidCallback onMeanings;
 
   @override
-  Widget build(BuildContext context) => T2Box(
-        radius: 26,
-        padding: EdgeInsets.zero,
-        onTap: onOpen,
-        child: SizedBox(
-          height: 236,
-          width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const T2LightArt(size: 120, tone: 1),
-              Positioned(
-                left: 12,
-                top: 12,
-                child: T2Tag('$total words · featured', icon: Icons.headphones_rounded),
-              ),
-              Positioned(
-                right: 12,
-                top: 12,
-                child: Column(
-                  children: [
-                    T2Round(icon: Icons.layers_outlined, size: 36, onTap: onMeanings),
-                    const SizedBox(height: 8),
-                    T2Round(icon: Icons.my_location_rounded, size: 36, onTap: onPlay),
-                  ],
-                ),
-              ),
-              Positioned(
-                left: 10,
-                right: 10,
-                bottom: 10,
-                child: T2Box(
-                  radius: 20,
-                  padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-                  color: const Color(0xD9FFFFFF),
-                  child: Row(
-                    children: [
-                      const SizedBox(
-                        width: 42,
-                        height: 42,
-                        child: T2StoreMark(radius: 12, padding: EdgeInsets.all(2)),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              word.word.toUpperCase(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Color(0xFF18181B), fontSize: 15.5, fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 2),
-                            const Text(
-                              '2 min · 3 stages · Tap to play',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: T2.body,
-                            ),
-                          ],
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(color: Color(0x14000000), blurRadius: 20, offset: Offset(0, 8)),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: GestureDetector(
+            onTap: onOpen,
+            child: SizedBox(
+              height: 236,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(kTrendV2LibraryMap, fit: BoxFit.cover),
+                  Positioned(
+                    left: 12,
+                    top: 12,
+                    child: T2GlassPill('$total words · featured', icon: Icons.route_rounded),
+                  ),
+                  Positioned(
+                    right: 12,
+                    top: 12,
+                    child: Column(
+                      children: [
+                        T2GlassCircle(icon: Icons.layers_outlined, size: 36, onTap: onMeanings),
+                        const SizedBox(height: 8),
+                        T2GlassCircle(icon: Icons.my_location_rounded, size: 36, onTap: onPlay),
+                      ],
+                    ),
+                  ),
+                  // Bottom floating frosted white glass pill card (exact DgnJNzVGDZZ slide 1)
+                  Positioned(
+                    left: 10,
+                    right: 10,
+                    bottom: 10,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            color: const Color(0xDCFFFFFF),
+                            border: Border.all(color: Colors.white, width: 1),
+                            boxShadow: const [
+                              BoxShadow(color: Color(0x1A000000), blurRadius: 14, offset: Offset(0, 4)),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              ClipOval(
+                                child: Image.asset(
+                                  kTrendV2Rec1,
+                                  width: 40,
+                                  height: 40,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      word.word.toUpperCase(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Color(0xFF18181B), fontSize: 15, fontWeight: FontWeight.w700),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    const Text(
+                                      '2 min · 3 stages · Tap to play',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: T2.body,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              T2GlassCircle(icon: Icons.north_east_rounded, size: 38, dark: true, onTap: onPlay),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      T2Round(icon: Icons.play_arrow_rounded, size: 40, light: true, onTap: onPlay),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       );
 }
 
-/// "Recommended for you" horizontal card matching DgnJNzVGDZZ slide 1 left bottom:
-/// top-left micro-pills, top-right white badge, bottom scrim + orange arrow circle.
+/// "Recommended for you" horizontal full-bleed photo card matching DgnJNzVGDZZ slide 1:
+/// top-left frosted glass pills, top-right frosted star pill, bottom dark scrim + white title + orange ↗ button.
 class _RecCard extends StatelessWidget {
-  const _RecCard({required this.word, required this.onPlay, required this.onOpen});
+  const _RecCard({
+    required this.word,
+    required this.photo,
+    required this.onPlay,
+    required this.onOpen,
+  });
   final Word word;
+  final String photo;
   final VoidCallback onPlay;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 234,
-        child: T2Box(
-          radius: 22,
-          padding: EdgeInsets.zero,
-          onTap: onOpen,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const T2LightArt(size: 84, tone: 2, align: Alignment(0, -0.05)),
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0x00000000), Color(0xEBFFFFFF)],
-                      stops: [0.0, 0.48, 1.0],
-                    ),
-                  ),
-                ),
-              ),
-              const Positioned(
-                left: 10,
-                top: 10,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    T2Tag('Shabdapathy'),
-                    SizedBox(width: 6),
-                    T2Tag('2 min'),
-                  ],
-                ),
-              ),
-              const Positioned(
-                right: 10,
-                top: 10,
-                child: T2Tag('4.9', icon: Icons.star_rounded, light: true),
-              ),
-              Positioned(
-                left: 12,
-                right: 10,
-                bottom: 10,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            word.word.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFF18181B), fontSize: 15, fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 2),
-                          const Text(
-                            '2 min · 3 stages',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: T2.sub, fontSize: 11.5),
-                          ),
-                        ],
+        width: 244,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: const [
+              BoxShadow(color: Color(0x18000000), blurRadius: 16, offset: Offset(0, 6)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: GestureDetector(
+              onTap: onOpen,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(photo, fit: BoxFit.cover),
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x18000000), Color(0x1A000000), Color(0xCC0D1117)],
+                          stops: [0.0, 0.45, 1.0],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    T2Round(icon: Icons.north_east_rounded, size: 36, orange: true, onTap: onPlay),
-                  ],
-                ),
+                  ),
+                  const Positioned(
+                    left: 10,
+                    top: 10,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        T2GlassPill('Shabdapathy', overPhoto: true),
+                        SizedBox(width: 6),
+                        T2GlassPill('2 min', overPhoto: true),
+                      ],
+                    ),
+                  ),
+                  const Positioned(
+                    right: 10,
+                    top: 10,
+                    child: T2GlassPill('4.9', icon: Icons.star_rounded, light: true),
+                  ),
+                  Positioned(
+                    left: 12,
+                    right: 10,
+                    bottom: 10,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                word.word.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700),
+                              ),
+                              const SizedBox(height: 2),
+                              const Text(
+                                '2 min · 3 stages',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: Color(0xD9FFFFFF), fontSize: 11.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        T2Round(icon: Icons.north_east_rounded, size: 36, orange: true, onTap: onPlay),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       );

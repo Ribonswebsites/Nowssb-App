@@ -23,6 +23,7 @@ import '../data/content.dart';
 import '../data/home_widget_sync.dart';
 import '../data/models.dart';
 import '../screens/home_fashion.dart';
+import '../screens/fashion_v2/trend_v2_kit.dart' show TrendV2BottomDock;
 import '../data/app_haptics.dart';
 import '../screens/home_normal.dart';
 import '../screens/sound_library.dart';
@@ -502,8 +503,9 @@ class _NavShellState extends State<NavShell> {
   Widget _build(BuildContext context) {
     final framed = TabletScope.framedOf(context);
     final normalStoreTab = _i == 3 && !_fashion && !ultraSimpleOn;
+    final trendingLight = Settings.instance.zenTrendingActive && !framed;
     final lightHome =
-        ((_i == 0 || _i == 3) && !_fashion && !framed) || (ultraSimpleOn && !framed);
+        ((_i == 0 || _i == 3) && !_fashion && !framed) || (ultraSimpleOn && !framed) || trendingLight;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -603,7 +605,17 @@ class _NavShellState extends State<NavShell> {
             const Positioned(
                 top: 4, right: 8, child: SafeArea(child: PoolHud())),
             // On a tablet the frame's sidebar is the nav.
-            if (!framed && !normalStoreTab && ultraSimpleOn)
+            if (!framed && !normalStoreTab && Settings.instance.zenTrendingActive)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: TrendV2BottomDock(
+                  activeTab: _i,
+                  onSelectTab: _goToTab,
+                ),
+              )
+            else if (!framed && !normalStoreTab && ultraSimpleOn)
               Positioned(
                 left: 0,
                 right: 0,

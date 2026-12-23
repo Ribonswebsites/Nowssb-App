@@ -10,6 +10,8 @@
 /// Uses ONLY `assets/store/nowssb-store-mark.png` and `assets/icons/logo-disc.webp`.
 library;
 
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 
@@ -199,7 +201,15 @@ class _Stories extends StatelessWidget {
             }
             final raw = items[i - 1];
             final label = raw.isEmpty ? 'Word' : '${raw[0].toUpperCase()}${raw.substring(1).toLowerCase()}';
-            return _StoryOval(label: label, onTap: onOpen, isAdd: false);
+            const photos = [kTrendV2Story1, kTrendV2HomeHero, kTrendV2Rec1, kTrendV2Rec2];
+            const badges = [kTrendV2HomeHero, kTrendV2Story1, kTrendV2Rec2, kTrendV2Rec1];
+            return _StoryOval(
+              label: label,
+              onTap: onOpen,
+              isAdd: false,
+              photo: photos[(i - 1) % photos.length],
+              badgePhoto: badges[(i - 1) % badges.length],
+            );
           },
         ),
       ),
@@ -207,19 +217,19 @@ class _Stories extends StatelessWidget {
   }
 }
 
-const _kStoryPastels = <List<Color>>[
-  [Color(0xFFDCEBFA), Color(0xFFF6E8D8)],
-  [Color(0xFFFBE3D6), Color(0xFFF7F0E4)],
-  [Color(0xFFE6E1FB), Color(0xFFF3EEFB)],
-  [Color(0xFFDDF1E6), Color(0xFFF1F6EE)],
-  [Color(0xFFF8E6EC), Color(0xFFF4EEF6)],
-];
-
 class _StoryOval extends StatelessWidget {
-  const _StoryOval({required this.label, required this.onTap, required this.isAdd});
+  const _StoryOval({
+    required this.label,
+    required this.onTap,
+    required this.isAdd,
+    this.photo,
+    this.badgePhoto,
+  });
   final String label;
   final VoidCallback onTap;
   final bool isAdd;
+  final String? photo;
+  final String? badgePhoto;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -240,19 +250,14 @@ class _StoryOval extends StatelessWidget {
                       height: 84,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(999),
-                        gradient: isAdd
-                            ? null
-                            : LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: _kStoryPastels[label.codeUnits.fold<int>(0, (a, b) => a + b) % _kStoryPastels.length],
-                              ),
-                        color: isAdd ? const Color(0xFFFFF1E6) : null,
+                        color: isAdd ? const Color(0xFFFFF1E6) : const Color(0xFFE8EEF5),
                         border: Border.all(
                           color: isAdd ? const Color(0x33FF8A00) : Colors.white,
                           width: 2,
                         ),
-                        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, 4))],
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x1A000000), blurRadius: 10, offset: Offset(0, 4)),
+                        ],
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: isAdd
@@ -262,33 +267,32 @@ class _StoryOval extends StatelessWidget {
                                 child: IconlyIcon(Icons.add_rounded, color: T2.orange, size: 22),
                               ),
                             )
-                          : Center(
-                              child: Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: Text(
-                                  label.isEmpty ? 'N' : label[0],
-                                  style: const TextStyle(color: Color(0xFF18181B), fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -1),
-                                ),
-                              ),
+                          : Image.asset(
+                              photo ?? kTrendV2Story1,
+                              fit: BoxFit.cover,
+                              width: 60,
+                              height: 84,
                             ),
                     ),
-                    // Overlapping bottom mini-badge (exact DgnJNzVGDZZ slide 0)
+                    // Overlapping bottom circular avatar badge (exact DgnJNzVGDZZ slide 0)
                     Positioned(
                       bottom: 0,
                       child: Container(
-                        width: 22,
-                        height: 22,
+                        width: 24,
+                        height: 24,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isAdd ? Colors.white : const Color(0xFFFFFFFF),
-                          border: Border.all(color: Color(0xFF18181B), width: 1.4),
+                          color: Colors.white,
+                          border: Border.all(color: Colors.white, width: 2),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x26000000), blurRadius: 6, offset: Offset(0, 2)),
+                          ],
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: isAdd
-                            ? Image.asset(kTrendV2Logo, fit: BoxFit.cover)
-                            : const Center(
-                                child: IconlyIcon(Icons.graphic_eq_rounded, size: 11, color: T2.orange),
-                              ),
+                        child: Image.asset(
+                          isAdd ? kTrendV2Logo : (badgePhoto ?? kTrendV2Story1),
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                   ],
@@ -736,84 +740,109 @@ class _TrendingCardState extends State<_TrendingCard> {
             onTap: widget.onTap,
             child: Column(
               children: [
-                SizedBox(
-                  height: 222,
-                  width: double.infinity,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0xFFCFE6F7), Color(0xFFE9F2F8), Color(0xFFF4E7D6)],
-                            stops: [0, 0.55, 1],
-                          ),
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                  child: SizedBox(
+                    height: 236,
+                    width: double.infinity,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          kTrendV2HomeHero,
+                          fit: BoxFit.cover,
+                          alignment: const Alignment(0, -0.2),
                         ),
-                      ),
-                      Align(
-                        alignment: const Alignment(0, -0.25),
-                        child: Container(
-                          width: 112,
-                          height: 112,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: Colors.white, width: 3),
-                            boxShadow: const [BoxShadow(color: Color(0x2E1A3550), blurRadius: 22, offset: Offset(0, 10))],
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: const T2StoreMark(padding: EdgeInsets.zero, fit: BoxFit.cover),
-                        ),
-                      ),
-                      const Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0x8CFFFFFF)],
-                              stops: [0.0, 0.56, 1.0],
+                        // Bottom translucent dark gradient scrim over lower 35% of photo
+                        const Positioned.fill(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0x00000000), Color(0x14000000), Color(0xC4101318)],
+                                stops: [0.0, 0.54, 1.0],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: 12,
-                        top: 12,
-                        child: T2Tag(active.$1, icon: Icons.visibility_outlined),
-                      ),
-                      Positioned(
-                        right: 12,
-                        top: 12,
-                        child: Container(
-                          width: 46,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(13),
-                            color: const Color(0xB8FFFFFF),
-                            border: Border.all(color: T2.line),
-                          ),
-                          child: const Center(
-                            child: IconlyIcon(Icons.graphic_eq_rounded, size: 18, color: T2.orange),
+                        // Top-left real BackdropFilter frosted glass pill + overlapping mini avatars
+                        Positioned(
+                          left: 12,
+                          top: 12,
+                          child: T2GlassPill(
+                            '1.2k',
+                            icon: Icons.visibility_outlined,
+                            trailing: SizedBox(
+                              width: 32,
+                              height: 20,
+                              child: Stack(
+                                children: [
+                                  Positioned(
+                                    left: 0,
+                                    child: Container(
+                                      width: 20,
+                                      height: 20,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: Colors.white, width: 1.4),
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: Image.asset(kTrendV2Story1, fit: BoxFit.cover),
+                                    ),
+                                  ),
+                                  Positioned(
+                                    left: 12,
+                                    child: Container(
+                                      width: 20,
+                                      height: 20,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(color: Colors.white, width: 1.4),
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: Image.asset(kTrendV2Rec1, fit: BoxFit.cover),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                      // 4-column bottom stats bar (exact DgnJNzVGDZZ slide 0)
-                      Positioned(
-                        left: 14,
-                        right: 14,
-                        bottom: 12,
-                        child: Row(
-                          children: [
-                            Expanded(child: _FeedStat('Word', word.isEmpty ? 'MANAT' : word.toUpperCase())),
-                            Expanded(child: _FeedStat('Length', '2 min')),
-                            Expanded(child: _FeedStat('Library', '$total')),
-                            Expanded(child: _FeedStat('Price', t2PriceLabel(id))),
-                          ],
+                        // Top-right mini rounded square map thumbnail (exact DgnJNzVGDZZ slide 0)
+                        Positioned(
+                          right: 12,
+                          top: 12,
+                          child: Container(
+                            width: 62,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: Colors.white, width: 2.2),
+                              boxShadow: const [
+                                BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4)),
+                              ],
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Image.asset(kTrendV2LibraryMap, fit: BoxFit.cover),
+                          ),
                         ),
-                      ),
-                    ],
+                        // 4-column crisp white bottom stats bar over dark gradient scrim
+                        Positioned(
+                          left: 14,
+                          right: 14,
+                          bottom: 12,
+                          child: Row(
+                            children: [
+                              Expanded(child: _FeedStat('Word', word.isEmpty ? 'MANAT' : word.toUpperCase())),
+                              const Expanded(child: _FeedStat('Length', '2 min')),
+                              Expanded(child: _FeedStat('Library', '$total')),
+                              Expanded(child: _FeedStat('Price', t2PriceLabel(id))),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 // Engagement row (exact DgnJNzVGDZZ slide 0)
@@ -854,13 +883,13 @@ class _FeedStat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: T2.muted, fontSize: 10.5)),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 10.5, fontWeight: FontWeight.w500)),
           const SizedBox(height: 1),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xFF18181B), fontSize: 13.5, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700),
           ),
         ],
       );
@@ -905,10 +934,14 @@ class _StoreRail extends StatelessWidget {
                       onTap: () => _open(context, entry),
                       child: Row(
                         children: [
-                          const SizedBox(
-                            width: 52,
-                            height: 52,
-                            child: T2StoreMark(radius: 12, padding: EdgeInsets.all(2)),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(13),
+                            child: Image.asset(
+                              const [kTrendV2Rec1, kTrendV2Rec2, kTrendV2HomeHero, kTrendV2Story1][i % 4],
+                              width: 52,
+                              height: 52,
+                              fit: BoxFit.cover,
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(

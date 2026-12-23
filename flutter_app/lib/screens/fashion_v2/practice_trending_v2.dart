@@ -14,12 +14,14 @@
 /// * Session queue below with NowssB Store mark mini-thumbnails.
 library;
 
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 
 import '../../data/models.dart';
 import '../../data/practice_progress.dart';
-import '../../shell/nav_shell.dart' show NavClearance;
+import '../../shell/nav_shell.dart' show NavClearance, NavScope;
 import 'trend_v2_kit.dart';
 
 class TrendV2Practice extends StatefulWidget {
@@ -65,6 +67,45 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
         fit: StackFit.expand,
         children: [
           const Positioned.fill(child: TrendV2Backdrop()),
+          // Soft dreamy pastel radial ambient aura (exact DgsBKCwqR5I right)
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFF8F7FC)],
+                  ),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: Alignment(0.92, -0.88),
+                          radius: 0.95,
+                          colors: [Color(0x52C2CCFF), Color(0x22DDD6FE), Color(0x00FFFFFF)],
+                          stops: [0.0, 0.52, 1.0],
+                        ),
+                      ),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: Alignment(0.88, 0.92),
+                          radius: 0.9,
+                          colors: [Color(0x52FFD6C2), Color(0x22FFE8DE), Color(0x00FFFFFF)],
+                          stops: [0.0, 0.52, 1.0],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
           SafeArea(
             bottom: false,
             child: ListView(
@@ -74,10 +115,12 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                 // Top bar (exact DgsBKCwqR5I right)
                 Row(
                   children: [
-                    T2Round(
-                      icon: nav ? Icons.chevron_left_rounded : Icons.graphic_eq_rounded,
+                    T2GlassCircle(
+                      icon: Icons.chevron_left_rounded,
                       size: 40,
-                      onTap: nav ? () => Navigator.of(context).maybePop() : () => widget.onPlayFrom(i),
+                      onTap: nav
+                          ? () => Navigator.of(context).maybePop()
+                          : () => NavScope.goTo(context, 0),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -239,99 +282,129 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Frosted tip banner (exact DgsBKCwqR5I right)
-                T2Box(
-                  radius: 20,
-                  color: const Color(0xFFF1ECFF),
-                  border: Colors.white,
-                  padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
-                  child: Row(
-                    children: [
-                      const IconlyIcon(Icons.lightbulb_outline_rounded, size: 18, color: T2.gold),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'Speak slowly and clearly.',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Color(0xFF18181B), fontSize: 12.5, fontWeight: FontWeight.w500),
-                        ),
-                      ),
-                      if (w != null) ...[
-                        const SizedBox(width: 8),
-                        Material(
-                          color: const Color(0xFF5B4CE6),
-                          shape: const StadiumBorder(),
-                          child: InkWell(
-                            onTap: () => widget.onOpenWord(w),
-                            customBorder: const StadiumBorder(),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-                              child: Text(
-                                'Meaning',
-                                style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                // Elevated frosted glassmorphic bottom sheet card (exact DgsBKCwqR5I right)
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x181E1B4B), blurRadius: 28, offset: Offset(0, 10)),
                     ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                // Two side-by-side stepper cards (exact DgsBKCwqR5I right: Reps & Weight)
-                Row(
-                  children: [
-                    Expanded(
-                      child: _StepperCard(
-                        value: '$_minutes',
-                        unit: 'min',
-                        label: 'Duration',
-                        onMinus: () => setState(() => _minutes = (_minutes - 1).clamp(1, 10)),
-                        onPlus: () => setState(() => _minutes = (_minutes + 1).clamp(1, 10)),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _StepperCard(
-                        value: '$_stages',
-                        unit: '',
-                        label: 'Stages',
-                        onMinus: () => setState(() => _stages = (_stages - 1).clamp(1, 5)),
-                        onPlus: () => setState(() => _stages = (_stages + 1).clamp(1, 5)),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                // Bottom control row (exact DgsBKCwqR5I right)
-                Row(
-                  children: [
-                    T2Round(
-                      icon: Icons.skip_previous_rounded,
-                      size: 48,
-                      onTap: words.length < 2
-                          ? () {}
-                          : () => setState(() => _i = (i - 1 + words.length) % words.length),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: SizedBox(
-                        height: 50,
-                        child: T2Button(
-                          label: 'Play word',
-                          icon: Icons.play_arrow_rounded,
-                          onTap: words.isEmpty ? () {} : () => widget.onPlayFrom(i),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+                          color: const Color(0xD6FFFFFF),
+                          border: Border.all(color: Colors.white, width: 1.2),
+                        ),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                  colors: [Color(0xFFFFF5EB), Color(0xFFF3EEFF), Color(0xFFE9E4FF)],
+                                ),
+                                border: Border.all(color: Colors.white, width: 1),
+                              ),
+                              child: Row(
+                                children: [
+                                  const IconlyIcon(Icons.lightbulb_outline_rounded, size: 19, color: Color(0xFFF59E0B)),
+                                  const SizedBox(width: 10),
+                                  const Expanded(
+                                    child: Text(
+                                      'Speak slowly and clearly.',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(color: Color(0xFF18181B), fontSize: 12.5, fontWeight: FontWeight.w500),
+                                    ),
+                                  ),
+                                  if (w != null) ...[
+                                    const SizedBox(width: 8),
+                                    Material(
+                                      color: const Color(0xFF5B4CE6),
+                                      shape: const StadiumBorder(),
+                                      child: InkWell(
+                                        onTap: () => widget.onOpenWord(w),
+                                        customBorder: const StadiumBorder(),
+                                        child: const Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                          child: Text(
+                                            'Meaning',
+                                            style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _StepperCard(
+                                    value: '$_minutes',
+                                    unit: 'min',
+                                    label: 'Duration',
+                                    onMinus: () => setState(() => _minutes = (_minutes - 1).clamp(1, 10)),
+                                    onPlus: () => setState(() => _minutes = (_minutes + 1).clamp(1, 10)),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _StepperCard(
+                                    value: '$_stages',
+                                    unit: '',
+                                    label: 'Stages',
+                                    onMinus: () => setState(() => _stages = (_stages - 1).clamp(1, 5)),
+                                    onPlus: () => setState(() => _stages = (_stages + 1).clamp(1, 5)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                T2Round(
+                                  icon: Icons.skip_previous_rounded,
+                                  size: 48,
+                                  onTap: words.length < 2
+                                      ? () {}
+                                      : () => setState(() => _i = (i - 1 + words.length) % words.length),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 50,
+                                    child: T2Button(
+                                      label: 'Play word',
+                                      icon: Icons.check_rounded,
+                                      onTap: words.isEmpty ? () {} : () => widget.onPlayFrom(i),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                T2Round(
+                                  icon: Icons.skip_next_rounded,
+                                  size: 48,
+                                  onTap: words.length < 2 ? () {} : () => setState(() => _i = (i + 1) % words.length),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    T2Round(
-                      icon: Icons.skip_next_rounded,
-                      size: 48,
-                      onTap: words.length < 2 ? () {} : () => setState(() => _i = (i + 1) % words.length),
-                    ),
-                  ],
+                  ),
                 ),
                 if (words.isNotEmpty) ...[
                   const SizedBox(height: 22),

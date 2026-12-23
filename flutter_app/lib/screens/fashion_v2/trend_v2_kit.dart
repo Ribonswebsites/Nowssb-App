@@ -27,6 +27,13 @@ const kTrendV2StoreMark = 'assets/store/nowssb-store-mark.png';
 /// Real NowssB disc logo.
 const kTrendV2Logo = 'assets/icons/logo-disc.webp';
 
+/// Fashion #2 full-bleed visuals matched dot-to-dot to DgnJNzVGDZZ.
+const kTrendV2HomeHero = 'assets/fashion2/fashion2_home_hero.jpg';
+const kTrendV2LibraryMap = 'assets/fashion2/fashion2_library_map.jpg';
+const kTrendV2Rec1 = 'assets/fashion2/fashion2_rec_1.jpg';
+const kTrendV2Rec2 = 'assets/fashion2/fashion2_rec_2.jpg';
+const kTrendV2Story1 = 'assets/fashion2/fashion2_story_1.jpg';
+
 abstract final class T2 {
   static const card = Color(0xFFFFFFFF);
   static const card2 = Color(0xFFFFFFFF);
@@ -800,6 +807,18 @@ class T2SegmentedRing extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
+          // Soft dreamy lavender ambient glow behind ring (exact DgsBKCwqR5I right)
+          Container(
+            width: size + 24,
+            height: size + 24,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [Color(0x2E9B8CFA), Color(0x16B4A7FF), Color(0x00FFFFFF)],
+                stops: [0.45, 0.78, 1.0],
+              ),
+            ),
+          ),
           // Frosted empty center disc
           ClipOval(
             child: BackdropFilter(
@@ -927,8 +946,8 @@ class _SegmentedRingPainter extends CustomPainter {
     // Crisp dot marker on the ring matching DgsBKCwqR5I right
     final dotAngle = -math.pi / 2 + filledSegs * (segSweep + gap);
     final dotPos = Offset(c.dx + r * math.cos(dotAngle), c.dy + r * math.sin(dotAngle));
-    canvas.drawCircle(dotPos, 5.5, Paint()..color = Color(0xFF18181B));
-    canvas.drawCircle(dotPos, 2.5, Paint()..color = const Color(0xFFFFFFFF));
+    canvas.drawCircle(dotPos, 6.5, Paint()..color = const Color(0xFFFFFFFF));
+    canvas.drawCircle(dotPos, 4.5, Paint()..color = const Color(0xFF18181B));
   }
 
   @override
@@ -1078,4 +1097,259 @@ class T2Tag extends StatelessWidget {
           ],
         ),
       );
+}
+
+
+/// Real BackdropFilter frosted-glass pill overlay for full-bleed photo cards.
+class T2GlassPill extends StatelessWidget {
+  const T2GlassPill(
+    this.label, {
+    super.key,
+    this.icon,
+    this.overPhoto = false,
+    this.light = false,
+    this.trailing,
+  });
+
+  final String label;
+  final IconData? icon;
+  final bool overPhoto;
+  final bool light;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = light
+        ? const Color(0xEBFFFFFF)
+        : overPhoto
+            ? const Color(0x52FFFFFF)
+            : const Color(0xB8FFFFFF);
+    final border = light
+        ? const Color(0x40FFFFFF)
+        : overPhoto
+            ? const Color(0x66FFFFFF)
+            : const Color(0xD9FFFFFF);
+    final fg = overPhoto && !light ? Colors.white : const Color(0xFF18181B);
+    final iconColor = icon == Icons.star_rounded
+        ? const Color(0xFFFF981A)
+        : (overPhoto && !light ? Colors.white : T2.orange);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5.5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            color: bg,
+            border: Border.all(color: border, width: 0.9),
+            boxShadow: const [
+              BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2)),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                IconlyIcon(icon!, size: 12.5, color: iconColor),
+                const SizedBox(width: 4.5),
+              ],
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.1,
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: 6),
+                trailing!,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Real BackdropFilter circular frosted-glass button for map & Practice overlays.
+class T2GlassCircle extends StatelessWidget {
+  const T2GlassCircle({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.size = 38,
+    this.dark = false,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final double size;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: ClipOval(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: dark ? const Color(0xF018181B) : const Color(0xD9FFFFFF),
+                border: Border.all(
+                  color: dark ? const Color(0x26FFFFFF) : const Color(0xF2FFFFFF),
+                  width: 1,
+                ),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x1A000000), blurRadius: 10, offset: Offset(0, 3)),
+                ],
+              ),
+              child: Center(
+                child: IconlyIcon(
+                  icon,
+                  size: size * 0.48,
+                  color: dark ? Colors.white : const Color(0xFF18181B),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Dark frosted glassmorphism capsule bottom dock with glowing orange center
+/// button — dot-to-dot match to DgnJNzVGDZZ slide 0 & slide 1.
+class TrendV2BottomDock extends StatelessWidget {
+  const TrendV2BottomDock({
+    super.key,
+    required this.activeTab,
+    required this.onSelectTab,
+  });
+
+  /// Shell tab index: 0=Home, 1=Practice(center), 2=Library, 3=Store, 4=Profile.
+  final int activeTab;
+  final ValueChanged<int> onSelectTab;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget slot(int tab, IconData icon, IconData activeIcon) {
+      final active = activeTab == tab;
+      return Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onSelectTab(tab),
+          child: SizedBox(
+            height: 54,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  active ? activeIcon : icon,
+                  size: 23,
+                  color: active ? Colors.white : const Color(0x8CFFFFFF),
+                ),
+                const SizedBox(height: 4),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  width: active ? 4.5 : 0,
+                  height: active ? 4.5 : 0,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFFFF7A1A),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+      child: SafeArea(
+        top: false,
+        child: Container(
+          height: 66,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(34),
+            boxShadow: const [
+              BoxShadow(color: Color(0x3D000000), blurRadius: 24, offset: Offset(0, 10)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(34),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(34),
+                  color: const Color(0xE01A1B1E),
+                  border: Border.all(color: const Color(0x26FFFFFF), width: 1),
+                ),
+                child: Row(
+                  children: [
+                    slot(0, Icons.home_outlined, Icons.home_rounded),
+                    slot(2, Icons.route_outlined, Icons.route_rounded),
+                    // Center glowing warm orange pill button (Practice)
+                    GestureDetector(
+                      key: const ValueKey('f2-dock-center'),
+                      onTap: () => onSelectTab(1),
+                      child: Container(
+                        width: 68,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(23),
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFFFFB44C), Color(0xFFFF7A1A), Color(0xFFE65C00)],
+                          ),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x73FF7A1A), blurRadius: 16, offset: Offset(0, 4)),
+                          ],
+                        ),
+                        child: Center(
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 1.8),
+                            ),
+                            child: Center(
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 1.6),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    slot(3, Icons.auto_awesome_outlined, Icons.auto_awesome_rounded),
+                    slot(4, Icons.people_outline_rounded, Icons.people_rounded),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

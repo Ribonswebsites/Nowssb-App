@@ -8,6 +8,8 @@
 /// * Filter chips + 2-column Store edit grid using ONLY `nowssb-store-mark.png`.
 library;
 
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 
@@ -160,7 +162,26 @@ class _TrendV2StoreState extends State<TrendV2Store> {
                           ),
                           const SizedBox(height: 22),
                         ],
-                        T2Head(title: 'Recommended for you', eyebrow: '${shown.length} words'),
+                        if (shown.isNotEmpty) ...[
+                          T2Head(title: 'Recommended for you', onAction: () => _open(shown.first)),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            height: 164,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: shown.length > 6 ? 6 : shown.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 12),
+                              itemBuilder: (_, i) => _StoreRecCard(
+                                entry: shown[i],
+                                photo: i.isEven ? kTrendV2Rec1 : kTrendV2Rec2,
+                                onOpen: () => _open(shown[i]),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                        ],
+                        T2Head(title: 'All words', eyebrow: '${shown.length} words'),
                         const SizedBox(height: 12),
                       ],
                     ),
@@ -222,114 +243,235 @@ class _DropCard extends StatelessWidget {
     final price = StorePrices.instance.priceFor(id);
     final owned = price <= 0 || Entitlements.instance.ownsOrIncluded(id, price: price);
 
-    return T2Box(
-      radius: 26,
-      padding: const EdgeInsets.all(10),
-      onTap: onOpen,
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: SizedBox(
-              height: 214,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const T2LightArt(size: 120, tone: 2),
-                  const Positioned(
-                    left: 10,
-                    top: 10,
-                    child: T2Tag('TODAY\'S DROP', icon: Icons.local_fire_department_rounded, light: true),
-                  ),
-                  Positioned(
-                    right: 10,
-                    top: 10,
-                    child: Column(
-                      children: [
-                        T2Round(
-                          icon: Icons.favorite_border_rounded,
-                          size: 36,
-                          onTap: () => NwsbLinks.wishlist(context),
-                        ),
-                        const SizedBox(height: 8),
-                        T2Round(icon: Icons.north_east_rounded, size: 36, onTap: onOpen),
-                      ],
+    return Column(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: const [
+              BoxShadow(color: Color(0x14000000), blurRadius: 20, offset: Offset(0, 8)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: GestureDetector(
+              onTap: onOpen,
+              child: SizedBox(
+                height: 224,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(kTrendV2LibraryMap, fit: BoxFit.cover),
+                    const Positioned(
+                      left: 12,
+                      top: 12,
+                      child: T2GlassPill("Today's drop", icon: Icons.local_fire_department_rounded),
                     ),
-                  ),
-                  Positioned(
-                    left: 10,
-                    right: 10,
-                    bottom: 10,
-                    child: T2Box(
-                      radius: 18,
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                      color: const Color(0xDBFFFFFF),
-                      child: Row(
+                    Positioned(
+                      right: 12,
+                      top: 12,
+                      child: Column(
                         children: [
-                          const SizedBox(
-                            width: 40,
-                            height: 40,
-                            child: T2StoreMark(radius: 10, padding: EdgeInsets.all(2)),
+                          T2GlassCircle(
+                            icon: Icons.favorite_border_rounded,
+                            size: 36,
+                            onTap: () => NwsbLinks.wishlist(context),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  entry.word,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(color: Color(0xFF18181B), fontSize: 16, fontWeight: FontWeight.w700),
-                                ),
-                                const SizedBox(height: 1),
-                                Text(
-                                  '${entry.root.isEmpty ? 'Word' : entry.root} · ${t2PriceLabel(id)}',
-                                  style: T2.body,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          T2Round(icon: Icons.north_east_rounded, size: 38, light: true, onTap: onOpen),
+                          const SizedBox(height: 8),
+                          T2GlassCircle(icon: Icons.north_east_rounded, size: 36, onTap: onOpen),
                         ],
                       ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      left: 10,
+                      right: 10,
+                      bottom: 10,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              color: const Color(0xDCFFFFFF),
+                              border: Border.all(color: Colors.white, width: 1),
+                              boxShadow: const [
+                                BoxShadow(color: Color(0x1A000000), blurRadius: 14, offset: Offset(0, 4)),
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                ClipOval(
+                                  child: Image.asset(
+                                    kTrendV2Rec1,
+                                    width: 40,
+                                    height: 40,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        entry.word,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Color(0xFF18181B), fontSize: 15.5, fontWeight: FontWeight.w700),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${entry.root.isEmpty ? 'Word' : entry.root} · ${t2PriceLabel(id)}',
+                                        style: T2.body,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                T2GlassCircle(icon: Icons.north_east_rounded, size: 38, dark: true, onTap: onOpen),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: T2OrangePill(
+                label: owned ? 'Open' : 'Buy now',
+                onTap: owned
+                    ? onOpen
+                    : () => storeBuyNow(context, wordBagItem(name: entry.word, root: entry.root, img: kTrendV2StoreMark, price: price)),
+                height: 42,
+                expand: true,
+              ),
+            ),
+            if (!owned) ...[
+              const SizedBox(width: 8),
               Expanded(
-                child: T2OrangePill(
-                  label: owned ? 'Open' : 'Buy now',
-                  onTap: owned
-                      ? onOpen
-                      : () => storeBuyNow(context, wordBagItem(name: entry.word, root: entry.root, img: kTrendV2StoreMark, price: price)),
-                  height: 42,
-                  expand: true,
+                child: T2Button(
+                  label: 'Add to Cart',
+                  primary: false,
+                  onTap: () => storeAddToCart(context, wordBagItem(name: entry.word, root: entry.root, img: kTrendV2StoreMark, price: price)),
                 ),
               ),
-              if (!owned) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: T2Button(
-                    label: 'Add to Cart',
-                    primary: false,
-                    onTap: () => storeAddToCart(context, wordBagItem(name: entry.word, root: entry.root, img: kTrendV2StoreMark, price: price)),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _StoreRecCard extends StatelessWidget {
+  const _StoreRecCard({
+    required this.entry,
+    required this.photo,
+    required this.onOpen,
+  });
+  final RmWordEntry entry;
+  final String photo;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = 'word:${entry.word.toLowerCase()}';
+    return SizedBox(
+      width: 244,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [
+            BoxShadow(color: Color(0x18000000), blurRadius: 16, offset: Offset(0, 6)),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: GestureDetector(
+            onTap: onOpen,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(photo, fit: BoxFit.cover),
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x18000000), Color(0x1A000000), Color(0xCC0D1117)],
+                        stops: [0.0, 0.45, 1.0],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 10,
+                  top: 10,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      T2GlassPill(entry.root.isEmpty ? 'Word' : entry.root, overPhoto: true),
+                      const SizedBox(width: 6),
+                      T2GlassPill(t2PriceLabel(id), overPhoto: true),
+                    ],
+                  ),
+                ),
+                const Positioned(
+                  right: 10,
+                  top: 10,
+                  child: T2GlassPill('4.9', icon: Icons.star_rounded, light: true),
+                ),
+                Positioned(
+                  left: 12,
+                  right: 10,
+                  bottom: 10,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              entry.word,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${entry.root.isEmpty ? 'Word' : entry.root} · ${t2PriceLabel(id)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 11.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      T2Round(icon: Icons.north_east_rounded, size: 36, orange: true, onTap: onOpen),
+                    ],
                   ),
                 ),
               ],
-            ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }

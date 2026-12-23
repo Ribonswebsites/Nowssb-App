@@ -112,7 +112,7 @@ const _homeSections = [
   'f2-home-earn',
 ];
 
-Widget _app(GlobalKey key, double scale, TrendHue hue, Widget page) => MaterialApp(
+Widget _app(GlobalKey key, double scale, TrendHue hue, Widget page, {int? dockTab}) => MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(fontFamily: 'DM Sans'),
       builder: (c, child) => FashionTrendingHost(
@@ -124,7 +124,25 @@ Widget _app(GlobalKey key, double scale, TrendHue hue, Widget page) => MaterialA
           child: RepaintBoundary(key: key, child: child!),
         ),
       ),
-      home: NavScope(go: (_) {}, child: TrendHueScope(hue: hue, child: page)),
+      home: NavScope(
+        go: (_) {},
+        child: TrendHueScope(
+          hue: hue,
+          child: dockTab == null
+              ? page
+              : Stack(
+                  children: [
+                    page,
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: TrendV2BottomDock(activeTab: dockTab, onSelectTab: (_) {}),
+                    ),
+                  ],
+                ),
+        ),
+      ),
     );
 
 void main() {
@@ -201,7 +219,13 @@ void main() {
         t.view.physicalSize = Size(size.$1 * 2.5, 844 * 2.5);
         t.view.devicePixelRatio = 2.5;
         addTearDown(t.view.reset);
-        await t.pumpWidget(_app(key, size.$2, e.value.$1, e.value.$2()));
+        final dockTab = switch (e.key) {
+          'home' => 0,
+          'library' => 2,
+          'store' => 3,
+          _ => null,
+        };
+        await t.pumpWidget(_app(key, size.$2, e.value.$1, e.value.$2(), dockTab: dockTab));
         await _settle(t);
         expect(t.takeException(), isNull);
 

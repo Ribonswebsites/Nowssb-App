@@ -193,6 +193,7 @@ flutter:
     # The app's own artwork and Store intro-page paintings.
     - assets/icons/
     - assets/icons/notif/
+    - assets/fashion2/
     - assets/store/
     # One poster per practice word (black, word x3, NowssB headphones, ribbon).
     # One render per Profile tab (coins, cart, wishlist, orders); never shared.
