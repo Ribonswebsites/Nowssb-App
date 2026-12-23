@@ -5,11 +5,15 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:nowssb/admin/admin_kit.dart';
 import 'package:nowssb/admin/earnings_admin.dart';
 import 'package:nowssb/admin/earnings_calc.dart';
 
+import 'support/fonts_settle.dart';
+import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
 
 const _out = String.fromEnvironment('EARN_SHOTS');
@@ -45,10 +49,18 @@ Future<void> _mount(WidgetTester t, Widget child, {double w = 390, double h = 64
       child: RepaintBoundary(key: _key, child: ch!),
     ),
     home: Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 40), children: [child])),
+      backgroundColor: kEarnPage,
+      body: ListView(padding: EdgeInsets.zero, children: [child]),
     ),
   ));
+  await t.pumpAndSettle();
+  await _fonts(t);
+}
+
+/// google_fonts loads DM Sans from disk in real time; wait for it, then relayout.
+Future<void> _fonts(WidgetTester t) async {
+  await t.runAsync(() => GoogleFonts.pendingFonts().timeout(const Duration(seconds: 1), onTimeout: () => const []));
+  await letFontsLand(t);
   await t.pumpAndSettle();
 }
 
@@ -97,7 +109,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     await loadRoboto();
+    await loadDmSans();
     await loadMaterialIcons();
+    await setUpOfflineGoogleFonts();
+    // The faces google_fonts asks for (DMSans_regular, DMSans_500, …), from
+    // the repo's variable DM Sans, so shots show real device typography.
+    final bytes = File('test/fonts/DMSans.ttf').readAsBytesSync();
+    for (final w in ['regular', '100', '200', '300', '500', '600', '700', '800', '900']) {
+      await (FontLoader('DMSans_$w')..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
   });
 
   final data = earningsFromSales(_rows, now: _now);
@@ -138,7 +158,7 @@ void main() {
   for (final (w, scale) in [(390.0, 1.0), (390.0, 1.3), (360.0, 1.3)]) {
     final tag = '${w.toInt()}_${scale == 1 ? '1x' : '13x'}';
     testWidgets('real week renders without overflow at ${w.toInt()}px, ${scale}x text', (t) async {
-      await _mount(t, EarningsPanel(data: data), w: w, scale: scale, h: scale == 1 ? 600 : 690);
+      await _mount(t, EarningsPanel(data: data), w: w, scale: scale, h: scale == 1 ? 852 : 1000);
       expect(t.takeException(), isNull);
       final txt = _plain(t);
       expect(txt, contains('Earned in December'));
@@ -151,6 +171,13 @@ void main() {
       expect(find.text('Insights'), findsOneWidget);
       expect(find.text('Payouts'), findsOneWidget);
       expect(find.text('Daily log'), findsOneWidget);
+      expect(find.text('Daily sales'), findsOneWidget);
+      expect(find.text('See all'), findsOneWidget);
+      expect(txt, contains('+₹299.50'));
+      expect(txt, contains('Mon 21 Dec'));
+      expect(txt, isNot(contains('test purchase')));
+      expect(find.byKey(const ValueKey('earn-avatar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('earn-inbox')), findsOneWidget);
       for (var i = 0; i < 7; i++) {
         expect(find.byKey(ValueKey('earn-bar-$i')), findsOneWidget);
       }
@@ -162,21 +189,22 @@ void main() {
   }
 
   testWidgets('zero state: no sales reads plainly at 360px, 1.3x', (t) async {
-    await _mount(t, EarningsPanel(data: empty), w: 360, scale: 1.3, h: 640);
+    await _mount(t, EarningsPanel(data: empty), w: 360, scale: 1.3, h: 1000);
     expect(t.takeException(), isNull);
     final txt = _plain(t);
     expect(txt, contains('₹ 0.00'));
     expect(txt, contains('No sales yet today'));
     expect(txt, contains('No sales this week or last'));
     expect(txt, contains('0 orders'));
+    expect(txt, contains('No sales in the last 30 days yet.'));
     expect(_cut(t), isEmpty);
     await _shot(t, 'earnings_zero_360_13x');
-    await _mount(t, EarningsPanel(data: empty), w: 390, h: 580);
+    await _mount(t, EarningsPanel(data: empty), w: 390, h: 852);
     await _shot(t, 'earnings_zero_390_1x');
   });
 
   testWidgets('tapping a day bar shows that day; tapping again goes back to the week', (t) async {
-    await _mount(t, EarningsPanel(data: data));
+    await _mount(t, EarningsPanel(data: data), h: 852);
     await t.tap(find.byKey(const ValueKey('earn-bar-0')));
     await t.pumpAndSettle();
     expect(_plain(t), contains('Mon 21 Dec · 1 order'));
@@ -201,9 +229,10 @@ void main() {
   });
 
   testWidgets('Insights opens the 30-day log, newest first', (t) async {
-    await _mount(t, EarningsPanel(data: data), h: 1000, scale: 1.3, w: 360);
+    await _mount(t, EarningsPanel(data: data), h: 1100, scale: 1.3, w: 360);
     await t.tap(find.text('Insights'));
     await t.pumpAndSettle();
+    await _fonts(t);
     expect(t.takeException(), isNull);
     final txt = _plain(t);
     expect(txt, contains('Last 30 days · ₹769.75 · 6 orders · 1 refund'));
@@ -212,6 +241,8 @@ void main() {
     expect(txt, contains('subscription ₹100.00'));
     expect(_cut(t), isEmpty);
     await _shot(t, 'earnings_insights_360_13x');
+    await t.scrollUntilVisible(find.textContaining('1 test purchase left out.'), 300, scrollable: find.byType(Scrollable).last);
+    expect(find.textContaining('1 test purchase left out.'), findsOneWidget);
   });
 
   testWidgets('Insights with no sales says so', (t) async {

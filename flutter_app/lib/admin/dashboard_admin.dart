@@ -112,17 +112,13 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
       for (final t in kTiers.keys) (kTiers[t]!, n((plans[t] as Map?) ?? const {}, 'active'), kTierColors[t]!),
     ];
     final totalSubs = n(sub, 'active');
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 60),
-      children: [
+    final rest = <Widget>[
         if (local)
           MissingSecrets(AdminData.serverMissing,
               what: 'Admin server is off, so these are counted in the app from Firestore (profiles of people who opened the app). Set in Cloudflare (Production):'),
         Text('Updated ${fmtDate(s['at'], time: true)}${local ? ' · in-app count' : ' · server count'}',
             style: const TextStyle(color: kFaint, fontSize: 11)),
         const SizedBox(height: 10),
-        const EarningsSection(),
-        const SizedBox(height: 14),
         _Hero(
           online: n(u, 'online'),
           today: n(u, 'signedInToday'),
@@ -289,6 +285,15 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
         Center(
           child: Pill('Open the live activity feed', icon: Icons.timeline_rounded, onTap: () => pushAdmin(context, const ActivityAdminScreen())),
         ),
+    ];
+    // The earnings screen runs full-bleed on top (sage page, like the
+    // reference); everything else keeps the console's 16 px margins.
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 60),
+      children: [
+        const EarningsSection(),
+        const SizedBox(height: 14),
+        for (final w in rest) Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: w),
       ],
     );
   }
