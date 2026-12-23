@@ -26,6 +26,11 @@ class Settings extends ChangeNotifier {
 
   static const _kPlus = 'nwsb_fashplus';
   static const _kHome = 'nwsb_home_mode';
+
+  /// Normal's second look (Dec 23, Ribon: Normal and Fashion each get 2 UIs).
+  /// 0 = Normal #1 (the existing pale home), 1 = Normal #2 (Ultra Simple).
+  /// The Fashion family's second look is [zenStyle] (Classic / Trending).
+  static const _kNormalLook = 'nwsb_normal_look';
   static const _kZenStyle = 'nwsb_zen_style';
   static const _kVideo = 'nwsb_fashplus_video';
   static const _kImage = 'nwsb_fashplus_image';
@@ -139,6 +144,7 @@ class Settings extends ChangeNotifier {
   // the dark Fashion home from the visible controls.
   bool _fashionPlus = true;
   bool _fashionHome = false;
+  int _normalLook = 0;
   int _zenStyle = 0;
   int _fashionVideo = 1;
   int _fashionImage = -1;
@@ -215,6 +221,19 @@ class Settings extends ChangeNotifier {
 
   /// Trending is on AND the user is on the NowssB home.
   bool get zenTrendingActive => _fashionHome && _zenStyle == 1;
+
+  /// 0 = Normal #1 (the existing pale home), 1 = Normal #2 (Ultra Simple).
+  int get normalLook => _normalLook;
+
+  /// 0 = Fashion #1 Classic, 1 = Fashion #2 Trending.
+  int get fashionLook => _zenStyle == 1 ? 1 : 0;
+
+  /// The one of four looks in use: 0 Normal #1, 1 Normal #2 Ultra Simple,
+  /// 2 Fashion #1 Classic, 3 Fashion #2 Trending.
+  int get homeLook => _fashionHome ? 2 + fashionLook : _normalLook;
+
+  /// Normal #2, the Ultra Simple look.
+  bool get ultraSimple => !_fashionHome && _normalLook == 1;
 
   int get fashionVideoIndex => _fashionVideo;
   int get fashionImageIndex => _fashionImage;
@@ -330,6 +349,7 @@ class Settings extends ChangeNotifier {
       final p = await SharedPreferences.getInstance();
       _fashionPlus = p.getBool(_kPlus) ?? true;
       _fashionHome = p.getBool(_kHome) ?? false;
+      _normalLook = (p.getInt(_kNormalLook) ?? 0) == 1 ? 1 : 0;
       _zenStyle = _validIndex(p.getInt(_kZenStyle) ?? 0, zenStyleNames.length, fallback: 0);
       _fashionVideo = _validIndex(
         p.getInt(_kVideo) ?? _fashionVideo,
@@ -411,6 +431,31 @@ class Settings extends ChangeNotifier {
     }
     await _save(_kFirstSetup, true);
     notifyListeners();
+  }
+
+  /// Picks one of the four looks (see [homeLook]).
+  Future<void> setHomeLook(int look) async {
+    final l = look.clamp(0, 3);
+    final fashion = l >= 2;
+    final variant = l % 2;
+    var changed = false;
+    if (!fashion && _normalLook != variant) {
+      _normalLook = variant;
+      await _saveInt(_kNormalLook, variant);
+      changed = true;
+    }
+    if (fashion && _zenStyle != variant) {
+      _zenStyle = variant;
+      await _saveInt(_kZenStyle, variant);
+      changed = true;
+    }
+    if (_fashionHome != fashion) {
+      _fashionHome = fashion;
+      _advanceBackgroundTransition();
+      await _save(_kHome, fashion);
+      changed = true;
+    }
+    if (changed) notifyListeners();
   }
 
   Future<void> setFashionPlus(bool on) async {

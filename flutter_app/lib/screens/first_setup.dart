@@ -17,6 +17,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -75,7 +76,9 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
   int _page = 0;
 
   /// The home picked on page 1. Starts on the app's default, Simple home.
-  bool _nowssbHome = Settings.instance.fashionHome;
+
+  /// One of the four looks (0 Simple, 1 Ultra simple, 2 NowssB, 3 NowssB 2).
+  int _look = Settings.instance.homeLook;
   bool _reminder = true;
   DayMinute _reminderAt = NotifPrefs.defaultReminder;
   final _name = TextEditingController();
@@ -150,7 +153,8 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
     if (_page < _stepCount - 1) {
       _go(_page + 1);
     } else {
-      await _finish(nowssbHome: _nowssbHome, reminder: _reminder);
+      await Settings.instance.setHomeLook(_look);
+      await _finish(nowssbHome: _look >= 2, reminder: _reminder);
     }
   }
 
@@ -162,6 +166,7 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
         referralFromText(_reference.text) != null) {
       await _saveReference();
     }
+    await Settings.instance.setHomeLook(0);
     await _finish(nowssbHome: false, reminder: null);
   }
 
@@ -269,13 +274,13 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                           children: [
                             _PageBody(
                               visual: _LookPicker(
-                                nowssb: _nowssbHome,
+                                look: _look,
                                 onPick: (v) {
                                   AppHaptics.selection();
-                                  setState(() => _nowssbHome = v);
+                                  setState(() => _look = v);
                                   // Apply straight away, so the choice is real
                                   // even before the flow ends.
-                                  Settings.instance.setFashionHome(v);
+                                  Settings.instance.setHomeLook(v);
                                 },
                               ),
                               title: 'Choose your look',
@@ -374,6 +379,15 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                           ],
                         ),
                       ),
+                      if (_look == 1)
+                        _UltraSetupPanel(
+                          page: _page,
+                          count: _stepCount,
+                          last: _page == _stepCount - 1,
+                          onBack: _page > 0 ? () => _go(_page - 1) : null,
+                          onNext: _next,
+                        )
+                      else
                       Padding(
                         padding: EdgeInsets.fromLTRB(w < 340 ? 20 : 28, 8,
                             w < 340 ? 18 : 28, short ? 10 : 24),
@@ -609,36 +623,70 @@ class _PhoneShot extends StatelessWidget {
 
 /// Page 1: the two real homes side by side. Tap one to pick it.
 class _LookPicker extends StatelessWidget {
-  const _LookPicker({required this.nowssb, required this.onPick});
+  const _LookPicker({required this.look, required this.onPick});
 
-  final bool nowssb;
-  final ValueChanged<bool> onPick;
+  final int look;
+  final ValueChanged<int> onPick;
 
   @override
   Widget build(BuildContext context) {
+    // The setup page measures its content's natural height, so size this
+    // grid from the screen width (two rows of phone previews plus labels)
+    // and let it scale down as a whole when the space is shorter.
+    final w = (MediaQuery.sizeOf(context).width.clamp(0.0, 480.0)).toDouble();
+    return _FillNoIntrinsic(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(width: w, height: w * 1.62, child: _grid()),
+      ),
+    );
+  }
+
+  Widget _grid() {
+    Widget opt(int v, String key, String label, {String? asset, Widget? preview}) =>
+        _LookOption(
+          key: ValueKey(key),
+          asset: asset,
+          preview: preview,
+          label: label,
+          selected: look == v,
+          onTap: () => onPick(v),
+        );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 22),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
         children: [
-          Flexible(
-            child: _LookOption(
-              key: const ValueKey('setup-look-simple'),
-              asset: 'assets/onboarding/home-simple.webp',
-              label: 'Simple home',
-              selected: !nowssb,
-              onTap: () => onPick(false),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: opt(0, 'setup-look-simple', 'Simple home',
+                      asset: 'assets/onboarding/home-simple.webp'),
+                ),
+                const SizedBox(width: 22),
+                Expanded(
+                  child: opt(1, 'setup-look-ultra', 'Ultra simple',
+                      preview: const _UltraPreview()),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 22),
-          Flexible(
-            child: _LookOption(
-              key: const ValueKey('setup-look-nowssb'),
-              asset: 'assets/onboarding/home-nowssb.webp',
-              label: 'NowssB home',
-              selected: nowssb,
-              onTap: () => onPick(true),
+          const SizedBox(height: 10),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: opt(2, 'setup-look-nowssb', 'NowssB home',
+                      asset: 'assets/onboarding/home-nowssb.webp'),
+                ),
+                const SizedBox(width: 22),
+                Expanded(
+                  child: opt(3, 'setup-look-nowssb2', 'NowssB Trending',
+                      asset: 'assets/onboarding/home-nowssb.webp'),
+                ),
+              ],
             ),
           ),
         ],
@@ -647,15 +695,116 @@ class _LookPicker extends StatelessWidget {
   }
 }
 
+/// A small drawing of the Ultra Simple home for the look picker.
+class _UltraPreview extends StatelessWidget {
+  const _UltraPreview();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget bar(double w, double h, Color c, [double r = 4]) => Container(
+          width: w,
+          height: h,
+          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(r)),
+        );
+    return AspectRatio(
+      aspectRatio: 9 / 18.5,
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFFBFBFC),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: const Color(0xFF161C27), width: 3),
+        ),
+        padding: const EdgeInsets.fromLTRB(10, 18, 10, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              bar(58, 8, const Color(0xFF17171C)),
+              const Spacer(),
+              bar(8, 8, const Color(0xFF17171C), 4),
+            ]),
+            const SizedBox(height: 10),
+            Container(
+              height: 16,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0F0F3),
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(children: [
+              bar(34, 12, const Color(0xFF1C1C22), 6),
+              const SizedBox(width: 4),
+              bar(28, 12, const Color(0xFFF0F0F3), 6),
+              const SizedBox(width: 4),
+              bar(26, 12, const Color(0xFFF0F0F3), 6),
+            ]),
+            const SizedBox(height: 10),
+            bar(40, 7, const Color(0xFF17171C)),
+            const SizedBox(height: 6),
+            Expanded(
+              flex: 5,
+              child: Row(children: [
+                Expanded(
+                  flex: 3,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2A2A33),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.bottomLeft,
+                    padding: const EdgeInsets.all(5),
+                    child: bar(36, 9, Colors.white, 5),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  flex: 2,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFB9C7EE),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              flex: 4,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFC9A6E6),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                for (var i = 0; i < 5; i++)
+                  bar(8, 8, i == 0 ? const Color(0xFF17171C) : const Color(0xFFD0D0D6), 4),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _LookOption extends StatelessWidget {
   const _LookOption(
       {super.key,
-      required this.asset,
+      this.asset,
+      this.preview,
       required this.label,
       required this.selected,
       required this.onTap});
 
-  final String asset;
+  final String? asset;
+  final Widget? preview;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -670,9 +819,11 @@ class _LookOption extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          // Fill the row's height so the phone scales down and the label
+          // under it always stays visible (four looks sit in two rows).
+          mainAxisSize: MainAxisSize.max,
           children: [
-            Flexible(
+            Expanded(
               // Scale the phone down instead of overflowing when the space is
               // tight (small phones with large text).
               child: FittedBox(
@@ -694,7 +845,7 @@ class _LookOption extends StatelessWidget {
                           child: AnimatedOpacity(
                             duration: const Duration(milliseconds: 180),
                             opacity: selected ? 1 : 0.72,
-                            child: _PhoneFrame(asset: asset),
+                            child: preview ?? _PhoneFrame(asset: asset!),
                           ),
                         ),
                         Positioned(
@@ -767,6 +918,140 @@ class _ReminderRow extends StatelessWidget {
             trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Normal #2 — Ultra Simple setup footer, like the dark rounded panel at
+/// the bottom of the reference's welcome phone: dots on top, then a dark
+/// pill button with a white round icon on the left and chevrons on the right.
+class _UltraSetupPanel extends StatelessWidget {
+  const _UltraSetupPanel({
+    required this.page,
+    required this.count,
+    required this.last,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  final int page;
+  final int count;
+  final bool last;
+  final VoidCallback? onBack;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+      child: Container(
+        key: const ValueKey('setup-ultra-panel'),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF171722),
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < count; i++)
+                  Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i == page ? Colors.white : Colors.transparent,
+                      border: Border.all(
+                          color: i == page
+                              ? Colors.white
+                              : const Color(0x99FFFFFF),
+                          width: 1.2),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                if (onBack != null) ...[
+                  Semantics(
+                    button: true,
+                    label: 'Back',
+                    child: GestureDetector(
+                      key: const ValueKey('setup-back'),
+                      onTap: onBack,
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF2A2A36),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.arrow_back_rounded,
+                            color: Colors.white),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    label: last ? 'Finish' : 'Next',
+                    child: GestureDetector(
+                      key: const ValueKey('setup-next'),
+                      onTap: onNext,
+                      child: Container(
+                        height: 56,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2A2A36),
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                last
+                                    ? Icons.check_rounded
+                                    : Icons.arrow_forward_rounded,
+                                color: const Color(0xFF171722),
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                last ? 'Start' : 'Next',
+                                textAlign: TextAlign.center,
+                                style: _dm(15.5, FontWeight.w600,
+                                    color: Colors.white),
+                              ),
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.only(right: 12),
+                              child: Icon(Icons.keyboard_double_arrow_right_rounded,
+                                  color: Color(0xCCFFFFFF)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -954,5 +1239,45 @@ class _ReminderTimeRow extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Fills the space its parent gives it but reports no natural height, so a
+/// page that measures its content (IntrinsicHeight) hands this widget only
+/// the room that is really left, and the grid inside scales down to fit
+/// instead of running under the footer (e.g. when the taller Ultra Simple
+/// footer is showing).
+class _FillNoIntrinsic extends SingleChildRenderObjectWidget {
+  const _FillNoIntrinsic({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFillNoIntrinsic();
+}
+
+class _RenderFillNoIntrinsic extends RenderProxyBox {
+  @override
+  double computeMinIntrinsicHeight(double width) => 0;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => 0;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    if (constraints.hasBoundedHeight && constraints.hasBoundedWidth) {
+      return constraints.biggest;
+    }
+    return child?.getDryLayout(constraints.loosen()) ?? constraints.smallest;
+  }
+
+  @override
+  void performLayout() {
+    if (constraints.hasBoundedHeight && constraints.hasBoundedWidth) {
+      size = constraints.biggest;
+      child?.layout(BoxConstraints.tight(size));
+    } else {
+      child?.layout(constraints.loosen(), parentUsesSize: true);
+      size = constraints.constrain(child?.size ?? Size.zero);
+    }
   }
 }

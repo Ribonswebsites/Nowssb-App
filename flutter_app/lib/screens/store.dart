@@ -4,6 +4,8 @@
 /// Word Atelier (part010), Meaning Store (part026), Signature (part074),
 /// Ebooks (part017).
 library;
+import 'ultra/ultra_tabs.dart';
+import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import '../theme/fashion_trending.dart';
 import '../shell/tablet.dart';
@@ -51,7 +53,9 @@ class StoreScreen extends StatelessWidget {
   const StoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => isNormalStore(context)
+  Widget build(BuildContext context) => ultraSimpleOn
+      ? const UltraStore()
+      : isNormalStore(context)
       ? const NormalStoreHomeScreen()
       : const StoreTermsHost(
         which: 'hub',

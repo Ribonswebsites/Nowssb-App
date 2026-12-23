@@ -22,6 +22,8 @@
 ///
 /// Every action works as before: wishlist, cart, buy or Yours, other words.
 library;
+import '../ultra/ultra_detail.dart';
+import '../ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -384,6 +386,23 @@ class _StoreWordScreenState extends State<StoreWordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (ultraSimpleOn) {
+      return UltraProductDetail(
+        kind: widget.meaning ? 'Meaning' : 'Natural Origin',
+        title: widget.title,
+        root: widget.facts.origin.isNotEmpty ? widget.facts.origin : '',
+        picture: widget.picture,
+        about: widget.about,
+        highlights: widget.highlights,
+        open: widget.open,
+        price: widget.price,
+        itemId: widget.itemId,
+        item: widget.item,
+        onAddToCart: widget.onAddToCart,
+        onBuy: widget.onBuy,
+        onOpenOwned: widget.onOpenOwned,
+      );
+    }
     if (isNormalStore(context)) {
       return NormalStoreWordDetailScreen(
         title: widget.title,

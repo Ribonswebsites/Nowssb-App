@@ -1,3 +1,4 @@
+import '../../screens/ultra/ultra_kit.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:nowssb/data/live_cache.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -186,6 +187,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (ultraSimpleOn) return _ultraEarnings(context);
     return EconomyPage(
       title: 'Your Earnings',
       mark: NwsbMarks.bars,
@@ -280,6 +282,171 @@ class _EarningsScreenState extends State<EarningsScreen> {
       ),
     );
   }
+  /// Normal #2 — Ultra Simple Earn: light page, bold title, a dark rounded
+  /// balance panel like the reference's bottom panel, then plain rows.
+  Widget _ultraEarnings(BuildContext context) {
+    return Scaffold(
+      key: const ValueKey('ultra-earn'),
+      backgroundColor: U.bg,
+      body: SafeArea(
+        bottom: false,
+        child: ListenableBuilder(
+          listenable: EconomyMirror.instance,
+          builder: (context, _) {
+            final w = EconomyMirror.instance;
+            final unsupported = _country == 'XX';
+            final canPay =
+                !unsupported && w.payoutRail.isNotEmpty && w.cash > 0;
+            final VoidCallback payTap = canPay
+                ? () => _requestPayout(context, w.cash)
+                : w.payoutRail.isEmpty
+                    ? () => _openAccount(context)
+                    : () => ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text(
+                                'Nothing is available to pay out yet. Cleared sales show up here after 30 days.')));
+            void open(String tab) => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                    builder: (_) => CircleScreen(initialTab: tab)));
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 32),
+              children: [
+                UTopBar(
+                  title: 'Earn',
+                  onBack: () => Navigator.of(context).maybePop(),
+                ),
+                Container(
+                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                  decoration: BoxDecoration(
+                    color: U.dark,
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: Column(
+                    children: [
+                      Text('Available',
+                          style: uText(13.5, FontWeight.w500,
+                              color: U.darkMuted)),
+                      const SizedBox(height: 4),
+                      Text(FxBook.instance.formatCents(w.cash),
+                          style: uText(32, FontWeight.w700,
+                              color: Colors.white, spacing: -0.5)),
+                      Text(
+                          'Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
+                          style: uText(13, FontWeight.w500,
+                              color: U.darkMuted)),
+                      const SizedBox(height: 18),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: payTap,
+                        child: Container(
+                          height: 56,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          decoration: BoxDecoration(
+                            color: U.darkPill,
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  canPay
+                                      ? Icons.north_east_rounded
+                                      : Icons.account_balance_outlined,
+                                  color: U.dark,
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  canPay
+                                      ? 'Request payout'
+                                      : (w.payoutRail.isEmpty
+                                          ? 'Set account'
+                                          : 'Nothing yet'),
+                                  textAlign: TextAlign.center,
+                                  style: uText(15, FontWeight.w600,
+                                      color: Colors.white),
+                                ),
+                              ),
+                              const Padding(
+                                padding: EdgeInsets.only(right: 12),
+                                child: Icon(
+                                    Icons.keyboard_double_arrow_right_rounded,
+                                    color: Color(0xCCFFFFFF)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const USectionHead('Your earning'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [
+                      URow(
+                        icon: Icons.trending_up_rounded,
+                        title: 'Lifetime',
+                        subtitle:
+                            '${FxBook.instance.formatCents(w.lifetimeCents)} · Sales',
+                        onTap: () => open('sales'),
+                      ),
+                      URow(
+                        icon: Icons.account_balance_wallet_outlined,
+                        title: 'Available',
+                        subtitle:
+                            '${FxBook.instance.formatCents(w.cash)} · Payouts',
+                        onTap: () => open('payouts'),
+                      ),
+                      URow(
+                        icon: Icons.group_outlined,
+                        title: 'Team',
+                        onTap: () => open('team'),
+                      ),
+                      URow(
+                        icon: Icons.link_rounded,
+                        title: 'Invite',
+                        subtitle: 'Your reference link',
+                        onTap: () => open('invite'),
+                      ),
+                      URow(
+                        icon: Icons.flag_outlined,
+                        title: 'Targets',
+                        onTap: () => open('targets'),
+                      ),
+                      URow(
+                        icon: Icons.account_balance_outlined,
+                        title: 'Payout account',
+                        subtitle: w.payoutRail.isEmpty
+                            ? 'Wise or PayPal · Set account'
+                            : 'Saved · Change',
+                        onTap: () => _openAccount(context),
+                      ),
+                      URow(
+                        icon: Icons.credit_card_outlined,
+                        title: 'Bank / payout details',
+                        subtitle: 'Bank account, UPI, IBAN, PayPal or Wise',
+                        onTap: () => PayoutDetailsPage.open(context),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
 }
 
 /// Builds readable rows from the server's ledgers. Pure so it can be tested.

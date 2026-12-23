@@ -8,6 +8,8 @@
 /// No first HeavyGlass cage around chips+header — full-bleed over page video.
 /// Artwork is Word Atelier collection renders in `assets/store/collections/`.
 library;
+import 'ultra/ultra_tabs.dart';
+import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import '../theme/fashion_trending.dart';
 import '../shell/tablet.dart' show TabletAspectRatio, TabletScope;
@@ -283,6 +285,7 @@ class _SoundLibraryScreenState extends State<SoundLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (ultraSimpleOn) return UltraLibrary(embedded: widget.embedded);
     final all = ContentStore.instance.library;
     final meanings = ContentStore.instance.meanings;
     final counts = _sessionCounts();

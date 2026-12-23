@@ -1,5 +1,8 @@
 /// The bottom nav — #ig-bottomnav. Five destinations, the active one gold.
 library;
+import '../screens/ultra/ultra_home.dart';
+import '../screens/ultra/ultra_kit.dart' show ultraSimpleOn;
+import '../screens/ultra/ultra_nav.dart';
 
 import '../theme/fashion_trending.dart';
 import '../features/economy/coin_collect.dart';
@@ -568,8 +571,9 @@ class _NavShellState extends State<NavShell> {
 
   Widget _build(BuildContext context) {
     final framed = TabletScope.framedOf(context);
-    final normalStoreTab = _i == 3 && !_fashion;
-    final lightHome = (_i == 0 || _i == 3) && !_fashion && !framed;
+    final normalStoreTab = _i == 3 && !_fashion && !ultraSimpleOn;
+    final lightHome =
+        ((_i == 0 || _i == 3) && !_fashion && !framed) || (ultraSimpleOn && !framed);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -613,7 +617,9 @@ class _NavShellState extends State<NavShell> {
                     _fashion
                         ? const TrendHueScope(
                             hue: TrendHue.ember, child: HomeFashion())
-                        : const HomeNormal()),
+                        : ultraSimpleOn
+                            ? const UltraHome()
+                            : const HomeNormal()),
                 _tabAlive(
                     1,
                     const TrendHueScope(
@@ -680,7 +686,19 @@ class _NavShellState extends State<NavShell> {
             const Positioned(
                 top: 4, right: 8, child: SafeArea(child: PoolHud())),
             // On a tablet the frame's sidebar is the nav.
-            if (!framed && !normalStoreTab) Positioned(
+            if (!framed && !normalStoreTab && ultraSimpleOn)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: UltraNavBar(
+                  slots: [for (final s in Settings.instance.navSlots) if (s != 'routines') s],
+                  activeOf: (slot) => _primaryTab(slot) == _i,
+                  labelOf: (slot) => _navFeatures[slot]?['label'] ?? slot,
+                  onTap: _goToSlot,
+                ),
+              )
+            else if (!framed && !normalStoreTab) Positioned(
               left: 0,
               right: 0,
               bottom: 14,

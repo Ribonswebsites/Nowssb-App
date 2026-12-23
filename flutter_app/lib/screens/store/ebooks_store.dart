@@ -1,6 +1,8 @@
 /// NowssB Ebooks store — ebooks-only (not a Word Atelier / Meaning paste).
 /// One hero/video max; no word mid-rail banner stacks; ebook icons only.
 library;
+import '../ultra/ultra_tabs.dart';
+import '../ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import 'package:flutter/material.dart';
 
@@ -38,7 +40,9 @@ class EbooksStoreScreen extends StatelessWidget {
   const EbooksStoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => isNormalStore(context)
+  Widget build(BuildContext context) => ultraSimpleOn
+      ? const UltraEbooksStore()
+      : isNormalStore(context)
       ? const NormalEbooksStoreScreen()
       : StoreTermsHost(
         which: 'ebooks',

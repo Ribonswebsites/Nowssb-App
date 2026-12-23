@@ -1,5 +1,7 @@
 /// Full Cart, Wishlist and Checkout pages opened from the Store bag sheets.
 library;
+import '../ultra/ultra_bag.dart';
+import '../ultra/ultra_kit.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,6 +34,7 @@ class CartPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (ultraSimpleOn) return const UltraCartPage();
     if (isNormalStore(context)) return const NormalCartPage();
     return _BagScaffold(
       title: 'Cart',
@@ -75,6 +78,7 @@ class WishlistPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (ultraSimpleOn) return const UltraWishlistPage();
     if (isNormalStore(context)) return const NormalWishlistPage();
     return _BagScaffold(
       title: 'Wishlist',
@@ -208,6 +212,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (ultraSimpleOn) return _ultraCheckout(context);
     const canvas = Color(0xFF0D0E12);
     return Scaffold(
       backgroundColor: canvas,
@@ -505,6 +510,181 @@ class _CheckoutPageState extends State<CheckoutPage> {
       ),
     );
   }
+  /// Normal #2 — Ultra Simple checkout: light page, bold title, plain item
+  /// rows, and the payment panel in a dark rounded card like the reference's
+  /// bottom panel. No background video.
+  Widget _ultraCheckout(BuildContext context) {
+    return Scaffold(
+      key: const ValueKey('ultra-checkout'),
+      backgroundColor: U.bg,
+      body: SafeArea(
+        bottom: false,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            CartBag.instance,
+            Entitlements.instance,
+            StorePrices.instance,
+          ]),
+          builder: (context, _) {
+            final items = _items;
+            final toBuy = [for (final it in items) if (!_open(it)) it];
+            final payable = _payable(toBuy);
+            final signedIn = Entitlements.instance.signedIn;
+            return ListView(
+              padding: EdgeInsets.fromLTRB(
+                  0, 0, 0, 24 + MediaQuery.paddingOf(context).bottom),
+              children: [
+                UTopBar(
+                  title: 'Checkout',
+                  onBack: () => Navigator.of(context).maybePop(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        items.isEmpty
+                            ? 'Your cart is empty.'
+                            : toBuy.isEmpty
+                                ? 'All set'
+                                : 'You pay ${_money(payable)}',
+                        style: uText(26, FontWeight.w700, spacing: -0.4),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        items.isEmpty
+                            ? 'Add a word, meaning or eBook from the Store.'
+                            : 'Unlocks instantly on every device you sign in to',
+                        style: uText(13.5, FontWeight.w500, color: U.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                if (items.isNotEmpty) ...[
+                  USectionHead('Your order'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      children: [
+                        for (final it in items)
+                          URow(
+                            title: it.title,
+                            subtitle: it.subtitle,
+                            image: it.image,
+                            word: it.title,
+                            trailing: Text(
+                              _open(it)
+                                  ? (StorePrices.instance.priceFor(it.id, shown: it.price) <= 0
+                                      ? 'Free'
+                                      : Entitlements.instance.ownsItem(it.id)
+                                          ? 'Owned'
+                                          : 'In your plan')
+                                  : _priceLabel(it),
+                              style: uText(14.5, FontWeight.w700),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (_message != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: U.chip,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(_message!, style: uText(14, FontWeight.w500)),
+                    ),
+                  ),
+                if (toBuy.isNotEmpty)
+                  Container(
+                    key: _paymentCardKey,
+                    margin: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+                    decoration: BoxDecoration(
+                      color: U.dark,
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Payment summary',
+                          textAlign: TextAlign.center,
+                          style: uText(17, FontWeight.w700, color: Colors.white),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Coins can cover up to 30% of this order',
+                          textAlign: TextAlign.center,
+                          style: uText(12.5, FontWeight.w500, color: U.darkMuted),
+                        ),
+                        const SizedBox(height: 16),
+                        if (signedIn)
+                          CheckoutPanel(
+                            items: _lines(toBuy),
+                            fallbackTotal: payable,
+                            onPaid: (r) => _paid(toBuy, r),
+                          )
+                        else ...[
+                          Row(
+                            children: [
+                              Expanded(child: Text('You pay', style: uText(12.5, FontWeight.w500, color: U.darkMuted))),
+                              Text(_money(payable), style: uText(17, FontWeight.w700, color: Colors.white)),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Final price includes applicable taxes.',
+                            style: uText(12.5, FontWeight.w500, color: U.darkMuted),
+                          ),
+                          const SizedBox(height: 16),
+                          UWhitePillButton(
+                            label: 'Sign in to pay',
+                            onTap: () => NwsbSignInPage.open(context),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                if (toBuy.isEmpty && items.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+                    child: UDarkPillButton(
+                      label: 'Done',
+                      onTap: () {
+                        for (final it in items) {
+                          if (_open(it)) CartBag.instance.removeCart(it.id);
+                        }
+                        Navigator.of(context).maybePop();
+                      },
+                    ),
+                  ),
+                if (toBuy.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                    child: URow(
+                      icon: Icons.workspace_premium_outlined,
+                      title: 'All-Access Plans',
+                      subtitle: 'Unlock every word with one plan',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                            builder: (_) => const SubscriptionScreen()),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
 }
 
 class _CheckoutCircleAction extends StatelessWidget {

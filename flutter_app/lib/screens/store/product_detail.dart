@@ -1,6 +1,8 @@
 /// Product detail sheets for Store catalogue items (Word / Meaning / Ebook).
 /// Mirrors website rmd-* / ms-detail / ebd layouts without inventing copy.
 library;
+import '../ultra/ultra_detail.dart';
+import '../ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import '../../shell/tablet.dart';
 import '../../features/stage_practice/stage_pack.dart';
@@ -249,7 +251,23 @@ class _StoreProductPageState extends State<StoreProductPage> {
     // Same Store shell as the departments, cart and checkout.
     return ListenableBuilder(
       listenable: Listenable.merge([StorePrices.instance, Entitlements.instance]),
-      builder: (context, _) => _wordPage ? _wordScreen(context) : PageShell(
+      builder: (context, _) => ultraSimpleOn
+          ? UltraProductDetail(
+              kind: kind,
+              title: title,
+              root: root,
+              picture: _wordPage ? _picture : img,
+              about: about,
+              highlights: highlights,
+              open: _open,
+              price: price,
+              itemId: _id,
+              item: () => _bagItem,
+              onAddToCart: () => _addToCart(context),
+              onBuy: () => storeBuyNow(context, _bagItem, origin: _addCartKey),
+              onOpenOwned: () => _openOwnedItem(context),
+            )
+          : _wordPage ? _wordScreen(context) : PageShell(
       eyebrow: '',
       title: 'NowssB Store',
       subtitle: title,

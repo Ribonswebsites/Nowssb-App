@@ -1,5 +1,7 @@
 /// The Word Atelier — clean white word-text cards and working Wishlist/Cart/Buy.
 library;
+import '../ultra/ultra_tabs.dart';
+import '../ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import 'package:flutter/material.dart';
 
@@ -29,7 +31,9 @@ class WordAtelierScreen extends StatelessWidget {
   const WordAtelierScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => isNormalStore(context)
+  Widget build(BuildContext context) => ultraSimpleOn
+      ? const UltraStore()
+      : isNormalStore(context)
       ? const NormalWordStoreScreen()
       : StoreTermsHost(
         which: 'word',

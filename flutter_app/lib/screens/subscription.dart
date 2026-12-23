@@ -1,3 +1,4 @@
+import 'ultra/ultra_kit.dart';
 import 'dart:async';
 import '../shell/tablet.dart';
 import 'dart:math' as math;
@@ -198,7 +199,181 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    if (ultraSimpleOn) return _ultraPlans(context);
+    return _defaultPlans(context);
+  }
+
+  /// Normal #2 — Ultra Simple plans: light page, pill switch for monthly /
+  /// yearly, one plain card per plan with a black pill Buy / Subscribe.
+  Widget _ultraPlans(BuildContext context) {
+    return Scaffold(
+      key: const ValueKey('ultra-plans'),
+      backgroundColor: U.bg,
+      body: SafeArea(
+        bottom: false,
+        child: ListenableBuilder(
+          listenable: PlaySubscriptions.instance,
+          builder: (context, _) {
+            final billing = PlaySubscriptions.instance;
+            return ListView(
+              padding: EdgeInsets.fromLTRB(
+                  0, 0, 0, 28 + MediaQuery.paddingOf(context).bottom),
+              children: [
+                UTopBar(
+                  title: 'Plans',
+                  onBack: () => Navigator.of(context).maybePop(),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: U.chip,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final o in const [(false, 'Monthly'), (true, 'Yearly')])
+                          GestureDetector(
+                            onTap: () => setState(() => yearly = o.$1),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: yearly == o.$1
+                                    ? U.chipInk
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(o.$2,
+                                  style: uText(13.5, FontWeight.w600,
+                                      color: yearly == o.$1
+                                          ? Colors.white
+                                          : U.ink2)),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final plan in plans)
+                  Builder(builder: (context) {
+                    final tier = tierForPlanName(plan.name);
+                    final current = tier != null && billing.holdsTier(tier);
+                    final price = _playPrice(plan) ??
+                        (tier == null
+                            ? (yearly ? plan.yearly : plan.monthly)
+                            : '');
+                    return Container(
+                      margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                            color: current ? U.chipInk : U.line,
+                            width: current ? 1.6 : 1),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(plan.name,
+                                    style: uText(19, FontWeight.w700)),
+                              ),
+                              if (current)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: U.chipInk,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text('Current',
+                                      style: uText(11.5, FontWeight.w700,
+                                          color: Colors.white)),
+                                ),
+                            ],
+                          ),
+                          Text(plan.detail,
+                              style: uText(13, FontWeight.w500, color: U.muted)),
+                          if (price.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(price, style: uText(16, FontWeight.w700)),
+                          ],
+                          const SizedBox(height: 10),
+                          for (final b in plan.benefits)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(Icons.check_rounded,
+                                      size: 17, color: U.ink),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(b,
+                                        style: uText(13.5, FontWeight.w500,
+                                            color: U.ink2)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          if (tier != null && !current) ...[
+                            const SizedBox(height: 8),
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: billing.busy ? null : () => _subscribe(plan),
+                              child: Container(
+                                height: 48,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: U.chipInk,
+                                  borderRadius: BorderRadius.circular(24),
+                                ),
+                                child: Text('Subscribe',
+                                    style: uText(15, FontWeight.w700,
+                                        color: Colors.white)),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  }),
+                const SizedBox(height: 14),
+                Center(
+                  child: TextButton(
+                    onPressed: billing.busy ? null : _restore,
+                    child: Text(
+                        billing.busy ? 'Working…' : 'Restore purchases',
+                        style: uText(13.5, FontWeight.w700)),
+                  ),
+                ),
+                Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                          builder: (_) => const SubscriptionTermsScreen()),
+                    ),
+                    child: Text('Subscription terms',
+                        style: uText(13, FontWeight.w600, color: U.muted)),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _defaultPlans(BuildContext context) => Scaffold(
         backgroundColor: Colors.transparent,
         body: Stack(
           fit: StackFit.expand,

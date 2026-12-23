@@ -1,6 +1,8 @@
 /// The Meaning Store — shows ONLY the meanings for words in the Word Store,
 /// using clean white word-text cards and working Wishlist / Cart / Buy.
 library;
+import '../ultra/ultra_tabs.dart';
+import '../ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import 'package:flutter/material.dart';
 
@@ -25,7 +27,9 @@ class MeaningStoreScreen extends StatelessWidget {
   const MeaningStoreScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => isNormalStore(context)
+  Widget build(BuildContext context) => ultraSimpleOn
+      ? const UltraMeaningStore()
+      : isNormalStore(context)
       ? const NormalMeaningStoreScreen()
       : StoreTermsHost(
         which: 'meaning',

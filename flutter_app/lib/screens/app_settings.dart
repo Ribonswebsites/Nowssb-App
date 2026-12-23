@@ -129,6 +129,15 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
 
   String _homeLabel(bool zen) => zen ? 'NowssB home' : 'Simple home';
 
+  /// One of the four looks: Normal #1, Normal #2 Ultra Simple, Fashion #1,
+  /// Fashion #2.
+  String _lookLabel(int look) => switch (look) {
+        1 => 'Ultra simple',
+        2 => 'NowssB home',
+        3 => 'NowssB Trending',
+        _ => 'Simple home',
+      };
+
   String _motionLabel(bool moving) => moving ? 'Moving' : 'Still';
 
   String _navLabel(String color) => color == 'glass' ? 'Glass' : 'Black';
@@ -140,24 +149,32 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
 
   Future<void> _pickHome() async {
     final s = Settings.instance;
-    final chosen = await showSettingsChoiceSheet<bool>(
+    final chosen = await showSettingsChoiceSheet<int>(
       context: context,
       icon: Icons.home_outlined,
       overline: 'Look',
       title: 'Home',
-      current: s.fashionHome,
+      current: s.homeLook,
       choices: const [
         SettingsChoice(
-            value: false, label: 'Simple home', icon: Icons.home_outlined),
+            value: 0, label: 'Simple home', icon: Icons.home_outlined),
         SettingsChoice(
-            value: true,
+            value: 1,
+            label: 'Ultra simple',
+            icon: Icons.crop_square_rounded),
+        SettingsChoice(
+            value: 2,
             label: 'NowssB home',
             icon: Icons.auto_awesome_outlined),
+        SettingsChoice(
+            value: 3,
+            label: 'NowssB Trending',
+            icon: Icons.auto_awesome_mosaic_outlined),
       ],
     );
     if (chosen == null || !mounted) return;
-    await Settings.instance.setFashionHome(chosen);
-    if (mounted) _toast('Home set to ${_homeLabel(chosen)}');
+    await Settings.instance.setHomeLook(chosen);
+    if (mounted) _toast('Home set to ${_lookLabel(chosen)}');
   }
 
   Future<void> _pickZenStyle() async {
@@ -312,8 +329,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             icon: Icons.home_outlined,
             overline: 'Look',
             title: 'Home',
-            pill: _homeLabel(s.fashionHome),
-            pillSub: _homeLabel(s.fashionHome),
+            pill: _lookLabel(s.homeLook),
+            pillSub: _lookLabel(s.homeLook),
             onTap: _pickHome),
         GlassItemCard(
             key: const ValueKey('settings-zen-style'),

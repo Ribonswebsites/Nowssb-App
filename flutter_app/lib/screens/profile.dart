@@ -1,3 +1,5 @@
+import 'ultra/ultra_profile.dart';
+import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 import 'dart:convert';
 import '../theme/fashion_trending.dart';
 import 'profile_trending.dart';
@@ -898,6 +900,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
             state: OrbState.listening,
           ),
         ),
+      );
+    }
+
+    if (ultraSimpleOn) {
+      return UltraProfile(
+        displayName: _nameController.text.trim().isEmpty
+            ? 'Practitioner'
+            : _nameController.text.trim(),
+        photo: _photo,
+        avatarUrl: _avatarUrl,
+        soundOn: _soundOn,
+        durationMinutes: _duration,
+        durationText: _durationText,
+        reminderText: _reminderText,
+        memberSince: _memberSince,
+        onEditName: _editName,
+        onOpenPhotoChoices: _openPhotoChoices,
+        onToggleSound: (v) async {
+          AppHaptics.selection();
+          setState(() => _soundOn = v);
+          await _prefs.setString('nowssb_sound', v ? 'on' : 'off');
+          AppHaptics.syncFromPrefs(_prefs);
+        },
+        onStepDuration: _stepDuration,
+        onPickReminder: _pickReminder,
+        onOpenShop: _openShop,
+        onSignOut: _doSignOut,
       );
     }
 

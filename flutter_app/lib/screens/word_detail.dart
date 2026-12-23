@@ -16,6 +16,8 @@
 /// reader who has never seen Devanagari actually needs: something to look at,
 /// something to read, and something to hear.
 library;
+import 'ultra/ultra_detail.dart';
+import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 
 import '../shell/tablet.dart';
 import 'dart:async';
@@ -98,6 +100,7 @@ class _WordDetailState extends State<WordDetail> {
   }
 
   Widget _page(BuildContext context, bool open) {
+    if (ultraSimpleOn) return UltraWordDetail(word: _word, open: open);
     final word = _word;
     final facts = <Widget>[
       if (open && word.meaning.isNotEmpty)
