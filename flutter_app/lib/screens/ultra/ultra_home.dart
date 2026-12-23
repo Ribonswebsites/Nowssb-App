@@ -1,8 +1,10 @@
 /// Normal #2 — Ultra Simple home, laid out like the left phone on slide 4
-/// of the reference: bold title + bell + menu, flat search pill, pill
-/// filters, a "Featured" sideways row of image cards with stat pills and a
-/// white + dark button pair, then a "Trending now" wide card, and plain rows
-/// for the rest of NowssB. No background video.
+/// of the reference (bold title, flat search pill, pill filters, rounded
+/// photo cards, white + dark pill buttons) and filled out with every part of
+/// NowssB (Ribon, Dec 23: "add more thing more section"): today's practice,
+/// featured words, the word of the day, trending, collections, routine and
+/// streak, a store shelf, plans and Earn. No background video. Every card is
+/// a real Store photograph and no two cards share one (ultra_art.dart).
 library;
 
 import 'package:flutter/material.dart';
@@ -14,24 +16,45 @@ import '../../data/notifications.dart';
 import '../../data/practice_progress.dart';
 import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
-import '../../data/word_posters.dart';
+import '../../data/word_origin.dart';
 import '../../shell/nav_shell.dart';
-import '../../widgets/home_menu_drawer.dart';
+import '../app_settings.dart';
+import '../my_routine.dart';
 import '../notifications_sheet.dart';
 import '../poster/poster_kit.dart' show inr;
+import '../practice.dart' show nwsbSlot;
 import '../practice_player.dart';
 import '../store/cart_pages.dart';
-import '../store/ebooks_store.dart';
-import '../store/meaning_store.dart';
 import '../store/product_detail.dart';
 import '../store/store_actions.dart';
-import '../store/store_word_page.dart' show storeWordFrontPicture, storeWordPicture;
 import '../subscription.dart';
 import '../word_detail.dart';
 import '../../features/earn/earnings_screen.dart';
+import 'ultra_art.dart';
 import 'ultra_kit.dart';
+import 'ultra_tabs.dart';
 
-const _kStoreMark = 'assets/store/nowssb-store-mark.png';
+const _slotTitle = {
+  'morning': 'Morning Ritual',
+  'afternoon': 'Afternoon Session',
+  'evening': 'Evening Practice',
+  'night': 'Night Restoration',
+};
+
+/// The one top-right button on Ultra Simple pages: Settings and the Menu
+/// are a single page here (Ribon, Dec 23).
+class USettingsButton extends StatelessWidget {
+  const USettingsButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => URoundIcon(
+        key: const ValueKey('ultra-settings-menu'),
+        icon: Icons.settings_outlined,
+        tooltip: 'Settings and menu',
+        onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const AppSettingsScreen())),
+      );
+}
 
 class UltraHome extends StatefulWidget {
   const UltraHome({super.key});
@@ -45,7 +68,7 @@ class _UltraHomeState extends State<UltraHome> {
   String _query = '';
   String _filter = 'Trending';
 
-  static const _filters = ['Trending', 'Words', 'Meanings', 'eBooks', 'Practice'];
+  static const _filters = ['Trending', 'Words', 'Meanings', 'eBooks'];
 
   @override
   void initState() {
@@ -69,9 +92,6 @@ class _UltraHomeState extends State<UltraHome> {
   void _push(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
-  String _pic(String word) =>
-      storeWordFrontPicture(word, storeWordPicture(word, _kStoreMark));
-
   void _openWord(Word w) => _push(WordDetail(word: w));
 
   void _practise(List<Word> words, String title) {
@@ -86,13 +106,17 @@ class _UltraHomeState extends State<UltraHome> {
     setState(() => _filter = f);
     switch (f) {
       case 'Meanings':
-        _push(const MeaningStoreScreen());
+        _push(const UltraMeaningStore());
       case 'eBooks':
-        _push(const EbooksStoreScreen());
-      case 'Practice':
-        _go(1);
+        _push(const UltraEbooksStore());
     }
   }
+
+  void _openStoreWord(RmWordEntry e, String pic) => openAtelierWord(context,
+      word: e.word,
+      root: e.root,
+      img: pic,
+      price: StorePrices.instance.priceFor('word:${e.word.toLowerCase()}'));
 
   @override
   Widget build(BuildContext context) {
@@ -106,10 +130,32 @@ class _UltraHomeState extends State<UltraHome> {
                 w.meaning.toLowerCase().contains(q) ||
                 w.deva.contains(q))
             .toList();
-    final featured = _filter == 'Words'
-        ? all
-        : [...all.where((w) => w.time == 'any' || w.time.isEmpty), ...all.where((w) => w.time != 'any' && w.time.isNotEmpty)];
+    final featured = (_filter == 'Words'
+            ? all
+            : [
+                ...all.where((w) => w.time == 'any' || w.time.isEmpty),
+                ...all.where((w) => w.time != 'any' && w.time.isNotEmpty)
+              ])
+        .take(10)
+        .toList();
     final store = wordStoreEntries();
+    final slot = nwsbSlot();
+    final now = all.where((w) => w.time == slot || w.time == 'any').toList();
+    final session = now.isEmpty ? all.take(3).toList() : now;
+    final sessionTitle = _slotTitle[slot] ?? 'Practice';
+    final daily = all.isEmpty
+        ? null
+        : all[DateTime.now().difference(DateTime(2026)).inDays.abs() % all.length];
+
+    // One photo per card, never twice on this page.
+    final pics = UltraPics();
+    final heroPic = pics.next();
+    final featuredPics = [for (final w in featured) pics.forWord(w.word)];
+    final dailyPic = daily == null ? '' : pics.forWord(daily.word);
+    final trendPic = store.isEmpty ? '' : pics.forWord(store.first.word);
+    final collectionPics = [for (var i = 0; i < 5; i++) pics.next()];
+    final shelf = store.skip(1).take(4).toList();
+    final shelfPics = [for (final e in shelf) pics.forWord(e.word)];
 
     return Scaffold(
       key: const ValueKey('ultra-home'),
@@ -117,8 +163,12 @@ class _UltraHomeState extends State<UltraHome> {
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
-          listenable: Listenable.merge(
-              [NotifStore.instance, CartBag.instance, PracticeProgress.instance]),
+          listenable: Listenable.merge([
+            NotifStore.instance,
+            CartBag.instance,
+            PracticeProgress.instance,
+            StorePrices.instance,
+          ]),
           builder: (context, _) => ListView(
             padding: EdgeInsets.zero,
             children: [
@@ -131,16 +181,12 @@ class _UltraHomeState extends State<UltraHome> {
                     badge: NotifStore.instance.unreadCount,
                     onTap: () => showNotificationsSheet(context),
                   ),
-                  URoundIcon(
-                    icon: Icons.menu_rounded,
-                    tooltip: 'Menu',
-                    onTap: () => showHomeMenuDrawer(context, goTab: _go),
-                  ),
+                  const USettingsButton(),
                 ],
               ),
               USearch(
                 controller: _search,
-                hint: 'Search',
+                hint: 'Search words, meanings, origins',
                 onChanged: (v) => setState(() => _query = v),
               ),
               const SizedBox(height: 14),
@@ -151,39 +197,54 @@ class _UltraHomeState extends State<UltraHome> {
               ),
               if (q.isNotEmpty) ...[
                 USectionHead(results.isEmpty ? 'No words found' : 'Results'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    children: [
-                      for (final w in results)
-                        URow(
-                          title: w.word,
-                          subtitle: w.meaning,
-                          image: wordPosterPath(w.word),
-                          word: w.word,
-                          onTap: () => _openWord(w),
-                        ),
-                    ],
-                  ),
-                ),
+                Builder(builder: (context) {
+                  final rp = UltraPics();
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      children: [
+                        for (final w in results)
+                          URow(
+                            title: w.word,
+                            subtitle: w.meaning,
+                            image: rp.forWord(w.word),
+                            onTap: () => _openWord(w),
+                          ),
+                      ],
+                    ),
+                  );
+                }),
               ] else ...[
-                const USectionHead('Featured'),
+                const SizedBox(height: 18),
+                _TodayCard(
+                  title: sessionTitle,
+                  words: session,
+                  art: heroPic,
+                  streak: PracticeProgress.instance.streak,
+                  onStart: () => _practise(session, sessionTitle),
+                  onOpen: () => _go(1),
+                ),
+                USectionHead('Featured', onSeeAll: () => _go(2)),
                 SizedBox(
-                  height: 236,
+                  key: const ValueKey('ultra-featured'),
+                  height: 248,
                   child: featured.isEmpty
-                      ? const Center(child: CircularProgressIndicator(color: U.ink))
+                      ? const Center(
+                          child: CircularProgressIndicator(color: U.ink))
                       : ListView.separated(
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(horizontal: 20),
-                          itemCount: featured.length.clamp(0, 10),
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          itemCount: featured.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 12),
                           itemBuilder: (_, i) {
                             final w = featured[i];
                             return SizedBox(
                               width: 214,
                               child: UFeatureCard(
-                                image: wordPosterPath(w.word),
-                                word: w.word,
+                                image: featuredPics[i],
+                                title: w.word,
+                                subtitle: w.meaning,
                                 stats: [
                                   (Icons.graphic_eq_rounded, '3 stages'),
                                   if (w.origin.isNotEmpty)
@@ -199,93 +260,661 @@ class _UltraHomeState extends State<UltraHome> {
                           },
                         ),
                 ),
-                USectionHead('Trending now', onSeeAll: () => _go(3)),
-                if (store.isNotEmpty)
+                if (daily != null) ...[
+                  const USectionHead('Word of the day'),
+                  _DailyCard(
+                    word: daily,
+                    art: dailyPic,
+                    onPractise: () => _practise([daily], daily.word),
+                    onOpen: () => _openWord(daily),
+                  ),
+                ],
+                if (store.isNotEmpty) ...[
+                  USectionHead('Trending now', onSeeAll: () => _go(3)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: AspectRatio(
-                      aspectRatio: 1.18,
+                      key: const ValueKey('ultra-trending'),
+                      aspectRatio: 1.45,
                       child: Builder(builder: (context) {
                         final e = store.first;
                         final id = 'word:${e.word.toLowerCase()}';
                         final p = StorePrices.instance.priceFor(id);
+                        final origin = wordOriginFor(e.word, e.root);
                         return UFeatureCard(
-                          image: _pic(e.word),
-                          word: e.word,
+                          image: trendPic,
+                          title: e.word,
+                          subtitle: [
+                            if (origin.country.isNotEmpty) origin.country,
+                            if (p > 0) inr(p),
+                          ].join(' · '),
                           heart: CartBag.instance.inWish(id),
                           onHeart: () {
                             final bag = CartBag.instance;
                             if (bag.inWish(id)) {
                               bag.removeWishlist(id);
                             } else {
-                              bag.addWishlist(wordBagItem(name: e.word, root: e.root, img: _pic(e.word), price: p));
+                              bag.addWishlist(wordBagItem(
+                                  name: e.word, root: e.root, img: trendPic, price: p));
                             }
                           },
                           primaryLabel: 'Buy now',
-                          onPrimary: () => openAtelierWord(context,
-                              word: e.word, root: e.root, img: _pic(e.word), price: p),
+                          onPrimary: () => storeBuyNow(
+                              context,
+                              wordBagItem(
+                                  name: e.word, root: e.root, img: trendPic, price: p)),
                           secondaryLabel: 'See all',
                           onSecondary: () => _go(3),
-                          onTap: () => openAtelierWord(context,
-                              word: e.word, root: e.root, img: _pic(e.word), price: p),
+                          onTap: () => _openStoreWord(e, trendPic),
                         );
                       }),
                     ),
                   ),
-                USectionHead('Today', onSeeAll: () => _go(1)),
+                ],
+                const USectionHead('Browse collections'),
+                SizedBox(
+                  key: const ValueKey('ultra-collections'),
+                  height: 150,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    children: [
+                      for (final (i, (label, sub, open)) in <(String, String, VoidCallback)>[
+                        ('Sanskrit', 'Breath and sound', () => _push(const UltraStore(initialFilter: 'Sanskrit', pushed: true))),
+                        ('Japanese', 'Short, bright words', () => _push(const UltraStore(initialFilter: 'Japanese', pushed: true))),
+                        ('Azerbaijani', 'Including MANAT', () => _push(const UltraStore(initialFilter: 'Azerbaijani', pushed: true))),
+                        ('Meanings', 'Picture meanings', () => _push(const UltraMeaningStore())),
+                        ('eBooks', 'Read and practise', () => _push(const UltraEbooksStore())),
+                      ].indexed) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        _CollectionTile(
+                          key: ValueKey('ultra-collection-${label}'),
+                          label: label,
+                          sub: sub,
+                          art: collectionPics[i],
+                          onTap: open,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const USectionHead('Your routine'),
+                _RoutineCard(
+                  onTap: () => _push(const MyRoutineScreen()),
+                  onProfile: () => _go(4),
+                ),
+                if (shelf.isNotEmpty) ...[
+                  USectionHead('Inside the store', onSeeAll: () => _go(3)),
+                  SizedBox(
+                    key: const ValueKey('ultra-shelf'),
+                    height: 262,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: shelf.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (_, i) => _ShelfCard(
+                        entry: shelf[i],
+                        art: shelfPics[i],
+                        onOpen: () => _openStoreWord(shelf[i], shelfPics[i]),
+                        onCart: () => _push(const CartPage()),
+                      ),
+                    ),
+                  ),
+                ],
+                const USectionHead('More from NowssB'),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    children: [
-                      URow(
-                        icon: Icons.play_arrow_rounded,
-                        title: 'Start practice',
-                        subtitle: PracticeProgress.instance.streak > 0
-                            ? '${PracticeProgress.instance.streak}-day streak'
-                            : 'Listen, then speak',
-                        onTap: () => _go(1),
-                      ),
-                      URow(
-                        icon: Icons.library_music_outlined,
-                        title: 'Sound Library',
-                        subtitle: '${all.length} words',
-                        onTap: () => _go(2),
-                      ),
-                      URow(
-                        icon: Icons.shopping_bag_outlined,
-                        title: 'Store',
-                        subtitle: CartBag.instance.cartCount > 0
-                            ? '${CartBag.instance.cartCount} in cart'
-                            : 'Words, meanings and eBooks',
-                        trailing: CartBag.instance.cartCount > 0
-                            ? UPillButton(
-                                label: 'Cart',
-                                height: 34,
-                                light: false,
-                                onTap: () => _push(const CartPage()),
-                              )
-                            : null,
-                        onTap: () => _go(3),
-                      ),
-                      URow(
-                        icon: Icons.workspace_premium_outlined,
-                        title: 'Plans',
-                        subtitle: 'All-access plans',
-                        onTap: () => _push(const SubscriptionScreen()),
-                      ),
-                      URow(
-                        icon: Icons.savings_outlined,
-                        title: 'Earn',
-                        subtitle: 'Coins, referrals and rewards',
-                        onTap: () => _push(const EarningsScreen()),
-                      ),
-                    ],
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _InfoCard(
+                            key: const ValueKey('ultra-plans'),
+                            icon: Icons.workspace_premium_outlined,
+                            title: 'All-Access Plans',
+                            sub: 'Every word, meaning and eBook',
+                            cta: 'See plans',
+                            dark: true,
+                            onTap: () => _push(const SubscriptionScreen()),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _InfoCard(
+                            key: const ValueKey('ultra-earn'),
+                            icon: Icons.savings_outlined,
+                            title: 'NowssB Earn',
+                            sub: 'Coins, referrals and rewards',
+                            cta: 'Open Earn',
+                            onTap: () => _push(const EarningsScreen()),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
               const UNavGap(),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+const _kCardBorder = Color(0xFFECECEF);
+
+BoxDecoration _cardBox({bool dark = false}) => BoxDecoration(
+      color: dark ? const Color(0xFF131622) : Colors.white,
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: dark ? const Color(0xFF131622) : _kCardBorder),
+    );
+
+class _TodayCard extends StatelessWidget {
+  const _TodayCard({
+    required this.title,
+    required this.words,
+    required this.art,
+    required this.streak,
+    required this.onStart,
+    required this.onOpen,
+  });
+  final String title;
+  final List<Word> words;
+  final String art;
+  final int streak;
+  final VoidCallback onStart;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = words.length;
+    final mins = (n * 2).clamp(2, 30);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: GestureDetector(
+        key: const ValueKey('ultra-today'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onOpen,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: _cardBox(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("TODAY'S PRACTICE",
+                            style: uText(11, FontWeight.w700,
+                                color: U.muted, spacing: 1.2)),
+                        const SizedBox(height: 6),
+                        Text(title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: uText(22, FontWeight.w800,
+                                spacing: -0.4, height: 1.1)),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${n} ${n == 1 ? 'word' : 'words'} ready · about ${mins} min'
+                          '${streak > 0 ? ' · ${streak}-day streak' : ''}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: uText(13, FontWeight.w500,
+                              color: U.muted, height: 1.3),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: SizedBox(width: 78, height: 78, child: UImage(art)),
+                  ),
+                ],
+              ),
+              if (words.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final w in words.take(4))
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: U.chip,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(w.word, style: uText(12.5, FontWeight.w600)),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 14),
+              UPillButton(
+                key: const ValueKey('ultra-start-practice'),
+                solid: true,
+                label: 'Start practice',
+                icon: Icons.play_arrow_rounded,
+                light: false,
+                height: 48,
+                expand: true,
+                onTap: onStart,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DailyCard extends StatelessWidget {
+  const _DailyCard({
+    required this.word,
+    required this.art,
+    required this.onPractise,
+    required this.onOpen,
+  });
+  final Word word;
+  final String art;
+  final VoidCallback onPractise;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = 'word:${word.word.toLowerCase()}';
+    final bag = CartBag.instance;
+    final saved = bag.inWish(id);
+    final say = word.phonetic.isNotEmpty
+        ? word.phonetic
+        : (word.translit.isNotEmpty ? word.translit : word.deva);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: GestureDetector(
+        key: const ValueKey('ultra-daily'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onOpen,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: _cardBox(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: SizedBox(width: 92, height: 92, child: UImage(art)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(word.word,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: uText(24, FontWeight.w800, spacing: -0.4)),
+                        if (say.isNotEmpty)
+                          Text('/ ${say} /',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: uText(13, FontWeight.w500, color: U.ink2)),
+                        const SizedBox(height: 4),
+                        Text(
+                            word.meaning.isNotEmpty
+                                ? word.meaning
+                                : 'Say it on the exhale.',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: uText(12.5, FontWeight.w500,
+                                color: U.muted, height: 1.3)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: UPillButton(
+                      label: 'Practise',
+                      icon: Icons.arrow_outward_rounded,
+                      light: false,
+                      solid: true,
+                      expand: true,
+                      onTap: onPractise,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: UPillButton(
+                      key: const ValueKey('ultra-daily-save'),
+                      label: saved ? 'Saved' : 'Save',
+                      icon: saved
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      expand: true,
+                      onTap: () {
+                        if (saved) {
+                          bag.removeWishlist(id);
+                        } else {
+                          bag.addWishlist(wordBagItem(
+                              name: word.word,
+                              root: word.origin,
+                              img: art,
+                              price: StorePrices.instance.priceFor(id)));
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CollectionTile extends StatelessWidget {
+  const _CollectionTile({
+    super.key,
+    required this.label,
+    required this.sub,
+    required this.art,
+    required this.onTap,
+  });
+  final String label;
+  final String sub;
+  final String art;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          width: 124,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: SizedBox(width: 124, child: UImage(art)),
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: uText(13.5, FontWeight.w700)),
+              Text(sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: uText(11.5, FontWeight.w500, color: U.muted)),
+            ],
+          ),
+        ),
+      );
+}
+
+class _RoutineCard extends StatelessWidget {
+  const _RoutineCard({required this.onTap, required this.onProfile});
+  final VoidCallback onTap;
+  final VoidCallback onProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PracticeProgress.instance;
+    final days = p.thisWeekDays;
+    const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    Widget stat(String value, String label) => Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(value, maxLines: 1, style: uText(22, FontWeight.w800, spacing: -0.4)),
+              Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: uText(12, FontWeight.w500, color: U.muted)),
+            ],
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: GestureDetector(
+        key: const ValueKey('ultra-routine'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          decoration: _cardBox(),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  stat('${p.streak}', 'day streak'),
+                  stat('${p.todaySessions}', 'today'),
+                  stat('${p.totalMinutes}', 'minutes'),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Column(
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i < days.length && days[i].done ? U.chipInk : U.chip,
+                            border: i < days.length && days[i].isToday
+                                ? Border.all(color: U.chipInk, width: 1.5)
+                                : null,
+                          ),
+                          child: i < days.length && days[i].done
+                              ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                              : null,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(names[i], style: uText(11, FontWeight.w600, color: U.muted)),
+                      ],
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(height: 1, color: U.line),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Open my routine', style: uText(14, FontWeight.w600)),
+                  ),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onProfile,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(children: [
+                        Text('Progress', style: uText(13, FontWeight.w500, color: U.muted)),
+                        const Icon(Icons.chevron_right_rounded, color: U.muted),
+                      ]),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShelfCard extends StatelessWidget {
+  const _ShelfCard({
+    required this.entry,
+    required this.art,
+    required this.onOpen,
+    required this.onCart,
+  });
+  final RmWordEntry entry;
+  final String art;
+  final VoidCallback onOpen;
+  final VoidCallback onCart;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = 'word:${entry.word.toLowerCase()}';
+    final price = StorePrices.instance.priceFor(id);
+    final inCart = CartBag.instance.inCart(id);
+    final item = wordBagItem(name: entry.word, root: entry.root, img: art, price: price);
+    return SizedBox(
+      width: 156,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onOpen,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: SizedBox(width: 156, child: UImage(art)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(entry.word,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(14, FontWeight.w700)),
+                ),
+                Text(price > 0 ? inr(price) : 'Free',
+                    style: uText(12.5, FontWeight.w600, color: U.ink2)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _MiniBtn(label: 'Buy now', filled: true, onTap: () => storeBuyNow(context, item)),
+            const SizedBox(height: 6),
+            _MiniBtn(
+              label: inCart ? 'In Cart' : 'Add to Cart',
+              filled: false,
+              onTap: inCart ? onCart : () => storeAddToCart(context, item),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniBtn extends StatelessWidget {
+  const _MiniBtn({required this.label, required this.filled, required this.onTap});
+  final String label;
+  final bool filled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: filled ? U.chipInk : U.chip,
+            borderRadius: BorderRadius.circular(17),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label,
+                maxLines: 1,
+                style: uText(12, FontWeight.w700, color: filled ? Colors.white : U.ink)),
+          ),
+        ),
+      );
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.sub,
+    required this.cta,
+    required this.onTap,
+    this.dark = false,
+  });
+  final IconData icon;
+  final String title;
+  final String sub;
+  final String cta;
+  final VoidCallback onTap;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = dark ? Colors.white : U.ink;
+    final muted = dark ? U.darkMuted : U.muted;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: _cardBox(dark: dark),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: dark ? const Color(0xFF262A3A) : U.chip,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, size: 20, color: ink),
+            ),
+            const SizedBox(height: 12),
+            Text(title, maxLines: 2, style: uText(15, FontWeight.w700, color: ink, height: 1.15)),
+            const SizedBox(height: 4),
+            Text(sub,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: uText(12, FontWeight.w500, color: muted, height: 1.3)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Flexible(
+                  child: Text(cta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(13, FontWeight.w700, color: ink)),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.arrow_forward_rounded, size: 16, color: ink),
+              ],
+            ),
+          ],
         ),
       ),
     );

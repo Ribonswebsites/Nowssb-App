@@ -391,6 +391,7 @@ class UPillButton extends StatelessWidget {
     this.light = true,
     this.icon,
     this.height = 40,
+    this.solid = false,
     this.expand = false,
   });
 
@@ -404,6 +405,10 @@ class UPillButton extends StatelessWidget {
   final double height;
   final bool expand;
 
+  /// Solid black (on white cards) instead of the see-through dark pill used
+  /// over photographs.
+  final bool solid;
+
   @override
   Widget build(BuildContext context) {
     final fg = light ? U.ink : Colors.white;
@@ -412,7 +417,11 @@ class UPillButton extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: height * 0.42),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: light ? Colors.white : const Color(0xB32B2B33),
+        color: light
+            ? Colors.white
+            : solid
+                ? U.chipInk
+                : const Color(0xB32B2B33),
         borderRadius: BorderRadius.circular(height / 2),
       ),
       child: Row(
@@ -537,10 +546,17 @@ class UFeatureCard extends StatelessWidget {
     this.heart,
     this.onHeart,
     this.radius = U.cardRadius,
+    this.title,
+    this.subtitle,
   });
 
   final String image;
   final String? word;
+
+  /// Optional big white title (and one line under it) set on the picture —
+  /// the Ultra Simple artwork carries no word of its own.
+  final String? title;
+  final String? subtitle;
   final VoidCallback onTap;
   final List<(IconData, String)> stats;
   final String? primaryLabel;
@@ -565,17 +581,62 @@ class UFeatureCard extends StatelessWidget {
               left: 0,
               right: 0,
               bottom: 0,
-              height: 90,
+              height: title != null ? 170 : 90,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withValues(alpha: 0.35)],
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: title != null ? 0.55 : 0.35)
+                    ],
                   ),
                 ),
               ),
             ),
+            if (title != null)
+              Positioned(
+                left: 14,
+                right: 14,
+                bottom: primaryLabel != null || secondaryLabel != null ? 62 : 14,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: uText(21, FontWeight.w800,
+                            color: Colors.white, spacing: -0.3, height: 1.1)),
+                    if (subtitle != null && subtitle!.isNotEmpty)
+                      Text(subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: uText(12, FontWeight.w500,
+                              color: Colors.white.withValues(alpha: 0.86))),
+                  ],
+                ),
+              ),
+            if (stats.isNotEmpty || heart != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 64,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.38),
+                        Colors.transparent
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             if (stats.isNotEmpty)
               Positioned(
                 left: 10,

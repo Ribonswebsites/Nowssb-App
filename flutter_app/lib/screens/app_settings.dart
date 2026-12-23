@@ -37,6 +37,9 @@ import '../widgets/page_shell.dart';
 import '../widgets/colored_split_promo_banner.dart';
 import '../widgets/settings_choice_sheet.dart';
 import 'notifications_settings.dart';
+import 'themes_page.dart';
+import 'ultra/ultra_kit.dart';
+import '../features/earn/earnings_screen.dart';
 import 'player_settings.dart';
 import 'player_guide.dart';
 import 'auth_gate.dart';
@@ -327,20 +330,13 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             pillSub: 'The Zen Plus page',
             onTap: () => _push(const FashionPlusScreen())),
         GlassItemCard(
-            icon: Icons.home_outlined,
+            key: const ValueKey('settings-themes'),
+            icon: Icons.palette_outlined,
             overline: 'Look',
-            title: 'Home',
-            pill: _lookLabel(s.homeLook),
-            pillSub: _lookLabel(s.homeLook),
-            onTap: _pickHome),
-        GlassItemCard(
-            key: const ValueKey('settings-zen-style'),
-            icon: Icons.auto_awesome_mosaic_outlined,
-            overline: 'Look',
-            title: 'NowssB style',
-            pill: s.zenStyleName,
-            pillSub: s.zenStyle == 1 ? 'Today\'s Trending cards' : 'Glass sections',
-            onTap: _pickZenStyle),
+            title: 'Themes',
+            pill: kThemes[s.homeLook.clamp(0, 3)].name,
+            pillSub: 'Simple, Ultra Simple, Classic or Trending',
+            onTap: () => _push(const ThemesPage())),
         GlassItemCard(
             icon: Icons.dashboard_customize_outlined,
             overline: 'Navigation',
@@ -559,6 +555,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     UiScope.watch(context); // the Admin row follows the admin flag live
     final s = Settings.instance;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    if (s.ultraSimple) return _ultraFace(s);
 
     // Same shell as every settings sub-page (Notifications, Fashion Plus,
     // Quick access, Widgets): backdrop, white round back, glass sections.
@@ -580,6 +577,87 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           ),
         ),
       ],
+    );
+  }
+
+
+  /// Ultra Simple: Settings and the Menu are one white page in the Profile's
+  /// row style (Ribon, Dec 23: "one button have both"). Every row opens its
+  /// own place.
+  Widget _ultraFace(Settings s) {
+    final groups = _groups(s);
+    const skip = {'Zen Plus', 'Open Zen Plus', 'Nav Bar', 'Themes'};
+    final dests = {for (final d in menuDestinations) d.id: d};
+    final explore = <(String, String, String)>[
+      ('practice', 'Practice', "Today's session"),
+      ('library', 'Sound Library', 'Every word you can hear'),
+      ('science', 'Word Science', 'How Prakrit words carry meaning'),
+      ('store', 'Store', 'Words, meanings and eBooks'),
+      ('plans', 'Plans', 'Compare and change plans'),
+      ('wordprint', 'Word Print', 'Your public profile'),
+    ];
+    Widget rows(List<Widget> children) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(children: children),
+        );
+    URow card(GlassItemCard c) => URow(
+          key: ValueKey('ultra-settings-${c.title.toLowerCase()}'),
+          icon: c.icon,
+          title: c.title,
+          subtitle: c.pillSub ?? c.pill,
+          onTap: c.onTap,
+        );
+    return Scaffold(
+      key: const ValueKey('ultra-settings-menu-page'),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
+          children: [
+            UTopBar(
+              title: 'Settings & Menu',
+              onBack: () => Navigator.of(context).maybePop(),
+            ),
+            const USectionHead('Appearance'),
+            rows([
+              URow(
+                key: const ValueKey('ultra-settings-themes'),
+                icon: Icons.palette_outlined,
+                title: 'Themes',
+                subtitle: kThemes[s.homeLook.clamp(0, 3)].name,
+                onTap: () => _push(const ThemesPage()),
+              ),
+            ]),
+            const USectionHead('Explore'),
+            rows([
+              for (final (id, title, sub) in explore)
+                if (dests[id] case final d?)
+                  URow(
+                    key: ValueKey('ultra-menu-$id'),
+                    icon: d.icon,
+                    title: title,
+                    subtitle: sub,
+                    onTap: () => openDest(context, d),
+                  ),
+              URow(
+                key: const ValueKey('ultra-menu-earn'),
+                icon: Icons.savings_outlined,
+                title: 'Earn',
+                subtitle: 'Coins, referrals and rewards',
+                onTap: () => _push(const EarningsScreen()),
+              ),
+            ]),
+            const USectionHead('Settings'),
+            rows([
+              for (final c in [...groups[0], ...groups[1]])
+                if (!skip.contains(c.title)) card(c),
+            ]),
+            const USectionHead('Account & help'),
+            rows([for (final c in groups[2]) card(c)]),
+          ],
+        ),
+      ),
     );
   }
 

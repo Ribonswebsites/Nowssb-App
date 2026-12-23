@@ -148,27 +148,10 @@ class _W {
   static const soft = Color(0xFFF4F5F8);
 }
 
-/// The word's own Store photograph (assets/word_photos), else its concept
-/// still, else admin art, else [fallback] — never a live-drawn text poster.
-String ultraWordPhoto(String word, {String fallback = ''}) {
-  final key = WordArt.keyOf(word);
-  if (!kBannedWordPhotos.contains(key)) {
-    final photo = wordPhotoFor(word);
-    if (photo != null && photo.isNotEmpty) return photo;
-  }
-  final bg = wordBackgroundFor(word);
-  if (bg != null && bg.isNotEmpty) return bg;
-  if (!kBannedWordPhotos.contains(key)) {
-    final admin = WordArt.instance.imageOf(word);
-    if (admin != null && admin.isNotEmpty) return admin;
-  }
-  if (fallback.isNotEmpty &&
-      !isLivePoster(fallback) &&
-      !fallback.contains('word_posters/')) {
-    return fallback;
-  }
-  return kNowssbWordFallback;
-}
+/// The word's picture: only the NowssB Store bag-with-headphones image
+/// (Ribon, Dec 23: no AI photos, no word posters).
+String ultraWordPhoto(String word, {String fallback = ''}) =>
+    'assets/store/nowssb-store-mark.png';
 
 Word? _libraryWord(String title) {
   final k = title.trim().toLowerCase();
@@ -1053,7 +1036,6 @@ class UltraWordDetail extends StatelessWidget {
       if (w.benefit.isNotEmpty) ('About the sound', w.benefit),
       if (w.organ.isNotEmpty) ('Sound type', w.organ),
       if (w.mouthPos.isNotEmpty) ('Your mouth', w.mouthPos),
-      if (w.resonance.isNotEmpty) ('Where you feel it', w.resonance),
       if (w.mistake.isNotEmpty) ('The common mistake', w.mistake),
       if (w.tip.isNotEmpty) ('A tip', w.tip),
       if (w.notes.isNotEmpty) ('Notes', w.notes),

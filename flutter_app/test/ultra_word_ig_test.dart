@@ -141,9 +141,10 @@ void main() {
           p.startsWith('nwsb-poster:') || p.contains('word_posters/'), isFalse,
           reason: w.word);
     }
-    final withPhoto = ContentStore.instance.library
-        .firstWhere((w) => wordPhotoFor(w.word) != null);
-    expect(ultraWordPhoto(withPhoto.word), wordPhotoFor(withPhoto.word));
+    // Only the NowssB Store bag-with-headphones image (Ribon, Dec 23).
+    for (final w in ContentStore.instance.library) {
+      expect(ultraWordPhoto(w.word), 'assets/store/nowssb-store-mark.png');
+    }
   });
 
   testWidgets('owned word page: slide 3 layout and working controls',

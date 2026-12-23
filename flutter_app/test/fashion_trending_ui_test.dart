@@ -29,6 +29,7 @@ import 'package:nowssb/widgets/faint_film.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
+import 'support/offline_google_fonts.dart';
 import 'support/home_render.dart';
 
 const _shotsDir = String.fromEnvironment('FASHION_TREND_SHOTS');
@@ -129,6 +130,7 @@ Widget _app(GlobalKey key, double scale, TrendHue hue, Widget page) => MaterialA
 void main() {
   setUpAll(() async {
     await setUpHomeRender();
+    await setUpOfflineGoogleFonts();
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

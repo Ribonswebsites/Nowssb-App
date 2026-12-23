@@ -24,6 +24,7 @@ import '../programs/program_router.dart';
 import '../circle/circle_screen.dart';
 import '../account/payout_details_page.dart';
 import 'earn_performance.dart';
+import 'ultra_earn_pages.dart';
 
 class EarningsScreen extends StatefulWidget {
   const EarningsScreen({super.key});
@@ -324,9 +325,17 @@ class _EarningsScreenState extends State<EarningsScreen> {
                         const SnackBar(
                             content: Text(
                                 'Nothing is available to pay out yet. Cleared sales show up here after 30 days.')));
-            void open(String tab) => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                    builder: (_) => CircleScreen(initialTab: tab)));
+            void go(Widget page) => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => page));
+            void open(String tab) => go(switch (tab) {
+                  'sales' => const UltraEarnLifetimePage(),
+                  'payouts' => UltraEarnAvailablePage(
+                      onRequest: () => _requestPayout(context, w.cash),
+                      onAccount: () => go(const UltraPayoutAccountPage())),
+                  'team' => const UltraEarnTeamPage(),
+                  'invite' => const UltraEarnInvitePage(),
+                  _ => const UltraEarnTargetsPage(),
+                });
             return ListView(
               padding: const EdgeInsets.only(bottom: 32),
               children: [
@@ -435,7 +444,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
                         subtitle: w.payoutRail.isEmpty
                             ? 'Wise or PayPal · Set account'
                             : 'Saved · Change',
-                        onTap: () => _openAccount(context),
+                        onTap: () => go(const UltraPayoutAccountPage()),
                       ),
                       URow(
                         icon: Icons.credit_card_outlined,
@@ -487,6 +496,15 @@ String _date(int ms) {
   final d = DateTime.fromMillisecondsSinceEpoch(ms);
   const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return '${d.day} ${m[d.month - 1]}';
+}
+
+/// The sales / team / payout list, for the Ultra Simple Earn pages.
+class EarnHistory extends StatelessWidget {
+  const EarnHistory({super.key, required this.uid, required this.filter});
+  final String uid;
+  final String filter;
+  @override
+  Widget build(BuildContext context) => _History(uid: uid, filter: filter);
 }
 
 class _History extends StatelessWidget {

@@ -31,6 +31,12 @@ class Settings extends ChangeNotifier {
   /// 0 = Normal #1 (the existing pale home), 1 = Normal #2 (Ultra Simple).
   /// The Fashion family's second look is [zenStyle] (Classic / Trending).
   static const _kNormalLook = 'nwsb_normal_look';
+
+  /// The look a fresh install starts on when nothing is saved yet:
+  /// 1 = Ultra Simple (Ribon, Dec 23: "make the ultra simple ui as the
+  /// default"). Older widget tests that were written for the Simple home pin
+  /// this to 0 in test/flutter_test_config.dart.
+  static int defaultNormalLook = 1;
   static const _kZenStyle = 'nwsb_zen_style';
   static const _kVideo = 'nwsb_fashplus_video';
   static const _kImage = 'nwsb_fashplus_image';
@@ -144,7 +150,7 @@ class Settings extends ChangeNotifier {
   // the dark Fashion home from the visible controls.
   bool _fashionPlus = true;
   bool _fashionHome = false;
-  int _normalLook = 0;
+  int _normalLook = defaultNormalLook;
   int _zenStyle = 0;
   int _fashionVideo = 1;
   int _fashionImage = -1;
@@ -349,7 +355,7 @@ class Settings extends ChangeNotifier {
       final p = await SharedPreferences.getInstance();
       _fashionPlus = p.getBool(_kPlus) ?? true;
       _fashionHome = p.getBool(_kHome) ?? false;
-      _normalLook = (p.getInt(_kNormalLook) ?? 0) == 1 ? 1 : 0;
+      _normalLook = (p.getInt(_kNormalLook) ?? defaultNormalLook) == 1 ? 1 : 0;
       _zenStyle = _validIndex(p.getInt(_kZenStyle) ?? 0, zenStyleNames.length, fallback: 0);
       _fashionVideo = _validIndex(
         p.getInt(_kVideo) ?? _fashionVideo,

@@ -16,6 +16,8 @@ import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 import '../theme/fashion_trending.dart';
 import 'fashion_v2/practice_trending_v2.dart';
+import 'practice_looks.dart';
+import '../data/settings.dart';
 
 import '../shell/tablet.dart' show tabletPairs;
 import 'package:nowssb/data/day_part.dart';
@@ -55,12 +57,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
     super.initState();
     ContentStore.instance.addListener(_onContent);
     WordArt.instance.addListener(_onContent);
+    // Practice follows the chosen look live (Settings → Themes).
+    Settings.instance.addListener(_onContent);
   }
 
   @override
   void dispose() {
     ContentStore.instance.removeListener(_onContent);
     WordArt.instance.removeListener(_onContent);
+    Settings.instance.removeListener(_onContent);
     super.dispose();
   }
 
@@ -70,7 +75,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (ultraSimpleOn) return const UltraSyllabus();
+    // Four looks, four Practice pages (Ribon, Dec 23): Simple (light),
+    // Ultra Simple (the syllabus page), NowssB Classic (the glass page over
+    // the film, below) and NowssB Trending (its own v2 layout, below).
+    if (ultraSimpleOn || Settings.instance.homeLook == 1) {
+      return const UltraSyllabus();
+    }
+    if (Settings.instance.homeLook == 0) return const SimplePractice();
     final slot = nwsbSlot();
     final all = ContentStore.instance.library;
 
@@ -86,7 +97,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         );
 
     // NowssB Trending v2: Practice's own layout over a still backdrop.
-    if (FashionTrendingScope.of(context)) {
+    if (FashionTrendingScope.of(context) || Settings.instance.homeLook == 3) {
       return TrendV2Practice(
         title: _slotTitle[slot] ?? 'Practice',
         words: sessionWords,
@@ -174,7 +185,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
           word: w.word,
         ),
         title: w.word,
-        sub: w.organ.isNotEmpty ? w.organ : w.meaning,
+        sub: w.meaning,
         highlighted: highlighted,
         onTap: () => open(w),
       );

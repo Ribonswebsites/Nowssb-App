@@ -8,6 +8,7 @@ import 'package:nowssb/screens/app_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
+import 'support/offline_google_fonts.dart';
 import 'support/home_render.dart';
 
 Future<void> _size(WidgetTester t, {double h = 2000}) async {
@@ -53,6 +54,7 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     await setUpHomeRender();
+    await setUpOfflineGoogleFonts();
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
   });
@@ -64,26 +66,13 @@ void main() {
     await Settings.instance.setNavConfig(color: 'black');
   });
 
-  testWidgets('Home picker opens, applies, persists and confirms', (t) async {
+  testWidgets('Themes row opens the Themes page (no Home picker)', (t) async {
     await _pumpSettings(t);
-    expect(find.text('Simple home'), findsWidgets);
-    await _openRow(t, 'Home');
-    expect(find.byKey(const ValueKey('settings-choice-sheet')), findsOneWidget);
-    expect(find.byKey(const ValueKey('settings-choice-Simple home')),
-        findsOneWidget);
-    expect(find.byKey(const ValueKey('settings-choice-NowssB home')),
-        findsOneWidget);
-
-    await _pick(t, 'NowssB home');
+    expect(find.text('Themes'), findsWidgets);
+    expect(find.text('NowssB style'), findsNothing);
+    await _openRow(t, 'Themes');
+    expect(find.byKey(const ValueKey('themes-page')), findsOneWidget);
     expect(find.byKey(const ValueKey('settings-choice-sheet')), findsNothing);
-    expect(Settings.instance.fashionHome, isTrue);
-    expect(find.text('Home set to NowssB home'), findsOneWidget);
-    expect(find.text('NowssB home'), findsWidgets);
-
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('nwsb_home_mode'), isTrue);
-    await Settings.instance.load();
-    expect(Settings.instance.fashionHome, isTrue);
   });
 
   testWidgets('Zen Plus picker applies Moving or Still', (t) async {
@@ -129,16 +118,6 @@ void main() {
     expect(prefs.getBool('ss_screen_wake'), isFalse);
   });
 
-  testWidgets('tapping the current Home choice still confirms', (t) async {
-    await Settings.instance.setFashionHome(false);
-    await _pumpSettings(t);
-    await _openRow(t, 'Home');
-    await _pick(t, 'Simple home');
-    expect(Settings.instance.fashionHome, isFalse);
-    expect(find.text('Home set to Simple home'), findsOneWidget);
-  });
-
-
   testWidgets('each Settings picker closes on a barrier tap without changing the setting', (t) async {
     await _pumpSettings(t);
 
@@ -148,9 +127,6 @@ void main() {
       await _tapBarrier(t);
       expect(find.byKey(const ValueKey('settings-choice-sheet')), findsNothing);
     }
-
-    await openAndDismiss('Home');
-    expect(Settings.instance.fashionHome, isFalse);
 
     await openAndDismiss('Zen Plus');
     expect(Settings.instance.fashionPlus, isTrue);

@@ -422,7 +422,7 @@ class _NavShellState extends State<NavShell> {
   /// do not claim VideoPool decoders. NwsbVideo already respects Offstage.
   Widget _tabAlive(int index, Widget child) {
     final on = _i == index;
-    final pill = index == 0 || PlaybackSession.instance.showPill;
+    final pill = PlaybackSession.instance.showPill;
     // Tablet frame: no bottom nav or mini player row to clear.
     final clearance = TabletScope.framedOf(context)
         ? 16 + MediaQuery.viewPaddingOf(context).bottom
@@ -432,7 +432,14 @@ class _NavShellState extends State<NavShell> {
       enabled: on,
       child: Offstage(
         offstage: !on,
-        child: NavClearance(height: clearance, child: child),
+        // Keyed by the look so every tab rebuilds as that look's own page
+        // the moment Settings → Themes changes it (no Classic page left
+        // behind under the Ultra Simple nav).
+        child: NavClearance(
+            height: clearance,
+            child: KeyedSubtree(
+                key: ValueKey('tab-$index-${Settings.instance.homeLook}'),
+                child: child)),
       ),
     );
   }
@@ -568,7 +575,6 @@ class _NavShellState extends State<NavShell> {
             // Normal/NowssB switch + mini player share one row above the nav.
             if (!framed && PlaybackSession.instance.showPill)
               Positioned(
-                // Inset mode pill from screen/card edge (Normal/NowssB toggle).
                 left: 20,
                 right: 20,
                 bottom: 88,

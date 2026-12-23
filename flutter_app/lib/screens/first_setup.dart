@@ -18,6 +18,7 @@ library;
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
+import 'themes_page.dart' show ThemePreview;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -663,12 +664,12 @@ class _LookPicker extends StatelessWidget {
               children: [
                 Expanded(
                   child: opt(0, 'setup-look-simple', 'Simple home',
-                      asset: 'assets/store/nowssb-store-mark.png'),
+                      preview: const ThemePreview(look: 0)),
                 ),
                 const SizedBox(width: 22),
                 Expanded(
                   child: opt(1, 'setup-look-ultra', 'Ultra simple',
-                      preview: const _UltraPreview()),
+                      preview: const ThemePreview(look: 1)),
                 ),
               ],
             ),
@@ -680,116 +681,17 @@ class _LookPicker extends StatelessWidget {
               children: [
                 Expanded(
                   child: opt(2, 'setup-look-nowssb', 'NowssB home',
-                      asset: 'assets/store/nowssb-store-mark.png'),
+                      preview: const ThemePreview(look: 2)),
                 ),
                 const SizedBox(width: 22),
                 Expanded(
                   child: opt(3, 'setup-look-nowssb2', 'NowssB Trending',
-                      asset: 'assets/store/nowssb-store-mark.png'),
+                      preview: const ThemePreview(look: 3)),
                 ),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A small drawing of the Ultra Simple home for the look picker.
-class _UltraPreview extends StatelessWidget {
-  const _UltraPreview();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget bar(double w, double h, Color c, [double r = 4]) => Container(
-          width: w,
-          height: h,
-          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(r)),
-        );
-    return AspectRatio(
-      aspectRatio: 9 / 18.5,
-      child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFFFBFBFC),
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: const Color(0xFF161C27), width: 3),
-        ),
-        padding: const EdgeInsets.fromLTRB(10, 18, 10, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              bar(58, 8, const Color(0xFF17171C)),
-              const Spacer(),
-              bar(8, 8, const Color(0xFF17171C), 4),
-            ]),
-            const SizedBox(height: 10),
-            Container(
-              height: 16,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0F0F3),
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(children: [
-              bar(34, 12, const Color(0xFF1C1C22), 6),
-              const SizedBox(width: 4),
-              bar(28, 12, const Color(0xFFF0F0F3), 6),
-              const SizedBox(width: 4),
-              bar(26, 12, const Color(0xFFF0F0F3), 6),
-            ]),
-            const SizedBox(height: 10),
-            bar(40, 7, const Color(0xFF17171C)),
-            const SizedBox(height: 6),
-            Expanded(
-              flex: 5,
-              child: Row(children: [
-                Expanded(
-                  flex: 3,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2A2A33),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    alignment: Alignment.bottomLeft,
-                    padding: const EdgeInsets.all(5),
-                    child: bar(36, 9, Colors.white, 5),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  flex: 2,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFB9C7EE),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              flex: 4,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFC9A6E6),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                for (var i = 0; i < 5; i++)
-                  bar(8, 8, i == 0 ? const Color(0xFF17171C) : const Color(0xFFD0D0D6), 4),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

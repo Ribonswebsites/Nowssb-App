@@ -81,8 +81,9 @@ class UltraProfile extends StatelessWidget {
                 title: 'Profile',
                 actions: [
                   URoundIcon(
+                    key: const ValueKey('ultra-settings-menu'),
                     icon: Icons.settings_outlined,
-                    tooltip: 'Settings',
+                    tooltip: 'Settings and menu',
                     onTap: () => _push(context, const AppSettingsScreen()),
                   ),
                 ],
@@ -238,11 +239,6 @@ class UltraProfile extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
-                    URow(
-                      icon: Icons.settings_outlined,
-                      title: 'Settings',
-                      onTap: () => _push(context, const AppSettingsScreen()),
-                    ),
                     URow(
                       icon: Icons.logout_rounded,
                       title: 'Sign out',

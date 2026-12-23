@@ -10,10 +10,10 @@ import '../../data/content.dart';
 import '../../data/day_part.dart';
 import '../../data/entitlements.dart';
 import '../../data/models.dart';
+import '../../data/practice_progress.dart';
 import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_origin.dart';
-import '../../data/word_posters.dart';
 import '../../shell/nav_shell.dart';
 import '../poster/poster_kit.dart' show inr;
 import '../practice.dart' show nwsbSlot;
@@ -21,11 +21,10 @@ import '../practice_player.dart';
 import '../store/cart_pages.dart';
 import '../store/product_detail.dart';
 import '../store/store_actions.dart';
-import '../store/store_word_page.dart' show storeWordFrontPicture, storeWordPicture;
 import '../word_detail.dart';
+import 'ultra_art.dart';
 import 'ultra_kit.dart';
 
-const _kStoreMark = 'assets/store/nowssb-store-mark.png';
 
 const _slotTitle = {
   'morning': 'Morning Ritual',
@@ -34,8 +33,9 @@ const _slotTitle = {
   'night': 'Night Restoration',
 };
 
-String ultraWordPic(String word) =>
-    storeWordFrontPicture(word, storeWordPicture(word, _kStoreMark));
+/// A word's Ultra Simple picture: its own Store photograph (never the
+/// text-wave player poster).
+String ultraWordPic(String word) => ultraPhotoFor(word);
 
 void _push(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -60,6 +60,8 @@ class UltraPractice extends StatefulWidget {
 }
 
 class _UltraPracticeState extends State<UltraPractice> {
+  var _selected = 0;
+
   @override
   void initState() {
     super.initState();
@@ -84,11 +86,56 @@ class _UltraPracticeState extends State<UltraPractice> {
     final rest = all.where((w) => !now.contains(w)).toList();
     final session = now.isEmpty ? rest : now;
     final title = _slotTitle[slot] ?? 'Practice';
+    final sel = session.isEmpty ? 0 : _selected.clamp(0, session.length - 1);
+    final lead = session.isEmpty ? null : session[sel];
+
+    // Distinct Store photographs for every card on this page.
+    final pics = UltraPics(7);
+    final leadPic = lead == null ? '' : pics.forWord(lead.word);
+    final sessionList = now.isEmpty ? session : now;
+    final rowPics = [for (final w in sessionList) pics.forWord(w.word)];
+    final restPics = [for (final w in rest) pics.forWord(w.word)];
 
     void start(List<Word> words, String t) {
       if (words.isEmpty) return;
       _push(context, PracticePlayerScreen(words: words, title: t));
     }
+
+    Widget card(Widget child, {EdgeInsets padding = const EdgeInsets.all(16)}) =>
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 20),
+          padding: padding,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: U.line),
+          ),
+          child: child,
+        );
+
+    Widget stat(IconData icon, String value, String label) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF4F5F7),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              children: [
+                Icon(icon, size: 18, color: U.ink),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(value, maxLines: 1, style: uText(14, FontWeight.w700)),
+                ),
+                Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: uText(11, FontWeight.w500, color: U.muted)),
+              ],
+            ),
+          ),
+        );
 
     return Scaffold(
       key: const ValueKey('ultra-practice'),
@@ -99,33 +146,19 @@ class _UltraPracticeState extends State<UltraPractice> {
           padding: EdgeInsets.zero,
           children: [
             const UTopBar(title: 'Practice'),
-            if (session.isNotEmpty) ...[
-              const USectionHead('Featured'),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: AspectRatio(
-                  aspectRatio: 1.05,
-                  child: UFeatureCard(
-                    image: wordPosterPath(session.first.word),
-                    word: session.first.word,
-                    stats: [
-                      (Icons.schedule_rounded, title),
-                      (Icons.graphic_eq_rounded, '${session.length} words'),
-                    ],
-                    primaryLabel: 'Start',
-                    onPrimary: () => start(session, title),
-                    secondaryLabel: 'Open',
-                    onSecondary: () =>
-                        _push(context, WordDetail(word: session.first)),
-                    onTap: () => start(session, title),
-                  ),
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('TODAY',
+                      style: uText(11.5, FontWeight.w700, color: U.muted, spacing: 1.4)),
+                  const SizedBox(height: 4),
+                  Text(title,
+                      key: const ValueKey('ultra-practice-title'),
+                      style: uText(30, FontWeight.w800, spacing: -0.6, height: 1.05)),
+                ],
               ),
-            ],
-            USectionHead(
-              'This session',
-              onSeeAll: session.isEmpty ? null : () => start(session, title),
-              seeAll: 'Play all',
             ),
             if (all.isEmpty)
               Padding(
@@ -134,39 +167,163 @@ class _UltraPracticeState extends State<UltraPractice> {
                     textAlign: TextAlign.center,
                     style: uText(14, FontWeight.w500, color: U.muted)),
               ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  for (final w in now.isEmpty ? session : now)
-                    URow(
-                      title: w.word,
-                      subtitle: w.organ.isNotEmpty ? w.organ : w.meaning,
-                      image: wordPosterPath(w.word),
-                      word: w.word,
-                      onTap: () => _push(context, WordDetail(word: w)),
+            if (lead != null) ...[
+              card(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 1.55,
+                      child: UFeatureCard(
+                        key: const ValueKey('ultra-practice-hero'),
+                        image: leadPic,
+                        title: lead.word,
+                        subtitle: lead.meaning,
+                        radius: 18,
+                        stats: [
+                          (Icons.graphic_eq_rounded, '3 stages'),
+                          if (lead.origin.isNotEmpty) (Icons.public_rounded, lead.origin),
+                        ],
+                        onTap: () => _push(context, WordDetail(word: lead)),
+                      ),
                     ),
-                ],
+                    const SizedBox(height: 14),
+                    Text('READY TO PLAY',
+                        style: uText(11, FontWeight.w700, color: U.muted, spacing: 1.2)),
+                    const SizedBox(height: 4),
+                    Text('${session.length} ${session.length == 1 ? 'word' : 'words'}',
+                        style: uText(22, FontWeight.w800, spacing: -0.4)),
+                    const SizedBox(height: 2),
+                    Text('Say each one on the exhale, and hold the last sound.',
+                        style: uText(13, FontWeight.w500, color: U.muted, height: 1.35)),
+                    if (session.length > 1) ...[
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 36,
+                        child: ListView.separated(
+                          key: const ValueKey('ultra-practice-chips'),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: session.length.clamp(0, 8),
+                          separatorBuilder: (_, __) => const SizedBox(width: 6),
+                          itemBuilder: (_, i) => UChip(
+                            label: session[i].word,
+                            selected: i == sel,
+                            onTap: () => setState(() => _selected = i),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 14),
+                    UPillButton(
+                      key: const ValueKey('ultra-practice-start'),
+                solid: true,
+                      label: 'Start Player',
+                      icon: Icons.play_arrow_rounded,
+                      light: false,
+                      height: 50,
+                      expand: true,
+                      onTap: () => start(session, title),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (now.isNotEmpty && rest.isNotEmpty) ...[
-              const USectionHead('Also today'),
+              const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
+                child: Row(
                   children: [
-                    for (final w in rest)
-                      URow(
-                        title: w.word,
-                        subtitle: w.organ.isNotEmpty ? w.organ : w.meaning,
-                        image: wordPosterPath(w.word),
-                        word: w.word,
-                        onTap: () => _push(context, WordDetail(word: w)),
-                      ),
+                    stat(Icons.graphic_eq_rounded, '${session.length}', 'words'),
+                    const SizedBox(width: 8),
+                    stat(Icons.schedule_rounded, '~${(session.length * 2).clamp(2, 30)} min', 'session'),
+                    const SizedBox(width: 8),
+                    stat(Icons.local_fire_department_outlined,
+                        '${PracticeProgress.instance.streak}', 'day streak'),
                   ],
                 ),
               ),
             ],
+            USectionHead(
+              'This session',
+              onSeeAll: session.isEmpty ? null : () => start(session, title),
+              seeAll: 'Play all',
+            ),
+            if (sessionList.isNotEmpty)
+              card(
+                Column(
+                  children: [
+                    for (var i = 0; i < sessionList.length; i++) ...[
+                      if (i > 0) Container(height: 1, color: U.line),
+                      URow(
+                        title: sessionList[i].word,
+                        subtitle: sessionList[i].meaning,
+                        image: rowPics[i],
+                        onTap: () => _push(context, WordDetail(word: sessionList[i])),
+                      ),
+                    ],
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              ),
+            if (now.isNotEmpty && rest.isNotEmpty) ...[
+              const USectionHead('Also today'),
+              card(
+                Column(
+                  children: [
+                    for (var i = 0; i < rest.length; i++) ...[
+                      if (i > 0) Container(height: 1, color: U.line),
+                      URow(
+                        title: rest[i].word,
+                        subtitle: rest[i].meaning,
+                        image: restPics[i],
+                        onTap: () => _push(context, WordDetail(word: rest[i])),
+                      ),
+                    ],
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              ),
+            ],
+            const USectionHead('How to practise'),
+            card(
+              Column(
+                children: [
+                  for (final (n, t, s) in const [
+                    ('1', 'Listen', 'Play the word once and let it settle.'),
+                    ('2', 'Speak on the exhale', 'Say it slowly as the breath leaves.'),
+                    ('3', 'Hold the last sound', 'Let it ring until the breath ends.'),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            alignment: Alignment.center,
+                            decoration: const BoxDecoration(
+                                color: U.chipInk, shape: BoxShape.circle),
+                            child: Text(n,
+                                style: uText(12.5, FontWeight.w700, color: Colors.white)),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(t, style: uText(14.5, FontWeight.w700)),
+                                Text(s,
+                                    style: uText(12.5, FontWeight.w500,
+                                        color: U.muted, height: 1.3)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
             const UNavGap(),
           ],
         ),
@@ -222,6 +379,8 @@ class _UltraLibraryState extends State<UltraLibrary> {
           w.meaning.toLowerCase().contains(q) ||
           w.deva.contains(q);
     }).toList();
+    final lp = UltraPics();
+    final libPics = [for (final w in shown) lp.forWord(w.word)];
 
     return Scaffold(
       key: const ValueKey('ultra-library'),
@@ -268,13 +427,13 @@ class _UltraLibraryState extends State<UltraLibrary> {
                 ),
                 itemBuilder: (_, i) {
                   final w = shown[i];
+                  final pic = libPics[i];
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: UFeatureCard(
-                          image: wordPosterPath(w.word),
-                          word: w.word,
+                          image: pic,
                           radius: 22,
                           primaryLabel: 'Practise',
                           onPrimary: () => _push(context,
@@ -317,7 +476,13 @@ String _priceLabel(String id) {
 }
 
 class UltraStore extends StatefulWidget {
-  const UltraStore({super.key});
+  const UltraStore({super.key, this.initialFilter = 'All', this.pushed = false});
+
+  /// Opens on one collection (Home's Browse collections).
+  final String initialFilter;
+
+  /// Pushed over the shell rather than shown as the Store tab.
+  final bool pushed;
 
   @override
   State<UltraStore> createState() => _UltraStoreState();
@@ -326,7 +491,7 @@ class UltraStore extends StatefulWidget {
 class _UltraStoreState extends State<UltraStore> {
   final _search = TextEditingController();
   String _q = '';
-  String _filter = 'All';
+  late String _filter = widget.initialFilter;
 
   static const _filters = [
     'All',
@@ -387,11 +552,15 @@ class _UltraStoreState extends State<UltraStore> {
           builder: (context, _) {
             final all = wordStoreEntries();
             final shown = all.where(_matches).toList();
+            final sp = UltraPics();
+            final featurePics = [for (final e in all.take(8)) sp.forWord(e.word)];
+            final gridPics = [for (final e in shown) sp.forWord(e.word)];
             return ListView(
               padding: EdgeInsets.zero,
               children: [
                 UTopBar(
-                  title: 'Store',
+                  title: widget.pushed && _filter != 'All' ? _filter : 'Store',
+                  onBack: widget.pushed ? () => Navigator.of(context).maybePop() : null,
                   actions: [
                     URoundIcon(
                       icon: Icons.favorite_border_rounded,
@@ -424,7 +593,7 @@ class _UltraStoreState extends State<UltraStore> {
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
                       itemBuilder: (_, i) => SizedBox(
                         width: 214,
-                        child: _StoreFeatureCard(entry: all[i], onOpen: () => _open(all[i])),
+                        child: _StoreFeatureCard(entry: all[i], pic: featurePics[i], onOpen: () => _open(all[i])),
                       ),
                     ),
                   ),
@@ -467,6 +636,7 @@ class _UltraStoreState extends State<UltraStore> {
                     ),
                     itemBuilder: (_, i) => _StoreGridCard(
                       entry: shown[i],
+                      pic: gridPics[i],
                       onOpen: () => _open(shown[i]),
                     ),
                   ),
@@ -482,21 +652,22 @@ class _UltraStoreState extends State<UltraStore> {
 }
 
 class _StoreFeatureCard extends StatelessWidget {
-  const _StoreFeatureCard({required this.entry, required this.onOpen});
+  const _StoreFeatureCard({required this.entry, required this.pic, required this.onOpen});
   final RmWordEntry entry;
+  final String pic;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final id = 'word:${entry.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
-    final pic = ultraWordPic(entry.word);
     final owned = Entitlements.instance.ownsOrIncluded(id, price: price);
     final inCart = CartBag.instance.inCart(id);
     final item = wordBagItem(name: entry.word, root: entry.root, img: pic, price: price);
     return UFeatureCard(
       image: pic,
-      word: entry.word,
+      title: entry.word,
+      subtitle: entry.root,
       stats: [
         (Icons.sell_outlined, _priceLabel(id)),
         if (entry.root.isNotEmpty) (Icons.public_rounded, entry.root),
@@ -517,15 +688,15 @@ class _StoreFeatureCard extends StatelessWidget {
 }
 
 class _StoreGridCard extends StatelessWidget {
-  const _StoreGridCard({required this.entry, required this.onOpen});
+  const _StoreGridCard({required this.entry, required this.pic, required this.onOpen});
   final RmWordEntry entry;
+  final String pic;
   final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final id = 'word:${entry.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
-    final pic = ultraWordPic(entry.word);
     final owned = Entitlements.instance.ownsOrIncluded(id, price: price);
     final inCart = CartBag.instance.inCart(id);
     final item = wordBagItem(name: entry.word, root: entry.root, img: pic, price: price);
@@ -535,7 +706,6 @@ class _StoreGridCard extends StatelessWidget {
         Expanded(
           child: UFeatureCard(
             image: pic,
-            word: entry.word,
             radius: 22,
             stats: [(Icons.sell_outlined, _priceLabel(id))],
             onTap: onOpen,

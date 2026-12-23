@@ -226,8 +226,8 @@ void main() {
   testWidgets('Settings picker sheet: black check, no sage, closes on outside tap and back',
       (t) async {
     await _pump(t, const AppSettingsScreen());
-    await _scrollTo(t, find.text('Home').first);
-    await t.tap(find.text('Home').first);
+    await _scrollTo(t, find.text('Zen Plus').first);
+    await t.tap(find.text('Zen Plus').first);
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('settings-choice-sheet')), findsOneWidget);
@@ -238,7 +238,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('settings-choice-sheet')), findsNothing);
 
-    await t.tap(find.text('Home').first);
+    await t.tap(find.text('Zen Plus').first);
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('settings-choice-sheet')), findsOneWidget);
