@@ -444,6 +444,8 @@ void main() {
       t.view.physicalSize = Size(w, 844);
       t.view.devicePixelRatio = 1;
       t.platformDispatcher.textScaleFactorTestValue = sc;
+      // A phone's status bar and home bar, as on the reference.
+      t.view.padding = const FakeViewPadding(top: 47, bottom: 34);
       addTearDown(t.view.reset);
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
