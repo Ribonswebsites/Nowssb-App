@@ -73,6 +73,8 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
   final _reminded = <String>{};
   String? _toast;
   String? _toastWho;
+  String? _toastSub;
+  String? _undoId;
 
   @override
   void initState() {
@@ -174,6 +176,8 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
         _tab = 2;
         _toast = 'Invite sent to $code';
         _toastWho = code;
+        _toastSub = 'They accept it in NowssB Earn · Your team';
+        _undoId = null;
       });
       _load();
     }
@@ -190,8 +194,10 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
     final name = _nameOf(i);
     setState(() {
       _reminded.add('${i['id']}');
-      _toast = 'Reminder ready for $name';
+      _toast = 'Reminder ready for ${_first(name)}';
       _toastWho = name;
+      _toastSub = 'Your NowssB link is ready to send';
+      _undoId = '${i['id']}';
     });
   }
 
@@ -222,10 +228,10 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
                 children: [
                   _header(context),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   if (r == null && _error == null)
                     const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: _ink)))
                   else if (r == null)
@@ -234,15 +240,15 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
                     _teamCard(),
                     const SizedBox(height: 12),
                     _salesCard(),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     _Segments(
                       labels: const ['Leg 1', 'Leg 2', 'Invites'],
                       index: _tab,
                       onChanged: (i) => setState(() => _tab = i),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     if (_tab < 2) ..._legView(_tab + 1) else ..._invitesView(),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     _codeCard(),
                   ],
                 ],
@@ -253,13 +259,23 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
             Positioned(
               left: 16,
               right: 16,
-              top: 6,
+              top: 4,
               child: _Toast(
                 key: ValueKey(_toast),
                 title: _toast!,
                 who: _toastWho ?? '',
-                sub: 'They accept it in NowssB Earn · Your team',
-                onDone: () => setState(() => _toast = null),
+                sub: _toastSub ?? 'They accept it in NowssB Earn · Your team',
+                onUndo: _undoId == null
+                    ? null
+                    : () => setState(() {
+                          _reminded.remove(_undoId);
+                          _undoId = null;
+                          _toast = null;
+                        }),
+                onDone: () => setState(() {
+                  _toast = null;
+                  _undoId = null;
+                }),
               ),
             ),
         ]),
@@ -280,7 +296,7 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: uText(19, FontWeight.w600, color: _ink, spacing: -0.3)),
+              style: uText(17, FontWeight.w600, color: _ink, spacing: -0.2)),
         ),
         _MoreMenu(
           onShare: () => shareEarnInvite(context),
@@ -313,10 +329,10 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
       key: const ValueKey('earn-team-card'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text('Team with you', style: uText(18, FontWeight.w600, color: _ink, spacing: -0.2))),
-          Text(count == 1 ? '1 person' : '$count people', style: uText(14.5, FontWeight.w400, color: _muted)),
+          Expanded(child: Text('Team with you', style: uText(15.5, FontWeight.w600, color: _ink, spacing: -0.2))),
+          Text(count == 1 ? '1 person' : '$count people', style: uText(13.5, FontWeight.w400, color: const Color(0xFF7A7A7A))),
         ]),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         CompositedTransformTarget(
           link: _link,
           child: OverlayPortal(
@@ -324,17 +340,18 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
             overlayChildBuilder: (context) => _addOverlay(),
             child: Container(
               key: const ValueKey('earn-team-avatars'),
-              padding: const EdgeInsets.all(5),
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(color: _pill, borderRadius: BorderRadius.circular(999)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const SizedBox(width: 6),
                 for (var i = 0; i < shown.length; i++)
                   Align(
-                    widthFactor: 0.8,
+                    widthFactor: 0.76,
                     child: _Avatar(name: shown[i].name, seed: shown[i].seed, size: 50, ring: true),
                   ),
                 if (more > 0)
                   Align(
-                    widthFactor: 0.8,
+                    widthFactor: 0.76,
                     child: Container(
                       width: 50,
                       height: 50,
@@ -343,25 +360,31 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
                       child: Text('+$more', style: uText(14, FontWeight.w700, color: _ink)),
                     ),
                   ),
-                const SizedBox(width: 6),
-                Semantics(
-                  button: true,
-                  label: _addCtl.isShowing ? 'Close add people' : 'Add people',
-                  child: GestureDetector(
-                    key: const ValueKey('earn-team-add'),
-                    onTap: _toggleAdd,
-                    child: Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))],
+                Align(
+                  alignment: Alignment.centerRight,
+                  widthFactor: 0.84,
+                  child: Semantics(
+                    button: true,
+                    label: _addCtl.isShowing ? 'Close add people' : 'Add people',
+                    child: GestureDetector(
+                      key: const ValueKey('earn-team-add'),
+                      onTap: _toggleAdd,
+                      child: Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(color: Colors.black.withValues(alpha: 0.09), blurRadius: 10, offset: const Offset(-1, 2)),
+                          ],
+                        ),
+                        child: Icon(_addCtl.isShowing ? Icons.close_rounded : Icons.add_rounded, color: _ink, size: _addCtl.isShowing ? 21 : 24),
                       ),
-                      child: Icon(_addCtl.isShowing ? Icons.close_rounded : Icons.add_rounded, color: _ink, size: 24),
                     ),
                   ),
                 ),
+                const SizedBox(width: 6),
               ]),
             ),
           ),
@@ -374,7 +397,7 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
   // or drag outside, or Back, closes it.
   Widget _addOverlay() {
     final w = MediaQuery.sizeOf(context).width;
-    final panelW = (w - 64).clamp(260.0, 360.0);
+    final panelW = (w * 0.82).clamp(264.0, 340.0);
     return Stack(children: [
       Positioned.fill(
         child: GestureDetector(
@@ -388,7 +411,7 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
         link: _link,
         targetAnchor: Alignment.bottomLeft,
         followerAnchor: Alignment.topLeft,
-        offset: const Offset(10, 10),
+        offset: const Offset(10, 12),
         child: Align(
           alignment: Alignment.topLeft,
           child: PopScope(
@@ -414,59 +437,83 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
     final members = _team.where((m) => q.isEmpty || '${m['name']}'.toLowerCase().contains(q)).toList();
     final waiting = _sent.where((i) => '${i['status']}' == 'invited' && (q.isEmpty || _nameOf(i).toLowerCase().contains(q))).toList();
     final first = _firstAppointLevel;
+    final rank = _rank ?? (_appoints.isEmpty ? 'assistant' : _appoints.first);
+    final tight = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(10) > 11.5;
     final rows = <Widget>[
       if (can && !full && code.length >= 3)
         _PersonRow(
           key: const ValueKey('earn-add-code-row'),
           name: code,
-          sub: 'Invite as ${_rankTitle(_rank ?? _appoints.first)}',
-          seed: code.hashCode,
-          trailing: _SmallPill(
-            key: const ValueKey('earn-add-send'),
-            label: _adding ? '…' : 'Add',
-            onTap: _add,
+          subWidget: GestureDetector(
+            key: const ValueKey('earn-add-rank-cycle'),
+            behavior: HitTestBehavior.opaque,
+            onTap: _appoints.length < 2
+                ? null
+                : () {
+                    AppHaptics.selection();
+                    setState(() => _rank = _appoints[(_appoints.indexOf(rank) + 1) % _appoints.length]);
+                  },
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: 'As ${_rankTitle(rank)}'),
+                if (_appoints.length > 1)
+                  const WidgetSpan(
+                      alignment: PlaceholderAlignment.middle, child: Icon(Icons.unfold_more_rounded, size: 14, color: _muted)),
+              ]),
+              maxLines: 2,
+              style: uText(12.5, FontWeight.w400, color: _muted, height: 1.25),
+            ),
           ),
+          seed: code.hashCode,
+          trailing: _PanelPill(key: const ValueKey('earn-add-send'), label: _adding ? '…' : 'Add', onTap: _add),
         ),
       for (final m in members)
         _PersonRow(
           name: '${m['name'] ?? 'Team member'}',
-          sub: 'Leg ${sInt(m['level']) == 2 ? 2 : 1} · ${m['rank'] ?? 'Member'}',
+          sub: tight ? 'Leg ${sInt(m['level']) == 2 ? 2 : 1}' : 'Leg ${sInt(m['level']) == 2 ? 2 : 1} · ${m['rank'] ?? 'Member'}',
           seed: _team.indexOf(m) + 1,
-          trailing: const _Tag(label: 'In team', bg: Color(0x1A1E9E55), fg: _green),
+          trailing: const _PanelPill(label: 'In team', fg: _green, bg: Color(0x1F1E9E55)),
         ),
       for (final i in waiting)
         _PersonRow(
           name: _nameOf(i),
-          sub: 'Invited as ${_rankTitle('${i['rank']}')}',
+          sub: 'Invited ${_ago(DateTime.now().millisecondsSinceEpoch, sInt(i['at']))}'.trim(),
           seed: '${i['id']}'.hashCode,
-          trailing: const _Tag(label: 'Invited', bg: Color(0x1AD9820B), fg: _amber),
+          trailing: _PanelPill(
+            key: ValueKey('earn-add-remind-${i['id']}'),
+            label: _reminded.contains('${i['id']}') ? 'Sent' : 'Remind',
+            onTap: () {
+              _closeAdd();
+              _remind(i);
+            },
+          ),
         ),
     ];
     return ClipRRect(
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
         child: Container(
           key: const ValueKey('earn-add-panel'),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.55),
           decoration: BoxDecoration(
-            color: const Color(0xF2F7F7F7),
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: Colors.white, width: 1.2),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 30, offset: const Offset(0, 12))],
+            color: const Color(0xBDF4F4F4),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 1),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 28, offset: const Offset(0, 14))],
           ),
           child: SingleChildScrollView(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              Text('Add people', style: uText(17, FontWeight.w600, color: _ink, spacing: -0.2)),
-              const SizedBox(height: 10),
+              Text('Add people', style: uText(15.5, FontWeight.w600, color: _ink, spacing: -0.2)),
+              const SizedBox(height: 9),
               Container(
-                height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(color: const Color(0xFFE9E9E9), borderRadius: BorderRadius.circular(999)),
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(color: const Color(0x12000000), borderRadius: BorderRadius.circular(999)),
                 child: Row(children: [
-                  const Icon(Icons.search_rounded, size: 20, color: _muted),
-                  const SizedBox(width: 8),
+                  const Icon(Icons.search_rounded, size: 17, color: _muted),
+                  const SizedBox(width: 7),
                   Expanded(
                     child: TextField(
                       key: const ValueKey('earn-add-search'),
@@ -474,30 +521,20 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
                       textCapitalization: TextCapitalization.characters,
                       onChanged: (_) => setState(() {}),
                       onSubmitted: (_) => _add(),
-                      style: uText(15, FontWeight.w500, color: _ink),
+                      style: uText(14, FontWeight.w500, color: _ink),
+                      cursorColor: _ink,
                       decoration: InputDecoration(
                         isDense: true,
                         border: InputBorder.none,
+                        contentPadding: EdgeInsets.zero,
                         hintText: can ? 'Their NowssB code' : 'Search your team',
-                        hintStyle: uText(15, FontWeight.w400, color: _muted),
+                        hintStyle: uText(14, FontWeight.w400, color: _muted),
                       ),
                     ),
                   ),
                 ]),
               ),
-              if (can && !full && _appoints.length > 1) ...[
-                const SizedBox(height: 10),
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final a in _appoints)
-                    _Choice(
-                      key: ValueKey('earn-add-rank-$a'),
-                      label: _rankTitle(a),
-                      selected: (_rank ?? _appoints.first) == a,
-                      onTap: () => setState(() => _rank = a),
-                    ),
-                ]),
-              ],
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               ...rows,
               if (!can || full) ...[
                 const SizedBox(height: 6),
@@ -505,18 +542,18 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
                   full
                       ? 'Your team is full (${_team.length} of $_teamMax). Reach the next level for more places.'
                       : 'From ${first.title} (${first.words} words sold) you can add people by their code. Until then, share your link.',
-                  style: uText(13.5, FontWeight.w400, color: _muted, height: 1.35),
+                  style: uText(13, FontWeight.w400, color: _muted, height: 1.35),
                 ),
                 const SizedBox(height: 10),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: _SmallPill(key: const ValueKey('earn-add-share'), label: 'Share my link', onTap: () => shareEarnInvite(context)),
+                  child: _PanelPill(key: const ValueKey('earn-add-share'), label: 'Share my link', onTap: () => shareEarnInvite(context)),
                 ),
                 const SizedBox(height: 6),
               ] else if (rows.isEmpty) ...[
                 const SizedBox(height: 8),
                 Text('Type their NowssB code to add them. Nobody pays to join.',
-                    style: uText(13.5, FontWeight.w400, color: _muted, height: 1.35)),
+                    style: uText(13, FontWeight.w400, color: _muted, height: 1.35)),
                 const SizedBox(height: 8),
               ],
             ]),
@@ -537,9 +574,9 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Team word sales', style: uText(18, FontWeight.w600, color: _ink, spacing: -0.2)),
+              Text('Team word sales', style: uText(15.5, FontWeight.w600, color: _ink, spacing: -0.2)),
               const SizedBox(height: 3),
-              Text('Leg 1 pays you ${pct(p[0])} · Leg 2 ${pct(p[1])}', style: uText(14, FontWeight.w400, color: _muted)),
+              Text('Leg 1 pays you ${pct(p[0])} · Leg 2 ${pct(p[1])}', style: uText(13, FontWeight.w400, color: _muted)),
             ]),
           ),
           const SizedBox(width: 8),
@@ -550,17 +587,17 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
               key: const ValueKey('earn-team-share'),
               onTap: () => shareEarnInvite(context),
               child: Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text('Share', style: uText(15, FontWeight.w600, color: _orange)),
+                padding: const EdgeInsets.only(top: 9),
+                child: Text('Share', style: uText(14, FontWeight.w500, color: _orange)),
               ),
             ),
           ),
         ]),
-        const SizedBox(height: 22),
+        const SizedBox(height: 26),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text('Total', style: uText(15, FontWeight.w400, color: _muted)),
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text('Total', style: uText(13.5, FontWeight.w400, color: _muted)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -569,8 +606,8 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
               alignment: Alignment.centerRight,
               child: Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: _fmt(total), style: uText(44, FontWeight.w700, color: _ink, spacing: -1.2)),
-                  TextSpan(text: ' words', style: uText(20, FontWeight.w500, color: _muted)),
+                  TextSpan(text: _fmt(total), style: uText(42, FontWeight.w600, color: _ink, spacing: -1.6, height: 1.0)),
+                  TextSpan(text: ' words', style: uText(20, FontWeight.w600, color: const Color(0xFF9A9A9A), spacing: -0.3)),
                 ]),
                 key: const ValueKey('earn-team-total'),
               ),
@@ -595,27 +632,27 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
         key: ValueKey('earn-leg-$level-split'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: Text(level == 1 ? 'People you added' : 'People they added', style: uText(15, FontWeight.w400, color: _muted))),
-            Text('${legMembers.length} · ${_fmt(words)} words', style: uText(16, FontWeight.w700, color: _ink)),
+            Expanded(child: Text(level == 1 ? 'People you added' : 'People they added', style: uText(13.5, FontWeight.w400, color: const Color(0xFF6E6E6E)))),
+            Text('${legMembers.length} · ${_fmt(words)} words', style: uText(15, FontWeight.w700, color: _ink)),
           ]),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           _SplitBar(parts: [for (final p in parts) (weight: words == 0 ? 1 : p.words, c: p.c)]),
-          const SizedBox(height: 12),
+          const SizedBox(height: 13),
           if (parts.isEmpty)
             Text(level == 1 ? 'No one in Leg 1 yet. Tap + to add people.' : 'No one in Leg 2 yet. It fills when your team adds people.',
-                style: uText(13.5, FontWeight.w400, color: _muted))
+                style: uText(13, FontWeight.w400, color: _muted))
           else
-            Wrap(spacing: 14, runSpacing: 6, children: [
+            Wrap(spacing: 12, runSpacing: 6, children: [
               for (final p in parts)
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 9, height: 9, decoration: BoxDecoration(color: p.c, shape: BoxShape.circle)),
+                  Container(width: 8, height: 8, decoration: BoxDecoration(color: p.c, shape: BoxShape.circle)),
                   const SizedBox(width: 6),
-                  Text(_first(p.name), style: uText(14, FontWeight.w400, color: const Color(0xFF6B6B6B))),
+                  Text(_first(p.name), style: uText(13, FontWeight.w400, color: const Color(0xFF6E6E6E))),
                 ]),
             ]),
         ]),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
       if (level == 1)
         _PersonRow(
           key: const ValueKey('earn-team-you'),
@@ -625,8 +662,9 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
           big: true,
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
             const _Tag(label: 'Leader', icon: Icons.lock_outline_rounded, bg: Color(0xFFF0F0EC), fg: Color(0xFF7A7A7A)),
-            const SizedBox(width: 10),
-            Text(_fmt(myWords), style: uText(17, FontWeight.w700, color: _muted)),
+            const SizedBox(width: 16),
+            Text(_fmt(myWords), style: uText(15.5, FontWeight.w700, color: const Color(0xFF8E8E8E))),
+            const SizedBox(width: 2),
           ]),
         ),
       for (final m in legMembers)
@@ -655,22 +693,22 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
         key: const ValueKey('earn-invites-card'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Expanded(child: Text('Joined', style: uText(15, FontWeight.w400, color: const Color(0xFF6B6B6B)))),
-            Text('$joined of ${sent.length} joined', style: uText(15, FontWeight.w500, color: _green)),
+            Expanded(child: Text('Joined', style: uText(13.5, FontWeight.w400, color: const Color(0xFF6E6E6E)))),
+            Text('$joined of ${sent.length} joined', style: uText(14, FontWeight.w500, color: _green)),
           ]),
-          const SizedBox(height: 10),
-          Text.rich(TextSpan(children: [
-            TextSpan(text: '$joined', style: uText(44, FontWeight.w700, color: _ink, spacing: -1.2)),
-            TextSpan(text: '  of ${sent.length} invited', style: uText(17, FontWeight.w500, color: _muted)),
-          ])),
           const SizedBox(height: 14),
+          Text.rich(TextSpan(children: [
+            TextSpan(text: '$joined', style: uText(44, FontWeight.w600, color: _ink, spacing: -1.6, height: 1.0)),
+            TextSpan(text: '  of ${sent.length} invited', style: uText(15, FontWeight.w500, color: const Color(0xFF8E8E8E))),
+          ])),
+          const SizedBox(height: 20),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: SizedBox(
-              height: 8,
+              height: 10,
               child: LinearProgressIndicator(
                 value: sent.isEmpty ? 0 : joined / sent.length,
-                backgroundColor: const Color(0xFFE9E9E5),
+                backgroundColor: const Color(0xFFEAEAE4),
                 valueColor: const AlwaysStoppedAnimation(_orange),
               ),
             ),
@@ -679,11 +717,11 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
           Row(children: [
             for (var i = 0; i < sent.length && i < 4; i++)
               Align(
-                widthFactor: 0.82,
+                widthFactor: 0.78,
                 child: _Avatar(
                   name: _nameOf(sent[i]),
                   seed: '${sent[i]['id']}'.hashCode,
-                  size: 46,
+                  size: 42,
                   ring: true,
                   badge: '${sent[i]['status']}' == 'accepted' ? _green : ('${sent[i]['status']}' == 'invited' ? _amber : const Color(0xFFB4B4B4)),
                   badgeIcon: '${sent[i]['status']}' == 'accepted'
@@ -691,7 +729,7 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
                       : ('${sent[i]['status']}' == 'invited' ? Icons.schedule_rounded : Icons.close_rounded),
                 ),
               ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(
                 sent.isEmpty
@@ -701,13 +739,13 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
                         : 'Waiting on ${pending.map(_nameOf).map(_first).take(2).join(', ')}${pending.length > 2 ? ' +${pending.length - 2}' : ''}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: uText(14.5, FontWeight.w400, color: const Color(0xFF7A7A7A)),
+                style: uText(13.5, FontWeight.w400, color: const Color(0xFF8A8A8A)),
               ),
             ),
           ]),
         ]),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
       for (final i in _incoming)
         _PersonRow(
           key: ValueKey('earn-incoming-${i['id']}'),
@@ -738,7 +776,7 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
-                    child: Text(_rankTitle('${i['rank']}'), style: uText(14, FontWeight.w600, color: _ink)),
+                    child: Text(_rankTitle('${i['rank']}'), style: uText(14.5, FontWeight.w700, color: _ink)),
                   ),
                 ),
         ),
@@ -762,21 +800,21 @@ class _EarnTeamPageState extends State<EarnTeamPage> {
               behavior: HitTestBehavior.opaque,
               onTap: _copyCode,
               child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 12, 18, 12),
+                padding: const EdgeInsets.fromLTRB(12, 11, 16, 11),
                 decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22)),
                 child: Row(children: [
-                  const _Avatar(name: 'You', seed: 0, size: 44, ring: true),
+                  const _Avatar(name: 'You', seed: 0, size: 40, ring: true),
                   const SizedBox(width: 12),
                   Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(code.isEmpty ? 'Your code · being made' : 'Your code · $code',
-                          maxLines: 1, style: uText(16, FontWeight.w500, color: const Color(0xFF6B6B6B))),
+                          maxLines: 1, style: uText(15, FontWeight.w500, color: const Color(0xFF6E6E6E))),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('Copy', style: uText(16, FontWeight.w600, color: _muted)),
+                  Text('Copy', style: uText(15.5, FontWeight.w600, color: const Color(0xFF8E8E8E))),
                 ]),
               ),
             ),
@@ -815,8 +853,8 @@ class _Card extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(24)),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22)),
         child: child,
       );
 }
@@ -839,63 +877,151 @@ class _RoundBtn extends StatelessWidget {
               AppHaptics.selection();
               onTap();
             },
-            child: SizedBox(width: 46, height: 46, child: Icon(icon, color: _ink, size: 26)),
+            child: SizedBox(width: 40, height: 40, child: Icon(icon, color: _ink, size: 24)),
           ),
         ),
       );
 }
 
-class _MoreMenu extends StatelessWidget {
+/// The round ⋯ button and its frosted menu (slide 2): grey filled icons,
+/// one line each, closes on an outside tap, a swipe or Back.
+class _MoreMenu extends StatefulWidget {
   const _MoreMenu({required this.onShare, required this.onCopy, required this.onAdd, required this.onRefresh});
   final VoidCallback onShare;
   final VoidCallback onCopy;
   final VoidCallback onAdd;
   final VoidCallback onRefresh;
+  @override
+  State<_MoreMenu> createState() => _MoreMenuState();
+}
+
+class _MoreMenuState extends State<_MoreMenu> {
+  final _ctl = OverlayPortalController();
+  final _link = LayerLink();
+
+  void _close() {
+    if (_ctl.isShowing) setState(_ctl.hide);
+  }
+
+  void _pick(VoidCallback f) {
+    AppHaptics.selection();
+    _close();
+    f();
+  }
 
   @override
   Widget build(BuildContext context) {
-    PopupMenuItem<int> item(int v, IconData icon, String label) => PopupMenuItem<int>(
-          value: v,
-          height: 44,
-          child: Row(children: [
-            Icon(icon, size: 19, color: _ink),
-            const SizedBox(width: 12),
-            Text(label, style: uText(15, FontWeight.w500, color: _ink)),
-          ]),
+    Widget item(String key, IconData icon, String label, VoidCallback f) => Semantics(
+          button: true,
+          label: label,
+          child: GestureDetector(
+            key: ValueKey('earn-more-$key'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _pick(f),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              child: Row(children: [
+                Icon(icon, size: 21, color: const Color(0xFF5E5E5E)),
+                const SizedBox(width: 14),
+                Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(15.5, FontWeight.w400, color: _ink))),
+              ]),
+            ),
+          ),
         );
-    return PopupMenuButton<int>(
-      key: const ValueKey('earn-team-more'),
-      tooltip: 'More',
-      color: Colors.white,
-      elevation: 10,
-      shadowColor: const Color(0x33000000),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      offset: const Offset(0, 54),
-      onSelected: (v) => switch (v) {
-        0 => onAdd(),
-        1 => onShare(),
-        2 => onCopy(),
-        _ => onRefresh(),
-      },
-      itemBuilder: (_) => [
-        item(0, Icons.person_add_alt_1_outlined, 'Add people'),
-        item(1, Icons.ios_share_rounded, 'Share my link'),
-        item(2, Icons.copy_rounded, 'Copy my code'),
-        item(3, Icons.refresh_rounded, 'Refresh team'),
-      ],
-      child: Container(
-        width: 46,
-        height: 46,
-        decoration: const BoxDecoration(color: Color(0xFFF2F2F2), shape: BoxShape.circle),
-        child: const Icon(Icons.more_horiz_rounded, color: _ink, size: 24),
+    return CompositedTransformTarget(
+      link: _link,
+      child: OverlayPortal(
+        controller: _ctl,
+        overlayChildBuilder: (context) => Stack(children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _close,
+              onVerticalDragStart: (_) => _close(),
+            ),
+          ),
+          CompositedTransformFollower(
+            link: _link,
+            targetAnchor: Alignment.bottomRight,
+            followerAnchor: Alignment.topRight,
+            offset: const Offset(0, 10),
+            child: Align(
+              alignment: Alignment.topRight,
+              child: PopScope(
+                canPop: false,
+                onPopInvokedWithResult: (didPop, _) {
+                  if (!didPop) _close();
+                },
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: SizedBox(
+                    width: 214,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                        child: Container(
+                          key: const ValueKey('earn-more-menu'),
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xC4F7F7F7),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 28, offset: const Offset(0, 14))],
+                          ),
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            item('add', Icons.person_add_alt_1_rounded, 'Add people', widget.onAdd),
+                            item('share', Icons.send_rounded, 'Share my link', widget.onShare),
+                            item('copy', Icons.content_copy_rounded, 'Copy my code', widget.onCopy),
+                            const Divider(height: 10, thickness: 0.8, color: Color(0x22000000)),
+                            item('refresh', Icons.refresh_rounded, 'Refresh team', widget.onRefresh),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ]),
+        child: Semantics(
+          button: true,
+          label: 'More',
+          child: GestureDetector(
+            key: const ValueKey('earn-team-more'),
+            onTap: () {
+              AppHaptics.selection();
+              setState(() => _ctl.isShowing ? _ctl.hide() : _ctl.show());
+            },
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(color: Color(0xFFF2F2F2), shape: BoxShape.circle),
+              child: const Icon(Icons.more_horiz_rounded, color: _ink, size: 22),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
+/// One tone per person everywhere on the page (team pill, rows, invites,
+/// panel, banner): picked from the name, "You" always the first tone.
+Color _toneFor(String name) {
+  if (name == 'You') return _avatarTones[0];
+  var h = 0;
+  for (final c in name.trim().toLowerCase().codeUnits) {
+    h = (h * 31 + c) & 0x7fffffff;
+  }
+  return _avatarTones[1 + h % (_avatarTones.length - 1)];
+}
+
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.name, required this.seed, required this.size, this.ring = false, this.badge, this.badgeIcon});
   final String name;
+  // Kept for call sites; the tone comes from the name so a person looks the same everywhere.
   final int seed;
   final double size;
   final bool ring;
@@ -904,7 +1030,7 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = _avatarTones[seed.abs() % _avatarTones.length];
+    final tone = _toneFor(name);
     final you = name == 'You';
     final initials = you ? 'You' : name.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).take(2).map((s) => s[0].toUpperCase()).join();
     final circle = Container(
@@ -916,12 +1042,12 @@ class _Avatar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color.lerp(tone, Colors.white, 0.25)!, tone],
+          colors: [Color.lerp(tone, Colors.white, 0.3)!, tone],
         ),
         border: ring ? Border.all(color: Colors.white, width: 2.5) : null,
       ),
       child: Text(initials.isEmpty ? '•' : initials,
-          maxLines: 1, textScaler: TextScaler.noScaling, style: uText(you ? size * 0.28 : size * 0.36, FontWeight.w700, color: const Color(0xFF2A2420))),
+          maxLines: 1, textScaler: TextScaler.noScaling, style: uText(you ? size * 0.26 : size * 0.3, FontWeight.w600, color: const Color(0xFF2A2420))),
     );
     if (badge == null) return circle;
     return SizedBox(
@@ -933,10 +1059,10 @@ class _Avatar extends StatelessWidget {
           right: 0,
           bottom: 0,
           child: Container(
-            width: size * 0.42,
-            height: size * 0.42,
+            width: size * 0.4,
+            height: size * 0.4,
             decoration: BoxDecoration(color: badge, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
-            child: Icon(badgeIcon, size: size * 0.24, color: Colors.white),
+            child: Icon(badgeIcon, size: size * 0.22, color: Colors.white),
           ),
         ),
       ]),
@@ -957,15 +1083,17 @@ class _PersonRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tight = MediaQuery.sizeOf(context).width < 380 || MediaQuery.textScalerOf(context).scale(10) > 11.5;
     return Padding(
-        padding: EdgeInsets.symmetric(vertical: big ? 9 : 7, horizontal: big && !tight ? 4 : 0),
+        padding: EdgeInsets.symmetric(vertical: big ? 10 : 7, horizontal: big && !tight ? 6 : 0),
         child: Row(children: [
-          _Avatar(name: name, seed: seed, size: big && !tight ? 54 : 44),
-          SizedBox(width: big && !tight ? 16 : 10),
+          _Avatar(name: name, seed: seed, size: big ? 40 : 34),
+          SizedBox(width: big ? 14 : 11),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: uText(big ? 17.5 : 16.5, FontWeight.w500, color: _ink, height: 1.2)),
-              const SizedBox(height: 2),
-              subWidget ?? Text(sub ?? '', maxLines: tight ? 3 : 2, overflow: TextOverflow.ellipsis, style: uText(14, FontWeight.w400, color: _muted, height: 1.25)),
+              Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: uText(big ? 15.5 : 15, FontWeight.w500, color: _ink, height: 1.2)),
+              const SizedBox(height: 3),
+              subWidget ??
+                  Text(sub ?? '',
+                      maxLines: tight ? 3 : 2, overflow: TextOverflow.ellipsis, style: uText(big ? 13 : 12.5, FontWeight.w400, color: _muted, height: 1.25)),
             ]),
           ),
           const SizedBox(width: 8),
@@ -989,27 +1117,32 @@ class _StatusLine extends StatelessWidget {
     };
     return Text.rich(
       TextSpan(children: [
-        WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(icon, size: 15, color: color)),
-        TextSpan(text: ' $label', style: uText(14, FontWeight.w600, color: color)),
-        if (ago.isNotEmpty) TextSpan(text: '  $ago', style: uText(14, FontWeight.w400, color: _muted)),
+        WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(icon, size: 13, color: color)),
+        TextSpan(text: ' $label', style: uText(13, FontWeight.w600, color: color)),
+        if (ago.isNotEmpty) TextSpan(text: '  $ago', style: uText(13, FontWeight.w400, color: _muted)),
       ]),
       maxLines: 2,
     );
   }
 }
 
+/// Right-hand words pill on a member row: one line, bold number, grey unit.
 class _AmountPill extends StatelessWidget {
   const _AmountPill({required this.words});
   final int words;
   @override
   Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minWidth: 58),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(color: const Color(0xFFF2F2EE), borderRadius: BorderRadius.circular(16)),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_fmt(words), maxLines: 1, style: uText(17, FontWeight.w700, color: _ink, height: 1.1)),
-          Text('words', maxLines: 1, style: uText(11.5, FontWeight.w500, color: _muted, height: 1.1)),
-        ]),
+        constraints: const BoxConstraints(minHeight: 37),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(color: const Color(0xFFF2F2EE), borderRadius: BorderRadius.circular(15)),
+        child: Text.rich(
+          TextSpan(children: [
+            TextSpan(text: _fmt(words), style: uText(15.5, FontWeight.w700, color: _ink, spacing: -0.2)),
+            TextSpan(text: ' words', style: uText(12.5, FontWeight.w600, color: const Color(0xFF9A9A9A))),
+          ]),
+          maxLines: 1,
+        ),
       );
 }
 
@@ -1021,13 +1154,44 @@ class _Tag extends StatelessWidget {
   final IconData? icon;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
-          Text(label, style: uText(13, FontWeight.w600, color: fg)),
+          if (icon != null) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 5)],
+          Text(label, style: uText(12.5, FontWeight.w500, color: fg)),
         ]),
       );
+}
+
+/// The crisp pills inside the Add people panel ("Remove" / "Add" in the
+/// reference): grey by default, or tinted for a state.
+class _PanelPill extends StatelessWidget {
+  const _PanelPill({super.key, required this.label, this.onTap, this.fg = _ink, this.bg = const Color(0x14000000)});
+  final String label;
+  final VoidCallback? onTap;
+  final Color fg;
+  final Color bg;
+  @override
+  Widget build(BuildContext context) {
+    final pill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      child: Text(label, maxLines: 1, style: uText(13.5, FontWeight.w500, color: fg)),
+    );
+    if (onTap == null) return pill;
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          AppHaptics.selection();
+          onTap!();
+        },
+        child: pill,
+      ),
+    );
+  }
 }
 
 class _SmallPill extends StatelessWidget {
@@ -1049,10 +1213,10 @@ class _SmallPill extends StatelessWidget {
               onTap();
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 9),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, size: 16, color: _ink), const SizedBox(width: 5)],
-                Text(label, style: uText(14.5, FontWeight.w600, color: _ink)),
+                if (icon != null) ...[Icon(icon, size: 16, color: _ink), const SizedBox(width: 7)],
+                Text(label, style: uText(14, FontWeight.w600, color: _ink)),
               ]),
             ),
           ),
@@ -1079,36 +1243,12 @@ class _BlackPill extends StatelessWidget {
               onTap();
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, size: 17, color: Colors.white), const SizedBox(width: 6)],
-                Text(label, style: uText(14.5, FontWeight.w600, color: Colors.white)),
+                if (icon != null) ...[Icon(icon, size: 16, color: Colors.white), const SizedBox(width: 7)],
+                Text(label, style: uText(14, FontWeight.w600, color: Colors.white)),
               ]),
             ),
-          ),
-        ),
-      );
-}
-
-class _Choice extends StatelessWidget {
-  const _Choice({super.key, required this.label, required this.selected, required this.onTap});
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        selected: selected,
-        label: label,
-        child: GestureDetector(
-          onTap: () {
-            AppHaptics.selection();
-            onTap();
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(color: selected ? _ink : const Color(0xFFE9E9E9), borderRadius: BorderRadius.circular(999)),
-            child: Text(label, style: uText(13, FontWeight.w600, color: selected ? Colors.white : _ink)),
           ),
         ),
       );
@@ -1122,7 +1262,7 @@ class _Segments extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         key: const ValueKey('earn-team-tabs'),
-        padding: const EdgeInsets.all(5),
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(color: const Color(0xFFEFEFEF), borderRadius: BorderRadius.circular(999)),
         child: Row(children: [
           for (var i = 0; i < labels.length; i++)
@@ -1140,16 +1280,17 @@ class _Segments extends StatelessWidget {
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    height: 46,
+                    constraints: const BoxConstraints(minHeight: 34),
+                    padding: const EdgeInsets.symmetric(vertical: 6),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: i == index ? Colors.white : Colors.transparent,
                       borderRadius: BorderRadius.circular(999),
-                      boxShadow: i == index ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))] : null,
+                      boxShadow: i == index ? [BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 6, offset: const Offset(0, 2))] : null,
                     ),
                     child: Text(labels[i],
                         maxLines: 1,
-                        style: uText(15.5, i == index ? FontWeight.w600 : FontWeight.w400, color: i == index ? _ink : const Color(0xFF6B6B6B))),
+                        style: uText(14, i == index ? FontWeight.w600 : FontWeight.w400, color: i == index ? _ink : const Color(0xFF707070))),
                   ),
                 ),
               ),
@@ -1164,14 +1305,14 @@ class _SplitBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (parts.isEmpty) {
-      return Container(height: 9, decoration: BoxDecoration(color: const Color(0xFFE2E2E0), borderRadius: BorderRadius.circular(999)));
+      return Container(height: 10, decoration: BoxDecoration(color: const Color(0xFFE2E2E0), borderRadius: BorderRadius.circular(999)));
     }
     return Row(children: [
       for (var i = 0; i < parts.length; i++) ...[
-        if (i > 0) const SizedBox(width: 4),
+        if (i > 0) const SizedBox(width: 3),
         Expanded(
           flex: parts[i].weight <= 0 ? 1 : parts[i].weight,
-          child: Container(height: 9, decoration: BoxDecoration(color: parts[i].c, borderRadius: BorderRadius.circular(999))),
+          child: Container(height: 10, decoration: BoxDecoration(color: parts[i].c, borderRadius: BorderRadius.circular(999))),
         ),
       ],
     ]);
@@ -1179,13 +1320,14 @@ class _SplitBar extends StatelessWidget {
 }
 
 /// The frosted banner that drops over the header (slide 4's "Reminder
-/// sent to Hannah"); it leaves on its own, on a tap or on a swipe.
+/// sent to Hannah · Undo"); it leaves on its own, on a tap or on a swipe.
 class _Toast extends StatefulWidget {
-  const _Toast({super.key, required this.title, required this.who, required this.sub, required this.onDone});
+  const _Toast({super.key, required this.title, required this.who, required this.sub, required this.onDone, this.onUndo});
   final String title;
   final String who;
   final String sub;
   final VoidCallback onDone;
+  final VoidCallback? onUndo;
   @override
   State<_Toast> createState() => _ToastState();
 }
@@ -1204,31 +1346,32 @@ class _ToastState extends State<_Toast> {
         onTap: widget.onDone,
         onVerticalDragEnd: (_) => widget.onDone(),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(24),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: Container(
               key: const ValueKey('earn-team-toast'),
-              padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+              padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
               decoration: BoxDecoration(
-                color: const Color(0xF2FFFFFF),
-                borderRadius: BorderRadius.circular(26),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 24, offset: const Offset(0, 8))],
+                color: const Color(0xE6FFFFFF),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: Colors.white),
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8))],
               ),
-              child: Row(children: [
+              child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 SizedBox(
-                  width: 50,
-                  height: 50,
+                  width: 48,
+                  height: 48,
                   child: Stack(children: [
-                    _Avatar(name: widget.who, seed: widget.who.hashCode, size: 46),
+                    _Avatar(name: widget.who, seed: 0, size: 44, ring: true),
                     Positioned(
                       right: 0,
                       bottom: 0,
                       child: Container(
-                        width: 20,
-                        height: 20,
+                        width: 19,
+                        height: 19,
                         decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(6), border: Border.all(color: Colors.white, width: 1.5)),
-                        child: const Icon(Icons.notifications_rounded, size: 12, color: Colors.white),
+                        child: const Icon(Icons.notifications_rounded, size: 11, color: Colors.white),
                       ),
                     ),
                   ]),
@@ -1236,11 +1379,30 @@ class _ToastState extends State<_Toast> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(16, FontWeight.w600, color: _ink)),
+                    Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(15, FontWeight.w600, color: _ink)),
                     const SizedBox(height: 2),
-                    Text(widget.sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: uText(13.5, FontWeight.w400, color: _muted)),
+                    Text(widget.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(13, FontWeight.w400, color: _muted)),
                   ]),
                 ),
+                if (widget.onUndo != null) ...[
+                  const SizedBox(width: 10),
+                  Semantics(
+                    button: true,
+                    label: 'Undo',
+                    child: GestureDetector(
+                      key: const ValueKey('earn-team-toast-undo'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        AppHaptics.selection();
+                        widget.onUndo!();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text('Undo', style: uText(15, FontWeight.w600, color: _orange)),
+                      ),
+                    ),
+                  ),
+                ],
               ]),
             ),
           ),

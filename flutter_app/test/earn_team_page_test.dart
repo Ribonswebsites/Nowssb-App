@@ -22,7 +22,7 @@ import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
 
-const _out = String.fromEnvironment('TEAM_SHOTS');
+const _out = String.fromEnvironment('TEAM_SHOTS', defaultValue: String.fromEnvironment('SHOTS'));
 final _key = GlobalKey();
 final _calls = <String, Map<String, dynamic>>{};
 
@@ -190,12 +190,15 @@ void main() {
     expect(find.byKey(const ValueKey('earn-add-panel')), findsOneWidget);
     expect(find.text('Add people'), findsOneWidget);
     expect(find.text('In team'), findsNWidgets(4));
-    expect(find.text('Invited'), findsOneWidget);
+    expect(find.byKey(const ValueKey('earn-add-remind-x3')), findsOneWidget);
     await _shot(t, 'team_add_people');
     await t.enterText(find.byKey(const ValueKey('earn-add-search')), 'rk77q');
     await _settle(t);
     expect(find.text('RK77Q'), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('earn-add-rank-officer')));
+    expect(find.textContaining('As Assistant Officer'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('earn-add-rank-cycle')));
+    await _settle(t);
+    expect(find.textContaining('As Officer'), findsOneWidget);
     await _settle(t);
     await _shot(t, 'team_add_by_code');
     await t.tap(find.byKey(const ValueKey('earn-add-send')));
@@ -228,9 +231,33 @@ void main() {
     await _settle(t, 6);
     expect(shared, contains('SAAAU4938'));
     expect(find.text('Sent'), findsOneWidget);
-    expect(find.text('Reminder ready for Priya Shah'), findsOneWidget);
+    expect(find.text('Reminder ready for Priya'), findsOneWidget);
     await _shot(t, 'team_invites_reminded');
+    // Undo on the banner puts the Remind pill back.
+    await t.tap(find.byKey(const ValueKey('earn-team-toast-undo')));
+    await _settle(t, 4);
+    expect(find.text('Remind'), findsOneWidget);
+    expect(find.byKey(const ValueKey('earn-team-toast')), findsNothing);
     await _settle(t, 35);
+  });
+
+  testWidgets('more menu: frosted, closes on outside tap', (t) async {
+    _fake(_summary());
+    await _mount(t, const EarnTeamPage());
+    await t.tap(find.byKey(const ValueKey('earn-team-more')));
+    await _settle(t);
+    expect(find.byKey(const ValueKey('earn-more-menu')), findsOneWidget);
+    expect(find.text('Share my link'), findsOneWidget);
+    await _shot(t, 'team_more_menu');
+    await t.tapAt(const Offset(195, 1300));
+    await _settle(t);
+    expect(find.byKey(const ValueKey('earn-more-menu')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('earn-team-more')));
+    await _settle(t);
+    await t.tap(find.byKey(const ValueKey('earn-more-add')));
+    await _settle(t);
+    expect(find.byKey(const ValueKey('earn-more-menu')), findsNothing);
+    expect(find.byKey(const ValueKey('earn-add-panel')), findsOneWidget);
   });
 
   testWidgets('not yet able to add: note + share', (t) async {
