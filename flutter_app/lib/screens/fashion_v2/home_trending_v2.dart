@@ -131,13 +131,20 @@ class _StatusBar extends StatelessWidget {
         ? 'Upgrade'
         : '${tier[0].toUpperCase()}${tier.substring(1)}';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 4, 2, 14),
+      padding: const EdgeInsets.fromLTRB(2, 4, 2, 12),
       child: Row(
         children: [
           GestureDetector(
             key: const ValueKey('f2-home-menu'),
             onTap: onMenu,
-            child: const T2BrandAvatar(size: 40),
+            child: ClipOval(
+              child: Image.asset(
+                kTrendV2Story1,
+                fit: BoxFit.cover,
+                width: 40,
+                height: 40,
+              ),
+            ),
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -183,9 +190,9 @@ class _Stories extends StatelessWidget {
         ? const ['Aarogya', 'Prana', 'Shakti', 'Ananda']
         : words.map((w) => w.word).toList();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 14),
       child: SizedBox(
-        height: 114,
+        height: 116,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
@@ -274,24 +281,27 @@ class _StoryOval extends StatelessWidget {
                               height: 84,
                             ),
                     ),
-                    // Overlapping bottom circular avatar badge (exact DgnJNzVGDZZ slide 0)
+                    // Crisp round bottom circular avatar badge with 2px solid white ring (exact DgnJNzVGDZZ slide 0)
                     Positioned(
-                      bottom: 0,
+                      bottom: 3,
                       child: Container(
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
+                        width: 28,
+                        height: 28,
+                        padding: const EdgeInsets.all(2),
+                        decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.white,
-                          border: Border.all(color: Colors.white, width: 2),
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(color: Color(0x26000000), blurRadius: 6, offset: Offset(0, 2)),
                           ],
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Image.asset(
-                          isAdd ? kTrendV2Logo : (badgePhoto ?? kTrendV2Story1),
-                          fit: BoxFit.cover,
+                        child: ClipOval(
+                          child: Image.asset(
+                            isAdd ? kTrendV2Story1 : (badgePhoto ?? kTrendV2Story1),
+                            fit: BoxFit.cover,
+                            width: 24,
+                            height: 24,
+                          ),
                         ),
                       ),
                     ),
@@ -715,7 +725,14 @@ class _TrendingCardState extends State<_TrendingCard> {
           // Author header row (exact DgnJNzVGDZZ slide 0: avatar + title + orange pill + menu)
           Row(
             children: [
-              const T2BrandAvatar(size: 40),
+              ClipOval(
+                child: Image.asset(
+                  kTrendV2HomeHero,
+                  fit: BoxFit.cover,
+                  width: 40,
+                  height: 40,
+                ),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -753,55 +770,47 @@ class _TrendingCardState extends State<_TrendingCard> {
                           fit: BoxFit.cover,
                           alignment: const Alignment(0, -0.2),
                         ),
-                        // Bottom translucent dark gradient scrim over lower 35% of photo
-                        const Positioned.fill(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [Color(0x00000000), Color(0x14000000), Color(0xC4101318)],
-                                stops: [0.0, 0.54, 1.0],
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Top-left real BackdropFilter frosted glass pill + overlapping mini avatars
+                        // Top-left genuine translucent frosted-glass pill + overlapping mini avatars
                         Positioned(
                           left: 12,
                           top: 12,
                           child: T2GlassPill(
                             '1.2k',
                             icon: Icons.visibility_outlined,
+                            frosted: true,
                             trailing: SizedBox(
-                              width: 32,
-                              height: 20,
+                              width: 34,
+                              height: 21,
                               child: Stack(
                                 children: [
                                   Positioned(
                                     left: 0,
                                     child: Container(
-                                      width: 20,
-                                      height: 20,
-                                      decoration: BoxDecoration(
+                                      width: 21,
+                                      height: 21,
+                                      padding: const EdgeInsets.all(1.5),
+                                      decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
-                                        border: Border.all(color: Colors.white, width: 1.4),
+                                        color: Colors.white,
                                       ),
-                                      clipBehavior: Clip.antiAlias,
-                                      child: Image.asset(kTrendV2Story1, fit: BoxFit.cover),
+                                      child: ClipOval(
+                                        child: Image.asset(kTrendV2Story1, fit: BoxFit.cover, width: 18, height: 18),
+                                      ),
                                     ),
                                   ),
                                   Positioned(
-                                    left: 12,
+                                    left: 13,
                                     child: Container(
-                                      width: 20,
-                                      height: 20,
-                                      decoration: BoxDecoration(
+                                      width: 21,
+                                      height: 21,
+                                      padding: const EdgeInsets.all(1.5),
+                                      decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
-                                        border: Border.all(color: Colors.white, width: 1.4),
+                                        color: Colors.white,
                                       ),
-                                      clipBehavior: Clip.antiAlias,
-                                      child: Image.asset(kTrendV2Rec1, fit: BoxFit.cover),
+                                      child: ClipOval(
+                                        child: Image.asset(kTrendV2Rec1, fit: BoxFit.cover, width: 18, height: 18),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -809,36 +818,60 @@ class _TrendingCardState extends State<_TrendingCard> {
                             ),
                           ),
                         ),
-                        // Top-right mini rounded square map thumbnail (exact DgnJNzVGDZZ slide 0)
+                        // Top-right mini rounded square map thumbnail with translucent frosted white border
                         Positioned(
                           right: 12,
                           top: 12,
                           child: Container(
                             width: 62,
                             height: 52,
+                            padding: const EdgeInsets.all(2.2),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.white, width: 2.2),
+                              color: Colors.white.withOpacity(0.75),
                               boxShadow: const [
-                                BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4)),
+                                BoxShadow(color: Color(0x2E000000), blurRadius: 12, offset: Offset(0, 4)),
                               ],
                             ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Image.asset(kTrendV2LibraryMap, fit: BoxFit.cover),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(11.8),
+                              child: Image.asset(kTrendV2LibraryMap, fit: BoxFit.cover),
+                            ),
                           ),
                         ),
-                        // 4-column crisp white bottom stats bar over dark gradient scrim
+                        // Real BackdropFilter frosted-glass bottom stats strip (exact cyclist reference)
                         Positioned(
-                          left: 14,
-                          right: 14,
-                          bottom: 12,
-                          child: Row(
-                            children: [
-                              Expanded(child: _FeedStat('Word', word.isEmpty ? 'MANAT' : word.toUpperCase())),
-                              const Expanded(child: _FeedStat('Length', '2 min')),
-                              Expanded(child: _FeedStat('Library', '$total')),
-                              Expanded(child: _FeedStat('Price', t2PriceLabel(id))),
-                            ],
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: ClipRect(
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                              child: Container(
+                                padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.black.withOpacity(0.18),
+                                      Colors.black.withOpacity(0.38),
+                                    ],
+                                  ),
+                                  border: Border(
+                                    top: BorderSide(color: Colors.white.withOpacity(0.22), width: 0.8),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: _FeedStat('Word', word.isEmpty ? 'MANAT' : word.toUpperCase())),
+                                    const Expanded(child: _FeedStat('Length', '2 min')),
+                                    Expanded(child: _FeedStat('Library', '$total')),
+                                    Expanded(child: _FeedStat('Price', t2PriceLabel(id))),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],

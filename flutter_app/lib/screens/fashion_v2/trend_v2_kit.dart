@@ -234,9 +234,9 @@ class T2OrangePill extends StatelessWidget {
             gradient: T2.orangeGrad,
             boxShadow: const [
               BoxShadow(
-                color: Color(0x4DF0730D),
-                blurRadius: 14,
-                offset: Offset(0, 4),
+                color: Color(0x59FF7A1A),
+                blurRadius: 16,
+                offset: Offset(0, 5),
               ),
             ],
           ),
@@ -1108,6 +1108,7 @@ class T2GlassPill extends StatelessWidget {
     this.icon,
     this.overPhoto = false,
     this.light = false,
+    this.frosted = false,
     this.trailing,
   });
 
@@ -1115,35 +1116,43 @@ class T2GlassPill extends StatelessWidget {
   final IconData? icon;
   final bool overPhoto;
   final bool light;
+  final bool frosted;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
+    final sigma = frosted ? 16.0 : (overPhoto ? 14.0 : 12.0);
     final bg = light
         ? const Color(0xEBFFFFFF)
-        : overPhoto
+        : frosted
             ? const Color(0x52FFFFFF)
-            : const Color(0xB8FFFFFF);
+            : overPhoto
+                ? const Color(0x47FFFFFF)
+                : const Color(0xB8FFFFFF);
     final border = light
         ? const Color(0x40FFFFFF)
-        : overPhoto
-            ? const Color(0x66FFFFFF)
-            : const Color(0xD9FFFFFF);
-    final fg = overPhoto && !light ? Colors.white : const Color(0xFF18181B);
+        : frosted
+            ? const Color(0x73FFFFFF)
+            : overPhoto
+                ? const Color(0x66FFFFFF)
+                : const Color(0xD9FFFFFF);
+    final fg = overPhoto && !light && !frosted ? Colors.white : const Color(0xFF18181B);
     final iconColor = icon == Icons.star_rounded
         ? const Color(0xFFFF981A)
-        : (overPhoto && !light ? Colors.white : T2.orange);
+        : (frosted
+            ? const Color(0xFF18181B)
+            : (overPhoto && !light ? Colors.white : T2.orange));
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5.5),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             color: bg,
-            border: Border.all(color: border, width: 0.9),
+            border: Border.all(color: border, width: 1.0),
             boxShadow: const [
               BoxShadow(color: Color(0x14000000), blurRadius: 8, offset: Offset(0, 2)),
             ],
@@ -1274,51 +1283,47 @@ class TrendV2BottomDock extends StatelessWidget {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-      child: SafeArea(
-        top: false,
-        child: Container(
-          height: 66,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(34),
-            boxShadow: const [
-              BoxShadow(color: Color(0x3D000000), blurRadius: 24, offset: Offset(0, 10)),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(34),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(34),
-                  color: const Color(0xE01A1B1E),
-                  border: Border.all(color: const Color(0x26FFFFFF), width: 1),
-                ),
-                child: Row(
-                  children: [
-                    slot(0, Icons.home_outlined, Icons.home_rounded),
-                    slot(2, Icons.route_outlined, Icons.route_rounded),
-                    // Center glowing warm orange pill button (Practice)
-                    GestureDetector(
-                      key: const ValueKey('f2-dock-center'),
-                      onTap: () => onSelectTab(1),
-                      child: Container(
-                        width: 68,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(23),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFFFFB44C), Color(0xFFFF7A1A), Color(0xFFE65C00)],
-                          ),
-                          boxShadow: const [
-                            BoxShadow(color: Color(0x73FF7A1A), blurRadius: 16, offset: Offset(0, 4)),
-                          ],
-                        ),
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        boxShadow: [
+          BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, -6)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            padding: EdgeInsets.fromLTRB(12, 10, 12, math.max(14.0, bottomInset + 10)),
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+              color: Color(0xF017181B),
+              border: Border(top: BorderSide(color: Color(0x24FFFFFF), width: 1)),
+            ),
+            child: Row(
+              children: [
+                slot(0, Icons.home_outlined, Icons.home_rounded),
+                slot(2, Icons.route_outlined, Icons.route_rounded),
+                // Center glowing warm orange pill button (Practice)
+                GestureDetector(
+                  key: const ValueKey('f2-dock-center'),
+                  onTap: () => onSelectTab(1),
+                  child: Container(
+                    width: 68,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(23),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFFFFB44C), Color(0xFFFF7A1A), Color(0xFFE65C00)],
+                      ),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x80FF7A1A), blurRadius: 18, offset: Offset(0, 4)),
+                      ],
+                    ),
                         child: Center(
                           child: Container(
                             width: 22,
@@ -1341,11 +1346,9 @@ class TrendV2BottomDock extends StatelessWidget {
                         ),
                       ),
                     ),
-                    slot(3, Icons.auto_awesome_outlined, Icons.auto_awesome_rounded),
-                    slot(4, Icons.people_outline_rounded, Icons.people_rounded),
-                  ],
-                ),
-              ),
+                slot(3, Icons.auto_awesome_outlined, Icons.auto_awesome_rounded),
+                slot(4, Icons.people_outline_rounded, Icons.people_rounded),
+              ],
             ),
           ),
         ),
