@@ -147,7 +147,11 @@ void main() {
     expect(find.textContaining('NOWSSB'), findsNothing);
     expect(find.textContaining('Google Play'), findsNothing);
     expect(t.takeException(), isNull);
+    // Stage 1 (listening) shows the ear hero artwork, not the mouth.
+    expect(find.byKey(const ValueKey('hero-ear')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-mouth')), findsNothing);
     await cap(t, 'player_ig_390_playing');
+    await cap(t, 'player_stage1_ear');
     await t.tap(find.byKey(const ValueKey('player-orb-play')));
     await run(t, 4);
     await cap(t, 'player_ig_390');
@@ -176,11 +180,31 @@ void main() {
     }
     expect(find.byType(SelectLevelScreen), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('stages-row-2')));
-    await run(t, 4);
+    await run(t, 8);
     expect(t.widget<Text>(find.byKey(const ValueKey('player-artwork-stage'))).data, 'Stage 2');
     final dash = t.widget<AnimatedContainer>(find.byKey(const ValueKey('player-stage-badge-2')));
     expect((dash.decoration! as BoxDecoration).color, const Color(0xFFF4F4F5));
+    // Stage 2 (practising / speaking) switches to the mouth hero artwork.
+    expect(find.byKey(const ValueKey('hero-mouth')), findsOneWidget);
+    expect(find.byKey(const ValueKey('hero-ear')), findsNothing);
     await cap(t, 'player_ig_390_stage2');
+    await cap(t, 'player_stage2_mouth');
+
+    // Stage 3 (speaking / recording) also keeps the mouth hero artwork.
+    await t.tap(find.byKey(const ValueKey('player-stages-chip')), warnIfMissed: false);
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 150));
+    }
+    if (find.byKey(const ValueKey('stages-row-3')).evaluate().isNotEmpty) {
+      await t.tap(find.byKey(const ValueKey('stages-row-3')));
+      await run(t, 8);
+      expect(t.widget<Text>(find.byKey(const ValueKey('player-artwork-stage'))).data, 'Stage 3');
+      expect(find.byKey(const ValueKey('hero-mouth')), findsOneWidget);
+      expect(find.byKey(const ValueKey('hero-ear')), findsNothing);
+    } else {
+      await t.tap(find.byKey(const ValueKey('stages-row-2')));
+      await run(t, 4);
+    }
 
     // Skip goes to the next word.
     await t.tap(find.byKey(const ValueKey('player-skip')));

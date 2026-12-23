@@ -16,6 +16,7 @@ import '../data/word_voice.dart';
 import '../features/stage_practice/akshara_karaoke.dart';
 
 const kPlayerHeroAsset = 'assets/player/player_hero_earbud.jpg';
+const kPlayerHeroMouthAsset = 'assets/player/player_hero_mouth.jpg';
 const kPlayerOrbStillAsset = 'assets/player/player_orb_still.jpg';
 const kPlayerOrbVideoAsset = 'assets/player/player_orb_loop.mp4';
 
@@ -155,6 +156,7 @@ class SottoVisual extends StatelessWidget {
     super.key,
     required this.playing,
     required this.onOrb,
+    this.isSpeakingStage = false,
     this.stage,
     this.caption,
     this.fill = false,
@@ -165,6 +167,9 @@ class SottoVisual extends StatelessWidget {
   final bool fill;
   final bool playing;
   final VoidCallback onOrb;
+  /// True when practising / speaking / recording (Stage 2+ or Practice Lab);
+  /// false when listening (Stage 1). Smoothly crossfades ear <-> mouth hero.
+  final bool isSpeakingStage;
   final int? stage;
   final String? caption;
 
@@ -202,21 +207,35 @@ class SottoVisual extends StatelessWidget {
                   colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
                   stops: [0.0, 0.80, 1.0],
                 ).createShader(r),
-                child: Image.asset(
-                  kPlayerHeroAsset,
+                child: AnimatedSwitcher(
                   key: const ValueKey('player-dot-field'),
-                  fit: BoxFit.contain,
-                  alignment: Alignment.center,
-                  filterQuality: FilterQuality.high,
+                  duration: const Duration(milliseconds: 420),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  child: isSpeakingStage
+                      ? Image.asset(
+                          kPlayerHeroMouthAsset,
+                          key: const ValueKey('hero-mouth'),
+                          fit: BoxFit.contain,
+                          alignment: Alignment.center,
+                          filterQuality: FilterQuality.high,
+                        )
+                      : Image.asset(
+                          kPlayerHeroAsset,
+                          key: const ValueKey('hero-ear'),
+                          fit: BoxFit.contain,
+                          alignment: Alignment.center,
+                          filterQuality: FilterQuality.high,
+                        ),
                 ),
               ),
             ),
           ),
-          // Transparent hit target aligned over the chrome earbud in the hero
-          // image so tapping the earbud still replays the word.
+          // Transparent hit target aligned over the chrome orb in the hero
+          // image so tapping the orb still replays the word.
           Positioned(
-            left: imgLeft + side * .58 - orb / 2,
-            top: imgTop + side * .47 - orb / 2,
+            left: imgLeft + side * (isSpeakingStage ? .45 : .58) - orb / 2,
+            top: imgTop + side * (isSpeakingStage ? .45 : .47) - orb / 2,
             child: Semantics(
               button: true,
               label: 'Replay',

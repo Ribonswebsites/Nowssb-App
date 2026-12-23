@@ -197,6 +197,11 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     return p.stages.firstWhere((s) => s.number == n, orElse: () => p.stages.first);
   }
 
+  /// True during speaking / practising / recording stages (Stage 2, Stage 3,
+  /// or while the Practice Lab speaking sheet is open); false during Stage 1
+  /// listening.
+  bool get _isSpeakingStage => (_packStage?.number ?? 1) >= 2 || _practiceOpen;
+
   /// The edited recording for the stage in play: over the ducked music, or
   /// the cleaned voice alone when stage music is off.
   String? get _stageAsset {
@@ -1334,7 +1339,11 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
         );
       },
     ).whenComplete(() {
-      _practiceOpen = false;
+      if (mounted) {
+        setState(() => _practiceOpen = false);
+      } else {
+        _practiceOpen = false;
+      }
     });
   }
 
@@ -1727,6 +1736,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                             SottoVisual(
                               playing: _playing,
                               onOrb: () => unawaited(_restart()),
+                              isSpeakingStage: _isSpeakingStage,
                               stage: _packStage?.number,
                               caption: _ritual?.caption,
                               fill: constraints.maxHeight - 28 >= 560,
