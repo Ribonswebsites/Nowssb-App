@@ -74,6 +74,7 @@ void main() {
     final playBtn = find.byIcon(Icons.play_arrow_rounded);
     expect(playBtn, findsOneWidget);
 
+    await t.ensureVisible(playBtn);
     await t.tap(playBtn);
     await t.pump();
 
@@ -105,6 +106,7 @@ void main() {
     expect(practiceBtn, findsOneWidget);
 
     // Frame 1 tap must open PracticeLabSheet right away without swallowing the tap.
+    await t.ensureVisible(practiceBtn);
     await t.tap(practiceBtn);
     await t.pump(const Duration(milliseconds: 100));
 

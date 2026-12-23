@@ -135,7 +135,9 @@ void main() {
       expect(label, findsOneWidget, reason: 'plain "Stage $n" written inside the artwork box');
       expect(t.widget<Text>(label).data, 'Stage $n');
       final lr = t.getRect(label);
-      final art = t.getRect(find.byType(AspectRatio).first);
+      // Phones: the dotted field; tablets keep the artwork box.
+      final artKey = find.byKey(const ValueKey('player-artwork'));
+      final art = t.getRect(artKey.evaluate().isEmpty ? find.byType(AspectRatio).first : artKey);
       expect(art.contains(lr.center), isTrue, reason: 'inside the artwork box');
       expect(find.textContaining(RegExp(r'Stage \d+ of \d+')), findsNothing,
           reason: 'never "Stage n of m"');
@@ -149,10 +151,11 @@ void main() {
       for (final n in [1, 2, 3]) {
         expect(find.byKey(ValueKey('player-stage-badge-$n')), findsOneWidget);
       }
-      // The chip sits inside the artwork box.
+      // The stage dashes sit in the top bar, straight above the artwork
+      // (Instagram DhDj3aHDZyu slide 2 layout).
       final chip = t.getRect(find.byKey(const ValueKey('player-stages-chip')));
-      final art = t.getRect(find.byType(AspectRatio).first);
-      expect(art.contains(chip.center), isTrue);
+      final art = t.getRect(find.byKey(const ValueKey('player-artwork')));
+      expect(chip.center.dy, lessThan(art.top + 8));
       await pickStage(t, 2);
       expectNoStagePillUnderTitle(t);
       expectPlainStageInArtwork(t, 2);

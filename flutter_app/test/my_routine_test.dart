@@ -432,6 +432,8 @@ void main() {
     expect(find.text('SENTENCE'), findsNothing);
     expect(find.text('MY ROUTINE'), findsOneWidget);
     await _shot(t, '01_player_my_routine_button');
+    await t.ensureVisible(find.text('MY ROUTINE'));
+    await t.pump();
     await t.tap(find.text('MY ROUTINE'));
     await _settle(t, 10);
     expect(find.byType(MyRoutineScreen), findsOneWidget);

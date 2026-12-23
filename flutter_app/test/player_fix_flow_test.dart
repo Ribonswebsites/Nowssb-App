@@ -95,6 +95,8 @@ void main() {
   }
 
   Future<void> pickStage(WidgetTester t, int n) async {
+    await t.ensureVisible(find.byKey(const ValueKey('player-stages-chip')).first);
+    await t.pump();
     await t.tap(find.byKey(const ValueKey('player-stages-chip')).first, warnIfMissed: false);
     for (var i = 0; i < 8; i++) {
       await t.pump(const Duration(milliseconds: 150));
@@ -114,14 +116,15 @@ void main() {
       expect(WordVoice.debugPlayed.last, 'assets/words/america/america_stage${n}_music6.m4a');
       // The artwork stays: no black caption box over it, just the small badge.
       expect(find.textContaining('Stage $n ·'), findsNothing);
-      final badge = t.widget<Container>(find.byKey(ValueKey('player-stage-badge-$n')));
-      expect((badge.decoration as BoxDecoration).color, const Color(0xFFF4F4F5));
+      final badge = t.widget<AnimatedContainer>(find.byKey(ValueKey('player-stage-badge-$n')));
+      expect((badge.decoration! as BoxDecoration).color, const Color(0xFFF4F4F5));
       expect(find.byKey(const ValueKey('player-stage-badge-3')), findsOneWidget, reason: 'Coming soon number');
       await run(t, 10); // let it end before the next tap
     }
     expect(WordVoice.debugPlayed.length, 5, reason: 'five taps, five plays');
     // Next → Ram Ram plays its own Stage 1; Prev → back to America.
     WordVoice.debugPlayed.clear();
+    await t.ensureVisible(find.byIcon(Icons.skip_next_rounded).first); await t.pump();
     await t.tap(find.byIcon(Icons.skip_next_rounded).first);
     await run(t, 4);
     expect(WordVoice.debugPlayed.last, 'assets/words/ramram/ramram_stage1_music6.m4a');
@@ -135,7 +138,7 @@ void main() {
   testWidgets('the down chevron closes the Player to the mini player', (t) async {
     await openPlayer(t, [_lib('america')]);
     expect(find.byType(PracticePlayerScreen), findsOneWidget);
-    await t.tap(find.byIcon(Icons.keyboard_arrow_down_rounded).first);
+    await t.tap(find.byKey(const ValueKey('player-back')));
     await run(t, 8);
     expect(find.byType(PracticePlayerScreen), findsNothing);
     expect(find.text('Home'), findsOneWidget);
@@ -168,6 +171,8 @@ void main() {
       ('drone', 'america_stage1_music.m4a'),
       ('chords', 'america_stage1_music6.m4a'),
     ]) {
+      await t.ensureVisible(find.byKey(const ValueKey('player-music-btn')));
+      await t.pump();
       await t.tap(find.byKey(const ValueKey('player-music-btn')));
       await run(t, 5);
       await t.tap(find.byKey(ValueKey('music-opt-$opt')));
@@ -189,6 +194,8 @@ void main() {
     await run(t, 10);
     t.view.physicalSize = const Size(360 * 2, 600 * 2);
     t.view.devicePixelRatio = 2;
+    await t.pump();
+    await t.ensureVisible(find.byKey(const ValueKey('player-music-btn')));
     await t.pump();
     await t.tap(find.byKey(const ValueKey('player-music-btn')));
     await run(t, 8);
@@ -233,7 +240,7 @@ void main() {
     await run(t, 10);
     final p = t.widget<PracticePlayerScreen>(find.byType(PracticePlayerScreen));
     expect(p.words.map((w) => w.key), ['america', 'ramram', 'washington', 'konnichiwa', 'namaskar', 'ohayo', 'kudasai', 'arigatou', 'ragazzo', 'abu_dhabi']);
-    expect(find.text('NOW PLAYING'), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-back')), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 2));
   });
@@ -261,8 +268,10 @@ void main() {
     ));
     await t.tap(find.byKey(const ValueKey('home-open-player')));
     await run(t, 12);
-    // Heart: saves and un-saves.
+    // Heart: saves and un-saves (in the tools row under the first screen).
     expect(find.byIcon(Icons.favorite_border_rounded), findsWidgets);
+    await t.ensureVisible(find.byKey(const ValueKey('player-tools-row')));
+    await t.pump();
     await t.tap(find.byIcon(Icons.favorite_border_rounded).last);
     await run(t, 3);
     expect(find.byIcon(Icons.favorite_rounded), findsWidgets);

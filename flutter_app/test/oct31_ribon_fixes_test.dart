@@ -83,6 +83,8 @@ void main() {
     // the Player's own Up next card (swipe up on it).
     Future<void> openQueue() async {
       final pv = find.byType(PageView).last;
+      await t.ensureVisible(pv);
+      await t.pump();
       await t.drag(pv, const Offset(-400, 0));
       await _pumps(t, 6);
       await t.fling(find.text('UP NEXT').first, const Offset(0, -300), 1500, warnIfMissed: false);

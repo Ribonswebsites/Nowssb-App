@@ -51,6 +51,7 @@ import '../features/routine/routine_store.dart';
 import 'select_level.dart';
 export '../data/word_devanagari.dart' show wordDevanagari;
 import 'player_intro.dart';
+import 'player_sotto.dart';
 import 'player_guide.dart';
 import 'practice_overlay.dart';
 import '../widgets/pronunciation_survey.dart';
@@ -92,6 +93,15 @@ String _queueSub(Word word) {
 }
 
 /// "ABU DHABI" → "Abu Dhabi", "AMERICA" → "America".
+/// The grey half of the Player's quote pill: the meaning's first clause.
+String _quoteRest(Word w) {
+  var m = w.meaning.trim();
+  final cut = m.indexOf(RegExp(r'[.;:(]'));
+  if (cut > 0) m = m.substring(0, cut).trim();
+  if (m.length > 40) m = '${m.substring(0, 38).trimRight()}\u2026';
+  return m;
+}
+
 String _prettyTitle(String title) => title
     .trim()
     .split(RegExp(r'\s+'))
@@ -1379,6 +1389,28 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     unawaited(f);
   }
 
+  /// The reference's first screen: top bar, the dotted field taking the
+  /// free height, then title, quote pill and the Listening / orb / Learned
+  /// row near the bottom edge (as on slide 2). Short screens just stack.
+  Widget _firstScreen(double height, List<Widget> kids) {
+    if (height < 560 || kids.length < 3) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: kids);
+    }
+    return SizedBox(
+      height: height,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          kids[0],
+          kids[1],
+          Expanded(child: kids[2]),
+          ...kids.sublist(3),
+          const SizedBox(height: 18),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isTablet(context)) {
@@ -1442,7 +1474,9 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
         backgroundColor: const Color(0xFF000000),
         body: Stack(
           children: [
-            Positioned.fill(
+            // Phones: the reference's plain black canvas; the film stays
+            // behind the tablet dashboard only.
+            if (isTablet(context)) Positioned.fill(
               child: IgnorePointer(
                 child: Opacity(
                   opacity: .78,
@@ -1458,7 +1492,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                 ),
               ),
             ),
-            const Positioned.fill(child: ColoredBox(color: Color(0x55000000))),
+            if (isTablet(context)) const Positioned.fill(child: ColoredBox(color: Color(0x55000000))),
             SafeArea(
               child: Listener(
                 onPointerDown: (e) {
@@ -1672,18 +1706,101 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            header,
-                            const SizedBox(height: 12),
-                            stageAt(stageWidth),
-                            const SizedBox(height: 18),
-                            titleBlock,
+                            // Dot-to-dot with Ribon's reference (Instagram
+                            // DhDj3aHDZyu, slide 2): back · dashes · Skip, the
+                            // dotted field with the earbud orb, the big white
+                            // title, the glass quote pill, then Listening /
+                            // orb / Learned. Seek, transport and the tools sit
+                            // under it, then the actions / Up next strip.
+                            _firstScreen(constraints.maxHeight - 28, [
+                            SottoTopBar(
+                              onBack: () => unawaited(_minimizeToPill()),
+                              onSkip: () => unawaited(_move(1)),
+                              onStages: _openLevel,
+                              stages: [...?_pack?.stages.map((st) => st.number)],
+                              comingSoon: _pack?.comingSoon ?? const [],
+                              current: _packStage?.number,
+                              queueLength: widget.words.length,
+                              queueIndex: _index,
+                            ),
                             const SizedBox(height: 6),
+                            SottoVisual(
+                              playing: _playing,
+                              onOrb: () => unawaited(_restart()),
+                              stage: _packStage?.number,
+                              caption: _ritual?.caption,
+                              fill: constraints.maxHeight - 28 >= 560,
+                            ),
+                            const SizedBox(height: 8),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Text(
+                              _prettyTitle(_word.word),
+                              key: const ValueKey('player-title'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: kSottoInk,
+                                fontSize: 31,
+                                fontWeight: FontWeight.w500,
+                                height: 1.12,
+                                letterSpacing: -0.6,
+                              ),
+                            ),
+                            ),
+                            const SizedBox(height: 20),
+                            SottoQuotePill(
+                              lead: _word.deva.isNotEmpty
+                                  ? _word.deva
+                                  : _prettyTitle(_word.word),
+                              rest: _quoteRest(_word),
+                              karaokeDeva: hasKaraoke(_packStage, _pack?.deva ?? '')
+                                  ? (_packStage!.deva.isNotEmpty ? _packStage!.deva : _pack!.deva)
+                                  : null,
+                              karaokeTimes: _packStage?.akshara,
+                              onTap: () => unawaited(_copyWord()),
+                            ),
+                            const SizedBox(height: 18),
+                            SottoBottomRow(
+                              playing: _playing,
+                              onPlay: () => unawaited(_togglePlay()),
+                              learnedPercent: widget.words.isEmpty
+                                  ? 0
+                                  : ((_index + (_completed ? 1 : 0)) * 100 /
+                                          widget.words.length)
+                                      .round()
+                                      .clamp(0, 100),
+                            ),
+                            ]),
+                            const SizedBox(height: 28),
                             subtitle,
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 10),
                             progress,
                             const SizedBox(height: 8),
                             transport,
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 8),
+                            Row(
+                              key: const ValueKey('player-tools-row'),
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _ActBtn(
+                                  icon: _liked
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  color: _liked ? kSottoInk : kSottoGrey,
+                                  onTap: _toggleLike,
+                                ),
+                                _ActBtn(icon: Icons.replay_rounded, color: kSottoGrey, onTap: () => unawaited(_restart())),
+                                _ActBtn(icon: Icons.dashboard_customize_outlined, color: kSottoGrey, onTap: () => unawaited(_copyWord())),
+                                ListenableBuilder(
+                                  listenable: Settings.instance,
+                                  builder: (_, __) => _StageGlassChip(
+                                    onSettings: _openSettings,
+                                    onMusic: _pack == null ? null : _openMusicPicker,
+                                  ),
+                                ),
+                              ],
+                            ),
                             ...status,
                             const SizedBox(height: 10),
                             SizedBox(

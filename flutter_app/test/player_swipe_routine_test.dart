@@ -70,6 +70,8 @@ Future<void> _open(WidgetTester t, {double w = 390, double scale = 1}) async {
 }
 
 Future<void> _showUpNext(WidgetTester t) async {
+  await t.ensureVisible(find.byType(PageView).last);
+  await t.pump();
   for (var k = 0; k < 3 && find.text('UP NEXT').hitTestable().evaluate().isEmpty; k++) {
     final pv = find.byType(PageView).last;
     await t.drag(pv, const Offset(-400, 0));
