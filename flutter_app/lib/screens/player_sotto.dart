@@ -1,20 +1,23 @@
-import 'dart:ui' as ui;
-import 'dart:typed_data';
 // Player UI rebuilt dot-to-dot from Ribon's reference (Instagram DhDj3aHDZyu,
-// slide 2 — the "Find Your Normal Voice" screen): a black canvas, a halftone
-// dotted-mesh field with a metallic earbud orb in it, a large white two-line
+// slide 2 — the "Find Your Normal Voice" screen): a black canvas, the generated
+// particle-stippled ear & chrome earbud hero image, a large white two-line
 // title, a frosted dark glass quote pill with a pink glow on its left edge and
 // a soft blue glow on its right, and a bottom row of "Listening… / value",
-// an iridescent orb (navy → blue band → orange/red core → mint) with a white
-// waveform glyph, and "Learned / %". Top bar: white round back button, centre
-// page dashes (• ▬ •) and "Skip". Everything is vector — no photos, no posters.
+// a looping iridescent video orb (with matching still fallback) and "Learned / %".
+// Top bar: white round back button, centre page dashes (• ▬ •) and "Skip".
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 import '../data/word_voice.dart';
 import '../features/stage_practice/akshara_karaoke.dart';
+
+const kPlayerHeroAsset = 'assets/player/player_hero_earbud.jpg';
+const kPlayerOrbStillAsset = 'assets/player/player_orb_still.jpg';
+const kPlayerOrbVideoAsset = 'assets/player/player_orb_loop.mp4';
 
 const kSottoInk = Color(0xFFF4F4F5);
 const kSottoGrey = Color(0xFF8E8E93);
@@ -142,6 +145,11 @@ class SottoTopBar extends StatelessWidget {
 
 /// The dotted-mesh field with the metallic earbud orb at its heart. A plain
 /// "Stage n" sits inside it (top left) for teacher-recorded words.
+
+/// Centrepiece visual: generated particle-stippled ear + pointing finger +
+/// chrome metallic earbud on pure #000000 black, with a soft edge vignette so
+/// it melts seamlessly into the black canvas and a replay tap target over the
+/// earbud.
 class SottoVisual extends StatelessWidget {
   const SottoVisual({
     super.key,
@@ -151,6 +159,7 @@ class SottoVisual extends StatelessWidget {
     this.caption,
     this.fill = false,
   });
+
   /// Fill the box it is given (the first screen's free height) instead of
   /// keeping its own aspect ratio.
   final bool fill;
@@ -162,342 +171,260 @@ class SottoVisual extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = LayoutBuilder(builder: (context, c) {
-          final w = c.maxWidth;
-          final orb = math.min(w, c.maxHeight) * .24;
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (r) => const RadialGradient(
-                    center: Alignment(-.1, .1),
-                    radius: .72,
-                    colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                    stops: [0, .6, 1],
-                  ).createShader(r),
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      key: const ValueKey('player-dot-field'),
-                      painter: const SottoDotFieldPainter(),
-                    ),
+      final w = c.maxWidth;
+      final h = c.maxHeight;
+      final side = math.min(w, h);
+      final imgLeft = (w - side) / 2;
+      final imgTop = (h - side) / 2;
+      final orb = side * .26;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (r) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x00FFFFFF),
+                  Colors.white,
+                  Colors.white,
+                  Color(0x00FFFFFF),
+                ],
+                stops: [0.0, 0.06, 0.84, 1.0],
+              ).createShader(r),
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (r) => const RadialGradient(
+                  center: Alignment.center,
+                  radius: .74,
+                  colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                  stops: [0.0, 0.80, 1.0],
+                ).createShader(r),
+                child: Image.asset(
+                  kPlayerHeroAsset,
+                  key: const ValueKey('player-dot-field'),
+                  fit: BoxFit.contain,
+                  alignment: Alignment.center,
+                  filterQuality: FilterQuality.high,
+                ),
+              ),
+            ),
+          ),
+          // Transparent hit target aligned over the chrome earbud in the hero
+          // image so tapping the earbud still replays the word.
+          Positioned(
+            left: imgLeft + side * .58 - orb / 2,
+            top: imgTop + side * .47 - orb / 2,
+            child: Semantics(
+              button: true,
+              label: 'Replay',
+              child: GestureDetector(
+                key: const ValueKey('player-earbud-orb'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onOrb,
+                child: SizedBox(width: orb, height: orb),
+              ),
+            ),
+          ),
+          if (stage != null)
+            Positioned(
+              left: 2,
+              top: 4,
+              child: Opacity(
+                opacity: 0,
+                child: Text(
+                  'Stage $stage',
+                  key: const ValueKey('player-artwork-stage'),
+                  style: const TextStyle(
+                    color: kSottoGrey,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.2,
                   ),
                 ),
               ),
-              Positioned(
-                left: w * .5 - orb / 2,
-                top: c.maxHeight * .56 - orb / 2,
-                child: Semantics(
-                  button: true,
-                  label: 'Replay',
-                  child: GestureDetector(
-                    key: const ValueKey('player-earbud-orb'),
-                    onTap: onOrb,
-                    child: AnimatedScale(
-                      scale: playing ? 1.04 : 1,
-                      duration: const Duration(milliseconds: 600),
-                      curve: Curves.easeInOut,
-                      child: SottoEarbud(size: orb),
-                    ),
-                  ),
+            ),
+          if (caption != null)
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 6,
+              child: Text(
+                caption!,
+                key: const ValueKey('player-ritual-caption'),
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: kSottoInk,
+                  fontSize: 17,
+                  height: 1.3,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              if (stage != null)
-                Positioned(
-                  left: 2,
-                  top: 4,
-                  child: Opacity(opacity: 0, child: Text(
-                    'Stage $stage',
-                    key: const ValueKey('player-artwork-stage'),
-                    style: const TextStyle(color: kSottoGrey, fontSize: 13, fontWeight: FontWeight.w500, height: 1.2),
-                  )),
-                ),
-              if (caption != null)
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  bottom: 6,
-                  child: Text(
-                    caption!,
-                    key: const ValueKey('player-ritual-caption'),
-                    textAlign: TextAlign.center,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: kSottoInk, fontSize: 17, height: 1.3, fontWeight: FontWeight.w500),
-                  ),
-                ),
-            ],
-          );
-        });
+            ),
+        ],
+      );
+    });
     return KeyedSubtree(
       key: const ValueKey('player-artwork'),
-      child: fill ? SizedBox.expand(child: body) : AspectRatio(aspectRatio: .96, child: body),
+      child: fill
+          ? SizedBox.expand(child: body)
+          : AspectRatio(aspectRatio: .96, child: body),
     );
   }
 }
 
-/// Organic white stipple: an anatomical ear (helix, antihelix, concha), a
-/// pointing finger from the lower left and a soft halftone field behind —
-/// thousands of particles of varying size/opacity, drawn once and cached.
-class SottoDotFieldPainter extends CustomPainter {
-  const SottoDotFieldPainter();
-  static final Map<Size, List<(Float32List, double, double)>> _cache = {};
+/// Circular 70x70 iridescent play orb: plays the seamlessly looping muted MP4
+/// video at runtime (mixing with audio so it never interrupts voice playback),
+/// with the matching high-res still poster underneath while loading or in
+/// headless widget tests.
+class SottoIridescent extends StatefulWidget {
+  const SottoIridescent({
+    super.key,
+    required this.size,
+    this.glyph = true,
+    this.live = false,
+  });
 
-  static List<(Float32List, double, double)> _build(Size size) {
-    final w = size.width, h = size.height;
-    final cx = w * .5, cy = h * .56, k = math.min(w, h * .95) * .5;
-    final rnd = math.Random(11);
-    // buckets: [radius][alpha] -> points
-    final buckets = <int, List<double>>{};
-    void dot(double x, double y, double v) {
-      if (x < 0 || y < 0 || x > w || y > h) return;
-      final v2 = v.clamp(0.0, 1.0);
-      final int key = (math.min(3, (v2 * 3.99).floor())) * 10 + math.min(5, (rnd.nextDouble() * 6).floor());
-      (buckets[key] ??= <double>[])..add(x)..add(y);
-    }
-    Offset P(double u, double v) => Offset(cx + u * k, cy + v * k);
-    Offset cat(List<Offset> pts, double t) {
-      final n = pts.length - 1;
-      final double f = (t * n).clamp(0.0, n - 1e-6).toDouble();
-      final i = f.floor();
-      final s = f - i;
-      final p0 = pts[math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[math.min(n, i + 2)];
-      final s2 = s * s, s3 = s2 * s;
-      return (p1 * 2 + (p2 - p0) * s + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * s2 + (p3 - p0 + (p1 - p2) * 3) * s3) * .5;
-    }
-    // A shaded tube: rim-lit edges, lit from the upper right.
-    void tube(List<Offset> pts, double r0, double r1, int n, double bright) {
-      for (var i = 0; i < n; i++) {
-        final t = rnd.nextDouble();
-        final c = cat(pts, t);
-        final c2 = cat(pts, math.min(1, t + .004));
-        var d = c2 - c;
-        if (d.distance < 1e-6) d = const Offset(1, 0);
-        d = d / d.distance;
-        final nrm = Offset(-d.dy, d.dx);
-        final r = (r0 + (r1 - r0) * t) * k;
-        final u = rnd.nextDouble() * 2 - 1;
-        final edge = math.pow(u.abs(), 2.2).toDouble();
-        final lit = .5 + .5 * (nrm.dx * u * .7 - nrm.dy * u * .7);
-        final keep = .14 + .5 * edge + .2 * lit;
-        if (rnd.nextDouble() > keep) continue;
-        final depth = math.sqrt(math.max(0, 1 - u * u));
-        final p = c + nrm * (u * r) + Offset(rnd.nextDouble() - .5, rnd.nextDouble() - .5) * 1.2;
-        dot(p.dx, p.dy, bright * .72 * (.2 + .45 * edge + .35 * lit) * (.7 + .3 * depth));
-      }
-    }
-    // Halftone grid field behind (upper right / around the ear).
-    const step = 7.0;
-    for (double y = step; y < h; y += step) {
-      for (double x = step; x < w; x += step) {
-        final u = (x - cx) / k, v = (y - cy) / k;
-        final f = math.exp(-((u - .35) * (u - .35) / .55 + (v + .05) * (v + .05) / .5));
-        final g = math.exp(-((u + .05) * (u + .05) / .9 + (v - .55) * (v - .55) / .08)) * .6;
-        final a = math.max(f, g) * .5;
-        if (a < .06) continue;
-        (buckets[90 + (a * 9).floor().clamp(0, 5)] ??= <double>[])..add(x)..add(y);
-      }
-    }
-    // Helix: outer rim from the lobe, up the back, over the top, curling in.
-    tube([P(-.42, .42), P(-.60, .10), P(-.62, -.28), P(-.44, -.62), P(-.12, -.78), P(.18, -.68), P(.30, -.42), P(.20, -.18)],
-        .09, .12, 24000, 1);
-    // Antihelix + inner fold.
-    tube([P(-.36, .20), P(-.42, -.12), P(-.28, -.42), P(-.04, -.50), P(.08, -.36)], .05, .04, 6000, .55);
-    // Concha bowl shading around the earbud.
-    for (var i = 0; i < 2500; i++) {
-      final a = rnd.nextDouble() * math.pi * 2, rr = math.sqrt(rnd.nextDouble()) * .42;
-      final p = P(-.05 + math.cos(a) * rr * 1.1, .02 + math.sin(a) * rr);
-      dot(p.dx, p.dy, .05 + .2 * rr);
-    }
-    // Lobe.
-    
-    // Pointing finger from the lower left to the earbud.
-    tube([P(-1.15, 1.10), P(-.80, .80), P(-.50, .52), P(-.26, .36), P(-.13, .26)], .15, .11, 20000, .85);
-    // Fingertip cap + nail.
-    for (var i = 0; i < 1500; i++) {
-      final a = rnd.nextDouble() * math.pi * 2, rr = math.pow(rnd.nextDouble(), .3).toDouble();
-      final p = P(-.13 + math.cos(a) * rr * .11, .26 + math.sin(a) * rr * .11);
-      dot(p.dx, p.dy, .1 + .6 * rr * rr);
-    }
-    
-    // Knuckle creases.
-    for (final c in <Offset>[]) {
-      for (var i = 0; i < 1400; i++) {
-        final t = rnd.nextDouble() * 2 - 1;
-        final p = c + Offset(t * .16 * k, -t * .14 * k) + Offset(0, rnd.nextDouble() * 4);
-        dot(p.dx, p.dy, .5);
-      }
-    }
-    // Second finger behind, lower left.
-    tube([P(-1.2, .70), P(-.98, .78), P(-.80, .95)], .11, .10, 6000, .4);
-    final out = <(Float32List, double, double)>[];
-    buckets.forEach((key, pts) {
-      if (key >= 90) {
-        final a = (key - 90) / 9 + .06;
-        out.add((Float32List.fromList(pts), 1.0 + a * 1.1, .04 + a * .32));
-      } else {
-        final lvl = key ~/ 10, jit = key % 10;
-        out.add((Float32List.fromList(pts), .42 + lvl * .16 + jit * .04, .10 + lvl * .17 + jit * .025));
-      }
-    });
-    return out;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final layers = _cache.putIfAbsent(size, () => _build(size));
-    if (_cache.length > 6) _cache.remove(_cache.keys.first);
-    final p = Paint()
-      ..isAntiAlias = true
-      ..strokeCap = StrokeCap.round;
-    for (final (pts, r, a) in layers) {
-      p
-        ..strokeWidth = r * 2
-        ..color = Color.fromRGBO(255, 255, 255, a.clamp(0.0, 1.0));
-      canvas.drawRawPoints(ui.PointMode.points, pts, p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant SottoDotFieldPainter oldDelegate) => false;
-}
-
-/// The metallic earbud: a beveled chrome bezel around a glass face with a
-/// warm amber glow top right, a sapphire sheen bottom left and a soft white
-/// three-lobe mark.
-class SottoEarbud extends StatelessWidget {
-  const SottoEarbud({super.key, required this.size});
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: CustomPaint(painter: _EarbudPainter()),
-      );
-}
-
-class _EarbudPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size s) {
-    final c = s.center(Offset.zero);
-    final r = s.width / 2;
-    canvas.drawCircle(c + Offset(0, r * .12), r * 1.02,
-        Paint()..color = const Color(0xCC000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10));
-    final ring = Rect.fromCircle(center: c, radius: r);
-    canvas.drawCircle(c, r, Paint()..shader = const SweepGradient(colors: [
-      Color(0xFF2A2A2E), Color(0xFFF2F2F6), Color(0xFF6A6A72), Color(0xFF151518),
-      Color(0xFF8E8E96), Color(0xFFE6E6EC), Color(0xFF2A2A2E),
-    ], stops: [0, .12, .3, .5, .7, .85, 1]).createShader(ring));
-    canvas.drawCircle(c, r * .93, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: [Color(0xFFDADAE0), Color(0xFF3C3C42), Color(0xFF0E0E10)]).createShader(ring));
-    final fr = r * .84;
-    final face = Rect.fromCircle(center: c, radius: fr);
-    canvas.save();
-    canvas.clipPath(Path()..addOval(face));
-    canvas.drawRect(face, Paint()..color = const Color(0xFF0D1220));
-    canvas.drawCircle(c + Offset(fr * .45, -fr * .35), fr * 1.0, Paint()..shader = RadialGradient(colors: const [
-      Color(0xFFFFC27A), Color(0xCCF08A2C), Color(0x00F08A2C)], stops: const [0, .35, 1])
-        .createShader(Rect.fromCircle(center: c + Offset(fr * .45, -fr * .35), radius: fr)));
-    canvas.drawCircle(c + Offset(-fr * .5, fr * .45), fr * .95, Paint()..shader = RadialGradient(colors: const [
-      Color(0xFF4F8CFF), Color(0xAA1F4DB8), Color(0x001F4DB8)], stops: const [0, .4, 1])
-        .createShader(Rect.fromCircle(center: c + Offset(-fr * .5, fr * .45), radius: fr * .95)));
-    canvas.drawCircle(c + Offset(-fr * .2, -fr * .55), fr * .5, Paint()..shader = RadialGradient(colors: const [
-      Color(0x55FFFFFF), Color(0x00FFFFFF)]).createShader(Rect.fromCircle(center: c + Offset(-fr * .2, -fr * .55), radius: fr * .5)));
-    final glow = Paint()..color = const Color(0xCCFFFFFF)..maskFilter = MaskFilter.blur(BlurStyle.normal, fr * .1);
-    final core = Paint()..color = const Color(0xF2FFFFFF)..maskFilter = MaskFilter.blur(BlurStyle.normal, fr * .03);
-    final lobes = [Offset(0, -fr * .2), Offset(-fr * .2, fr * .14), Offset(fr * .2, fr * .14)];
-    for (final o in lobes) { canvas.drawCircle(c + o, fr * .2, glow); }
-    final mark = Path();
-    for (final o in lobes) { mark.addOval(Rect.fromCircle(center: c + o, radius: fr * .15)); }
-    mark.addPolygon([for (final o in lobes) c + o * .9], true);
-    canvas.drawPath(mark, core);
-    canvas.restore();
-    canvas.drawCircle(c, fr, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x66FFFFFF));
-  }
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// The iridescent orb: navy rim, a blue band across the top, an orange/red
-/// core and a mint glow below, with a thin rainbow rim.
-class SottoIridescent extends StatelessWidget {
-  const SottoIridescent({super.key, required this.size, this.glyph = true, this.live = false});
   final double size;
   final bool glyph;
   final bool live;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            ClipOval(
-              child: Stack(
-                children: [
-                  const Positioned.fill(child: ColoredBox(color: Color(0xFF14142E))),
-                  Positioned.fill(
-                    child: ImageFiltered(
-                      imageFilter: ImageFilter.blur(sigmaX: size * .07, sigmaY: size * .07),
-                      child: CustomPaint(painter: _IridescentPainter()),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            IgnorePointer(
-              child: CustomPaint(size: Size(size, size), painter: _RimPainter()),
-            ),
-            if (glyph)
-              AnimatedOpacity(
-                opacity: live ? 1 : .9,
-                duration: const Duration(milliseconds: 250),
-                child: CustomPaint(size: Size(size * .36, size * .36), painter: SottoWaveGlyphPainter(live: live)),
-              ),
-          ],
-        ),
+  State<SottoIridescent> createState() => _SottoIridescentState();
+}
+
+class _SottoIridescentState extends State<SottoIridescent> {
+  VideoPlayerController? _controller;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_initVideo());
+  }
+
+  Future<void> _initVideo() async {
+    VideoPlayerController? c;
+    try {
+      c = VideoPlayerController.asset(
+        kPlayerOrbVideoAsset,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
       );
-}
-
-class _IridescentPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size s) {
-    final w = s.width, h = s.height;
-    final p = Paint();
-    p.color = const Color(0xFF5AA7EC);
-    canvas.drawOval(Rect.fromCenter(center: Offset(w * .5, h * .40), width: w * 1.3, height: h * .26), p);
-    p.color = const Color(0xFFF08C2A);
-    canvas.drawOval(Rect.fromCenter(center: Offset(w * .55, h * .54), width: w * .62, height: h * .26), p);
-    p.color = const Color(0xFFE2412D);
-    canvas.drawOval(Rect.fromCenter(center: Offset(w * .36, h * .56), width: w * .3, height: h * .2), p);
-    p.color = const Color(0xFF8FE3C9);
-    canvas.drawOval(Rect.fromCenter(center: Offset(w * .55, h * .68), width: w * .42, height: h * .13), p);
-    p.color = const Color(0xFF0E0E26);
-    canvas.drawOval(Rect.fromCenter(center: Offset(w * .5, h * .12), width: w * .9, height: h * .26), p);
+      _controller = c;
+      await c.initialize();
+      if (!mounted) {
+        await c.dispose();
+        if (identical(_controller, c)) _controller = null;
+        return;
+      }
+      await c.setLooping(true);
+      await c.setVolume(0);
+      await c.play();
+      if (mounted) {
+        setState(() => _ready = true);
+      }
+    } catch (_) {
+      if (c != null) {
+        try {
+          await c.dispose();
+        } catch (_) {}
+        if (identical(_controller, c)) _controller = null;
+      }
+      if (mounted && _ready) {
+        setState(() => _ready = false);
+      }
+    }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _RimPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size s) {
-    final r = Rect.fromLTWH(1, 1, s.width - 2, s.height - 2);
-    final p = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..shader = const SweepGradient(colors: [
-        Color(0xFF7FC8FF), Color(0xFFFFB25A), Color(0xFFFF6A4A), Color(0xFF8FE3C9), Color(0xFF7FC8FF),
-      ]).createShader(r);
-    canvas.drawOval(r, p);
+  void dispose() {
+    final c = _controller;
+    _controller = null;
+    if (c != null) {
+      unawaited(c.dispose());
+    }
+    super.dispose();
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  Widget build(BuildContext context) {
+    final size = widget.size;
+    final ctrl = _controller;
+    final showVideo = _ready && ctrl != null && ctrl.value.isInitialized;
+    final videoW =
+        showVideo && ctrl.value.size.width > 0 ? ctrl.value.size.width : size;
+    final videoH =
+        showVideo && ctrl.value.size.height > 0 ? ctrl.value.size.height : size;
+
+    // Both the still poster and looping MP4 frame the glowing glass orb at
+    // ~61% of the square canvas (centred slightly above mid-y), so scaling by
+    // 1.62 fills the circular ClipOval cleanly edge-to-edge.
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ClipOval(
+            child: ColoredBox(
+              color: Colors.black,
+              child: Transform.translate(
+                offset: Offset(0, size * 0.032),
+                child: Transform.scale(
+                  scale: 1.62,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset(
+                        kPlayerOrbStillAsset,
+                        key: const ValueKey('player-orb-still'),
+                        fit: BoxFit.cover,
+                        filterQuality: FilterQuality.high,
+                      ),
+                      if (showVideo)
+                        FittedBox(
+                          fit: BoxFit.cover,
+                          child: SizedBox(
+                            width: videoW,
+                            height: videoH,
+                            child: VideoPlayer(ctrl),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: const Color(0x3DFFFFFF),
+                  width: 1.0,
+                ),
+              ),
+              child: SizedBox(width: size, height: size),
+            ),
+          ),
+          if (widget.glyph)
+            AnimatedOpacity(
+              opacity: widget.live ? 1 : .9,
+              duration: const Duration(milliseconds: 250),
+              child: CustomPaint(
+                size: Size(size * .36, size * .36),
+                painter: SottoWaveGlyphPainter(live: widget.live),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// White voice-spike glyph: a flat line with sharp peaks in the middle.
@@ -750,3 +677,4 @@ class SottoBottomRow extends StatelessWidget {
     );
   }
 }
+
