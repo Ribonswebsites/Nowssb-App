@@ -42,6 +42,8 @@ import '../screens/practice_player.dart';
 import '../screens/splash.dart';
 import '../theme/tokens.dart';
 import '../widgets/app_destinations.dart';
+import '../widgets/glass_sidebar.dart';
+import '../screens/ultra/ultra_kit.dart' show ultraSimpleOn;
 import '../widgets/hero_glass.dart';
 import 'nav_shell.dart';
 import 'tablet.dart';
@@ -56,6 +58,12 @@ double? tabletMenuWidth(Size size) {
   final kind = tabletWidthFor(size.width);
   if (kind == TabletWidth.phone) return null;
   if (!(TabletShellGate.live.value && SplashGate.done.value)) return null;
+  // Ultra Simple: the reel's glass sidebar, collapsible to its icon rail.
+  if (ultraSimpleOn) {
+    return kind == TabletWidth.wide && !GlassSidebarPrefs.instance.collapsed
+        ? (size.width * 0.22).clamp(270.0, 320.0)
+        : TabletBp.railWidth;
+  }
   return kind == TabletWidth.wide
       ? (size.width * 0.2).clamp(232.0, 280.0)
       : TabletBp.railWidth;
@@ -198,11 +206,13 @@ class _TabletFrameState extends State<TabletFrame> {
     TabletShellGate.observer.top,
     SplashGate.done,
     Settings.instance,
+    GlassSidebarPrefs.instance,
   ]);
 
   @override
   void initState() {
     super.initState();
+    GlassSidebarPrefs.instance.load();
     _deps.addListener(_changed);
   }
 
@@ -225,6 +235,32 @@ class _TabletFrameState extends State<TabletFrame> {
       if (mounted) setState(() {});
     });
     SchedulerBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Ultra Simple's sidebar: the reel's glass panel (expanded on a wide
+  /// screen unless collapsed, the icon rail otherwise).
+  Widget _ultraSidebar(TabletWidth kind) {
+    final key = widget.navigatorKey;
+    final wide = kind == TabletWidth.wide;
+    final prefs = GlassSidebarPrefs.instance;
+    return GlassSidebar(
+      expanded: wide && !prefs.collapsed,
+      activeTab: TabletShellGate.tab.value,
+      onToggle: wide ? () => prefs.setCollapsed(!prefs.collapsed) : null,
+      onSearch: wide ? () => prefs.setCollapsed(false) : null,
+      onTab: (i) => _open(key, _tabs[i]),
+      onDest: (d) => _open(
+          key, _Item(d.id, d.title, d.icon, tab: d.tab, dest: d)),
+      onPlayer: () => _openPlayer(key),
+      onPlaylist: (p) {
+        final nav = key.currentState;
+        if (nav == null || p.words.isEmpty) return;
+        nav.popUntil((r) => r.isFirst);
+        nav.push(MaterialPageRoute<void>(
+          builder: (_) => PracticePlayerScreen(words: p.words, title: p.name),
+        ));
+      },
+    );
   }
 
   /// Which right panel the top page gets, if any.
@@ -313,7 +349,12 @@ class _TabletFrameState extends State<TabletFrame> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                     kind == TabletWidth.wide ? 10 : 6, top, 0, bottom),
-                child: _FrameGlass(
+                child: ultraSimpleOn
+                    ? KeyedSubtree(
+                        key: const ValueKey('tablet-side-glass'),
+                        child: GlassOverlayHost(child: _ultraSidebar(kind)),
+                      )
+                    : _FrameGlass(
                   key: const ValueKey('tablet-side-glass'),
                   child: Material(
                     type: MaterialType.transparency,

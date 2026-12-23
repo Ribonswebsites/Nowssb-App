@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 import 'app_destinations.dart';
+import 'glass_sidebar.dart';
+import '../screens/ultra/ultra_kit.dart' show ultraSimpleOn;
 import 'glass_list_card.dart';
 import '../admin/template/editable.dart';
 import 'package:nowssb/data/app_haptics.dart';
@@ -21,6 +23,8 @@ Future<void> showHomeMenuDrawer(
   BuildContext context, {
   required void Function(int tab) goTab,
 }) {
+  // Ultra Simple: the reel's glass sidebar (Menu and Settings in one).
+  if (ultraSimpleOn) return showGlassSidebar(context, goTab: goTab);
   AppHaptics.light();
   // Both homes open the same dark menu. The pale drawer was a different page.
   return showGeneralDialog<void>(
