@@ -239,12 +239,13 @@ class _TabletFrameState extends State<TabletFrame> {
 
   /// Ultra Simple's sidebar: the reel's glass panel (expanded on a wide
   /// screen unless collapsed, the icon rail otherwise).
-  Widget _ultraSidebar(TabletWidth kind) {
+  Widget _ultraSidebar(TabletWidth kind, {bool showPlayer = true}) {
     final key = widget.navigatorKey;
     final wide = kind == TabletWidth.wide;
     final prefs = GlassSidebarPrefs.instance;
     return GlassSidebar(
       expanded: wide && !prefs.collapsed,
+      showPlayer: showPlayer,
       activeTab: TabletShellGate.tab.value,
       onToggle: wide ? () => prefs.setCollapsed(!prefs.collapsed) : null,
       onSearch: wide ? () => prefs.setCollapsed(false) : null,
@@ -352,7 +353,8 @@ class _TabletFrameState extends State<TabletFrame> {
                 child: ultraSimpleOn
                     ? KeyedSubtree(
                         key: const ValueKey('tablet-side-glass'),
-                        child: GlassOverlayHost(child: _ultraSidebar(kind)),
+                        child: GlassOverlayHost(
+                            child: _ultraSidebar(kind, showPlayer: !hasPanel)),
                       )
                     : _FrameGlass(
                   key: const ValueKey('tablet-side-glass'),
@@ -397,7 +399,24 @@ class _TabletFrameState extends State<TabletFrame> {
                 width: panelW,
                 child: Padding(
                   padding: EdgeInsets.only(top: top, bottom: bottom),
-                  child: _FrameGlass(
+                  child: ultraSimpleOn
+                      // Ultra Simple: the same frosted glass as the left
+                      // sidebar (and its Night mode), no duplicate player
+                      // or shortcut row.
+                      ? KeyedSubtree(
+                          key: const ValueKey('tablet-right-glass'),
+                          child: GlassPanel(
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: panel == _Panel.player
+                                  ? TabletPlayerPanel(
+                                      state: TabletShellGate.player.value!)
+                                  : TabletRightPanel(
+                                      navigatorKey: widget.navigatorKey),
+                            ),
+                          ),
+                        )
+                      : _FrameGlass(
                     key: const ValueKey('tablet-right-glass'),
                     child: Material(
                       type: MaterialType.transparency,
@@ -1617,7 +1636,7 @@ class _TodayWordTile extends StatelessWidget {
               words: [w], title: "Today's word", showIntro: false),
         ));
       },
-      child: TabletPane(
+      child: _tilePane(
         radius: 16,
         padding: const EdgeInsets.all(8),
         child: Row(children: [
@@ -1630,7 +1649,22 @@ class _TodayWordTile extends StatelessWidget {
                   ? const ColoredBox(
                       color: Color(0x22FFFFFF),
                       child: Icon(Icons.menu_book_rounded, color: Colors.white))
-                  : TabletArt(playerCoverArtFor(w, 0)),
+                  : ultraSimpleOn
+                      // Clean type, never a word poster.
+                      ? ColoredBox(
+                          color: const Color(0xFF000000),
+                          child: Center(
+                            child: Text(
+                              w.word.isEmpty ? 'N' : w.word.characters.first.toUpperCase(),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1),
+                            ),
+                          ),
+                        )
+                      : TabletArt(playerCoverArtFor(w, 0)),
             ),
           ),
           const SizedBox(width: 10),
@@ -1691,7 +1725,7 @@ class _StatTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: TabletPane(
+      child: _tilePane(
         radius: 16,
         padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
         child: Column(
@@ -1733,7 +1767,7 @@ class _CoinsTile extends StatelessWidget {
       key: const ValueKey('tablet-side-coins'),
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: TabletPane(
+      child: _tilePane(
         radius: 16,
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(children: [
@@ -1868,15 +1902,124 @@ class TabletRightPanel extends StatelessWidget {
       key: const ValueKey('tablet-right-panel'),
       padding: EdgeInsets.zero,
       children: [
-        _TabletTodayColumn(
-          navigatorKey: navigatorKey,
-          includeTopWords: true,
-          includeNowPlaying: true,
-        ),
+        if (ultraSimpleOn)
+          _UltraRightColumn(navigatorKey: navigatorKey)
+        else
+          _TabletTodayColumn(
+            navigatorKey: navigatorKey,
+            includeTopWords: true,
+            includeNowPlaying: true,
+          ),
       ],
     );
   }
 }
+
+/// Ultra Simple's right glass column: today's word in type, streak,
+/// minutes and coins as glass tiles, then the one black-wrapped Now
+/// Playing card. No word posters, no shortcut row (the sidebar has them).
+class _UltraRightColumn extends StatelessWidget {
+  const _UltraRightColumn({required this.navigatorKey});
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final key = navigatorKey;
+    return ListenableBuilder(
+      listenable: Listenable.merge([_todayDeps, GlassSidebarPrefs.instance]),
+      builder: (context, _) {
+        final n = _NowState.read();
+        final lead = n.word;
+        final today = _todaysWord();
+        final streak = PracticeProgress.instance.streak;
+        final minutes = _todayMinutes();
+        final sessions = PracticeProgress.instance.todaySessions;
+        final coins = EconomyMirror.instance.coins;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _TodayWordTile(word: today, navigatorKey: key),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: _StatTile(
+                    key: const ValueKey('tablet-side-streak'),
+                    icon: Icons.local_fire_department_rounded,
+                    value: '$streak',
+                    label: 'Day streak',
+                    hint: streak == 0 ? 'Start today' : 'In a row',
+                    onTap: () => _goTab(key, 1),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _StatTile(
+                    key: const ValueKey('tablet-side-minutes'),
+                    icon: Icons.schedule_rounded,
+                    value: '${minutes}m',
+                    label: 'Minutes today',
+                    hint: sessions == 0
+                        ? 'No session yet'
+                        : '$sessions ${sessions == 1 ? 'session' : 'sessions'}',
+                    onTap: () => _goTab(key, 1),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              _CoinsTile(coins: coins, onTap: () => _pushPage(key, const CoinsScreen())),
+              const SizedBox(height: 12),
+              if (lead != null)
+                _NowPlayingCard(
+                  key: const ValueKey('tablet-now-playing'),
+                  word: lead,
+                  art: '',
+                  line: n.title,
+                  index: n.index,
+                  count: n.words.length,
+                  playing: n.playing,
+                  onOpen: () => _openPlayer(key),
+                  onPrev: () => _sessionPrev(key, n),
+                  onToggle: () => _sessionToggle(key, n),
+                  onNext: () => _sessionNext(key, n),
+                )
+              else
+                GlassMiniPlayerCard(
+                  key: const ValueKey('tablet-now-playing'),
+                  onOpen: () => _openPlayer(key),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Ultra Simple's inner glass tile: the sidebar's frosted field look.
+Widget _ultraTile(
+        {required Widget child,
+        required EdgeInsets padding,
+        double radius = 16}) =>
+    Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: GS.field,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: GS.line),
+      ),
+      child: child,
+    );
+
+Widget _tilePane(
+        {required Widget child,
+        required EdgeInsets padding,
+        double radius = 16}) =>
+    ultraSimpleOn
+        ? _ultraTile(child: child, padding: padding, radius: radius)
+        : TabletPane(radius: radius, padding: padding, child: child);
 
 /// The reference's two stats under each name, from the word itself.
 List<(IconData, String)> _topStats(Word w) {
@@ -1950,40 +2093,83 @@ class _NowPlayingCard extends StatelessWidget {
     final t = _Toggles.instance;
     // The reference's tall dark card: big cover, title and line, a waveform
     // seek bar between two labels, then the controls.
+    // Ultra Simple passes no art: a pure-black wrapper with the word in
+    // clean type instead of a poster.
+    final plain = art.isEmpty;
+    final r = BorderRadius.circular(plain ? 20 : 22);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: r,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+        padding: plain
+            ? const EdgeInsets.fromLTRB(14, 14, 14, 12)
+            : const EdgeInsets.fromLTRB(10, 10, 10, 12),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF161E33), Color(0xFF05070D)],
-          ),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: HeroGlassRecipe.line),
+          color: plain ? const Color(0xFF000000) : null,
+          gradient: plain
+              ? null
+              : const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF161E33), Color(0xFF05070D)],
+                ),
+          borderRadius: r,
+          border: Border.all(
+              color: plain ? const Color(0x24FFFFFF) : HeroGlassRecipe.line),
         ),
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onOpen,
-            child: AspectRatio(
-              aspectRatio: 1.12,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: TabletArt(art),
+          if (plain)
+            GestureDetector(
+              key: const ValueKey('tablet-np-open'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onOpen,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(children: [
+                  const Text('NOW PLAYING',
+                      style: TextStyle(
+                          color: Color(0x8CFFFFFF),
+                          fontSize: 10.5,
+                          letterSpacing: 1.4,
+                          fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0x1FFFFFFF),
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: const Color(0x26FFFFFF)),
+                    ),
+                    child: Text('${index + 1} / $count',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700)),
+                  ),
+                ]),
+              ),
+            )
+          else
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onOpen,
+              child: AspectRatio(
+                aspectRatio: 1.12,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: TabletArt(art),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 14),
+          SizedBox(height: plain ? 10 : 14),
           Text(word.word,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   color: Colors.white,
-                  fontSize: 16,
+                  fontSize: plain ? 30 : 16,
+                  letterSpacing: plain ? -0.5 : 0,
                   fontWeight: FontWeight.w800)),
           const SizedBox(height: 2),
           Text(line,

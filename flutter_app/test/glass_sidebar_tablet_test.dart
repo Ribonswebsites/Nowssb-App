@@ -156,6 +156,22 @@ void main() {
       expect(t.takeException(), isNull);
       await _cap(t, 'tablet_${size.width.toInt()}_${wide ? 'sidebar' : 'rail'}');
       if (wide) {
+        // One player only: the right glass panel's black-wrapped Now
+        // Playing card; the sidebar drops its own mini player.
+        expect(find.byKey(const ValueKey('tablet-right-glass')), findsOneWidget);
+        expect(find.byKey(const ValueKey('tablet-now-playing')), findsOneWidget);
+        expect(
+            find.descendant(
+                of: _expanded,
+                matching: find.byKey(const ValueKey('glass-mini-player'))),
+            findsNothing);
+        expect(find.text('Tasks'), findsNothing);
+        expect(find.text('Coins'), findsOneWidget);
+      }
+      for (final bad in const ['Fitness', 'Muscle', 'Mental Clarity', 'Heart Health']) {
+        expect(find.textContaining(bad), findsNothing, reason: bad);
+      }
+      if (wide) {
         await t.tap(find.byKey(const ValueKey('glass-tab-4')));
         await _settle(t, 10);
         expect(TabletShellGate.tab.value, 4);

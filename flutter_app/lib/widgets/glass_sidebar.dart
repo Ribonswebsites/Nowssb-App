@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/app_haptics.dart';
 import '../data/cart_bag.dart';
 import '../data/content.dart';
+import '../data/models.dart';
 import '../data/notifications.dart';
 import '../data/playback_session.dart';
 import '../data/sound_playlists.dart';
@@ -133,6 +134,47 @@ const _tileIcons = <IconData>[
   Icons.nightlight_round,
   Icons.auto_awesome_rounded,
 ];
+
+/// Store compliance: no health, healing, fitness or benefit wording may
+/// show in the app, so a Sound Library category whose name carries any of
+/// it is listed under a neutral collection name instead.
+final _claimWords = RegExp(
+  r'health|heal|medic|muscle|fitness|heart|clarity|mental|benefit|wellness|'
+  r'well-being|wellbeing|therap|cure|immun|pain|stress|anxiety|sleep|'
+  r'detox|energy|vital|body|mind|brain|focus|calm|recovery|strength|'
+  r'organ|blood|breath|disease|symptom|weight|fat|digest',
+  caseSensitive: false,
+);
+const _neutralNames = <String>[
+  'Featured Sounds',
+  'Daily Words',
+  'Origin Collection',
+  'Sound Library',
+  'Word Collection',
+];
+
+/// True when [name] reads as a health or benefit claim.
+bool isClaimName(String name) => _claimWords.hasMatch(name);
+
+/// The sidebar's three Sound Library playlists, with neutral names.
+List<SoundPlaylist> sidebarPlaylists(List<Word> lib) {
+  final raw = soundPlaylists(lib, limit: 3);
+  final used = <String>{};
+  final out = <SoundPlaylist>[];
+  var next = 0;
+  for (final p in raw) {
+    var name = p.name.trim();
+    if (name.isEmpty || isClaimName(name) || used.contains(name)) {
+      while (next < _neutralNames.length && used.contains(_neutralNames[next])) {
+        next++;
+      }
+      name = next < _neutralNames.length ? _neutralNames[next++] : 'Collection';
+    }
+    used.add(name);
+    out.add(SoundPlaylist(name: name, words: p.words, cover: p.cover));
+  }
+  return out;
+}
 
 AppDest? _destById(String id) {
   for (final d in [...menuDestinations, ...settingsDestinations]) {
@@ -311,6 +353,7 @@ class GlassSidebar extends StatefulWidget {
     this.onToggle,
     this.onSearch,
     this.autofocusSearch = false,
+    this.showPlayer = true,
   });
 
   final bool expanded;
@@ -326,6 +369,10 @@ class GlassSidebar extends StatefulWidget {
   /// The rail's search tile; null falls back to [onToggle].
   final VoidCallback? onSearch;
   final bool autofocusSearch;
+
+  /// False on a wide tablet whose right glass panel already carries the
+  /// Now Playing card, so the player is never shown twice.
+  final bool showPlayer;
 
   @override
   State<GlassSidebar> createState() => _GlassSidebarState();
@@ -428,7 +475,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
 
   Widget _full(BuildContext context, int active) {
     final lib = ContentStore.instance.library;
-    final lists = soundPlaylists(lib, limit: 3);
+    final lists = sidebarPlaylists(lib);
     final results = _q.isEmpty
         ? const <AppDest>[]
         : [...menuDestinations, ...settingsDestinations]
@@ -607,8 +654,15 @@ class _GlassSidebarState extends State<GlassSidebar> {
               ),
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: GS.line),
-          _MiniPlayer(onOpen: widget.onPlayer, onMute: _toggleMute),
+          if (widget.showPlayer)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+              child: GlassBlackWrap(
+                child: _MiniPlayer(onOpen: widget.onPlayer, onMute: _toggleMute),
+              ),
+            )
+          else
+            const SizedBox(height: 10),
         ],
       ),
     );
@@ -635,7 +689,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
   // ── collapsed rail ──
 
   Widget _rail(BuildContext context, int active) {
-    final lists = soundPlaylists(ContentStore.instance.library, limit: 3);
+    final lists = sidebarPlaylists(ContentStore.instance.library);
     final night = GlassSidebarPrefs.instance.night;
     final s = PlaybackSession.instance;
     final top = <Widget>[
@@ -702,6 +756,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
           ),
         ),
       ),
+      if (widget.showPlayer) ...[
       const _RailRule(),
       _RailTip(
         label: s.active && s.word != null ? s.word!.word : 'Play',
@@ -731,6 +786,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
           ),
         ),
       ),
+      ],
       const SizedBox(height: 14),
     ];
     return Material(
@@ -803,26 +859,102 @@ class _Glass extends StatelessWidget {
   }
 }
 
+/// The sidebar's frosted glass, for other columns that must match it (the
+/// tablet's right panel). Follows the sidebar's Night mode.
+class GlassPanel extends StatelessWidget {
+  const GlassPanel({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: GlassSidebarPrefs.instance,
+        builder: (context, _) =>
+            _Glass(night: GlassSidebarPrefs.instance.night, child: child),
+      );
+}
+
+/// The crisp pure-black rounded wrapper the mini player sits in.
+class GlassBlackWrap extends StatelessWidget {
+  const GlassBlackWrap({super.key, required this.child, this.padding = EdgeInsets.zero});
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        key: const ValueKey('glass-black-wrap'),
+        padding: padding,
+        decoration: BoxDecoration(
+          color: const Color(0xFF000000),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0x24FFFFFF)),
+          boxShadow: const [
+            BoxShadow(color: Color(0x59000000), blurRadius: 18, offset: Offset(0, 6)),
+          ],
+        ),
+        child: child,
+      );
+}
+
+/// The sidebar's mini player, black-wrapped, for a column that shows the
+/// player instead of the sidebar.
+class GlassMiniPlayerCard extends StatefulWidget {
+  const GlassMiniPlayerCard({super.key, required this.onOpen});
+  final VoidCallback onOpen;
+  @override
+  State<GlassMiniPlayerCard> createState() => _GlassMiniPlayerCardState();
+}
+
+class _GlassMiniPlayerCardState extends State<GlassMiniPlayerCard> {
+  double _last = 0.6;
+  void _mute() {
+    AppHaptics.selection();
+    final s = PlaybackSession.instance;
+    if (s.volume > 0.01) {
+      _last = s.volume;
+      s.setVolume01(0);
+    } else {
+      s.setVolume01(_last <= 0.01 ? 0.6 : _last);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: PlaybackSession.instance,
+        builder: (context, _) => GlassBlackWrap(
+          child: Material(
+            type: MaterialType.transparency,
+            child: _MiniPlayer(onOpen: widget.onOpen, onMute: _mute),
+          ),
+        ),
+      );
+}
+
 class _Logo extends StatelessWidget {
   const _Logo({required this.size});
   final double size;
 
   @override
   Widget build(BuildContext context) => Container(
+        key: const ValueKey('glass-logo'),
         width: size,
         height: size,
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF2EDB6C), GS.greenDeep],
-          ),
+          color: Colors.black,
           boxShadow: [
-            BoxShadow(color: Color(0x5522C55E), blurRadius: 14, offset: Offset(0, 4)),
+            BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 3)),
           ],
         ),
-        child: Icon(Icons.graphic_eq_rounded, color: Colors.white, size: size * 0.52),
+        // The real NowssB logo, never a stand-in mark.
+        child: ClipOval(
+          child: Image.asset(
+            'assets/icons/logo-disc.webp',
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ),
       );
 }
 
