@@ -35,17 +35,17 @@ class EarnSection {
 
 /// The Earn sections in the order the main screen lists them.
 const kEarnSections = <EarnSection>[
-  EarnSection('invite', 'Invite friends', 'Share your link and code', 'assets/banners/promo/earn-reference.webp', NwsbMarks.reference),
-  EarnSection('sales', 'Your sales', 'What your friends bought', 'assets/rails/art-book.jpg', NwsbMarks.trending),
-  EarnSection('payouts', 'Get paid', 'Send your cash to your bank', 'assets/banners/promo/earn-earning.webp', NwsbMarks.earn),
-  EarnSection('targets', 'Bonuses', 'Extra cash at each goal', 'assets/rails/art-gift-black.jpg', NwsbMarks.rewards),
-  EarnSection('overview', 'Your level', 'Sell more, get a bigger share', 'assets/banners/promo/prog-sill.webp', NwsbMarks.crown),
-  EarnSection('team', 'Your team', 'People who sell with you', 'assets/banners/earn/sit-dark.webp', NwsbMarks.people),
-  EarnSection('rules', 'Rules', 'What counts and what does not', 'assets/banners/promo/prog-bowl.webp', NwsbMarks.shield),
+  EarnSection('invite', 'Invite friends', 'Share your link and code', 'assets/store/nowssb-store-mark.png', NwsbMarks.reference),
+  EarnSection('sales', 'Your sales', 'What your friends bought', 'assets/store/nowssb-store-mark.png', NwsbMarks.trending),
+  EarnSection('payouts', 'Get paid', 'Send your cash to your bank', 'assets/store/nowssb-store-mark.png', NwsbMarks.earn),
+  EarnSection('targets', 'Bonuses', 'Extra cash at each goal', 'assets/store/nowssb-store-mark.png', NwsbMarks.rewards),
+  EarnSection('overview', 'Your level', 'Sell more, get a bigger share', 'assets/store/nowssb-store-mark.png', NwsbMarks.crown),
+  EarnSection('team', 'Your team', 'People who sell with you', 'assets/store/nowssb-store-mark.png', NwsbMarks.people),
+  EarnSection('rules', 'Rules', 'What counts and what does not', 'assets/store/nowssb-store-mark.png', NwsbMarks.shield),
 ];
 
 /// The Start page's entry.
-const kEarnStart = EarnSection('start', 'How Earn works', '5 easy steps, from your link to cash', 'assets/rails/gen-49.jpg', NwsbMarks.compass);
+const kEarnStart = EarnSection('start', 'How Earn works', '5 easy steps, from your link to cash', 'assets/store/nowssb-store-mark.png', NwsbMarks.compass);
 
 EarnSection earnSection(String id) => id == 'start' ? kEarnStart : kEarnSections.firstWhere((s) => s.id == id, orElse: () => kEarnStart);
 
@@ -376,48 +376,48 @@ typedef EarnIntroCard = (String art, String line);
 /// The intro cards for each page, shown once per person on first open.
 const kEarnIntros = <String, List<EarnIntroCard>>{
   'earn': [
-    ('assets/banners/promo/earn-reference.webp', 'Share your own NowssB link with friends.'),
-    ('assets/rails/art-book.jpg', 'When a friend buys words with it, you see the sale here.'),
-    ('assets/rails/earnings-02.jpg', 'You get a share of every sale in cash.'),
-    ('assets/banners/promo/earn-earning.webp', 'When you have enough, withdraw it to your bank, PayPal or Wise.'),
+    ('assets/store/nowssb-store-mark.png', 'Share your own NowssB link with friends.'),
+    ('assets/store/nowssb-store-mark.png', 'When a friend buys words with it, you see the sale here.'),
+    ('assets/store/nowssb-store-mark.png', 'You get a share of every sale in cash.'),
+    ('assets/store/nowssb-store-mark.png', 'When you have enough, withdraw it to your bank, PayPal or Wise.'),
   ],
   'coins': [
-    ('assets/banners/promo/earn-coins.webp', 'Coins are free points you collect every day.'),
-    ('assets/rails/art-gift-black.jpg', 'Use them to pay less for words in the Store.'),
-    ('assets/rails/art-book.jpg', 'Coins are not cash, and they cannot be withdrawn.'),
+    ('assets/store/nowssb-store-mark.png', 'Coins are free points you collect every day.'),
+    ('assets/store/nowssb-store-mark.png', 'Use them to pay less for words in the Store.'),
+    ('assets/store/nowssb-store-mark.png', 'Coins are not cash, and they cannot be withdrawn.'),
   ],
   'invite': [
-    ('assets/banners/promo/earn-reference.webp', 'This is your own link and code.'),
-    ('assets/rails/earn-03.jpg', 'Send it to friends. When they join with it, they are linked to you.'),
-    ('assets/rails/earnings-02.jpg', 'When they buy words, you earn a share.'),
+    ('assets/store/nowssb-store-mark.png', 'This is your own link and code.'),
+    ('assets/store/nowssb-store-mark.png', 'Send it to friends. When they join with it, they are linked to you.'),
+    ('assets/store/nowssb-store-mark.png', 'When they buy words, you earn a share.'),
   ],
   'sales': [
-    ('assets/rails/art-book.jpg', 'Every word your friends buy with your link shows here.'),
-    ('assets/rails/earnings-02.jpg', 'Each sale waits 30 days in case of a refund, then the cash is yours.'),
+    ('assets/store/nowssb-store-mark.png', 'Every word your friends buy with your link shows here.'),
+    ('assets/store/nowssb-store-mark.png', 'Each sale waits 30 days in case of a refund, then the cash is yours.'),
   ],
   'payouts': [
-    ('assets/banners/promo/earn-earning.webp', 'Add where we should send your money: bank, PayPal or Wise.'),
-    ('assets/rails/earnings-02.jpg', 'When you reach the minimum, tap Withdraw. A person checks it, then it is sent.'),
+    ('assets/store/nowssb-store-mark.png', 'Add where we should send your money: bank, PayPal or Wise.'),
+    ('assets/store/nowssb-store-mark.png', 'When you reach the minimum, tap Withdraw. A person checks it, then it is sent.'),
   ],
   'targets': [
-    ('assets/rails/art-gift-black.jpg', 'Reach a sales goal to unlock a bonus.'),
-    ('assets/rails/earnings-02.jpg', 'Bonuses give extra cash and coins, on top of your sales.'),
-    ('assets/banners/promo/prog-sill.webp', 'Bonus cash waits 30 days, just like sales.'),
+    ('assets/store/nowssb-store-mark.png', 'Reach a sales goal to unlock a bonus.'),
+    ('assets/store/nowssb-store-mark.png', 'Bonuses give extra cash and coins, on top of your sales.'),
+    ('assets/store/nowssb-store-mark.png', 'Bonus cash waits 30 days, just like sales.'),
   ],
   'overview': [
-    ('assets/banners/promo/prog-sill.webp', 'The more words your friends buy, the higher your level.'),
-    ('assets/rails/earnings-02.jpg', 'A higher level gives you a bigger share of each sale.'),
+    ('assets/store/nowssb-store-mark.png', 'The more words your friends buy, the higher your level.'),
+    ('assets/store/nowssb-store-mark.png', 'A higher level gives you a bigger share of each sale.'),
   ],
   'team': [
-    ('assets/banners/earn/sit-dark.webp', 'At higher levels you can add people who already sell to your team.'),
-    ('assets/rails/earnings-02.jpg', 'You earn a small extra share of their sales.'),
+    ('assets/store/nowssb-store-mark.png', 'At higher levels you can add people who already sell to your team.'),
+    ('assets/store/nowssb-store-mark.png', 'You earn a small extra share of their sales.'),
   ],
   'rules': [
-    ('assets/banners/promo/prog-bowl.webp', 'Only real sales to other people count.'),
-    ('assets/rails/art-book.jpg', 'Your own purchases and fake accounts never count.'),
+    ('assets/store/nowssb-store-mark.png', 'Only real sales to other people count.'),
+    ('assets/store/nowssb-store-mark.png', 'Your own purchases and fake accounts never count.'),
   ],
   'start': [
-    ('assets/rails/gen-49.jpg', 'Five easy steps. Each one has a button that takes you there.'),
+    ('assets/store/nowssb-store-mark.png', 'Five easy steps. Each one has a button that takes you there.'),
   ],
 };
 
@@ -566,11 +566,11 @@ List<Widget> earnStartTab(BuildContext context, Map<String, dynamic> s) => [
     ];
 
 const _stepArt = [
-  'assets/banners/promo/earn-reference.webp',
-  'assets/rails/earn-03.jpg',
-  'assets/rails/art-book.jpg',
-  'assets/rails/earnings-02.jpg',
-  'assets/banners/promo/earn-earning.webp',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 
 class _Steps extends StatelessWidget {

@@ -108,20 +108,20 @@ window.fashionHomeIntroEnter = function() {
 
   // Card 1 — NowssB Connect (blue)
   runCard({ stage: 'npcBlueStage', img: 'npcBlueImg', flash: 'npcBlueFlash', line: 'npcBlueLine' }, [
-    { img: 'https://media.nowssb.com/migrated-images/8ed93fdc651b43c3_file_00000000b84c7209ab496862cacd6a7f_kagsie.png',
+    { img: '/assets/store/nowssb-store-mark.png',
       lines: ['Your circle just got bigger.', 'Connect with learners like you.'] },
-    { img: 'https://media.nowssb.com/migrated-images/4941ad0e531fcc53_file_00000000029c71fa8c210e0f09870964_uwh8sc.png',
+    { img: '/assets/store/nowssb-store-mark.png',
       lines: ['Stand out with a badge.', 'Blue, Silver, Gold or Diamond — your pick.'] },
-    { img: 'https://media.nowssb.com/migrated-images/8d85320f63c3e176_file_00000000029c7208b5e915d9af2c480c_tuccwo.png',
+    { img: '/assets/store/nowssb-store-mark.png',
       lines: ['New voices, new stories.', 'Discover creators worth following.'] }
   ]);
 
   // Card 2 — NowssB Store (purple): the store logo + cart images from the
   // fashion home's NowssB store button
   runCard({ stage: 'npcStoreStage', img: 'npcStoreImg', flash: 'npcStoreFlash', line: 'npcStoreLine' }, [
-    { img: 'https://media.nowssb.com/migrated-images/3cccf351ff9cc39f_1000038291_no_bg-1778521337465_slhlrx.png',
+    { img: '/assets/store/nowssb-store-mark.png',
       lines: ['Enter the NowssB Store.', 'Own words that heal — yours alone.'] },
-    { img: 'https://media.nowssb.com/migrated-images/256d08a157cfa2a2_c9c4e860-56cf-11f1-8fad-095787cce754_t6k8gb.png',
+    { img: '/assets/store/nowssb-store-mark.png',
       lines: ['Your cart is waiting.', 'Coupons up to 50% off today.'] }
   ]);
 })();
@@ -130,9 +130,9 @@ window.fashionHomeIntroEnter = function() {
    home), one by one, only while the Fashion home is visible. Tap opens store. */
 (function () {
   var SEQ = [
-    'https://media.nowssb.com/migrated-images/456a2a7e485bf504_grok_image_1784044846126_pyqsll.jpg',
-    'https://media.nowssb.com/migrated-images/d5411443f5aa8dd1_grok_image_1784044843386_iarpg7.jpg',
-    'https://media.nowssb.com/migrated-images/473c3c5fea866477_grok_image_1784044844917_ocvbli.jpg'
+    '/assets/store/nowssb-store-mark.png',
+    '/assets/store/nowssb-store-mark.png',
+    '/assets/store/nowssb-store-mark.png'
   ];
   var idx = 0, preloaded = false;
   var el = document.getElementById('fashCouponImg');

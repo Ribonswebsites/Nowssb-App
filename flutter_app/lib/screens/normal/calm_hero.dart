@@ -63,7 +63,6 @@ class HeroData {
 
 
 const _serif = 'CormorantGaramond';
-const _hc = 'assets/home/hc';
 
 /// Film grain, drawn over everything at low strength.
 class _Grain extends StatelessWidget {
@@ -71,23 +70,9 @@ class _Grain extends StatelessWidget {
   final double opacity;
   final double shift;
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: Opacity(
-          opacity: opacity,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: const AssetImage('$_hc/hc-grain.webp'),
-                repeat: ImageRepeat.repeat,
-                scale: 2,
-                alignment: Alignment(shift, -shift),
-                colorFilter: const ColorFilter.mode(Colors.white, BlendMode.dst),
-              ),
-            ),
-            child: const SizedBox.expand(),
-          ),
-        ),
-      );
+  // The grain texture was generated art and was removed; the films
+  // carry their own texture, so nothing is drawn here now.
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// A visual is either a film ('film:hero-dusk' → assets/video, muted loop,
@@ -95,9 +80,9 @@ class _Grain extends StatelessWidget {
 Widget _img(String name, {Alignment align = Alignment.center}) {
   if (name.startsWith('film:')) {
     final clip = name.substring(5);
-    return GoldenBreathClip(asset: 'assets/video/$clip.mp4', poster: 'assets/video/$clip-poster.webp', alignment: align, slot: 'calm_hero.$clip');
+    return GoldenBreathClip(asset: 'assets/video/$clip.mp4', poster: 'assets/store/nowssb-store-mark.png', alignment: align, slot: 'calm_hero.$clip');
   }
-  return Image.asset('assets/home/dl/$name.webp',
+  return Image.asset('assets/store/nowssb-store-mark.png',
       fit: BoxFit.cover, alignment: align, filterQuality: FilterQuality.high, gaplessPlayback: true,
       errorBuilder: (_, __, ___) => const SizedBox.shrink());
 }
@@ -260,7 +245,7 @@ class MixedHero extends StatelessWidget {
         key: const ValueKey('hero-preview'),
         eyebrow: 'NowssB',
         title: data.title.trim().isEmpty ? 'NowssB' : data.title.trim(),
-        image: 'assets/home/dl/preview-woman.webp',
+        image: 'assets/store/nowssb-store-mark.png',
         ground: const Color(0xFF050505),
         data: data,
       ),
@@ -268,7 +253,7 @@ class MixedHero extends StatelessWidget {
         key: const ValueKey('hero-preview-clip'),
         eyebrow: 'NowssB',
         title: data.title.trim().isEmpty ? 'NowssB' : data.title.trim(),
-        image: 'assets/home/dl/preview-session.webp',
+        image: 'assets/store/nowssb-store-mark.png',
         video: 'assets/video/sound-face.mp4',
         ground: const Color(0xFF19191B),
         data: data,

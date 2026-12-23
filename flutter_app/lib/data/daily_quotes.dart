@@ -67,7 +67,7 @@ const List<DailyQuote> kDailyQuotes = [
 /// right and a black (or transparent) left half, then list it here.
 /// One is picked per day, in turn.
 const List<String> kDailyQuoteBackgrounds = [
-  'assets/banners/gyro/buddha.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 
 int _dayNumber(DateTime d) =>

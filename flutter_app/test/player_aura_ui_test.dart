@@ -58,7 +58,7 @@ void main() {
 
     final library = File('lib/screens/sound_library.dart').readAsStringSync();
     expect(library, contains('film: kPlayerSharedFilm'));
-    expect(library, isNot(contains('assets/store/intro-words.webp')));
+    expect(library, isNot(contains('assets/store/nowssb-store-mark.png')));
 
     final level = File('lib/screens/select_level.dart').readAsStringSync();
     // The Stages tab is a plain tab: no film, orb video or promo banner.
@@ -71,12 +71,12 @@ void main() {
 
     expect(File('assets/video/player-aura-bg.mp4').existsSync(), isTrue);
     expect(
-        File('assets/video/player-aura-bg-poster.webp').existsSync(), isTrue);
+        File('assets/store/nowssb-store-mark.png').existsSync(), isTrue);
     expect(File('assets/video/player-box-liquid.mp4').existsSync(), isTrue);
     expect(File('assets/video/player-box-wave.mp4').existsSync(), isTrue);
     expect(
-        File('../assets/player/player-box-bloom.jpg').existsSync() ||
-            File('assets/player/player-box-bloom.jpg').existsSync(),
+        File('../assets/store/nowssb-store-mark.png').existsSync() ||
+            File('assets/store/nowssb-store-mark.png').existsSync(),
         isTrue);
   });
 }

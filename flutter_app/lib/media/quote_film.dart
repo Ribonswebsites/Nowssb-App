@@ -25,7 +25,7 @@ class QuoteFilm {
   static const asset = 'assets/video/todays-quote.mp4';
 
   /// The clip's own first frame.
-  static const poster = 'assets/video/todays-quote-poster.webp';
+  static const poster = 'assets/store/nowssb-store-mark.png';
 
   static VideoPlayerController? _c;
   static Future<VideoPlayerController?>? _opening;

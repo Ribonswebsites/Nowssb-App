@@ -717,7 +717,7 @@ class FashConnect extends StatelessWidget {
                   children: [
                     const NwsbImage(
                       url:
-                          'https://media.nowssb.com/migrated-images/b20d675b826ef760_grok_image_1784144472932_h242ko.jpg',
+                          'https://nowssb.com/assets/store/nowssb-store-mark.png',
                       fallback: NwsbVideo(
                         asset: 'assets/video/connect-banner.mp4',
                         slot: 'sections_mid.FashConnect',

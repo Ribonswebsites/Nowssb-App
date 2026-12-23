@@ -31,8 +31,8 @@ assert.match(index, /nwsb-curve-embed/, "Promo tablet mounts the embedded 3D cur
 assert.match(index, /tab-subject\.webp/, "Promo tablet uses the blonde cutout");
 assert.match(tvFrame, /Positioned.fill\(child: overlay!\)/, "Tablet overlay sits outside the video save-layer");
 assert.match(homeFashBottom, /zhylbe/, "Flutter Shabdapathy tablet uses the website clip");
-assert.ok(existsSync(new URL("../assets/hero-curve/tab-subject.webp", import.meta.url)));
-assert.ok(existsSync(new URL("../assets/hero-curve/tab-window.webp", import.meta.url)));
+assert.ok(existsSync(new URL("../assets/store/nowssb-store-mark.png", import.meta.url)));
+assert.ok(existsSync(new URL("../assets/store/nowssb-store-mark.png", import.meta.url)));
 
 const searchAt = index.indexOf('class="nmh-search"');
 const curveNmAt = index.indexOf('nwsb-curve-nm');

@@ -83,7 +83,7 @@ void main() {
           body: SingleChildScrollView(
             child: CurrentlyPlayingAlbum(
               words: list,
-              art: (_) => 'assets/icons/nwsb-coin.webp',
+              art: (_) => 'assets/store/nowssb-store-mark.png',
               counts: const {},
               onPlay: (w) => played?.add(w),
               onOpen: (_) {},
@@ -99,7 +99,7 @@ void main() {
           body: SingleChildScrollView(
             child: CurrentlyPlayingHero(
               words: list,
-              art: (_) => 'assets/icons/nwsb-coin.webp',
+              art: (_) => 'assets/store/nowssb-store-mark.png',
               onPlay: (w) => played?.add(w),
               onOpen: (_) {},
               onDownload: () {},
@@ -223,7 +223,7 @@ void main() {
         body: SingleChildScrollView(
           child: CurrentlyPlayingHero(
             words: list,
-            art: (_) => 'assets/icons/nwsb-coin.webp',
+            art: (_) => 'assets/store/nowssb-store-mark.png',
             onPlay: (_) {},
             onOpen: (_) {},
             onDownload: () {},
@@ -278,7 +278,8 @@ void main() {
       expect(v.autoplay, true);
       expect(v.loop, true);
       expect(v.priority, ClipPriority.feature);
-      // Poster fallback sits under the film.
+      // Clip posters were removed with the generated art (Dec 23, 2026):
+      // the film sits on the dark plate, never on a picture.
       expect(
           find.descendant(
               of: banner,
@@ -286,8 +287,8 @@ void main() {
                   w is Image &&
                   w.image is AssetImage &&
                   (w.image as AssetImage).assetName ==
-                      'assets/video/sound-library-banner-poster.webp')),
-          findsOneWidget);
+                      'assets/store/nowssb-store-mark.png')),
+          findsNothing);
       // The pool granted it a decoder and it is playing.
       final st = VideoPool.instance.debugSnapshot['states']! as Map;
       expect(st['assets/video/sound-library-banner.mp4'], 'playing');

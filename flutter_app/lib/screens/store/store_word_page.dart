@@ -982,7 +982,7 @@ class _StoreThumb extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(11),
             child: Image.asset(
-              'assets/home/nowssb-store.webp',
+              'assets/store/nowssb-store-mark.png',
               width: 44,
               height: 44,
               fit: BoxFit.cover,

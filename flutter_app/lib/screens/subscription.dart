@@ -74,8 +74,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       monthly: '30 days free',
       yearly: '30 days free',
       accent: Color(0xFFF1F1F4),
-      front: 'assets/subscription/tier-blazer-front.png',
-      back: 'assets/subscription/tier-blazer-back.png',
+      front: 'assets/store/nowssb-store-mark.png',
+      back: 'assets/store/nowssb-store-mark.png',
       benefits: [
         '30-day free trial',
         'Daily word discovery',
@@ -89,8 +89,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       monthly: '',
       yearly: '',
       accent: NwsbColors.mist,
-      front: 'assets/subscription/tier-sun-front.png',
-      back: 'assets/subscription/tier-sun-back.png',
+      front: 'assets/store/nowssb-store-mark.png',
+      back: 'assets/store/nowssb-store-mark.png',
       benefits: [
         'Unlimited word practice',
         'Resonance sound sessions',
@@ -104,8 +104,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       monthly: '',
       yearly: '',
       accent: Colors.white,
-      front: 'assets/subscription/tier-bag-front.png',
-      back: 'assets/subscription/tier-bag-back.png',
+      front: 'assets/store/nowssb-store-mark.png',
+      back: 'assets/store/nowssb-store-mark.png',
       benefits: [
         'Everything in Resonance',
         'Full frequency library',
@@ -119,8 +119,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       monthly: '',
       yearly: '',
       accent: Color(0xFFF1F1F4),
-      front: 'assets/subscription/tier-nile-front.png',
-      back: 'assets/subscription/tier-nile-back.png',
+      front: 'assets/store/nowssb-store-mark.png',
+      back: 'assets/store/nowssb-store-mark.png',
       benefits: [
         'Everything in Frequency',
         'Priority Personal Coach',

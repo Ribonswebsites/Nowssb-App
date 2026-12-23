@@ -21,13 +21,13 @@ import 'daily_deals.dart';
 import 'package:nowssb/data/app_haptics.dart';
 
 const _quietArts = <String>[
-  'assets/banners/promo/quiet-water.webp',
-  'assets/banners/promo/quiet-linen.webp',
-  'assets/banners/promo/quiet-mist.webp',
-  'assets/banners/promo/quiet-stone.webp',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 
-const _roomArt = 'assets/banners/promo/quiet-room.webp';
+const _roomArt = 'assets/store/nowssb-store-mark.png';
 
 String _money(num value) {
   if (value <= 0) return 'Included';

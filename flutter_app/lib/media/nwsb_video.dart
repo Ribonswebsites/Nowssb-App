@@ -92,7 +92,9 @@ class NwsbVideo extends StatefulWidget {
     if (!showPoster) return null;
     if (poster != null) return poster;
     if (isRemote) return null;
-    return asset.replaceAll(RegExp(r'\.mp4$'), '-poster.webp');
+    // Clip posters were removed with the rest of the generated art; a
+    // bundled clip with no explicit poster sits on the dark plate.
+    return null;
   }
 
   @override

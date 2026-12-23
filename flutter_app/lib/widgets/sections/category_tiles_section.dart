@@ -21,7 +21,7 @@ const _kDefaultTiles = <SectionMediaItem>[
     id: 'store',
     title: 'Store',
     subtitle: 'Shop words',
-    imageUrl: 'assets/store/nowssb-bag-headphones.webp',
+    imageUrl: 'assets/store/nowssb-store-mark.png',
     icon: 'bag',
     ctaLink: 'store',
     meta: {'glowColor': 0xFFC8A96E},

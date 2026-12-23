@@ -256,7 +256,7 @@ class NotifCenter {
       final dir = await getApplicationSupportDirectory();
       final logo = File('${dir.path}/nwsb_notif_logo.png');
       if (!await logo.exists() || await logo.length() < 500) {
-        final data = await rootBundle.load('assets/notifications/logo.png');
+        final data = await rootBundle.load('assets/store/nowssb-store-mark.png');
         await logo.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
       }
       _logoPath = logo.path;

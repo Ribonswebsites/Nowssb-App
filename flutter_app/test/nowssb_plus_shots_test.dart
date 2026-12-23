@@ -89,7 +89,7 @@ void main() {
     }
     await t.runAsync(() async {
       await precacheImage(
-        const AssetImage('assets/fashion/nowssb-plus-intro.webp'),
+        const AssetImage('assets/store/nowssb-store-mark.png'),
         t.element(find.byType(FashionPlusScreen)),
       );
     });

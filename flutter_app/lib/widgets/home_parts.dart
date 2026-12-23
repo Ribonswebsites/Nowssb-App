@@ -978,7 +978,7 @@ class TrendBannerLockup extends StatelessWidget {
   final VoidCallback? onTap;
 
   static const iconUrl =
-      'https://media.nowssb.com/migrated-images/86a1283688196499_ce4eb640-56cf-11f1-8fad-095787cce754_wf294m.png';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
 
   @override
   Widget build(BuildContext context) {

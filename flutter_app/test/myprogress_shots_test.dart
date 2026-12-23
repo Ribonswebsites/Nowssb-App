@@ -134,7 +134,7 @@ void main() {
     // File pictures must start loading outside the fake clock, before any
     // widget asks for them, or they never finish in a test.
     final sample = File('test/fixtures/cutout_sample.webp').absolute.path;
-    final mine = File('assets/profile/rails/avatar_b.jpg').absolute.path;
+    final mine = File('assets/store/nowssb-store-mark.png').absolute.path;
     await t.runAsync(() async {
       for (final f in [sample, mine]) {
         final done = Completer<void>();
@@ -177,8 +177,8 @@ void main() {
     // 3. When a photo cannot be cut: soft round fade.
     PhotoCutout.debugCut = ({String? filePath, String? url}) async => null;
     ProfilePhoto.debugUrl = '';
-    ProfilePhoto.debugPath = 'assets/profile/rails/avatar_b.jpg';
-    ProfilePhoto.instance.bind(path: 'assets/profile/rails/avatar_b.jpg');
+    ProfilePhoto.debugPath = 'assets/store/nowssb-store-mark.png';
+    ProfilePhoto.instance.bind(path: 'assets/store/nowssb-store-mark.png');
     await _app(t);
     expect(find.byKey(const ValueKey('progress-cutout-fade')), findsOneWidget);
     await _shot(t, 'clinic_03_fallback_soft_fade_390');

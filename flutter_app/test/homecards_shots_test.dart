@@ -97,7 +97,7 @@ void main() {
       final frame = File('/workspace/zp-work/frames/$k.png');
       return MemoryImage(frames.putIfAbsent(
           k,
-          () => (frame.existsSync() ? frame : File('assets/video/zp-$k-poster.webp'))
+          () => (frame.existsSync() ? frame : File('assets/store/nowssb-store-mark.png'))
               .readAsBytesSync()));
     };
     addTearDown(() => NFashionPlusEntry.debugFrame = null);

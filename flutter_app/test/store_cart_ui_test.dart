@@ -133,7 +133,7 @@ void main() {
             child: RmWordCard(
               name: 'Fire',
               root: 'Proto-Indo-European',
-              imgUrl: 'assets/store/nowssb-bag-headphones.webp',
+              imgUrl: 'assets/store/nowssb-store-mark.png',
               price: 25,
             ),
           ),

@@ -7,13 +7,13 @@ library;
 import 'content.dart' show ContentStore;
 
 const kRmWordImg =
-    "https://media.nowssb.com/migrated-images/35423222df3850a9_grok_image_1778520937416_jazknf.jpg";
+    "https://nowssb.com/assets/store/nowssb-store-mark.png";
 const kRmSignatureImg =
-    "https://media.nowssb.com/migrated-images/26780a9d82ed389f_file_00000000d39081faa073bf17312d89fc_q9ehat.png";
+    "https://nowssb.com/assets/store/nowssb-store-mark.png";
 const kMsCardImg =
-    "assets/meanings/meanings-device.png";
+    "assets/store/nowssb-store-mark.png";
 const kMsSignatureImg =
-    "assets/meanings/meanings-branding.jpg";
+    "assets/store/nowssb-store-mark.png";
 const kMsSignaturePrice = 299;
 
 /// Live site plays these from the website origin. Flutter maps them onto
@@ -40,12 +40,12 @@ String nwsbVideo(String fileName) {
   }
 }
 
-/// Word Atelier category logo — `./assets/icons/collection-icon.webp` on web.
-const kRmCatLogoAsset = 'assets/icons/collection-icon.webp';
+/// Word Atelier category logo — `./assets/store/nowssb-store-mark.png` on web.
+const kRmCatLogoAsset = 'assets/store/nowssb-store-mark.png';
 
 /// Meaning Store category logo — MS_CAT_LOGO in part026.js.
 const kMsCatLogoUrl =
-    'https://media.nowssb.com/migrated-images/1a5f669e63dbae9d_file_00000000854881fa9a548a68fae59c15_w1utya.png';
+    'https://nowssb.com/assets/store/nowssb-store-mark.png';
 
 /// ROW_VIDS from part010.js — inserted after every 5th category row.
 const List<String> kRmRowVids = [
@@ -70,7 +70,7 @@ const kMsMeaningVidFile = '4c1c17d70f5656d4_grok_video_2026-07-31-15-41-50_oxsze
 const kMsSubscribeVidFile = '67e02704e83fbf19_grok_video_2026-07-19-08-55-10_omybbr.mp4';
 
 const kMsSubscribePillIcon =
-    'https://media.nowssb.com/migrated-images/86a1283688196499_ce4eb640-56cf-11f1-8fad-095787cce754_wf294m.png';
+    'https://nowssb.com/assets/store/nowssb-store-mark.png';
 
 class RmWordEntry {
   const RmWordEntry(this.word, this.root);
@@ -502,27 +502,27 @@ class MsMeaning {
 }
 
 const List<MsMeaning> kMsBaseMeanings = [
-  MsMeaning(word: "Earth", key: "earth", root: "Proto-Germanic · erþō", category: "Elements", price: 49, img: "assets/meanings/meanings-device.png"),
-  MsMeaning(word: "Water", key: "water", root: "Proto-Indo-European · wódr̥", category: "Elements", price: 49, img: "assets/meanings/meanings-branding.jpg"),
-  MsMeaning(word: "Sun", key: "sun", root: "Proto-Indo-European · séh₂wl̥", category: "Elements", price: 49, img: "assets/meanings/meanings-device.png"),
-  MsMeaning(word: "Moon", key: "moon", root: "Proto-Germanic · mēnô", category: "Elements", price: 49, img: "assets/meanings/meanings-branding.jpg"),
-  MsMeaning(word: "Light", key: "light", root: "Proto-Indo-European · leuk-", category: "Elements", price: 49, img: "assets/meanings/meanings-clean.jpg"),
-  MsMeaning(word: "Dark", key: "dark", root: "Proto-Germanic · derkaz", category: "Elements", price: 49, img: "assets/meanings/meanings-device.png"),
-  MsMeaning(word: "Body", key: "body", root: "Old English · bodig", category: "Human", price: 49, img: "assets/meanings/meanings-branding.jpg"),
-  MsMeaning(word: "Mind", key: "mind", root: "Proto-Indo-European · men-", category: "Human", price: 49, img: "assets/meanings/meanings-clean.jpg"),
-  MsMeaning(word: "Soul", key: "soul", root: "Proto-Germanic · saiwalō", category: "Human", price: 49, img: "assets/meanings/meanings-device.png"),
-  MsMeaning(word: "Blood", key: "blood", root: "Proto-Indo-European · bhel-", category: "Human", price: 49, img: "assets/meanings/meanings-branding.jpg"),
-  MsMeaning(word: "Breath", key: "breath", root: "Proto-Germanic · brǣþ", category: "Human", price: 49, img: "assets/meanings/meanings-clean.jpg"),
-  MsMeaning(word: "Love", key: "love", root: "Proto-Indo-European · leubh-", category: "Emotions", price: 49, img: "assets/meanings/meanings-device.png"),
-  MsMeaning(word: "Fear", key: "fear", root: "Proto-Germanic · feraz", category: "Emotions", price: 49, img: "assets/meanings/meanings-branding.jpg"),
-  MsMeaning(word: "Joy", key: "joy", root: "Old French · joie", category: "Emotions", price: 49, img: "assets/meanings/meanings-clean.jpg"),
-  MsMeaning(word: "God", key: "god", root: "Proto-Germanic · ǵʰew-", category: "Cosmos", price: 49, img: "assets/meanings/meanings-device.png"),
-  MsMeaning(word: "Time", key: "time", root: "Proto-Indo-European · dī-", category: "Cosmos", price: 49, img: "assets/meanings/meanings-branding.jpg"),
-  MsMeaning(word: "Space", key: "space", root: "Latin · spatium", category: "Cosmos", price: 49, img: "assets/meanings/meanings-clean.jpg"),
-  MsMeaning(word: "Truth", key: "truth", root: "Proto-Germanic · trewwþō", category: "Cosmos", price: 49, img: "assets/meanings/meanings-device.png"),
-  MsMeaning(word: "Mother", key: "mother", root: "Proto-Indo-European · méh₂tēr", category: "Nations & People", price: 49, img: "assets/meanings/meanings-device.png"),
-  MsMeaning(word: "Father", key: "father", root: "Proto-Indo-European · ph₂tḗr", category: "Nations & People", price: 49, img: "assets/meanings/meanings-branding.jpg"),
-  MsMeaning(word: "Name", key: "name", root: "Proto-Indo-European · h₁nómn̥", category: "Nations & People", price: 49, img: "assets/meanings/meanings-clean.jpg"),
+  MsMeaning(word: "Earth", key: "earth", root: "Proto-Germanic · erþō", category: "Elements", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Water", key: "water", root: "Proto-Indo-European · wódr̥", category: "Elements", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Sun", key: "sun", root: "Proto-Indo-European · séh₂wl̥", category: "Elements", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Moon", key: "moon", root: "Proto-Germanic · mēnô", category: "Elements", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Light", key: "light", root: "Proto-Indo-European · leuk-", category: "Elements", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Dark", key: "dark", root: "Proto-Germanic · derkaz", category: "Elements", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Body", key: "body", root: "Old English · bodig", category: "Human", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Mind", key: "mind", root: "Proto-Indo-European · men-", category: "Human", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Soul", key: "soul", root: "Proto-Germanic · saiwalō", category: "Human", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Blood", key: "blood", root: "Proto-Indo-European · bhel-", category: "Human", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Breath", key: "breath", root: "Proto-Germanic · brǣþ", category: "Human", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Love", key: "love", root: "Proto-Indo-European · leubh-", category: "Emotions", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Fear", key: "fear", root: "Proto-Germanic · feraz", category: "Emotions", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Joy", key: "joy", root: "Old French · joie", category: "Emotions", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "God", key: "god", root: "Proto-Germanic · ǵʰew-", category: "Cosmos", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Time", key: "time", root: "Proto-Indo-European · dī-", category: "Cosmos", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Space", key: "space", root: "Latin · spatium", category: "Cosmos", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Truth", key: "truth", root: "Proto-Germanic · trewwþō", category: "Cosmos", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Mother", key: "mother", root: "Proto-Indo-European · méh₂tēr", category: "Nations & People", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Father", key: "father", root: "Proto-Indo-European · ph₂tḗr", category: "Nations & People", price: 49, img: "assets/store/nowssb-store-mark.png"),
+  MsMeaning(word: "Name", key: "name", root: "Proto-Indo-European · h₁nómn̥", category: "Nations & People", price: 49, img: "assets/store/nowssb-store-mark.png"),
 ];
 
 const Map<String, String> kMsCatSub = {
@@ -588,7 +588,7 @@ const List<EbBook> kEbBooks = [
     title: "The Shabdapathy Codex",
     sub: "The complete origin science, in one volume.",
     price: 499,
-    cover: "https://media.nowssb.com/migrated-images/4ee1d0740a290ecc_file_000000007fec81f4b097aaae4e7ac297_ohtqy9.png",
+    cover: "https://nowssb.com/assets/store/nowssb-store-mark.png",
     about: "The foundational text of Shabdapathy — how sound carried meaning long before dictionaries existed, and why the original sound of a word matters more than its spelling.",
     contents: [
       "What Shabdapathy is, and what it is not",
@@ -603,7 +603,7 @@ const List<EbBook> kEbBooks = [
     title: "Phonetic Origins: A Field Guide",
     sub: "Trace any word back to its first sound.",
     price: 399,
-    cover: "https://media.nowssb.com/migrated-images/741bfd1ea84543f4_file_000000007af081f49748cd0a1b77c566_f8qslq.png",
+    cover: "https://nowssb.com/assets/store/nowssb-store-mark.png",
     about: "A practical companion for tracing any word back through its phonetic ancestry. Built as a working field guide rather than a theory book — open it mid-practice and follow the method on whatever word you are holding.",
     contents: [
       "The tracing method, step by step",
@@ -618,7 +618,7 @@ const List<EbBook> kEbBooks = [
     title: "The Sound Placement Atlas",
     sub: "How each syllable is shaped and voiced.",
     price: 599,
-    cover: "https://media.nowssb.com/migrated-images/2f10e08211dd8561_file_00000000ee688208950f4126ed15d9b3_esohnw.png",
+    cover: "https://nowssb.com/assets/store/nowssb-store-mark.png",
     about: "A mapped reference of sound placement — how each syllable is shaped by the lips, tongue and voice, why speaking aloud lands differently than thinking a word, and how to build a practice session around one sound family.",
     contents: [
       "The sound map: syllable to placement",
@@ -634,5 +634,5 @@ const kEbDisclaimer =
     'For language, pronunciation and listening practice only.';
 
 const kEbHeroImg =
-    'https://media.nowssb.com/migrated-images/fba7611b6670d593_grok_image_1784957219264_oulqx7.jpg';
+    'https://nowssb.com/assets/store/nowssb-store-mark.png';
 

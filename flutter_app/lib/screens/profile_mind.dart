@@ -78,7 +78,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF2F5644),
     tile: Color(0xFF4A7360),
     accent: Color(0xFFB7D4C4),
-    image: 'assets/home/ez/ez-med-focus.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'dustyRose',
@@ -87,7 +87,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF733A47),
     tile: Color(0xFFA05F6C),
     accent: Color(0xFFE4B7BF),
-    image: 'assets/home/ez/ez-med-focus-dustyrose.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'slateBlue',
@@ -96,7 +96,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF2E4664),
     tile: Color(0xFF557398),
     accent: Color(0xFFB7C8DC),
-    image: 'assets/home/ez/ez-med-focus-slateblue.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'terracotta',
@@ -105,7 +105,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF8A3E2A),
     tile: Color(0xFFA8543E),
     accent: Color(0xFFE8C0B0),
-    image: 'assets/home/ez/ez-med-focus-terracotta.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'lavender',
@@ -114,7 +114,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF4A3C66),
     tile: Color(0xFF7A68A0),
     accent: Color(0xFFD0C4E4),
-    image: 'assets/home/ez/ez-med-focus-lavender.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'teal',
@@ -123,7 +123,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF1A5454),
     tile: Color(0xFF2A7474),
     accent: Color(0xFFA8D4D4),
-    image: 'assets/home/ez/ez-med-focus-teal.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'sand',
@@ -132,7 +132,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF5A3E24),
     tile: Color(0xFF6A4C2C),
     accent: Color(0xFFE6D2B4),
-    image: 'assets/home/ez/ez-med-focus-sand.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'plum',
@@ -141,7 +141,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF582A48),
     tile: Color(0xFF8A4E74),
     accent: Color(0xFFDDB4C8),
-    image: 'assets/home/ez/ez-med-focus-plum.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'olive',
@@ -150,7 +150,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF4A5428),
     tile: Color(0xFF64703C),
     accent: Color(0xFFD0D8A8),
-    image: 'assets/home/ez/ez-med-focus-olive.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'rust',
@@ -159,7 +159,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF743428),
     tile: Color(0xFFA85A46),
     accent: Color(0xFFE8B8A8),
-    image: 'assets/home/ez/ez-med-focus-rust.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'ocean',
@@ -168,7 +168,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF254656),
     tile: Color(0xFF4A738C),
     accent: Color(0xFFB0D0DC),
-    image: 'assets/home/ez/ez-med-focus-ocean.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
   MindPalette(
     id: 'wine',
@@ -177,7 +177,7 @@ const kMindPalettes = <MindPalette>[
     week: Color(0xFF5A242E),
     tile: Color(0xFF8E4A56),
     accent: Color(0xFFE0B4BA),
-    image: 'assets/home/ez/ez-med-focus-wine.webp',
+    image: 'assets/store/nowssb-store-mark.png',
   ),
 ];
 
@@ -561,13 +561,13 @@ class PracticeMindRows extends StatelessWidget {
           dark: Theme.of(context).brightness != Brightness.light,
           tileColor: palette.tile,
           left: EzTile(
-            image: 'assets/home/ez/ez-med-beach.webp',
+            image: 'assets/store/nowssb-store-mark.png',
             label: 'Morning · ${stats.byPart[0]}',
             alignment: const Alignment(0, .2),
             onTap: onProgress,
           ),
           right: EzTile(
-            image: 'assets/home/ez/ez-med-candle.webp',
+            image: 'assets/store/nowssb-store-mark.png',
             label: 'Evening · ${stats.byPart[2] + stats.byPart[3]}',
             onTap: onProgress,
           ),

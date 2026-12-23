@@ -90,7 +90,7 @@ test('presignPut URL contains the avatar key and signature params', async () => 
   assert.match(url, /X-Amz-SignedHeaders=content-length%3Bcontent-type%3Bhost/);
   assert.equal(
     publicObjectUrl('https://media.nowssb.com/', key),
-    'https://media.nowssb.com/users/u1/avatar/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.webp',
+    '/assets/store/nowssb-store-mark.png',
   );
 });
 

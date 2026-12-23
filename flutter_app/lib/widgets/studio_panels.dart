@@ -47,7 +47,7 @@ class _PracticeCoursesPanelState extends State<PracticeCoursesPanel> {
   var _progress = false;
   var _chip = 0;
 
-  static const _profile = 'assets/profile_source/img-about.jpeg';
+  static const _profile = 'assets/store/nowssb-store-mark.png';
 
   @override
   void initState() {
@@ -77,8 +77,8 @@ class _PracticeCoursesPanelState extends State<PracticeCoursesPanel> {
     final done = p.uniqueWords;
     final title = _progress ? 'Your Progress' : 'Origin Words';
     final art = _progress
-        ? 'assets/banners/course-bubble.jpg'
-        : 'assets/banners/course-cleo-a.jpg';
+        ? 'assets/store/nowssb-store-mark.png'
+        : 'assets/store/nowssb-store-mark.png';
     return GlassWrap(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
@@ -286,10 +286,10 @@ class _PracticeCoursesPanelState extends State<PracticeCoursesPanel> {
   }
 
   static const _lower = [
-    ('assets/banners/course-bubble.jpg', 'From\nSound to\nStillness', '12h 24m    4.8 rating    12'),
-    ('assets/banners/course-cleo-a.jpg', 'Hear\nyourself', 'Completed path'),
-    ('assets/banners/course-cleo-b.jpg', 'Let go', 'Still in practice'),
-    ('assets/banners/course-cleo-a.jpg', 'Saved\nwords', 'Kept for later'),
+    ('assets/store/nowssb-store-mark.png', 'From\nSound to\nStillness', '12h 24m    4.8 rating    12'),
+    ('assets/store/nowssb-store-mark.png', 'Hear\nyourself', 'Completed path'),
+    ('assets/store/nowssb-store-mark.png', 'Let go', 'Still in practice'),
+    ('assets/store/nowssb-store-mark.png', 'Saved\nwords', 'Kept for later'),
   ];
 
   Widget _tab(String label, bool on, VoidCallback tap) {
@@ -357,9 +357,9 @@ class PracticeCourseRail extends StatelessWidget {
   const PracticeCourseRail({super.key});
 
   static const _items = [
-    ('assets/banners/course-cleo-a.jpg', 'Hear yourself', 1),
-    ('assets/banners/course-cleo-b.jpg', 'Let go', 2),
-    ('assets/banners/course-bubble.jpg', 'Find your sound', 1),
+    ('assets/store/nowssb-store-mark.png', 'Hear yourself', 1),
+    ('assets/store/nowssb-store-mark.png', 'Let go', 2),
+    ('assets/store/nowssb-store-mark.png', 'Find your sound', 1),
   ];
 
   @override

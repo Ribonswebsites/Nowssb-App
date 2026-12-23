@@ -38,8 +38,8 @@ class _Person {
   final int nodes;
   final Offset ear, jaw, neck;
   String get clip => 'assets/video/zp-$key.mp4';
-  String get poster => 'assets/video/zp-$key-poster.webp';
-  String get thumb => 'assets/home/hx/zpt-$key.webp';
+  String get poster => 'assets/store/nowssb-store-mark.png';
+  String get thumb => 'assets/store/nowssb-store-mark.png';
 }
 
 const _people = [

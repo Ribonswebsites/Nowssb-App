@@ -159,7 +159,7 @@ void main() {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    const setPhoto = 'assets/profile/rails/avatar_b.jpg';
+    const setPhoto = 'assets/store/nowssb-store-mark.png';
     expect(File(setPhoto).existsSync(), isTrue, reason: 'set-photo asset must exist for shots');
     ProfilePhoto.debugPath = setPhoto;
     ProfilePhoto.debugUrl = '';

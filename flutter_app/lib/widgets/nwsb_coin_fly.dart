@@ -19,7 +19,7 @@ import 'package:nowssb/data/app_haptics.dart';
 class NwsbCoinFly {
   NwsbCoinFly._();
 
-  static const disc = 'assets/icons/nwsb-coin.webp';
+  static const disc = 'assets/store/nowssb-store-mark.png';
 
   /// Renders: let the flight play inside widget tests.
   static bool debugPlayInTests = false;

@@ -30,28 +30,28 @@ class StoriesFindYouBanner extends StatelessWidget {
   static const _cards = <_StoryCard>[
     _StoryCard(
       color: Color(0xFFE07A32),
-      image: 'assets/banners/stories/prana.png',
+      image: 'assets/store/nowssb-store-mark.png',
       kicker: 'PRANA',
       title: 'SOUND\nRITUAL',
       layout: _BookLayout.photoBottom,
     ),
     _StoryCard(
       color: Color(0xFFE8C12A),
-      image: 'assets/banners/stories/pitta.png',
+      image: 'assets/store/nowssb-store-mark.png',
       kicker: 'PITTA',
       title: 'LIGHT\nBODY',
       layout: _BookLayout.photoTop,
     ),
     _StoryCard(
       color: Color(0xFFC43A32),
-      image: 'assets/banners/stories/soma.png',
+      image: 'assets/store/nowssb-store-mark.png',
       kicker: 'SOMA',
       title: 'WORD\nSCIENCE',
       layout: _BookLayout.whiteInset,
     ),
     _StoryCard(
       color: Color(0xFF5B8FB8),
-      image: 'assets/banners/stories/aura.png',
+      image: 'assets/store/nowssb-store-mark.png',
       kicker: 'AURA',
       title: 'THE\nFUTURE',
       layout: _BookLayout.photoBottom,

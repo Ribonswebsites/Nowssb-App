@@ -15,7 +15,7 @@ import '../../widgets/auto_cycle.dart';
 import '../../widgets/glass_wrap.dart';
 import 'package:nowssb/data/app_haptics.dart';
 
-const kHomeStoreArt = 'assets/home/nowssb-store.webp';
+const kHomeStoreArt = 'assets/store/nowssb-store-mark.png';
 
 const _ink = TextStyle(color: Colors.white, decoration: TextDecoration.none);
 

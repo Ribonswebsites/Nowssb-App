@@ -46,8 +46,8 @@ assert.match(flutter, /EnterCurveAssets.extras/, "Ring is filled like the hero")
 assert.match(js, /ICONS.filter/, "Website rail uses the one icon for that banner");
 assert.doesNotMatch(js, /nwsb-enter-icons/, "Website no longer dumps every icon on each card");
 assert.match(css, /height: 420px/, "Website enter stage matches the hero tile ring");
-assert.ok(existsSync(new URL("../assets/hero-curve/pointer.webp", import.meta.url)));
-assert.ok(existsSync(new URL("../assets/hero-curve/banner-player.webp", import.meta.url)));
+assert.ok(existsSync(new URL("../assets/store/nowssb-store-mark.png", import.meta.url)));
+assert.ok(existsSync(new URL("../assets/store/nowssb-store-mark.png", import.meta.url)));
 
 const fpsAt = index.indexOf('id="fpSection"');
 const enterAt = index.indexOf('nwsb-enter-curve');

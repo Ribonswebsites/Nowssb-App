@@ -92,7 +92,7 @@ class DeviceFrame {
 
   /// `.dev-tab-l` — padding: 4.854% 3.510% 3.734%. Trimmed render 1339x875.
   static const tabletLandscape = DeviceFrame(
-    'assets/frames/tab-landscape.webp',
+    'assets/store/nowssb-store-mark.png',
     1339 / 875,
     top: 0.04854,
     right: 0.03510,
@@ -105,7 +105,7 @@ class DeviceFrame {
   /// offsets, not padding: left 1.823%, top 5.994%, width 96.208%, height
   /// 87.381% — so right and bottom are what is left over.
   static const wordActs = DeviceFrame(
-    'assets/frames/word-acts-tab.webp',
+    'assets/store/nowssb-store-mark.png',
     1371 / 317,
     top: 0.05994,
     right: 0.01969,
@@ -117,7 +117,7 @@ class DeviceFrame {
 
   /// `.dev-tabc-l` — padding: 1.752% 1.523% 4.570% 1.447%. Render 1313x807.
   static const tabletCurveLandscape = DeviceFrame(
-    'assets/frames/tab2-landscape.webp',
+    'assets/store/nowssb-store-mark.png',
     1313 / 807,
     top: 0.01752,
     right: 0.01523,
@@ -127,7 +127,7 @@ class DeviceFrame {
 
   /// `.dev-tabs-l` — padding: 2.766% 1.988% 5.877% 2.161%. Render 1157x863.
   static const tabletSlimLandscape = DeviceFrame(
-    'assets/frames/tab3-landscape.webp',
+    'assets/store/nowssb-store-mark.png',
     1157 / 863,
     top: 0.02766,
     right: 0.01988,
@@ -137,7 +137,7 @@ class DeviceFrame {
 
   /// `.dev-tabc-p` — padding: 3.859% 2.426% 5.402%. Render 907x1307.
   static const tabletPortrait = DeviceFrame(
-    'assets/frames/tab2-portrait.webp',
+    'assets/store/nowssb-store-mark.png',
     907 / 1307,
     top: 0.03859,
     right: 0.02426,
@@ -147,7 +147,7 @@ class DeviceFrame {
 
   /// `.dev-tabs-p` — padding: 5.195% 3.424% 4.014% 3.306%. Render 847x1299.
   static const tabletSlim = DeviceFrame(
-    'assets/frames/tab3-portrait.webp',
+    'assets/store/nowssb-store-mark.png',
     847 / 1299,
     top: 0.05195,
     right: 0.03424,
@@ -164,7 +164,7 @@ class DeviceFrame {
   /// bounding box gives the frame, and walking in from each edge along the
   /// centre lines gives the screen.
   static const kioskPortrait = DeviceFrame(
-    'assets/frames/tv-kiosk-portrait.webp',
+    'assets/store/nowssb-store-mark.png',
     815 / 1511,
     top: 0.03804,
     right: 0.02454,
@@ -176,7 +176,7 @@ class DeviceFrame {
 
   /// `.dev-tv-p` — padding: 3.4% 3.2% 8.4%. Render 862x1450.
   static const tvPortrait = DeviceFrame(
-    'assets/frames/tv-portrait.webp',
+    'assets/store/nowssb-store-mark.png',
     862 / 1450,
     top: 0.034,
     right: 0.032,
@@ -187,7 +187,7 @@ class DeviceFrame {
   /// `.dev-laptop` — padding: 3.049% 12.058% 16.701% 11.920%. Render
   /// 1443x915.
   static const laptop = DeviceFrame(
-    'assets/frames/laptop.webp',
+    'assets/store/nowssb-store-mark.png',
     1443 / 915,
     top: 0.03049,
     right: 0.12058,
@@ -215,7 +215,7 @@ class DeviceFrame {
 
   /// `.dev-tab4-l` — Sound Library 16:9 rails. Trimmed 1338x875.
   static const tab4Landscape = DeviceFrame(
-    'assets/frames/tab4-landscape.webp',
+    'assets/store/nowssb-store-mark.png',
     1338 / 875,
     top: 0.048580,
     right: 0.034380,
@@ -225,7 +225,7 @@ class DeviceFrame {
 
   /// `.dev-tab5-l` — mosaics and covers. Trimmed 1214x891.
   static const tab5Landscape = DeviceFrame(
-    'assets/frames/tab5-landscape.webp',
+    'assets/store/nowssb-store-mark.png',
     1214 / 891,
     top: 0.037891,
     right: 0.025535,
@@ -235,7 +235,7 @@ class DeviceFrame {
 
   /// `.dev-tab6-l` — speed-dial / row thumbs. Trimmed 1315x807.
   static const tab6Landscape = DeviceFrame(
-    'assets/frames/tab6-landscape.webp',
+    'assets/store/nowssb-store-mark.png',
     1315 / 807,
     top: 0.016730,
     right: 0.014449,
@@ -434,7 +434,7 @@ class _Bezel extends StatelessWidget {
               top: 0,
               bottom: railBottom,
               child: EditableImage.asset(
-                'assets/frames/tv-l-mid.webp',
+                'assets/store/nowssb-store-mark.png',
                 scale: _tvRailNaturalWidth / c.maxWidth,
                 fit: BoxFit.none,
                 repeat: ImageRepeat.repeatY,
@@ -448,7 +448,7 @@ class _Bezel extends StatelessWidget {
               right: 0,
               top: 0,
               child: EditableImage.asset(
-                'assets/frames/tv-l-top.webp',
+                'assets/store/nowssb-store-mark.png',
                 fit: BoxFit.fitWidth,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                 slot: 'tv_frame.Bezel',
@@ -459,7 +459,7 @@ class _Bezel extends StatelessWidget {
               right: 0,
               bottom: 0,
               child: EditableImage.asset(
-                'assets/frames/tv-l-bottom.webp',
+                'assets/store/nowssb-store-mark.png',
                 fit: BoxFit.fitWidth,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                 slot: 'tv_frame.Bezel',

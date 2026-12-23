@@ -197,7 +197,7 @@ class TrendWaveArt extends StatelessWidget {
   static const wave =
       'assets/video/7e4d709136dc254a_grok_video_2026-07-18-15-53-02_ubjx5b.mp4';
   static const wavePoster =
-      'assets/video/7e4d709136dc254a_grok_video_2026-07-18-15-53-02_ubjx5b-poster.webp';
+      'assets/store/nowssb-store-mark.png';
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +275,7 @@ class TrendEmblem extends StatelessWidget {
         child: art ??
             (icon != null
                 ? IconlyIcon(icon, size: size * .5, color: Colors.white)
-                : Image.asset('assets/icons/logo-disc.webp',
+                : Image.asset('assets/store/nowssb-store-mark.png',
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => const SizedBox())),
       );

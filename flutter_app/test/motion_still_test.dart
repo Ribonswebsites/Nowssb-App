@@ -27,7 +27,7 @@ import 'fake_video_platform.dart';
 import 'support/shot_dir.dart';
 
 const _bg = 'assets/video/subscription-bg.mp4';
-const _poster = 'assets/video/subscription-bg-poster.webp';
+const _poster = 'assets/store/nowssb-store-mark.png';
 
 bool _leased(String asset) =>
     VideoPool.instance.debugLeases.any((l) => l.assetPath == asset);

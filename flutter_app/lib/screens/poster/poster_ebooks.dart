@@ -17,7 +17,7 @@ import 'poster_kit.dart';
 const _slot = 'concept.PosterEbooks';
 
 /// 15 Oct ebooks room picture.
-const _oct15EbookArt = 'assets/rails/store-ebooks.jpg';
+const _oct15EbookArt = 'assets/store/nowssb-store-mark.png';
 
 /// Live ebook price (bag id ebook:<title>; catalogue price as the shown one).
 num bookPrice(EbBook b) => StorePrices.instance.priceFor('ebook:${b.title.toLowerCase()}', shown: b.price);

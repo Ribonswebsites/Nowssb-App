@@ -35,7 +35,7 @@ class _Slide {
 const _slides = <_Slide>[
   _Slide(
     color: Color(0xFF692FCC),
-    asset: 'assets/banners/banner-sit.webp',
+    asset: 'assets/store/nowssb-store-mark.png',
     word: 'MEDITATION',
     line: 'DAILY PRACTICE\nBEGIN ANYTIME',
     ink: Colors.white,
@@ -43,7 +43,7 @@ const _slides = <_Slide>[
   ),
   _Slide(
     color: Color(0xFFC8102E),
-    asset: 'assets/banners/banner-store.webp',
+    asset: 'assets/store/nowssb-store-mark.png',
     word: 'STORE',
     line: 'WORDS AND MEANINGS\nOPEN ANYTIME',
     ink: Colors.white,
@@ -51,7 +51,7 @@ const _slides = <_Slide>[
   ),
   _Slide(
     color: Color(0xFFF5C400),
-    asset: 'assets/banners/banner-gold.webp',
+    asset: 'assets/store/nowssb-store-mark.png',
     word: 'PRACTICE',
     line: 'FIVE QUIET MINUTES\nONE WORD',
     ink: Color(0xFF1A1200),

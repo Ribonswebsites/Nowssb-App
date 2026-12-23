@@ -119,14 +119,14 @@
      finally appear. See collectVideoUrls() in app/js/part051.js. */
   window.NWSB_EXTRA_VIDEO_URLS = (window.NWSB_EXTRA_VIDEO_URLS || []).concat(COUPON_VIDS);
   var COUPON_HOSTS = '#nmhGreetImg, #fashCouponImg, #rmdCouponBanner, #msdCouponBanner';
-  var PLAYER_ICON = 'https://media.nowssb.com/migrated-images/93cdeb591c49c96f_file_000000003254720aab81c7118e7cc24a_ohsba3.png';
+  var PLAYER_ICON = '/assets/store/nowssb-store-mark.png';
 
   /* The eBooks clip is not a plain banner — it carries its own black banner
      underneath it inside one glass wrapper, and it goes in three places: the
      home sections, above the shelf on the store page, and above the copy on
      every book's own page. */
   var EB_VID  = './assets/video/store-section.mp4';
-  var EB_ICON = 'https://media.nowssb.com/migrated-images/2a57d6d66570597b_file_00000000ae5882089bc97a56b7368777_l4cq7e.png';
+  var EB_ICON = '/assets/store/nowssb-store-mark.png';
 
   /* The subscription clip was the same one in several places. The two home
      banners keep a clip of their own; the plan banner on the subscription
@@ -163,13 +163,13 @@
      that section — the Quick Links rail's own map — so a chip reads as the
      same thing the user taps elsewhere. ── */
   var CHIP_IC = {
-    meaning: 'https://media.nowssb.com/migrated-images/1a5f669e63dbae9d_file_00000000854881fa9a548a68fae59c15_w1utya.png',
-    words:   'https://media.nowssb.com/migrated-images/86a1283688196499_ce4eb640-56cf-11f1-8fad-095787cce754_wf294m.png',
-    ebooks:  'https://media.nowssb.com/migrated-images/2a57d6d66570597b_file_00000000ae5882089bc97a56b7368777_l4cq7e.png',
-    connect: 'https://media.nowssb.com/migrated-images/8ed93fdc651b43c3_file_00000000b84c7209ab496862cacd6a7f_kagsie.png',
-    chat:    'https://media.nowssb.com/migrated-images/db15f3026ea179dc_1ae1b990-5bf2-11f1-8248-b91d5cd919c2_z3xi3j.png',
-    profile: 'https://media.nowssb.com/migrated-images/3979b9fa35b579e6_62ebfdb0-56d2-11f1-8fad-095787cce754_oap0j4.png',
-    offer:   'https://media.nowssb.com/migrated-images/5972de26815c527d_file_000000006b20820b84961321dcdcaaa8_be9meu.png'
+    meaning: '/assets/store/nowssb-store-mark.png',
+    words:   '/assets/store/nowssb-store-mark.png',
+    ebooks:  '/assets/store/nowssb-store-mark.png',
+    connect: '/assets/store/nowssb-store-mark.png',
+    chat:    '/assets/store/nowssb-store-mark.png',
+    profile: '/assets/store/nowssb-store-mark.png',
+    offer:   '/assets/store/nowssb-store-mark.png'
   };
   var STORE_CHIPS = [
     ['meaning', 'Meanings', 'The origin behind any word'],

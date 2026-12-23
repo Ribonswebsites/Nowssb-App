@@ -64,29 +64,29 @@ const _mono = 'Roboto Mono';
 
 /// Prebuilt banner library (kept for shared references).
 const kNwsbBanners = <String>[
-  'https://media.nowssb.com/migrated-images/fc3d4da65185cd05_grok_image_1782591933705_qq3l9g.jpg',
-  'https://media.nowssb.com/migrated-images/b0311b51f4665417_grok_image_1782591857840_tbznap.jpg',
-  'https://media.nowssb.com/migrated-images/e5c7f3703725755d_grok_image_1782592051446_womamz.jpg',
-  'https://media.nowssb.com/migrated-images/df58ad45365e63d0_grok_image_1782591669371_kqnaf9.jpg',
-  'https://media.nowssb.com/migrated-images/89c64c87db948180_grok_image_1782591627828_lmde11.jpg',
-  'https://media.nowssb.com/migrated-images/517802ba6a6c3a6c_grok_image_1782591559591_yxgud5.jpg',
-  'https://media.nowssb.com/migrated-images/671fd0928171078a_grok_image_1782591561380_ytpn3b.jpg',
-  'https://media.nowssb.com/migrated-images/58d0a40a97d4a693_grok_image_1782591732123_epmpiu.jpg',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
 ];
 
 const kPrebuiltAvatars = <String>[
-  'https://media.nowssb.com/migrated-images/1590b73b14f17aee_image-131_jyrnhx.jpg',
-  'https://media.nowssb.com/migrated-images/17587b3f27c8e7d8_image-135_hziacn.jpg',
-  'https://media.nowssb.com/migrated-images/f681259af0c4f876_image-92_rfnjut.jpg',
-  'https://media.nowssb.com/migrated-images/9147b52d3315a74e_image-190_jqulqk.jpg',
-  'https://media.nowssb.com/migrated-images/6d0c1f1bf3f99533_image-240_wxgthb.jpg',
-  'https://media.nowssb.com/migrated-images/22b21387760ef082_image-156_awwho5.jpg',
-  'https://media.nowssb.com/migrated-images/8c19d1f70b15463a_image-162_vl3unq.jpg',
-  'https://media.nowssb.com/migrated-images/fd4c15348fdba199_image-167_qbyiji.jpg',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
+  'https://nowssb.com/assets/store/nowssb-store-mark.png',
 ];
 
 const kDefaultAvatar =
-    'https://media.nowssb.com/migrated-images/1590b73b14f17aee_image-131_jyrnhx.jpg';
+    'https://nowssb.com/assets/store/nowssb-store-mark.png';
 
 /// Account & practice Profile screen — clean white minimal layout, no video
 /// background, and only working controls.

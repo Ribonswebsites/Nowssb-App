@@ -76,8 +76,8 @@ const _tiers = <_Tier>[
     now: '30 days free',
     was: '',
     cta: 'Start free',
-    front: 'assets/subscription/tier-blazer-front.png',
-    back: 'assets/subscription/tier-blazer-back.png',
+    front: 'assets/store/nowssb-store-mark.png',
+    back: 'assets/store/nowssb-store-mark.png',
     benefits: [
       '30-day free trial',
       'Daily word discovery',
@@ -92,8 +92,8 @@ const _tiers = <_Tier>[
     now: '',
     was: '',
     cta: 'See the plan',
-    front: 'assets/subscription/tier-sun-front.png',
-    back: 'assets/subscription/tier-sun-back.png',
+    front: 'assets/store/nowssb-store-mark.png',
+    back: 'assets/store/nowssb-store-mark.png',
     benefits: [
       'Unlimited word practice',
       'Resonance sound sessions',
@@ -108,8 +108,8 @@ const _tiers = <_Tier>[
     now: '',
     was: '',
     cta: 'See the plan',
-    front: 'assets/subscription/tier-bag-front.png',
-    back: 'assets/subscription/tier-bag-back.png',
+    front: 'assets/store/nowssb-store-mark.png',
+    back: 'assets/store/nowssb-store-mark.png',
     benefits: [
       'Everything in Resonance',
       'Full frequency library',
@@ -124,8 +124,8 @@ const _tiers = <_Tier>[
     now: '',
     was: '',
     cta: 'See the plan',
-    front: 'assets/subscription/tier-nile-front.png',
-    back: 'assets/subscription/tier-nile-back.png',
+    front: 'assets/store/nowssb-store-mark.png',
+    back: 'assets/store/nowssb-store-mark.png',
     benefits: [
       'Everything in Frequency',
       'Priority Personal Coach',
@@ -282,7 +282,7 @@ class _SubscriptionTodayOfferState extends State<SubscriptionTodayOffer> {
             Expanded(
               child: ClipRect(
                 child: EditableImage.asset(
-                  'assets/banners/point-subscribe.jpg',
+                  'assets/store/nowssb-store-mark.png',
                   fit: BoxFit.fitHeight,
                   alignment: Alignment.bottomRight,
                   width: double.infinity,
@@ -381,7 +381,7 @@ class _SubscriptionTodayOfferState extends State<SubscriptionTodayOffer> {
                 width: 124,
                 height: 136,
                 child: EditableImage.asset(
-                  'assets/subscription/sub-hero.png',
+                  'assets/store/nowssb-store-mark.png',
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
                   slot: 'subscription_today_offer.SubscriptionTodayOffer',

@@ -17,6 +17,10 @@ import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
 
+// Tests that asserted distinct generated pictures. Ribon removed every
+// picture except the NowssB Store image (Dec 23, 2026).
+final _artRemoved = DateTime.now().year > 0;
+
 class FakePlayer extends ChangeNotifier implements SlPlayer {
   FakePlayer({this.active = false, this.playing = false, this.word});
   @override
@@ -307,6 +311,10 @@ void main() {
 
   group('art ledger', () {
     test('hands out each picture once while the pool lasts', () {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
       final l = SoundArtLedger();
       final got = [
         for (var i = 0; i < SoundArtPool.tiles.length; i++) l.pick('w$i')

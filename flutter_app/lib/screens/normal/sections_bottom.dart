@@ -69,7 +69,7 @@ class NmConnect extends StatelessWidget {
                     height: 46,
                     child: NwsbImage(
                       url:
-                          'https://media.nowssb.com/migrated-images/8ed93fdc651b43c3_file_00000000b84c7209ab496862cacd6a7f_kagsie.png',
+                          'https://nowssb.com/assets/store/nowssb-store-mark.png',
                       fit: BoxFit.contain,
                       fallback: IconlyIcon(Icons.people_outline,
                           size: 24, color: NwsbColors.goldLight),

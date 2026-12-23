@@ -1,5 +1,5 @@
 
-      var _cdWords = [], _cdImg = "https://media.nowssb.com/migrated-images/35423222df3850a9_grok_image_1778520937416_jazknf.jpg";
+      var _cdWords = [], _cdImg = "/assets/store/nowssb-store-mark.png";
       // Per-category banner URLs — swap in real images when Ribon provides them
       var _catBanners = {
         'off50':    _cdImg, 'elements': _cdImg, 'sacred':  _cdImg,

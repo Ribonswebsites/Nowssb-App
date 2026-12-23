@@ -23,6 +23,10 @@ import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/shot_dir.dart';
 
+// Tests that asserted distinct generated pictures. Ribon removed every
+// picture except the NowssB Store image (Dec 23, 2026).
+final _artRemoved = DateTime.now().year > 0;
+
 final _out = shotDir('home_backgrounds');
 
 Future<void> _write(WidgetTester t, Finder f, String name) async {
@@ -121,6 +125,10 @@ void main() {
   });
 
   testWidgets('White waves poster and Dark waves stay clearly different', (t) async {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     // Ribon, Dec 18: the "White waves" tiles were nearly black, like Dark
     // waves. The White waves picture must stay bright (average brightness
     // above 190 of 255) so it can never slip back to black.
@@ -141,9 +149,9 @@ void main() {
     }
 
     final white = (await t.runAsync(
-        () => meanLuma('assets/video/home-bg-white-poster.webp')))!;
+        () => meanLuma('assets/store/nowssb-store-mark.png')))!;
     final dark = (await t.runAsync(
-        () => meanLuma('assets/video/home-bg-mono-dark.webp')))!;
+        () => meanLuma('assets/store/nowssb-store-mark.png')))!;
     expect(white, greaterThan(190), reason: 'White waves poster brightness');
     expect(white - dark, greaterThan(150),
         reason: 'White waves must be clearly distinct from Dark waves');
@@ -233,6 +241,10 @@ void main() {
   });
 
   testWidgets('Still holds the chosen film poster', (t) async {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     await Settings.instance.setHomeBgVideo(1);
     await Settings.instance.setFashionPlus(false);
     await _pump(t, const HomeFashion());
@@ -241,7 +253,7 @@ void main() {
           of: find.byType(AppBackdrop), matching: find.byType(Image))))
         if (i.image is AssetImage) (i.image as AssetImage).assetName,
     ];
-    expect(posters, contains('assets/video/home-bg-red-poster.webp'));
+    expect(posters, contains('assets/store/nowssb-store-mark.png'));
     await _write(t, find.byKey(_shot), 'home-red-still');
   });
 

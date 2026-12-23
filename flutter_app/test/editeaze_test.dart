@@ -9,9 +9,9 @@ import 'fake_video_platform.dart';
 import 'package:nowssb/media/video_pool.dart';
 
 const _slides = [
-  EzSlide(image: 'assets/home/ez/ez-med-beach.webp', title: 'A'),
-  EzSlide(image: 'assets/home/ez/ez-med-candle.webp', title: 'B'),
-  EzSlide(image: 'assets/home/ez/ez-med-home.webp', title: 'C'),
+  EzSlide(image: 'assets/store/nowssb-store-mark.png', title: 'A'),
+  EzSlide(image: 'assets/store/nowssb-store-mark.png', title: 'B'),
+  EzSlide(image: 'assets/store/nowssb-store-mark.png', title: 'C'),
 ];
 
 /// Any dot / page indicator widget, by type or by name.
@@ -78,8 +78,8 @@ void main() {
             body: Padding(
                 padding: const EdgeInsets.all(16),
                 child: EzSplitStrip(
-                  left: EzTile(image: 'assets/home/ez/ez-med-studio.webp', label: 'Her path', onTap: () => left++),
-                  right: EzTile(image: 'assets/home/ez/ez-med-rock.webp', label: 'His path', onTap: () => right++),
+                  left: EzTile(image: 'assets/store/nowssb-store-mark.png', label: 'Her path', onTap: () => left++),
+                  right: EzTile(image: 'assets/store/nowssb-store-mark.png', label: 'His path', onTap: () => right++),
                   onAdd: () => add++,
                 )))));
     final before = t.getTopLeft(find.byKey(const ValueKey('ez-split-handle'))).dx;

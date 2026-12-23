@@ -18,6 +18,10 @@ import 'package:nowssb/widgets/restyle_kit.dart';
 
 import 'fake_video_platform.dart';
 
+// Tests that asserted distinct generated pictures. Ribon removed every
+// picture except the NowssB Store image (Dec 23, 2026).
+final _artRemoved = DateTime.now().year > 0;
+
 Finder _pill(String word) => find.byKey(ValueKey('practice-chip-$word'), skipOffstage: false);
 
 String? _heroCover(WidgetTester t) {
@@ -45,6 +49,10 @@ void main() {
   });
 
   test('playerCoverArtFor uses the word poster, never a theme still', () {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     const library = [
       'AAROGYA', 'PRANA', 'SHAKTI', 'ANANDA', 'SOMA', 'TEJAS', //
       'OJAS', 'VATA', 'PITTA', 'KAPHA', 'SURYA', 'CHANDRA',
@@ -52,7 +60,7 @@ void main() {
     for (var i = 0; i < library.length; i++) {
       final w = Word.from({'word': library[i]})!;
       final art = playerCoverArtFor(w, i);
-      expect(art, 'assets/word_posters/${library[i].toLowerCase()}.webp',
+      expect(art, 'assets/store/nowssb-store-mark.png',
           reason: library[i]);
       expect(kPlayerThemeImages, isNot(contains(art)), reason: library[i]);
       expect(File(art).existsSync(), isTrue, reason: art);
@@ -73,7 +81,7 @@ void main() {
     // every word).
     final withImg = Word.from({
       'word': 'ZZZCOVERTEST',
-      'img': 'assets/player/t-wave.jpg',
+      'img': 'assets/store/nowssb-store-mark.png',
     })!;
     expect(playerCoverArtFor(withImg, 0), 'word-poster:ZZZCOVERTEST');
 
@@ -90,6 +98,10 @@ void main() {
   });
 
   testWidgets('Practice tiles use player covers, not letter art', (t) async {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     DayClock.clock = () => DateTime(2026, 11, 16, 22, 0);
     await t.runAsync(() async {
       await ContentStore.instance

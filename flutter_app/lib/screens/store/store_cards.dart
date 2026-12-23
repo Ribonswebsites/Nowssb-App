@@ -52,20 +52,20 @@ String saleOriginalMoney(BuildContext context, num salePrice) =>
 
 /// Clean NowssB bag + headphones product shot — NEVER fashion heels /
 /// meditation collection posters. Used in every notification pill.
-const kStoreProductArt = 'assets/store/nowssb-bag-headphones.webp';
+const kStoreProductArt = 'assets/store/nowssb-store-mark.png';
 
 /// Meaning Store arts — attached Meanings device only (never word bag).
 /// Swirl ([kMsMeaningStoreIcon]) is reserved for store hub / picker / icon tile.
-const kMsMeaningStoreIcon = 'assets/meanings/meanings-store-swirl.png';
-const kMsMeaningIconAsset = 'assets/meanings/meanings-clean.jpg';
-const kMsMeaningProductArt = 'assets/meanings/meanings-branding.jpg';
+const kMsMeaningStoreIcon = 'assets/store/nowssb-store-mark.png';
+const kMsMeaningIconAsset = 'assets/store/nowssb-store-mark.png';
+const kMsMeaningProductArt = 'assets/store/nowssb-store-mark.png';
 /// Clean Meanings device (solid black). When shown on dark UI / as circle or
 /// split-banner centre, pair with a solid COLOURED back (not flat black).
-const kMsMeaningIntroArt = 'assets/meanings/meanings-device.png';
+const kMsMeaningIntroArt = 'assets/store/nowssb-store-mark.png';
 
 /// Ebooks Store product art — attached E-books arts only (never word bag).
-const kEbProductArt = 'assets/ebooks/ebooks-headphones.jpg';
-const kEbIntroArt = 'assets/ebooks/ebooks-pair.png';
+const kEbProductArt = 'assets/store/nowssb-store-mark.png';
+const kEbIntroArt = 'assets/store/nowssb-store-mark.png';
 
 String wordVibrationTag(String name) {
   switch (name.toLowerCase()) {
@@ -212,7 +212,7 @@ class RmCatBanner extends StatelessWidget {
     required this.sub,
     this.badge,
     this.labelColor,
-    this.logoAsset = 'assets/icons/collection-icon.webp',
+    this.logoAsset = 'assets/store/nowssb-store-mark.png',
     this.logoUrl,
     this.artAsset,
     this.categoryId,
@@ -1573,7 +1573,7 @@ class StoreSearchBar extends StatelessWidget {
       child: Row(
         children: [
           EditableImage.asset(
-            'assets/icons/search.webp',
+            'assets/store/nowssb-store-mark.png',
             width: 18,
             height: 18,
             fit: BoxFit.contain,

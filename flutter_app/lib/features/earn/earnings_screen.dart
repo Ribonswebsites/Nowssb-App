@@ -212,7 +212,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
               // button is the payout request (or the account, until saved).
               KitHero(
                 key: const ValueKey('earnings-hero'),
-                art: Image.asset('assets/rails/earnings-03.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1A1E))),
+                art: Image.asset('assets/store/nowssb-store-mark.png', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1A1E))),
                 cornerLabel: 'NowssB Earn',
                 eyebrow: 'Available',
                 title: FxBook.instance.formatCents(w.cash),
@@ -230,19 +230,19 @@ class _EarningsScreenState extends State<EarningsScreen> {
                 trailing: GlassPill(label: 'Account', onTap: () => _openAccount(context)),
                 child: Column(children: [
                   KitRow(
-                    leading: Image.asset('assets/rails/gen-54.jpg', fit: BoxFit.cover),
+                    leading: Image.asset('assets/store/nowssb-store-mark.png', fit: BoxFit.cover),
                     title: 'Lifetime',
                     sub: '${FxBook.instance.formatCents(w.lifetimeCents)} · Open sales',
                     onTap: () => open('sales'),
                   ),
                   KitRow(
-                    leading: Image.asset('assets/rails/gen-55.jpg', fit: BoxFit.cover),
+                    leading: Image.asset('assets/store/nowssb-store-mark.png', fit: BoxFit.cover),
                     title: 'Available',
                     sub: '${FxBook.instance.formatCents(w.cash)} · Open payouts',
                     onTap: () => open('payouts'),
                   ),
                   KitRow(
-                    leading: Image.asset('assets/rails/earnings-02.jpg', fit: BoxFit.cover),
+                    leading: Image.asset('assets/store/nowssb-store-mark.png', fit: BoxFit.cover),
                     title: 'Payout account',
                     sub: w.payoutRail.isEmpty ? 'Wise or PayPal · Set account' : 'Saved · Change',
                     onTap: () => _openAccount(context),

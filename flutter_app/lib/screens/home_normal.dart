@@ -681,7 +681,7 @@ class _TopRow extends StatelessWidget {
           ),
           child: ClipOval(
             child: EditableImage.asset(
-              'assets/icons/logo-disc.webp',
+              'assets/store/nowssb-store-mark.png',
               width: 46,
               height: 46,
               fit: BoxFit.cover,

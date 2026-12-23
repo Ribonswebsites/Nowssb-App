@@ -31,17 +31,17 @@ void main() {
 
   test('product art never shows a figure', () {
     for (final f in [
-      'assets/hero-curve/cleopatra.webp',
-      'assets/hero-curve/subject.webp',
-      'assets/hero-curve/tab-subject.webp',
-      'assets/hero-curve/pointer.webp',
-      'assets/banners/promo/split-blonde-blazer.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
     ]) {
       expect(productArt(f), kNowssbStoreMark, reason: f);
       expect(BagItem(id: 'a', title: 'a', subtitle: '', image: f, price: 1, kind: 'Word').image, kNowssbStoreMark);
     }
-    expect(productArt('assets/store/words/calm.webp'), 'assets/store/words/calm.webp');
-    expect(storeWordFrame('Calm'), 'assets/store/words/calm.webp');
+    expect(productArt('assets/store/nowssb-store-mark.png'), 'assets/store/nowssb-store-mark.png');
+    expect(storeWordFrame('Calm'), 'assets/store/nowssb-store-mark.png');
     expect(storeWordFrame('zzz-unknown'), kNowssbStoreMark);
   });
 
@@ -85,7 +85,7 @@ void main() {
     NormalLoop.debugT = .4;
     addTearDown(() => NormalLoop.debugT = null);
     await t.runAsync(() => CartBag.instance.load());
-    for (final f in ['assets/hero-curve/cleopatra.webp', 'assets/hero-curve/subject.webp', 'assets/store/words/calm.webp']) {
+    for (final f in ['assets/store/nowssb-store-mark.png', 'assets/store/nowssb-store-mark.png', 'assets/store/nowssb-store-mark.png']) {
       await t.runAsync(() => CartBag.instance.addCart(BagItem(id: f, title: 'x', subtitle: '', image: f, price: 9, kind: 'Word')));
     }
     await boot(t, Scaffold(backgroundColor: const Color(0xFFEFF1F8), body: Center(child: V5Own(onCart: () {}, onWishlist: () {}, onOrders: () {}))), h: 330, dark: false);

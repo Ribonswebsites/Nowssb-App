@@ -424,8 +424,8 @@ class _HomeFashionState extends State<HomeFashion> {
           ].take(2).toList();
           final tasksDone = tasks.where((t) => t.done).length;
           const taskArt = [
-            'assets/banners/earn/sit-dark.png',
-            'assets/banners/earn/hands-raise.png'
+            'assets/store/nowssb-store-mark.png',
+            'assets/store/nowssb-store-mark.png'
           ];
           final pct = (_profileDone * 100).round();
           return NowProgressRail(items: [
@@ -435,7 +435,7 @@ class _HomeFashionState extends State<HomeFashion> {
                   ? 'Collect your next daily coins'
                   : 'All daily coins collected',
               caption: 'Coins',
-              image: 'assets/rails/rewards-coins.png',
+              image: 'assets/store/nowssb-store-mark.png',
               value: coins?.value ?? 0,
               left: '${coins?.done ?? 0}/${coins?.total ?? 2} coins',
               right: '${((coins?.value ?? 0) * 100).round()}%',
@@ -448,7 +448,7 @@ class _HomeFashionState extends State<HomeFashion> {
                   ? 'Everything is set'
                   : '$_profileLeft step${_profileLeft == 1 ? '' : 's'} left: name, photo, banner, reminder',
               caption: 'Profile',
-              image: 'assets/profile_source/img-ring.png',
+              image: 'assets/store/nowssb-store-mark.png',
               value: _profileDone,
               left: '$pct% complete',
               right: '100%',

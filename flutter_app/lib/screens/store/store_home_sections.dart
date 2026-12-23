@@ -756,15 +756,15 @@ class StoreLimitedTimeFreeSection extends StatelessWidget {
   final bool meanings;
 
   static const _tracks = <(String, String, String)>[
-    ('432 Hz', 'Relax Piano', 'assets/store/collections/peace.webp'),
-    ('528 Hz', 'Calming Tones', 'assets/word_posters/nowssb.webp'),
-    ('639 Hz', 'Heart Open', 'assets/store/collections/nature.webp'),
+    ('432 Hz', 'Relax Piano', 'assets/store/nowssb-store-mark.png'),
+    ('528 Hz', 'Calming Tones', 'assets/store/nowssb-store-mark.png'),
+    ('639 Hz', 'Heart Open', 'assets/store/nowssb-store-mark.png'),
   ];
 
   static const _meaningTracks = <(String, String, String)>[
-    ('Earth', 'Grounding meaning', 'assets/meanings/meanings-device.png'),
-    ('Peace', 'Calm meaning', 'assets/meanings/meanings-branding.jpg'),
-    ('Spirit', 'Soul meaning', 'assets/meanings/meanings-clean.jpg'),
+    ('Earth', 'Grounding meaning', 'assets/store/nowssb-store-mark.png'),
+    ('Peace', 'Calm meaning', 'assets/store/nowssb-store-mark.png'),
+    ('Spirit', 'Soul meaning', 'assets/store/nowssb-store-mark.png'),
   ];
 
   static const _tealTop = Color(0xFF2EC4B6);
@@ -2527,7 +2527,7 @@ class StoreHalfOffRail extends StatelessWidget {
                         children: [
                           const ColoredBox(color: Color(0xFF120814)),
                           EditableImage.asset(
-                            'assets/store/signature-portrait.jpg',
+                            'assets/store/nowssb-store-mark.png',
                             fit: BoxFit.contain,
                             alignment: Alignment.center,
                             errorBuilder: (_, __, ___) => const SizedBox.shrink(),

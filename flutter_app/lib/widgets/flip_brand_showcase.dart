@@ -14,15 +14,15 @@ import '../admin/template/editable.dart';
 
 /// Brand stills — committed under assets/flip_brand (q82 progressive JPEG, 1254px).
 const kFlipBrandAssets = <String>[
-  'assets/flip_brand/img1.jpg',
-  'assets/flip_brand/img2.jpg',
-  'assets/flip_brand/img3.jpg',
-  'assets/flip_brand/img4.jpg',
-  'assets/flip_brand/img5.jpg',
-  'assets/flip_brand/img6.jpg',
-  'assets/flip_brand/img7.jpg',
-  'assets/flip_brand/img8.jpg',
-  'assets/flip_brand/img9.jpg',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 
 class FlipBrandShowcase extends StatefulWidget {

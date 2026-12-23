@@ -75,7 +75,7 @@ class _LoopingLogoMarkState extends State<LoopingLogoMark>
                   ),
                   child: ClipOval(
                     child: EditableImage.asset(
-                      'assets/icons/logo-disc.webp',
+                      'assets/store/nowssb-store-mark.png',
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => const ColoredBox(
                         color: Color(0xFF14141C),

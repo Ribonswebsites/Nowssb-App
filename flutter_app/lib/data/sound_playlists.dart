@@ -32,20 +32,20 @@ class SoundPlaylist {
 }
 
 const _collectionArts = <String>[
-  'assets/store/collections/elements.webp',
-  'assets/store/collections/nature.webp',
-  'assets/store/collections/peace.webp',
-  'assets/store/collections/cosmos.webp',
-  'assets/store/collections/identity.webp',
-  'assets/store/collections/family.webp',
-  'assets/store/collections/ancient.webp',
-  'assets/store/collections/warriors.webp',
-  'assets/store/collections/mythical.webp',
-  'assets/store/collections/elite.webp',
-  'assets/store/collections/premium.webp',
-  'assets/store/collections/sale.webp',
-  'assets/store/collections/black.webp',
-  'assets/store/collections/white.webp',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 
 bool _bannedArt(String path) {

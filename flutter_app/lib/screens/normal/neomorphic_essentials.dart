@@ -33,9 +33,9 @@ import 'home_v4.dart' show V4Lottie, kMeditateLottie;
 /// themselves are black with white type; the image sits in the card,
 /// not in a second wrapper around the carousel.
 class EssentialArt {
-  static const sit = 'assets/banners/essentials/sit.webp';
-  static const player = 'assets/banners/essentials/player.webp';
-  static const read = 'assets/banners/essentials/read.webp';
+  static const sit = 'assets/store/nowssb-store-mark.png';
+  static const player = 'assets/store/nowssb-store-mark.png';
+  static const read = 'assets/store/nowssb-store-mark.png';
 
   static String of(String id) => switch (id) {
         'player' => player,

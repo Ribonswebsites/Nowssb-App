@@ -113,7 +113,7 @@
     var key = 'nwsb_terms_' + which;
     if (ls(key, '') === '1') return false;
     window.nwsbSheet({
-      art: isWord ? './assets/store/intro-words.webp' : './assets/store/intro-meanings.webp',
+      art: isWord ? './assets/store/nowssb-store-mark.png' : './assets/store/nowssb-store-mark.png',
       head: isWord ? 'Words described by sound' : 'Meanings described by sound',
       sub: 'Read this before you buy. Agreeing records that you have.',
       body: NOWS,

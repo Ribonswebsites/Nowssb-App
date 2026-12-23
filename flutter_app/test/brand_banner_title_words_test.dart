@@ -21,7 +21,7 @@ void main() {
           const Padding(
               padding: EdgeInsets.symmetric(horizontal: 34),
               child: BrandTopBanner(bare: true, compact: true, title: title, mark: NwsbMarks.rewards,
-                  art: 'assets/rails/rewards-coins.png', artFit: BoxFit.cover, artAlignment: Alignment.center)),
+                  art: 'assets/store/nowssb-store-mark.png', artFit: BoxFit.cover, artAlignment: Alignment.center)),
           c.$1, c.$2, const Color(0xFF101010), height: 400);
       final p = t.renderObjectList<RenderParagraph>(find.byType(RichText))
           .firstWhere((r) => r.text.toPlainText() == title);

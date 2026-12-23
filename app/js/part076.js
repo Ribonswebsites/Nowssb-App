@@ -49,12 +49,12 @@
      Both lists are walked by the same code, so they can never fall out of
      step with each other. */
   var STILLS = [
-    { img: './assets/store/intro-store.webp',     t: ['The NowssB Store', 'Still, today'] },
-    { img: './assets/store/intro-words.webp',     t: ['The Word Atelier', 'Still, today'] },
-    { img: './assets/store/intro-meanings.webp',  t: ['The Meaning Store', 'Still, today'] },
-    { img: './assets/store/intro-ebooks.webp',    t: ['NowssB eBooks', 'Still, today'] },
-    { img: './assets/store/intro-signature.webp', t: ['The Signature', 'Still, today'] },
-    { img: './assets/fashion/fp-intro.webp',      t: ['Fashion Plus', 'Still, today'] }
+    { img: './assets/store/nowssb-store-mark.png',     t: ['The NowssB Store', 'Still, today'] },
+    { img: './assets/store/nowssb-store-mark.png',     t: ['The Word Atelier', 'Still, today'] },
+    { img: './assets/store/nowssb-store-mark.png',  t: ['The Meaning Store', 'Still, today'] },
+    { img: './assets/store/nowssb-store-mark.png',    t: ['NowssB eBooks', 'Still, today'] },
+    { img: './assets/store/nowssb-store-mark.png', t: ['The Signature', 'Still, today'] },
+    { img: './assets/store/nowssb-store-mark.png',      t: ['Fashion Plus', 'Still, today'] }
   ];
   /* These are the only two backgrounds available in Fashion Plus. */
   var FILMS = [
@@ -186,11 +186,11 @@
 
   function restoreStoreIntroArtwork() {
     var artwork = {
-      'nssIntroPage .nss-intro-img': './assets/store/intro-store.webp',
-      'rmIntroPage .rm-intro-bg': './assets/store/intro-words.webp',
-      'msIntroPage .ms-intro-bg': './assets/store/intro-meanings.webp',
-      'ebIntroPage .ms-intro-bg': './assets/store/intro-ebooks.webp',
-      'sigIntroPage .sig-intro-bg': './assets/store/intro-signature.webp'
+      'nssIntroPage .nss-intro-img': './assets/store/nowssb-store-mark.png',
+      'rmIntroPage .rm-intro-bg': './assets/store/nowssb-store-mark.png',
+      'msIntroPage .ms-intro-bg': './assets/store/nowssb-store-mark.png',
+      'ebIntroPage .ms-intro-bg': './assets/store/nowssb-store-mark.png',
+      'sigIntroPage .sig-intro-bg': './assets/store/nowssb-store-mark.png'
     };
     Object.keys(artwork).forEach(function (selector) {
       var parts = selector.split(' ');
@@ -206,9 +206,9 @@
 
   function restoreIntroArtwork() {
     var fallback = {
-      'rm-intro-bg': './assets/store/intro-words.webp',
-      'ms-intro-bg': './assets/store/intro-meanings.webp',
-      'sl-intro-bg': 'https://media.nowssb.com/migrated-images/88671556b2e1fc0b_grok_image_1778224339812_jhranv.jpg'
+      'rm-intro-bg': './assets/store/nowssb-store-mark.png',
+      'ms-intro-bg': './assets/store/nowssb-store-mark.png',
+      'sl-intro-bg': '/assets/store/nowssb-store-mark.png'
     };
     var selectors = '.sub-screen-bg, .rm-intro-bg, .ms-intro-bg, .eb-intro-bg, ' +
       '.sig-intro-bg, .sl-intro-bg, .st-bg, .qa-page-bg, .fpp-intro-bg, ' +
@@ -759,7 +759,7 @@
     }).join('');
 
     window.nwsbSheet({
-      art: './assets/fashion/caution-art.webp',
+      art: './assets/store/nowssb-store-mark.png',
       head: 'This will cost you battery',
       sub: 'Fashion Plus keeps video decoding while you use the app',
       body:

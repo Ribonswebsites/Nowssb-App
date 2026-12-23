@@ -96,9 +96,9 @@ class _RailFace {
 
 class _TrioRailState extends State<TrioRail> {
   static const _all = <_RailFace>[
-    _RailFace('assets/banners/promo/rail-well.webp', Programme.earnings),
-    _RailFace('assets/banners/promo/rail-stones.webp', Programme.earn),
-    _RailFace('assets/banners/promo/rail-folio.webp', Programme.reference),
+    _RailFace('assets/store/nowssb-store-mark.png', Programme.earnings),
+    _RailFace('assets/store/nowssb-store-mark.png', Programme.earn),
+    _RailFace('assets/store/nowssb-store-mark.png', Programme.reference),
   ];
 
   late final List<_RailFace> _faces = [
@@ -346,7 +346,7 @@ class _GlassCards extends StatelessWidget {
     return Column(children: [
       // Earning is the networking programme (invite, team, sales), so it leads.
       _ProgBanner(
-        art: 'assets/banners/promo/earn-earning.webp',
+        art: 'assets/store/nowssb-store-mark.png',
         kicker: 'Earn',
         title: 'Earning',
         line: 'Your network and sales',
@@ -355,7 +355,7 @@ class _GlassCards extends StatelessWidget {
       ),
       gap(),
       _ProgBanner(
-        art: 'assets/banners/promo/earn-reference.webp',
+        art: 'assets/store/nowssb-store-mark.png',
         kicker: 'Earn',
         title: 'Reference',
         line: 'Invite friends with your link',
@@ -364,7 +364,7 @@ class _GlassCards extends StatelessWidget {
       ),
       gap(),
       _ProgBanner(
-        art: 'assets/banners/promo/earn-coins.webp',
+        art: 'assets/store/nowssb-store-mark.png',
         kicker: 'Earn',
         title: 'Coins',
         line: 'Free points for words',
@@ -373,7 +373,7 @@ class _GlassCards extends StatelessWidget {
       ),
       gap(),
       _ProgBanner(
-        art: 'assets/banners/promo/earn-bonuses.webp',
+        art: 'assets/store/nowssb-store-mark.png',
         kicker: 'Earn',
         title: 'Bonuses',
         line: 'Extra cash at each goal',
@@ -385,7 +385,7 @@ class _GlassCards extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: 10),
           child: _ProgBanner(
-            art: 'assets/banners/promo/rail-well.webp',
+            art: 'assets/store/nowssb-store-mark.png',
             kicker: 'Daily',
             title: 'Lucky draw',
             line: 'Free to enter today',
@@ -409,7 +409,7 @@ class _ProgrammeBanners extends StatelessWidget {
     return Column(
       children: [
         _ProgBanner(
-          art: 'assets/banners/promo/earn-earning.webp',
+          art: 'assets/store/nowssb-store-mark.png',
           kicker: 'Earn',
           title: 'Earning',
           line: 'Your network and sales',
@@ -417,7 +417,7 @@ class _ProgrammeBanners extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         _ProgBanner(
-          art: 'assets/banners/promo/earn-reference.webp',
+          art: 'assets/store/nowssb-store-mark.png',
           kicker: 'Earn',
           title: 'Reference',
           line: 'Invite friends with your link',
@@ -425,7 +425,7 @@ class _ProgrammeBanners extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         const _ProgBanner(
-          art: 'assets/banners/promo/earn-coins.webp',
+          art: 'assets/store/nowssb-store-mark.png',
           kicker: 'Earn',
           title: 'Coins',
           line: 'Free points for words',

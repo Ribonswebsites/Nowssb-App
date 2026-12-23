@@ -949,7 +949,7 @@ class _Logo extends StatelessWidget {
         // The real NowssB logo, never a stand-in mark.
         child: ClipOval(
           child: Image.asset(
-            'assets/icons/logo-disc.webp',
+            'assets/store/nowssb-store-mark.png',
             width: size,
             height: size,
             fit: BoxFit.cover,

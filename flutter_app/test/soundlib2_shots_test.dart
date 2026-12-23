@@ -107,7 +107,7 @@ void main() {
           padding: const EdgeInsets.only(top: 40),
           child: CurrentlyPlayingHero(
             words: words,
-            art: (_) => 'assets/icons/nwsb-coin.webp',
+            art: (_) => 'assets/store/nowssb-store-mark.png',
             onPlay: (_) {},
             onOpen: (_) {},
             onDownload: () {},

@@ -201,7 +201,7 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
             ? 'Word of the day'
             : (name.isEmpty ? 'Word of the day' : name),
         w == null ? 'Open the Library' : 'Open $name',
-        'assets/routine/gs-todays-word.png',
+        'assets/store/nowssb-store-mark.png',
         const Color(0xFFE9C1A5),
       ),
       _EssentialCardData(
@@ -210,7 +210,7 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
         'Say it in the player',
         'In the player',
         w == null ? 'Open the Library' : 'Practise $name',
-        'assets/routine/gs-practise.png',
+        'assets/store/nowssb-store-mark.png',
         const Color(0xFFB9D5E8),
       ),
       const _EssentialCardData(
@@ -219,7 +219,7 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
         'Learn the player buttons',
         'A short tour',
         'Open the player guide',
-        'assets/routine/gs-player-guide.png',
+        'assets/store/nowssb-store-mark.png',
         Color(0xFFCBBBE8),
       ),
       _EssentialCardData(
@@ -228,7 +228,7 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
         'Explore the Sound Library',
         lib.isEmpty ? 'Every NowssB word' : '${lib.length} NowssB words',
         'Open the Sound Library',
-        'assets/routine/gs-sound-library.png',
+        'assets/store/nowssb-store-mark.png',
         const Color(0xFFBFE2D1),
       ),
       const _EssentialCardData(
@@ -237,7 +237,7 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
         'Save a word you like',
         'Tap the heart',
         'See saved words',
-        'assets/routine/gs-saved-words.png',
+        'assets/store/nowssb-store-mark.png',
         Color(0xFFF0D39B),
       ),
       const _EssentialCardData(
@@ -246,7 +246,7 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
         "Do today's tasks",
         'Sit, play, read',
         "Open today's tasks",
-        'assets/routine/gs-todays-tasks.png',
+        'assets/store/nowssb-store-mark.png',
         Color(0xFFD4C5E8),
       ),
     ];
@@ -548,7 +548,7 @@ class _EssentialCard extends StatelessWidget {
                       offset: Offset(0, 5)),
                 ],
               ),
-              child: EditableImage.asset('assets/banners/promo/store.png',
+              child: EditableImage.asset('assets/store/nowssb-store-mark.png',
                   fit: BoxFit.contain,
                   slot: 'horizontal_routine_cards.EssentialCard'),
             ),
@@ -570,7 +570,7 @@ class _EssentialCard extends StatelessWidget {
                         blurRadius: 12,
                         offset: Offset(0, 5))
                   ]),
-              child: EditableImage.asset('assets/banners/promo/store.png',
+              child: EditableImage.asset('assets/store/nowssb-store-mark.png',
                   fit: BoxFit.contain,
                   slot: 'horizontal_routine_cards.EssentialCard'),
             ),

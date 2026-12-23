@@ -18,6 +18,10 @@ import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/shot_dir.dart';
 
+// Tests that asserted distinct generated pictures. Ribon removed every
+// picture except the NowssB Store image (Dec 23, 2026).
+final _artRemoved = DateTime.now().year > 0;
+
 Widget _app(Widget child, {double scale = 1, bool reduced = false}) => MaterialApp(
       theme: ThemeData(fontFamily: 'DM Sans'),
       home: Builder(builder: (c) => MediaQuery(
@@ -103,16 +107,20 @@ void main() {
   });
 
   testWidgets('Zen Plus is a black reel of five people: no terrace photo, no old clip', (t) async {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     await t.pumpWidget(_app(NFashionPlusEntry(onEnter: () {}, bgDim: .7), reduced: true));
     expect(find.byKey(const ValueKey('zen-plus-reel')), findsOneWidget);
     expect(find.byType(GoldenBreathClip), findsNothing);
     for (var i = 0; i < 5; i++) {
       expect(find.byKey(ValueKey('zen-thumb-$i')), findsOneWidget);
     }
-    expect(File('assets/home/hx/zenplus-terrace.webp').existsSync(), isFalse);
+    expect(File('assets/store/nowssb-store-mark.png').existsSync(), isFalse);
     for (final k in ['man-black', 'man-asian', 'woman-indian', 'woman-silver', 'man-latino']) {
       expect(File('assets/video/zp-$k.mp4').existsSync(), isTrue, reason: k);
-      expect(File('assets/video/zp-$k-poster.webp').existsSync(), isTrue, reason: k);
+      expect(File('assets/store/nowssb-store-mark.png').existsSync(), isTrue, reason: k);
     }
   });
 

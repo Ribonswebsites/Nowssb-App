@@ -153,7 +153,7 @@ void main() {
   group('checkout', () {
     final shots = Platform.environment['CHIPINR_SHOTS'];
     BagItem word(String w, {num price = 99}) => BagItem(
-        id: 'word:$w', title: w.toUpperCase(), subtitle: 'Word', image: 'assets/store/nowssb-bag-headphones.webp', price: price, kind: 'Word');
+        id: 'word:$w', title: w.toUpperCase(), subtitle: 'Word', image: 'assets/store/nowssb-store-mark.png', price: price, kind: 'Word');
 
     Future<void> shot(WidgetTester t, GlobalKey key, String name) async {
       if (shots == null) return;

@@ -32,7 +32,7 @@ TEXT_UNSUPPORTED = ('textScaleFactor:', 'semanticsIdentifier:')
 # Pictures drawn as decorations were wrapped by hand with slotImageProvider();
 # list their static defaults here so All slots shows them.
 EXTRA_MANIFEST = [
-    ['profile.Background', 'assets/profile_source/img-bg.jpeg', 'screens/profile.dart'],
+    ['profile.Background', 'assets/store/nowssb-store-mark.png', 'screens/profile.dart'],
 ] + [['flip_brand_showcase.FlipBrandShowcase', f'assets/flip_brand/img{i}.jpg', 'widgets/flip_brand_showcase.dart'] for i in range(1, 9)]
 
 # ── slot_keys.dart, ported ──────────────────────────────────────────────

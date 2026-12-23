@@ -772,12 +772,12 @@ class _SearchPill extends StatelessWidget {
                 color: Color(0xFF14141C),
                 shape: BoxShape.circle,
               ),
-              // `.hero-search-btn` carries assets/icons/search.webp, which
+              // `.hero-search-btn` carries assets/store/nowssb-store-mark.png, which
               // is in the repository — the one mark on this card that is a
               // picture rather than a path.
               padding: const EdgeInsets.all(8),
               child: EditableImage.asset(
-                'assets/icons/search.webp',
+                'assets/store/nowssb-store-mark.png',
                 errorBuilder: (_, __, ___) =>
                     const IconlyIcon(Icons.search, size: 19, color: Colors.white),
                     slot: 'hero.SearchPill',

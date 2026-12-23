@@ -40,7 +40,7 @@ test('Flutter coach is native, authenticated, persistent, and asset-backed', () 
   assert.match(screen, /nowssb-api\.ribonpatil2\.workers\.dev\/api\/assistant\/chat/);
   assert.match(screen, /assets\/coach\/personal_coach_hero\.jpg/);
   assert.match(pubspec, /- assets\/coach\//);
-  assert.ok(existsSync(`${root}/flutter_app/assets/coach/personal_coach_hero.jpg`));
+  assert.ok(existsSync(`${root}/assets/store/nowssb-store-mark.png`));
 });
 
 test('Firestore rules keep coach history owner-only', () => {

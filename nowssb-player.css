@@ -23,9 +23,9 @@
 .lgp.lg-t1 { --lg-bg:linear-gradient(160deg,#06323e 0%,#0e6f81 50%,#1ba6bb 100%); --lg-accent:#5ff0e0; }
 .lgp.lg-t2 { --lg-bg:linear-gradient(160deg,#1a0033 0%,#34106a 50%,#5a23a6 100%); --lg-accent:#bd7bff; }
 .lgp.lg-t3 { --lg-bg:linear-gradient(160deg,#0a1a3a 0%,#244a86 50%,#3f7bd2 100%); --lg-accent:#a6dcff; }
-.lgp.lg-t4 { --lg-bg:url('assets/player/t-cosmic.jpg');   --lg-accent:#9bb8ff; }
-.lgp.lg-t5 { --lg-bg:url('assets/player/t-mountain.jpg'); --lg-accent:#cfdcff; }
-.lgp.lg-t6 { --lg-bg:url('assets/player/t-wave.jpg');     --lg-accent:#7fe9da; }
+.lgp.lg-t4 { --lg-bg:url('assets/store/nowssb-store-mark.png');   --lg-accent:#9bb8ff; }
+.lgp.lg-t5 { --lg-bg:url('assets/store/nowssb-store-mark.png'); --lg-accent:#cfdcff; }
+.lgp.lg-t6 { --lg-bg:url('assets/store/nowssb-store-mark.png');     --lg-accent:#7fe9da; }
 
 .lgp .lgp-page-bg-video {
   position:absolute; inset:0; z-index:0; width:100%; height:100%;
@@ -377,7 +377,7 @@
 .lgp .lgp-tube {
   position:relative; width:100%; max-width:352px; margin-top:8px;
   padding:11px 26px; min-height:86px; display:flex; align-items:center;
-  background:url('https://media.nowssb.com/migrated-images/19432211f0f348fc_file_0000000016bc71fab1ae5a054ac772af_gwttc6.png') center/100% 100% no-repeat;
+  background:url('/assets/store/nowssb-store-mark.png') center/100% 100% no-repeat;
   filter:drop-shadow(0 13px 26px rgba(0,0,0,.5));
 }
 /* ── a bright light that TRAVELS AROUND THE OUTSIDE of the glass capsule ──
@@ -495,7 +495,7 @@
   position:relative; width:100%;
   aspect-ratio:1371/317;
   height:auto;
-  background:url('./assets/frames/word-acts-tab.webp') center/100% 100% no-repeat;
+  background:url('./assets/store/nowssb-store-mark.png') center/100% 100% no-repeat;
   border-radius:20px !important;
   overflow:hidden;
 }
@@ -1420,7 +1420,7 @@
    box-shadow instead, which costs nothing, follows the element at any
    size, and cannot be cut off.
 
-   Aperture in assets/frames/word-acts-tab.webp (1371x317):
+   Aperture in assets/store/nowssb-store-mark.png (1371x317):
      x 25..1344  ->  1.823% from the left, 1.969% from the right
      y 19..296   ->  5.994% from the top,  6.625% from the bottom
    ══════════════════════════════════════════════════════════════════ */
@@ -1784,7 +1784,7 @@
   width:100%; max-width:360px;
   margin:10px auto 0;
   aspect-ratio:1371/317;
-  background:url('./assets/frames/word-acts-tab.webp') center/100% 100% no-repeat;
+  background:url('./assets/store/nowssb-store-mark.png') center/100% 100% no-repeat;
   border-radius:20px !important;
   overflow:hidden;
   flex-shrink:0;
@@ -2062,7 +2062,7 @@
   padding: 8px 16px !important;
   align-items: center;
   justify-content: space-evenly;
-  background: url('https://media.nowssb.com/migrated-images/19432211f0f348fc_file_0000000016bc71fab1ae5a054ac772af_gwttc6.png') center / 100% 100% no-repeat !important;
+  background: url('/assets/store/nowssb-store-mark.png') center / 100% 100% no-repeat !important;
   filter: drop-shadow(0 14px 24px rgba(0,0,0,.5));
 }
 .lgp .lgp-tube .lgp-ctrl,
@@ -2958,7 +2958,7 @@
   display:block !important;
   position:relative;
   overflow:visible !important;
-  background:url('./assets/frames/word-acts-tab.webp') center/100% 100% no-repeat !important;
+  background:url('./assets/store/nowssb-store-mark.png') center/100% 100% no-repeat !important;
   border-radius:20px !important;
   height:auto !important;
   aspect-ratio:1371/317 !important;

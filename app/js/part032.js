@@ -29,8 +29,8 @@ var SS_PLANS = [
     id:'resonance', name:'Resonance',
     tagline:'The full frequency. The complete practice.',
     color:'#c8e8f5', badge:'',
-    photoFront: 'assets/subscription/tier-sun-front.webp',
-    photoBack: 'assets/subscription/tier-sun-back.png',
+    photoFront: 'assets/store/nowssb-store-mark.png',
+    photoBack: 'assets/store/nowssb-store-mark.png',
     price:{ monthly:4.99, yearly:49.99 },
     wordsPerWeek: 5,
     features:[
@@ -47,8 +47,8 @@ var SS_PLANS = [
     id:'frequency', name:'Frequency',
     tagline:'Healing is your identity. This is the full edition.',
     color:'#e8d5a3', badge:'Most Popular',
-    photoFront: 'assets/subscription/tier-bag-front.png',
-    photoBack: 'assets/subscription/tier-bag-back.png',
+    photoFront: 'assets/store/nowssb-store-mark.png',
+    photoBack: 'assets/store/nowssb-store-mark.png',
     price:{ monthly:9.99, yearly:99.99 },
     wordsPerWeek: 10,
     features:[
@@ -66,8 +66,8 @@ var SS_PLANS = [
     id:'frequencyX', name:'Frequency X',
     tagline:'Beyond practice. This is mastery.',
     color:'#f0f0f0', badge:'Mastery',
-    photoFront: 'assets/subscription/tier-nile-front.png',
-    photoBack: 'assets/subscription/tier-nile-back.png',
+    photoFront: 'assets/store/nowssb-store-mark.png',
+    photoBack: 'assets/store/nowssb-store-mark.png',
     price:{ monthly:19.99, yearly:199.99 },
     wordsPerWeek: 20,
     grantsVerifyTier: 'blue',
@@ -696,7 +696,7 @@ function ssSubBgSync() {
   var custom = null;
   try { custom = localStorage.getItem('nwsb_fashion_bg_custom'); } catch (e) {}
   var fallback = (window.NWSB_FASHION_BGS && window.NWSB_FASHION_BGS[0]) ||
-    'https://media.nowssb.com/migrated-images/7faefee62e30b487_grok_image_1784261485118_fnnndw.jpg';
+    '/assets/store/nowssb-store-mark.png';
   var imgUrl = custom || fallback;
   panel.style.setProperty('background-image', "linear-gradient(rgba(6,12,24,0.72),rgba(6,12,24,0.92)), url('" + imgUrl + "')", 'important');
   panel.style.setProperty('background-size', 'cover', 'important');
@@ -749,7 +749,7 @@ window.ssRenderDiscover = function() {
       '<div style="position:absolute;top:14px;right:16px;font-size:12px;font-weight:800;color:'+rankColor+';font-family:\'DM Sans\',sans-serif;">#'+u.rank+'</div>'+
       '<div style="display:flex;align-items:flex-start;gap:12px;">'+
       '<div style="width:48px;height:48px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,rgba(232,213,163,.11),rgba(200,232,245,.08));border:2px solid '+(u.tier==='elite'?'#f5c842':u.tier==='pro'?'#c8e8f5':'rgba(255,255,255,.08)')+';display:flex;align-items:center;justify-content:center;">'+
-      '<img loading="lazy" decoding="async" src="https://media.nowssb.com/migrated-images/28756f50b55ff792_62ebfdb0-56d2-11f1-8fad-095787cce754_oap0j4.png" style="width:20px;height:20px;object-fit:contain;display:block;" alt=""></div>'+
+      '<img loading="lazy" decoding="async" src="/assets/store/nowssb-store-mark.png" style="width:20px;height:20px;object-fit:contain;display:block;" alt=""></div>'+
       '<div style="flex:1;min-width:0;padding-right:30px;">'+
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap;">'+
       '<span style="font-size:15px;font-weight:700;color:#fff;font-family:\'DM Sans\',sans-serif;">'+u.name+'</span>'+

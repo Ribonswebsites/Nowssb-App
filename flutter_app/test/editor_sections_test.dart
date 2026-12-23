@@ -154,11 +154,11 @@ void main() {
       addTearDown(c.dispose);
       final id = c.insertTemplate('cardRow', 1);
       c.setText('tpl.$_page.$id.title', 'Picked for you', 'Fresh picks');
-      c.setMedia('tpl.$_page.$id.card1', SlotType.image, '', 'https://x.test/p.png', 'ui/p');
+      c.setMedia('tpl.$_page.$id.card1', SlotType.image, '', 'https://nowssb.com/assets/store/nowssb-store-mark.png', 'ui/p');
       c.setText('tpl.$_page.$id.card2title', 'Card three', 'Third');
       final p = c.entries[1].props;
       expect(p['title'], 'Fresh picks');
-      expect((p['cards'] as List)[1]['image'], 'https://x.test/p.png');
+      expect((p['cards'] as List)[1]['image'], 'https://nowssb.com/assets/store/nowssb-store-mark.png');
       expect((p['cards'] as List)[2]['title'], 'Third');
       expect(c.preview.draftOverrides, isEmpty, reason: 'one source of truth: the props');
       // Ordinary slots still take overrides.

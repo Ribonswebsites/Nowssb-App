@@ -60,7 +60,7 @@ test('validation: length, links, profanity, image ownership', async () => {
   const p = await ACTIONS.boardPost(ctx(), A, { image: `connect/${A}/1730000000000.jpg` });
   assert.equal(p.post.image, `connect/${A}/1730000000000.jpg`);
   assert.equal(hasProfanity('Shall we pass the class'), false);
-  assert.equal(imageOk(A, 'https://evil/x.jpg'), false);
+  assert.equal(imageOk(A, '/assets/store/nowssb-store-mark.png'), false);
 });
 
 test('three posts a day, then a new day resets and yesterday is read-only', async () => {

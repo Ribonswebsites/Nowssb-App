@@ -85,7 +85,7 @@ void main() {
     const noPhoto = {'shield', 'honor', 'clan', 'sovereign', 'space'};
     for (final w in noPhoto) {
       expect(wordPhotoFor(w), isNull, reason: w);
-      expect(File('assets/word_photos/$w.webp').existsSync(), isFalse, reason: w);
+      expect(File('assets/store/nowssb-store-mark.png').existsSync(), isFalse, reason: w);
       expect(storeWordPicture(w, kNowssbWordFallback), isNotEmpty, reason: w);
     }
     final seen = <String>{};
@@ -164,7 +164,7 @@ void main() {
   }
 
   MsMeaning meaning(String k) => kMsBaseMeanings.firstWhere((m) => m.key == k,
-      orElse: () => MsMeaning(word: '${k[0].toUpperCase()}${k.substring(1)}', key: k, root: 'Proto-Indo-European', category: 'Elements', price: 49, img: 'assets/meanings/meanings-clean.jpg'));
+      orElse: () => MsMeaning(word: '${k[0].toUpperCase()}${k.substring(1)}', key: k, root: 'Proto-Indo-European', category: 'Elements', price: 49, img: 'assets/store/nowssb-store-mark.png'));
 
   final pages = <String, void Function(BuildContext)>{
     'meaning-water': (c) => openMeaningDetail(c, meaning('water')),

@@ -31,7 +31,7 @@ import '../notifications/notif_prefs.dart';
 import '../social/echo_wall_screen.dart';
 import '../earn/earn_start.dart' show EarnIntro;
 
-const _coinAsset = 'assets/icons/nwsb-coin.webp';
+const _coinAsset = 'assets/store/nowssb-store-mark.png';
 const _dim = Color(0xB3FFFFFF);
 const _faint = Color(0x8CFFFFFF);
 const _ink = Color(0xFF0B0B10);
@@ -251,23 +251,23 @@ void _openProfile(BuildContext c) {
 }
 
 final Map<String, _EarnSpec> _earnSpecs = {
-  'open': _EarnSpec('Daily check-in', 'Open NowssB once a day. Your coins are offered as soon as you open the app.', 'assets/home/dl/preview-woman.webp', 'Collect',
+  'open': _EarnSpec('Daily check-in', 'Open NowssB once a day. Your coins are offered as soon as you open the app.', 'assets/store/nowssb-store-mark.png', 'Collect',
       (c) => reportEarn('open')),
-  'ring_listen': _EarnSpec('Listen to a word', 'Play any word in Practice and let it finish to the end.', 'assets/home/hx/sound-feature.webp', 'Do it',
+  'ring_listen': _EarnSpec('Listen to a word', 'Play any word in Practice and let it finish to the end.', 'assets/store/nowssb-store-mark.png', 'Do it',
       (c) => NwsbLinks.tab(c, 1)),
-  'ring_say': _EarnSpec('Say a word aloud', 'In the player tap Practice, then say the word after the 3-2-1.', 'assets/home/dl/dl-depth-sound.webp', 'Do it',
+  'ring_say': _EarnSpec('Say a word aloud', 'In the player tap Practice, then say the word after the 3-2-1.', 'assets/store/nowssb-store-mark.png', 'Do it',
       _openTodaysWord),
-  'word_of_day': _EarnSpec('Word of the day', 'Play today\u2019s word to the end.', 'assets/home/dl/preview-word.webp', 'Do it', _openTodaysWord),
-  'pronounce80': _EarnSpec('Score 80 or more', 'Say a word in Practice and get a score of 80+. Counts up to 5 times a day.', 'assets/home/dl/dl-depth-breath.webp', 'Do it',
+  'word_of_day': _EarnSpec('Word of the day', 'Play today\u2019s word to the end.', 'assets/store/nowssb-store-mark.png', 'Do it', _openTodaysWord),
+  'pronounce80': _EarnSpec('Score 80 or more', 'Say a word in Practice and get a score of 80+. Counts up to 5 times a day.', 'assets/store/nowssb-store-mark.png', 'Do it',
       _openTodaysWord),
-  'quote': _EarnSpec('Today\u2019s quote', 'Open today\u2019s quote and tap Like or Save.', 'assets/home/dl/preview-session.webp', 'Do it',
+  'quote': _EarnSpec('Today\u2019s quote', 'Open today\u2019s quote and tap Like or Save.', 'assets/store/nowssb-store-mark.png', 'Do it',
       (c) => NwsbLinks.push(c, const QuotesWeekScreen())),
-  'first_share': _EarnSpec('Share a word', 'Open a word in the Store and share it with a friend.', 'assets/store/intro-words.webp', 'Do it',
+  'first_share': _EarnSpec('Share a word', 'Open a word in the Store and share it with a friend.', 'assets/store/nowssb-store-mark.png', 'Do it',
       (c) => NwsbLinks.tab(c, 3)),
-  'profile_complete': _EarnSpec('Complete your profile', 'Add your name and a photo.', 'assets/home/hc/hc-b-sound.webp', 'Do it', _openProfile),
-  'reminders_on': _EarnSpec('Turn on reminders', 'Let NowssB remind you to practise. Tap Do it: if reminders are already on, collect straight away.', 'assets/home/sh/sh-bowl-hands.webp', 'Do it',
+  'profile_complete': _EarnSpec('Complete your profile', 'Add your name and a photo.', 'assets/store/nowssb-store-mark.png', 'Do it', _openProfile),
+  'reminders_on': _EarnSpec('Turn on reminders', 'Let NowssB remind you to practise. Tap Do it: if reminders are already on, collect straight away.', 'assets/store/nowssb-store-mark.png', 'Do it',
       _remindersOn),
-  'echo_first_post': _EarnSpec('First Echo Wall post', 'Write your first post on the Echo Wall.', 'assets/routine/gs-connect.png', 'Do it',
+  'echo_first_post': _EarnSpec('First Echo Wall post', 'Write your first post on the Echo Wall.', 'assets/store/nowssb-store-mark.png', 'Do it',
       (c) => NwsbLinks.push(c, const EchoWallScreen())),
 };
 
@@ -392,7 +392,7 @@ class _CoinsBodyState extends State<CoinsBody> {
             mark: NwsbMarks.gift,
             child: Column(children: [
               _PictureCard(
-                image: 'assets/gifts/box-black.webp',
+                image: 'assets/store/nowssb-store-mark.png',
                 title: 'Enter today\u2019s draw',
                 body: 'Free to enter. Winners are picked at random.',
                 button: 'Enter',
@@ -544,7 +544,7 @@ class _CoinsBodyState extends State<CoinsBody> {
     final steps = [
       _StepCard(
         n: '1',
-        image: 'assets/home/word-hour-listen.webp',
+        image: 'assets/store/nowssb-store-mark.png',
         title: 'Earn',
         body: 'Practise words, do the word of the day and more.',
         button: 'See what to do',
@@ -561,7 +561,7 @@ class _CoinsBodyState extends State<CoinsBody> {
       ),
       _StepCard(
         n: '3',
-        image: 'assets/store/nowssb-bag-headphones.webp',
+        image: 'assets/store/nowssb-store-mark.png',
         title: 'Spend',
         body: 'In the Store coins come off the price at checkout.',
         button: 'Open the Store',
@@ -604,7 +604,7 @@ class _CoinsBodyState extends State<CoinsBody> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _PictureCard(
           key: const Key('spend-store'),
-          image: 'assets/home/nowssb-store.webp',
+          image: 'assets/store/nowssb-store-mark.png',
           title: 'Store discount',
           body: '$pct Coins come off at checkout by themselves.',
           button: 'Open Store',
@@ -612,7 +612,7 @@ class _CoinsBodyState extends State<CoinsBody> {
         ),
         _PictureCard(
           key: const Key('spend-meanings'),
-          image: 'assets/store/picker-meaning.png',
+          image: 'assets/store/nowssb-store-mark.png',
           alignment: const Alignment(0, 0.82),
           title: 'Meanings',
           body: 'Use coins on a word\u2019s full meaning.',
@@ -621,7 +621,7 @@ class _CoinsBodyState extends State<CoinsBody> {
         ),
         _PictureCard(
           key: const Key('spend-ebooks'),
-          image: 'assets/store/ebooks-icon.jpg',
+          image: 'assets/store/nowssb-store-mark.png',
           title: 'eBooks',
           body: 'Use coins on any NowssB eBook.',
           button: 'Open',
@@ -681,7 +681,7 @@ class _CoinsBodyState extends State<CoinsBody> {
       mark: NwsbMarks.hourglass,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _PictureCard(
-          image: 'assets/home/hc/hc-a-breath.webp',
+          image: 'assets/store/nowssb-store-mark.png',
           title: 'You\u2019ve spent $now min today',
           body: 'Stay in NowssB (practise, listen, read) and collect coins at each step.',
           button: 'Keep practising',

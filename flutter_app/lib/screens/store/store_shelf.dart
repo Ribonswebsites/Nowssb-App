@@ -37,14 +37,14 @@ class _StoreShelfState extends State<StoreShelf> {
   @override
   Widget build(BuildContext context) {
     const pool = [
-      'assets/rails/art-scratch.jpg',
-      'assets/rails/art-gift-red.jpg',
-      'assets/rails/art-gift-gold.jpg',
-      'assets/rails/art-gift-black.jpg',
-      'assets/rails/art-spin.jpg',
-      'assets/rails/art-coins.jpg',
-      'assets/rails/art-listen.jpg',
-      'assets/rails/art-book.jpg',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
+      'assets/store/nowssb-store-mark.png',
     ];
     final seen = <String>{};
     var n = 0;

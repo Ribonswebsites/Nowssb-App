@@ -59,8 +59,7 @@ class HomeBackgroundPicker extends StatelessWidget {
                   for (var i = 0; i < Settings.homeBgVideos.length; i++)
                     _BgTile(
                       key: ValueKey('home-bg-video-$i'),
-                      image: Settings.homeBgVideos[i]
-                          .replaceAll('.mp4', '-poster.webp'),
+                      image: 'assets/store/nowssb-store-mark.png',
                       label: Settings.homeBgVideoNames[i],
                       badge: Icons.play_arrow_rounded,
                       selected: !imageChosen && s.homeBgVideoIndex == i,

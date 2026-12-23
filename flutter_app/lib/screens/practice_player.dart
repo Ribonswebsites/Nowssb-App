@@ -2135,7 +2135,7 @@ class _StatsRow extends StatelessWidget {
           const ColoredBox(color: Colors.black),
           IgnorePointer(
             child: EditableImage.asset(
-              'assets/frames/word-acts-tab.webp',
+              'assets/store/nowssb-store-mark.png',
               fit: BoxFit.fill,
               slot: 'practice_player.StatsRow',
             ),
@@ -2925,7 +2925,7 @@ class _StoreGlassVideoBox extends StatelessWidget {
   final VoidCallback onTap;
   final double size;
 
-  static const _asset = 'assets/store/nowssb-bag-headphones.webp';
+  static const _asset = 'assets/store/nowssb-store-mark.png';
 
   @override
   Widget build(BuildContext context) {
@@ -3668,7 +3668,7 @@ class _GlassTube extends StatelessWidget {
   final VoidCallback onRepeat;
 
   static const _tube =
-      'https://media.nowssb.com/migrated-images/19432211f0f348fc_file_0000000016bc71fab1ae5a054ac772af_gwttc6.png';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
 
   @override
   Widget build(BuildContext context) {
@@ -4085,15 +4085,15 @@ class _TransportTube extends StatelessWidget {
   final VoidCallback onRewind;
 
   static const _tube =
-      'https://media.nowssb.com/migrated-images/19432211f0f348fc_file_0000000016bc71fab1ae5a054ac772af_gwttc6.png';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
   static const _play =
-      'https://media.nowssb.com/migrated-images/74d38b3c7b69b30b_e06d2880-7389-11f1-8c74-0593c060acc9_jy24tl.png';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
   static const _pause =
-      'https://media.nowssb.com/migrated-images/f073aa60452e1cb9_e0723190-7389-11f1-8c74-0593c060acc9_e0lcl6.png';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
   static const _prev =
-      'https://media.nowssb.com/migrated-images/2f091c1083cd0b65_ad77f630-7389-11f1-8c74-0593c060acc9_pe0zco.png';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
   static const _next =
-      'https://media.nowssb.com/migrated-images/71a2d8954b5e6209_c5576970-7389-11f1-8c74-0593c060acc9_c4epec.png';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
 
   @override
   Widget build(BuildContext context) => Container(
@@ -4118,7 +4118,7 @@ class _TransportTube extends StatelessWidget {
           ),
         ),
         _ImageControl(
-          asset: 'assets/player/lgp-prev.png',
+          asset: 'assets/store/nowssb-store-mark.png',
           network: _prev,
           label: 'Previous',
           onTap: hasPrevious ? onPrevious : null,
@@ -4131,8 +4131,8 @@ class _TransportTube extends StatelessWidget {
             height: 58,
             child: EditableImage.asset(
               playing
-                  ? 'assets/player/lgp-pause.png'
-                  : 'assets/player/lgp-play.png',
+                  ? 'assets/store/nowssb-store-mark.png'
+                  : 'assets/store/nowssb-store-mark.png',
               fit: BoxFit.contain,
               errorBuilder: (_, __, ___) =>
                   Image.network(playing ? _pause : _play, fit: BoxFit.contain),
@@ -4141,7 +4141,7 @@ class _TransportTube extends StatelessWidget {
           ),
         ),
         _ImageControl(
-          asset: 'assets/player/lgp-next.png',
+          asset: 'assets/store/nowssb-store-mark.png',
           network: _next,
           label: 'Next',
           onTap: hasNext ? onNext : null,
@@ -4491,52 +4491,52 @@ class _SubtitleMarquee extends StatelessWidget {
 
 const _playerThemes = <_PlayerTheme>[
   _PlayerTheme(
-    image: 'assets/player/player-box-bloom.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxFilm,
     accent: Color(0xFF9BB8FF),
   ),
   _PlayerTheme(
-    image: 'assets/player/player-box-peak.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxWaveFilm,
     accent: Color(0xFF7FE9DA),
   ),
   _PlayerTheme(
-    image: 'assets/rails/gen-73.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxFilm,
     accent: Color(0xFFBD7BFF),
   ),
   _PlayerTheme(
-    image: 'assets/rails/gen-74.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxWaveFilm,
     accent: Color(0xFFA6DCFF),
   ),
   _PlayerTheme(
-    image: 'assets/rails/gen-75.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxFilm,
     accent: Color(0xFFB9A6FF),
   ),
   _PlayerTheme(
-    image: 'assets/rails/gen-76.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxWaveFilm,
     accent: Color(0xFFA6C8FF),
   ),
   _PlayerTheme(
-    image: 'assets/rails/gen-77.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxFilm,
     accent: Color(0xFFB9A6FF),
   ),
   _PlayerTheme(
-    image: 'assets/rails/gen-78.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxWaveFilm,
     accent: Color(0xFFE8D5A3),
   ),
   _PlayerTheme(
-    image: 'assets/rails/gen-79.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxFilm,
     accent: Color(0xFFF0D9A8),
   ),
   _PlayerTheme(
-    image: 'assets/rails/gen-80.jpg',
+    image: 'assets/store/nowssb-store-mark.png',
     video: kPlayerBoxWaveFilm,
     accent: Color(0xFF8FE6FF),
   ),

@@ -33,62 +33,62 @@ const quickAccessFeatures = <Map<String, String>>[
     'id': 'connect',
     'label': 'Home',
     'img':
-        'https://media.nowssb.com/migrated-images/ea559460014dd8d9_file_00000000b84c7209ab496862cacd6a7f_kagsie.png'
+        'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
   {
     'id': 'practice',
     'label': 'Practice',
     'img':
-        'https://media.nowssb.com/migrated-images/44ed38a222535b9c_38538b80-56d8-11f1-8fad-095787cce754_xam2bb.png'
+        'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
   {
     'id': 'library',
     'label': 'Library',
     'img':
-        'https://media.nowssb.com/migrated-images/62e5d0908e54a2a6_c500a990-56cf-11f1-8fad-095787cce754_1_zqzbal.png'
+        'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
   {
     'id': 'store',
     'label': 'Store',
     'img':
-        'https://media.nowssb.com/migrated-images/86a1283688196499_ce4eb640-56cf-11f1-8fad-095787cce754_wf294m.png'
+        'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
   {
     'id': 'profile',
     'label': 'Profile',
     'img':
-        'https://media.nowssb.com/migrated-images/3979b9fa35b579e6_62ebfdb0-56d2-11f1-8fad-095787cce754_oap0j4.png'
+        'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
   {
     'id': 'meaningstore',
     'label': 'Meaning',
     'img':
-        'https://media.nowssb.com/migrated-images/1a5f669e63dbae9d_file_00000000854881fa9a548a68fae59c15_w1utya.png'
+        'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
   {
     'id': 'cart',
     'label': 'Cart',
     'img':
-        'https://media.nowssb.com/migrated-images/311c26afee2bc52c_file_00000000f02c72088cd128f3f4b08af5_vskoom.png'
+        'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
   {
     'id': 'wishlist',
     'label': 'Wishlist',
     'img':
-        'https://media.nowssb.com/migrated-images/a74a9935fb237eb8_file_0000000055d8720895f7ba98c4a7bf4a_s2lzab.png'
+        'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
   {
     // Journal = account activity (the one inbox: replies, purchases,
     // rewards, messages) — same target as the Profile Journal shortcut.
     'id': 'journal',
     'label': 'Journal',
-    'img': 'asset:assets/icons/qa-journal.png'
+    'img': 'asset:assets/store/nowssb-store-mark.png'
   },
   {
     'id': 'settings',
     'label': 'Settings',
     'img':
-        'https://media.nowssb.com/migrated-images/523b5889d13cb14a_260480b0-56d8-11f1-8fad-095787cce754_rz6zbi.png'
+        'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
 ];
 

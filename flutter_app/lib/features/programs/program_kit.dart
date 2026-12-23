@@ -559,7 +559,7 @@ class PRow extends StatelessWidget {
 class _MiniCoin extends StatelessWidget {
   const _MiniCoin();
   @override
-  Widget build(BuildContext context) => EditableImage.asset('assets/icons/nwsb-coin.webp', width: 30, height: 30, errorBuilder: (_, __, ___) => const SizedBox(width: 30), slot: 'program_kit.MiniCoin');
+  Widget build(BuildContext context) => EditableImage.asset('assets/store/nowssb-store-mark.png', width: 30, height: 30, errorBuilder: (_, __, ___) => const SizedBox(width: 30), slot: 'program_kit.MiniCoin');
 }
 
 /// Progress bar with "value / goal".
@@ -904,7 +904,7 @@ class PBalance extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PCard(children: [
         Row(children: [
-          EditableImage.asset('assets/icons/nwsb-coin.webp', width: 48, height: 48, errorBuilder: (_, __, ___) => const SizedBox(width: 48), slot: 'program_kit.PBalance'),
+          EditableImage.asset('assets/store/nowssb-store-mark.png', width: 48, height: 48, errorBuilder: (_, __, ___) => const SizedBox(width: 48), slot: 'program_kit.PBalance'),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

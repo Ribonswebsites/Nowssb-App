@@ -40,7 +40,7 @@ void main() {
   test('layout json round trip', () {
     const l = PageLayout(page: 'home.normal', version: 3, sections: [
       SectionEntry(id: 'a', props: {'padTop': 12, 'transition': 'cube'}),
-      SectionEntry(id: 'x', kind: 'imageBanner', props: {'url': 'https://e/x.webp'}, start: 1, end: 2),
+      SectionEntry(id: 'x', kind: 'imageBanner', props: {'url': 'https://nowssb.com/assets/store/nowssb-store-mark.png'}, start: 1, end: 2),
     ]);
     final back = PageLayout.from('home.normal', l.toJson())!;
     expect(back.version, 3);

@@ -53,19 +53,19 @@ class _NormalPromoRailState extends State<NormalPromoRail>
         _PromoDoorData(
           title: NormalPromoRailLabels.store,
           subtitle: 'Words to practise',
-          icon: 'assets/banners/promo/store.png',
+          icon: 'assets/store/nowssb-store-mark.png',
           onTap: widget.onStore,
         ),
         _PromoDoorData(
           title: NormalPromoRailLabels.player,
           subtitle: 'Your word ritual',
-          icon: 'assets/banners/promo/player.png',
+          icon: 'assets/store/nowssb-store-mark.png',
           onTap: widget.onPlayer,
         ),
         _PromoDoorData(
           title: NormalPromoRailLabels.earn,
           subtitle: 'Grow with NowssB',
-          icon: 'assets/banners/promo/earn.png',
+          icon: 'assets/store/nowssb-store-mark.png',
           onTap: widget.onEarn,
         ),
       ];

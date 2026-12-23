@@ -223,7 +223,7 @@ class _BedCard extends StatelessWidget {
                       child: ColorFiltered(
                         colorFilter: ColorFilter.matrix(selected ? _kSoftMono : _kMono),
                         child: Image.asset(
-                          'assets/images/sound_beds/${bed.id}.webp',
+                          'assets/store/nowssb-store-mark.png',
                           key: ValueKey('music-photo-${bed.id}'),
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0x14FFFFFF)),

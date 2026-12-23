@@ -21,7 +21,7 @@ void main() {
         id: 'word:agni',
         title: 'Agni',
         subtitle: 'Fire',
-        image: 'assets/store/nowssb-bag-headphones.webp',
+        image: 'assets/store/nowssb-store-mark.png',
         price: 49,
         kind: 'Word',
       );

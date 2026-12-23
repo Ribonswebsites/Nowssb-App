@@ -28,7 +28,7 @@ import '../admin/template/editable.dart';
 import '../admin/layout/layout_sections.dart';
 
 const _coachApi = 'https://nowssb-api.ribonpatil2.workers.dev/api/assistant/chat';
-const _coachHero = 'assets/coach/personal_coach_hero.jpg';
+const _coachHero = 'assets/store/nowssb-store-mark.png';
 
 /// Server errors can name the AI vendor or a missing setting (e.g. "<vendor>
 /// AI is not configured"); people only ever see a plain, friendly line.

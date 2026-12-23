@@ -505,7 +505,7 @@ class _FocusCard extends StatelessWidget {
           Positioned.fill(
             top: header,
             child: Image.asset(
-              'assets/earn/earn_hero.webp',
+              'assets/store/nowssb-store-mark.png',
               key: const ValueKey('earn-hero-photo'),
               fit: BoxFit.cover,
               // The portrait sits on the right of the studio shot.
@@ -1253,12 +1253,12 @@ class _PhotoStrip extends StatelessWidget {
                 Row(children: [
                   SizedBox(
                     width: lw,
-                    child: _photo('assets/earn/earn_share.webp', leftLabel, const BorderRadius.horizontal(left: Radius.circular(18)),
+                    child: _photo('assets/store/nowssb-store-mark.png', leftLabel, const BorderRadius.horizontal(left: Radius.circular(18)),
                         onLeft, 'Copy your link', const Alignment(0, -.1)),
                   ),
                   const SizedBox(width: 2),
                   Expanded(
-                    child: _photo('assets/earn/earn_rewards.webp', rightLabel, const BorderRadius.horizontal(right: Radius.circular(18)),
+                    child: _photo('assets/store/nowssb-store-mark.png', rightLabel, const BorderRadius.horizontal(right: Radius.circular(18)),
                         onRight, 'Share your link', Alignment.center),
                   ),
                 ]),

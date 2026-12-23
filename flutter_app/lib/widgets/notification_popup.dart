@@ -418,10 +418,10 @@ class _BlackPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final thumb = switch (item.type) {
-      'coins' || 'rewards' => 'assets/rails/rewards-coins.png',
-      'gifts' => 'assets/rails/gifts-02.jpg',
-      'spin' => 'assets/rails/art-spin.jpg',
-      'update' => 'assets/rails/art-coins.jpg',
+      'coins' || 'rewards' => 'assets/store/nowssb-store-mark.png',
+      'gifts' => 'assets/store/nowssb-store-mark.png',
+      'spin' => 'assets/store/nowssb-store-mark.png',
+      'update' => 'assets/store/nowssb-store-mark.png',
       _ => null,
     };
     const ink = TextStyle(decoration: TextDecoration.none, color: Colors.white);

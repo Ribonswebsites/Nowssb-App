@@ -52,7 +52,7 @@ class StoreRoomDeck extends StatelessWidget {
             title: r.$2,
             meta: r.$3,
             action: r.$4,
-            image: kStoreRoomArt[r.$1] ?? 'assets/rails/store/word.jpg',
+            image: kStoreRoomArt[r.$1] ?? 'assets/store/nowssb-store-mark.png',
             onTap: () => openStoreFromPicker(context, r.$1, current: current),
           ),
       ],

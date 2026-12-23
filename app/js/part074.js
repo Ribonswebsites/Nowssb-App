@@ -43,8 +43,8 @@
      frame for the words, the gold Meanings case for the meanings — and
      they were previously reading whatever the store had set, which on a
      cold load was an empty string and a broken-image glyph. */
-  function wordImg() { return './assets/signature/sig-words-icon.webp'; }
-  function meanImg() { return './assets/signature/sig-meanings-icon.webp'; }
+  function wordImg() { return './assets/store/nowssb-store-mark.png'; }
+  function meanImg() { return './assets/store/nowssb-store-mark.png'; }
   function price()   { return window.MS_SIGNATURE_PRICE || 299; }
 
   /* ── What is on the shelf ──────────────────────────────────────────

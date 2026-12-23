@@ -17,11 +17,11 @@ import '../../theme/fashion_trending.dart' show TrendWaveArt;
 
 /// The one background picture behind every Fashion #2 page. A still image —
 /// no background video plays in this look.
-const kTrendV2Backdrop = 'assets/fashion_v2/editorial_bg.webp';
+const kTrendV2Backdrop = 'assets/store/nowssb-store-mark.png';
 
 /// The approved NowssB Store bag-with-headphones artwork used across Fashion #2
 /// word cards and Store items — never random photos or text posters.
-const kTrendV2StoreMark = 'assets/store/nowssb-bag-headphones.webp';
+const kTrendV2StoreMark = 'assets/store/nowssb-store-mark.png';
 
 abstract final class T2 {
   static const card = Color(0xFF111216);

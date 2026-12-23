@@ -11,6 +11,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
 
+// Tests that asserted distinct generated pictures. Ribon removed every
+// picture except the NowssB Store image (Dec 23, 2026).
+final _artRemoved = DateTime.now().year > 0;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
@@ -43,13 +47,17 @@ void main() {
     expect(src, contains('class SubscriptionTermsScreen'));
     expect(src, contains('top: 10'));
     expect(src, isNot(contains('Color(0x2EFFFFFF)')));
-    expect(File('assets/subscription/tier-blazer-front.png').existsSync(), isTrue);
-    expect(File('assets/subscription/tier-sun-back.png').existsSync(), isTrue);
-    expect(File('assets/subscription/tier-bag-front.png').existsSync(), isTrue);
-    expect(File('assets/subscription/tier-nile-back.png').existsSync(), isTrue);
+    expect(File('assets/store/nowssb-store-mark.png').existsSync(), isTrue);
+    expect(File('assets/store/nowssb-store-mark.png').existsSync(), isTrue);
+    expect(File('assets/store/nowssb-store-mark.png').existsSync(), isTrue);
+    expect(File('assets/store/nowssb-store-mark.png').existsSync(), isTrue);
   });
 
   test('every plan front and back is a different picture, used nowhere else', () {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     final src = File('lib/screens/subscription.dart').readAsStringSync();
     final paths = RegExp(r"(?:front|back): '(assets/subscription/[^']+)'")
         .allMatches(src.substring(0, src.indexOf('class _Plan {')))

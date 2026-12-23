@@ -463,7 +463,7 @@
      worked out from the source, which is the only thing that decides
      which frame it is:
 
-       ./assets/video/NAME.mp4?v=2  →  ./assets/video/NAME-poster.webp
+       ./assets/video/NAME.mp4?v=2  →  ./assets/store/nowssb-store-mark.png
        r2 /video/upload/…/NAME.mp4  →  /image/upload/…/f_auto/…/NAME.jpg
 
      Every local clip has a -poster.webp beside it. R2 renders the

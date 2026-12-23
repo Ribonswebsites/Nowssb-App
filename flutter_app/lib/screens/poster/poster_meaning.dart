@@ -16,7 +16,7 @@ import 'poster_kit.dart';
 const _slot = 'concept.PosterMeaning';
 
 /// 15 Oct meaning room picture.
-const _oct15MeaningArt = 'assets/rails/store-meaning.jpg';
+const _oct15MeaningArt = 'assets/store/nowssb-store-mark.png';
 
 /// Live price of a meaning (bag id meaning:<word>).
 num meaningPrice(MsMeaning m) => StorePrices.instance.priceFor('meaning:${m.word.toLowerCase()}', shown: m.price);

@@ -14,25 +14,25 @@ import 'poster_kit.dart';
 const _slot = 'concept.PosterAtelier';
 
 /// 15 Oct room and category pictures (not the later hero-curve stand-ins).
-const _oct15WordArt = 'assets/rails/store-word.jpg';
+const _oct15WordArt = 'assets/store/nowssb-store-mark.png';
 
 String _oct15CatArt(String id) {
   const map = {
-    'off50': 'assets/rails/store-premium.jpg',
-    'elements': 'assets/rails/store-elements.jpg',
-    'sacred': 'assets/rails/store-sacred.jpg',
-    'identity': 'assets/rails/store-mind.jpg',
-    'cosmos': 'assets/rails/store-cosmos.jpg',
-    'nature': 'assets/rails/store-nature.jpg',
-    'family': 'assets/rails/store-family.jpg',
-    'elite': 'assets/rails/store-premium.jpg',
-    'premium': 'assets/rails/store-premium.jpg',
-    'mythical': 'assets/rails/store-myth.jpg',
-    'warriors': 'assets/rails/store-warriors.jpg',
-    'ancient': 'assets/rails/store-ancient.jpg',
-    'peace': 'assets/rails/store-peace.jpg',
-    'white': 'assets/rails/store-white.jpg',
-    'black': 'assets/rails/store-black.jpg',
+    'off50': 'assets/store/nowssb-store-mark.png',
+    'elements': 'assets/store/nowssb-store-mark.png',
+    'sacred': 'assets/store/nowssb-store-mark.png',
+    'identity': 'assets/store/nowssb-store-mark.png',
+    'cosmos': 'assets/store/nowssb-store-mark.png',
+    'nature': 'assets/store/nowssb-store-mark.png',
+    'family': 'assets/store/nowssb-store-mark.png',
+    'elite': 'assets/store/nowssb-store-mark.png',
+    'premium': 'assets/store/nowssb-store-mark.png',
+    'mythical': 'assets/store/nowssb-store-mark.png',
+    'warriors': 'assets/store/nowssb-store-mark.png',
+    'ancient': 'assets/store/nowssb-store-mark.png',
+    'peace': 'assets/store/nowssb-store-mark.png',
+    'white': 'assets/store/nowssb-store-mark.png',
+    'black': 'assets/store/nowssb-store-mark.png',
   };
   return map[id] ?? _oct15WordArt;
 }

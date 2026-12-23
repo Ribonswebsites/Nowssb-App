@@ -42,7 +42,7 @@ const r27Anton = TextStyle(fontFamily: 'Anton', height: .92, color: Colors.white
 /// The twelve hour words (assets/content/library.json) and their text-free
 /// posters, bundled at assets/home/hour-<key>.webp.
 const r27Hours = ['ojas', 'surya', 'chandra', 'soma', 'ananda', 'tejas', 'prana', 'shakti', 'vata', 'kapha', 'pitta', 'aarogya'];
-String r27Poster(String key) => 'assets/home/hour-$key.webp';
+String r27Poster(String key) => 'assets/store/nowssb-store-mark.png';
 
 /// Hour poster drawn with its violet cast pulled toward black (order 2:
 /// no purple backgrounds). [sat] 1 = original colour.

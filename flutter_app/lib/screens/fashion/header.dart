@@ -76,7 +76,7 @@ class HomeHeader extends StatelessWidget {
                   height: 42,
                   child: ClipOval(
                     child: EditableImage.asset(
-                      'assets/icons/logo-disc.webp',
+                      'assets/store/nowssb-store-mark.png',
                       width: 42,
                       height: 42,
                       fit: BoxFit.cover,

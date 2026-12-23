@@ -52,34 +52,34 @@
      Add each pair as you send it; the player cycles through them by word index. ── */
   var LGP_THEMES = [
     /* The former third visual is now the first/default look for a session. */
-    { img:'assets/player/player-box-bloom.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-liquid.mp4',
       accent:'#9bb8ff' },
-    { img:'assets/player/player-box-peak.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-wave.mp4',
       accent:'#7fe9da' },
-    { img:'assets/player/player-box-bloom.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-liquid.mp4',
       accent:'#bd7bff' },
-    { img:'assets/player/player-box-peak.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-wave.mp4',
       accent:'#a6dcff' },
-    { img:'assets/player/player-box-bloom.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-liquid.mp4',
       accent:'#b9a6ff' },
-    { img:'assets/player/player-box-peak.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-wave.mp4',
       accent:'#a6c8ff' },
-    { img:'assets/player/player-box-bloom.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-liquid.mp4',
       accent:'#b9a6ff' },
-    { img:'assets/player/player-box-peak.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-wave.mp4',
       accent:'#e8d5a3' },
-    { img:'assets/player/player-box-bloom.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-liquid.mp4',
       accent:'#f0d9a8' },
-    { img:'assets/player/player-box-peak.jpg',
+    { img:'assets/store/nowssb-store-mark.png',
       video:'assets/video/player-box-wave.mp4',
       accent:'#8fe6ff' },
   ];
@@ -462,19 +462,19 @@
     /* ── Custom glass-sphere icons (background-removed PNGs). Each sphere IS the
        button — the round glass button background is dropped in CSS. ── */
     var IC = {
-      play:     'https://media.nowssb.com/migrated-images/74d38b3c7b69b30b_e06d2880-7389-11f1-8c74-0593c060acc9_jy24tl.png',
-      pause:    'https://media.nowssb.com/migrated-images/f073aa60452e1cb9_e0723190-7389-11f1-8c74-0593c060acc9_e0lcl6.png',
-      prev:     'https://media.nowssb.com/migrated-images/2f091c1083cd0b65_ad77f630-7389-11f1-8c74-0593c060acc9_pe0zco.png',
-      next:     'https://media.nowssb.com/migrated-images/71a2d8954b5e6209_c5576970-7389-11f1-8c74-0593c060acc9_c4epec.png',
-      replay:   'https://media.nowssb.com/migrated-images/982488a58a8e453e_file_00000000a484720aa71b5f34f8539f05_amesbb.png',
-      mic:      'https://media.nowssb.com/migrated-images/a8a2eb1bb04d59d1_27cbc180-7387-11f1-ac66-23a66b2b6053_mf6jdr.png',
-      library:  'https://media.nowssb.com/migrated-images/643dd804e986b5f6_3259c840-7387-11f1-ac66-23a66b2b6053_ikqafa.png',
-      settings: 'https://media.nowssb.com/migrated-images/909b614a4f984b77_f90f56e0-7386-11f1-ac66-23a66b2b6053_n5ahnk.png',
-      info:     'https://media.nowssb.com/migrated-images/924446cd8446dc7b_file_000000002038722fac63c79466d73f0f_jnhjvg.png',
-      brand:    'https://media.nowssb.com/migrated-images/93cdeb591c49c96f_file_000000003254720aab81c7118e7cc24a_ohsba3.png',
+      play:     '/assets/store/nowssb-store-mark.png',
+      pause:    '/assets/store/nowssb-store-mark.png',
+      prev:     '/assets/store/nowssb-store-mark.png',
+      next:     '/assets/store/nowssb-store-mark.png',
+      replay:   '/assets/store/nowssb-store-mark.png',
+      mic:      '/assets/store/nowssb-store-mark.png',
+      library:  '/assets/store/nowssb-store-mark.png',
+      settings: '/assets/store/nowssb-store-mark.png',
+      info:     '/assets/store/nowssb-store-mark.png',
+      brand:    '/assets/store/nowssb-store-mark.png',
       /* Only the two black banners use this. The top bar, the corner mark
          and the info sheet keep IC.brand — same icon there as before. */
-      banner:   'https://media.nowssb.com/migrated-images/aece3225c7dc8d27_1000002027_o74vwe.png'
+      banner:   '/assets/store/nowssb-store-mark.png'
     };
     /* render every icon as a background-image SPAN (never an <img>) so the
        browser can't open/zoom it on tap and taps always hit the button */
@@ -681,7 +681,7 @@
       '</div>' +
       '<button type="button" class="lgp-store-glass-box" onclick="lgpOpenStore&&lgpOpenStore()" aria-label="Open Store">' +
         '<span class="lgp-store-glass-inner">' +
-          '<img src="./assets/store/nowssb-bag-headphones.webp" alt="" width="72" height="72" decoding="async"/>' +
+          '<img src="./assets/store/nowssb-store-mark.png" alt="" width="72" height="72" decoding="async"/>' +
         '</span>' +
       '</button>';
 

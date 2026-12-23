@@ -123,7 +123,7 @@ class _RingRowState extends State<_RingRow>
         children: [
           _RingAction(
             phase: _motion.value,
-            asset: 'assets/banners/promo/player.png',
+            asset: 'assets/store/nowssb-store-mark.png',
             title: 'Player',
             onTap: widget.onPlayer,
             glass: widget.glass,
@@ -140,7 +140,7 @@ class _RingRowState extends State<_RingRow>
           _DividerGlow(phase: (_motion.value + .5) % 1),
           _RingAction(
             phase: (_motion.value + .66) % 1,
-            asset: 'assets/banners/promo/store.png',
+            asset: 'assets/store/nowssb-store-mark.png',
             title: 'Library',
             onTap: widget.onLibrary,
             glass: widget.glass,

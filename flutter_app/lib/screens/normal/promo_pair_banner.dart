@@ -58,7 +58,7 @@ class _PromoPairBannerState extends State<PromoPairBanner> {
   List<PromoPairSlide> get slides => [
         PromoPairSlide(
           color: const Color(0xFF692FCC),
-          asset: 'assets/banners/banner-sit.webp',
+          asset: 'assets/store/nowssb-store-mark.png',
           word: 'MEDITATION',
           line: 'DAILY PRACTICE\nBEGIN ANYTIME',
           ink: Colors.white,
@@ -66,7 +66,7 @@ class _PromoPairBannerState extends State<PromoPairBanner> {
         ),
         PromoPairSlide(
           color: const Color(0xFFC8102E),
-          asset: 'assets/banners/banner-store.webp',
+          asset: 'assets/store/nowssb-store-mark.png',
           word: 'STORE',
           line: 'WORDS AND\nMEANINGS',
           ink: Colors.white,
@@ -74,7 +74,7 @@ class _PromoPairBannerState extends State<PromoPairBanner> {
         ),
         PromoPairSlide(
           color: const Color(0xFFF5C400),
-          asset: 'assets/banners/banner-gold.webp',
+          asset: 'assets/store/nowssb-store-mark.png',
           word: 'PRACTICE',
           line: 'FIVE QUIET\nMINUTES',
           ink: const Color(0xFF1A1200),
@@ -82,7 +82,7 @@ class _PromoPairBannerState extends State<PromoPairBanner> {
         ),
         PromoPairSlide(
           color: const Color(0xFF1F7A55),
-          asset: 'assets/banners/promo/pose-02.png',
+          asset: 'assets/store/nowssb-store-mark.png',
           word: 'QUOTES',
           line: 'A LINE\nFOR TODAY',
           ink: Colors.white,
@@ -90,7 +90,7 @@ class _PromoPairBannerState extends State<PromoPairBanner> {
         ),
         PromoPairSlide(
           color: const Color(0xFF1C4FBF),
-          asset: 'assets/banners/promo/pose-05.png',
+          asset: 'assets/store/nowssb-store-mark.png',
           word: 'EARN',
           line: 'COINS FOR\nEVERY DAY',
           ink: Colors.white,
@@ -98,7 +98,7 @@ class _PromoPairBannerState extends State<PromoPairBanner> {
         ),
         PromoPairSlide(
           color: const Color(0xFFE2691E),
-          asset: 'assets/banners/promo/pose-07.png',
+          asset: 'assets/store/nowssb-store-mark.png',
           word: 'CONNECT',
           line: 'PRACTICE\nTOGETHER',
           ink: Colors.white,

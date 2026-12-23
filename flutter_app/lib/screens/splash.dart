@@ -170,7 +170,7 @@ class _SplashState extends State<Splash> {
             ImageFiltered(
               imageFilter: ImageFilter.blur(sigmaX: 40, sigmaY: 40, tileMode: TileMode.clamp),
               child: Image.asset(
-                'assets/video/start-animation-poster.webp',
+                'assets/store/nowssb-store-mark.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black),
               ),
@@ -182,7 +182,7 @@ class _SplashState extends State<Splash> {
                 child: ready
                     ? VideoPlayer(c)
                     : EditableImage.asset(
-                        'assets/video/start-animation-poster.webp',
+                        'assets/store/nowssb-store-mark.png',
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.black),
                         slot: 'splash.Splash',
@@ -213,7 +213,7 @@ class _SplashState extends State<Splash> {
             // The clip's own first frame while it opens, so the launch is
             // never a black hole even for the half-second before playback.
             EditableImage.asset(
-              'assets/video/start-animation-poster.webp',
+              'assets/store/nowssb-store-mark.png',
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) =>
                   const ColoredBox(color: Colors.black),

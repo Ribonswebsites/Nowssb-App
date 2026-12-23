@@ -343,14 +343,14 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                             ),
                             const _PageBody(
                               visual: _PhoneShot(
-                                  asset: 'assets/onboarding/practice.webp'),
+                                  asset: 'assets/store/nowssb-store-mark.png'),
                               title: 'Listen, then speak',
                               body:
                                   'Play a word and hear how it sounds. Then say it yourself, and NowssB checks your voice.',
                             ),
                             _PageBody(
                               visual: const _PhoneShot(
-                                  asset: 'assets/onboarding/routine.webp'),
+                                  asset: 'assets/store/nowssb-store-mark.png'),
                               title: 'Your daily routine',
                               body:
                                   'Pick your words, put them in order and practise them every day.',
@@ -663,7 +663,7 @@ class _LookPicker extends StatelessWidget {
               children: [
                 Expanded(
                   child: opt(0, 'setup-look-simple', 'Simple home',
-                      asset: 'assets/onboarding/home-simple.webp'),
+                      asset: 'assets/store/nowssb-store-mark.png'),
                 ),
                 const SizedBox(width: 22),
                 Expanded(
@@ -680,12 +680,12 @@ class _LookPicker extends StatelessWidget {
               children: [
                 Expanded(
                   child: opt(2, 'setup-look-nowssb', 'NowssB home',
-                      asset: 'assets/onboarding/home-nowssb.webp'),
+                      asset: 'assets/store/nowssb-store-mark.png'),
                 ),
                 const SizedBox(width: 22),
                 Expanded(
                   child: opt(3, 'setup-look-nowssb2', 'NowssB Trending',
-                      asset: 'assets/onboarding/home-nowssb.webp'),
+                      asset: 'assets/store/nowssb-store-mark.png'),
                 ),
               ],
             ),

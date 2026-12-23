@@ -440,7 +440,7 @@ class CalmStoreAndEarn extends StatelessWidget {
       ),
       _Calm(
         onTap: () => _push(context, const CircleScreen()),
-        image: 'assets/home/nm-calm-zen-stone.webp',
+        image: 'assets/store/nowssb-store-mark.png',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('NOWSSB EARN', style: _eyebrow),
           const SizedBox(height: 8),
@@ -499,10 +499,10 @@ class CalmTrending extends StatelessWidget {
   const CalmTrending({super.key, required this.onTap});
   final VoidCallback onTap;
   static const _places = [
-    'assets/home/nm-calm-lotus.webp',
-    'assets/home/nm-calm-calm-waters.webp',
-    'assets/home/nm-calm-zen-stone.webp',
-    'assets/home/nm-calm-mountain-reflection.webp',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
   @override
   Widget build(BuildContext context) => ListenableBuilder(

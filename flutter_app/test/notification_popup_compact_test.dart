@@ -42,7 +42,7 @@ void main() {
     ui.Image? bg;
     await t.runAsync(() async {
       await loadRoboto();
-      final bgFile = File('assets/video/hero-bg-poster.webp');
+      final bgFile = File('assets/store/nowssb-store-mark.png');
       if (shots != null && bgFile.existsSync()) {
         final c = await ui.instantiateImageCodec(bgFile.readAsBytesSync());
         bg = (await c.getNextFrame()).image;

@@ -7,10 +7,10 @@ import 'nwsb_video.dart';
 
 /// Zen Plus card (white home): its own dot-light film, used nowhere else.
 const kGoldenBreathClip = 'assets/video/zen-card.mp4';
-const kGoldenBreathPoster = 'assets/video/zen-card-poster.webp';
+const kGoldenBreathPoster = 'assets/store/nowssb-store-mark.png';
 /// Zen Plus tile (Zen home): its own dot-light film, used nowhere else.
 const kZenTileClip = 'assets/video/zen-tile.mp4';
-const kZenTilePoster = 'assets/video/zen-tile-poster.webp';
+const kZenTilePoster = 'assets/store/nowssb-store-mark.png';
 
 class GoldenBreathClip extends StatelessWidget {
   const GoldenBreathClip({super.key, this.alignment = const Alignment(.55, -.15), this.slot,

@@ -45,7 +45,7 @@ void main() {
     expect(src, contains('_handlePracticeTap()'));
     expect(src, contains('showGeneralDialog'));
     expect(src, contains('_practiceOpen'));
-    expect(src, contains('assets/store/nowssb-bag-headphones.webp'));
+    expect(src, contains('assets/store/nowssb-store-mark.png'));
     expect(src, contains('fontSize: 28'));
     expect(src, contains('FontWeight.w800'));
     expect(src, contains('_kPlayerBoxFilm'));
@@ -60,4 +60,4 @@ void main() {
 }
 
 const _practiceOrbClipLiteral = 'assets/video/practice-orb.mp4';
-const _storeMarkLiteral = 'assets/store/nowssb-bag-headphones.webp';
+const _storeMarkLiteral = 'assets/store/nowssb-store-mark.png';

@@ -9,4 +9,5 @@
 library;
 
 const Map<String, String> kNowssbMedia = {
+  "https://nowssb.com/assets/store/nowssb-store-mark.png": 'assets/store/nowssb-store-mark.png',
 };

@@ -232,7 +232,7 @@ class _EarnUmbrellaSectionState extends State<EarnUmbrellaSection> {
                         width: artW,
                         height: artH,
                         child: EditableImage.asset(
-                          'assets/banners/brand-cleo-earn.png',
+                          'assets/store/nowssb-store-mark.png',
                           width: artW,
                           height: artH,
                           fit: BoxFit.contain,
@@ -354,7 +354,7 @@ class _EarnUmbrellaSectionState extends State<EarnUmbrellaSection> {
                   child: ColoredBox(
                     color: Color(0xFF000000),
                     child: EditableImage.asset(
-                      'assets/banners/earn/bag-blonde.jpg',
+                      'assets/store/nowssb-store-mark.png',
                       fit: BoxFit.contain,
                       alignment: Alignment.centerRight,
                       slot: 'earn_home_sections.EarnUmbrellaSection',
@@ -378,8 +378,8 @@ class _EarnUmbrellaSectionState extends State<EarnUmbrellaSection> {
                     fit: StackFit.expand,
                     children: [
                       FlipPortrait(
-                        front: 'assets/banners/earn/hands-light.png',
-                        back: 'assets/banners/earn/hands-dark.png',
+                        front: 'assets/store/nowssb-store-mark.png',
+                        back: 'assets/store/nowssb-store-mark.png',
                         fit: BoxFit.cover,
                         alignment: Alignment(0, -0.08),
                       ),
@@ -527,8 +527,8 @@ class _EarnUmbrellaSectionState extends State<EarnUmbrellaSection> {
                         fit: StackFit.expand,
                         children: [
                           FlipPortrait(
-                            front: 'assets/banners/earn/sit-light.png',
-                            back: 'assets/banners/earn/sit-dark.png',
+                            front: 'assets/store/nowssb-store-mark.png',
+                            back: 'assets/store/nowssb-store-mark.png',
                             fit: BoxFit.cover,
                             alignment: Alignment(0, 0.82),
                           ),

@@ -80,7 +80,7 @@ String _colAsset(RmCategory c) {
   // The Sacred & Divine banner (the golden "SACRED DIVINE" picture) is
   // deleted for good; that collection shows the black NowssB poster.
   if (file == 'sacred') return kNowssbPoster;
-  return 'assets/store/collections/$file.webp';
+  return 'assets/store/nowssb-store-mark.png';
 }
 
 int _hash(String s) {
@@ -963,7 +963,7 @@ class _SlmFeed extends StatelessWidget {
                   height: 42,
                   child: ClipOval(
                     child: EditableImage.asset(
-                      'assets/store/intro-store.webp',
+                      'assets/store/nowssb-store-mark.png',
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) =>
                           const ColoredBox(color: Color(0xFF1A1A1A)),

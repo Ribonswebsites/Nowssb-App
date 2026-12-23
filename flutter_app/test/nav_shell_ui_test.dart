@@ -30,7 +30,7 @@ void main() {
       'mini player is a black rounded rectangle inside glass, with no look switch beside it',
       () {
     final src = File('lib/widgets/mini_player_pill.dart').readAsStringSync();
-    expect(src, contains('assets/store/nowssb-bag-headphones.webp'));
+    expect(src, contains('assets/store/nowssb-store-mark.png'));
     expect(src, contains('_WhiteCircleBtn'));
     expect(src, contains('BorderRadius.circular(18)'));
     expect(src, contains('height: 56'));

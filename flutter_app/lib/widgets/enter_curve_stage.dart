@@ -38,32 +38,32 @@ class EnterCurveDest {
 }
 
 class EnterCurveAssets {
-  static const pointer = 'assets/hero-curve/pointer.webp';
-  static const candle = 'assets/hero-curve/cleopatra.webp';
+  static const pointer = 'assets/store/nowssb-store-mark.png';
+  static const candle = 'assets/store/nowssb-store-mark.png';
   static const subject = HeroCurveAssets.tabSubject;
 
   static const destinations = <EnterCurveDest>[
     EnterCurveDest(
       id: 'player',
-      banner: 'assets/hero-curve/banner-player.webp',
+      banner: 'assets/store/nowssb-store-mark.png',
       label: 'Player',
       mark: NwsbMarks.play24,
     ),
     EnterCurveDest(
       id: 'library',
-      banner: 'assets/hero-curve/banner-library.webp',
+      banner: 'assets/store/nowssb-store-mark.png',
       label: 'Sound Library',
       mark: NwsbMarks.sound,
     ),
     EnterCurveDest(
       id: 'store',
-      banner: 'assets/hero-curve/banner-store.webp',
+      banner: 'assets/store/nowssb-store-mark.png',
       label: 'Store',
       mark: NwsbMarks.bag,
     ),
     EnterCurveDest(
       id: 'reader',
-      banner: 'assets/hero-curve/banner-reader.webp',
+      banner: 'assets/store/nowssb-store-mark.png',
       label: 'Reader',
       mark: NwsbMarks.reader,
     ),
@@ -71,9 +71,9 @@ class EnterCurveAssets {
 
   /// Extra stills so the ring is as full as the hero (7 slots).
   static const extras = <String>[
-    'assets/hero-curve/stillness.webp',
-    'assets/hero-curve/cosmos.webp',
-    'assets/hero-curve/cities.webp',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
 }
 

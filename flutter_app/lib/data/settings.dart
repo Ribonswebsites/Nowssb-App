@@ -96,10 +96,10 @@ class Settings extends ChangeNotifier {
   /// Still pictures of the same waves, for people who want a fixed
   /// background. Picking one shows it whether motion is on or off.
   static const homeBgImages = <String>[
-    'assets/video/home-bg-purple-poster.webp',
-    'assets/video/home-bg-red-poster.webp',
-    'assets/video/home-bg-white-poster.webp',
-    'assets/video/home-bg-mono-dark.webp',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
   static const homeBgImageNames = <String>[
     'Purple waves',
@@ -111,15 +111,15 @@ class Settings extends ChangeNotifier {
   /// A saved still is used only while Fashion Plus is off. With no saved
   /// image, the normal NowssB black background is intentionally shown.
   static const fashionImages = <String>[
-    'assets/fashion/fp-intro.webp',
-    'assets/store/intro-store.webp',
-    'assets/store/intro-words.webp',
-    'assets/meanings/meanings-clean.jpg',
-    'assets/meanings/meanings-branding.jpg',
-    'assets/meanings/meanings-store-swirl.png',
-    'assets/meanings/meanings-device.png',
-    'assets/ebooks/ebooks-headphones.jpg',
-    'assets/ebooks/ebooks-pair.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
   static const fashionImageNames = <String>[
     'Zen',
@@ -258,7 +258,7 @@ class Settings extends ChangeNotifier {
 
   /// Poster of the chosen film, for previews and Still.
   String get homeBgVideoPoster =>
-      homeBgVideoAsset.replaceAll('.mp4', '-poster.webp');
+      'assets/store/nowssb-store-mark.png';
   String get eq => _eq;
   List<double> get eqBands => List<double>.unmodifiable(_eqBands);
   bool get spatialAudio => _spatial;

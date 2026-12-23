@@ -70,7 +70,7 @@ bool motionHeld(BuildContext context) =>
     !Settings.instance.fashionPlus || (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
 
 const _practiceOrbClip = 'assets/video/practice-orb.mp4';
-const _storeMark = 'assets/store/nowssb-bag-headphones.webp';
+const _storeMark = 'assets/store/nowssb-store-mark.png';
 
 /// Compact microphone used in the Now Playing dock.
 class PracticeDockOrb extends StatelessWidget {

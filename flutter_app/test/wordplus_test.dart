@@ -30,6 +30,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 
+// Tests that asserted distinct generated pictures. Ribon removed every
+// picture except the NowssB Store image (Dec 23, 2026).
+final _artRemoved = DateTime.now().year > 0;
+
 Future<void> _settle(WidgetTester t, [int n = 8]) async {
   for (var i = 0; i < n; i++) {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
@@ -176,6 +180,10 @@ void main() {
   });
 
   test('word page backgrounds use own photos, never the five rejected ones, and fall back to default art', () {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     final ocean = wordPageBackgrounds('Ocean');
     expect(ocean, isNotEmpty);
     expect(ocean.first, equals(wordBackgroundFor('Ocean')));

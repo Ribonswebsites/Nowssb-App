@@ -350,16 +350,16 @@ class _HowYouPay extends StatelessWidget {
       child: Column(children: [
         if (allInPlan)
           tile('INCLUDED', 'Your plan', 'Every piece here is already in your plan. Nothing to pay.',
-              'assets/video/earth-evening-poster.webp', 21, -.03, false)
+              'assets/store/nowssb-store-mark.png', 21, -.03, false)
         else
           tile('PAY', 'Secure checkout', 'Securely, in your own currency. Coins lower the price.',
-              'assets/video/earth-evening-poster.webp', 21, -.03, false),
+              'assets/store/nowssb-store-mark.png', 21, -.03, false),
         const SizedBox(height: 10),
         tile('UNLOCK', 'Digital', 'Words, meanings and eBooks are digital. Nothing is shipped.',
-            'assets/video/nm-calm-clouds-poster.webp', 22, .03, true),
+            'assets/store/nowssb-store-mark.png', 22, .03, true),
         const SizedBox(height: 10),
         tile('KEEP', 'Every phone', 'Unlocks on every phone you sign in to, once your payment is confirmed.',
-            'assets/video/player-box-rings-poster.webp', 23, -.02, false),
+            'assets/store/nowssb-store-mark.png', 23, -.02, false),
       ]),
     );
   }

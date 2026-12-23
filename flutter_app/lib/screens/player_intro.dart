@@ -16,14 +16,14 @@ import '../admin/template/editable.dart';
 const kPlayerIntroArt = <String>[
   // The same eight R2 paintings as PI_ART, bundled so
   // the intro opens with its picture instead of waiting on a 2MB download.
-  'assets/player/intro/01.webp',
-  'assets/player/intro/02.webp',
-  'assets/player/intro/03.webp',
-  'assets/player/intro/04.webp',
-  'assets/player/intro/05.webp',
-  'assets/player/intro/06.webp',
-  'assets/player/intro/07.webp',
-  'assets/player/intro/08.webp',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 
 const _kArtIndexKey = 'nwsb_pi_art';

@@ -475,13 +475,13 @@ class _QuotesWeekScreenState extends State<QuotesWeekScreen> {
   }
 
   static const _strip = <(String, Color)>[
-    ('assets/banners/promo/pose-01.png', Color(0xFFE07A32)),
-    ('assets/banners/promo/pose-02.png', Color(0xFF7C4DFF)),
-    ('assets/banners/promo/pose-03.png', Color(0xFF2EC4B6)),
-    ('assets/banners/promo/pose-04.png', Color(0xFFE85D9A)),
-    ('assets/banners/promo/pose-06.png', Color(0xFFD4A017)),
-    ('assets/banners/promo/pose-09.png', Color(0xFFE67E22)),
-    ('assets/banners/promo/pose-10.png', Color(0xFF3D8BDB)),
+    ('assets/store/nowssb-store-mark.png', Color(0xFFE07A32)),
+    ('assets/store/nowssb-store-mark.png', Color(0xFF7C4DFF)),
+    ('assets/store/nowssb-store-mark.png', Color(0xFF2EC4B6)),
+    ('assets/store/nowssb-store-mark.png', Color(0xFFE85D9A)),
+    ('assets/store/nowssb-store-mark.png', Color(0xFFD4A017)),
+    ('assets/store/nowssb-store-mark.png', Color(0xFFE67E22)),
+    ('assets/store/nowssb-store-mark.png', Color(0xFF3D8BDB)),
   ];
 
   Widget _calendarStrip() {
@@ -2265,7 +2265,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
             child: Opacity(
               opacity: 0.55,
               child: Image.asset(
-                'assets/images/img-quote.jpeg',
+                'assets/store/nowssb-store-mark.png',
                 fit: BoxFit.cover,
                 alignment: Alignment.centerRight,
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),

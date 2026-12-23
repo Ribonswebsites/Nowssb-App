@@ -22,7 +22,7 @@ const kProfilePhotoUrlKey = 'nwsb_local_photo';
 
 /// Bundled fallback when the user has not chosen a photo, or the chosen
 /// one fails to load. Already in pubspec (`assets/profile/rails/`).
-const kDefaultAvatarAsset = 'assets/profile/rails/avatar_a.jpg';
+const kDefaultAvatarAsset = 'assets/store/nowssb-store-mark.png';
 
 class ProfilePhoto extends ChangeNotifier {
   ProfilePhoto._();

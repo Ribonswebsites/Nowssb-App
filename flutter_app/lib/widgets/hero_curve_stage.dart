@@ -22,26 +22,26 @@ import '../admin/template/editable.dart';
 const _flutterTest = bool.fromEnvironment('FLUTTER_TEST');
 
 class HeroCurveAssets {
-  static const subject = 'assets/hero-curve/subject.webp';
+  static const subject = 'assets/store/nowssb-store-mark.png';
   static const cards = <String>[
-    'assets/hero-curve/stillness.webp',
-    'assets/hero-curve/countries.webp',
-    'assets/hero-curve/cosmos.webp',
-    'assets/hero-curve/cities.webp',
-    'assets/hero-curve/currencies.webp',
-    'assets/hero-curve/body.webp',
-    'assets/hero-curve/listen.webp',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
 
   /// Promo tablet on Fashion home — blonde cutout + campaign stills.
-  static const tabSubject = 'assets/hero-curve/tab-subject.webp';
+  static const tabSubject = 'assets/store/nowssb-store-mark.png';
   static const tabCards = <String>[
-    'assets/hero-curve/tab-window.webp',
-    'assets/hero-curve/tab-desert.webp',
-    'assets/hero-curve/tab-beach.webp',
-    'assets/hero-curve/tab-stool.webp',
-    'assets/hero-curve/tab-forest.webp',
-    'assets/hero-curve/tab-rain.webp',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
 }
 

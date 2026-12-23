@@ -156,9 +156,9 @@ void main() {
     expect(start, greaterThanOrEqualTo(0));
     final end = src.indexOf('\nclass ', start + 10);
     final logo = src.substring(start, end);
-    expect(logo, contains("'assets/icons/logo-disc.webp'"));
+    expect(logo, contains("'assets/store/nowssb-store-mark.png'"));
     expect(logo, isNot(contains('Icons.')));
     expect(logo, isNot(contains('LinearGradient')));
-    expect(File('assets/icons/logo-disc.webp').existsSync(), isTrue);
+    expect(File('assets/store/nowssb-store-mark.png').existsSync(), isTrue);
   });
 }

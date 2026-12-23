@@ -19,7 +19,7 @@ window.HBM = (function(){
     { key:'vitality', labels:['Vitality','Testosterone & Hormones','Reproductive'], color:'#f0a0ff', name:'Vitality & Hormones',pos:{x:50, y:87, w:24} },
     { key:'joints',   labels:['Joints'],                                            color:'#a8c8ff', name:'Joints & Mobility',  pos:{x:50, y:46, w:48} },
   ];
-  var HBM_IMG = './assets/progress/glass-body-map.png';
+  var HBM_IMG = './assets/store/nowssb-store-mark.png';
 
   // Match an organ string from PRACTICE_WORDS to an ORGANS key
   function matchOrgan(organStr){

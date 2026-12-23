@@ -1,5 +1,5 @@
 /// Fashion Mode — "The big switch": a physical toggle whose dark half is a
-/// real still of the Fashion home (assets/fashion/fp-intro.webp), cropped
+/// real still of the Fashion home (assets/store/nowssb-store-mark.png), cropped
 /// to the model and the neon plus; tapping
 /// slides the knob into it, then switches.
 library;
@@ -9,7 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'surface.dart';
 
-const kNFashionStill = 'assets/fashion/fp-intro.webp';
+const kNFashionStill = 'assets/store/nowssb-store-mark.png';
 
 class NFashionSwitch extends StatefulWidget {
   const NFashionSwitch({super.key, required this.onSwitch});

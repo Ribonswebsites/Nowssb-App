@@ -97,7 +97,7 @@ class FashShabdapathy extends StatelessWidget {
           PhotoCard(
             background: const NwsbImage(
               url:
-                  'https://media.nowssb.com/migrated-images/ed00ad1316e7a4d3_file_000000002a1481fbae984a694c298783_lkwus2.png',
+                  'https://nowssb.com/assets/store/nowssb-store-mark.png',
               fallback: ColoredBox(color: Color(0xFF060C18)),
               slot: 'fashion_sections_bottom.FashShabdapathy',
             ),
@@ -169,7 +169,7 @@ class FashWordSearch extends StatelessWidget {
             child: ClipRect(
               child: NwsbImage(
                 url:
-                    'https://media.nowssb.com/migrated-images/d28e15ab1538eb5f_grok_image_1778655491471_ss3vax.jpg',
+                    'https://nowssb.com/assets/store/nowssb-store-mark.png',
                 fallback: ColoredBox(color: Color(0xFF0A0F1C)),
                 slot: 'fashion_sections_bottom.FashWordSearch',
               ),
@@ -208,7 +208,7 @@ class FashMeaningSearch extends StatelessWidget {
             child: ClipRect(
               child: NwsbImage(
                 url:
-                    'https://media.nowssb.com/migrated-images/59930cdf0d0e23bb_grok_image_1778656028544_cih9iy.jpg',
+                    'https://nowssb.com/assets/store/nowssb-store-mark.png',
                 fallback: ColoredBox(color: Color(0xFF0A0F1C)),
                 slot: 'fashion_sections_bottom.FashMeaningSearch',
               ),

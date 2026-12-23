@@ -227,7 +227,7 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
           const HomeKeepAlive(
             child: _StoreVideoBanner(
               asset: 'assets/video/hero-ebooks.mp4',
-              poster: 'assets/video/hero-ebooks-poster.webp',
+              poster: 'assets/store/nowssb-store-mark.png',
             ),
           ),
           _MiniStoreCard(
@@ -505,10 +505,10 @@ class _StoreImageRotator extends StatefulWidget {
 class _StoreImageRotatorState extends State<_StoreImageRotator>
     with SingleTickerProviderStateMixin {
   static const _images = <String>[
-    'assets/store/store-rotator/1.jpg',
-    'assets/store/store-rotator/2.png',
-    'assets/store/store-rotator/3.png',
-    'assets/store/store-rotator/4.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
   static const _flutterTest = bool.fromEnvironment('FLUTTER_TEST');
   Timer? _timer;
@@ -662,7 +662,7 @@ class _StoreBanner extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             EditableImage.network(
-              'https://media.nowssb.com/migrated-images/d748b5f773a2d866_grok_image_1778576400577_mnxqkd.jpg',
+              'https://nowssb.com/assets/store/nowssb-store-mark.png',
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) =>
                   const ColoredBox(color: Colors.black),

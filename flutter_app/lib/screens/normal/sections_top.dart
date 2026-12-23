@@ -281,26 +281,26 @@ class NmPromoDisc extends StatefulWidget {
 
   static const storeSlides = [
     (
-      'https://media.nowssb.com/migrated-images/3cccf351ff9cc39f_1000038291_no_bg-1778521337465_slhlrx.png',
+      'https://nowssb.com/assets/store/nowssb-store-mark.png',
       ['Enter the NowssB Store.', 'Own words you love — yours alone.'],
     ),
     (
-      'https://media.nowssb.com/migrated-images/256d08a157cfa2a2_c9c4e860-56cf-11f1-8fad-095787cce754_t6k8gb.png',
+      'https://nowssb.com/assets/store/nowssb-store-mark.png',
       ['Your cart is waiting.', 'Coins lower the price today.'],
     ),
   ];
 
   static const connectSlides = [
     (
-      'https://media.nowssb.com/migrated-images/8ed93fdc651b43c3_file_00000000b84c7209ab496862cacd6a7f_kagsie.png',
+      'https://nowssb.com/assets/store/nowssb-store-mark.png',
       ['Your circle just got bigger.', 'Connect with learners like you.'],
     ),
     (
-      'https://media.nowssb.com/migrated-images/4941ad0e531fcc53_file_00000000029c71fa8c210e0f09870964_uwh8sc.png',
+      'https://nowssb.com/assets/store/nowssb-store-mark.png',
       ['Stand out with a badge.', 'Blue, Silver, Gold or Diamond — your pick.'],
     ),
     (
-      'https://media.nowssb.com/migrated-images/8d85320f63c3e176_file_00000000029c7208b5e915d9af2c480c_tuccwo.png',
+      'https://nowssb.com/assets/store/nowssb-store-mark.png',
       ['New voices, new stories.', 'Discover creators worth following.'],
     ),
   ];
@@ -482,11 +482,11 @@ class NmPractice extends StatelessWidget {
   static const practiceVid = 'assets/video/practice-halo.mp4';
 
   static const practiceStill =
-      'https://media.nowssb.com/migrated-images/4daad1a85b624fed_grok_image_1778052232385_qpdmgh.jpg';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
 
   /// Website Normal `.nmh-practice-icon` / Fashion home-card icon — headphone-brain.
   static const practiceIcon =
-      'https://media.nowssb.com/migrated-images/5271624481c39922_file_000000006bc871f484d039fa1139dc11_d6rlu8.png';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
 
   @override
   Widget build(BuildContext context) {
@@ -608,21 +608,21 @@ class NmTiles extends StatelessWidget {
     (
       'Sound Library',
       'Root frequencies',
-      'https://media.nowssb.com/migrated-images/7fa4063875d35e04_file_000000008bf881faa9949f7b7d9824bf_niqhps.png',
+      'https://nowssb.com/assets/store/nowssb-store-mark.png',
       Icons.graphic_eq,
       2,
     ),
     (
       'Word Science',
       'NowssB texts',
-      'https://media.nowssb.com/migrated-images/47036d4cd4790929_file_00000000a24081fa83eeab9164647db8_w2fzuq.png',
+      'https://nowssb.com/assets/store/nowssb-store-mark.png',
       Icons.science_outlined,
       2,
     ),
     (
       'My Profile',
       'Your settings',
-      'https://media.nowssb.com/migrated-images/09748604e7de55fa_file_0000000080688207a9599e17a28e7710_oefkxy.png',
+      'https://nowssb.com/assets/store/nowssb-store-mark.png',
       Icons.person_outline,
       4,
     ),

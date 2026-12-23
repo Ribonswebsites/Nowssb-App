@@ -66,7 +66,7 @@ ImageProvider? v5Thumb(String src) {
 /// One bay picture per shelf: the NowssB Store box, standing alone (no
 /// stack, no person art). An empty bay keeps its dashed outline.
 List<ImageProvider> _thumbs(Iterable<BagItem> items) =>
-    items.isEmpty ? const [] : const [AssetImage('assets/home/nowssb-store.webp')];
+    items.isEmpty ? const [] : const [AssetImage('assets/store/nowssb-store-mark.png')];
 
 /// Cart, wishlist and orders from CartBag (counts and item images).
 class V5Own extends StatelessWidget {

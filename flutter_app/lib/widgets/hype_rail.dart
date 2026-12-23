@@ -31,8 +31,8 @@ class HypeCard {
 }
 
 const kHypeCards = <HypeCard>[
-  HypeCard('earn', 'assets/banners/programs/earn.png', 'NowssB Earn', 'Coins on real sales'),
-  HypeCard('library', 'assets/hero-curve/banner-library.webp', 'Sound Library', 'Hear a word'),
+  HypeCard('earn', 'assets/store/nowssb-store-mark.png', 'NowssB Earn', 'Coins on real sales'),
+  HypeCard('library', 'assets/store/nowssb-store-mark.png', 'Sound Library', 'Hear a word'),
 ];
 
 /// Internal tile model — from [HypeCard] or [SectionMediaItem].

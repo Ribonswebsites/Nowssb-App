@@ -230,7 +230,7 @@ class FashPractice extends StatelessWidget {
   static const practiceVid = 'assets/video/practice-halo.mp4';
 
   static const practiceStill =
-      'https://media.nowssb.com/migrated-images/4daad1a85b624fed_grok_image_1778052232385_qpdmgh.jpg';
+      'https://nowssb.com/assets/store/nowssb-store-mark.png';
 
   static const ritualLine = 'Your personalized word ritual for right now.';
 

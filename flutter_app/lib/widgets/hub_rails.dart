@@ -13,17 +13,17 @@ import 'package:flutter/material.dart';
 import '../features/programs/program_router.dart';
 
 const kRailArt = <String>[
-  'assets/rails/01.png',
-  'assets/rails/02.png',
-  'assets/rails/03.png',
-  'assets/rails/04.png',
-  'assets/rails/05.png',
-  'assets/rails/06.png',
-  'assets/rails/07.png',
-  'assets/rails/08.png',
-  'assets/rails/09.png',
-  'assets/rails/10.png',
-  'assets/rails/11.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 
 
@@ -33,17 +33,17 @@ const kRailArt = <String>[
 
 
 const kGlassArt = <String>[
-  'assets/rails/glass-01.jpg',
-  'assets/rails/glass-02.jpg',
-  'assets/rails/glass-03.jpg',
-  'assets/rails/glass-04.jpg',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 
 const kClearArt = <String>[
-  'assets/rails/clear-01.jpg',
-  'assets/rails/clear-02.jpg',
-  'assets/rails/clear-03.jpg',
-  'assets/rails/clear-04.jpg',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 const _dur = ['18h 9m', '12h 24m', '4 min', '8 min', '21 min'];
 const _rate = ['4.7', '4.8', '4.9', '4.6', '5.0'];
@@ -200,8 +200,8 @@ class RailFaces extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          face('assets/profile/rails/avatar_a.jpg', 0),
-          face('assets/profile/rails/avatar_b.jpg', s * 0.58),
+          face('assets/store/nowssb-store-mark.png', 0),
+          face('assets/store/nowssb-store-mark.png', s * 0.58),
           Positioned(
             left: s * 1.16,
             top: 0,

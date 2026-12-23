@@ -67,7 +67,7 @@ String doorState(DoorKind k) {
   };
 }
 
-String _poster(String mp4) => mp4.replaceAll('.mp4', '-poster.webp');
+String _poster(String mp4) => 'assets/store/nowssb-store-mark.png';
 
 IconData _navIcon(String id) => switch (id) {
       'connect' => Icons.home_rounded,

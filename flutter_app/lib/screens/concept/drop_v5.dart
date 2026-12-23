@@ -35,7 +35,7 @@ const _ink = Color(0xFF0B0B10);
 const _paper = Color(0xFFF3EADB);
 
 /// The word-of-the-hour card's own photo (Pexels, Eren Li — see CREDITS).
-const kWordHourPhoto = 'assets/home/word-hour-listen.webp';
+const kWordHourPhoto = 'assets/store/nowssb-store-mark.png';
 
 /// True when the client uploaded a recording of [w] (main, male or female).
 bool wordHasRecording(Word w) => referenceUrls(w).isNotEmpty;
@@ -273,9 +273,9 @@ class _Face extends StatelessWidget {
 /// Dedicated preview art for each prism door. These are not the
 /// user-selectable backgrounds / start-art stills (those stay in Settings).
 String doorPreviewArt(DoorKind k) => switch (k) {
-      DoorKind.background => 'assets/drop_studio/door-background.webp',
-      DoorKind.startArt => 'assets/drop_studio/door-start-art.webp',
-      DoorKind.access => 'assets/drop_studio/door-access.webp',
+      DoorKind.background => 'assets/store/nowssb-store-mark.png',
+      DoorKind.startArt => 'assets/store/nowssb-store-mark.png',
+      DoorKind.access => 'assets/store/nowssb-store-mark.png',
     };
 
 
@@ -708,7 +708,7 @@ String _nextArt(Word? w) {
   for (final tok in w.meaning.toLowerCase().split(RegExp(r'[^a-z]+'))) {
     if (tok.isEmpty) continue;
     final a = meaningFlipArt(tok);
-    if (a == 'assets/rails/mean-$tok.jpg') return a;
+    if (a == 'assets/store/nowssb-store-mark.png') return a;
   }
   return storeSubjectArt(w.word);
 }

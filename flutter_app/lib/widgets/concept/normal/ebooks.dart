@@ -20,7 +20,7 @@ const kNEbookLottie = 'assets/anim/loaders/book_pages_gold.json';
 /// out (never a stand-in).
 const kNEbookArt = {
   'shabdapathy-codex': (
-    asset: 'assets/ebooks/ebooks-headphones.jpg',
+    asset: 'assets/store/nowssb-store-mark.png',
     tint: Color(0xFF1C1C1E),
     title: 'The Shabdapathy Codex',
     tag: 'Origin science',

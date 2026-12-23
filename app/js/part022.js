@@ -69,19 +69,19 @@ var PG = {
 /* ── Show a guide ── */
 var _pgActive = null;
 var _pggBanners = {
-  'practice':       'https://media.nowssb.com/migrated-images/75ab59f1e51d44e9_image-109_flaoqi.jpg',
-  'routines':       'https://media.nowssb.com/migrated-images/5de54e3d56301c2d_image-96_wklfon.jpg',
-  'routine-detail': 'https://media.nowssb.com/migrated-images/63add4243de6c43d_image-206_mhgp5c.jpg',
-  'health-journey': 'https://media.nowssb.com/migrated-images/75ab59f1e51d44e9_image-109_flaoqi.jpg',
-  'health-male':    'https://media.nowssb.com/migrated-images/5de54e3d56301c2d_image-96_wklfon.jpg',
-  'health-female':  'https://media.nowssb.com/migrated-images/63add4243de6c43d_image-206_mhgp5c.jpg',
-  'health-category':'https://media.nowssb.com/migrated-images/75ab59f1e51d44e9_image-109_flaoqi.jpg',
-  'sound-library':  'https://media.nowssb.com/migrated-images/5de54e3d56301c2d_image-96_wklfon.jpg',
-  'my-progress':    'https://media.nowssb.com/migrated-images/63add4243de6c43d_image-206_mhgp5c.jpg',
-  'word-science':   'https://media.nowssb.com/migrated-images/75ab59f1e51d44e9_image-109_flaoqi.jpg',
-  'shabdapathy':    'https://media.nowssb.com/migrated-images/5de54e3d56301c2d_image-96_wklfon.jpg',
-  'profile':        'https://media.nowssb.com/migrated-images/63add4243de6c43d_image-206_mhgp5c.jpg',
-  'real-meaning':   'https://media.nowssb.com/migrated-images/75ab59f1e51d44e9_image-109_flaoqi.jpg'
+  'practice':       '/assets/store/nowssb-store-mark.png',
+  'routines':       '/assets/store/nowssb-store-mark.png',
+  'routine-detail': '/assets/store/nowssb-store-mark.png',
+  'health-journey': '/assets/store/nowssb-store-mark.png',
+  'health-male':    '/assets/store/nowssb-store-mark.png',
+  'health-female':  '/assets/store/nowssb-store-mark.png',
+  'health-category':'/assets/store/nowssb-store-mark.png',
+  'sound-library':  '/assets/store/nowssb-store-mark.png',
+  'my-progress':    '/assets/store/nowssb-store-mark.png',
+  'word-science':   '/assets/store/nowssb-store-mark.png',
+  'shabdapathy':    '/assets/store/nowssb-store-mark.png',
+  'profile':        '/assets/store/nowssb-store-mark.png',
+  'real-meaning':   '/assets/store/nowssb-store-mark.png'
 };
 function pgShow(key) {
   if (pgHasSeen(key)) return;

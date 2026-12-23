@@ -55,7 +55,7 @@ const kEarnShadow = Color(0x57000000);
 const kEarnEyebrow = TextStyle(color: Color(0xB3FFFFFF), fontSize: 10.5, letterSpacing: 1.4, fontWeight: FontWeight.w700, height: 1.25);
 
 /// The NowssB photograph on the balance hero.
-const kEarnHeroArt = 'assets/banners/earn/man-dark.png';
+const kEarnHeroArt = 'assets/store/nowssb-store-mark.png';
 
 /// Tests: the name the header greets.
 String? debugEarnName;

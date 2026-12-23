@@ -25,12 +25,12 @@ class OrbitPoster {
 
 const kOrbitPosters = <OrbitPoster>[
   // the word frames only (no person photos on the orbiting posters)
-  OrbitPoster('assets/store/words/calm.webp', 'orbit.forest'),
-  OrbitPoster('assets/store/words/breath.webp', 'orbit.beach'),
-  OrbitPoster('assets/store/words/clarity.webp', 'orbit.desert'),
-  OrbitPoster('assets/store/words/aura.webp', 'orbit.rain'),
-  OrbitPoster('assets/store/words/bloom.webp', 'orbit.stool'),
-  OrbitPoster('assets/store/words/blessing.webp', 'orbit.listen'),
+  OrbitPoster('assets/store/nowssb-store-mark.png', 'orbit.forest'),
+  OrbitPoster('assets/store/nowssb-store-mark.png', 'orbit.beach'),
+  OrbitPoster('assets/store/nowssb-store-mark.png', 'orbit.desert'),
+  OrbitPoster('assets/store/nowssb-store-mark.png', 'orbit.rain'),
+  OrbitPoster('assets/store/nowssb-store-mark.png', 'orbit.stool'),
+  OrbitPoster('assets/store/nowssb-store-mark.png', 'orbit.listen'),
 ];
 
 class PosterOrbitStage extends StatefulWidget {

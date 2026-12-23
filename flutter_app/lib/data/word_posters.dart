@@ -20,13 +20,13 @@ const kWordCutoutDir = 'assets/word_cutouts';
 
 /// Ribon's own poster files.
 const kOfficialWordPosters = <String, String>{
-  'ananda': '$kWordPosterDir/ananda.webp',
-  'shakti': '$kWordPosterDir/shakti.webp',
-  'aarogya': '$kWordPosterDir/aarogya.webp',
-  'prana': '$kWordPosterDir/prana.webp',
-  'soma': '$kWordPosterDir/soma.webp',
-  'kapha': '$kWordPosterDir/kapha.webp',
-  'chandra': '$kWordPosterDir/chandra.webp',
+  'ananda': 'assets/store/nowssb-store-mark.png',
+  'shakti': 'assets/store/nowssb-store-mark.png',
+  'aarogya': 'assets/store/nowssb-store-mark.png',
+  'prana': 'assets/store/nowssb-store-mark.png',
+  'soma': 'assets/store/nowssb-store-mark.png',
+  'kapha': 'assets/store/nowssb-store-mark.png',
+  'chandra': 'assets/store/nowssb-store-mark.png',
 };
 
 /// Words with a bundled poster generated in the official styling.
@@ -69,7 +69,7 @@ const kPosterLabels = <String, String>{
 };
 
 /// The NowssB poster, when there is no word at all.
-const kNowssbPoster = '$kWordPosterDir/nowssb.webp';
+const kNowssbPoster = 'assets/store/nowssb-store-mark.png';
 
 /// Prefix of a live-drawn poster path.
 const kLivePosterPrefix = 'word-poster:';
@@ -77,14 +77,14 @@ const kLivePosterPrefix = 'word-poster:';
 /// Every bundled poster, keyed by [WordArt.keyOf].
 final Map<String, String> kWordPosters = Map.unmodifiable(<String, String>{
   ...kOfficialWordPosters,
-  for (final k in kGeneratedPosterKeys) k: '$kWordPosterDir/$k.webp',
+  for (final k in kGeneratedPosterKeys) k: 'assets/store/nowssb-store-mark.png',
 });
 
 /// [word]'s transparent-background cutout for official portrait posters,
 /// or null for generated posters (which blend cleanly via luminance alpha).
 String? wordCutoutPath(String word) {
   final k = WordArt.keyOf(word);
-  if (kOfficialWordPosters.containsKey(k)) return '$kWordCutoutDir/$k.webp';
+  if (kOfficialWordPosters.containsKey(k)) return 'assets/store/nowssb-store-mark.png';
   return null;
 }
 
@@ -93,7 +93,7 @@ String? wordPosterFor(String word) {
   final k = WordArt.keyOf(word);
   final official = kOfficialWordPosters[k];
   if (official != null) return official;
-  if (kGeneratedPosterKeys.contains(k)) return '$kWordPosterDir/$k.webp';
+  if (kGeneratedPosterKeys.contains(k)) return 'assets/store/nowssb-store-mark.png';
   return null;
 }
 

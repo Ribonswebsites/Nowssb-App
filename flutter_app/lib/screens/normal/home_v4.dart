@@ -449,7 +449,7 @@ class _V4SoundLibraryState extends State<V4SoundLibrary> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(19),
                     child: Stack(fit: StackFit.expand, children: [
-                      const Image(image: AssetImage('assets/home/hx/sound-feature.webp'), fit: BoxFit.cover, alignment: Alignment(0, -.1)),
+                      const Image(image: AssetImage('assets/store/nowssb-store-mark.png'), fit: BoxFit.cover, alignment: Alignment(0, -.1)),
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -805,7 +805,7 @@ class V4StoreEarn extends StatelessWidget {
         key: const ValueKey('v4-offers'),
         onTap: onStore,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // Ribon 17-11: a real photo (assets/home/hx/offers-bowl.webp, a white
+          // Ribon 17-11: a real photo (assets/store/nowssb-store-mark.png, a white
           // NowssB Meaning Store bag on black; Pexels, see CREDITS.md) with a
           // black pill + gold tag and the home marquee.
           TabletAspectRatio(
@@ -815,7 +815,7 @@ class V4StoreEarn extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: const BorderRadius.all(Radius.circular(19)),
                 child: Stack(fit: StackFit.expand, children: [
-                  const Image(image: AssetImage('assets/home/hx/offers-bowl.webp'), fit: BoxFit.cover, alignment: Alignment(-.2, 0)),
+                  const Image(image: AssetImage('assets/store/nowssb-store-mark.png'), fit: BoxFit.cover, alignment: Alignment(-.2, 0)),
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(

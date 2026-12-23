@@ -76,13 +76,13 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
   List<Word> _rows() => [..._saved, ..._suggested()];
 
   static const _arts = <String>[
-    'assets/banners/promo/pose-01.png',
-    'assets/banners/promo/pose-02.png',
-    'assets/banners/promo/pose-03.png',
-    'assets/banners/promo/pose-04.png',
-    'assets/banners/promo/pose-05.png',
-    'assets/banners/promo/pose-06.png',
-    'assets/banners/promo/pose-07.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
 
   static const _backs = <Color>[

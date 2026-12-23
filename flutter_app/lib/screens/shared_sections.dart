@@ -1073,12 +1073,12 @@ class _HomeFooterSectionState extends State<HomeFooterSection>
     with SingleTickerProviderStateMixin {
   /// Bundled footer-tab studio shots (commit as-is; no recompress).
   static const _shots = [
-    'assets/footer/tab-sound-of-stillness.png',
-    'assets/footer/tab-breathe-new-noise.png',
-    'assets/footer/tab-calm-new-loud.png',
-    'assets/footer/tab-find-your-frequency.png',
-    'assets/footer/tab-still-mind-still-style.png',
-    'assets/footer/tab-ancient-calm-new-sound.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
 
   static const _links = [
@@ -1256,7 +1256,7 @@ class _HomeFooterSectionState extends State<HomeFooterSection>
                                       height: tabH,
                                       child: IgnorePointer(
                                         child: EditableImage.asset(
-                                          'assets/frames/footer-frame.webp',
+                                          'assets/store/nowssb-store-mark.png',
                                           fit: BoxFit.fill,
                                           errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                                           slot: 'shared_sections.HomeFooterSection',

@@ -31,17 +31,17 @@ const kStoreSelectEntries = <StoreSelectEntry>[
   StoreSelectEntry(
     id: 'word',
     title: 'Word Atelier',
-    art: 'assets/store/picker-words.png',
+    art: 'assets/store/nowssb-store-mark.png',
   ),
   StoreSelectEntry(
     id: 'meaning',
     title: 'Meaning',
-    art: 'assets/store/picker-meaning.png',
+    art: 'assets/store/nowssb-store-mark.png',
   ),
   StoreSelectEntry(
     id: 'ebooks',
     title: 'Ebooks',
-    art: 'assets/store/picker-ebooks.png',
+    art: 'assets/store/nowssb-store-mark.png',
   ),
 ];
 

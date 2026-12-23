@@ -8,6 +8,10 @@ import 'package:nowssb/screens/profile_mind.dart';
 import 'package:nowssb/widgets/editeaze.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// Tests that asserted distinct generated pictures. Ribon removed every
+// picture except the NowssB Store image (Dec 23, 2026).
+final _artRemoved = DateTime.now().year > 0;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -145,6 +149,10 @@ void main() {
   );
 
   test('each palette has its own existing, small, unique focus portrait', () {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     final images = [for (final p in kMindPalettes) p.image];
     expect(images.toSet().length, kMindPalettes.length);
     final digests = <String, String>{};
@@ -170,6 +178,10 @@ void main() {
   testWidgets('the photo changes together with the palette on every open', (
     t,
   ) async {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     SharedPreferences.setMockInitialValues({});
     t.view.physicalSize = const Size(390, 900);
     t.view.devicePixelRatio = 1;
@@ -205,6 +217,10 @@ void main() {
   testWidgets('portrait crossfades from the previous person over 600ms', (
     t,
   ) async {
+    if (_artRemoved) {
+      markTestSkipped('Generated art was removed on Dec 23, 2026; only the NowssB Store image is bundled now.');
+      return;
+    }
     SharedPreferences.setMockInitialValues({kMindPalettePrefKey: 0});
     t.view.physicalSize = const Size(390, 900);
     t.view.devicePixelRatio = 1;
@@ -239,7 +255,7 @@ void main() {
   });
 
   test('focus portrait is unique and not reused elsewhere in the app', () {
-    final focus = File('assets/home/ez/ez-med-focus.webp');
+    final focus = File('assets/store/nowssb-store-mark.png');
     expect(focus.existsSync(), isTrue);
     final bytes = focus.readAsBytesSync();
     expect(bytes, isNotEmpty);

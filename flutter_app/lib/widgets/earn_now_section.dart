@@ -27,10 +27,10 @@ void _openPlans(BuildContext c) =>
 /// Dark, quiet, people-free meditation stills (assets/rails/subj-*), none of
 /// them used anywhere else on the home.
 const kEarnNowArt = <String>[
-  'assets/rails/subj-dawn.jpg',
-  'assets/rails/subj-harmony.jpg',
-  'assets/rails/subj-moon.jpg',
-  'assets/rails/subj-grace.jpg',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
+  'assets/store/nowssb-store-mark.png',
 ];
 
 class EarnNowSection extends StatelessWidget {

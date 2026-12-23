@@ -315,78 +315,78 @@ class _NavShellState extends State<NavShell> {
       // The Home tab (it was labelled Connect; Ribon removed NowssB Connect, Dec 18).
       'label': 'Home',
       'img':
-          'https://media.nowssb.com/migrated-images/ea559460014dd8d9_file_00000000b84c7209ab496862cacd6a7f_kagsie.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'practice': {
       'label': 'Practice',
       'img':
-          'https://media.nowssb.com/migrated-images/44ed38a222535b9c_38538b80-56d8-11f1-8fad-095787cce754_xam2bb.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'library': {
       'label': 'Library',
       'img':
-          'https://media.nowssb.com/migrated-images/62e5d0908e54a2a6_c500a990-56cf-11f1-8fad-095787cce754_1_zqzbal.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'store': {
       'label': 'Store',
       'img':
-          'https://media.nowssb.com/migrated-images/86a1283688196499_ce4eb640-56cf-11f1-8fad-095787cce754_wf294m.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'profile': {
       'label': 'Profile',
       'img':
-          'https://media.nowssb.com/migrated-images/3979b9fa35b579e6_62ebfdb0-56d2-11f1-8fad-095787cce754_oap0j4.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'wordscience': {
       'label': 'Word Sci',
       'img':
-          'https://media.nowssb.com/migrated-images/dd44cf9fc35b783c_file_0000000086d872089ce376674620d5f3_mtfftb.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'meaningstore': {
       'label': 'Meaning',
       'img':
-          'https://media.nowssb.com/migrated-images/1a5f669e63dbae9d_file_00000000854881fa9a548a68fae59c15_w1utya.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'search': {
       'label': 'Search',
       'img':
-          'https://media.nowssb.com/migrated-images/8d85320f63c3e176_file_00000000029c7208b5e915d9af2c480c_tuccwo.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'cart': {
       'label': 'Cart',
       'img':
-          'https://media.nowssb.com/migrated-images/311c26afee2bc52c_file_00000000f02c72088cd128f3f4b08af5_vskoom.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'wishlist': {
       'label': 'Wishlist',
       'img':
-          'https://media.nowssb.com/migrated-images/a74a9935fb237eb8_file_0000000055d8720895f7ba98c4a7bf4a_s2lzab.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'chat': {
       'label': 'Chat',
       'img':
-          'https://media.nowssb.com/migrated-images/db15f3026ea179dc_1ae1b990-5bf2-11f1-8248-b91d5cd919c2_z3xi3j.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'ai': {
       'label': 'AI Rx',
       'img':
-          'https://media.nowssb.com/migrated-images/41c9ed21b2822c90_file_0000000062a882089abd27eb90ea3945_ngqyu6.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'streak': {
       'label': 'Streak',
       'img':
-          'https://media.nowssb.com/migrated-images/f82047a0e727766b_file_0000000010fc820891f9e15a38316d2b_ffffhq.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
-    'journal': {'label': 'Journal', 'img': 'asset:assets/icons/qa-journal.png'},
+    'journal': {'label': 'Journal', 'img': 'asset:assets/store/nowssb-store-mark.png'},
     'settings': {
       'label': 'Settings',
       'img':
-          'https://media.nowssb.com/migrated-images/523b5889d13cb14a_260480b0-56d8-11f1-8fad-095787cce754_rz6zbi.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
     'everything': {
       'label': 'Everything',
       'img':
-          'https://media.nowssb.com/migrated-images/47f9e2c9fad5a78f_file_00000000be547207aaa56f43cfef4f67_nxhvw0.png'
+          'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
   };
   int? _primaryTab(String id) => const {

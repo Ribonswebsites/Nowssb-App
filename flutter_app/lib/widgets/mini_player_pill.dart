@@ -15,7 +15,7 @@ import '../admin/template/editable.dart';
 import '../data/word_posters.dart';
 import 'word_poster_art.dart';
 
-const _storeMark = 'assets/store/nowssb-bag-headphones.webp';
+const _storeMark = 'assets/store/nowssb-store-mark.png';
 
 class MiniPlayerPill extends StatelessWidget {
   const MiniPlayerPill({

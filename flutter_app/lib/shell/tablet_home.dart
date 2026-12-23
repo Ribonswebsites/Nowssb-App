@@ -26,7 +26,7 @@ import 'nav_shell.dart';
 import 'tablet_frame.dart';
 
 const _muted = Color(0x8CFFFFFF);
-const _person = 'assets/banners/promo/split-egyptian-gold.png';
+const _person = 'assets/store/nowssb-store-mark.png';
 
 /// A playlist: one Sound Library category and its words.
 class _Playlist {

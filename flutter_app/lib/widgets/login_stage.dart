@@ -692,7 +692,7 @@ class _LoginFilmState extends State<_LoginFilm> {
       fit: StackFit.expand,
       children: [
         Image.asset(
-          'assets/video/login-phone-poster.webp',
+          'assets/store/nowssb-store-mark.png',
           fit: BoxFit.cover,
           alignment: const Alignment(0, -0.05),
         ),

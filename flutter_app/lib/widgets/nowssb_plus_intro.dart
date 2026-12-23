@@ -21,7 +21,7 @@ class NowssbPlusIntro extends StatelessWidget {
 
   final VoidCallback? onBack;
 
-  static const art = 'assets/fashion/nowssb-plus-intro.webp';
+  static const art = 'assets/store/nowssb-store-mark.png';
 
   /// Pixel size of [art]. Used to place the NOWSSB column above the pane.
   static const artSize = Size(1080, 2340);

@@ -62,17 +62,17 @@ class PosterAssets {
   static const pointer = 'assets/store/nowssb-store-mark.png';
   static const seated = 'assets/store/nowssb-store-mark.png';
   static const blonde = 'assets/store/nowssb-store-mark.png';
-  static const listen = 'assets/store/words/aura.webp';
+  static const listen = 'assets/store/nowssb-store-mark.png';
 
   // Word frames only (the store's own pictures; no person photos).
   static const _photos = [
-    'assets/store/words/calm.webp', 'assets/store/words/breath.webp', 'assets/store/words/clarity.webp',
-    'assets/store/words/aura.webp', 'assets/store/words/bloom.webp', 'assets/store/words/blessing.webp',
-    'assets/store/words/belief.webp',
+    'assets/store/nowssb-store-mark.png', 'assets/store/nowssb-store-mark.png', 'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png', 'assets/store/nowssb-store-mark.png', 'assets/store/nowssb-store-mark.png',
+    'assets/store/nowssb-store-mark.png',
   ];
   static const _named = {
-    'word': 'assets/store/words/body.webp',
-    'ebooks': 'assets/store/words/belief.webp',
+    'word': 'assets/store/nowssb-store-mark.png',
+    'ebooks': 'assets/store/nowssb-store-mark.png',
   };
 
   /// A real bundled photo for a catalogue category id / page (stable per id;

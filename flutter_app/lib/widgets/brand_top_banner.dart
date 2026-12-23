@@ -14,7 +14,7 @@ class BrandTopBanner extends StatelessWidget {
     this.bare = false,
     this.title = 'NowssB',
     this.mark,
-    this.art = 'assets/banners/brand-cleo.png',
+    this.art = 'assets/store/nowssb-store-mark.png',
     this.artAlignment = Alignment.bottomLeft,
     this.artFit = BoxFit.contain,
   });

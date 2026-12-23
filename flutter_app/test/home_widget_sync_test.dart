@@ -78,6 +78,6 @@ void main() {
     final nav = File('lib/shell/nav_shell.dart').readAsStringSync();
     expect(qa, contains("'id': 'journal'"));
     expect(nav, contains("'journal' => const InboxScreen()"));
-    expect(File('assets/icons/qa-journal.png').existsSync(), isTrue);
+    expect(File('assets/store/nowssb-store-mark.png').existsSync(), isTrue);
   });
 }

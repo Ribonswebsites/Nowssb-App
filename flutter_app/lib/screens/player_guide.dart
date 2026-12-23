@@ -40,19 +40,19 @@ class PlayerGuideSlide {
 
 /// Local copies of the walkthrough stills. Remote URLs made every slide
 /// wait on the network — these are in the bundle so the guide is instant.
-const _kBrand = 'assets/player/guide/brand.png';
-const _kListenIcon = 'assets/player/guide/listen.png';
-const _kPracticeIcon = 'assets/player/guide/practice.png';
-const _kLibraryIcon = 'assets/player/guide/library.png';
-const _kSettingsIcon = 'assets/player/guide/settings.png';
-const _kStoreIcon = 'assets/player/guide/store.png';
-const _kReadyIcon = 'assets/player/guide/ready.png';
+const _kBrand = 'assets/store/nowssb-store-mark.png';
+const _kListenIcon = 'assets/store/nowssb-store-mark.png';
+const _kPracticeIcon = 'assets/store/nowssb-store-mark.png';
+const _kLibraryIcon = 'assets/store/nowssb-store-mark.png';
+const _kSettingsIcon = 'assets/store/nowssb-store-mark.png';
+const _kStoreIcon = 'assets/store/nowssb-store-mark.png';
+const _kReadyIcon = 'assets/store/nowssb-store-mark.png';
 
 const kPlayerGuideSlides = <PlayerGuideSlide>[
   PlayerGuideSlide(
     title: 'NowssB Player Guide',
     icon: _kBrand,
-    img: 'assets/player/guide/01.webp',
+    img: 'assets/store/nowssb-store-mark.png',
     heading: 'Welcome to Your Practice Player',
     desc:
         'This is where you listen to, pronounce and master every word in your daily routine. Let’s walk through exactly how it works — button by button.',
@@ -60,7 +60,7 @@ const kPlayerGuideSlides = <PlayerGuideSlide>[
   PlayerGuideSlide(
     title: 'Player Listen',
     icon: _kListenIcon,
-    img: 'assets/player/guide/02.webp',
+    img: 'assets/store/nowssb-store-mark.png',
     heading: 'Listen & Navigate',
     desc:
         'Tap the centre Play button to hear the word pronounced aloud. Use the arrows on either side to move to the Previous or Next word, and tap Replay anytime to hear it again.',
@@ -68,7 +68,7 @@ const kPlayerGuideSlides = <PlayerGuideSlide>[
   PlayerGuideSlide(
     title: 'Player Record',
     icon: _kPracticeIcon,
-    img: 'assets/player/guide/03.webp',
+    img: 'assets/store/nowssb-store-mark.png',
     heading: 'Practice & Get Scored',
     desc:
         'Tap Practice to record your own voice saying the word. Each syllable lights up as you speak it, and you get an instant pronunciation score — the more you repeat, the more it builds your streak.',
@@ -76,7 +76,7 @@ const kPlayerGuideSlides = <PlayerGuideSlide>[
   PlayerGuideSlide(
     title: 'Player Library',
     icon: _kLibraryIcon,
-    img: 'assets/player/guide/04.webp',
+    img: 'assets/store/nowssb-store-mark.png',
     heading: 'Build Your Library & Routine',
     desc:
         'Tap the Library icon to open every word you’ve unlocked. Every word you purchase is added here automatically — put them in your own order in My routine and play them through anytime.',
@@ -84,7 +84,7 @@ const kPlayerGuideSlides = <PlayerGuideSlide>[
   PlayerGuideSlide(
     title: 'Player Settings',
     icon: _kSettingsIcon,
-    img: 'assets/player/guide/05.webp',
+    img: 'assets/store/nowssb-store-mark.png',
     heading: 'Word Info & Player Settings',
     desc:
         'Tap the info icon to see the word’s meaning, origin and pronunciation notes. Tap the settings gear to switch the voice (male or female), turn Loop on, or change your rep target.',
@@ -92,7 +92,7 @@ const kPlayerGuideSlides = <PlayerGuideSlide>[
   PlayerGuideSlide(
     title: 'Player Store',
     icon: _kStoreIcon,
-    img: 'assets/player/guide/06.webp',
+    img: 'assets/store/nowssb-store-mark.png',
     heading: 'Grow Your Collection',
     desc:
         'Tap the Store icon anytime to buy new words and meanings — every purchase instantly joins your Library, so you can keep expanding your personal word ritual.',
@@ -100,7 +100,7 @@ const kPlayerGuideSlides = <PlayerGuideSlide>[
   PlayerGuideSlide(
     title: 'Player Ready',
     icon: _kReadyIcon,
-    img: 'assets/player/guide/08.webp',
+    img: 'assets/store/nowssb-store-mark.png',
     heading: 'You’re All Set',
     desc:
         'That’s everything you need to know. Tap Begin to start your first practice session.',

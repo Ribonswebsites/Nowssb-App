@@ -68,13 +68,13 @@ window.ohOpenListFromIntro = function(type) {
 
   if (type === 'words') {
     _ohSetBanners([
-      'https://media.nowssb.com/migrated-images/4153f130e7a6764a_image-143_pfuqmd.jpg',
-      'https://media.nowssb.com/migrated-images/0ac103578b4ce074_image-213_sggc81.jpg'
+      '/assets/store/nowssb-store-mark.png',
+      '/assets/store/nowssb-store-mark.png'
     ]);
   } else {
     _ohSetBanners([
-      'https://media.nowssb.com/migrated-images/8d7fdfb575f4e0bc_image-148_zfrtqg.jpg',
-      'https://media.nowssb.com/migrated-images/537005b8862b2be0_image-101_pppzbn.jpg'
+      '/assets/store/nowssb-store-mark.png',
+      '/assets/store/nowssb-store-mark.png'
     ]);
   }
 

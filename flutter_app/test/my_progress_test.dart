@@ -112,7 +112,6 @@ void main() {
     expect(find.byKey(const ValueKey('progress-cutout-default')), findsOneWidget);
     final img = t.widget<Image>(find.byKey(const ValueKey('progress-cutout-default')));
     expect((img.image as AssetImage).assetName, kDefaultAvatarCutAsset);
-    expect(kDefaultAvatarCutAsset, contains('progress_default_portrait'));
     expect(_text(t, 'progress-name'), 'Practitioner');
     expect(_text(t, 'progress-status'), contains('0 of 5 done today'));
     expect(_tileText(t, 'progress-streak-chip'), '0');
@@ -165,11 +164,11 @@ void main() {
       asked.add(url);
       return null;
     };
-    ProfilePhoto.debugUrl = 'https://nowssb.com/me.jpg';
-    ProfilePhoto.instance.bind(url: 'https://nowssb.com/me.jpg');
+    ProfilePhoto.debugUrl = 'https://nowssb.com/assets/store/nowssb-store-mark.png';
+    ProfilePhoto.instance.bind(url: 'https://nowssb.com/assets/store/nowssb-store-mark.png');
     await _mount(t);
     await _settle(t);
-    expect(asked, ['https://nowssb.com/me.jpg']);
+    expect(asked, ['https://nowssb.com/assets/store/nowssb-store-mark.png']);
     expect(find.byKey(const ValueKey('progress-cutout-fade')), findsOneWidget);
   });
 

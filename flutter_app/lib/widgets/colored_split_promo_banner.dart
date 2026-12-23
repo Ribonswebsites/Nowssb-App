@@ -12,27 +12,27 @@ import '../admin/template/editable.dart';
 
 /// Bundled right-side studio shots — commit as-is, never recompress.
 abstract final class SplitPromoArts {
-  static const blondeBlazer = 'assets/banners/promo/split-blonde-blazer.png';
-  static const whiteRobot = 'assets/banners/promo/split-white-robot.png';
-  static const egyptianGold = 'assets/banners/promo/split-egyptian-gold.png';
-  static const redHairBlazer = 'assets/banners/promo/split-red-hair-blazer.png';
-  static const robotLookback = 'assets/banners/promo/split-robot-lookback.png';
-  static const meaningsDevice = 'assets/meanings/meanings-device.png';
-  static const ebooksProduct = 'assets/ebooks/ebooks-headphones.jpg';
-  static const robotLotus = 'assets/banners/promo/split-robot-lotus.png';
-  static const blondeLotus = 'assets/banners/promo/split-blonde-lotus.png';
-  static const egyptianLotus = 'assets/banners/promo/split-egyptian-lotus.png';
-  static const redLotus = 'assets/banners/promo/split-red-lotus.png';
-  static const pose01 = 'assets/banners/promo/pose-01.png';
-  static const pose02 = 'assets/banners/promo/pose-02.png';
-  static const pose03 = 'assets/banners/promo/pose-03.png';
-  static const pose04 = 'assets/banners/promo/pose-04.png';
-  static const pose05 = 'assets/banners/promo/pose-05.png';
-  static const pose06 = 'assets/banners/promo/pose-06.png';
-  static const pose07 = 'assets/banners/promo/pose-07.png';
-  static const pose08 = 'assets/banners/promo/pose-08.png';
-  static const pose09 = 'assets/banners/promo/pose-09.png';
-  static const pose10 = 'assets/banners/promo/pose-10.png';
+  static const blondeBlazer = 'assets/store/nowssb-store-mark.png';
+  static const whiteRobot = 'assets/store/nowssb-store-mark.png';
+  static const egyptianGold = 'assets/store/nowssb-store-mark.png';
+  static const redHairBlazer = 'assets/store/nowssb-store-mark.png';
+  static const robotLookback = 'assets/store/nowssb-store-mark.png';
+  static const meaningsDevice = 'assets/store/nowssb-store-mark.png';
+  static const ebooksProduct = 'assets/store/nowssb-store-mark.png';
+  static const robotLotus = 'assets/store/nowssb-store-mark.png';
+  static const blondeLotus = 'assets/store/nowssb-store-mark.png';
+  static const egyptianLotus = 'assets/store/nowssb-store-mark.png';
+  static const redLotus = 'assets/store/nowssb-store-mark.png';
+  static const pose01 = 'assets/store/nowssb-store-mark.png';
+  static const pose02 = 'assets/store/nowssb-store-mark.png';
+  static const pose03 = 'assets/store/nowssb-store-mark.png';
+  static const pose04 = 'assets/store/nowssb-store-mark.png';
+  static const pose05 = 'assets/store/nowssb-store-mark.png';
+  static const pose06 = 'assets/store/nowssb-store-mark.png';
+  static const pose07 = 'assets/store/nowssb-store-mark.png';
+  static const pose08 = 'assets/store/nowssb-store-mark.png';
+  static const pose09 = 'assets/store/nowssb-store-mark.png';
+  static const pose10 = 'assets/store/nowssb-store-mark.png';
 
   static const all = <String>[
     blondeBlazer,

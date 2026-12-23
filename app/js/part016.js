@@ -110,12 +110,12 @@ setTimeout(initGSAP, 400);
 
 // ── HEALTH BANNER ROTATION ──
 const maleBanners = [
-  'https://media.nowssb.com/migrated-images/a2ad0fe279aaea00_grok_image_1777706360035_kdvj3e.jpg',
-  'https://media.nowssb.com/migrated-images/651aea1619f75cfe_grok_image_1777706008418_slbqza.jpg'
+  '/assets/store/nowssb-store-mark.png',
+  '/assets/store/nowssb-store-mark.png'
 ];
 const femaleBanners = [
-  'https://media.nowssb.com/migrated-images/1ecf1fbd58edba8e_grok_image_1777706116245_awevjm.jpg',
-  'https://media.nowssb.com/migrated-images/58198a4884965cc6_grok_image_1777706263630_mahjss.jpg'
+  '/assets/store/nowssb-store-mark.png',
+  '/assets/store/nowssb-store-mark.png'
 ];
 let maleIdx = 0, femaleIdx = 0;
 function rotateBanner(el, banners, idxRef, setIdx) {

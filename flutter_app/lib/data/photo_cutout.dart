@@ -26,7 +26,7 @@ import 'profile_photo.dart';
 
 /// The default person on My progress: a neutral, softly lit half-body
 /// portrait made for this page, with its background already removed.
-const kDefaultAvatarCutAsset = 'assets/profile/rails/progress_default_portrait_cut.webp';
+const kDefaultAvatarCutAsset = 'assets/store/nowssb-store-mark.png';
 
 class PhotoCutout {
   PhotoCutout._();
