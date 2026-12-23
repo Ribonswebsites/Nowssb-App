@@ -26,6 +26,7 @@ const kThemes = <ThemeInfo>[
   ThemeInfo(1, 'ultra', 'Ultra Simple', 'Crisp white, bold type and clean surfaces. No films.'),
   ThemeInfo(2, 'classic', 'NowssB Classic', 'Glass cards over moving films — the original NowssB.'),
   ThemeInfo(3, 'trending', 'NowssB Trending', "Today's Trending cards on a still dark picture."),
+  ThemeInfo(4, 'sotto', 'NowssB Sotto', 'Pitch-black iOS 26 Liquid Glass dashboard, waveform timeline & live voice orb.'),
 ];
 
 /// A small phone showing [look]. Every look has its own picture.
@@ -39,7 +40,8 @@ class ThemePreview extends StatelessWidget {
       0 => const _Drawn(_SimpleScreen()),
       1 => const _Drawn(_UltraScreen()),
       2 => const _Drawn(_ClassicScreen()),
-      _ => const _Drawn(_TrendingScreen()),
+      3 => const _Drawn(_TrendingScreen()),
+      _ => const _Drawn(_SottoScreen()),
     };
     return AspectRatio(
       key: ValueKey('theme-preview-$look'),
@@ -557,6 +559,63 @@ class _ThemeCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _SottoScreen extends StatelessWidget {
+  const _SottoScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFF000000),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 16, 10, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(width: 12, height: 12, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+                const Spacer(),
+                Container(width: 16, height: 16, decoration: BoxDecoration(color: const Color(0x33FFFFFF), shape: BoxShape.circle, border: Border.all(color: const Color(0x55FFFFFF), width: 0.7))),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Container(width: 44, height: 4, color: const Color(0x55FFFFFF)),
+            const SizedBox(height: 4),
+            Container(width: 74, height: 7, color: Colors.white),
+            const SizedBox(height: 4),
+            Container(width: 56, height: 7, color: Colors.white),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (final h in [8.0, 18.0, 10.0, 22.0, 12.0, 26.0, 14.0, 20.0, 9.0, 16.0])
+                  Container(width: 2, height: h, decoration: BoxDecoration(color: const Color(0xCCFFFFFF), borderRadius: BorderRadius.circular(2))),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: AspectRatio(aspectRatio: 1, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), gradient: const RadialGradient(colors: [Color(0xFFE52267), Color(0xFFCFA0AF)]))))),
+                const SizedBox(width: 6),
+                Expanded(child: AspectRatio(aspectRatio: 1, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1A2298), Color(0xFFD99488)]))))),
+              ],
+            ),
+            const Spacer(),
+            Row(
+              children: [
+                Expanded(child: Container(height: 18, decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0x55FFFFFF), width: 0.7)))),
+                const SizedBox(width: 6),
+                Container(width: 18, height: 18, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)),
+              ],
+            ),
+          ],
         ),
       ),
     );

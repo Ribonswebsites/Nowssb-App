@@ -14,9 +14,11 @@ import 'package:video_player/video_player.dart';
 
 import '../data/word_voice.dart';
 import '../features/stage_practice/akshara_karaoke.dart';
+import 'sotto/sotto_kit.dart' show LiquidGlassSurface;
 
 const kPlayerHeroAsset = 'assets/player/player_hero_earbud.jpg';
-const kPlayerHeroMouthAsset = 'assets/player/player_hero_mouth.jpg';
+const kPlayerHeroMouthAsset = 'assets/player/player_hero_mouth_mono.jpg';
+const kPlayerHeroMouthVideoAsset = 'assets/player/player_hero_mouth_loop.mp4';
 const kPlayerOrbStillAsset = 'assets/player/player_orb_still.jpg';
 const kPlayerOrbVideoAsset = 'assets/player/player_orb_loop.mp4';
 
@@ -213,13 +215,7 @@ class SottoVisual extends StatelessWidget {
                   switchInCurve: Curves.easeOutCubic,
                   switchOutCurve: Curves.easeInCubic,
                   child: isSpeakingStage
-                      ? Image.asset(
-                          kPlayerHeroMouthAsset,
-                          key: const ValueKey('hero-mouth'),
-                          fit: BoxFit.contain,
-                          alignment: Alignment.center,
-                          filterQuality: FilterQuality.high,
-                        )
+                      ? const _MouthHeroVideo(key: ValueKey('hero-mouth'))
                       : Image.asset(
                           kPlayerHeroAsset,
                           key: const ValueKey('hero-ear'),
@@ -697,3 +693,194 @@ class SottoBottomRow extends StatelessWidget {
   }
 }
 
+
+
+class _MouthHeroVideo extends StatefulWidget {
+  const _MouthHeroVideo({super.key});
+
+  @override
+  State<_MouthHeroVideo> createState() => _MouthHeroVideoState();
+}
+
+class _MouthHeroVideoState extends State<_MouthHeroVideo> {
+  VideoPlayerController? _controller;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_init());
+  }
+
+  Future<void> _init() async {
+    VideoPlayerController? c;
+    try {
+      c = VideoPlayerController.asset(
+        kPlayerHeroMouthVideoAsset,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+      await c.initialize();
+      await c.setVolume(0);
+      await c.setLooping(true);
+      await c.play();
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
+      setState(() {
+        _controller = c;
+        _ready = true;
+      });
+    } catch (_) {
+      try {
+        await c?.dispose();
+      } catch (_) {}
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _controller;
+    return Stack(
+      fit: StackFit.expand,
+      alignment: Alignment.center,
+      children: [
+        Image.asset(
+          kPlayerHeroMouthAsset,
+          fit: BoxFit.contain,
+          alignment: Alignment.center,
+          filterQuality: FilterQuality.high,
+        ),
+        if (_ready && c != null && c.value.isInitialized)
+          Center(
+            child: AspectRatio(
+              aspectRatio: c.value.aspectRatio > 0 ? c.value.aspectRatio : 1.0,
+              child: VideoPlayer(c),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class SottoModePill extends StatelessWidget {
+  const SottoModePill({
+    super.key,
+    required this.isPractising,
+    required this.onSelectPractising,
+  });
+
+  final bool isPractising;
+  final ValueChanged<bool> onSelectPractising;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: LiquidGlassSurface(
+        key: const ValueKey('player-mode-pill'),
+        radius: 999,
+        blur: 28,
+        tint: const Color(0x66121418),
+        sheenOpacity: 0.16,
+        padding: const EdgeInsets.all(4),
+        child: IntrinsicWidth(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _ModeSegment(
+                key: const ValueKey('player-mode-listening'),
+                icon: Icons.hearing_rounded,
+                label: 'Listening',
+                active: !isPractising,
+                onTap: () => onSelectPractising(false),
+              ),
+              const SizedBox(width: 4),
+              _ModeSegment(
+                key: const ValueKey('player-mode-practising'),
+                icon: Icons.record_voice_over_rounded,
+                label: 'Practising',
+                active: isPractising,
+                onTap: () => onSelectPractising(true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ModeSegment extends StatelessWidget {
+  const _ModeSegment({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            color: active ? const Color(0x2EFFFFFF) : Colors.transparent,
+            border: active
+                ? Border.all(color: const Color(0x5EFFFFFF), width: 1.0)
+                : null,
+            boxShadow: active
+                ? const [
+                    BoxShadow(
+                      color: Color(0x28FFFFFF),
+                      blurRadius: 10,
+                      spreadRadius: -2,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 14,
+                color: active ? Colors.white : const Color(0x99FFFFFF),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  color: active ? Colors.white : const Color(0x99FFFFFF),
+                  fontSize: 12.5,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                  letterSpacing: -0.1,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

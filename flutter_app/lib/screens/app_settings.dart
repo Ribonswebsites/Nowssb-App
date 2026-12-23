@@ -139,6 +139,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         1 => 'Ultra simple',
         2 => 'NowssB home',
         3 => 'NowssB Trending',
+        4 => 'NowssB Sotto',
         _ => 'Simple home',
       };
 
@@ -334,8 +335,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             icon: Icons.palette_outlined,
             overline: 'Look',
             title: 'Themes',
-            pill: kThemes[s.homeLook.clamp(0, 3)].name,
-            pillSub: 'Simple, Ultra Simple, Classic or Trending',
+            pill: kThemes[s.homeLook.clamp(0, kThemes.length - 1)].name,
+            pillSub: 'Simple, Ultra Simple, Classic, Trending or Sotto',
             onTap: () => _push(const ThemesPage())),
         GlassItemCard(
             icon: Icons.dashboard_customize_outlined,
@@ -625,7 +626,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 key: const ValueKey('ultra-settings-themes'),
                 icon: Icons.palette_outlined,
                 title: 'Themes',
-                subtitle: kThemes[s.homeLook.clamp(0, 3)].name,
+                subtitle: kThemes[s.homeLook.clamp(0, kThemes.length - 1)].name,
                 onTap: () => _push(const ThemesPage()),
               ),
             ]),

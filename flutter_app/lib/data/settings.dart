@@ -222,17 +222,20 @@ class Settings extends ChangeNotifier {
   /// has always had), 1 Trending (every section and page in the Today's
   /// Trending card grammar — theme/fashion_trending.dart).
   int get zenStyle => _zenStyle;
-  static const zenStyleNames = <String>['Classic', 'Trending'];
+  static const zenStyleNames = <String>['Classic', 'Trending', 'Sotto'];
   String get zenStyleName => zenStyleNames[_zenStyle];
 
   /// Trending is on AND the user is on the NowssB home.
   bool get zenTrendingActive => _fashionHome && _zenStyle == 1;
 
+  /// Sotto Dark Liquid Glass suite (DhDj3aHDZyu) is active.
+  bool get sottoDarkActive => _fashionHome && _zenStyle == 2;
+
   /// 0 = Normal #1 (the existing pale home), 1 = Normal #2 (Ultra Simple).
   int get normalLook => _normalLook;
 
   /// 0 = Fashion #1 Classic, 1 = Fashion #2 Trending.
-  int get fashionLook => _zenStyle == 1 ? 1 : 0;
+  int get fashionLook => _zenStyle.clamp(0, 2);
 
   /// The one of four looks in use: 0 Normal #1, 1 Normal #2 Ultra Simple,
   /// 2 Fashion #1 Classic, 3 Fashion #2 Trending.
@@ -441,9 +444,9 @@ class Settings extends ChangeNotifier {
 
   /// Picks one of the four looks (see [homeLook]).
   Future<void> setHomeLook(int look) async {
-    final l = look.clamp(0, 3);
+    final l = look.clamp(0, 4);
     final fashion = l >= 2;
-    final variant = l % 2;
+    final variant = fashion ? (l - 2) : l;
     var changed = false;
     if (!fashion && _normalLook != variant) {
       _normalLook = variant;

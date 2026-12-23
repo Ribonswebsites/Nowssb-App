@@ -200,7 +200,14 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   /// True during speaking / practising / recording stages (Stage 2, Stage 3,
   /// or while the Practice Lab speaking sheet is open); false during Stage 1
   /// listening.
-  bool get _isSpeakingStage => (_packStage?.number ?? 1) >= 2 || _practiceOpen;
+  bool? _speakingOverride;
+
+  bool get _isSpeakingStage =>
+      _speakingOverride ?? ((_packStage?.number ?? 1) >= 2 || _practiceOpen);
+
+  void _setPlayerMode(bool practising) {
+    setState(() => _speakingOverride = practising);
+  }
 
   /// The edited recording for the stage in play: over the ducked music, or
   /// the cleaned voice alone when stage music is off.
@@ -1776,7 +1783,12 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                               karaokeTimes: _packStage?.akshara,
                               onTap: () => unawaited(_copyWord()),
                             ),
-                            const SizedBox(height: 18),
+                            const SizedBox(height: 12),
+                            SottoModePill(
+                              isPractising: _isSpeakingStage,
+                              onSelectPractising: _setPlayerMode,
+                            ),
+                            const SizedBox(height: 12),
                             SottoBottomRow(
                               playing: _playing,
                               onPlay: () => unawaited(_togglePlay()),
