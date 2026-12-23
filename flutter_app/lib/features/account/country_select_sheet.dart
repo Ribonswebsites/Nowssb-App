@@ -6,6 +6,7 @@
 // fade and blur away. A floating pill under the slider shows the middle
 // country's currency (flag, name, "Currency · BRL", symbol). ••• opens the
 // search; tapping a row or the black bar picks it.
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -184,7 +185,7 @@ class _CountrySelectSheetState extends State<CountrySelectSheet> {
           boxShadow: const [BoxShadow(color: Color(0x0F000000), blurRadius: 14, offset: Offset(0, 4))],
         ),
         child: Row(children: [
-          const Icon(Icons.search_rounded, size: 20, color: _muted),
+          const IconlyIcon(Icons.search_rounded, size: 20, color: _muted),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -229,7 +230,7 @@ class _CountrySelectSheetState extends State<CountrySelectSheet> {
         Positioned(
           left: 22,
           top: (box.maxHeight - 26) / 2,
-          child: const IgnorePointer(child: Icon(Icons.arrow_forward_rounded, key: Key('country-arrow'), size: 26, color: _ink)),
+          child: const IgnorePointer(child: IconlyIcon(Icons.arrow_forward_rounded, key: Key('country-arrow'), size: 26, color: _ink)),
         ),
         ShaderMask(
           shaderCallback: (r) => const LinearGradient(
@@ -316,7 +317,7 @@ class _RoundButton extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: SizedBox(width: 44, height: 44, child: Icon(icon, size: size, color: _ink)),
+        child: SizedBox(width: 44, height: 44, child: IconlyIcon(icon, size: size, color: _ink)),
       ),
     );
   }

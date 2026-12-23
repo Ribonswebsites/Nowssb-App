@@ -15,6 +15,7 @@
 /// only giant poster words use the poster serif.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'dart:math' as math;
 
@@ -116,7 +117,7 @@ class SettingPreview extends StatelessWidget {
                     for (var i = 0; i < s.navSlots.length; i++)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: Icon(_navIcon(s.navSlots[i]),
+                        child: IconlyIcon(_navIcon(s.navSlots[i]),
                             size: 18,
                             color: i == (t * 5).floor() % s.navSlots.length
                                 ? _gold

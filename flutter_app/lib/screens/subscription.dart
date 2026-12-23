@@ -1,3 +1,4 @@
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'ultra/ultra_kit.dart';
 import 'dart:async';
 import '../shell/tablet.dart';
@@ -313,7 +314,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(Icons.check_rounded,
+                                  const IconlyIcon(Icons.check_rounded,
                                       size: 17, color: U.ink),
                                   const SizedBox(width: 8),
                                   Expanded(
@@ -405,7 +406,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   surfaceTintColor: Colors.transparent,
                   leading: IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back_rounded,
+                    icon: const IconlyIcon(Icons.arrow_back_rounded,
                         color: Colors.white),
                   ),
                   title: const EditableLabel('subscription.SubscriptionScreen', 'Subscription',
@@ -523,7 +524,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     ),
                     child: const Row(
                       children: [
-                        Icon(Icons.description_outlined,
+                        IconlyIcon(Icons.description_outlined,
                             size: 16, color: Colors.white),
                         SizedBox(width: 10),
                         Expanded(
@@ -536,7 +537,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                             ),
                           ),
                         ),
-                        Icon(Icons.chevron_right_rounded,
+                        IconlyIcon(Icons.chevron_right_rounded,
                             size: 18, color: Color(0x99FFFFFF)),
                       ],
                     ),
@@ -771,7 +772,7 @@ class _Included extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: 1),
-                  child: Icon(Icons.check_circle, size: 14, color: plan.accent),
+                  child: IconlyIcon(Icons.check_circle, size: 14, color: plan.accent),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -815,7 +816,7 @@ class _Included extends StatelessWidget {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.check_rounded, size: 15, color: Colors.white),
+                IconlyIcon(Icons.check_rounded, size: 15, color: Colors.white),
                 SizedBox(width: 6),
                 Flexible(
                   child: FittedBox(
@@ -856,7 +857,7 @@ class _Included extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.arrow_forward_rounded, size: 15),
+                const IconlyIcon(Icons.arrow_forward_rounded, size: 15),
               ],
             ),
           ),
@@ -1075,7 +1076,7 @@ class SubscriptionTermsScreen extends StatelessWidget {
                     children: [
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.arrow_back_rounded,
+                        icon: const IconlyIcon(Icons.arrow_back_rounded,
                             color: Colors.white),
                       ),
                       const Expanded(

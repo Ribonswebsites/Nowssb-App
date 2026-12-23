@@ -5,6 +5,7 @@
 /// header. No shelf of stand-in books.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../../shell/tablet.dart';
 import 'package:flutter/material.dart';
 import 'surface.dart';
@@ -69,7 +70,7 @@ class _NEbooksState extends State<NEbooks> with SingleTickerProviderStateMixin, 
                 colors: [Colors.black.withValues(alpha: .55), Colors.white.withValues(alpha: .18), Colors.black.withValues(alpha: .0)])))),
             Positioned(left: 11, top: 9, child: Text('NOWSSB', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.6,
                 color: Colors.white.withValues(alpha: .92)))),
-            Positioned(right: 7, top: 6, child: Icon(c.icon, size: 15, color: nGold)),
+            Positioned(right: 7, top: 6, child: IconlyIcon(c.icon, size: 15, color: nGold)),
             // The jacket carries its own lettering; the title is set beside
             // it, and Semantics keeps it readable here.
             Semantics(label: c.title, child: const SizedBox.expand()),
@@ -88,7 +89,7 @@ class _NEbooksState extends State<NEbooks> with SingleTickerProviderStateMixin, 
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: neu(r: 16, pressed: true),
         child: Column(children: [
-          Icon(icon, size: 18, color: nAccent),
+          IconlyIcon(icon, size: 18, color: nAccent),
           const SizedBox(height: 4),
           Text(big, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: nInk, height: 1.15)),
           Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: nSoft, height: 1.2)),
@@ -156,7 +157,7 @@ class _NEbooksState extends State<NEbooks> with SingleTickerProviderStateMixin, 
               child: const Row(mainAxisSize: MainAxisSize.min, children: [
                 Text('Open eBook', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
                 SizedBox(width: 6),
-                Icon(Icons.arrow_forward_rounded, size: 16, color: nGold),
+                IconlyIcon(Icons.arrow_forward_rounded, size: 16, color: nGold),
               ]),
             ),
           ]),

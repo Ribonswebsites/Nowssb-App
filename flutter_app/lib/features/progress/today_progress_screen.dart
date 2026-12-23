@@ -12,6 +12,7 @@
 /// the button starts practice. Every number is real.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -611,7 +612,7 @@ class CqHero extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
                   decoration: BoxDecoration(color: CqPalette.of(context).round, border: CqPalette.of(context).border, borderRadius: BorderRadius.circular(999), boxShadow: CqPalette.of(context).neoSm),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.star_rounded, size: 15, color: CqPalette.of(context).teal),
+                    IconlyIcon(Icons.star_rounded, size: 15, color: CqPalette.of(context).teal),
                     const SizedBox(width: 3),
                     Flexible(
                       child: Text('$streak', maxLines: 1, style: TextStyle(color: CqPalette.of(context).navy, fontSize: 12.5, fontWeight: FontWeight.w700)),
@@ -765,7 +766,7 @@ class CqPill extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(color: CqPalette.of(context).pill, border: CqPalette.of(context).border, borderRadius: BorderRadius.circular(999), boxShadow: CqPalette.of(context).neoSm),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.info_outline_rounded, size: 18, color: CqPalette.of(context).navy),
+              IconlyIcon(Icons.info_outline_rounded, size: 18, color: CqPalette.of(context).navy),
               SizedBox(width: 8),
               Flexible(child: Text('Details', maxLines: 1, style: TextStyle(color: CqPalette.of(context).navy, fontSize: 14, fontWeight: FontWeight.w700))),
             ]),
@@ -811,7 +812,7 @@ class _CqRoundButtonState extends State<CqRoundButton> {
               width: widget.size,
               height: widget.size,
               decoration: BoxDecoration(color: CqPalette.of(context).round, border: CqPalette.of(context).border, shape: BoxShape.circle, boxShadow: CqPalette.of(context).neoSm),
-              child: Icon(widget.icon, size: widget.size * 0.46, color: CqPalette.of(context).navy),
+              child: IconlyIcon(widget.icon, size: widget.size * 0.46, color: CqPalette.of(context).navy),
             ),
           ),
         ),
@@ -865,7 +866,7 @@ class CqStatStrip extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(stats[i].icon, size: 22, color: CqPalette.of(context).navy),
+                        IconlyIcon(stats[i].icon, size: 22, color: CqPalette.of(context).navy),
                         const SizedBox(height: 6),
                         FittedBox(
                           fit: BoxFit.scaleDown,
@@ -900,7 +901,7 @@ class _Chevron extends StatelessWidget {
         child: SizedBox(
           width: 32,
           height: 32,
-          child: Icon(left ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, size: 22, color: onTap == null ? CqPalette.of(context).tick : CqPalette.of(context).navy),
+          child: IconlyIcon(left ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, size: 22, color: onTap == null ? CqPalette.of(context).tick : CqPalette.of(context).navy),
         ),
       );
 }

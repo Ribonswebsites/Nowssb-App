@@ -1,6 +1,7 @@
 /// Product detail sheets for Store catalogue items (Word / Meaning / Ebook).
 /// Mirrors website rmd-* / ms-detail / ebd layouts without inventing copy.
 library;
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../ultra/ultra_detail.dart';
 import '../ultra/ultra_kit.dart' show ultraSimpleOn;
 
@@ -452,7 +453,7 @@ class _StoreProductPageState extends State<StoreProductPage> {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(
+                                const IconlyIcon(
                                   Icons.check,
                                   size: 15,
                                   color: Colors.white,

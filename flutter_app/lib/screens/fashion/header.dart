@@ -9,6 +9,7 @@
 /// drawn here for the same reason.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'package:nowssb/widgets/home_text.dart';
 import 'package:nowssb/data/day_part.dart';
@@ -561,7 +562,7 @@ class _DestinationSearchSheetState extends State<_DestinationSearchSheet> {
                             ),
                             IconButton(
                               onPressed: () => Navigator.of(context).maybePop(),
-                              icon: const Icon(Icons.close, color: Colors.white70),
+                              icon: const IconlyIcon(Icons.close, color: Colors.white70),
                             ),
                           ],
                         ),
@@ -623,7 +624,7 @@ class _DestinationSearchSheetState extends State<_DestinationSearchSheet> {
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    trailing: const Icon(
+                                    trailing: const IconlyIcon(
                                       Icons.arrow_forward_ios_rounded,
                                       size: 14,
                                       color: Color(0x66FFFFFF),

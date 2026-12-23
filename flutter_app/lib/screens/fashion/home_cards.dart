@@ -6,6 +6,7 @@
 /// * [AutoMarquee] — slow continuous sideways drift for a row.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -215,7 +216,7 @@ class StoreNowCard extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(color: goldButton ? const Color(0xFFE4C56A) : Colors.white, shape: BoxShape.circle),
-              child: Icon(item.icon ?? Icons.shopping_bag_rounded, color: goldButton ? const Color(0xFF1A1200) : Colors.black, size: 22),
+              child: IconlyIcon(item.icon ?? Icons.shopping_bag_rounded, color: goldButton ? const Color(0xFF1A1200) : Colors.black, size: 22),
             ),
           ]),
         ),
@@ -448,7 +449,7 @@ class NowProgressCard extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: Icon(item.icon, color: Colors.black, size: 22),
+                    child: IconlyIcon(item.icon, color: Colors.black, size: 22),
                   ),
                 ),
               ]),

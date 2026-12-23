@@ -4,6 +4,7 @@
 /// Top film: assets/video/choose-store.mp4 — this sheet only.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
@@ -219,7 +220,7 @@ class _StoreSelectCard extends StatelessWidget {
                 errorBuilder: (_, __, ___) => const ColoredBox(
                   color: Color(0xFF1A1A1E),
                   child: Center(
-                    child: Icon(Icons.storefront_outlined,
+                    child: IconlyIcon(Icons.storefront_outlined,
                         color: Color(0x66FFFFFF)),
                   ),
                 ),
@@ -261,7 +262,7 @@ class _StoreSelectCard extends StatelessWidget {
                           BoxShadow(color: Color(0x88E8D5A3), blurRadius: 10),
                         ],
                       ),
-                      child: const Icon(Icons.check_rounded,
+                      child: const IconlyIcon(Icons.check_rounded,
                           size: 16, color: Color(0xFFE8D5A3)),
                     ),
                   ),

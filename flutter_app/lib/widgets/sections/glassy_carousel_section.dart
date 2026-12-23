@@ -6,6 +6,7 @@
 /// URLs; empty slots show black/gold placeholders (no stock photos).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -552,7 +553,7 @@ class _CtaChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.play_arrow_rounded, size: 16, color: accent),
+              IconlyIcon(Icons.play_arrow_rounded, size: 16, color: accent),
               const SizedBox(width: 4),
               Text(
                 label,
@@ -627,7 +628,7 @@ class _BlackGoldPlaceholder extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.add_photo_alternate_outlined, color: NwsbColors.gold, size: 36),
+            IconlyIcon(Icons.add_photo_alternate_outlined, color: NwsbColors.gold, size: 36),
             SizedBox(height: 8),
             Text(
               'Add media',

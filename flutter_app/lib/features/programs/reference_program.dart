@@ -3,6 +3,7 @@
 /// meaning; first valid link in 30 days wins, locked at the first purchase.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -93,7 +94,7 @@ List<Widget> referenceHubTab(BuildContext context, Map<String, dynamic> s) => [
                   title: '${l['title'] ?? l['kind']}',
                   sub: '${sInt(l['opens'])} opens · ${sInt(l['installs'])} installs · ${sInt(l['signups'])} sign-ups · ${sInt(l['buyers'])} buyers',
                   mark: NwsbMarks.reference,
-                  trailing: IconButton(onPressed: () => _copy(context, '${l['url']}'), icon: const Icon(Icons.copy, size: 18, color: Colors.white70)),
+                  trailing: IconButton(onPressed: () => _copy(context, '${l['url']}'), icon: const IconlyIcon(Icons.copy, size: 18, color: Colors.white70)),
                 ),
             ]),
           ]);

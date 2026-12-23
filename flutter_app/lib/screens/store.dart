@@ -4,6 +4,7 @@
 /// Word Atelier (part010), Meaning Store (part026), Signature (part074),
 /// Ebooks (part017).
 library;
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 
@@ -563,7 +564,7 @@ class _StoreImageRotatorState extends State<_StoreImageRotator>
                   errorBuilder: (_, __, ___) => const ColoredBox(
                     color: Colors.black,
                     child: Center(
-                      child: Icon(Icons.image_outlined, color: Color(0x66FFFFFF), size: 34),
+                      child: IconlyIcon(Icons.image_outlined, color: Color(0x66FFFFFF), size: 34),
                     ),
                   ),
                   slot: 'store.StoreImageRotator',
@@ -801,7 +802,7 @@ class _StoreVideoSection extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                                 color: NwsbColors.ink)),
                         const SizedBox(width: 12),
-                        const Icon(Icons.arrow_forward,
+                        const IconlyIcon(Icons.arrow_forward,
                             size: 15, color: NwsbColors.ink),
                       ],
                     ),
@@ -938,7 +939,7 @@ class _MiniStoreCard extends StatelessWidget {
               height: 44,
               decoration: const BoxDecoration(
                   shape: BoxShape.circle, color: Color(0x14FFFFFF)),
-              child: Icon(icon, color: NwsbColors.gold, size: 21),
+              child: IconlyIcon(icon, color: NwsbColors.gold, size: 21),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -963,7 +964,7 @@ class _MiniStoreCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward, size: 16, color: Color(0xB3FFFFFF)),
+            const IconlyIcon(Icons.arrow_forward, size: 16, color: Color(0xB3FFFFFF)),
           ],
         ),
       );

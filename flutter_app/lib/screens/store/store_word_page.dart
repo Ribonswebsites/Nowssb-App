@@ -22,6 +22,7 @@
 ///
 /// Every action works as before: wishlist, cart, buy or Yours, other words.
 library;
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../ultra/ultra_detail.dart';
 import '../ultra/ultra_kit.dart' show ultraSimpleOn;
 
@@ -761,7 +762,7 @@ class _StoreWordScreenState extends State<StoreWordScreen> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Padding(
                 padding: EdgeInsets.only(top: 1),
-                child: Icon(Icons.check_rounded, size: 16, color: Colors.white),
+                child: IconlyIcon(Icons.check_rounded, size: 16, color: Colors.white),
               ),
               const SizedBox(width: 8),
               Expanded(child: Text(h, style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xCCFFFFFF)))),
@@ -929,7 +930,7 @@ class _StoreWordScreenState extends State<StoreWordScreen> {
               color: active ? Colors.white : Colors.transparent,
               borderRadius: BorderRadius.circular(24),
             ),
-            child: Icon(icon, size: 22, color: active ? NwsbColors.ink : const Color(0xCCFFFFFF)),
+            child: IconlyIcon(icon, size: 22, color: active ? NwsbColors.ink : const Color(0xCCFFFFFF)),
           ),
         ),
       );
@@ -1084,7 +1085,7 @@ class StoreWordCircle extends StatelessWidget {
             borderRadius: BorderRadius.circular(size / 2),
             border: Border.all(color: light ? Colors.white : _kLine),
           ),
-          child: Icon(icon, size: size * 0.46, color: light ? NwsbColors.ink : Colors.white),
+          child: IconlyIcon(icon, size: size * 0.46, color: light ? NwsbColors.ink : Colors.white),
         ),
       ),
     );
@@ -1130,7 +1131,7 @@ class _WishPill extends StatelessWidget {
                 borderRadius: BorderRadius.circular(27),
                 border: Border.all(color: on ? Colors.white : _kLine, width: 1.2),
               ),
-              child: Icon(on ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              child: IconlyIcon(on ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                   size: 24, color: on ? NwsbColors.ink : Colors.white),
             ),
           ),
@@ -1165,7 +1166,7 @@ class _ModeChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 15, color: fg),
+            IconlyIcon(icon, size: 15, color: fg),
             const SizedBox(width: 6),
             Text(label, style: TextStyle(color: fg, fontSize: 13.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w600)),
           ]),
@@ -1184,7 +1185,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 13, color: Colors.white),
+      IconlyIcon(icon, size: 13, color: Colors.white),
       const SizedBox(width: 5),
       Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
     ]);
@@ -1269,7 +1270,7 @@ class _SmallPill extends StatelessWidget {
         border: Border.all(color: const Color(0x26FFFFFF)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 12, color: const Color(0xCCFFFFFF)),
+        IconlyIcon(icon, size: 12, color: const Color(0xCCFFFFFF)),
         const SizedBox(width: 5),
         Text(label, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
       ]),
@@ -1499,7 +1500,7 @@ class StoreWordStar extends StatelessWidget {
                     ? const [BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 6))]
                     : null,
               ),
-              child: Icon(
+              child: IconlyIcon(
                 badge || on ? Icons.star_rounded : Icons.star_outline_rounded,
                 size: size * (badge ? 0.5 : 0.52),
                 color: badge || on ? NwsbColors.ink : Colors.white,
@@ -1672,7 +1673,7 @@ class WordOriginMap extends StatelessWidget {
     Widget row(IconData icon, String label, String value, String key) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 7),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, size: 17, color: const Color(0xCCFFFFFF)),
+            IconlyIcon(icon, size: 17, color: const Color(0xCCFFFFFF)),
             const SizedBox(width: 10),
             SizedBox(
               width: 84,

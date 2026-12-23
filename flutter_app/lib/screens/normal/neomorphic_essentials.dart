@@ -9,6 +9,7 @@
 /// (see [DailyTasks]).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:async';
 
@@ -232,7 +233,7 @@ class _NmSuppliedEssentialsState extends State<NmSuppliedEssentials>
                     boxShadow: glass ? null : NwsbShadows.raisedXs,
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(allDone ? Icons.check_rounded : Icons.timeline_rounded,
+                    IconlyIcon(allDone ? Icons.check_rounded : Icons.timeline_rounded,
                         size: 15, color: _subtext),
                     const SizedBox(width: 6),
                     Text(
@@ -311,7 +312,7 @@ class _NmSuppliedEssentialsState extends State<NmSuppliedEssentials>
                                       width: 1.5)
                                   : null,
                               boxShadow: glass ? null : NwsbShadows.raisedXs),
-                          child: Icon(
+                          child: IconlyIcon(
                               _expanded
                                   ? Icons.keyboard_arrow_up
                                   : Icons.keyboard_arrow_down,
@@ -668,7 +669,7 @@ class _TimelineEntry extends StatelessWidget {
                             : NwsbShadows.raisedXs,
                       ),
                       child: done
-                          ? const Icon(Icons.check_rounded,
+                          ? const IconlyIcon(Icons.check_rounded,
                               size: 11, color: Colors.white)
                           : null,
                     ),
@@ -863,7 +864,7 @@ class _HeroEssential extends StatelessWidget {
                           color: const Color(0x33FFFFFF),
                           borderRadius: BorderRadius.circular(13),
                         ),
-                        child: Icon(icon, color: _ink, size: 18),
+                        child: IconlyIcon(icon, color: _ink, size: 18),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -878,7 +879,7 @@ class _HeroEssential extends StatelessWidget {
                     ]),
                     const SizedBox(height: 12),
                     Row(children: [
-                      const Icon(Icons.graphic_eq_rounded,
+                      const IconlyIcon(Icons.graphic_eq_rounded,
                           size: 16, color: _inkSoft),
                       const SizedBox(width: 6),
                       Expanded(
@@ -898,7 +899,7 @@ class _HeroEssential extends StatelessWidget {
                               fontWeight: FontWeight.w800,
                               color: _ink)),
                       const SizedBox(width: 6),
-                      Icon(
+                      IconlyIcon(
                           done
                               ? Icons.check_rounded
                               : Icons.arrow_forward_rounded,
@@ -933,7 +934,7 @@ class _IconChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(size * .34),
           boxShadow: NwsbShadows.raisedXs,
         ),
-        child: Icon(icon, color: color, size: size * .48),
+        child: IconlyIcon(icon, color: color, size: size * .48),
       );
 }
 
@@ -967,7 +968,7 @@ class _PillEssential extends StatelessWidget {
                   color: Color(0xFFECEEF2),
                   shape: BoxShape.circle,
                   boxShadow: NwsbShadows.raisedXs),
-              child: Icon(
+              child: IconlyIcon(
                   done ? Icons.check_rounded : Icons.lock_outline_rounded,
                   color:
                       done ? const Color(0xFF2B2D33) : const Color(0xFF9AA0AB),
@@ -980,7 +981,7 @@ class _PillEssential extends StatelessWidget {
                   color: Color(0xFFECEEF2),
                   shape: BoxShape.circle,
                   boxShadow: NwsbShadows.raisedXs),
-              child: Icon(icon, color: const Color(0xFF9AA0AB), size: 20)),
+              child: IconlyIcon(icon, color: const Color(0xFF9AA0AB), size: 20)),
         ];
         const titleStyle = TextStyle(
             fontSize: 16,

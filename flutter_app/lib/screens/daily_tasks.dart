@@ -2,6 +2,7 @@
 /// moves the bar. The editor is where that account sets its own tasks.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import '../widgets/app_thinking_loader.dart';
@@ -292,7 +293,7 @@ class _DailyTasksSectionState extends State<DailyTasksSection> {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: [
-                    Icon(
+                    IconlyIcon(
                       _done.contains(task.id)
                           ? Icons.check_circle
                           : Icons.circle_outlined,
@@ -419,7 +420,7 @@ class _DailyTasksPageState extends State<DailyTasksPage> {
                     children: [
                       IconButton(
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        icon: const IconlyIcon(Icons.arrow_back, color: Colors.white),
                       ),
                       const WhiteCircleOrb(size: 22, mark: NwsbMarks.book),
                       const SizedBox(width: 10),
@@ -489,7 +490,7 @@ class _DailyTasksPageState extends State<DailyTasksPage> {
                                     children: [
                                       WhiteCircleOrb(size: 16, mark: task.mark),
                                       const Spacer(),
-                                      Icon(
+                                      IconlyIcon(
                                         on ? Icons.check_circle : Icons.circle_outlined,
                                         color: NwsbColors.gold,
                                         size: 20,
@@ -526,7 +527,7 @@ class _DailyTasksPageState extends State<DailyTasksPage> {
                           children: [
                             IconButton(
                               onPressed: () => _toggle(task),
-                              icon: Icon(
+                              icon: IconlyIcon(
                                 _done.contains(task.id)
                                     ? Icons.check_circle
                                     : Icons.circle_outlined,
@@ -541,7 +542,7 @@ class _DailyTasksPageState extends State<DailyTasksPage> {
                             ),
                             IconButton(
                               onPressed: () => _remove(task),
-                              icon: const Icon(Icons.close, color: Color(0x88FFFFFF)),
+                              icon: const IconlyIcon(Icons.close, color: Color(0x88FFFFFF)),
                             ),
                           ],
                         ),

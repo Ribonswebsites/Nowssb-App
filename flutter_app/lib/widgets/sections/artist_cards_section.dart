@@ -5,6 +5,7 @@
 /// [SectionConfig] when provided; otherwise falls back to [kHypeCards].
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../admin/template/editable.dart';
@@ -411,7 +412,7 @@ class _ArtistCard extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: Icon(
+                          child: IconlyIcon(
                             Icons.bookmark,
                             size: 12,
                             color: accent,
@@ -487,7 +488,7 @@ class _MetaRow extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 5),
               color: Colors.white.withValues(alpha: 0.18),
             ),
-          Icon(shown[i].icon, size: 11, color: accent.withValues(alpha: 0.9)),
+          IconlyIcon(shown[i].icon, size: 11, color: accent.withValues(alpha: 0.9)),
           const SizedBox(width: 3),
           Text(
             shown[i].value,

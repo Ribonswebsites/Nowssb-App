@@ -5,6 +5,7 @@
 /// the bottom right.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:nowssb/data/day_part.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
@@ -152,7 +153,7 @@ class EarthDayFilm extends StatelessWidget {
                           color: Colors.white,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: const IconlyIcon(
                           Icons.arrow_forward_rounded,
                           color: Color(0xFF111111),
                           size: 18,

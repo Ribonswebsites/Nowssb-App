@@ -8,6 +8,7 @@
 /// and an optional reminder. Start plays it in order in the Player.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -460,7 +461,7 @@ class _SessionHeader extends StatelessWidget {
                       size: 48,
                       color: Colors.transparent,
                       onTap: () => Navigator.of(context).maybePop(),
-                      child: const Icon(Icons.chevron_left_rounded, color: _ink, size: 24),
+                      child: const IconlyIcon(Icons.chevron_left_rounded, color: _ink, size: 24),
                     ),
                   ),
                 ),
@@ -487,7 +488,7 @@ class _SessionHeader extends StatelessWidget {
                                   style: const TextStyle(
                                       color: _ink, fontSize: 19.5, fontWeight: FontWeight.w500, letterSpacing: -0.35)),
                             ),
-                            if (onTitle != null) const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: _muted),
+                            if (onTitle != null) const IconlyIcon(Icons.keyboard_arrow_down_rounded, size: 18, color: _muted),
                           ],
                         ),
                         const SizedBox(height: 1),
@@ -516,7 +517,7 @@ class _SessionHeader extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.schedule_rounded, size: 15, color: _ink),
+                          const IconlyIcon(Icons.schedule_rounded, size: 15, color: _ink),
                           const SizedBox(width: 6),
                           Text(time,
                               textScaler: TextScaler.noScaling,
@@ -820,7 +821,7 @@ class _Stat extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: tint, size: 22),
+              IconlyIcon(icon, color: tint, size: 22),
               const SizedBox(width: 8),
               Column(
                 mainAxisSize: MainAxisSize.min,
@@ -904,7 +905,7 @@ class _TipPill extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: const BoxDecoration(color: Color(0xF2FFFFFF), shape: BoxShape.circle),
-                child: const Icon(Icons.auto_awesome_outlined, size: 16, color: _ink),
+                child: const IconlyIcon(Icons.auto_awesome_outlined, size: 16, color: _ink),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -959,7 +960,7 @@ class _Stepper extends StatelessWidget {
                 size: 40,
                 color: Colors.white,
                 onTap: onLess,
-                child: const Icon(Icons.remove_rounded, size: 18, color: _ink),
+                child: const IconlyIcon(Icons.remove_rounded, size: 18, color: _ink),
               ),
             ),
             Expanded(
@@ -994,7 +995,7 @@ class _Stepper extends StatelessWidget {
                 size: 40,
                 color: _ink,
                 onTap: onMore,
-                child: const Icon(Icons.add_rounded, size: 18, color: Colors.white),
+                child: const IconlyIcon(Icons.add_rounded, size: 18, color: Colors.white),
               ),
             ),
           ],
@@ -1041,7 +1042,7 @@ class _ActionRow extends StatelessWidget {
               size: 54,
               color: const Color(0xD9EFEFF3),
               onTap: onLeft,
-              child: Icon(leftIcon, size: 21, color: _ink),
+              child: IconlyIcon(leftIcon, size: 21, color: _ink),
             ),
           ),
           const SizedBox(width: 10),
@@ -1062,7 +1063,7 @@ class _ActionRow extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(mainIcon, size: 20, color: Colors.white),
+                          IconlyIcon(mainIcon, size: 20, color: Colors.white),
                           const SizedBox(width: 10),
                           Text(mainLabel,
                               style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500)),
@@ -1085,7 +1086,7 @@ class _ActionRow extends StatelessWidget {
                 size: 54,
                 color: const Color(0xD9EFEFF3),
                 onTap: onRight,
-                child: Icon(rightIcon, size: 23, color: _ink),
+                child: IconlyIcon(rightIcon, size: 23, color: _ink),
               ),
             ),
           ),
@@ -1240,7 +1241,7 @@ class _RoutinePickerSheet extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: const BoxDecoration(color: _soft, shape: BoxShape.circle),
-                child: Icon(icon, size: 19, color: _ink),
+                child: IconlyIcon(icon, size: 19, color: _ink),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1298,7 +1299,7 @@ class _RoutinePickerSheet extends StatelessWidget {
                       key: ValueKey('routine-delete-${r.id}'),
                       tooltip: 'Delete ${r.name}',
                       onPressed: () => onDelete(r),
-                      icon: const Icon(Icons.delete_outline_rounded, color: _muted, size: 21),
+                      icon: const IconlyIcon(Icons.delete_outline_rounded, color: _muted, size: 21),
                     ),
                   ),
                 const Divider(height: 18, color: Color(0x14000000)),
@@ -1684,7 +1685,7 @@ class _OrderRow extends StatelessWidget {
               index: index,
               child: const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                child: Icon(Icons.drag_indicator_rounded, color: Color(0x99FFFFFF), size: 20),
+                child: IconlyIcon(Icons.drag_indicator_rounded, color: Color(0x99FFFFFF), size: 20),
               ),
             ),
             SizedBox(
@@ -1821,7 +1822,7 @@ class RoutineActionRow extends StatelessWidget {
               color: const Color(0x14FFFFFF),
             ),
             alignment: Alignment.center,
-            child: const Icon(Icons.chevron_right_rounded, size: 18, color: Colors.white70),
+            child: const IconlyIcon(Icons.chevron_right_rounded, size: 18, color: Colors.white70),
           ),
         ],
       );
@@ -1885,7 +1886,7 @@ class RoutinePill extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 4)],
+              if (icon != null) ...[IconlyIcon(icon, size: 20, color: fg), const SizedBox(width: 4)],
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1916,7 +1917,7 @@ class RoutineRoundButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: SizedBox(width: size, height: size, child: Icon(icon, color: Colors.white, size: size * .5)),
+          child: SizedBox(width: size, height: size, child: IconlyIcon(icon, color: Colors.white, size: size * .5)),
         ),
       );
 }

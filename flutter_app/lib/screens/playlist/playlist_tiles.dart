@@ -1,6 +1,7 @@
 /// Playlist cards, track rows, menus and the mini-player pill for Pages B/C.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -128,7 +129,7 @@ class PlaylistSquareCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    child: const IconlyIcon(
                       Icons.play_arrow_rounded,
                       color: Colors.black,
                       size: 22,
@@ -231,7 +232,7 @@ class PlaylistSheetTrackRow extends StatelessWidget {
                 },
                 child: const Padding(
                   padding: EdgeInsets.fromLTRB(10, 8, 2, 8),
-                  child: Icon(
+                  child: IconlyIcon(
                     Icons.more_vert_rounded,
                     size: 20,
                     color: kPlaylistMuted,
@@ -287,7 +288,7 @@ Future<void> showPlaylistTrackMenu(
                 ),
                 const SizedBox(height: 8),
                 ListTile(
-                  leading: const Icon(Icons.play_arrow_rounded),
+                  leading: const IconlyIcon(Icons.play_arrow_rounded),
                   title: Text('Play ${word.word}'),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -392,7 +393,7 @@ class PlaylistMiniPill extends StatelessWidget {
                           AppHaptics.selection();
                           s.togglePlay();
                         },
-                        icon: Icon(
+                        icon: IconlyIcon(
                           s.playing
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,

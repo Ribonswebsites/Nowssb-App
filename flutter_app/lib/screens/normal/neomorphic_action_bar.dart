@@ -1,6 +1,7 @@
 /// Native Flutter translation of app/widgets/neomorphic-action-bar-1.html.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:nowssb/screens/normal/home_v4.dart' show V4Lottie, kSupportLottie;
 import 'package:flutter/material.dart';
 
@@ -40,7 +41,7 @@ class NmSuppliedActionBar extends StatelessWidget {
               _NeoCircle(
                 size: 48,
                 glass: glass,
-                child: Icon(Icons.auto_awesome,
+                child: IconlyIcon(Icons.auto_awesome,
                     size: 21, color: glass ? _fashionInk : _accent),
               ),
               const SizedBox(width: 14),
@@ -150,7 +151,7 @@ class NmSuppliedActionBar extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Icon(
+                        IconlyIcon(
                           Icons.arrow_forward_rounded,
                           size: 16,
                           color: glass ? _fashionInk : _textPrimary,
@@ -233,7 +234,7 @@ class _ActionCircle extends StatelessWidget {
           child: _NeoCircle(
             size: 40,
             glass: glass,
-            child: lottie != null ? V4Lottie(lottie!, size: 30) : Icon(
+            child: lottie != null ? V4Lottie(lottie!, size: 30) : IconlyIcon(
               icon,
               size: 18,
               color: glass

@@ -546,9 +546,20 @@ class NotifCategoryBadge extends StatelessWidget {
     'subscription',
     'orders',
   };
-  static const fallback = 'assets/icons/notif/default.svg';
-  static String assetFor(String type) =>
-      known.contains(type) ? 'assets/icons/notif/$type.svg' : fallback;
+  /// Iconly-style outline for each notification type (assets/ui_svgs/).
+  static const _outline = <String, String>{
+    'routine': 'calendar',
+    'streak': 'fire',
+    'coins': 'coin',
+    'update': 'download',
+    'offers': 'tag',
+    'subscription': 'medal',
+    'orders': 'bag',
+  };
+  static const fallback = 'assets/ui_svgs/bell.svg';
+  static String assetFor(String type) => known.contains(type)
+      ? 'assets/ui_svgs/${_outline[type]}.svg'
+      : fallback;
 
   @override
   Widget build(BuildContext context) {
@@ -583,6 +594,8 @@ class NotifCategoryBadge extends StatelessWidget {
                 key: ValueKey('notif-icon-$type'),
                 width: white * 0.58,
                 height: white * 0.58,
+                colorFilter:
+                    const ColorFilter.mode(Colors.black, BlendMode.srcIn),
               ),
             ),
           ),

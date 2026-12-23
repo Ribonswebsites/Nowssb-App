@@ -3,6 +3,7 @@
 /// the rest light grey, a hairline on top. Same five NowssB destinations.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
@@ -58,7 +59,7 @@ class UltraNavBar extends StatelessWidget {
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(iconFor(slot, active), size: 24, color: color),
+                      IconlyIcon(iconFor(slot, active), size: 24, color: color),
                       const SizedBox(height: 3),
                       Text(
                         labelOf(slot),

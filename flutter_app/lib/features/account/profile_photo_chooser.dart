@@ -4,6 +4,7 @@
 /// [UserAvatar] updates at once.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -212,7 +213,7 @@ class _SourceButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 19, color: Colors.white),
+            IconlyIcon(icon, size: 19, color: Colors.white),
             const SizedBox(width: 8),
             Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700))),
           ]),

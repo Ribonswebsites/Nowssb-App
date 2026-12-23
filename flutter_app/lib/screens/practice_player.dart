@@ -5,6 +5,7 @@
 /// text-to-speech and completed words are recorded locally.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../features/stage_practice/akshara_karaoke.dart';
 import 'music_picker_sheet.dart';
 import '../shell/tablet.dart';
@@ -925,7 +926,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
-                Icon(icon, color: const Color(0xFFE8D5A3), size: 18),
+                IconlyIcon(icon, color: const Color(0xFFE8D5A3), size: 18),
                 const SizedBox(width: 10),
                 Expanded(
                   child: EditableLabel(
@@ -1546,7 +1547,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                                   child: SizedBox(
                                     width: 44,
                                     height: 44,
-                                    child: Icon(
+                                    child: IconlyIcon(
                                       _liked
                                           ? Icons.favorite_rounded
                                           : Icons.favorite_border_rounded,
@@ -2069,7 +2070,7 @@ class _StatCell extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
     child: Column(
       children: [
-        Icon(icon, color: const Color(0xFFE8D5A3), size: 16),
+        IconlyIcon(icon, color: const Color(0xFFE8D5A3), size: 16),
         const SizedBox(height: 4),
         Text(
           value,
@@ -2367,7 +2368,7 @@ class _NextUpCard extends StatelessWidget {
                           child: const SizedBox(
                             width: 32,
                             height: 32,
-                            child: Icon(
+                            child: IconlyIcon(
                               Icons.queue_music_rounded,
                               color: Color(0xFFCFCFD2),
                               size: 18,
@@ -2468,7 +2469,7 @@ class _NextUpCard extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              child: const Icon(
+                              child: const IconlyIcon(
                                 Icons.play_arrow_rounded,
                                 color: Color(0xFF0A0A0C),
                                 size: 20,
@@ -2626,7 +2627,7 @@ class _RoutineUpNextSheetState extends State<_RoutineUpNextSheet> {
                                   child: const SizedBox(
                                     width: 32,
                                     height: 32,
-                                    child: Icon(
+                                    child: IconlyIcon(
                                       Icons.queue_music_rounded,
                                       color: Color(0xFFCFCFD2),
                                       size: 18,
@@ -2756,7 +2757,7 @@ class _RoutineUpNextSheetState extends State<_RoutineUpNextSheet> {
                                       if (current && widget.playing)
                                         const Padding(
                                           padding: EdgeInsets.only(right: 6),
-                                          child: Icon(
+                                          child: IconlyIcon(
                                             Icons.equalizer_rounded,
                                             color: Color(0xFFF5F5F7),
                                             size: 18,
@@ -2777,7 +2778,7 @@ class _RoutineUpNextSheetState extends State<_RoutineUpNextSheet> {
                                               ),
                                             ],
                                           ),
-                                          child: const Icon(
+                                          child: const IconlyIcon(
                                             Icons.play_arrow_rounded,
                                             color: Color(0xFF0A0A0C),
                                             size: 20,
@@ -3180,7 +3181,7 @@ class _StageGlassChip extends StatelessWidget {
                   height: 32,
                   margin: const EdgeInsets.only(right: 2),
                   decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: const Icon(Icons.music_note_rounded, size: 18, color: Colors.black),
+                  child: const IconlyIcon(Icons.music_note_rounded, size: 18, color: Colors.black),
                 ),
               ),
             ),
@@ -3215,7 +3216,7 @@ class _StageGlassBtn extends StatelessWidget {
       child: SizedBox(
         width: 32,
         height: 32,
-        child: Icon(icon, color: const Color(0xFFF4F4F5), size: 16),
+        child: IconlyIcon(icon, color: const Color(0xFFF4F4F5), size: 16),
       ),
     ),
   );
@@ -3433,7 +3434,7 @@ class _PlainTransportRow extends StatelessWidget {
             onPressed: onShuffle,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            icon: Icon(
+            icon: IconlyIcon(
               Icons.shuffle_rounded,
               color: shuffle ? Colors.white : const Color(0xFFCFCFD2),
               size: 22,
@@ -3443,7 +3444,7 @@ class _PlainTransportRow extends StatelessWidget {
             onPressed: onPrevious,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            icon: const Icon(
+            icon: const IconlyIcon(
               Icons.skip_previous_rounded,
               color: Color(0xFFF5F5F7),
               size: 32,
@@ -3458,7 +3459,7 @@ class _PlainTransportRow extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: Color(0xFFF5F5F7),
               ),
-              child: Icon(
+              child: IconlyIcon(
                 playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 color: const Color(0xFF0A0A0C),
                 size: 34,
@@ -3469,7 +3470,7 @@ class _PlainTransportRow extends StatelessWidget {
             onPressed: onNext,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            icon: const Icon(
+            icon: const IconlyIcon(
               Icons.skip_next_rounded,
               color: Color(0xFFF5F5F7),
               size: 32,
@@ -3479,7 +3480,7 @@ class _PlainTransportRow extends StatelessWidget {
             onPressed: onRepeat,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            icon: Icon(
+            icon: IconlyIcon(
               Icons.repeat_rounded,
               color: loop ? Colors.white : const Color(0xFFCFCFD2),
               size: 22,
@@ -3610,7 +3611,7 @@ class _GlassTube extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Icon(
+                    child: IconlyIcon(
                       playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                       color: const Color(0xFF0A0A0C),
                       size: playSize * 0.55,
@@ -3658,7 +3659,7 @@ class _TubeIcon extends StatelessWidget {
       child: SizedBox(
         width: 44,
         height: 44,
-        child: Icon(
+        child: IconlyIcon(
           icon,
           color: on ? const Color(0xFFFFFFFF) : const Color(0xFFF4F4F5),
           size: 22,
@@ -3718,7 +3719,7 @@ class _GlassOrb extends StatelessWidget {
               ),
             ],
           ),
-          child: Icon(
+          child: IconlyIcon(
             icon,
             color: const Color(0xFFF4F4F5),
             size: play ? 26 : 18,
@@ -3740,7 +3741,7 @@ class _ModeBtn extends StatelessWidget {
     onPressed: onTap,
     iconSize: 22,
     color: on ? const Color(0xFFF5F5F7) : const Color(0xFFCFCFD2),
-    icon: Icon(icon),
+    icon: IconlyIcon(icon),
   );
 }
 
@@ -3875,7 +3876,7 @@ class _ActBtn extends StatelessWidget {
     child: SizedBox(
       width: 40,
       height: 40,
-      child: Icon(icon, color: color ?? Colors.white, size: 20),
+      child: IconlyIcon(icon, color: color ?? Colors.white, size: 20),
     ),
   );
 }
@@ -3992,7 +3993,7 @@ class _TransportTube extends StatelessWidget {
           child: const SizedBox(
             width: 32,
             height: 32,
-            child: Icon(
+            child: IconlyIcon(
               Icons.fast_rewind_rounded,
               color: Color(0xFFF5F5F7),
               size: 22,
@@ -4034,7 +4035,7 @@ class _TransportTube extends StatelessWidget {
           child: const SizedBox(
             width: 32,
             height: 32,
-            child: Icon(
+            child: IconlyIcon(
               Icons.replay_rounded,
               color: Color(0xFFF5F5F7),
               size: 22,
@@ -4174,7 +4175,7 @@ class _RoundIconButton extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: Icon(icon, color: Colors.white, size: size * .48),
+        child: IconlyIcon(icon, color: Colors.white, size: size * .48),
       ),
     ),
   );
@@ -4192,7 +4193,7 @@ class _BareIconButton extends StatelessWidget {
     child: SizedBox(
       width: 42,
       height: 42,
-      child: Icon(icon, color: Colors.white, size: 26),
+      child: IconlyIcon(icon, color: Colors.white, size: 26),
     ),
   );
 }
@@ -4249,7 +4250,7 @@ class _VolumeRail extends StatelessWidget {
             ),
           ),
         ),
-        Icon(
+        IconlyIcon(
           value == 0 ? Icons.volume_off_rounded : Icons.volume_up_rounded,
           color: Colors.white,
           size: 17,
@@ -4292,7 +4293,7 @@ class _ImageControl extends StatelessWidget {
                 ? Image.network(
                     network!,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Icon(
+                    errorBuilder: (_, __, ___) => IconlyIcon(
                       label == 'Play'
                           ? Icons.play_arrow_rounded
                           : Icons.circle_outlined,
@@ -4300,7 +4301,7 @@ class _ImageControl extends StatelessWidget {
                       size: size * .68,
                     ),
                   )
-                : Icon(
+                : IconlyIcon(
                     label == 'Play'
                         ? Icons.play_arrow_rounded
                         : Icons.circle_outlined,
@@ -4511,7 +4512,7 @@ class _PracticeNotesSheet extends StatelessWidget {
                         ),
                         GestureDetector(
                           onTap: onClose,
-                          child: const Icon(
+                          child: const IconlyIcon(
                             Icons.close_rounded,
                             color: Colors.white70,
                           ),
@@ -4599,7 +4600,7 @@ class _PracticeNotesSheet extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Icon(
+                          IconlyIcon(
                             Icons.auto_awesome_rounded,
                             color: accent,
                             size: 20,

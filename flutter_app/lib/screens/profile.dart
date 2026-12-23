@@ -1,3 +1,4 @@
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'ultra/ultra_profile.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 import 'dart:convert';
@@ -485,7 +486,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: _ink),
+                IconlyIcon(icon, size: 20, color: _ink),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -497,7 +498,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded,
+                const IconlyIcon(Icons.chevron_right_rounded,
                     size: 18, color: _inkFaint),
               ],
             ),
@@ -1128,7 +1129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     border:
                                         Border.all(color: _surface, width: 2),
                                   ),
-                                  child: const Icon(
+                                  child: const IconlyIcon(
                                     Icons.camera_alt_rounded,
                                     size: 12,
                                     color: Colors.white,
@@ -1164,7 +1165,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    const Icon(
+                                    const IconlyIcon(
                                       Icons.edit_outlined,
                                       size: 15,
                                       color: _inkFaint,
@@ -1240,7 +1241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: SizedBox(
               width: 40,
               height: 40,
-              child: Icon(icon, size: 20, color: _ink),
+              child: IconlyIcon(icon, size: 20, color: _ink),
             ),
           ),
         ),
@@ -1353,7 +1354,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     top: 3,
                                     right: 3,
                                     child: MediaQuery.withNoTextScaling(
-                                      child: Icon(
+                                      child: IconlyIcon(
                                         Icons.check_rounded,
                                         size: 10,
                                         color: isToday ? Colors.white : _ink,
@@ -1452,7 +1453,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: _surface,
                                     borderRadius: BorderRadius.circular(11),
                                   ),
-                                  child: Icon(items[i].$2, size: 18, color: _ink),
+                                  child: IconlyIcon(items[i].$2, size: 18, color: _ink),
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
@@ -1746,7 +1747,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     color: _surface,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: const IconlyIcon(
                     Icons.arrow_forward_rounded,
                     size: 16,
                     color: _ink,
@@ -2073,7 +2074,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: _borderSoft),
                 ),
-                child: Icon(icon, size: 17, color: _ink),
+                child: IconlyIcon(icon, size: 17, color: _ink),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -2098,7 +2099,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(width: 6),
-              const Icon(
+              const IconlyIcon(
                 Icons.chevron_right_rounded,
                 size: 18,
                 color: _inkFaint,
@@ -2117,7 +2118,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: SizedBox(
             width: 30,
             height: 30,
-            child: Icon(icon, size: 16, color: _ink),
+            child: IconlyIcon(icon, size: 16, color: _ink),
           ),
         ),
       );

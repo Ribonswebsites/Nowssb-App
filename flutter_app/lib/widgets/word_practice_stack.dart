@@ -5,6 +5,7 @@
 /// tap cycles the stack; Begin is a separate control.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -250,7 +251,7 @@ class _WordPracticeStackState extends State<WordPracticeStack>
                     ),
                     if (n > 1) ...[
                       const SizedBox(width: 6),
-                      const Icon(Icons.swipe_vertical_rounded, size: 14, color: Color(0xCCFFFFFF)),
+                      const IconlyIcon(Icons.swipe_vertical_rounded, size: 14, color: Color(0xCCFFFFFF)),
                     ],
                   ],
                 ]),
@@ -387,7 +388,7 @@ class _BeginPill extends StatelessWidget {
               boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 6))],
             ),
             child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.play_arrow_rounded, color: Color(0xFF16141C), size: 22),
+              IconlyIcon(Icons.play_arrow_rounded, color: Color(0xFF16141C), size: 22),
               SizedBox(width: 4),
               Text(
                 'Begin',

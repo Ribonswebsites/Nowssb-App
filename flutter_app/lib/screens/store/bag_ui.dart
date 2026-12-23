@@ -1,6 +1,7 @@
 /// Cart / Wishlist header chips and the notifications-style glass sheets.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'dart:ui' as ui;
 
@@ -371,7 +372,7 @@ class _SheetHead extends StatelessWidget {
               alignment: Alignment.center,
               decoration:
                   const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: const Icon(Icons.close, size: 16, color: NwsbColors.ink),
+              child: const IconlyIcon(Icons.close, size: 16, color: NwsbColors.ink),
             ),
           ),
         ],

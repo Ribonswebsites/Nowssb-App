@@ -2,6 +2,7 @@
 /// minimized. Black rounded rectangle inside a glass wrapper — not a pill.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -228,7 +229,7 @@ class _WhiteCircleBtn extends StatelessWidget {
           color: Colors.white,
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: const Color(0xFF0A0A0C), size: size),
+        child: IconlyIcon(icon, color: const Color(0xFF0A0A0C), size: size),
       ),
     );
   }

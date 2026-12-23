@@ -5,6 +5,7 @@
 library;
 
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/app_haptics.dart';
@@ -466,7 +467,7 @@ class NormalStoreCircleButton extends StatelessWidget {
                   ],
           ),
           child: Center(
-            child: child ?? Icon(icon, size: 20, color: fg),
+            child: child ?? IconlyIcon(icon, size: 20, color: fg),
           ),
         ),
       ),
@@ -820,7 +821,7 @@ class NormalStoreGridCard extends StatelessWidget {
                             width: 1,
                           ),
                         ),
-                        child: Icon(secondaryIcon, size: 17, color: kReelWhite),
+                        child: IconlyIcon(secondaryIcon, size: 17, color: kReelWhite),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -871,7 +872,7 @@ class NormalStoreGridCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.play_arrow_rounded,
+                            IconlyIcon(Icons.play_arrow_rounded,
                                 size: 16, color: kReelBlack),
                             SizedBox(width: 4),
                             Text(
@@ -1352,7 +1353,7 @@ class NormalStoreSearchFilterBar extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(Icons.search_rounded, size: 19, color: hintColor),
+              IconlyIcon(Icons.search_rounded, size: 19, color: hintColor),
               const SizedBox(width: 10),
               Expanded(
                 child: TextField(
@@ -1393,7 +1394,7 @@ class NormalStoreSearchFilterBar extends StatelessWidget {
                       color: iconBg,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.close_rounded, size: 16, color: textColor),
+                    child: IconlyIcon(Icons.close_rounded, size: 16, color: textColor),
                   ),
                 )
               else
@@ -1404,7 +1405,7 @@ class NormalStoreSearchFilterBar extends StatelessWidget {
                     color: iconBg,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
+                  child: IconlyIcon(
                     Icons.tune_rounded,
                     size: 16,
                     color: darkSurface ? kReelWhite : kReelGreen,

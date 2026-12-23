@@ -7,6 +7,7 @@
 /// Existing `const NowssbHypeRail()` call sites keep working.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../admin/layout/app_pages.dart';
@@ -486,7 +487,7 @@ class _FlameCta extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: const Color(0x33FFFFFF)),
         ),
-        child: const Icon(Icons.local_fire_department, size: 16, color: Colors.white),
+        child: const IconlyIcon(Icons.local_fire_department, size: 16, color: Colors.white),
       ),
     );
   }
@@ -554,7 +555,7 @@ class _BlackGoldPlaceholder extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.add_photo_alternate_outlined, color: NwsbColors.gold, size: 32),
+            IconlyIcon(Icons.add_photo_alternate_outlined, color: NwsbColors.gold, size: 32),
             SizedBox(height: 6),
             Text(
               'Add media',
@@ -599,7 +600,7 @@ class CouponTicketPromo extends StatelessWidget {
                       children: [
                         Text('NOWSSB', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
                         SizedBox(width: 8),
-                        Text('✦', style: TextStyle(color: NwsbColors.goldLight, fontSize: 14)),
+                        NowssbIcon('sparkle', size: 14, color: NwsbColors.goldLight),
                         SizedBox(width: 8),
                         Text('COUPONS', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 2.4)),
                       ],
@@ -650,7 +651,7 @@ class CouponTicketPromo extends StatelessWidget {
                           children: [
                             Text('Scratch now', style: TextStyle(color: Color(0xFF1A1206), fontWeight: FontWeight.w800, fontSize: 14)),
                             SizedBox(width: 6),
-                            Icon(Icons.chevron_right, size: 18, color: Color(0xFF1A1206)),
+                            IconlyIcon(Icons.chevron_right, size: 18, color: Color(0xFF1A1206)),
                           ],
                         ),
                       ),

@@ -7,6 +7,7 @@
 /// is a different sheet — this is only the hamburger.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../shell/tablet.dart';
 import 'package:flutter/material.dart';
 
@@ -254,7 +255,7 @@ class _BackBtn extends StatelessWidget {
                 ]
               : null,
         ),
-        child: Icon(
+        child: IconlyIcon(
           light ? Icons.arrow_back_ios_new_rounded : Icons.arrow_back,
           size: light ? 16 : 19,
           color: NwsbColors.ink,

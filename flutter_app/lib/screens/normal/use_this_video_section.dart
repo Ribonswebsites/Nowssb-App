@@ -131,7 +131,7 @@ class _RingRowState extends State<_RingRow>
           _DividerGlow(phase: _motion.value),
           _RingAction(
             phase: (_motion.value + .33) % 1,
-            asset: 'assets/icons/icon_01.svg',
+            asset: 'assets/ui_svgs/calendar.svg',
             svg: true,
             title: 'My routine',
             onTap: widget.onRoutine,

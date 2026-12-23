@@ -12,6 +12,7 @@
 /// HomeNormal / HomeFashion exactly as they are.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../data/app_haptics.dart';
@@ -139,7 +140,7 @@ class _Header extends StatelessWidget {
       IconButton(
         key: const ValueKey('tablet-home-bell'),
         onPressed: onBell,
-        icon: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 22),
+        icon: const IconlyIcon(Icons.notifications_none_rounded, color: Colors.white, size: 22),
       ),
       const SizedBox(width: 6),
       GestureDetector(
@@ -152,7 +153,7 @@ class _Header extends StatelessWidget {
             radius: 12,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             child: const Row(children: [
-              Icon(Icons.search_rounded, size: 18, color: _muted),
+              IconlyIcon(Icons.search_rounded, size: 18, color: _muted),
               SizedBox(width: 8),
               Expanded(
                 child: Text('Search any word or page',
@@ -340,7 +341,7 @@ class _PlaylistCard extends StatelessWidget {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-                    child: const Icon(Icons.play_arrow_rounded, size: 18, color: Color(0xFF0B0B10)),
+                    child: const IconlyIcon(Icons.play_arrow_rounded, size: 18, color: Color(0xFF0B0B10)),
                   ),
                 ),
               ]),
@@ -410,10 +411,10 @@ class _TrendRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(9),
               border: Border.all(color: const Color(0x1AFFFFFF)),
             ),
-            child: const Icon(Icons.play_arrow_rounded, size: 18, color: Colors.white),
+            child: const IconlyIcon(Icons.play_arrow_rounded, size: 18, color: Colors.white),
           ),
           const SizedBox(width: 4),
-          const Icon(Icons.more_vert_rounded, size: 18, color: _muted),
+          const IconlyIcon(Icons.more_vert_rounded, size: 18, color: _muted),
         ]),
       ),
     );

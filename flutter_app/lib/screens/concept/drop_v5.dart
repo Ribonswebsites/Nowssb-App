@@ -10,6 +10,7 @@
 ///                   word-of-the-hour page.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -529,7 +530,7 @@ class _Face2 extends StatelessWidget {
                                 fit: BoxFit.scaleDown,
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   if (wordHasRecording(word!)) ...[
-                                    Icon(Icons.play_circle_fill_rounded, size: 22, color: V4Type.action().color ?? Colors.white),
+                                    IconlyIcon(Icons.play_circle_fill_rounded, size: 22, color: V4Type.action().color ?? Colors.white),
                                     const SizedBox(width: 6),
                                   ],
                                   Text(wordHasRecording(word!) ? 'Listen now' : 'See this word', maxLines: 1, style: V4Type.action()),

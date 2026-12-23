@@ -11,6 +11,7 @@
 /// (no gold or yellow fills).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -848,7 +849,7 @@ class _SideRow extends StatelessWidget {
     final row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(children: [
-        Icon(icon,
+        IconlyIcon(icon,
             size: 20, color: active ? Colors.white : const Color(0x99FFFFFF)),
         const SizedBox(width: 14),
         Expanded(
@@ -1004,7 +1005,7 @@ class _Controls extends StatelessWidget {
           },
           child: Padding(
             padding: EdgeInsets.all(big ? 10 : 4),
-            child: Icon(i, size: big ? 28 : 20, color: Colors.white),
+            child: IconlyIcon(i, size: big ? 28 : 20, color: Colors.white),
           ),
         );
     return Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1023,7 +1024,7 @@ class _Controls extends StatelessWidget {
           decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(s * 0.24)),
-          child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+          child: IconlyIcon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
               size: s * 0.6, color: const Color(0xFF0B0B10)),
         ),
       ),
@@ -1278,7 +1279,7 @@ class _RailButton extends StatelessWidget {
     final glyph = SizedBox(
       width: 48,
       height: 34,
-      child: Icon(icon,
+      child: IconlyIcon(icon,
           size: 20, color: active ? Colors.white : const Color(0x99FFFFFF)),
     );
     return InkWell(
@@ -1601,7 +1602,7 @@ class _RailStat extends StatelessWidget {
         radius: 12,
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 16, color: Colors.white),
+          IconlyIcon(icon, size: 16, color: Colors.white),
           const SizedBox(height: 2),
           Text(value,
               maxLines: 1,
@@ -1648,7 +1649,7 @@ class _TodayWordTile extends StatelessWidget {
               child: w == null
                   ? const ColoredBox(
                       color: Color(0x22FFFFFF),
-                      child: Icon(Icons.menu_book_rounded, color: Colors.white))
+                      child: IconlyIcon(Icons.menu_book_rounded, color: Colors.white))
                   : ultraSimpleOn
                       // Clean type, never a word poster.
                       ? ColoredBox(
@@ -1732,7 +1733,7 @@ class _StatTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16, color: Colors.white),
+            IconlyIcon(icon, size: 16, color: Colors.white),
             const SizedBox(height: 6),
             Text(value,
                 maxLines: 1,
@@ -1771,7 +1772,7 @@ class _CoinsTile extends StatelessWidget {
         radius: 16,
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(children: [
-          const Icon(Icons.monetization_on_outlined, color: Colors.white, size: 18),
+          const IconlyIcon(Icons.monetization_on_outlined, color: Colors.white, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -1791,7 +1792,7 @@ class _CoinsTile extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: Color(0x8CFFFFFF), size: 20),
+          const IconlyIcon(Icons.chevron_right_rounded, color: Color(0x8CFFFFFF), size: 20),
         ]),
       ),
     );
@@ -1814,7 +1815,7 @@ class _QuickShortcuts extends StatelessWidget {
               radius: 14,
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(icon, size: 16, color: Colors.white),
+                IconlyIcon(icon, size: 16, color: Colors.white),
                 const SizedBox(height: 4),
                 Text(label,
                     maxLines: 1,
@@ -2086,7 +2087,7 @@ class _NowPlayingCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9),
                 border: on ? Border.all(color: HeroGlassRecipe.line) : null,
               ),
-              child: Icon(i, size: 18, color: on ? Colors.white : dim),
+              child: IconlyIcon(i, size: 18, color: on ? Colors.white : dim),
             ),
           ),
         );
@@ -2277,7 +2278,7 @@ class _TopRow extends StatelessWidget {
                 Row(children: [
                   for (var k = 0; k < stats!.length; k++) ...[
                     if (k > 0) const SizedBox(width: 10),
-                    Icon(stats![k].$1,
+                    IconlyIcon(stats![k].$1,
                         size: 12, color: const Color(0x8CFFFFFF)),
                     const SizedBox(width: 4),
                     Flexible(
@@ -2350,14 +2351,14 @@ class TabletPlayerPanel extends StatelessWidget {
                   key: const ValueKey('tablet-queue-sound-library'),
                   tooltip: 'Sound Library',
                   onPressed: onOpenSoundLibrary,
-                  icon: const Icon(Icons.queue_music_rounded, color: Color(0xFFCFCFD2), size: 20),
+                  icon: const IconlyIcon(Icons.queue_music_rounded, color: Color(0xFFCFCFD2), size: 20),
                 ),
               if (onOpenQueue != null)
                 IconButton(
                   key: const ValueKey('tablet-queue-open-sheet'),
                   tooltip: 'Open the queue',
                   onPressed: onOpenQueue,
-                  icon: const Icon(Icons.open_in_full_rounded, color: Color(0xFFCFCFD2), size: 18),
+                  icon: const IconlyIcon(Icons.open_in_full_rounded, color: Color(0xFFCFCFD2), size: 18),
                 ),
             ]),
           )

@@ -10,6 +10,7 @@
 /// Media sources and licences: /workspace/team-plan/research/home-normal/MEDIA-LICENSES.md
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'dart:math' as math;
 import '../../widgets/concept/r27/anims.dart' show R27Coin;
@@ -318,7 +319,7 @@ class V4RichRow extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: const BoxDecoration(color: Colors.black, shape: BoxShape.circle),
-                child: Icon(action, color: Colors.white, size: 19),
+                child: IconlyIcon(action, color: Colors.white, size: 19),
               ),
             ]),
           ),
@@ -394,7 +395,7 @@ class _V4SoundLibraryState extends State<V4SoundLibrary> {
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
         decoration: BoxDecoration(color: _base, borderRadius: BorderRadius.circular(30), boxShadow: _raisedSm),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: const Color(0xFFB8821C)), const SizedBox(width: 5)],
+          if (icon != null) ...[IconlyIcon(icon, size: 14, color: const Color(0xFFB8821C)), const SizedBox(width: 5)],
           Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _ink, height: 1.1)),
         ]),
       );
@@ -513,7 +514,7 @@ class _V4SoundLibraryState extends State<V4SoundLibrary> {
                               width: 46,
                               height: 46,
                               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 4))]),
-                              child: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.black, size: 28),
+                              child: IconlyIcon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.black, size: 28),
                             ),
                           ),
                         ),
@@ -559,7 +560,7 @@ class _V4SoundLibraryState extends State<V4SoundLibrary> {
                               width: 32,
                               height: 32,
                               decoration: const BoxDecoration(color: _base, shape: BoxShape.circle, boxShadow: _raisedSm),
-                              child: const Icon(Icons.play_arrow_rounded, size: 20, color: _ink),
+                              child: const IconlyIcon(Icons.play_arrow_rounded, size: 20, color: _ink),
                             ),
                           ]),
                         ),
@@ -585,7 +586,7 @@ class _V4SoundLibraryState extends State<V4SoundLibrary> {
                           boxShadow: const [BoxShadow(color: Color(0x33000000), offset: Offset(0, 5), blurRadius: 10)],
                         ),
                         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 20, color: Colors.white),
+                          IconlyIcon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 20, color: Colors.white),
                           const SizedBox(width: 6),
                           Text(playing ? 'Pause' : 'Listen', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
                         ]),
@@ -723,7 +724,7 @@ class V4Streak extends StatelessWidget {
                           color: i < lit ? _accent : null,
                           gradient: i < lit ? null : _inset,
                         ),
-                        child: i < lit ? const Icon(Icons.check_rounded, size: 14, color: Colors.white) : null,
+                        child: i < lit ? const IconlyIcon(Icons.check_rounded, size: 14, color: Colors.white) : null,
                       ),
                     ),
                   ),
@@ -881,7 +882,7 @@ class V4StoreEarn extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 8),
                   decoration: BoxDecoration(gradient: _inset, borderRadius: BorderRadius.circular(16)),
                   child: Column(children: [
-                    Icon(t.$1, size: 19, color: _accent),
+                    IconlyIcon(t.$1, size: 19, color: _accent),
                     const SizedBox(height: 5),
                     Text(t.$2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _ink, height: 1.15)),
                     Text(t.$3, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: _soft, height: 1.2)),
@@ -904,7 +905,7 @@ class V4StoreEarn extends StatelessWidget {
               child: const Row(mainAxisSize: MainAxisSize.min, children: [
                 Text('Open the store', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
                 SizedBox(width: 6),
-                Icon(Icons.arrow_forward_rounded, size: 16, color: Color(0xFFE0B04C)),
+                IconlyIcon(Icons.arrow_forward_rounded, size: 16, color: Color(0xFFE0B04C)),
               ]),
             ),
           ]),

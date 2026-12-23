@@ -6,6 +6,7 @@
 /// category and a fanned, sideways-scrolling deck of dictionary flash cards.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/store_catalog.dart';
@@ -284,7 +285,7 @@ class _Card extends StatelessWidget {
                               child: Text(price == null ? ownedLabel(_id(m)) : 'Own · $price',
                                   maxLines: 1, softWrap: false, style: gHello(color: kPGoldSoft)))),
                         const SizedBox(width: 6),
-                        const Icon(Icons.arrow_forward_rounded, color: kPGoldSoft, size: 18),
+                        const IconlyIcon(Icons.arrow_forward_rounded, color: kPGoldSoft, size: 18),
                       ]),
                     ),
                   ),

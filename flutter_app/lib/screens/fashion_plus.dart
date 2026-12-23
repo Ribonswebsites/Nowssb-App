@@ -9,6 +9,7 @@
 /// decide that for themselves.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../widgets/glass_list_card.dart';
 import '../widgets/nwsb_choice_chip.dart';
 
@@ -335,7 +336,7 @@ class _Cost extends StatelessWidget {
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
+          IconlyIcon(
             Icons.battery_saver_outlined,
             size: 16,
             color: Colors.white,

@@ -4,6 +4,7 @@
 /// subtitle · arrow). Every Menu and Settings screen is built from it.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../theme/fashion_trending.dart';
 import 'dart:ui' as ui;
 
@@ -106,7 +107,7 @@ class GlassListCard extends StatelessWidget {
                     decoration: squareBadge
                         ? BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14))
                         : const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: Icon(icon, size: 22, color: const Color(0xFF0B0B10)),
+                    child: IconlyIcon(icon, size: 22, color: const Color(0xFF0B0B10)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -190,7 +191,7 @@ class GlassListCard extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: const BoxDecoration(color: kNeutralIconBg, shape: BoxShape.circle),
-                  child: Icon(icon, size: 20, color: kNeutralInk),
+                  child: IconlyIcon(icon, size: 20, color: kNeutralInk),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -257,7 +258,7 @@ class GlassListCard extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: Icon(icon, size: 20, color: kLightInk),
+                  child: IconlyIcon(icon, size: 20, color: kLightInk),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -344,7 +345,7 @@ class GlassTile extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0x1FFFFFFF)),
               ),
-              child: Icon(icon, size: 18, color: ink),
+              child: IconlyIcon(icon, size: 18, color: ink),
             ),
             Container(width: 1, height: 28, margin: const EdgeInsets.symmetric(horizontal: 12), color: const Color(0x26FFFFFF)),
             Expanded(
@@ -363,7 +364,7 @@ class GlassTile extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 8),
-            trailing ?? Icon(Icons.arrow_forward_ios_rounded, size: 14, color: danger ? const Color(0x99F87171) : kGlassMuted),
+            trailing ?? IconlyIcon(Icons.arrow_forward_ios_rounded, size: 14, color: danger ? const Color(0x99F87171) : kGlassMuted),
           ]),
         ),
       ),
@@ -389,7 +390,7 @@ class GlassTile extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: const BoxDecoration(color: kNeutralIconBg, shape: BoxShape.circle),
-              child: Icon(icon, size: 18, color: danger ? const Color(0xFFB3261E) : kNeutralInk),
+              child: IconlyIcon(icon, size: 18, color: danger ? const Color(0xFFB3261E) : kNeutralInk),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -408,7 +409,7 @@ class GlassTile extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 8),
-            trailing ?? Icon(Icons.arrow_forward_ios_rounded, size: 14, color: danger ? const Color(0x99B3261E) : kNeutralMuted),
+            trailing ?? IconlyIcon(Icons.arrow_forward_ios_rounded, size: 14, color: danger ? const Color(0x99B3261E) : kNeutralMuted),
           ]),
         ),
       ),
@@ -430,7 +431,7 @@ class GlassTile extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: const BoxDecoration(color: kLightSageSoft, shape: BoxShape.circle),
-              child: Icon(icon, size: 18, color: danger ? const Color(0xFFB3261E) : kLightSage),
+              child: IconlyIcon(icon, size: 18, color: danger ? const Color(0xFFB3261E) : kLightSage),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -449,7 +450,7 @@ class GlassTile extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 8),
-            trailing ?? Icon(Icons.arrow_forward_ios_rounded, size: 14, color: danger ? const Color(0x99B3261E) : kLightMuted),
+            trailing ?? IconlyIcon(Icons.arrow_forward_ios_rounded, size: 14, color: danger ? const Color(0x99B3261E) : kLightMuted),
           ]),
         ),
       ),
@@ -539,7 +540,7 @@ class GlassSearchField extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: const BoxDecoration(color: kNeutralIconBg, shape: BoxShape.circle),
-            child: const Icon(Icons.search_rounded, size: 20, color: kNeutralInk),
+            child: const IconlyIcon(Icons.search_rounded, size: 20, color: kNeutralInk),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -563,7 +564,7 @@ class GlassSearchField extends StatelessWidget {
                 ? const SizedBox(width: 8)
                 : IconButton(
                     onPressed: controller.clear,
-                    icon: const Icon(Icons.close_rounded, color: kNeutralMuted, size: 18),
+                    icon: const IconlyIcon(Icons.close_rounded, color: kNeutralMuted, size: 18),
                   ),
           ),
         ]),
@@ -583,7 +584,7 @@ class GlassSearchField extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: const BoxDecoration(color: kLightSage, shape: BoxShape.circle),
-            child: const Icon(Icons.search_rounded, size: 20, color: Colors.white),
+            child: const IconlyIcon(Icons.search_rounded, size: 20, color: Colors.white),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -607,7 +608,7 @@ class GlassSearchField extends StatelessWidget {
                 ? const SizedBox(width: 8)
                 : IconButton(
                     onPressed: controller.clear,
-                    icon: const Icon(Icons.close_rounded, color: kLightMuted, size: 18),
+                    icon: const IconlyIcon(Icons.close_rounded, color: kLightMuted, size: 18),
                   ),
           ),
         ]),
@@ -630,7 +631,7 @@ class GlassSearchField extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: const Icon(Icons.search_rounded, size: 20, color: Color(0xFF0B0B10)),
+              child: const IconlyIcon(Icons.search_rounded, size: 20, color: Color(0xFF0B0B10)),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -654,7 +655,7 @@ class GlassSearchField extends StatelessWidget {
                   ? const SizedBox(width: 8)
                   : IconButton(
                       onPressed: controller.clear,
-                      icon: const Icon(Icons.close_rounded, color: kGlassMuted, size: 18),
+                      icon: const IconlyIcon(Icons.close_rounded, color: kGlassMuted, size: 18),
                     ),
             ),
           ]),

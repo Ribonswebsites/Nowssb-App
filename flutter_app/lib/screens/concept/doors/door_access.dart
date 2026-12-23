@@ -6,6 +6,7 @@
 /// Writes (via Builder): nwsb_nav_slots (List<String> of 5 ids).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -211,7 +212,7 @@ class _IconPlate extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         color: const Color(0xFF1B1430),
         alignment: const Alignment(.8, -.3),
-        child: Icon(icon, size: 64, color: doorGold),
+        child: IconlyIcon(icon, size: 64, color: doorGold),
       );
 }
 
@@ -257,7 +258,7 @@ class _SocketBar extends StatelessWidget {
                             color: i == active ? doorGold : Colors.black,
                             border: Border.all(color: i == active ? doorGoldSoft : Colors.white24, width: 1.4),
                           ),
-                          child: Icon(slots[i].icon, size: big ? 26 : 22, color: i == active ? doorInk : Colors.white),
+                          child: IconlyIcon(slots[i].icon, size: big ? 26 : 22, color: i == active ? doorInk : Colors.white),
                         ),
                       ),
                       const SizedBox(height: 5),

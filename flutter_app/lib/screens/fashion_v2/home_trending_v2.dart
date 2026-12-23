@@ -7,6 +7,7 @@
 /// a text poster); no video plays on Home.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/cart_bag.dart';
@@ -207,7 +208,7 @@ class _Stories extends StatelessWidget {
                     color: Color(0xCC1A1410),
                     glow: T2.ember,
                     glowAt: Alignment.center,
-                    child: Center(child: Icon(Icons.add_rounded, color: Color(0xFFFF8A3D), size: 28)),
+                    child: Center(child: IconlyIcon(Icons.add_rounded, color: Color(0xFFFF8A3D), size: 28)),
                   ),
                 );
               }
@@ -329,7 +330,7 @@ class _PracticeHero extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
           color: const Color(0x99101014),
           child: Row(children: [
-            Icon(icon, size: 17, color: tint),
+            IconlyIcon(icon, size: 17, color: tint),
             const SizedBox(width: 6),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -384,7 +385,7 @@ class _Bento extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                child: const Icon(Icons.play_arrow_rounded, color: Colors.black, size: 28),
+                child: const IconlyIcon(Icons.play_arrow_rounded, color: Colors.black, size: 28),
               ),
             ]),
           ),
@@ -415,7 +416,7 @@ class _Bento extends StatelessWidget {
                 child: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.wb_twilight_rounded, size: 15, color: Colors.white),
+                    IconlyIcon(Icons.wb_twilight_rounded, size: 15, color: Colors.white),
                     SizedBox(width: 6),
                     Text('My routine', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
                   ]),
@@ -658,7 +659,7 @@ class _PillStrip extends StatelessWidget {
                 ),
                 T2Dot(dot),
                 const SizedBox(width: 8),
-                const Icon(Icons.chevron_right_rounded, color: T2.muted, size: 20),
+                const IconlyIcon(Icons.chevron_right_rounded, color: T2.muted, size: 20),
               ]),
             ),
           ),
@@ -683,7 +684,7 @@ class _Spotlight extends StatelessWidget {
   Widget _banner(Key key, {required String eyebrow, required String title, required String sub, required IconData art, required String cta, required VoidCallback onTap, required bool artLeft}) {
     final thumb = ClipRRect(
       borderRadius: BorderRadius.circular(16),
-      child: Container(width: 96, height: 112, decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0x26FFFFFF), Color(0x0AFFFFFF)]), border: Border.all(color: const Color(0x24FFFFFF)), borderRadius: BorderRadius.circular(16)), child: Icon(art, size: 38, color: Colors.white)),
+      child: Container(width: 96, height: 112, decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0x26FFFFFF), Color(0x0AFFFFFF)]), border: Border.all(color: const Color(0x24FFFFFF)), borderRadius: BorderRadius.circular(16)), child: IconlyIcon(art, size: 38, color: Colors.white)),
     );
     final text = Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

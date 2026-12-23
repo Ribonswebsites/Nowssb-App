@@ -5,6 +5,7 @@
 /// layout from these so no two sections or pages look alike.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -235,7 +236,7 @@ class T2Button extends StatelessWidget {
                 ),
                 if (icon != null) ...[
                   const SizedBox(width: 6),
-                  Icon(icon, size: dense ? 14 : 16, color: ink),
+                  IconlyIcon(icon, size: dense ? 14 : 16, color: ink),
                 ],
               ],
             ),
@@ -314,7 +315,7 @@ class T2Badge extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(color: fill, shape: BoxShape.circle, border: Border.all(color: T2.line)),
-        child: Icon(icon, size: size * 0.46, color: color),
+        child: IconlyIcon(icon, size: size * 0.46, color: color),
       );
 }
 
@@ -432,7 +433,7 @@ class T2Row extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           child: Row(children: [
-            Icon(icon, size: 20, color: Colors.white),
+            IconlyIcon(icon, size: 20, color: Colors.white),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -444,7 +445,7 @@ class T2Row extends StatelessWidget {
               ]),
             ),
             if (dot != null) ...[T2Dot(dot!), const SizedBox(width: 10)],
-            trailing ?? const Icon(Icons.chevron_right_rounded, color: T2.muted, size: 22),
+            trailing ?? const IconlyIcon(Icons.chevron_right_rounded, color: T2.muted, size: 22),
           ]),
         ),
       );
@@ -469,7 +470,7 @@ class T2Round extends StatelessWidget {
         padding: EdgeInsets.zero,
         color: const Color(0xCC14151A),
         onTap: onTap,
-        child: Center(child: Icon(icon, size: size * 0.45, color: onTap == null ? T2.muted : Colors.white)),
+        child: Center(child: IconlyIcon(icon, size: size * 0.45, color: onTap == null ? T2.muted : Colors.white)),
       ),
     );
     final w = badge <= 0
@@ -592,7 +593,7 @@ class T2Search extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 5, 5, 5),
         color: const Color(0xCC111216),
         child: Row(children: [
-          const Icon(Icons.search_rounded, color: T2.sub, size: 20),
+          const IconlyIcon(Icons.search_rounded, color: T2.sub, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -615,7 +616,7 @@ class T2Search extends StatelessWidget {
                 controller.clear();
                 onChanged('');
               },
-              icon: const Icon(Icons.close_rounded, color: T2.sub, size: 18),
+              icon: const IconlyIcon(Icons.close_rounded, color: T2.sub, size: 18),
             ),
           if (action != null)
             Material(
@@ -627,7 +628,7 @@ class T2Search extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(actionIcon, size: 16, color: Colors.black),
+                    IconlyIcon(actionIcon, size: 16, color: Colors.black),
                     const SizedBox(width: 6),
                     Text(action!, style: const TextStyle(color: Colors.black, fontSize: 12.5, fontWeight: FontWeight.w700)),
                   ]),
@@ -657,7 +658,7 @@ class T2Tag extends StatelessWidget {
               border: Border.all(color: const Color(0x33FFFFFF)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (icon != null) ...[Icon(icon, size: 12, color: light ? Colors.black : Colors.white), const SizedBox(width: 4)],
+              if (icon != null) ...[IconlyIcon(icon, size: 12, color: light ? Colors.black : Colors.white), const SizedBox(width: 4)],
               Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: light ? Colors.black : Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700))),
             ]),
           ),

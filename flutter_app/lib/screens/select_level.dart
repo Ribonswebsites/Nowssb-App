@@ -3,6 +3,7 @@
 // and a locked "Coming soon" row for a stage not recorded yet. Tapping a
 // recorded stage plays it in the Player, where Practice scores against it.
 // Below the list, one "Request more stages" button. No banners, no video.
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../admin/template/editable.dart';
@@ -241,11 +242,11 @@ class _SelectLevelScreenState extends State<SelectLevelScreen> {
             ]),
           ),
           if (locked)
-            const Icon(Icons.lock_rounded, size: 16, color: Color(0x80FFFFFF))
+            const IconlyIcon(Icons.lock_rounded, size: 16, color: Color(0x80FFFFFF))
           else if (passed)
-            const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF7BE0A8))
+            const IconlyIcon(Icons.check_circle_rounded, size: 18, color: Color(0xFF7BE0A8))
           else if (selected && _pack != null)
-            const Icon(Icons.graphic_eq_rounded, size: 18, color: Colors.white)
+            const IconlyIcon(Icons.graphic_eq_rounded, size: 18, color: Colors.white)
           else
             const NwsbIcon(NwsbMarks.stages, size: 16, color: Color(0xFFE8D5A3)),
         ]),
@@ -265,7 +266,7 @@ class _CircleButton extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x0AFFFFFF), border: Border.all(color: const Color(0x24FFFFFF))),
-          child: Icon(icon, color: Colors.white, size: 20)));
+          child: IconlyIcon(icon, color: Colors.white, size: 20)));
 }
 
 class _ActionRow extends StatelessWidget {
@@ -280,7 +281,7 @@ class _ActionRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), color: const Color(0x0AFFFFFF), border: Border.all(color: const Color(0x24FFFFFF))),
           child: Row(children: [
-            Icon(icon, color: Colors.white70, size: 18),
+            IconlyIcon(icon, color: Colors.white70, size: 18),
             const SizedBox(width: 10),
             Expanded(child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, letterSpacing: 2.2))),
           ])));

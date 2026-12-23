@@ -2,6 +2,7 @@
 /// NowssB secure Worker. Provider credentials are never bundled in Flutter.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -311,7 +312,7 @@ class _PersonalCoachScreenState extends State<PersonalCoachScreen> {
           style: IconButton.styleFrom(backgroundColor: light ? Colors.white : const Color(0xFF17171A), foregroundColor: light ? Colors.black : Colors.white),
           icon: _signingIn && label == 'Sign in'
               ? const AppThinkingLoader(size: 26, state: OrbState.solving, circlePad: 6)
-              : Icon(icon),
+              : IconlyIcon(icon),
         ),
       );
 
@@ -331,7 +332,7 @@ class _PersonalCoachScreenState extends State<PersonalCoachScreen> {
                 const SizedBox(width: 46, child: Divider(color: Colors.white54, height: 1)),
                 const SizedBox(height: 12),
                 const EditableLabel('personal_coach.PersonalCoachScreen', 'Your goals. My guidance.\nUnstoppable you.', style: TextStyle(color: Color(0xFFC6C6CC), fontSize: 16, height: 1.42)),
-                if (words.isNotEmpty) TextButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PracticePlayerScreen(words: words, title: 'Personal Coach Session'))), style: TextButton.styleFrom(foregroundColor: Colors.white, padding: const EdgeInsets.only(top: 10)), icon: const Icon(Icons.play_arrow_rounded), label: const EditableLabel('personal_coach.PersonalCoachScreen', 'Start focused practice')),
+                if (words.isNotEmpty) TextButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PracticePlayerScreen(words: words, title: 'Personal Coach Session'))), style: TextButton.styleFrom(foregroundColor: Colors.white, padding: const EdgeInsets.only(top: 10)), icon: const IconlyIcon(Icons.play_arrow_rounded), label: const EditableLabel('personal_coach.PersonalCoachScreen', 'Start focused practice')),
               ]),
             ),
           ]),
@@ -385,7 +386,7 @@ class _PersonalCoachScreenState extends State<PersonalCoachScreen> {
                     ),
                     child: _sending
                         ? const AppThinkingLoader(size: 26, state: OrbState.composing, circlePad: 6)
-                        : const Icon(Icons.arrow_upward_rounded),
+                        : const IconlyIcon(Icons.arrow_upward_rounded),
                   ),
                 ),
               ],
@@ -467,12 +468,12 @@ class _Panel extends StatelessWidget {
 class _QuoteCard extends StatelessWidget {
   const _QuoteCard();
   @override
-  Widget build(BuildContext context) => Container(height: 176, padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: const Color(0xFF080809), borderRadius: BorderRadius.circular(26), border: Border.all(color: Colors.white.withOpacity(.09))), child: Stack(children: [Positioned(right: -22, bottom: -20, child: Icon(Icons.waves_rounded, color: Colors.white.withOpacity(.16), size: 160)), const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [EditableLabel('personal_coach.QuoteCard', '“', style: TextStyle(color: Color(0xFFECECEF), fontSize: 44, height: .6, fontWeight: FontWeight.w700)), Spacer(), EditableLabel('personal_coach.QuoteCard', 'Discipline today,\nfreedom tomorrow.', style: TextStyle(color: Colors.white, fontSize: 26, height: 1.2, fontWeight: FontWeight.w500))]) ]));
+  Widget build(BuildContext context) => Container(height: 176, padding: const EdgeInsets.all(26), decoration: BoxDecoration(color: const Color(0xFF080809), borderRadius: BorderRadius.circular(26), border: Border.all(color: Colors.white.withOpacity(.09))), child: Stack(children: [Positioned(right: -22, bottom: -20, child: IconlyIcon(Icons.waves_rounded, color: Colors.white.withOpacity(.16), size: 160)), const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [EditableLabel('personal_coach.QuoteCard', '“', style: TextStyle(color: Color(0xFFECECEF), fontSize: 44, height: .6, fontWeight: FontWeight.w700)), Spacer(), EditableLabel('personal_coach.QuoteCard', 'Discipline today,\nfreedom tomorrow.', style: TextStyle(color: Colors.white, fontSize: 26, height: 1.2, fontWeight: FontWeight.w500))]) ]));
 }
 
 class _Label extends StatelessWidget { const _Label(this.text); final String text; @override Widget build(BuildContext context) => EditableLabel('personal_coach.Label', text, style: const TextStyle(color: Color(0xFFA2A2A8), fontSize: 16, fontWeight: FontWeight.w600)); }
-class _CoachChip extends StatelessWidget { const _CoachChip(this.icon, this.label, this.onTap); final IconData icon; final String label; final VoidCallback onTap; @override Widget build(BuildContext context) => ActionChip(avatar: Icon(icon, size: 17, color: const Color(0xFFD9D9DE)), label: EditableLabel('personal_coach.CoachChip', label), labelStyle: const TextStyle(color: Color(0xFFE2E2E5), fontSize: 14, fontWeight: FontWeight.w600), backgroundColor: const Color(0xFF131316), side: BorderSide(color: Colors.white.withOpacity(.12)), shape: const StadiumBorder(), onPressed: onTap); }
-class _OrbitMark extends StatelessWidget { const _OrbitMark(); @override Widget build(BuildContext context) => const Icon(Icons.gps_fixed_rounded, color: Colors.white, size: 30); }
+class _CoachChip extends StatelessWidget { const _CoachChip(this.icon, this.label, this.onTap); final IconData icon; final String label; final VoidCallback onTap; @override Widget build(BuildContext context) => ActionChip(avatar: IconlyIcon(icon, size: 17, color: const Color(0xFFD9D9DE)), label: EditableLabel('personal_coach.CoachChip', label), labelStyle: const TextStyle(color: Color(0xFFE2E2E5), fontSize: 14, fontWeight: FontWeight.w600), backgroundColor: const Color(0xFF131316), side: BorderSide(color: Colors.white.withOpacity(.12)), shape: const StadiumBorder(), onPressed: onTap); }
+class _OrbitMark extends StatelessWidget { const _OrbitMark(); @override Widget build(BuildContext context) => const IconlyIcon(Icons.gps_fixed_rounded, color: Colors.white, size: 30); }
 
 class _CoachData {
   const _CoachData({required this.goal, required this.tasks, required this.messages, required this.streak, required this.totalSessions});

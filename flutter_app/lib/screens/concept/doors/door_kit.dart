@@ -6,6 +6,7 @@
 /// Text always sits on a dark scrim or on solid gold with dark ink.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -147,7 +148,7 @@ class DoorRoundButton extends StatelessWidget {
               color: Colors.black.withValues(alpha: .72),
               border: Border.all(color: doorGold, width: 1.4),
             ),
-            child: Icon(icon, color: Colors.white, size: size * .5),
+            child: IconlyIcon(icon, color: Colors.white, size: size * .5),
           ),
         ),
       );
@@ -172,7 +173,7 @@ class DoorGoldAction extends StatelessWidget {
             boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 16, offset: Offset(0, 8))],
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (icon != null) ...[Icon(icon, color: doorInk, size: 22), const SizedBox(width: 10)],
+            if (icon != null) ...[IconlyIcon(icon, color: doorInk, size: 22), const SizedBox(width: 10)],
             Flexible(
               child: EditableLabel(slot ?? 'concept.Doors.action', label,
                   textAlign: TextAlign.center,
@@ -597,7 +598,7 @@ class DoorDock extends StatelessWidget {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Text(action, maxLines: 1, softWrap: false, style: doorBody(14.5, color: doorInk, w: FontWeight.w700)),
                     const SizedBox(width: 6),
-                    const Icon(Icons.arrow_forward_rounded, color: doorInk, size: 18),
+                    const IconlyIcon(Icons.arrow_forward_rounded, color: doorInk, size: 18),
                   ]),
                 ),
               ),

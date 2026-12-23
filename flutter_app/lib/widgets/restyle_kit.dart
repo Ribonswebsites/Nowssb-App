@@ -17,6 +17,7 @@
 ///  * [GlassPill] / [SectionHead] / [GlassWrap] are re-exported as-is.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import 'app_backdrop.dart';
@@ -113,7 +114,7 @@ class KitRoundButton extends StatelessWidget {
       height: size,
       decoration:
           const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-      child: Icon(icon, color: const Color(0xFF111118), size: size * 0.55),
+      child: IconlyIcon(icon, color: const Color(0xFF111118), size: size * 0.55),
     );
     if (onTap == null) return b;
     return Semantics(
@@ -487,7 +488,7 @@ class KitRow extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             trailing ??
-                const Icon(Icons.arrow_forward_ios_rounded,
+                const IconlyIcon(Icons.arrow_forward_ios_rounded,
                     size: 14, color: kKitMuted),
           ]),
         ),
@@ -590,7 +591,7 @@ class KitBackButton extends StatelessWidget {
               width: 42,
               height: 42,
               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: const Icon(Icons.arrow_back, size: 19, color: Color(0xFF111118)),
+              child: const IconlyIcon(Icons.arrow_back, size: 19, color: Color(0xFF111118)),
             ),
           ),
         ),
@@ -628,7 +629,7 @@ class KitActionPill extends StatelessWidget {
               child: busy
                   ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
                   : Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 8)],
+                      if (icon != null) ...[IconlyIcon(icon, size: 18, color: fg), const SizedBox(width: 8)],
                       Flexible(
                         child: Text(label,
                             maxLines: 1,
@@ -655,6 +656,6 @@ class KitIconBadge extends StatelessWidget {
         width: size,
         height: size,
         decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: Icon(icon, size: size * 0.5, color: const Color(0xFF0B0B10)),
+        child: IconlyIcon(icon, size: size * 0.5, color: const Color(0xFF0B0B10)),
       );
 }

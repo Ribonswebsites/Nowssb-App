@@ -2,6 +2,7 @@
 /// rows for the same real controls the Normal profile has, and Settings.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -61,9 +62,9 @@ class UltraProfile extends StatelessWidget {
       avatar = Image.file(photo!, fit: BoxFit.cover);
     } else if (avatarUrl != null && avatarUrl!.startsWith('http')) {
       avatar = Image.network(avatarUrl!, fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const Icon(Icons.person_rounded, size: 44, color: U.muted));
+          errorBuilder: (_, __, ___) => const IconlyIcon(Icons.person_rounded, size: 44, color: U.muted));
     } else {
-      avatar = const Icon(Icons.person_rounded, size: 44, color: U.muted);
+      avatar = const IconlyIcon(Icons.person_rounded, size: 44, color: U.muted);
     }
 
     return Scaffold(
@@ -111,7 +112,7 @@ class UltraProfile extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: Border.all(color: U.bg, width: 2),
                           ),
-                          child: const Icon(Icons.photo_camera_outlined, size: 15, color: Colors.white),
+                          child: const IconlyIcon(Icons.photo_camera_outlined, size: 15, color: Colors.white),
                         ),
                       ),
                     ],
@@ -131,7 +132,7 @@ class UltraProfile extends StatelessWidget {
                           style: uText(22, FontWeight.w700, spacing: -0.3)),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(Icons.edit_outlined, size: 17, color: U.muted),
+                    const IconlyIcon(Icons.edit_outlined, size: 17, color: U.muted),
                   ],
                 ),
               ),
@@ -273,7 +274,7 @@ class _StepBtn extends StatelessWidget {
         width: 32,
         height: 32,
         decoration: const BoxDecoration(color: U.chip, shape: BoxShape.circle),
-        child: Icon(icon, size: 18, color: U.ink),
+        child: IconlyIcon(icon, size: 18, color: U.ink),
       ),
     );
   }

@@ -16,6 +16,7 @@
 /// Neither case is a different widget.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../data/settings.dart';
@@ -221,7 +222,7 @@ class _Intro extends StatelessWidget {
                             color: const Color(0x1AFFFFFF),
                             border: Border.all(color: const Color(0x33FFFFFF)),
                           ),
-                          child: const Icon(Icons.arrow_back,
+                          child: const IconlyIcon(Icons.arrow_back,
                               size: 18, color: Color(0xBFFFFFFF)),
                         ),
                       ),
@@ -322,7 +323,7 @@ class _Intro extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 14),
-                                const Icon(Icons.arrow_forward,
+                                const IconlyIcon(Icons.arrow_forward,
                                     size: 17, color: NwsbColors.ink),
                               ],
                               ),
@@ -364,7 +365,7 @@ class _Intro extends StatelessWidget {
                         color: const Color(0x1AFFFFFF),
                         border: Border.all(color: const Color(0x33FFFFFF)),
                       ),
-                      child: const Icon(Icons.arrow_back, size: 18, color: Color(0xBFFFFFFF)),
+                      child: const IconlyIcon(Icons.arrow_back, size: 18, color: Color(0xBFFFFFFF)),
                     ),
                   ),
                   Expanded(
@@ -417,7 +418,7 @@ class _Intro extends StatelessWidget {
                         children: [
                           Text(enterLabel, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.5, color: NwsbColors.ink)),
                           const SizedBox(width: 14),
-                          const Icon(Icons.arrow_forward, size: 17, color: NwsbColors.ink),
+                          const IconlyIcon(Icons.arrow_forward, size: 17, color: NwsbColors.ink),
                         ],
                       ),
                     ),

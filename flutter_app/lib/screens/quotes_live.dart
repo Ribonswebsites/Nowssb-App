@@ -1,6 +1,7 @@
 /// "Today quotes to live by" tab, the week page, and the admin editor.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../features/economy/reward_fx.dart' show reportEarn;
 import '../shell/tablet.dart';
 import 'dart:async';
@@ -179,7 +180,7 @@ class _LiveQuoteTabState extends State<LiveQuoteTab> {
                   behavior: HitTestBehavior.opaque,
                   child: const Padding(
                     padding: EdgeInsets.all(4),
-                    child: Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                    child: IconlyIcon(Icons.close_rounded, color: Colors.white, size: 18),
                   ),
                 ),
               ),
@@ -264,7 +265,7 @@ class _QuotesWeekScreenState extends State<QuotesWeekScreen> {
                     children: [
                       IconButton(
                         onPressed: () => Navigator.maybePop(context),
-                        icon: Icon(Icons.arrow_back_rounded, color: ink),
+                        icon: IconlyIcon(Icons.arrow_back_rounded, color: ink),
                       ),
                       Expanded(
                         child: EditableLabel('quotes_live.QuotesWeekScreen',
@@ -278,7 +279,7 @@ class _QuotesWeekScreenState extends State<QuotesWeekScreen> {
                       ),
                       IconButton(
                         onPressed: _openMonth,
-                        icon: Icon(Icons.edit_outlined, color: ink),
+                        icon: IconlyIcon(Icons.edit_outlined, color: ink),
                       ),
                     ],
                   ),
@@ -594,7 +595,7 @@ class _QuotesWeekScreenState extends State<QuotesWeekScreen> {
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(ctx),
-                          icon: const Icon(Icons.close_rounded, color: Colors.white),
+                          icon: const IconlyIcon(Icons.close_rounded, color: Colors.white),
                         ),
                       ],
                     ),
@@ -852,7 +853,7 @@ class _QuotesWeekScreenState extends State<QuotesWeekScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: Color(0xFFE8D5A3)),
+              const IconlyIcon(Icons.chevron_right, color: Color(0xFFE8D5A3)),
             ],
           ),
         ),
@@ -978,7 +979,7 @@ class _WeekQuotesBoxState extends State<_WeekQuotesBox> {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 16, color: on ? const Color(0xFF1A1A2E) : Colors.white),
+            IconlyIcon(icon, size: 16, color: on ? const Color(0xFF1A1A2E) : Colors.white),
             const SizedBox(width: 6),
             EditableLabel('quotes_live.WeekQuotesBox',
               label,
@@ -1109,12 +1110,12 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
                             color: Colors.white.withValues(alpha: 0.18),
                             border: Border.all(color: Colors.white38),
                           ),
-                          child: const Icon(Icons.notifications_none_rounded, color: Colors.white),
+                          child: const IconlyIcon(Icons.notifications_none_rounded, color: Colors.white),
                         ),
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close_rounded, color: Colors.white),
+                        icon: const IconlyIcon(Icons.close_rounded, color: Colors.white),
                       ),
                     ],
                   ),
@@ -1125,7 +1126,7 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
                       onPressed: () => setState(() {
                         _month = DateTime(_month.year, _month.month - 1);
                       }),
-                      icon: const Icon(Icons.chevron_left, color: Colors.white),
+                      icon: const IconlyIcon(Icons.chevron_left, color: Colors.white),
                     ),
                     Expanded(
                       child: Text(
@@ -1142,7 +1143,7 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
                       onPressed: () => setState(() {
                         _month = DateTime(_month.year, _month.month + 1);
                       }),
-                      icon: const Icon(Icons.chevron_right, color: Colors.white),
+                      icon: const IconlyIcon(Icons.chevron_right, color: Colors.white),
                     ),
                   ],
                 ),
@@ -2216,10 +2217,10 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
               SizedBox(
                 height: 12,
                 child: saved
-                    ? const Icon(Icons.bookmark_rounded,
+                    ? const IconlyIcon(Icons.bookmark_rounded,
                         size: 12, color: Colors.white)
                     : (noted
-                        ? const Icon(Icons.edit_note_rounded,
+                        ? const IconlyIcon(Icons.edit_note_rounded,
                             size: 12, color: Colors.white)
                         : (seen
                             ? Center(
@@ -2472,7 +2473,7 @@ class _GlassRound extends StatelessWidget {
                 color: const Color(0x52000000),
                 border: Border.all(color: const Color(0x38FFFFFF)),
               ),
-              child: Icon(icon, size: 19, color: Colors.white),
+              child: IconlyIcon(icon, size: 19, color: Colors.white),
             ),
           ),
         ),

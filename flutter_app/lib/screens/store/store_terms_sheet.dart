@@ -3,6 +3,7 @@
 /// Each store asks once. Agreeing in one does not agree for the others.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -175,7 +176,7 @@ class _StoreTermsSheet extends StatelessWidget {
                     child: const SizedBox(
                       width: 42,
                       height: 42,
-                      child: Icon(Icons.close, color: Color(0xFF0B0B0B), size: 20),
+                      child: IconlyIcon(Icons.close, color: Color(0xFF0B0B0B), size: 20),
                     ),
                   ),
                 ),

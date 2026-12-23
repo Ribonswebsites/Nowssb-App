@@ -110,7 +110,7 @@ void main() {
     final obs = await _pump(t, log);
     final link = find.byKey(const ValueKey('trending-see-all'));
     expect(find.descendant(of: link, matching: find.text('See all')), findsOneWidget);
-    expect(find.descendant(of: link, matching: find.byType(Icon)), findsNothing);
+    expect(find.descendant(of: link, matching: find.byWidgetPredicate((w) => w is Icon)), findsNothing);
     await _shot(t, 'trending-link-390-r2');
     await t.tap(link);
     for (var i = 0; i < 5; i++) {

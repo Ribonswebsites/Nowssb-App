@@ -2,6 +2,7 @@
 /// plain rows with rounded pictures, pill buttons.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/cart_bag.dart';
@@ -223,7 +224,7 @@ class _Empty extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: const BoxDecoration(color: U.chip, shape: BoxShape.circle),
-              child: Icon(icon, size: 30, color: U.ink),
+              child: IconlyIcon(icon, size: 30, color: U.ink),
             ),
             const SizedBox(height: 16),
             Text(title, style: uText(18, FontWeight.w700)),

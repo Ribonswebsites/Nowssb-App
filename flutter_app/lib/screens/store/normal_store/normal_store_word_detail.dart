@@ -5,6 +5,7 @@
 /// editorial Origin & Map card, and floating white pill nav — ZERO video.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -954,7 +955,7 @@ class _DetailModeTab extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  IconlyIcon(
                     icon,
                     size: 15,
                     color: selected ? kReelWhite : kReelBlack,
@@ -989,7 +990,7 @@ class _MetaInline extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: kReelWarmCream),
+        IconlyIcon(icon, size: 14, color: kReelWarmCream),
         const SizedBox(width: 5),
         Text(
           text,
@@ -1112,7 +1113,7 @@ class _NormalStoreOriginMapCardState extends State<NormalStoreOriginMapCard>
               color: widget.accentColor.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, size: 16, color: widget.accentColor),
+            child: IconlyIcon(icon, size: 16, color: widget.accentColor),
           ),
           const SizedBox(width: 11),
           SizedBox(
@@ -1384,7 +1385,7 @@ class _NormalStoreOriginMapCardState extends State<NormalStoreOriginMapCard>
                     color: widget.accentColor.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(Icons.public_rounded,
+                  child: IconlyIcon(Icons.public_rounded,
                       size: 15, color: widget.accentColor),
                 ),
                 const SizedBox(width: 10),
@@ -1475,7 +1476,7 @@ class _DiscoverEditorialCard extends StatelessWidget {
                   color: accentColor.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.check_rounded, size: 13, color: accentColor),
+                child: IconlyIcon(Icons.check_rounded, size: 13, color: accentColor),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1663,7 +1664,7 @@ class _DiscoverChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: const Color(0xFF4F4942)),
+          IconlyIcon(icon, size: 13, color: const Color(0xFF4F4942)),
           const SizedBox(width: 5),
           Text(
             label,

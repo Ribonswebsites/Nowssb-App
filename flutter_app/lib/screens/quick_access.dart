@@ -4,6 +4,7 @@
 /// notifications-tab language (glass cards, gold accents, soft film).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../shell/tablet.dart';
 import '../widgets/glass_list_card.dart';
 import 'dart:ui' as ui;
@@ -170,7 +171,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: EditableLabel('quick_access.QuickAccessScreen', 'Applied to your nav ✓')),
+      const SnackBar(content: EditableLabel('quick_access.QuickAccessScreen', 'Applied to your nav')),
     );
   }
 
@@ -338,7 +339,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                         height: 54,
                         child: ElevatedButton.icon(
                           onPressed: _apply,
-                          icon: const Icon(Icons.check),
+                          icon: const IconlyIcon(Icons.check),
                           label: const EditableLabel('quick_access.QuickAccessScreen', 'Apply Changes'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: kNeutralPill,
@@ -415,7 +416,7 @@ class _SecLabel extends StatelessWidget {
         width: 34,
         height: 34,
         decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: const Icon(Icons.tune_rounded, size: 17, color: Color(0xFF0B0B10)),
+        child: const IconlyIcon(Icons.tune_rounded, size: 17, color: Color(0xFF0B0B10)),
       ),
       const SizedBox(width: 10),
       Expanded(
@@ -674,7 +675,7 @@ class _PlusTile extends StatelessWidget {
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_rounded, color: Colors.white, size: 26),
+            IconlyIcon(Icons.add_rounded, color: Colors.white, size: 26),
             SizedBox(height: 2),
             EditableLabel('quick_access.PlusTile',
               'Add',
@@ -838,7 +839,7 @@ class _NetIcon extends StatelessWidget {
         height: size,
         fit: BoxFit.contain,
         errorBuilder: (_, __, ___) =>
-            Icon(Icons.circle_outlined, size: size, color: Colors.white54),
+            IconlyIcon(Icons.circle_outlined, size: size, color: Colors.white54),
         slot: 'quick_access.NetIcon',
       );
     }
@@ -848,7 +849,7 @@ class _NetIcon extends StatelessWidget {
       height: size,
       fit: BoxFit.contain,
       errorBuilder: (_, __, ___) =>
-          Icon(Icons.circle_outlined, size: size, color: Colors.white54),
+          IconlyIcon(Icons.circle_outlined, size: size, color: Colors.white54),
     );
   }
 }

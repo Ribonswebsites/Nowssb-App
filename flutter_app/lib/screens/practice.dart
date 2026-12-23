@@ -10,6 +10,7 @@
 /// screen focused on session selection means the Lab opens over the player
 /// with its live blur, word breakdown, and sound-ripple experience intact.
 library;
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'ultra/ultra_syllabus.dart';
 import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
@@ -306,7 +307,7 @@ class _Empty extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 60),
       child: Column(
         children: [
-          Icon(Icons.cloud_off, size: 34, color: Color(0x66FFFFFF)),
+          IconlyIcon(Icons.cloud_off, size: 34, color: Color(0x66FFFFFF)),
           SizedBox(height: 14),
           EditableLabel('practice.Empty',
             'No words yet.',

@@ -2,6 +2,7 @@
 /// a split promo, a black glass row, and a sideways poster shelf.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../features/draw/lucky_draw_gate.dart';
@@ -257,7 +258,7 @@ class _OpenDot extends StatelessWidget {
         width: 28,
         height: 28,
         decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
-        child: Icon(Icons.arrow_forward_rounded, size: 16, color: ink),
+        child: IconlyIcon(Icons.arrow_forward_rounded, size: 16, color: ink),
       );
 }
 
@@ -510,7 +511,7 @@ class _ProgBanner extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-            child: const Icon(Icons.arrow_forward_rounded, color: Colors.black, size: 22),
+            child: const IconlyIcon(Icons.arrow_forward_rounded, color: Colors.black, size: 22),
           ),
         ]),
       ),

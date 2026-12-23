@@ -13,6 +13,7 @@
 /// [FashionTrendingScope.of] says the Trending style is on.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../data/settings.dart';
@@ -273,7 +274,7 @@ class TrendEmblem extends StatelessWidget {
         ),
         child: art ??
             (icon != null
-                ? Icon(icon, size: size * .5, color: Colors.white)
+                ? IconlyIcon(icon, size: size * .5, color: Colors.white)
                 : Image.asset('assets/icons/logo-disc.webp',
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => const SizedBox())),
@@ -484,7 +485,7 @@ class TrendActionBar extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: const BoxDecoration(color: TrendInk.badge, shape: BoxShape.circle),
-                child: Icon(icon, size: 19, color: tint),
+                child: IconlyIcon(icon, size: 19, color: tint),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -516,7 +517,7 @@ class TrendActionBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              trailing ?? const Icon(Icons.arrow_forward_rounded, size: 20, color: Colors.white),
+              trailing ?? const IconlyIcon(Icons.arrow_forward_rounded, size: 20, color: Colors.white),
             ],
           ),
         ),

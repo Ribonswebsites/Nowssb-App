@@ -1,3 +1,4 @@
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -136,7 +137,7 @@ class _PronunciationSurveySheetState extends State<PronunciationSurveySheet>
                           ),
                           IconButton(
                             onPressed: () => Navigator.of(context).pop(false),
-                            icon: const Icon(Icons.close_rounded,
+                            icon: const IconlyIcon(Icons.close_rounded,
                                 color: Colors.white70),
                             tooltip: 'Close feedback',
                           ),
@@ -286,7 +287,7 @@ class _PronunciationSurveySheetState extends State<PronunciationSurveySheet>
                             child: AnimatedSwitcher(
                               duration: const Duration(milliseconds: 220),
                               child: _submitted
-                                  ? const Icon(Icons.check_rounded,
+                                  ? const IconlyIcon(Icons.check_rounded,
                                       key: ValueKey('sent'))
                                   : const Text.rich(
                                       TextSpan(
@@ -393,7 +394,7 @@ class _PronunciationSurveySheetState extends State<PronunciationSurveySheet>
                   ),
                 ),
                 if (selected)
-                  const Icon(Icons.check_rounded, color: _purple, size: 18),
+                  const IconlyIcon(Icons.check_rounded, color: _purple, size: 18),
               ],
             ),
           ),

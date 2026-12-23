@@ -4,6 +4,7 @@
 /// its giant label, followed by a grid of word swatches (word, root, price).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/store_catalog.dart';
@@ -401,7 +402,7 @@ class _Swatch extends StatelessWidget {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(color: kPGold, shape: BoxShape.circle, border: Border.all(color: kPInk, width: 2)),
-                          child: const Icon(Icons.add_rounded, color: kPInk, size: 22),
+                          child: const IconlyIcon(Icons.add_rounded, color: kPInk, size: 22),
                         ),
                       ),
                     ),

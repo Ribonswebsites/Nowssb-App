@@ -4,6 +4,7 @@
 /// Shared by Word Atelier, Meaning Store, and Ebooks.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
@@ -608,7 +609,7 @@ class _ItemCountPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          const IconlyIcon(
             Icons.menu_book_outlined,
             size: 12,
             color: NwsbColors.goldLight,
@@ -1842,7 +1843,7 @@ class _StoreViewAllOverlayState extends State<_StoreViewAllOverlay> {
                                 shape: BoxShape.circle,
                                 color: Color(0x22FFFFFF),
                               ),
-                              child: const Icon(
+                              child: const IconlyIcon(
                                 Icons.close,
                                 size: 16,
                                 color: Colors.white,
@@ -2073,7 +2074,7 @@ class _WhiteCircleAction extends StatelessWidget {
           )
         : (mark != null
               ? NwsbIcon(mark!, size: 18, color: const Color(0xFF060C18))
-              : Icon(icon, size: 20, color: const Color(0xFF060C18)));
+              : IconlyIcon(icon, size: 20, color: const Color(0xFF060C18)));
     return GestureDetector(
       onTap: onTap,
       child: Container(

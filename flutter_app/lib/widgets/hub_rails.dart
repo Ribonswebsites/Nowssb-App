@@ -5,6 +5,7 @@
 /// and the circular Skip / Next card. No fake status bar.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -241,15 +242,15 @@ class _MetaRow extends StatelessWidget {
     final dim = color.withValues(alpha: 0.92);
     return Row(
       children: [
-        Icon(Icons.access_time, size: 14, color: dim),
+        IconlyIcon(Icons.access_time, size: 14, color: dim),
         const SizedBox(width: 4),
         Text(_dur[index % _dur.length], style: style),
         const SizedBox(width: 8),
-        const Icon(Icons.star_rounded, size: 16, color: Color(0xFFFFC857)),
+        const IconlyIcon(Icons.star_rounded, size: 16, color: Color(0xFFFFC857)),
         const SizedBox(width: 2),
         Text(_rate[index % _rate.length], style: style),
         const SizedBox(width: 8),
-        Icon(Icons.bookmark_border_rounded, size: 14, color: dim),
+        IconlyIcon(Icons.bookmark_border_rounded, size: 14, color: dim),
         const SizedBox(width: 3),
         Text(_saves[index % _saves.length], style: style),
       ],
@@ -364,7 +365,7 @@ class _RowCard extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: const BoxDecoration(color: Color(0xFF2A2A32), shape: BoxShape.circle),
-              child: const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 22),
+              child: const IconlyIcon(Icons.chevron_right_rounded, color: Colors.white, size: 22),
             ),
           ],
         ),

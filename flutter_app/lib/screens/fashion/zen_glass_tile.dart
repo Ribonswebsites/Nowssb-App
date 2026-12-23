@@ -3,6 +3,7 @@
 /// Three variants; the 8s loop holds still under reduced motion.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -170,7 +171,7 @@ class _ZenGlassTileState extends State<ZenGlassTile> with SingleTickerProviderSt
         ),
         child: Transform.translate(
           offset: Offset(2.5 * math.sin(t * math.pi * 4).clamp(0, 1), 0),
-          child: const Icon(Icons.arrow_forward_rounded, size: 20, color: Colors.white),
+          child: const IconlyIcon(Icons.arrow_forward_rounded, size: 20, color: Colors.white),
         ),
       );
 }

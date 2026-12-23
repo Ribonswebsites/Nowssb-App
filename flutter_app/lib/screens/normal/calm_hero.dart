@@ -6,6 +6,7 @@
 /// clips plus new stills and films in the same look. Every slot is unique.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
@@ -210,7 +211,7 @@ class _GlassChip extends StatelessWidget {
                 border: Border.all(color: const Color(0x40FFFFFF), width: .6),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, size: 13, color: dim ? const Color(0xB3FFFFFF) : Colors.white), const SizedBox(width: 5)],
+                if (icon != null) ...[IconlyIcon(icon, size: 13, color: dim ? const Color(0xB3FFFFFF) : Colors.white), const SizedBox(width: 5)],
                 Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: dim ? const Color(0xB3FFFFFF) : Colors.white, fontSize: 10.5, fontWeight: FontWeight.w500, letterSpacing: .2))),
               ]),
             ),
@@ -425,7 +426,7 @@ class _PreviewCircle extends StatelessWidget {
             color: const Color(0xFF1C1C1E),
             border: Border.all(color: const Color(0xFF2E2E30)),
           ),
-          child: Icon(icon, color: Colors.white, size: 20),
+          child: IconlyIcon(icon, color: Colors.white, size: 20),
         ),
       );
 }
@@ -453,7 +454,7 @@ class _PreviewOpen extends StatelessWidget {
               border: Border.all(color: const Color(0xFF2E2E30)),
             ),
             child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.play_arrow_rounded, color: Colors.white, size: 22),
+              IconlyIcon(Icons.play_arrow_rounded, color: Colors.white, size: 22),
               SizedBox(width: 6),
               Text('Open', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
             ]),
@@ -497,7 +498,7 @@ class _PreviewMore extends StatelessWidget {
             color: const Color(0xFF1C1C1E),
             border: Border.all(color: const Color(0xFF2E2E30)),
           ),
-          child: const Icon(Icons.more_vert, color: Colors.white, size: 22),
+          child: const IconlyIcon(Icons.more_vert, color: Colors.white, size: 22),
         ),
       );
 }
@@ -531,7 +532,7 @@ class _PlayPill extends StatelessWidget {
               boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 6))],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.play_arrow_rounded, color: ink, size: 22),
+              IconlyIcon(Icons.play_arrow_rounded, color: ink, size: 22),
               const SizedBox(width: 4),
               Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: ink, fontSize: 13.5, fontWeight: FontWeight.w700, letterSpacing: .1))),
             ]),
@@ -737,7 +738,7 @@ class _DepthCardState extends State<_DepthCard> with SingleTickerProviderStateMi
                 if (front) ...[
                   Text('${wi + 1}/${_worlds.length}', style: _kick(const Color(0xCCFFFFFF))),
                   const SizedBox(width: 6),
-                  const Icon(Icons.swipe_vertical_rounded, size: 14, color: Color(0xCCFFFFFF)),
+                  const IconlyIcon(Icons.swipe_vertical_rounded, size: 14, color: Color(0xCCFFFFFF)),
                 ],
               ]),
             ),
@@ -891,7 +892,7 @@ class _SaveButton extends StatelessWidget {
                 border: Border.all(color: light ? const Color(0xFFFFFFFF) : const Color(0x40FFFFFF), width: .6),
                 boxShadow: light ? const [BoxShadow(color: Color(0x26000000), offset: Offset(2, 2), blurRadius: 5)] : null,
               ),
-              child: Icon(saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, size: 16, color: light ? const Color(0xFF1A1A2E) : Colors.white),
+              child: IconlyIcon(saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, size: 16, color: light ? const Color(0xFF1A1A2E) : Colors.white),
             ),
           ),
         ),

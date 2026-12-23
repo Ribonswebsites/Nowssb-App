@@ -1,6 +1,7 @@
 /// YouTube Music album page used by the Sound Library "Currently Playing" chip.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -246,7 +247,7 @@ class CurrentlyPlayingAlbum extends StatelessWidget {
           color: Color(0xFF2A2A2A),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white, size: 20),
+        child: IconlyIcon(icon, color: Colors.white, size: 20),
       ),
     );
   }
@@ -305,7 +306,7 @@ class CurrentlyPlayingAlbum extends StatelessWidget {
             ),
             IconButton(
               onPressed: onMore,
-              icon: const Icon(Icons.more_vert, color: Color(0x99FFFFFF)),
+              icon: const IconlyIcon(Icons.more_vert, color: Color(0x99FFFFFF)),
             ),
           ],
         ),
@@ -563,7 +564,7 @@ class _CurrentlyPlayingHeroState extends State<CurrentlyPlayingHero>
                               height: 56,
                               decoration: const BoxDecoration(
                                   color: Colors.white, shape: BoxShape.circle),
-                              child: Icon(
+                              child: IconlyIcon(
                                 _playing
                                     ? Icons.pause_rounded
                                     : Icons.play_arrow_rounded,
@@ -618,7 +619,7 @@ class _CurrentlyPlayingHeroState extends State<CurrentlyPlayingHero>
             shape: BoxShape.circle,
             border: Border.all(color: const Color(0x33FFFFFF)),
           ),
-          child: Icon(icon, color: Colors.white, size: 22),
+          child: IconlyIcon(icon, color: Colors.white, size: 22),
         ),
       ),
     );
@@ -648,7 +649,7 @@ class _MiniToggle extends StatelessWidget {
               onPlay(head);
             }
           },
-          icon: Icon(
+          icon: IconlyIcon(
             playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
             color: Colors.white,
           ),

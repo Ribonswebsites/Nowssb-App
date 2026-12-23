@@ -8,6 +8,7 @@
 /// Callers pass [onDeal]. This file does not import the product page.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -135,7 +136,7 @@ class _QuietCard extends StatelessWidget {
                   child: const Row(mainAxisSize: MainAxisSize.min, children: [
                     Text('Open', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF060C18), decoration: TextDecoration.none)),
                     SizedBox(width: 6),
-                    Icon(Icons.arrow_forward_rounded, size: 16, color: Color(0xFF060C18)),
+                    IconlyIcon(Icons.arrow_forward_rounded, size: 16, color: Color(0xFF060C18)),
                   ]),
                 ),
               ]),
@@ -203,7 +204,7 @@ class StoreSlashBanner extends StatelessWidget {
                     width: 46,
                     height: 46,
                     decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.arrow_forward_rounded, color: Colors.black),
+                    child: const IconlyIcon(Icons.arrow_forward_rounded, color: Colors.black),
                   ),
                 ]),
               ),

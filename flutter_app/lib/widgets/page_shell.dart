@@ -6,6 +6,7 @@
 /// which is the mistake the website's stylesheet is still paying for.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../theme/fashion_trending.dart';
 import '../data/fashion_bg_dim.dart';
 import 'dart:math' as math;
@@ -225,7 +226,7 @@ class _PageShellState extends State<PageShell> {
                                         ? Border.all(color: kLightLine)
                                         : null,
                                   ),
-                                  child: const Icon(Icons.arrow_back,
+                                  child: const IconlyIcon(Icons.arrow_back,
                                       size: 19, color: NwsbColors.ink),
                                 ),
                               ),
@@ -349,7 +350,7 @@ class _PageShellState extends State<PageShell> {
                                             child: const Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                Icon(Icons.storefront_outlined,
+                                                IconlyIcon(Icons.storefront_outlined,
                                                     size: 18,
                                                     color: Colors.white),
                                                 SizedBox(width: 6),
@@ -448,7 +449,7 @@ class DarkHead extends StatelessWidget {
             color: Colors.white,
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 20, color: NwsbColors.ink),
+          child: IconlyIcon(icon, size: 20, color: NwsbColors.ink),
         ),
         const SizedBox(width: 13),
         Expanded(
@@ -565,7 +566,7 @@ class WordRow extends StatelessWidget {
               ),
             ),
             trailing ??
-                const Icon(Icons.arrow_forward,
+                const IconlyIcon(Icons.arrow_forward,
                     size: 17, color: Color(0xB3FFFFFF)),
           ],
         ),

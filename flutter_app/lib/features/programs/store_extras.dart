@@ -4,6 +4,7 @@
 /// Every number comes from the server quote; nothing is priced on the phone.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -67,7 +68,7 @@ class ShareItemButtons extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: dense ? 9 : 14, vertical: dense ? 5 : 9),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), border: Border.all(color: fg.withValues(alpha: 0.35))),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(i, size: dense ? 13 : 16, color: fg),
+              IconlyIcon(i, size: dense ? 13 : 16, color: fg),
               const SizedBox(width: 5),
               Text(l, style: TextStyle(color: fg, fontSize: dense ? 11 : 13, fontWeight: FontWeight.w700)),
             ]),
@@ -321,7 +322,7 @@ class ShareChip extends StatelessWidget {
         width: 28,
         height: 28,
         decoration: BoxDecoration(color: const Color(0x99060C18), shape: BoxShape.circle, border: Border.all(color: const Color(0x40FFFFFF))),
-        child: const Icon(Icons.ios_share_rounded, size: 15, color: Colors.white),
+        child: const IconlyIcon(Icons.ios_share_rounded, size: 15, color: Colors.white),
       ),
     );
   }

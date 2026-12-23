@@ -4,6 +4,7 @@
 /// values and card order intentionally mirror the supplied dashboard file.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:nowssb/data/day_part.dart';
 import 'package:flutter/material.dart';
 
@@ -140,7 +141,7 @@ class _FocusCard extends StatelessWidget {
                         children: [
                           EditableLabel('neomorphic_dashboard.FocusCard', 'Play session', style: TextStyle(color: Color(0xFFF3F0FF), fontSize: 14, fontWeight: FontWeight.w600)),
                           SizedBox(width: 10),
-                          Icon(Icons.play_arrow_rounded, size: 17, color: Color(0xFFF3F0FF)),
+                          IconlyIcon(Icons.play_arrow_rounded, size: 17, color: Color(0xFFF3F0FF)),
                         ],
                       ),
                     ),
@@ -227,7 +228,7 @@ class _SectionHeader extends StatelessWidget {
               children: [
                 EditableLabel('neomorphic_dashboard.SectionHeader', 'View all', style: TextStyle(fontSize: 13, color: NmSuppliedDashboard._textMid)),
                 SizedBox(width: 4),
-                Icon(Icons.chevron_right, size: 16, color: NmSuppliedDashboard._textMid),
+                IconlyIcon(Icons.chevron_right, size: 16, color: NmSuppliedDashboard._textMid),
               ],
             ),
           ),
@@ -289,7 +290,7 @@ class _Metric extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: NwsbShadows.raisedXs),
-              child: Icon(icon, color: iconColor, size: 25),
+              child: IconlyIcon(icon, color: iconColor, size: 25),
             ),
             const SizedBox(height: 10),
             Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: NmSuppliedDashboard._textDark)),
@@ -345,7 +346,7 @@ class _UpNextRow extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: NwsbShadows.raisedXs),
-              child: Icon(icon, color: color, size: 21),
+              child: IconlyIcon(icon, color: color, size: 21),
             ),
             Container(width: 1, height: 32, margin: const EdgeInsets.symmetric(horizontal: 14), color: const Color(0x99D9D9D9)),
             Expanded(
@@ -361,7 +362,7 @@ class _UpNextRow extends StatelessWidget {
             if (status != null)
               Row(children: [Container(width: 16, height: 16, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFA8A8A8), width: 2))), const SizedBox(width: 6), Text(status!, style: const TextStyle(fontSize: 12.5, color: NmSuppliedDashboard._textMid))])
             else
-              const Icon(Icons.chevron_right, size: 18, color: Color(0xFFA8A8A8)),
+              const IconlyIcon(Icons.chevron_right, size: 18, color: Color(0xFFA8A8A8)),
           ],
         ),
         ),

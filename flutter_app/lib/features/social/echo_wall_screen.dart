@@ -1,3 +1,4 @@
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -72,7 +73,7 @@ class _EchoWallScreenState extends State<EchoWallScreen> {
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const EchoModerationScreen()),
               ),
-              icon: const Icon(Icons.shield_outlined),
+              icon: const IconlyIcon(Icons.shield_outlined),
             )
           : null,
       child: Column(
@@ -111,7 +112,7 @@ class _EchoWallScreenState extends State<EchoWallScreen> {
                     counterStyle: const TextStyle(color: NwsbColors.mist),
                     suffixIcon: IconButton(
                       onPressed: _pick,
-                      icon: Icon(Icons.image_outlined, color: _imageRef == null ? NwsbColors.mist : NwsbColors.gold),
+                      icon: IconlyIcon(Icons.image_outlined, color: _imageRef == null ? NwsbColors.mist : NwsbColors.gold),
                     ),
                   ),
                 ),

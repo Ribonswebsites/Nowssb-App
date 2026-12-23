@@ -3,6 +3,7 @@
 /// the guide "?", the bag and an outlined "All stores" pill.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../nowssb_ui/app_video_backdrop.dart';
@@ -33,7 +34,7 @@ class StoreOutlinePill extends StatelessWidget {
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 15, color: Colors.white),
+                  IconlyIcon(icon, size: 15, color: Colors.white),
                   const SizedBox(width: 6),
                 ],
                 Text(label,
@@ -118,7 +119,7 @@ class _SubHeader extends StatelessWidget {
                   child: const SizedBox(
                     width: 42,
                     height: 42,
-                    child: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                    child: IconlyIcon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
                   ),
                 ),
               ),

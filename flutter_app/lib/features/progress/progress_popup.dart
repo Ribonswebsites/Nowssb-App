@@ -1,6 +1,7 @@
 /// Top Progress pop-up, the top-bar progress icon and the progress panel.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -550,7 +551,7 @@ class _TileState extends State<_Tile> {
                 NwsbIcon(goalMark(item.kind), size: 20, color: item.complete ? NwsbColors.goldLight : Colors.white),
                 const SizedBox(width: 8),
                 Expanded(child: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _ink.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700))),
-                const Icon(Icons.chevron_right_rounded, size: 16, color: Color(0x80FFFFFF)),
+                const IconlyIcon(Icons.chevron_right_rounded, size: 16, color: Color(0x80FFFFFF)),
               ]),
               Row(children: [
                 Text('${item.done.clamp(0, item.total)}/${item.total}',
@@ -593,7 +594,7 @@ class _ViewAll extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text('View all', style: _ink.copyWith(color: Colors.black, fontSize: 11.5, fontWeight: FontWeight.w800)),
               const SizedBox(width: 2),
-              const Icon(Icons.chevron_right_rounded, size: 16, color: Colors.black),
+              const IconlyIcon(Icons.chevron_right_rounded, size: 16, color: Colors.black),
             ]),
           ),
         ),
@@ -668,7 +669,7 @@ class _TodayProgressButtonState extends State<TodayProgressButton> {
             count,
           ]),
           const SizedBox(width: 4),
-          Icon(Icons.chevron_right_rounded, size: 18, color: sub),
+          IconlyIcon(Icons.chevron_right_rounded, size: 18, color: sub),
         ]);
         final r = BorderRadius.circular(widget.compact ? 18 : 999);
         final pill = AnimatedContainer(

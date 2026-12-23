@@ -2,6 +2,7 @@
 /// and shortcuts. Every tile uses live catalogue data and opens a real page.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/content.dart';
@@ -278,7 +279,7 @@ class StoreContinueCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 28),
+            const IconlyIcon(Icons.play_circle_fill_rounded, color: Colors.white, size: 28),
           ]),
         ),
       ),
@@ -301,7 +302,7 @@ class StoreDashShortcuts extends StatelessWidget {
               radius: 14,
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(icon, color: Colors.white, size: 18),
+                IconlyIcon(icon, color: Colors.white, size: 18),
                 const SizedBox(height: 4),
                 Text(label,
                     maxLines: 1,

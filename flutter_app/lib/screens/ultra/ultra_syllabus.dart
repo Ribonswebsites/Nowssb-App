@@ -11,6 +11,7 @@
 /// Store bag-with-headphones image; no background video.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -224,7 +225,7 @@ class IGRound extends StatelessWidget {
                 color: solid ? Colors.white : Colors.white.withValues(alpha: 0.55),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.8)),
               ),
-              child: Icon(icon, size: size * 0.44, color: IG.ink),
+              child: IconlyIcon(icon, size: size * 0.44, color: IG.ink),
             ),
           ),
         ),
@@ -365,7 +366,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                           height: 40,
                           decoration: const BoxDecoration(
                               color: Colors.white, shape: BoxShape.circle),
-                          child: const Icon(Icons.filter_list_rounded,
+                          child: const IconlyIcon(Icons.filter_list_rounded,
                               size: 19, color: IG.ink),
                         ),
                       ),
@@ -480,7 +481,7 @@ class _TopicChip extends StatelessWidget {
             Text(label, style: igText(13, FontWeight.w400, color: IG.ink)),
             if (on) ...[
               const SizedBox(width: 6),
-              const Icon(Icons.close_rounded, size: 13, color: IG.muted),
+              const IconlyIcon(Icons.close_rounded, size: 13, color: IG.muted),
             ],
           ],
         ),
@@ -563,7 +564,7 @@ class _CourseCard extends StatelessWidget {
                           const Spacer(),
                           Row(
                             children: [
-                              const Icon(Icons.schedule_rounded,
+                              const IconlyIcon(Icons.schedule_rounded,
                                   size: 14, color: IG.ink2),
                               const SizedBox(width: 4),
                               Flexible(
@@ -611,7 +612,7 @@ class _CourseCard extends StatelessWidget {
                                 height: 40,
                                 decoration: const BoxDecoration(
                                     color: Colors.white, shape: BoxShape.circle),
-                                child: const Icon(Icons.north_east_rounded,
+                                child: const IconlyIcon(Icons.north_east_rounded,
                                     size: 18, color: IG.ink),
                               ),
                             ),
@@ -895,7 +896,7 @@ class _WordDeckState extends State<_WordDeck> {
                           style: igText(11.5, FontWeight.w700,
                               color: Colors.white)),
                       const SizedBox(width: 5),
-                      const Icon(Icons.filter_none_rounded,
+                      const IconlyIcon(Icons.filter_none_rounded,
                           size: 12, color: Colors.white),
                     ],
                   )),
@@ -1218,7 +1219,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                       borderRadius: BorderRadius.circular(2))),
               const SizedBox(height: 8),
               ListTile(
-                leading: const Icon(Icons.play_arrow_rounded, color: IG.ink),
+                leading: const IconlyIcon(Icons.play_arrow_rounded, color: IG.ink),
                 title: Text('Start this session',
                     style: igText(15, FontWeight.w400)),
                 onTap: () {
@@ -1227,7 +1228,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.grid_view_rounded, color: IG.ink),
+                leading: const IconlyIcon(Icons.grid_view_rounded, color: IG.ink),
                 title: Text('Open Sound Library',
                     style: igText(15, FontWeight.w400)),
                 onTap: () {
@@ -1456,7 +1457,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                   shape: BoxShape.circle,
                   border: Border.all(color: IG.ink2.withValues(alpha: 0.35)),
                 ),
-                child: Icon(
+                child: IconlyIcon(
                     playable
                         ? Icons.play_arrow_outlined
                         : Icons.menu_book_outlined,
@@ -1582,7 +1583,7 @@ class _ProgressCard extends StatelessWidget {
                                   shape: BoxShape.circle,
                                   border: Border.all(color: IG.stroke),
                                 ),
-                                child: const Icon(Icons.play_arrow_rounded,
+                                child: const IconlyIcon(Icons.play_arrow_rounded,
                                     size: 18, color: IG.ink),
                               ),
                             ),

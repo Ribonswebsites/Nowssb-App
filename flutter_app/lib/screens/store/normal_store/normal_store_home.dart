@@ -10,6 +10,7 @@
 ///     floating white pill bottom nav bar with sliding black active pill.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/cart_bag.dart';
@@ -244,7 +245,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                                     ),
                                                   ),
                                                   SizedBox(width: 2),
-                                                  Icon(
+                                                  IconlyIcon(
                                                     Icons.chevron_right_rounded,
                                                     size: 16,
                                                     color: kReelBlack,
@@ -436,7 +437,7 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  Icon(Icons.play_arrow_rounded,
+                                                  IconlyIcon(Icons.play_arrow_rounded,
                                                       size: 18,
                                                       color: kReelWhite),
                                                   SizedBox(width: 6),
@@ -1149,7 +1150,7 @@ class _FeaturedWordPurchaseCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                const Icon(
+                const IconlyIcon(
                   Icons.chevron_right_rounded,
                   color: kReelMuted,
                   size: 20,
@@ -1171,7 +1172,7 @@ class _FeaturedWordPurchaseCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.play_arrow_rounded,
+                      IconlyIcon(Icons.play_arrow_rounded,
                           size: 16, color: kReelWhite),
                       SizedBox(width: 4),
                       Text(

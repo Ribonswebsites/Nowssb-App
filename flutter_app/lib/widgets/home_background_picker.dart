@@ -3,6 +3,7 @@
 /// the waves. Tapping a tile applies it straight away and remembers it.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../data/app_haptics.dart';
@@ -189,7 +190,7 @@ class _BgTile extends StatelessWidget {
                             color: Color(0x99000000),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(badge, size: 12, color: Colors.white),
+                          child: IconlyIcon(badge, size: 12, color: Colors.white),
                         ),
                       ),
                       if (selected)
@@ -201,7 +202,7 @@ class _BgTile extends StatelessWidget {
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(Icons.check_rounded,
+                            child: IconlyIcon(Icons.check_rounded,
                                 size: 14, color: Colors.black),
                           ),
                         ),

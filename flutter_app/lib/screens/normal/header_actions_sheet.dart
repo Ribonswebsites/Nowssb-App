@@ -7,6 +7,7 @@
 /// Store, Player and Zen Plus.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'dart:ui' as ui;
 
@@ -240,7 +241,7 @@ class _SheetHead extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0x33FFFFFF)),
               ),
-              child: const Icon(Icons.close_rounded, size: 18, color: Colors.white),
+              child: const IconlyIcon(Icons.close_rounded, size: 18, color: Colors.white),
             ),
           ),
         ),

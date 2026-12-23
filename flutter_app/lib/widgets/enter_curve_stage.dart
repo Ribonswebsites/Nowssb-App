@@ -6,6 +6,7 @@
 /// centre. The promo tablet keeps the blonde in front of the same ring.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -407,7 +408,7 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
                     color: Color(0xFF14141C),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.storefront_outlined,
+                  child: const IconlyIcon(Icons.storefront_outlined,
                       size: 18, color: Color(0xFFE8D5A3)),
                 ),
                 const SizedBox(width: 10),
@@ -450,7 +451,7 @@ class _EnterCurveStageState extends State<EnterCurveStage> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.shopping_cart_outlined,
+                      IconlyIcon(Icons.shopping_cart_outlined,
                           size: 14, color: Color(0xFF1A1A2E)),
                       SizedBox(width: 6),
                       EditableLabel(

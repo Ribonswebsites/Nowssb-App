@@ -8,6 +8,7 @@
 /// filter appears here on its own.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../features/downloads/downloads_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -162,7 +163,7 @@ class _SearchField extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, size: 19, color: Color(0x99FFFFFF)),
+          const IconlyIcon(Icons.search, size: 19, color: Color(0x99FFFFFF)),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -184,7 +185,7 @@ class _SearchField extends StatelessWidget {
             GestureDetector(
               onTap: controller.clear,
               child:
-                  const Icon(Icons.close, size: 18, color: Color(0x99FFFFFF)),
+                  const IconlyIcon(Icons.close, size: 18, color: Color(0x99FFFFFF)),
             ),
         ],
       ),

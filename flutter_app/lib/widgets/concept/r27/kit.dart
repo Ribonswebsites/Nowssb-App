@@ -7,6 +7,7 @@
 /// Backgrounds are black (no purple). Imagery: text-free hour posters.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -388,6 +389,6 @@ class R27IconWell extends StatelessWidget {
         width: size,
         height: size,
         decoration: const BoxDecoration(color: r27LSurf, shape: BoxShape.circle, boxShadow: r27LNeu),
-        child: Icon(icon, size: size * .5, color: color),
+        child: IconlyIcon(icon, size: size * .5, color: color),
       );
 }

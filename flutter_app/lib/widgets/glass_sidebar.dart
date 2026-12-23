@@ -13,6 +13,7 @@
 /// tablets use it as the frame's sidebar / rail (tablet_frame.dart).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -516,7 +517,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
                   child: const SizedBox(
                     width: 34,
                     height: 34,
-                    child: Icon(Icons.more_horiz_rounded, color: GS.ink, size: 22),
+                    child: IconlyIcon(Icons.more_horiz_rounded, color: GS.ink, size: 22),
                   ),
                 ),
               ],
@@ -635,7 +636,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
                 height: 40,
                 child: Row(
                   children: [
-                    Icon(
+                    IconlyIcon(
                         GlassSidebarPrefs.instance.night
                             ? Icons.dark_mode_outlined
                             : Icons.light_mode_outlined,
@@ -710,7 +711,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: GS.line),
             ),
-            child: const Icon(Icons.search_rounded, color: GS.ink2, size: 20),
+            child: const IconlyIcon(Icons.search_rounded, color: GS.ink2, size: 20),
           ),
         ),
       ),
@@ -749,7 +750,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
           child: SizedBox(
             width: 44,
             height: 40,
-            child: Icon(
+            child: IconlyIcon(
                 night ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
                 color: GS.ink2,
                 size: 20),
@@ -777,7 +778,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
           child: SizedBox(
             width: 44,
             height: 36,
-            child: Icon(
+            child: IconlyIcon(
                 s.volume > 0.01
                     ? Icons.volume_up_outlined
                     : Icons.volume_off_outlined,
@@ -984,7 +985,7 @@ class _Chevron extends StatelessWidget {
               turns: expanded ? 0.5 : 0,
               duration: const Duration(milliseconds: 280),
               curve: Curves.easeOutCubic,
-              child: const Icon(Icons.chevron_right_rounded,
+              child: const IconlyIcon(Icons.chevron_right_rounded,
                   size: 20, color: GS.knobInk),
             ),
           ),
@@ -1050,7 +1051,7 @@ class _SearchField extends StatelessWidget {
         padding: const EdgeInsets.only(left: 14, right: 4),
         child: Row(
           children: [
-            const Icon(Icons.search_rounded, color: GS.ink2, size: 20),
+            const IconlyIcon(Icons.search_rounded, color: GS.ink2, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
@@ -1073,7 +1074,7 @@ class _SearchField extends StatelessWidget {
               child: const SizedBox(
                 width: 36,
                 height: 36,
-                child: Icon(Icons.tune_rounded, color: GS.muted, size: 18),
+                child: IconlyIcon(Icons.tune_rounded, color: GS.muted, size: 18),
               ),
             ),
           ],
@@ -1124,7 +1125,7 @@ class _MiniCircle extends StatelessWidget {
             width: 26,
             height: 26,
             decoration: const BoxDecoration(color: GS.field, shape: BoxShape.circle),
-            child: Icon(icon, size: 17, color: GS.ink2),
+            child: IconlyIcon(icon, size: 17, color: GS.ink2),
           ),
         ),
       );
@@ -1207,7 +1208,7 @@ class _Row extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 10, 0),
               child: Row(
                 children: [
-                  Icon(icon, size: 20, color: active ? GS.ink : GS.ink2),
+                  IconlyIcon(icon, size: 20, color: active ? GS.ink : GS.ink2),
                   const SizedBox(width: 16),
                   Expanded(
                     child: AnimatedDefaultTextStyle(
@@ -1286,7 +1287,7 @@ class _Tile extends StatelessWidget {
               offset: const Offset(0, 3)),
         ],
       ),
-      child: Icon(_tileIcons[i], color: Colors.white, size: size * 0.5),
+      child: IconlyIcon(_tileIcons[i], color: Colors.white, size: size * 0.5),
     );
   }
 }
@@ -1334,7 +1335,7 @@ class _PlaylistRow extends StatelessWidget {
                 ),
               ),
               if (now)
-                const Icon(Icons.equalizer_rounded, color: GS.green, size: 20),
+                const IconlyIcon(Icons.equalizer_rounded, color: GS.green, size: 20),
             ],
           ),
         ),
@@ -1474,7 +1475,7 @@ class _MiniPlayer extends StatelessWidget {
                         shape: BoxShape.circle,
                         boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 2))],
                       ),
-                      child: Icon(
+                      child: IconlyIcon(
                           s.active && s.playing
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,
@@ -1496,7 +1497,7 @@ class _MiniPlayer extends StatelessWidget {
                 child: SizedBox(
                   width: 28,
                   height: 28,
-                  child: Icon(
+                  child: IconlyIcon(
                       s.volume > 0.01
                           ? Icons.volume_up_outlined
                           : Icons.volume_off_outlined,
@@ -1513,7 +1514,7 @@ class _MiniPlayer extends StatelessWidget {
                 child: const SizedBox(
                   width: 28,
                   height: 28,
-                  child: Icon(Icons.queue_music_rounded, size: 19, color: GS.ink2),
+                  child: IconlyIcon(Icons.queue_music_rounded, size: 19, color: GS.ink2),
                 ),
               ),
             ],
@@ -1634,7 +1635,7 @@ class _RailTab extends StatelessWidget {
                 child: SizedBox(
                   width: 44,
                   height: 40,
-                  child: Icon(icon, size: 21, color: active ? GS.ink : GS.ink2),
+                  child: IconlyIcon(icon, size: 21, color: active ? GS.ink : GS.ink2),
                 ),
               ),
             ),

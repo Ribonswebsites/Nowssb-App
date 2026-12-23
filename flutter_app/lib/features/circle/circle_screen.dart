@@ -1,3 +1,4 @@
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:flutter/services.dart';
@@ -418,7 +419,7 @@ class _SummaryCard extends StatelessWidget {
         if (!signedOut) ...[
           const SizedBox(height: 12),
           Row(children: [
-            const Icon(Icons.account_balance_outlined, size: 15, color: Color(0xFF8A8D96)),
+            const IconlyIcon(Icons.account_balance_outlined, size: 15, color: Color(0xFF8A8D96)),
             const SizedBox(width: 6),
             Expanded(
               child: Text(detailsLine, style: const TextStyle(color: Color(0xFF5C5F66), fontSize: 12, height: 1.3)),
@@ -620,7 +621,7 @@ class _LevelPill extends StatelessWidget {
             width: 20,
             height: 20,
             decoration: BoxDecoration(color: _lavender, borderRadius: BorderRadius.circular(6)),
-            child: const Icon(Icons.favorite_rounded, size: 11, color: Colors.black),
+            child: const IconlyIcon(Icons.favorite_rounded, size: 11, color: Colors.black),
           ),
         ]),
       );
@@ -1380,7 +1381,7 @@ class _DashTile extends StatelessWidget {
                   width: 26,
                   height: 26,
                   decoration: const BoxDecoration(color: Color(0xFF2B2D33), shape: BoxShape.circle),
-                  child: Icon(icon, size: 15, color: Colors.white),
+                  child: IconlyIcon(icon, size: 15, color: Colors.white),
                 ),
                 const SizedBox(height: 6),
                 Padding(
@@ -1502,7 +1503,7 @@ class _RoundIcon extends StatelessWidget {
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
-            child: SizedBox(width: 42, height: 42, child: Icon(icon, color: _ink, size: 22)),
+            child: SizedBox(width: 42, height: 42, child: IconlyIcon(icon, color: _ink, size: 22)),
           ),
         ),
       );

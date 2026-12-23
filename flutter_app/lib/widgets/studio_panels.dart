@@ -2,6 +2,7 @@
 /// Profile photo and banner, campaign stills, working controls.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../data/practice_progress.dart';
@@ -117,7 +118,7 @@ class _PracticeCoursesPanelState extends State<PracticeCoursesPanel> {
                             color: Colors.white.withValues(alpha: 0.16),
                             border: Border.all(color: Colors.white30),
                           ),
-                          child: const Icon(Icons.notifications_none_rounded, color: Colors.white),
+                          child: const IconlyIcon(Icons.notifications_none_rounded, color: Colors.white),
                         ),
                       ),
                     ],
@@ -185,14 +186,14 @@ class _PracticeCoursesPanelState extends State<PracticeCoursesPanel> {
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
-                                    const Icon(Icons.schedule_rounded, color: Colors.white, size: 16),
+                                    const IconlyIcon(Icons.schedule_rounded, color: Colors.white, size: 16),
                                     const SizedBox(width: 4),
                                     Text(p.timeLabel, style: const TextStyle(color: Colors.white, fontSize: 13)),
                                     const SizedBox(width: 10),
-                                    const Icon(Icons.star_rounded, color: Color(0xFFFFD15C), size: 16),
+                                    const IconlyIcon(Icons.star_rounded, color: Color(0xFFFFD15C), size: 16),
                                     const EditableLabel('studio_panels.PracticeCoursesPanel', ' 4.7', style: TextStyle(color: Colors.white, fontSize: 13)),
                                     const SizedBox(width: 10),
-                                    const Icon(Icons.play_circle_outline, color: Colors.white, size: 16),
+                                    const IconlyIcon(Icons.play_circle_outline, color: Colors.white, size: 16),
                                     Text(' $done', style: const TextStyle(color: Colors.white, fontSize: 13)),
                                   ],
                                 ),
@@ -273,7 +274,7 @@ class _PracticeCoursesPanelState extends State<PracticeCoursesPanel> {
                               color: Colors.white.withValues(alpha: 0.08),
                               border: Border.all(color: Colors.white24),
                             ),
-                            child: const Icon(Icons.chevron_right, color: Colors.white),
+                            child: const IconlyIcon(Icons.chevron_right, color: Colors.white),
                           ),
                         ],
                       ),
@@ -285,7 +286,7 @@ class _PracticeCoursesPanelState extends State<PracticeCoursesPanel> {
   }
 
   static const _lower = [
-    ('assets/banners/course-bubble.jpg', 'From\nSound to\nStillness', '12h 24m    ★ 4.8    12'),
+    ('assets/banners/course-bubble.jpg', 'From\nSound to\nStillness', '12h 24m    4.8 rating    12'),
     ('assets/banners/course-cleo-a.jpg', 'Hear\nyourself', 'Completed path'),
     ('assets/banners/course-cleo-b.jpg', 'Let go', 'Still in practice'),
     ('assets/banners/course-cleo-a.jpg', 'Saved\nwords', 'Kept for later'),

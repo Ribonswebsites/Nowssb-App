@@ -1,3 +1,4 @@
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
 
@@ -68,7 +69,7 @@ class EconomyPage extends StatelessWidget {
                           radius: 999,
                           padding: const EdgeInsets.all(10),
                           blur: true,
-                          child: const Icon(Icons.arrow_back, size: 18, color: Colors.white),
+                          child: const IconlyIcon(Icons.arrow_back, size: 18, color: Colors.white),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -191,10 +192,10 @@ class _GoodToKnowBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
         decoration: const BoxDecoration(color: Color(0xCC05070B), border: Border(top: BorderSide(color: Color(0x22FFFFFF)))),
         child: Row(children: [
-          const Icon(Icons.info_outline_rounded, size: 15, color: Color(0xB3FFFFFF)),
+          const IconlyIcon(Icons.info_outline_rounded, size: 15, color: Color(0xB3FFFFFF)),
           const SizedBox(width: 8),
           Expanded(child: Text('Good to know · $short', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 12))),
-          const Icon(Icons.chevron_right_rounded, size: 16, color: Color(0x8CFFFFFF)),
+          const IconlyIcon(Icons.chevron_right_rounded, size: 16, color: Color(0x8CFFFFFF)),
         ]),
       ),
     );

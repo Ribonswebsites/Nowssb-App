@@ -6,6 +6,7 @@
 /// editorial backdrop, the Store's real photography on every card, no video.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
@@ -81,7 +82,7 @@ class _TrendV2LibraryState extends State<TrendV2Library> {
                 padding: const EdgeInsets.fromLTRB(12, 10, 16, 4),
                 child: Row(children: [
                   if (!widget.embedded)
-                    IconButton(onPressed: widget.onBack, icon: const Icon(Icons.arrow_back_rounded, color: Colors.white))
+                    IconButton(onPressed: widget.onBack, icon: const IconlyIcon(Icons.arrow_back_rounded, color: Colors.white))
                   else
                     const SizedBox(width: 8),
                   Expanded(
@@ -89,7 +90,7 @@ class _TrendV2LibraryState extends State<TrendV2Library> {
                       const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Sound Library', style: T2.h1, maxLines: 1)),
                       const SizedBox(height: 4),
                       Row(children: [
-                        const Icon(Icons.graphic_eq_rounded, size: 14, color: Color(0xFFFF8A3D)),
+                        const IconlyIcon(Icons.graphic_eq_rounded, size: 14, color: Color(0xFFFF8A3D)),
                         const SizedBox(width: 4),
                         Flexible(child: Text('Shabdapathy · ${all.length} words', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ]),
@@ -205,7 +206,7 @@ Widget _playButton({Key? key, required VoidCallback onTap, double size = 44, boo
           shape: BoxShape.circle,
           border: light ? null : Border.all(color: const Color(0x4DFFFFFF)),
         ),
-        child: Icon(Icons.play_arrow_rounded, color: light ? Colors.black : Colors.white, size: size * 0.6),
+        child: IconlyIcon(Icons.play_arrow_rounded, color: light ? Colors.black : Colors.white, size: size * 0.6),
       ),
     );
 

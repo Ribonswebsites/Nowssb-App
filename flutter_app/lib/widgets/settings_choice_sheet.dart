@@ -3,6 +3,7 @@
 /// more than one option, so a tap opens a list instead of flipping the value.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import 'glass_list_card.dart';
@@ -65,7 +66,7 @@ Future<T?> showSettingsChoiceSheet<T>({
                   },
                   trailing: choice.value == current
                       ? const _CurrentPill()
-                      : const Icon(
+                      : const IconlyIcon(
                           Icons.arrow_forward_ios_rounded,
                           size: 14,
                           color: kNeutralMuted,
@@ -93,7 +94,7 @@ class _CurrentPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child:
-          const Icon(Icons.check_rounded, size: 16, color: Colors.white),
+          const IconlyIcon(Icons.check_rounded, size: 16, color: Colors.white),
     );
   }
 }

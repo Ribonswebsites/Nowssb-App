@@ -4,6 +4,7 @@
 /// Settings row. Persists toggles via SharedPreferences. No emoji.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'fashion_plus.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -780,7 +781,7 @@ class _SignOutDialog extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child:
-                          const Icon(Icons.logout_rounded, color: Colors.black),
+                          const IconlyIcon(Icons.logout_rounded, color: Colors.black),
                     ),
                     const SizedBox(height: 14),
                     const EditableLabel(
@@ -950,7 +951,7 @@ class _NavRow extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          Icon(icon,
+          IconlyIcon(icon,
               size: 22,
               color: danger ? const Color(0xD9F87171) : NwsbColors.gold),
           const SizedBox(width: 12),
@@ -982,7 +983,7 @@ class _NavRow extends StatelessWidget {
               ],
             ),
           ),
-          Icon(
+          IconlyIcon(
             Icons.chevron_right,
             size: 16,
             color: danger ? const Color(0x80F87171) : const Color(0x55FFFFFF),
@@ -1019,7 +1020,7 @@ class _ToggleRow extends StatelessWidget {
       },
       child: Row(
         children: [
-          Icon(icon, size: 22, color: NwsbColors.gold),
+          IconlyIcon(icon, size: 22, color: NwsbColors.gold),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -1083,7 +1084,7 @@ class _PillRow extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          Icon(icon, size: 22, color: NwsbColors.gold),
+          IconlyIcon(icon, size: 22, color: NwsbColors.gold),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

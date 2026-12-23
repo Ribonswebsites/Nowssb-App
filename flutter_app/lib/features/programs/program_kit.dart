@@ -4,6 +4,7 @@
 /// orbs), and the disclaimer each program must show on every screen.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -304,7 +305,7 @@ class _ProgramTabsBlockState extends State<ProgramTabsBlock> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(color: i == _tab ? kEarnInk : Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
                           ),
-                          Icon(Icons.arrow_forward_ios_rounded, size: 13, color: i == _tab ? kEarnInk : kEarnMuted),
+                          IconlyIcon(Icons.arrow_forward_ios_rounded, size: 13, color: i == _tab ? kEarnInk : kEarnMuted),
                         ]),
                       ),
                     ),
@@ -929,7 +930,7 @@ class ProgramLink extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
         onTap: () => openProgram(context, page()),
         child: PCard(children: [
-          PRow(title: title, sub: sub, mark: mark, trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 13, color: kEarnMuted)),
+          PRow(title: title, sub: sub, mark: mark, trailing: const IconlyIcon(Icons.arrow_forward_ios_rounded, size: 13, color: kEarnMuted)),
         ]),
       );
 }

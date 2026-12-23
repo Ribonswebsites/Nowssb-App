@@ -17,6 +17,7 @@
 ///    black rows, a white pill on the current one).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -187,7 +188,7 @@ class AccountBackButton extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
-          child: const Icon(Icons.arrow_back_rounded, size: 19, color: NwsbColors.ink),
+          child: const IconlyIcon(Icons.arrow_back_rounded, size: 19, color: NwsbColors.ink),
         ),
       ),
     );
@@ -233,7 +234,7 @@ class TileBadge extends StatelessWidget {
         height: 38,
         alignment: Alignment.center,
         decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: child ?? Icon(icon, size: 18, color: NwsbColors.ink),
+        child: child ?? IconlyIcon(icon, size: 18, color: NwsbColors.ink),
       );
     }
     return Container(
@@ -245,7 +246,7 @@ class TileBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0x1FFFFFFF)),
       ),
-      child: child ?? Icon(icon, size: 18, color: color),
+      child: child ?? IconlyIcon(icon, size: 18, color: color),
     );
   }
 }
@@ -358,7 +359,7 @@ class FieldError extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Padding(
           padding: EdgeInsets.only(top: 1),
-          child: Icon(Icons.error_outline_rounded, size: 14, color: AccountColors.error),
+          child: IconlyIcon(Icons.error_outline_rounded, size: 14, color: AccountColors.error),
         ),
         const SizedBox(width: 6),
         Expanded(child: Text(text, style: const TextStyle(color: AccountColors.error, fontSize: 12, height: 1.35))),
@@ -424,7 +425,7 @@ class TileInput extends StatelessWidget {
 }
 
 /// The arrow a tappable [GlassTile] ends with.
-const tileArrow = Icon(Icons.arrow_forward_ios_rounded, size: 14, color: kGlassMuted);
+const tileArrow = IconlyIcon(Icons.arrow_forward_ios_rounded, size: 14, color: kGlassMuted);
 
 /// The white pill that marks the current choice in a Settings sheet.
 class CurrentPill extends StatelessWidget {
@@ -434,7 +435,7 @@ class CurrentPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-      child: const Icon(Icons.check_rounded, size: 16, color: Color(0xFF0B0B10)),
+      child: const IconlyIcon(Icons.check_rounded, size: 16, color: Color(0xFF0B0B10)),
     );
   }
 }
@@ -475,7 +476,7 @@ class PrimaryBar extends StatelessWidget {
               ),
               if (!busy) ...[
                 const SizedBox(width: 14),
-                Icon(Icons.arrow_forward_rounded, size: 17, color: ink),
+                IconlyIcon(Icons.arrow_forward_rounded, size: 17, color: ink),
               ],
             ]),
           ),
@@ -534,7 +535,7 @@ class GlassChoice extends StatelessWidget {
           border: Border.all(color: selected ? Colors.white : const Color(0x1FFFFFFF)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 16, color: ink), const SizedBox(width: 6)],
+          if (icon != null) ...[IconlyIcon(icon, size: 16, color: ink), const SizedBox(width: 6)],
           Text(label, style: TextStyle(color: ink, fontWeight: FontWeight.w700, fontSize: 13.5)),
         ]),
       ),
@@ -550,7 +551,7 @@ class FlagBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return TileBadge(
       child: country == null
-          ? Icon(Icons.public_rounded, size: 18, color: WhiteCircleBadges.of(context) ? NwsbColors.ink : Colors.white)
+          ? IconlyIcon(Icons.public_rounded, size: 18, color: WhiteCircleBadges.of(context) ? NwsbColors.ink : Colors.white)
           : Text(country!.flag, style: const TextStyle(fontSize: 18)),
     );
   }
@@ -661,7 +662,7 @@ void showAccountToast(BuildContext context, String text) {
     margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: AccountColors.hairline)),
     content: Row(children: [
-      const Icon(Icons.check_rounded, size: 18, color: Colors.white),
+      const IconlyIcon(Icons.check_rounded, size: 18, color: Colors.white),
       const SizedBox(width: 10),
       Expanded(child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600))),
     ]),

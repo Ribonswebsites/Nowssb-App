@@ -9,6 +9,7 @@
 /// [UltraDetailFrame] (the dark sheet) stays for other detail pages.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -227,7 +228,7 @@ class _Circle extends StatelessWidget {
                           : Border.all(color: border!, width: 1.2),
                     ),
                     alignment: Alignment.center,
-                    child: Icon(icon, size: size * 0.44, color: ink),
+                    child: IconlyIcon(icon, size: size * 0.44, color: ink),
                   ),
                 ),
                 if (badge > 0)
@@ -291,7 +292,7 @@ class _Header extends StatelessWidget {
                     border: Border.all(color: _W.outline, width: 1.2),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: const IconlyIcon(
                     Icons.arrow_back_rounded,
                     size: 20,
                     color: U.ink,
@@ -498,7 +499,7 @@ class _Hero extends StatelessWidget {
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Icon(
+                                              IconlyIcon(
                                                 ch.$1,
                                                 size: 14,
                                                 color: const Color(0xFFE2B33C),
@@ -612,7 +613,7 @@ class _GlassChip extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Icon(
+                child: const IconlyIcon(
                   Icons.graphic_eq_rounded,
                   size: 20,
                   color: U.ink,
@@ -874,7 +875,7 @@ class _BlackCard extends StatelessWidget {
                         ),
                       ),
                       alignment: Alignment.center,
-                      child: Icon(icon, size: 20, color: Colors.white),
+                      child: IconlyIcon(icon, size: 20, color: Colors.white),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

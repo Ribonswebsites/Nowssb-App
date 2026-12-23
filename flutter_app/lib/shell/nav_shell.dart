@@ -1,5 +1,6 @@
 /// The bottom nav — #ig-bottomnav. Five destinations, the active one gold.
 library;
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../screens/ultra/ultra_home.dart';
 import '../screens/ultra/ultra_kit.dart' show ultraSimpleOn;
 import '../screens/ultra/ultra_nav.dart';
@@ -764,7 +765,7 @@ class _NavSlot extends StatelessWidget {
               width: 28,
               height: 28,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Icon(Icons.circle_outlined, size: 22, color: color),
+              errorBuilder: (_, __, ___) => IconlyIcon(Icons.circle_outlined, size: 22, color: color),
               slot: 'nav_shell.NavShell',
             )
           else
@@ -773,7 +774,7 @@ class _NavSlot extends StatelessWidget {
               width: 28,
               height: 28,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Icon(Icons.circle_outlined, size: 22, color: color),
+              errorBuilder: (_, __, ___) => IconlyIcon(Icons.circle_outlined, size: 22, color: color),
             ),
           const SizedBox(height: 3),
           Text(

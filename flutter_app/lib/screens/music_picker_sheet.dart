@@ -1,5 +1,6 @@
 // The Player's sound picker: what plays softly under the teacher's voice.
 // Black and white glass cards; tapping one plays it right away and keeps it.
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
@@ -252,7 +253,7 @@ class _BedCard extends StatelessWidget {
                     width: 22,
                     height: 22,
                     decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, size: 15, color: Colors.black),
+                    child: const IconlyIcon(Icons.check_rounded, size: 15, color: Colors.black),
                   ),
                 ),
               ),
@@ -269,7 +270,7 @@ class _BedCard extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(color: const Color(0x40FFFFFF)),
                         ),
-                        child: const Icon(Icons.play_arrow_rounded, size: 18, color: Colors.white),
+                        child: const IconlyIcon(Icons.play_arrow_rounded, size: 18, color: Colors.white),
                       ),
               ),
             ]),

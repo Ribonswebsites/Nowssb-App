@@ -1,5 +1,6 @@
 /// Full Cart, Wishlist and Checkout pages opened from the Store bag sheets.
 library;
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../ultra/ultra_bag.dart';
 import '../ultra/ultra_kit.dart';
 
@@ -715,7 +716,7 @@ class _CheckoutCircleAction extends StatelessWidget {
               border: Border.all(color: const Color(0x26FFFFFF)),
             ),
             alignment: Alignment.center,
-            child: Icon(icon, color: Colors.white, size: 20),
+            child: IconlyIcon(icon, color: Colors.white, size: 20),
           ),
         ),
       ),
@@ -745,7 +746,7 @@ class _CheckoutStoresPill extends StatelessWidget {
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.storefront_outlined, color: Colors.white, size: 16),
+              IconlyIcon(Icons.storefront_outlined, color: Colors.white, size: 16),
               SizedBox(width: 6),
               Text(
                 'Stores',
@@ -976,7 +977,7 @@ class _CheckoutOfferStrip extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(
+                child: const IconlyIcon(
                   Icons.card_giftcard_rounded,
                   size: 16,
                   color: Color(0xFF7CC0FF),
@@ -993,7 +994,7 @@ class _CheckoutOfferStrip extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(
+              const IconlyIcon(
                 Icons.chevron_right_rounded,
                 size: 20,
                 color: Color(0x99FFFFFF),
@@ -1022,7 +1023,7 @@ class _CheckoutConfirmedCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.check_circle_rounded, color: Color(0xFF81C784), size: 22),
+          const IconlyIcon(Icons.check_circle_rounded, color: Color(0xFF81C784), size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -1148,7 +1149,7 @@ class _CheckoutSummary extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
+            IconlyIcon(
               toPay == 0 ? Icons.check_circle_rounded : Icons.shopping_bag_outlined,
               size: 18,
               color: toPay == 0 ? const Color(0xFFA5D6A7) : const Color(0xFFD9B675),
@@ -1265,7 +1266,7 @@ class _CheckoutRow extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: const Icon(
+              child: const IconlyIcon(
                 Icons.verified_outlined,
                 size: 15,
                 color: Color(0xB3FFFFFF),
@@ -1296,7 +1297,7 @@ class _BuyOnPlayPill extends StatelessWidget {
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.shop_rounded, size: 14, color: NwsbColors.ink),
+              IconlyIcon(Icons.shop_rounded, size: 14, color: NwsbColors.ink),
               SizedBox(width: 5),
               EditableLabel('cart_pages.BuyOnPlayPill',
                 'Buy now',

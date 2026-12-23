@@ -6,6 +6,7 @@
 /// and a contents row.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -538,7 +539,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
               ),
               clipBehavior: Clip.antiAlias,
               child: open
-                  ? const Icon(Icons.file_upload_outlined, color: Colors.white)
+                  ? const IconlyIcon(Icons.file_upload_outlined, color: Colors.white)
                   : (cover.isEmpty
                       ? const SizedBox.shrink()
                       : NwsbImage(url: cover, slot: 'reader_book.ReaderBookScreen')),
@@ -569,7 +570,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Color(0x59FFFFFF), size: 18),
+            const IconlyIcon(Icons.chevron_right, color: Color(0x59FFFFFF), size: 18),
           ],
         ),
       ),
@@ -613,7 +614,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                   if (_isMeaning)
                     _iconBtn(
                       onTap: () => setState(() => _toc = true),
-                      child: const Icon(Icons.menu_book_outlined,
+                      child: const IconlyIcon(Icons.menu_book_outlined,
                           size: 19, color: Colors.white),
                     )
                   else ...[
@@ -627,7 +628,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                     ),
                     _iconBtn(
                       onTap: () => setState(() => _tools = true),
-                      child: const Icon(Icons.more_vert,
+                      child: const IconlyIcon(Icons.more_vert,
                           size: 20, color: Colors.white),
                     ),
                   ],
@@ -763,10 +764,8 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                       color: _pageFg.withValues(alpha: 0.4)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: EditableLabel('reader_book.ReaderBookScreen', '✦',
-                        style: TextStyle(
-                            fontSize: 11,
-                            color: _pageFg.withValues(alpha: 0.4))),
+                    child: NowssbIcon('sparkle',
+                        size: 11, color: _pageFg.withValues(alpha: 0.4)),
                   ),
                   Container(
                       width: 54,
@@ -793,7 +792,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 6),
                 child: Column(
                   children: [
-                    Icon(Icons.lock_rounded, color: _pageFg.withValues(alpha: 0.6)),
+                    IconlyIcon(Icons.lock_rounded, color: _pageFg.withValues(alpha: 0.6)),
                     const SizedBox(height: 10),
                     EditableLabel('reader_book.ReaderBookScreen',
                       'This meaning is locked. Buy it once, or read every meaning with Frequency or Frequency X.',
@@ -1005,7 +1004,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                       : 'Swipe highlight off');
                   _haptic(20);
                 },
-                icon: Icon(Icons.highlight_alt,
+                icon: IconlyIcon(Icons.highlight_alt,
                     size: 15,
                     color: _swipeOn
                         ? NwsbColors.goldLight
@@ -1043,7 +1042,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (left)
-              const Icon(Icons.chevron_left,
+              const IconlyIcon(Icons.chevron_left,
                   size: 15, color: Color(0xD9FFFFFF)),
             EditableLabel('reader_book.ReaderBookScreen', label,
                 style: TextStyle(
@@ -1052,7 +1051,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600)),
             if (!left)
-              const Icon(Icons.chevron_right,
+              const IconlyIcon(Icons.chevron_right,
                   size: 15, color: Color(0xD9FFFFFF)),
           ],
         ),
@@ -1080,7 +1079,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
   Widget _chev(bool left, bool off) {
     return IconButton(
       onPressed: off ? null : () => _go(left ? -1 : 1),
-      icon: Icon(
+      icon: IconlyIcon(
         left ? Icons.chevron_left : Icons.chevron_right,
         color: off ? const Color(0x2EFFFFFF) : const Color(0x73FFFFFF),
         size: 20,
@@ -1102,7 +1101,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
         children: [
           TextButton.icon(
             onPressed: onBack,
-            icon: const Icon(Icons.chevron_left, color: Colors.white, size: 19),
+            icon: const IconlyIcon(Icons.chevron_left, color: Colors.white, size: 19),
             label: Text(backLabel,
                 style: const TextStyle(
                     color: Colors.white,
@@ -1171,7 +1170,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
             cell(
               onTap: () => setState(() => _notepad = true),
               child:
-                  const Icon(Icons.notes, color: Color(0xD1FFFFFF), size: 19),
+                  const IconlyIcon(Icons.notes, color: Color(0xD1FFFFFF), size: 19),
             ),
             cell(
               key: const Key('rd-rail-settings'),
@@ -1182,18 +1181,18 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
             ),
             cell(
               onTap: () => _store.setPref(theme: 'light'),
-              child: const Icon(Icons.wb_sunny_outlined,
+              child: const IconlyIcon(Icons.wb_sunny_outlined,
                   color: Color(0xD1FFFFFF), size: 19),
             ),
             cell(
               onTap: () => _store.setPref(theme: 'black'),
-              child: const Icon(Icons.dark_mode_outlined,
+              child: const IconlyIcon(Icons.dark_mode_outlined,
                   color: Color(0xD1FFFFFF), size: 19),
             ),
             cell(
               key: const Key('rd-rail-tools'),
               onTap: () => setState(() => _tools = true),
-              child: const Icon(Icons.highlight_alt,
+              child: const IconlyIcon(Icons.highlight_alt,
                   color: Color(0xD1FFFFFF), size: 19),
             ),
             cell(
@@ -1207,7 +1206,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                     : 'Full screen off');
                 _haptic(18);
               },
-              child: Icon(
+              child: IconlyIcon(
                 _immersive ? Icons.fullscreen_exit : Icons.fullscreen,
                 color: const Color(0xD1FFFFFF),
                 size: 19,
@@ -1254,7 +1253,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                   offset: Offset(0, 8)),
             ],
           ),
-          child: const Icon(Icons.edit, color: Colors.white, size: 18),
+          child: const IconlyIcon(Icons.edit, color: Colors.white, size: 18),
         ),
       ),
     );
@@ -1402,8 +1401,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
               'Brightness',
               Row(
                 children: [
-                  const EditableLabel('reader_book.ReaderBookScreen', '☀',
-                      style: TextStyle(fontSize: 11, color: Color(0x80FFFFFF))),
+                  const NowssbIcon('sun', size: 13, color: Color(0x80FFFFFF)),
                   Expanded(
                     child: Slider(
                       value: p.bright.toDouble(),
@@ -1413,8 +1411,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                       onChanged: (v) => _store.setPref(bright: v.round()),
                     ),
                   ),
-                  const EditableLabel('reader_book.ReaderBookScreen', '☀',
-                      style: TextStyle(fontSize: 15, color: Color(0xCCFFFFFF))),
+                  const NowssbIcon('sun', size: 17, color: Color(0xCCFFFFFF)),
                 ],
               ),
             ),
@@ -1503,7 +1500,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                               _remind = false;
                               _web = false;
                             }),
-                    icon: const Icon(Icons.close, color: Colors.white),
+                    icon: const IconlyIcon(Icons.close, color: Colors.white),
                   ),
                 ],
               ),
@@ -1587,7 +1584,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
           ),
           child: Column(
             children: [
-              Icon(ic, color: Colors.white, size: 20),
+              IconlyIcon(ic, color: Colors.white, size: 20),
               const SizedBox(height: 8),
               EditableLabel('reader_book.ReaderBookScreen', label,
                   textAlign: TextAlign.center,
@@ -1709,7 +1706,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
           ),
           IconButton(
             onPressed: onDrop,
-            icon: const Icon(Icons.close, color: Color(0x99FFFFFF), size: 16),
+            icon: const IconlyIcon(Icons.close, color: Color(0x99FFFFFF), size: 16),
           ),
         ],
       ),
@@ -1749,7 +1746,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                   GestureDetector(
                     onTap: () => setState(() => _noteOn = ''),
                     child:
-                        const Icon(Icons.close, color: Colors.white, size: 16),
+                        const IconlyIcon(Icons.close, color: Colors.white, size: 16),
                   ),
                 ],
               ),
@@ -1886,13 +1883,13 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                     ),
                     IconButton(
                       onPressed: () => _openWeb('search', r.t),
-                      icon: const Icon(Icons.search,
+                      icon: const IconlyIcon(Icons.search,
                           color: Color(0x99FFFFFF), size: 16),
                     ),
                     IconButton(
                       onPressed: () =>
                           _store.drop(_bookKey, r.page, r.kind, r.i),
-                      icon: const Icon(Icons.close,
+                      icon: const IconlyIcon(Icons.close,
                           color: Color(0x99FFFFFF), size: 16),
                     ),
                   ],
@@ -1918,7 +1915,7 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(ic, size: 14, color: Colors.white),
+            IconlyIcon(ic, size: 14, color: Colors.white),
             const SizedBox(width: 6),
             EditableLabel('reader_book.ReaderBookScreen', label,
                 style: const TextStyle(color: Colors.white, fontSize: 11.5)),

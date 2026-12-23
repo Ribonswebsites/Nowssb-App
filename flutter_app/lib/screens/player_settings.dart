@@ -1,6 +1,7 @@
 /// Native counterpart of the AURA `player-settings.html` settings page.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../widgets/glass_list_card.dart';
 import 'package:flutter/material.dart';
 
@@ -78,7 +79,7 @@ class _PlayerSettingsScreenState extends State<PlayerSettingsScreen> {
                       style: const TextStyle(
                           color: kNeutralInk, letterSpacing: .8)),
                   trailing: option.toLowerCase() == current.toLowerCase()
-                      ? const Icon(Icons.check, color: kNeutralPill)
+                      ? const IconlyIcon(Icons.check, color: kNeutralPill)
                       : null,
                   onTap: () {
                     onPick(option);

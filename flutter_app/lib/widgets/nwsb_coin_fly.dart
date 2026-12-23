@@ -5,6 +5,7 @@
 /// animation.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -295,7 +296,7 @@ class CoinWalletPill extends StatelessWidget {
               borderRadius: BorderRadius.circular(13),
               boxShadow: [BoxShadow(color: const Color(0xFFE4C56A).withValues(alpha: 0.2 + 0.4 * punch), blurRadius: 12)],
             ),
-            child: const Icon(Icons.account_balance_wallet_rounded, color: Color(0xFF0B0B10), size: 22),
+            child: const IconlyIcon(Icons.account_balance_wallet_rounded, color: Color(0xFF0B0B10), size: 22),
           ),
         ),
       ]),

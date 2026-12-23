@@ -10,6 +10,7 @@
 /// and carries on 5 s after the finger lifts.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
@@ -523,7 +524,7 @@ class _EssentialCard extends StatelessWidget {
                                   color: Colors.white,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600))),
-                      const Icon(Icons.arrow_forward_rounded,
+                      const IconlyIcon(Icons.arrow_forward_rounded,
                           color: Colors.white, size: 18)
                     ]),
                   )),

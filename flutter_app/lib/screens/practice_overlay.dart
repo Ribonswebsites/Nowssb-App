@@ -6,6 +6,7 @@
 /// cards stay dark so the video orb can blend.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
@@ -1355,7 +1356,7 @@ class _BlackTab extends StatelessWidget {
                 child: const SizedBox(
                   width: 36,
                   height: 36,
-                  child: Icon(Icons.close, color: Color(0xCCFFFFFF), size: 20),
+                  child: IconlyIcon(Icons.close, color: Color(0xCCFFFFFF), size: 20),
                 ),
               ),
             ],
@@ -1644,7 +1645,7 @@ class _PlainCircle extends StatelessWidget {
                   height: 30,
                   child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
                 )
-              : const Icon(Icons.mic_none_rounded, color: Colors.white, size: 40),
+              : const IconlyIcon(Icons.mic_none_rounded, color: Colors.white, size: 40),
     );
   }
 }

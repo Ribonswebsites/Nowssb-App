@@ -7,6 +7,7 @@
 /// real photography (never a text poster); no video; no platform names.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/cart_bag.dart';
@@ -83,7 +84,7 @@ class _TrendV2StoreState extends State<TrendV2Store> {
                         const Text('Store', style: T2.h1, maxLines: 1, overflow: TextOverflow.ellipsis),
                         const SizedBox(height: 4),
                         Row(children: [
-                          const Icon(Icons.storefront_outlined, size: 14, color: Color(0xFFFF8A3D)),
+                          const IconlyIcon(Icons.storefront_outlined, size: 14, color: Color(0xFFFF8A3D)),
                           const SizedBox(width: 4),
                           Flexible(child: Text('${all.length} words', style: T2.body, maxLines: 1, overflow: TextOverflow.ellipsis)),
                         ]),
@@ -263,7 +264,7 @@ class _Drop extends StatelessWidget {
                             width: 42,
                             height: 42,
                             decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                            child: const Icon(Icons.arrow_outward_rounded, color: Colors.black, size: 20),
+                            child: const IconlyIcon(Icons.arrow_outward_rounded, color: Colors.black, size: 20),
                           ),
                         ),
                       ]),
@@ -375,9 +376,9 @@ class _Gateway extends StatelessWidget {
         onTap: onTap,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(icon, color: Colors.white, size: 22),
+            IconlyIcon(icon, color: Colors.white, size: 22),
             const Spacer(),
-            const Icon(Icons.arrow_outward_rounded, color: T2.sub, size: 18),
+            const IconlyIcon(Icons.arrow_outward_rounded, color: T2.sub, size: 18),
           ]),
           const SizedBox(height: 26),
           Text(title, style: T2.title, maxLines: 1, overflow: TextOverflow.ellipsis),

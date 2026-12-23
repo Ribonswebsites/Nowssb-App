@@ -4,6 +4,7 @@
 /// storeban
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import '../../media/golden_breath.dart';
 import 'zen_glass_tile.dart';
@@ -88,8 +89,8 @@ class _TilesRail extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.chevron_left, size: 15, color: NwsbColors.goldLight),
-        const Icon(Icons.chevron_left, size: 15, color: NwsbColors.goldLight),
+        const IconlyIcon(Icons.chevron_left, size: 15, color: NwsbColors.goldLight),
+        const IconlyIcon(Icons.chevron_left, size: 15, color: NwsbColors.goldLight),
         const SizedBox(width: 6),
         const Flexible(
           child: EditableLabel('sections_mid.TilesRail',

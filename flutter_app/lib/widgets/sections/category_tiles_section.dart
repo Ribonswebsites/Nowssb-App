@@ -5,6 +5,7 @@
 /// everything else is a tile. Empty config falls back to NowssB defaults.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../admin/template/editable.dart';
@@ -499,7 +500,7 @@ class _IconFace extends StatelessWidget {
     if (mark != null) {
       return NwsbIcon(mark, size: size * 0.85, color: color, strokeWidth: 1.5);
     }
-    return Icon(
+    return IconlyIcon(
       _materialFallback(item.icon),
       size: size * 0.8,
       color: color,
@@ -593,7 +594,7 @@ class SectionFilterChips extends StatelessWidget {
                   ),
                   if (dropdown) ...[
                     const SizedBox(width: 2),
-                    Icon(
+                    IconlyIcon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 16,
                       color: selected

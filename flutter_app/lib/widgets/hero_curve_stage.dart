@@ -5,6 +5,7 @@
 /// Fashion (below the greeting, in glass).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'dart:math' as math;
@@ -629,7 +630,7 @@ class _HeroChrome extends StatelessWidget {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.apps_rounded,
+                          IconlyIcon(Icons.apps_rounded,
                               size: 16, color: Colors.white),
                           SizedBox(width: 6),
                           EditableLabel(

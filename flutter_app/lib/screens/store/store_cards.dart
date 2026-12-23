@@ -2,6 +2,7 @@
 /// `.rm-cat-banner`, ebook rows, and gold Signature tags.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
@@ -673,7 +674,7 @@ class StoreViewAllControl extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(
+              const IconlyIcon(
                 Icons.arrow_forward_rounded,
                 size: 14,
                 color: Color(0xFF060C18),
@@ -1607,7 +1608,7 @@ class StoreSearchBar extends StatelessWidget {
                 controller.clear();
                 onChanged('');
               },
-              icon: const Icon(Icons.close, size: 17, color: Color(0x99FFFFFF)),
+              icon: const IconlyIcon(Icons.close, size: 17, color: Color(0x99FFFFFF)),
             ),
           GestureDetector(
             onTap: onGo,
@@ -1733,7 +1734,7 @@ class StoreViewMoreTap extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Icon(Icons.expand_more_rounded, color: Colors.white),
+                  const IconlyIcon(Icons.expand_more_rounded, color: Colors.white),
                 ],
               ),
             ),

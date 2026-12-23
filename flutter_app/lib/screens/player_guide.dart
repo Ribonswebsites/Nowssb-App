@@ -6,6 +6,7 @@
 /// Begin pill as the website walkthrough.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -283,7 +284,7 @@ class _PlayerGuideScreenState extends State<PlayerGuideScreen> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
+                                        const IconlyIcon(
                                           Icons.arrow_forward_rounded,
                                           size: 15,
                                           color: Colors.white,
@@ -425,7 +426,7 @@ class _PlayerGuideScreenState extends State<PlayerGuideScreen> {
                           _NavCircle(
                             filled: false,
                             onTap: () => _go(_idx - 1),
-                            child: const Icon(
+                            child: const IconlyIcon(
                               Icons.arrow_back_rounded,
                               size: 18,
                               color: Colors.white,
@@ -457,7 +458,7 @@ class _PlayerGuideScreenState extends State<PlayerGuideScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: 8),
-                                      const Icon(
+                                      const IconlyIcon(
                                         Icons.arrow_forward_rounded,
                                         size: 14,
                                         color: _navy,
@@ -472,7 +473,7 @@ class _PlayerGuideScreenState extends State<PlayerGuideScreen> {
                           _NavCircle(
                             filled: true,
                             onTap: () => _go(_idx + 1),
-                            child: const Icon(
+                            child: const IconlyIcon(
                               Icons.arrow_forward_rounded,
                               size: 18,
                               color: Color(0xFF0A0F1E),

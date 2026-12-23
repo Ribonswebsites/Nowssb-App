@@ -1,6 +1,7 @@
 /// Full notifications manage page — `#sub-notifications` / part064 `render()`.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../widgets/glass_list_card.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -269,7 +270,7 @@ class _FeedList extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Icon(Icons.chevron_right, size: 18, color: kNeutralPill),
+                    const IconlyIcon(Icons.chevron_right, size: 18, color: kNeutralPill),
                   ],
                 ),
               ),

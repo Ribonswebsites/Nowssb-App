@@ -4,6 +4,7 @@
 /// {slot} Sounds", Skip + Begin. Begin reveals the Now Playing player.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -182,7 +183,7 @@ class _PlayerIntroScreenState extends State<PlayerIntroScreen> {
                               border:
                                   Border.all(color: const Color(0x2EFFFFFF)),
                             ),
-                            child: const Icon(Icons.more_vert,
+                            child: const IconlyIcon(Icons.more_vert,
                                 color: Color(0xB3FFFFFF), size: 18),
                           ),
                         )
@@ -271,7 +272,7 @@ class _PlayerIntroScreenState extends State<PlayerIntroScreen> {
                                   ),
                                 ),
                                 SizedBox(width: 10),
-                                Icon(Icons.arrow_forward_rounded,
+                                IconlyIcon(Icons.arrow_forward_rounded,
                                     size: 16, color: Color(0xFF060C18)),
                               ],
                             ),

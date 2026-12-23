@@ -6,6 +6,7 @@
 /// admins see everything.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
@@ -163,7 +164,7 @@ class _LockSheet extends StatelessWidget {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.lock_rounded, color: NwsbColors.goldLight, size: 18),
+                      IconlyIcon(Icons.lock_rounded, color: NwsbColors.goldLight, size: 18),
                       SizedBox(width: 8),
                       EditableLabel('content_lock.LockSheet',
                         'LOCKED',

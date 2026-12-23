@@ -3,6 +3,7 @@
 // each a tick or a cross with one plain line; a crossed row also shows the
 // teacher's word as a waveform with a white marker where it differed.
 // No numbers. Worked out in the scoring isolate, before the score animates.
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -160,7 +161,7 @@ class StageChecklistPage extends StatelessWidget {
                 key: const ValueKey('checklist-back'),
                 tooltip: 'Back to your score',
                 onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                icon: const IconlyIcon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
               ),
               Expanded(
                 child: Text(title,
@@ -220,7 +221,7 @@ class _CheckRow extends StatelessWidget {
               color: c.ok ? Colors.white : Colors.transparent,
               border: Border.all(color: Colors.white, width: 1.5),
             ),
-            child: Icon(c.ok ? Icons.check_rounded : Icons.close_rounded,
+            child: IconlyIcon(c.ok ? Icons.check_rounded : Icons.close_rounded,
                 size: 17, color: c.ok ? const Color(0xFF000000) : Colors.white),
           ),
           const SizedBox(width: 12),

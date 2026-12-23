@@ -4,6 +4,7 @@
 /// Free to enter. Odds, the draw, winners and reviews all come from the server.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../widgets/concept/r27/how_it_works.dart';
 import 'package:flutter/material.dart';
 
@@ -72,7 +73,7 @@ class _ErrorCard extends StatelessWidget {
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(
         children: [
-          const Icon(Icons.error_outline, color: Color(0xFFFF6B6B)),
+          const IconlyIcon(Icons.error_outline, color: Color(0xFFFF6B6B)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(text, style: const TextStyle(color: Colors.white, height: 1.4)),
@@ -453,7 +454,7 @@ class _ReviewSheetState extends State<_ReviewSheet> {
                     IconButton(
                       tooltip: '$i stars',
                       onPressed: () => setState(() => _stars = i),
-                      icon: Icon(i <= _stars ? Icons.star : Icons.star_border, color: NwsbColors.gold),
+                      icon: IconlyIcon(i <= _stars ? Icons.star : Icons.star_border, color: NwsbColors.gold),
                     ),
                 ],
               ),
@@ -578,7 +579,7 @@ class _LuckyDrawWinnersScreenState extends State<_LuckyDrawWinnersScreenBody> {
                 if ((w.review!.stars ?? 0) > 0)
                   Row(
                     children: [
-                      for (var i = 0; i < w.review!.stars!.clamp(0, 5); i++) const Icon(Icons.star, size: 16, color: NwsbColors.gold),
+                      for (var i = 0; i < w.review!.stars!.clamp(0, 5); i++) const IconlyIcon(Icons.star, size: 16, color: NwsbColors.gold),
                     ],
                   ),
                 Text('“${w.review!.text}”', style: const TextStyle(color: Colors.white, height: 1.4)),

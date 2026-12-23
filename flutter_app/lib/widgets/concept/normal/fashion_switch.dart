@@ -4,6 +4,7 @@
 /// slides the knob into it, then switches.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'surface.dart';
@@ -57,7 +58,7 @@ class _NFashionSwitchState extends State<NFashionSwitch> with SingleTickerProvid
                   left: 6 + (w - 84) * nudge, top: 6, width: 72, height: 72,
                   child: Container(decoration: BoxDecoration(shape: BoxShape.circle, color: _on ? const Color(0xFF14101E) : nBase,
                     boxShadow: const [BoxShadow(color: Colors.white, offset: Offset(-3, -3), blurRadius: 6), BoxShadow(color: Color(0x408E97B5), offset: Offset(3, 4), blurRadius: 8)]),
-                    child: Icon(_on ? Icons.nightlight_round : Icons.wb_sunny_outlined, color: _on ? const Color(0xFFE6C77A) : nInk, size: 26))),
+                    child: IconlyIcon(_on ? Icons.nightlight_round : Icons.wb_sunny_outlined, color: _on ? const Color(0xFFE6C77A) : nInk, size: 26))),
               ]);
             });
           })),

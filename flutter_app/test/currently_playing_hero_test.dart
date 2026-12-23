@@ -120,7 +120,7 @@ void main() {
     expect(
         find.descendant(of: toggle, matching: find.byType(AppThinkingLoader)),
         findsNothing);
-    expect(find.descendant(of: toggle, matching: find.byType(Icon)),
+    expect(find.descendant(of: toggle, matching: find.byWidgetPredicate((w) => w is Icon)),
         findsOneWidget);
   });
 

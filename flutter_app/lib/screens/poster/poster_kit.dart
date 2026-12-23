@@ -6,6 +6,7 @@
 /// (see BUILDER-HANDOFF → POSTER PAGES); no page copies another's layout.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -255,7 +256,7 @@ class RoundIcon extends StatelessWidget {
               color: const Color(0x1FFFFFFF),
               border: Border.all(color: const Color(0x33FFFFFF)),
             ),
-            child: Icon(icon, color: Colors.white, size: 20),
+            child: IconlyIcon(icon, color: Colors.white, size: 20),
           ),
         ),
       );
@@ -392,7 +393,7 @@ class GoldPill extends StatelessWidget {
               Flexible(
                 child: Text(label, style: gHello(color: dark ? kPGoldSoft : kPInk)),
               ),
-              if (arrow) ...[const SizedBox(width: 6), Icon(Icons.arrow_forward_rounded, size: 18, color: dark ? kPGoldSoft : kPInk)],
+              if (arrow) ...[const SizedBox(width: 6), IconlyIcon(Icons.arrow_forward_rounded, size: 18, color: dark ? kPGoldSoft : kPInk)],
             ]),
           ),
         ),
@@ -528,7 +529,7 @@ class PosterSearch extends StatelessWidget {
           child: ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (_, v, __) => Row(children: [
-              const Icon(Icons.search_rounded, color: kPGold),
+              const IconlyIcon(Icons.search_rounded, color: kPGold),
               const SizedBox(width: 16),
               Expanded(
                 child: Stack(alignment: AlignmentDirectional.centerStart, children: [

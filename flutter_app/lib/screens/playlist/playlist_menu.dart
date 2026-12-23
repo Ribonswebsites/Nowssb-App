@@ -3,6 +3,7 @@
 /// a nav list mapped to real NowssB destinations.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
@@ -144,7 +145,7 @@ class _Item extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
             child: Row(
               children: [
-                Icon(icon, color: Colors.white, size: 24),
+                IconlyIcon(icon, color: Colors.white, size: 24),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(

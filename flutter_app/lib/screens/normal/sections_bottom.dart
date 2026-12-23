@@ -12,6 +12,7 @@
 /// on each class say where.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'package:flutter/material.dart';
 
@@ -70,7 +71,7 @@ class NmConnect extends StatelessWidget {
                       url:
                           'https://media.nowssb.com/migrated-images/8ed93fdc651b43c3_file_00000000b84c7209ab496862cacd6a7f_kagsie.png',
                       fit: BoxFit.contain,
-                      fallback: Icon(Icons.people_outline,
+                      fallback: IconlyIcon(Icons.people_outline,
                           size: 24, color: NwsbColors.goldLight),
                           slot: 'normal_sections_bottom.NmConnect',
                     ),
@@ -223,7 +224,7 @@ class NmTrendShop extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0x26FFFFFF)),
                   ),
-                  child: const Icon(Icons.storefront_outlined,
+                  child: const IconlyIcon(Icons.storefront_outlined,
                       size: 19, color: NwsbColors.goldLight),
                 ),
                 const SizedBox(width: 14),
@@ -268,7 +269,7 @@ class NmTrendShop extends StatelessWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.shopping_cart_outlined,
+                      IconlyIcon(Icons.shopping_cart_outlined,
                           size: 15, color: NwsbColors.ink),
                       SizedBox(width: 7),
                       EditableLabel('normal_sections_bottom.NmTrendShop',
@@ -372,6 +373,6 @@ class _FashionCircle extends StatelessWidget {
   final double size;
   final IconData icon;
   @override
-  Widget build(BuildContext context) => Container(width: size, height: size, decoration: const BoxDecoration(color: Color(0xFFECEFF4), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x8CA3AABD), offset: Offset(6, 6), blurRadius: 12), BoxShadow(color: Color(0xE6FFFFFF), offset: Offset(-6, -6), blurRadius: 12)]), child: Icon(icon, size: size == 50 ? 24 : 20, color: const Color(0xFFC9A24A)));
+  Widget build(BuildContext context) => Container(width: size, height: size, decoration: const BoxDecoration(color: Color(0xFFECEFF4), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x8CA3AABD), offset: Offset(6, 6), blurRadius: 12), BoxShadow(color: Color(0xE6FFFFFF), offset: Offset(-6, -6), blurRadius: 12)]), child: IconlyIcon(icon, size: size == 50 ? 24 : 20, color: const Color(0xFFC9A24A)));
 }
 

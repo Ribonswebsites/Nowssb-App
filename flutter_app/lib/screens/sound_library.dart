@@ -8,6 +8,7 @@
 /// No first HeavyGlass cage around chips+header — full-bleed over page video.
 /// Artwork is Word Atelier collection renders in `assets/store/collections/`.
 library;
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 
@@ -674,7 +675,7 @@ class _SlmFeed extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: Icon(session.playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.black),
+                  child: IconlyIcon(session.playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.black),
                 ),
               ],
             ),
@@ -934,7 +935,7 @@ class _SlmFeed extends StatelessWidget {
   Widget _chev(VoidCallback onTap) {
     return IconButton(
       onPressed: onTap,
-      icon: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+      icon: const IconlyIcon(Icons.chevron_right_rounded, color: Colors.white70),
     );
   }
 
@@ -1464,7 +1465,7 @@ class _SlmFeed extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const Icon(Icons.more_vert,
+                          const IconlyIcon(Icons.more_vert,
                               color: Color(0x99FFFFFF)),
                         ],
                       ),
@@ -1532,7 +1533,7 @@ class _StoreFilmReelState extends State<_StoreFilmReel> {
               ),
               IconButton(
                 onPressed: widget.items.isEmpty ? null : widget.items.first.onTap,
-                icon: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+                icon: const IconlyIcon(Icons.chevron_right_rounded, color: Colors.white70),
               ),
             ],
           ),
@@ -1656,7 +1657,7 @@ class _SlmHead extends StatelessWidget {
                 if (Navigator.of(context).canPop())
                   IconButton(
                     onPressed: onBack,
-                    icon: const Icon(Icons.chevron_left_rounded,
+                    icon: const IconlyIcon(Icons.chevron_left_rounded,
                         color: Colors.white, size: 28),
                   )
                 else
@@ -1706,7 +1707,7 @@ class _SlmHead extends StatelessWidget {
                   onPressed: onNotifications,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                  icon: const Icon(Icons.notifications_none_rounded,
+                  icon: const IconlyIcon(Icons.notifications_none_rounded,
                       color: Colors.white, size: 22),
                 ),
                 const SizedBox(width: 4),
@@ -1848,7 +1849,7 @@ class _FeaturedMainCard extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: onMore,
-                  icon: const Icon(Icons.more_vert, color: _kYtmMuted, size: 22),
+                  icon: const IconlyIcon(Icons.more_vert, color: _kYtmMuted, size: 22),
                 ),
               ],
             ),
@@ -1867,7 +1868,7 @@ class _FeaturedMainCard extends StatelessWidget {
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.play_arrow_rounded,
+                          IconlyIcon(Icons.play_arrow_rounded,
                               color: Colors.black, size: 22),
                           SizedBox(width: 4),
                           EditableLabel('sound_library.FeaturedMainCard',
@@ -1896,7 +1897,7 @@ class _FeaturedMainCard extends StatelessWidget {
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.add, color: Colors.white, size: 20),
+                          IconlyIcon(Icons.add, color: Colors.white, size: 20),
                           SizedBox(width: 4),
                           EditableLabel('sound_library.FeaturedMainCard',
                             'Save',
@@ -1982,7 +1983,7 @@ class _HitsRail extends StatelessWidget {
                             color: Color(0xCCFFFFFF),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.play_arrow_rounded,
+                          child: const IconlyIcon(Icons.play_arrow_rounded,
                               color: Colors.black, size: 18),
                         ),
                       ),
@@ -2125,12 +2126,12 @@ class _YtmTrackRow extends StatelessWidget {
               if (highlighted)
                 const Padding(
                   padding: EdgeInsets.only(right: 4),
-                  child: Icon(Icons.graphic_eq_rounded,
+                  child: IconlyIcon(Icons.graphic_eq_rounded,
                       color: Color(0xFF4FC3F7), size: 22),
                 ),
               IconButton(
                 onPressed: onMore,
-                icon: const Icon(Icons.more_vert, color: _kYtmMuted, size: 22),
+                icon: const IconlyIcon(Icons.more_vert, color: _kYtmMuted, size: 22),
               ),
             ],
           ),
@@ -2409,7 +2410,7 @@ class _CurrentlyPlayingRailState extends State<_CurrentlyPlayingRail>
                     children: [
                       IconButton(
                         onPressed: _prev,
-                        icon: const Icon(Icons.skip_previous_rounded,
+                        icon: const IconlyIcon(Icons.skip_previous_rounded,
                             color: Colors.white, size: 28),
                       ),
                       const SizedBox(width: 4),
@@ -2422,7 +2423,7 @@ class _CurrentlyPlayingRailState extends State<_CurrentlyPlayingRail>
                             color: Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
+                          child: IconlyIcon(
                             _playing
                                 ? Icons.pause_rounded
                                 : Icons.play_arrow_rounded,
@@ -2434,7 +2435,7 @@ class _CurrentlyPlayingRailState extends State<_CurrentlyPlayingRail>
                       const SizedBox(width: 4),
                       IconButton(
                         onPressed: _next,
-                        icon: const Icon(Icons.skip_next_rounded,
+                        icon: const IconlyIcon(Icons.skip_next_rounded,
                             color: Colors.white, size: 28),
                       ),
                     ],
@@ -2475,7 +2476,7 @@ class _BuyRequestCta extends StatelessWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.shopping_bag_outlined,
+                child: const IconlyIcon(Icons.shopping_bag_outlined,
                     color: Colors.black, size: 24),
               ),
               const SizedBox(width: 14),
@@ -2499,7 +2500,7 @@ class _BuyRequestCta extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+              const IconlyIcon(Icons.chevron_right_rounded, color: Colors.white70),
             ],
           ),
         ),
@@ -2565,7 +2566,7 @@ class _AtelierWordsScreen extends StatelessWidget {
                       children: [
                         IconButton(
                           onPressed: () => Navigator.of(context).maybePop(),
-                          icon: const Icon(Icons.chevron_left_rounded,
+                          icon: const IconlyIcon(Icons.chevron_left_rounded,
                               color: Colors.white, size: 28),
                         ),
                         Expanded(
@@ -2662,7 +2663,7 @@ class _AtelierWordsScreen extends StatelessWidget {
                     e.root.isNotEmpty ? e.root : 'NowssB · Atelier',
                     style: const TextStyle(color: _kYtmMuted, fontSize: 12.5),
                   ),
-                  trailing: const Icon(Icons.chevron_right_rounded,
+                  trailing: const IconlyIcon(Icons.chevron_right_rounded,
                       color: Colors.white54),
                 );
               },
@@ -2800,7 +2801,7 @@ class _SoundCategoryScreenState extends State<SoundCategoryScreen> {
                     children: [
                       IconButton(
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.arrow_back_rounded,
+                        icon: const IconlyIcon(Icons.arrow_back_rounded,
                             color: Colors.white, size: 24),
                       ),
                       const Spacer(),
@@ -2883,7 +2884,7 @@ class _SoundCategoryScreenState extends State<SoundCategoryScreen> {
                             color: Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.play_arrow_rounded,
+                          child: const IconlyIcon(Icons.play_arrow_rounded,
                               color: Colors.black, size: 30),
                         ),
                       ),
@@ -3057,7 +3058,7 @@ class _SoundCategoryScreenState extends State<SoundCategoryScreen> {
                           ),
                           IconButton(
                             onPressed: () => _openWord(w),
-                            icon: const Icon(Icons.more_vert,
+                            icon: const IconlyIcon(Icons.more_vert,
                                 color: Color(0x99FFFFFF)),
                           ),
                         ],

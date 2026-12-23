@@ -5,6 +5,7 @@
 /// Every pill is glass — no fill colour, no gradient.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'dart:ui' show ImageFilter;
@@ -203,7 +204,7 @@ class LoginStage extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: IconButton(
               onPressed: busy ? null : onClose,
-              icon: const Icon(Icons.close, color: Colors.white),
+              icon: const IconlyIcon(Icons.close, color: Colors.white),
             ),
           ),
         const EditableLabel(
@@ -261,7 +262,7 @@ class LoginStage extends StatelessWidget {
               ? null
               : IconButton(
                   onPressed: onToggleObscure,
-                  icon: Icon(
+                  icon: IconlyIcon(
                     obscure
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
@@ -407,7 +408,7 @@ class LoginStage extends StatelessWidget {
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.apple, color: Colors.white, size: 18),
+                    IconlyIcon(Icons.apple, color: Colors.white, size: 18),
                     SizedBox(width: 6),
                     Flexible(
                       child: EditableLabel(
@@ -488,7 +489,7 @@ class _RememberMark extends StatelessWidget {
         border: Border.all(color: const Color(0xEEFFFFFF)),
       ),
       child: on
-          ? const Icon(Icons.check, size: 12, color: Color(0xFF111111))
+          ? const IconlyIcon(Icons.check, size: 12, color: Color(0xFF111111))
           : null,
     );
   }
@@ -535,7 +536,7 @@ class _GlassField extends StatelessWidget {
             hintStyle: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 14),
             filled: true,
             fillColor: const Color(0x1AFFFFFF),
-            prefixIcon: Icon(icon, color: const Color(0xE6FFFFFF), size: 18),
+            prefixIcon: IconlyIcon(icon, color: const Color(0xE6FFFFFF), size: 18),
             suffixIcon: suffix,
             contentPadding: const EdgeInsets.symmetric(vertical: 16),
             border: _edge,

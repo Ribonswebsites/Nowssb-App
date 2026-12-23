@@ -4,6 +4,7 @@
 /// 'meaning') that the admin sees under Requests.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
@@ -224,7 +225,7 @@ class _MeaningAskCardState extends State<MeaningAskCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (done) ...[
-                          const Icon(Icons.check_rounded, size: 15, color: Color(0xFFF5F5F7)),
+                          const IconlyIcon(Icons.check_rounded, size: 15, color: Color(0xFFF5F5F7)),
                           const SizedBox(width: 4),
                         ],
                         Flexible(

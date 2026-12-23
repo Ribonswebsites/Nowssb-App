@@ -4,6 +4,7 @@
 /// to the server once over HTTPS; the page only shows the masked copy back.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -268,7 +269,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
           const Padding(
             padding: EdgeInsets.fromLTRB(8, 0, 8, 4),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.shield_outlined, size: 15, color: kGlassMuted),
+              IconlyIcon(Icons.shield_outlined, size: 15, color: kGlassMuted),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -354,7 +355,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
               child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.edit_outlined, size: 16, color: NwsbColors.ink),
+                IconlyIcon(Icons.edit_outlined, size: 16, color: NwsbColors.ink),
                 SizedBox(width: 6),
                 Text('Edit', style: TextStyle(color: NwsbColors.ink, fontSize: 13.5, fontWeight: FontWeight.w800)),
               ]),
@@ -643,7 +644,7 @@ class _StatusChip extends StatelessWidget {
         border: Border.all(color: ready ? Colors.white : const Color(0x1FFFFFFF)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(ready ? Icons.check_rounded : Icons.schedule_rounded, size: 13, color: ready ? const Color(0xFF0B0B10) : Colors.white),
+        IconlyIcon(ready ? Icons.check_rounded : Icons.schedule_rounded, size: 13, color: ready ? const Color(0xFF0B0B10) : Colors.white),
         const SizedBox(width: 4),
         Text(label, style: TextStyle(color: ready ? const Color(0xFF0B0B10) : Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800)),
       ]),

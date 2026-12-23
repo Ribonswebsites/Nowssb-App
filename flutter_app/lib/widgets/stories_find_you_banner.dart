@@ -4,6 +4,7 @@
 /// the four meditating portraits. Fashion wraps it in glass; Normal in neu.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../shell/tablet.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -112,7 +113,7 @@ class StoriesFindYouBanner extends StatelessWidget {
                       ),
                       const Padding(
                         padding: EdgeInsets.only(bottom: 2),
-                        child: Icon(Icons.arrow_forward,
+                        child: IconlyIcon(Icons.arrow_forward,
                             size: 18, color: Colors.white),
                       ),
                     ],

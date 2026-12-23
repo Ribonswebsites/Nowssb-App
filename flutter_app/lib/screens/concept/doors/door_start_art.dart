@@ -6,6 +6,7 @@
 /// Writes (via Builder): nwsb_fashplus_image (index, -1 = none).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -246,7 +247,7 @@ class _BlackPlate extends StatelessWidget {
                   width: 54,
                   height: 54,
                   decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: doorGold, width: 2)),
-                  child: const Icon(Icons.play_arrow_rounded, color: doorGold, size: 30),
+                  child: const IconlyIcon(Icons.play_arrow_rounded, color: doorGold, size: 30),
                 ),
               ]),
             ),

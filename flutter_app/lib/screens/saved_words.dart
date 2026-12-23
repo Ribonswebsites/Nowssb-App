@@ -3,6 +3,7 @@
 /// These are words the listener saved. Nothing here is a download.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -148,7 +149,7 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
         IconButton(
           onPressed: () => Navigator.maybePop(context),
           tooltip: 'Back to the player',
-          icon: const Icon(Icons.schedule_rounded, color: Colors.white),
+          icon: const IconlyIcon(Icons.schedule_rounded, color: Colors.white),
         ),
         IconButton(
           onPressed: () => Navigator.of(context).push(
@@ -157,7 +158,7 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
             ),
           ),
           tooltip: 'Player settings',
-          icon: const Icon(Icons.settings_outlined, color: Colors.white),
+          icon: const IconlyIcon(Icons.settings_outlined, color: Colors.white),
         ),
       ],
       body: Column(
@@ -320,7 +321,7 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                                 ],
                               ),
                             ),
-                            const Icon(Icons.skip_previous_rounded,
+                            const IconlyIcon(Icons.skip_previous_rounded,
                                 color: Colors.white, size: 26),
                             const SizedBox(width: 4),
                             Container(
@@ -331,11 +332,11 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                                 border:
                                     Border.all(color: Colors.white, width: 1.6),
                               ),
-                              child: const Icon(Icons.play_arrow_rounded,
+                              child: const IconlyIcon(Icons.play_arrow_rounded,
                                   color: Colors.white, size: 22),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.skip_next_rounded,
+                            const IconlyIcon(Icons.skip_next_rounded,
                                 color: Colors.white, size: 26),
                           ],
                         ),

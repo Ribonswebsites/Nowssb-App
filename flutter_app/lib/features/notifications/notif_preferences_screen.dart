@@ -3,6 +3,7 @@
 /// Reminder" sets). Changes re-plan the local schedules at once.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/glass_list_card.dart';
 
@@ -303,7 +304,7 @@ class NotifPreferencesEntry extends StatelessWidget {
         child: _Row(
           title: const EditableLabel('notif_preferences_screen.NotifPreferencesEntry', 'Preferences'),
           sub: 'Choose each kind, quiet hours and your reminder time',
-          trailing: const Icon(Icons.chevron_right, color: _gold),
+          trailing: const IconlyIcon(Icons.chevron_right, color: _gold),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const NotifPreferencesScreen()),
           ),

@@ -4,6 +4,7 @@
 /// Profile & Earn" opens the full profile with all of its controls.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -104,7 +105,7 @@ class ProfileTrendingBody extends StatelessWidget {
                         ),
                       ]),
                     ),
-                    const Icon(Icons.edit_outlined, color: T2.sub, size: 20),
+                    const IconlyIcon(Icons.edit_outlined, color: T2.sub, size: 20),
                   ]),
                 ),
                 const SizedBox(height: 14),
@@ -172,7 +173,7 @@ class _Stat extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
         onTap: onTap,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: tint, size: 20),
+          IconlyIcon(icon, color: tint, size: 20),
           const SizedBox(height: 14),
           Text(value, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 2),

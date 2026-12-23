@@ -11,6 +11,7 @@
 ///     with bold black uppercase word typography (`StoreWordTextCard`).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../data/app_haptics.dart';
@@ -317,7 +318,7 @@ class _StoreWordThreeCardStackState extends State<StoreWordThreeCardStack> {
                         ),
                       ),
                       SizedBox(width: widget.compact ? 3 : 4),
-                      Icon(
+                      IconlyIcon(
                         Icons.flip_rounded,
                         size: widget.compact ? 10 : 12,
                         color: badgeFg,

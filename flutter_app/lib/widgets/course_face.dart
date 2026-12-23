@@ -2,6 +2,7 @@
 /// No clock, wifi, or battery.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -95,7 +96,7 @@ class CourseFace extends StatelessWidget {
                     color: const Color(0x22FFFFFF),
                     border: Border.all(color: const Color(0x33FFFFFF)),
                   ),
-                  child: const Icon(Icons.notifications_none_rounded, color: Colors.white),
+                  child: const IconlyIcon(Icons.notifications_none_rounded, color: Colors.white),
                 ),
               ),
           ],
@@ -199,7 +200,7 @@ class CourseFace extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Flexible(child: Text(foot, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
-                                  const Icon(Icons.chevron_right, color: Colors.white, size: 18),
+                                  const IconlyIcon(Icons.chevron_right, color: Colors.white, size: 18),
                                 ],
                               ),
                             ),
@@ -289,7 +290,7 @@ class CourseFace extends StatelessWidget {
                     width: 36,
                     height: 36,
                     decoration: const BoxDecoration(color: Color(0xFF2A2A32), shape: BoxShape.circle),
-                    child: const Icon(Icons.chevron_right, color: Colors.white, size: 18),
+                    child: const IconlyIcon(Icons.chevron_right, color: Colors.white, size: 18),
                   ),
                 ],
               ),

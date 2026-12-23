@@ -16,6 +16,7 @@
 /// in is shown (the quick grid pages through them, the tile grid grows).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -553,7 +554,7 @@ class _QuickCell extends StatelessWidget {
               if (playing)
                 const Padding(
                   padding: EdgeInsets.only(right: 6),
-                  child: Icon(Icons.graphic_eq_rounded,
+                  child: IconlyIcon(Icons.graphic_eq_rounded,
                       color: Colors.white, size: 18),
                 ),
               if (trailing != null) trailing!,
@@ -826,7 +827,7 @@ class _NowPlayingHeaderState extends State<_NowPlayingHeader>
                 height: 46,
                 decoration: const BoxDecoration(
                     color: Colors.white, shape: BoxShape.circle),
-                child: Icon(
+                child: IconlyIcon(
                   _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                   color: const Color(0xFF111118),
                   size: 28,
@@ -894,7 +895,7 @@ class _GridTile extends StatelessWidget {
                     const Positioned(
                       top: 5,
                       right: 5,
-                      child: Icon(Icons.graphic_eq_rounded,
+                      child: IconlyIcon(Icons.graphic_eq_rounded,
                           color: Colors.white, size: 16),
                     ),
                   Positioned(

@@ -5,6 +5,7 @@
 /// Wishlist + Cart + Buy action bar.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -257,7 +258,7 @@ class _Banner extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                child: const Icon(Icons.arrow_forward_rounded, color: Colors.black),
+                child: const IconlyIcon(Icons.arrow_forward_rounded, color: Colors.black),
               ),
             ],
           ),
@@ -318,7 +319,7 @@ class _RoutineCard extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: Text(card.action, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))),
-              const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+              const IconlyIcon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
             ],
           ),
         ),
@@ -449,7 +450,7 @@ class _CardActions extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: const Color(0x4DFFFFFF)),
                     ),
-                    child: Icon(
+                    child: IconlyIcon(
                       wished ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                       size: 18,
                       color: wished ? const Color(0xFF0A0C12) : Colors.white,
@@ -479,7 +480,7 @@ class _CardActions extends StatelessWidget {
                       border: Border.all(color: const Color(0x4DFFFFFF)),
                     ),
                     child: inCart
-                        ? const Icon(Icons.check_rounded, size: 18, color: Color(0xFF0A0C12))
+                        ? const IconlyIcon(Icons.check_rounded, size: 18, color: Color(0xFF0A0C12))
                         : const NwsbIcon(NwsbMarks.cart, size: 17, color: Colors.white),
                   ),
                 ),
@@ -521,7 +522,7 @@ class _CardActions extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       owned
-                          ? const Icon(Icons.arrow_forward_rounded, size: 16, color: Color(0xFF0A0C12))
+                          ? const IconlyIcon(Icons.arrow_forward_rounded, size: 16, color: Color(0xFF0A0C12))
                           : const NwsbIcon(NwsbMarks.bag, size: 15, color: Color(0xFF0A0C12)),
                     ],
                   ),

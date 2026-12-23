@@ -18,6 +18,7 @@
 /// [bgDim] is kept for call-site compatibility (the Zen home's dim setting).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -240,7 +241,7 @@ class _NFashionPlusEntryState extends State<NFashionPlusEntry> with TickerProvid
             border: Border.all(color: const Color(0x33E0B04C), width: 1),
           ),
           child: Column(children: [
-            Icon(icon, size: 18, color: _gold),
+            IconlyIcon(icon, size: 18, color: _gold),
             const SizedBox(height: 5),
             Text(big, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
             Text(small, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xB3FFFFFF), height: 1.2)),
@@ -467,7 +468,7 @@ class _NFashionPlusEntryState extends State<NFashionPlusEntry> with TickerProvid
                               child: const Row(mainAxisSize: MainAxisSize.min, children: [
                                 Text('Enter now', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.black)),
                                 SizedBox(width: 6),
-                                Icon(Icons.arrow_forward_rounded, size: 17, color: Colors.black),
+                                IconlyIcon(Icons.arrow_forward_rounded, size: 17, color: Colors.black),
                               ]),
                             ),
                             Positioned.fill(

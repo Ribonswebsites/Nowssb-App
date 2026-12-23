@@ -1,6 +1,7 @@
 // What the Player's practice sheet shows for a teacher-recorded stage after a
 // take: the score (counted up in a ring), one word, and on request the
 // teacher's waveform with the weak spots marked and a plain line for each.
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -59,9 +60,9 @@ class StageProgressStrip extends StatelessWidget {
       child: Text.rich(
         TextSpan(children: [
           if (rec.passed && !here)
-            WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsets.only(right: 3), child: Icon(Icons.check_rounded, size: 13, color: ink))),
+            WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsets.only(right: 3), child: IconlyIcon(Icons.check_rounded, size: 13, color: ink))),
           if (!open)
-            WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsets.only(right: 3), child: Icon(Icons.lock_rounded, size: 12, color: ink))),
+            WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsets.only(right: 3), child: IconlyIcon(Icons.lock_rounded, size: 12, color: ink))),
           TextSpan(text: recorded ? 'Stage $n' : 'Stage $n · $kStageComingSoon'),
         ]),
         style: TextStyle(color: ink, fontSize: 11.5, fontWeight: FontWeight.w700),
@@ -176,7 +177,7 @@ class _StageResultPanelState extends State<StageResultPanel> with SingleTickerPr
               const Text('See what to improve',
                   style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
               const SizedBox(width: 4),
-              const Icon(Icons.chevron_right_rounded, size: 18, color: Colors.white),
+              const IconlyIcon(Icons.chevron_right_rounded, size: 18, color: Colors.white),
             ]),
           ),
         ),

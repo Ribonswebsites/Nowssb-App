@@ -6,6 +6,7 @@
 /// is needed. No emoji — SVG only.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'dart:ui' as ui;
@@ -491,7 +492,7 @@ class RoutineStyleBlackBanner extends StatelessWidget {
                 color: Colors.white,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.arrow_forward,
+              child: const IconlyIcon(Icons.arrow_forward,
                   color: Color(0xFF060C18), size: 22),
             ),
           ],

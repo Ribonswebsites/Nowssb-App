@@ -1,3 +1,4 @@
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -78,7 +79,7 @@ class _LoopingLogoMarkState extends State<LoopingLogoMark>
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => const ColoredBox(
                         color: Color(0xFF14141C),
-                        child: Icon(
+                        child: IconlyIcon(
                           Icons.auto_awesome,
                           color: Color(0xFFFFA21A),
                           size: 22,

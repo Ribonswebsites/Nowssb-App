@@ -28,6 +28,7 @@
 /// :22 and the same one [VideoPool] enforces here.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -718,7 +719,7 @@ class _QuickAccessChip extends StatelessWidget {
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.apps_rounded, size: 16, color: Colors.white),
+            IconlyIcon(Icons.apps_rounded, size: 16, color: Colors.white),
             SizedBox(width: 6),
             EditableLabel('hero.QuickAccessChip',
               'Quick action',
@@ -778,7 +779,7 @@ class _SearchPill extends StatelessWidget {
               child: EditableImage.asset(
                 'assets/icons/search.webp',
                 errorBuilder: (_, __, ___) =>
-                    const Icon(Icons.search, size: 19, color: Colors.white),
+                    const IconlyIcon(Icons.search, size: 19, color: Colors.white),
                     slot: 'hero.SearchPill',
               ),
             ),
@@ -830,7 +831,7 @@ class _FootButton extends StatelessWidget {
             ),
             if (trailing != null) ...[
               const SizedBox(width: 4),
-              Icon(trailing, size: 12, color: const Color(0x99FFFFFF)),
+              IconlyIcon(trailing, size: 12, color: const Color(0x99FFFFFF)),
             ],
           ],
         ),

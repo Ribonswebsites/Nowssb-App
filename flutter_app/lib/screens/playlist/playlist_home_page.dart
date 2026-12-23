@@ -2,6 +2,7 @@
 /// hamburger. The page behind the menu tilts away as stacked cards.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -181,7 +182,7 @@ class _PlaylistHomePageState extends State<PlaylistHomePage>
                     IconButton(
                       key: const ValueKey('playlist-hamburger'),
                       onPressed: _openMenu,
-                      icon: const Icon(Icons.menu_rounded, color: Colors.white),
+                      icon: const IconlyIcon(Icons.menu_rounded, color: Colors.white),
                     ),
                     const Spacer(),
                     IconButton(
@@ -190,7 +191,7 @@ class _PlaylistHomePageState extends State<PlaylistHomePage>
                         AppHaptics.selection();
                         showDestinationSearchSheet(context);
                       },
-                      icon: const Icon(Icons.search_rounded, color: Colors.white),
+                      icon: const IconlyIcon(Icons.search_rounded, color: Colors.white),
                     ),
                   ],
                 ),

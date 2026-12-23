@@ -10,6 +10,7 @@
 ///   dashed "Add more" tile.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -152,7 +153,7 @@ class _EzIconButton extends StatelessWidget {
           child: Container(
             width: 28, height: 28,
             decoration: BoxDecoration(color: const Color(0x2EFFFFFF), borderRadius: BorderRadius.circular(9)),
-            child: Icon(i.icon, size: 15, color: Colors.white),
+            child: IconlyIcon(i.icon, size: 15, color: Colors.white),
           ),
         ),
       );
@@ -176,7 +177,7 @@ class EzCommentPill extends StatelessWidget {
           Container(
             width: 24, height: 24,
             decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-            child: Icon(c.icon, size: 14, color: Colors.white),
+            child: IconlyIcon(c.icon, size: 14, color: Colors.white),
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -192,7 +193,7 @@ class EzCommentPill extends StatelessWidget {
           Container(
             width: 20, height: 20,
             decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(6)),
-            child: const Icon(Icons.favorite_rounded, size: 11, color: Colors.white),
+            child: const IconlyIcon(Icons.favorite_rounded, size: 11, color: Colors.white),
           ),
         ]),
       );
@@ -439,7 +440,7 @@ class _EzSplitStripState extends State<EzSplitStrip> {
               Container(
                 width: 22, height: 22,
                 decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
-                child: Icon(widget.addIcon, size: 15, color: widget.dark ? Colors.black : Colors.white),
+                child: IconlyIcon(widget.addIcon, size: 15, color: widget.dark ? Colors.black : Colors.white),
               ),
               const SizedBox(height: 6),
               Padding(

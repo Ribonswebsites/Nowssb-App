@@ -19,6 +19,7 @@
 ///              "Enter" and an arrow in a disc.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../shell/tablet.dart';
 import 'package:nowssb/screens/normal/home_v4.dart' show V4Lottie;
 import 'dart:async';
@@ -768,7 +769,7 @@ class ScreenCta extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0x38FFFFFF)),
                   ),
-                  child: const Icon(Icons.shopping_cart_outlined,
+                  child: const IconlyIcon(Icons.shopping_cart_outlined,
                       size: 14, color: Color(0xEBFFFFFF)),
                 ),
               ],

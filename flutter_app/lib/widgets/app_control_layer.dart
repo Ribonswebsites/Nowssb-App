@@ -5,6 +5,7 @@
 /// through EditableLabel so the owner can reword it in the UI Editor.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -110,7 +111,7 @@ class AnnouncementBanner extends StatelessWidget {
             boxShadow: [BoxShadow(color: tone.withValues(alpha: 0.18), blurRadius: 24)],
           ),
           child: Row(children: [
-            Icon(Icons.campaign_rounded, color: tone, size: 20),
+            IconlyIcon(Icons.campaign_rounded, color: tone, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -130,7 +131,7 @@ class AnnouncementBanner extends StatelessWidget {
                   AppHaptics.selection();
                   onClose!();
                 },
-                icon: const Icon(Icons.close_rounded, color: Color(0x99FFFFFF), size: 18),
+                icon: const IconlyIcon(Icons.close_rounded, color: Color(0x99FFFFFF), size: 18),
               ),
           ]),
         ),
@@ -159,7 +160,7 @@ class _Cover extends StatelessWidget {
                 width: 84,
                 height: 84,
                 decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black, boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 40)]),
-                child: Icon(icon, color: color, size: 38),
+                child: IconlyIcon(icon, color: color, size: 38),
               ),
               const SizedBox(height: 22),
               ...children,

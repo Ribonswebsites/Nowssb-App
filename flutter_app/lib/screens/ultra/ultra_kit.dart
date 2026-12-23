@@ -12,6 +12,7 @@
 /// the bottom holding a dark pill button with a white round icon.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -121,7 +122,7 @@ class URoundIcon extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-            Icon(icon, size: 24, color: dark ? Colors.white : U.ink),
+            IconlyIcon(icon, size: 24, color: dark ? Colors.white : U.ink),
             if (b > 0)
               Positioned(
                 right: 2,
@@ -225,7 +226,7 @@ class USearch extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.search_rounded, size: 21, color: U.muted),
+            const IconlyIcon(Icons.search_rounded, size: 21, color: U.muted),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
@@ -367,7 +368,7 @@ class UStatPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: Colors.white),
+          IconlyIcon(icon, size: 12, color: Colors.white),
           const SizedBox(width: 4),
           Flexible(
             child: Text(text,
@@ -428,7 +429,7 @@ class UPillButton extends StatelessWidget {
           ),
           if (icon != null) ...[
             const SizedBox(width: 5),
-            Icon(icon, size: height >= 50 ? 18 : 15, color: fg),
+            IconlyIcon(icon, size: height >= 50 ? 18 : 15, color: fg),
           ],
         ],
       ),
@@ -510,7 +511,7 @@ class UWhitePillButton extends StatelessWidget {
               ),
               if (icon != null) ...[
                 const SizedBox(width: 6),
-                Icon(icon, size: 18, color: U.ink),
+                IconlyIcon(icon, size: 18, color: U.ink),
               ],
             ],
           ),
@@ -602,7 +603,7 @@ class UFeatureCard extends StatelessWidget {
                       color: Color(0x40FFFFFF),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
+                    child: IconlyIcon(
                       heart! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                       size: 19,
                       color: Colors.white,
@@ -695,7 +696,7 @@ class URow extends StatelessWidget {
                   color: dark ? U.darkTile : U.chip,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icon, size: 21, color: ink),
+                child: IconlyIcon(icon, size: 21, color: ink),
               ),
             if (image != null || icon != null) const SizedBox(width: 14),
             Expanded(
@@ -718,7 +719,7 @@ class URow extends StatelessWidget {
             ),
             if (trailing != null) ...[const SizedBox(width: 10), trailing!]
             else if (onTap != null)
-              Icon(Icons.chevron_right_rounded, color: muted),
+              IconlyIcon(Icons.chevron_right_rounded, color: muted),
           ],
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../../media/nwsb_video.dart';
@@ -137,7 +138,7 @@ class NormalGlassToggle extends StatelessWidget {
                     offset: Offset(-2, -2)),
               ],
             ),
-            child: Icon(
+            child: IconlyIcon(
               enabled ? Icons.blur_off_rounded : Icons.blur_on_rounded,
               size: 21,
               color: const Color(0xFF31577F),

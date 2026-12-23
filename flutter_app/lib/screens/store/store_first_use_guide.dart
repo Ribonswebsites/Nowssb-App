@@ -2,6 +2,7 @@
 /// Meaning Store. Shown once per [guideKey]; the "?" button reopens it.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -99,7 +100,7 @@ class StoreFirstUseGuideState extends State<StoreFirstUseGuide> {
           label: 'Open store guide',
           child: IconButton(
             key: const Key('storeGuideHelp'),
-            icon: const Icon(Icons.help_outline_rounded, color: Colors.white70),
+            icon: const IconlyIcon(Icons.help_outline_rounded, color: Colors.white70),
             onPressed: open,
           ),
         ),
@@ -125,7 +126,7 @@ class StoreFirstUseGuideState extends State<StoreFirstUseGuide> {
                       ),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         if (widget.showIcons) ...[
-                          Icon(s.icon, color: Colors.white, size: 44),
+                          IconlyIcon(s.icon, color: Colors.white, size: 44),
                           const SizedBox(height: 14),
                         ],
                         Semantics(
@@ -199,7 +200,7 @@ class StoreGuideButton extends StatelessWidget {
         onTap: () => context.findAncestorStateOfType<StoreFirstUseGuideState>()?.open(),
         child: IconButton(
           key: const Key('storeGuideHelp'),
-          icon: const Icon(Icons.help_outline_rounded, color: Colors.white70),
+          icon: const IconlyIcon(Icons.help_outline_rounded, color: Colors.white70),
           onPressed: () => context.findAncestorStateOfType<StoreFirstUseGuideState>()?.open(),
         ),
       );

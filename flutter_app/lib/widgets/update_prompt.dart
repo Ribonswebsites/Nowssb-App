@@ -3,6 +3,7 @@
 /// stops a download (see lib/app_update.dart).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -356,7 +357,7 @@ class _RequiredUpdateScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
                 decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(24)),
                 child: const Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(Icons.system_update_rounded, color: NwsbColors.goldLight, size: 36),
+                  IconlyIcon(Icons.system_update_rounded, color: NwsbColors.goldLight, size: 36),
                   SizedBox(height: 14),
                   EditableLabel('update_prompt.RequiredUpdateScreen',
                     'Update required',

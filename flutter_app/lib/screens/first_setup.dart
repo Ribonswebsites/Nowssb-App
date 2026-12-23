@@ -16,6 +16,7 @@
 /// who already had the app before this flow existed never see it.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -327,7 +328,7 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                                     suffixIcon: IconButton(
                                       key: const ValueKey('setup-paste'),
                                       tooltip: 'Paste',
-                                      icon: const Icon(
+                                      icon: const IconlyIcon(
                                           Icons.content_paste_rounded,
                                           color: _ink),
                                       onPressed: _paste,
@@ -451,7 +452,7 @@ class _SkipPill extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.close_rounded, size: 18, color: _ink),
+                const IconlyIcon(Icons.close_rounded, size: 18, color: _ink),
                 const SizedBox(width: 6),
                 Text('Skip', style: _dm(15, FontWeight.w600)),
               ],
@@ -863,7 +864,7 @@ class _LookOption extends StatelessWidget {
                                 border:
                                     Border.all(color: Colors.white, width: 2.5),
                               ),
-                              child: const Icon(Icons.check_rounded,
+                              child: const IconlyIcon(Icons.check_rounded,
                                   size: 17, color: Colors.white),
                             ),
                           ),
@@ -992,7 +993,7 @@ class _UltraSetupPanel extends StatelessWidget {
                           color: Color(0xFF2A2A36),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.arrow_back_rounded,
+                        child: const IconlyIcon(Icons.arrow_back_rounded,
                             color: Colors.white),
                       ),
                     ),
@@ -1022,7 +1023,7 @@ class _UltraSetupPanel extends StatelessWidget {
                                 color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
+                              child: IconlyIcon(
                                 last
                                     ? Icons.check_rounded
                                     : Icons.arrow_forward_rounded,
@@ -1039,7 +1040,7 @@ class _UltraSetupPanel extends StatelessWidget {
                             ),
                             const Padding(
                               padding: EdgeInsets.only(right: 12),
-                              child: Icon(Icons.keyboard_double_arrow_right_rounded,
+                              child: IconlyIcon(Icons.keyboard_double_arrow_right_rounded,
                                   color: Color(0xCCFFFFFF)),
                             ),
                           ],
@@ -1113,7 +1114,7 @@ class _RoundButton extends StatelessWidget {
           child: SizedBox(
             width: 56,
             height: 56,
-            child: Icon(icon, size: 26, color: filled ? Colors.white : _ink),
+            child: IconlyIcon(icon, size: 26, color: filled ? Colors.white : _ink),
           ),
         ),
       ),
@@ -1178,7 +1179,7 @@ class _InputCard extends StatelessWidget {
                     height: tight ? 52 : 72,
                     decoration: const BoxDecoration(
                         color: _ink, shape: BoxShape.circle),
-                    child: Icon(icon, size: tight ? 26 : 34, color: Colors.white),
+                    child: IconlyIcon(icon, size: tight ? 26 : 34, color: Colors.white),
                   ),
                 ),
                 SizedBox(height: tight ? 12 : 22),
@@ -1228,12 +1229,12 @@ class _ReminderTimeRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.schedule_rounded, size: 20, color: _ink),
+              const IconlyIcon(Icons.schedule_rounded, size: 20, color: _ink),
               const SizedBox(width: 10),
               Expanded(
                   child: Text('Reminder time', style: _dm(15.5, FontWeight.w600))),
               Text(label, style: _dm(15.5, FontWeight.w700)),
-              const Icon(Icons.chevron_right_rounded, size: 22, color: _ink),
+              const IconlyIcon(Icons.chevron_right_rounded, size: 22, color: _ink),
             ],
           ),
         ),

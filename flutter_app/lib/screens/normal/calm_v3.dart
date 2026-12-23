@@ -7,6 +7,7 @@
 /// Media sources and licences: /workspace/team-plan/research/home-normal/MEDIA-LICENSES.md
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../widgets/editeaze.dart';
 import 'package:nowssb/data/day_part.dart';
 import 'package:nowssb/data/today_ritual.dart';
@@ -231,10 +232,10 @@ class CalmSearch extends StatelessWidget {
             child: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               child: Row(children: [
-                Icon(Icons.spa_outlined, color: _sage, size: 20),
+                IconlyIcon(Icons.spa_outlined, color: _sage, size: 20),
                 SizedBox(width: 12),
                 Expanded(child: Text('Search words and meanings', style: TextStyle(fontSize: 15, color: _soft))),
-                Icon(Icons.search_rounded, color: _ink, size: 22),
+                IconlyIcon(Icons.search_rounded, color: _ink, size: 22),
               ]),
             ),
           ),
@@ -473,7 +474,7 @@ class _Row extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: Icon(icon, size: 20, color: _sage),
+              child: IconlyIcon(icon, size: 20, color: _sage),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -485,7 +486,7 @@ class _Row extends StatelessWidget {
             ),
             const Padding(
               padding: EdgeInsets.only(top: 10, left: 6),
-              child: Icon(Icons.arrow_forward_rounded, size: 18, color: _sage),
+              child: IconlyIcon(Icons.arrow_forward_rounded, size: 18, color: _sage),
             ),
           ]),
         ),
@@ -602,7 +603,7 @@ class CalmEbooks extends StatelessWidget {
               width: 64,
               height: 64,
               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: const Icon(Icons.menu_book_outlined, color: _sage, size: 28),
+              child: const IconlyIcon(Icons.menu_book_outlined, color: _sage, size: 28),
             ),
           ),
           const SizedBox(width: 16),
@@ -646,7 +647,7 @@ class CalmFashionSwitch extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: const Icon(Icons.arrow_forward_rounded, color: _ink),
+              child: const IconlyIcon(Icons.arrow_forward_rounded, color: _ink),
             ),
           ),
         ]),

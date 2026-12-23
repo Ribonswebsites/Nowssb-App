@@ -5,6 +5,7 @@
 /// neumorphic page (raised frame, inset window).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'dart:math' as math;
 
@@ -384,7 +385,7 @@ class _BeginButtonState extends State<_BeginButton> {
           ),
           alignment: Alignment.center,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.play_arrow_rounded, size: 18, color: widget.p.ink),
+            IconlyIcon(Icons.play_arrow_rounded, size: 18, color: widget.p.ink),
             const SizedBox(width: 4),
             const Text('Begin', textScaler: TextScaler.linear(1),
                 style: TextStyle(fontFamily: 'DM Sans', fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF26283A))),
@@ -416,7 +417,7 @@ class _InsetButton extends StatelessWidget {
               BoxShadow(color: Color(0x1F000000), offset: Offset(-2, -2), blurRadius: 6),
             ],
           ),
-          child: const Icon(Icons.insights_rounded, size: 20, color: Color(0xFF4A4E63)),
+          child: const IconlyIcon(Icons.insights_rounded, size: 20, color: Color(0xFF4A4E63)),
         ),
       ),
     );

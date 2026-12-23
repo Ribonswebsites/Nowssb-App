@@ -7,6 +7,7 @@
 /// over the static editorial backdrop.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
@@ -80,7 +81,7 @@ class _TrendV2PracticeState extends State<TrendV2Practice> {
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.check_circle_outline_rounded, size: 14, color: Colors.black),
+                      const IconlyIcon(Icons.check_circle_outline_rounded, size: 14, color: Colors.black),
                       const SizedBox(width: 4),
                       Text('${done > goal ? goal : done}/$goal', style: const TextStyle(color: Colors.black, fontSize: 12.5, fontWeight: FontWeight.w700)),
                     ]),
@@ -164,7 +165,7 @@ class _Deck extends StatelessWidget {
 
   Widget _stat(IconData icon, Color tint, String value, String label) => Expanded(
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: 18, color: tint),
+          IconlyIcon(icon, size: 18, color: tint),
           const SizedBox(width: 6),
           Flexible(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -223,7 +224,7 @@ class _Deck extends StatelessWidget {
           glowAt: Alignment.centerLeft,
           padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
           child: Row(children: [
-            const Icon(Icons.lightbulb_outline_rounded, size: 20, color: Color(0xFFFFC566)),
+            const IconlyIcon(Icons.lightbulb_outline_rounded, size: 20, color: Color(0xFFFFC566)),
             const SizedBox(width: 10),
             const Expanded(child: Text('Speak slowly — feel each sound.', style: TextStyle(color: Colors.white, fontSize: 12.5), maxLines: 2, overflow: TextOverflow.ellipsis)),
             const SizedBox(width: 8),
@@ -245,7 +246,7 @@ class _Deck extends StatelessWidget {
                 child: const SizedBox(
                   height: 52,
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Icon(Icons.play_arrow_rounded, color: Colors.black, size: 24),
+                    IconlyIcon(Icons.play_arrow_rounded, color: Colors.black, size: 24),
                     SizedBox(width: 6),
                     Text('Play word', style: TextStyle(color: Colors.black, fontSize: 15, fontWeight: FontWeight.w700)),
                   ]),
@@ -297,7 +298,7 @@ class _Rows extends StatelessWidget {
                         ]),
                       ),
                       if (k == selected) ...[const T2Dot(Color(0xFF2F8BFF)), const SizedBox(width: 10)],
-                      const Icon(Icons.chevron_right_rounded, color: T2.muted, size: 20),
+                      const IconlyIcon(Icons.chevron_right_rounded, color: T2.muted, size: 20),
                     ]),
                   ),
                 ),

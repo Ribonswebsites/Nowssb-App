@@ -2,6 +2,7 @@
 /// thinking-orb loader and the black phone guide.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -93,7 +94,7 @@ class GlassCardA extends StatelessWidget {
             height: 72,
             decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [kTileViolet, kTilePink])),
             alignment: Alignment.center,
-            child: const Icon(Icons.auto_awesome, color: Colors.white),
+            child: const IconlyIcon(Icons.auto_awesome, color: Colors.white),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -153,7 +154,7 @@ class GlassCardB extends StatelessWidget {
                     decoration: BoxDecoration(color: const Color(0xFF2874F0), borderRadius: BorderRadius.circular(8)),
                     child: const Text('New', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
                   ),
-                const Icon(Icons.confirmation_number, color: Colors.white),
+                const IconlyIcon(Icons.confirmation_number, color: Colors.white),
               ],
             ),
           ),
@@ -211,7 +212,7 @@ class GlassCardD extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            Expanded(child: ColoredBox(color: color, child: const Center(child: Icon(Icons.auto_awesome, color: Colors.white)))),
+            Expanded(child: ColoredBox(color: color, child: const Center(child: IconlyIcon(Icons.auto_awesome, color: Colors.white)))),
             Container(
               width: double.infinity,
               color: const Color(0xE605050A),
@@ -259,7 +260,7 @@ class StripBanner extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-            child: const Icon(Icons.notifications_none, color: Colors.black),
+            child: const IconlyIcon(Icons.notifications_none, color: Colors.black),
           ),
         ],
       ),

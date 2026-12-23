@@ -6,6 +6,7 @@
 /// into the ground plate.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -575,7 +576,7 @@ class _PillState extends State<_Pill> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         alignment: Alignment.center,
         child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(widget.icon, size: 18, color: widget.p.accent),
+          IconlyIcon(widget.icon, size: 18, color: widget.p.accent),
           const SizedBox(width: 6),
           Flexible(child: Text(widget.label, style: TextStyle(fontFamily: 'DM Sans', fontSize: 13.5,
               fontWeight: FontWeight.w700, color: widget.p.accent))),
@@ -603,7 +604,7 @@ class _PillState extends State<_Pill> {
               boxShadow: pr ? [BoxShadow(color: widget.p.glow.withValues(alpha: .45), blurRadius: 16)] : null,
             ),
             child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(widget.icon, size: 18, color: pr ? const Color(0xFF14100A) : Colors.white),
+              IconlyIcon(widget.icon, size: 18, color: pr ? const Color(0xFF14100A) : Colors.white),
               const SizedBox(width: 6),
               Flexible(child: Text(widget.label, textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: 'DM Sans', fontSize: 13.5, fontWeight: FontWeight.w800,

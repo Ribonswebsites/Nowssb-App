@@ -1,6 +1,7 @@
 /// Library → Downloads. Encrypted offline copies on this phone only.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/secure_downloads.dart';
@@ -38,13 +39,13 @@ class DownloadsScreen extends StatelessWidget {
               final it = items[i];
               return ListTile(
                 key: ValueKey('dl-row-${it.id}'),
-                leading: Icon(it.kind == 'word' ? Icons.record_voice_over_rounded : Icons.graphic_eq_rounded, color: Colors.white),
+                leading: IconlyIcon(it.kind == 'word' ? Icons.record_voice_over_rounded : Icons.graphic_eq_rounded, color: Colors.white),
                 title: Text(it.title, style: const TextStyle(color: Colors.white)),
                 subtitle: Text('${it.kind == 'word' ? 'Word' : 'Session'} · ${_size(it.bytes)} · encrypted',
                     style: const TextStyle(color: Colors.white54)),
                 trailing: IconButton(
                   tooltip: 'Remove download',
-                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.white70),
+                  icon: const IconlyIcon(Icons.delete_outline_rounded, color: Colors.white70),
                   onPressed: () => dl.remove(it.id),
                 ),
               );
@@ -84,7 +85,7 @@ class DownloadsEntry extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(
                   children: [
-                    const Icon(Icons.download_done_rounded, color: Colors.white, size: 20),
+                    const IconlyIcon(Icons.download_done_rounded, color: Colors.white, size: 20),
                     const SizedBox(width: 10),
                     const Flexible(
                       fit: FlexFit.tight,
@@ -94,7 +95,7 @@ class DownloadsEntry extends StatelessWidget {
                           style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
                     ),
                     Text('$n', style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 13)),
-                    const Icon(Icons.chevron_right_rounded, color: Color(0x99FFFFFF)),
+                    const IconlyIcon(Icons.chevron_right_rounded, color: Color(0x99FFFFFF)),
                   ],
                 ),
               ),

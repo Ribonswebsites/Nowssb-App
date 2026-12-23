@@ -35,6 +35,7 @@
 /// [HomeSkinScope] is what tells them which home they are on.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../features/earn/your_earnings_section.dart';
 import 'package:nowssb/data/content.dart' show ContentStore;
 import 'dart:async';
@@ -684,7 +685,7 @@ class _TopRow extends StatelessWidget {
               width: 46,
               height: 46,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Icon(
+              errorBuilder: (_, __, ___) => const IconlyIcon(
                 Icons.auto_awesome,
                 color: Color(0xFFFFA21A),
                 size: 24,
@@ -814,7 +815,7 @@ class _HamburgerButton extends StatelessWidget {
           border: glass ? Border.all(color: const Color(0xDFFFFFFF)) : null,
           boxShadow: glass ? null : NwsbShadows.raisedXs,
         ),
-        child: const Icon(Icons.menu_rounded, size: 23, color: NwsbColors.ink),
+        child: const IconlyIcon(Icons.menu_rounded, size: 23, color: NwsbColors.ink),
       ),
     );
   }
@@ -850,7 +851,7 @@ class _HeaderButton extends StatelessWidget {
               border: glass ? Border.all(color: const Color(0xDFFFFFFF)) : null,
               boxShadow: glass ? null : NwsbShadows.raisedXs,
             ),
-            child: Icon(icon, size: 21, color: NwsbColors.ink),
+            child: IconlyIcon(icon, size: 21, color: NwsbColors.ink),
           ),
           if (badge != null && badge! > 0)
             Positioned(

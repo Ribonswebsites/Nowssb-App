@@ -4,6 +4,7 @@
 /// quiet "Skip for now".
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
@@ -108,7 +109,7 @@ class SetupScaffold extends StatelessWidget {
                     if (note != null) ...[
                       const SizedBox(height: 12),
                       Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.lock_outline_rounded, size: 14, color: Color(0x8CFFFFFF))),
+                        const Padding(padding: EdgeInsets.only(top: 1), child: IconlyIcon(Icons.lock_outline_rounded, size: 14, color: Color(0x8CFFFFFF))),
                         const SizedBox(width: 6),
                         Flexible(child: Text(note!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0x8CFFFFFF), fontSize: 12.5, height: 1.35))),
                       ]),
@@ -368,7 +369,7 @@ class SetupDialButton extends StatelessWidget {
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(country == null ? 'Code' : '+${country!.dial}', style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
-            const Icon(Icons.expand_more_rounded, size: 18, color: Color(0xB3FFFFFF)),
+            const IconlyIcon(Icons.expand_more_rounded, size: 18, color: Color(0xB3FFFFFF)),
           ]),
         ),
       ),

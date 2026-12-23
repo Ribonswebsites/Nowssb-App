@@ -2,6 +2,7 @@
 /// Renders nothing when the item has no real recording.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/secure_downloads.dart';
@@ -65,7 +66,7 @@ class DownloadButton extends StatelessWidget {
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2, value: p == 0 ? null : p, color: color),
               )
-            : Icon(done ? Icons.download_done_rounded : Icons.download_rounded, size: 20, color: color);
+            : IconlyIcon(done ? Icons.download_done_rounded : Icons.download_rounded, size: 20, color: color);
         return Semantics(
           button: true,
           label: label,

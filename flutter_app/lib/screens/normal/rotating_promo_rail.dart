@@ -9,6 +9,7 @@
 /// circle. Glyphs scaled up slightly inside the same circle size.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -366,7 +367,7 @@ class _IconDisc extends StatelessWidget {
                   width: 32,
                   height: 32,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(
+                  errorBuilder: (_, __, ___) => const IconlyIcon(
                     Icons.auto_awesome,
                     color: Colors.white,
                     size: 32,

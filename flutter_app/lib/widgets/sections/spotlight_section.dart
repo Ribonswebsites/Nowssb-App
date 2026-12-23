@@ -6,6 +6,7 @@
 /// Horizontal PageView only — bounded height, safe inside the home scroll.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -439,7 +440,7 @@ class _SpotlightImage extends StatelessWidget {
       child = ColoredBox(
         color: const Color(0xFF111111),
         child: Center(
-          child: Icon(
+          child: IconlyIcon(
             Icons.image_outlined,
             color: NwsbColors.gold.withValues(alpha: 0.45),
             size: 48,

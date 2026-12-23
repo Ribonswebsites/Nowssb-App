@@ -3,6 +3,7 @@
 /// rotated daily by a date seed. Every card opens a real page.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -142,7 +143,7 @@ class HeroQuickRow extends StatelessWidget {
       );
 
   Widget _mark(QuickCard c, double size, Color colour) =>
-      c.lottie != null ? V4Lottie(c.lottie!, size: size + 6) : Icon(c.icon, size: size, color: colour);
+      c.lottie != null ? V4Lottie(c.lottie!, size: size + 6) : IconlyIcon(c.icon, size: size, color: colour);
 
   Widget _button(QuickCard c) => Container(
         width: h,

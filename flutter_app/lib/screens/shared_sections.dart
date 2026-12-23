@@ -15,6 +15,7 @@
 /// Normal home's twin of it is listed beside it where they differ.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../shell/tablet.dart';
 import 'dart:async';
 
@@ -72,7 +73,7 @@ class SubscriptionSection extends StatelessWidget {
                             letterSpacing: 1.6)),
                   ),
                   const SizedBox(width: 12),
-                  const Icon(Icons.arrow_forward_rounded,
+                  const IconlyIcon(Icons.arrow_forward_rounded,
                       color: Color(0xFFE8D5A3), size: 18),
                 ],
               ),
@@ -245,7 +246,7 @@ class _SubscriptionBanner extends StatelessWidget {
                 height: 28,
                 decoration: const BoxDecoration(
                     color: Color(0x24FFFFFF), shape: BoxShape.circle),
-                child: const Icon(Icons.arrow_forward_rounded,
+                child: const IconlyIcon(Icons.arrow_forward_rounded,
                     color: Colors.white, size: 16)),
           ]),
         ),
@@ -275,7 +276,7 @@ class _SubscriptionCta extends StatelessWidget {
                   overflow: TextOverflow.ellipsis),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward_rounded,
+            const IconlyIcon(Icons.arrow_forward_rounded,
                 color: Color(0xFF090B11), size: 18),
           ]),
         ),

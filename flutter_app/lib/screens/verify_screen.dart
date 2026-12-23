@@ -6,6 +6,7 @@
 ///   and Frequency X subscribers get Blue automatically (functions/_lib/play.js).
 /// * Status: read live from the person's own users/{uid} doc (rules allow
 ///   self-read), plus the time of their request kept on the phone.
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -136,7 +137,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
         children: [
           _Glass(
             child: Row(children: [
-              Icon(cur != null ? Icons.verified_rounded : Icons.verified_outlined, color: statusColor, size: 34),
+              IconlyIcon(cur != null ? Icons.verified_rounded : Icons.verified_outlined, color: statusColor, size: 34),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -154,7 +155,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
             _Glass(
               highlight: t.key == _tier ? t.color : null,
               child: Row(children: [
-                Icon(Icons.verified_rounded, color: t.color, size: 28),
+                IconlyIcon(Icons.verified_rounded, color: t.color, size: 28),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -8,6 +8,7 @@
 /// rest have no way to be done yet, so they are left out).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 import '../../shell/tablet.dart' show isTablet, TabletTiles;
 
@@ -122,7 +123,7 @@ class _RoundGlass extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: const Color(0x33FFFFFF)),
             ),
-            child: Icon(icon, size: 18, color: Colors.white),
+            child: IconlyIcon(icon, size: 18, color: Colors.white),
           ),
         ),
       );
@@ -483,7 +484,7 @@ class _CoinsBodyState extends State<CoinsBody> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x22FFFFFF))),
             child: Row(children: [
-              const Icon(Icons.swap_horiz_rounded, size: 16, color: Colors.white),
+              const IconlyIcon(Icons.swap_horiz_rounded, size: 16, color: Colors.white),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('${pr.round()} coins = ${fx.formatPrice(1, whole: true)} off \u00b7 used at Store checkout',
@@ -711,7 +712,7 @@ class _CoinsBodyState extends State<CoinsBody> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(children: [
-        Icon(claimed ? Icons.check_circle_rounded : Icons.timer_outlined, size: 18, color: claimed ? Colors.white : _dim),
+        IconlyIcon(claimed ? Icons.check_circle_rounded : Icons.timer_outlined, size: 18, color: claimed ? Colors.white : _dim),
         const SizedBox(width: 10),
         Expanded(child: Text('$mins minutes', overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
         _CoinAmount(coins),
@@ -741,7 +742,7 @@ class _CoinsBodyState extends State<CoinsBody> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(color: const Color(0x14FFFFFF), shape: BoxShape.circle, border: Border.all(color: const Color(0x22FFFFFF))),
-                child: Icon(((r['delta'] as num?) ?? 0) > 0 ? Icons.add_rounded : Icons.remove_rounded, size: 18, color: Colors.white),
+                child: IconlyIcon(((r['delta'] as num?) ?? 0) > 0 ? Icons.add_rounded : Icons.remove_rounded, size: 18, color: Colors.white),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -786,7 +787,7 @@ class _DoneTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.check_circle_rounded, size: 16, color: Colors.white),
+        const IconlyIcon(Icons.check_circle_rounded, size: 16, color: Colors.white),
         const SizedBox(width: 4),
         Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5)),
       ]);
@@ -823,7 +824,7 @@ class _SmallButton extends StatelessWidget {
                       style: TextStyle(color: primary ? _ink : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                 ),
                 const SizedBox(width: 4),
-                Icon(Icons.arrow_forward_rounded, size: 15, color: primary ? _ink : Colors.white),
+                IconlyIcon(Icons.arrow_forward_rounded, size: 15, color: primary ? _ink : Colors.white),
               ]),
             ),
           ),
@@ -870,7 +871,7 @@ class _PictureCard extends StatelessWidget {
             ? Image.asset(image!, fit: BoxFit.cover, alignment: alignment, cacheWidth: 200, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF15151A)))
             : DecoratedBox(
                 decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1C1C22), Color(0xFF0A0A0D)])),
-                child: Center(child: Icon(icon ?? Icons.circle, size: 24, color: Colors.white)),
+                child: Center(child: IconlyIcon(icon ?? Icons.circle, size: 24, color: Colors.white)),
               ),
       ),
     );

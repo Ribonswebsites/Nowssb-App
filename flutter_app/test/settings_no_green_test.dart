@@ -174,7 +174,7 @@ Set<int> _paintedColors(WidgetTester t) {
     final ds = DefaultTextStyle.of(e).style;
     if (ds.color != null) out.add(ds.color!.toARGB32());
   }
-  for (final e in t.elementList(find.byType(Icon))) {
+  for (final e in t.elementList(find.byWidgetPredicate((w) => w is Icon))) {
     final c = IconTheme.of(e).color;
     if (c != null) out.add(c.toARGB32());
   }

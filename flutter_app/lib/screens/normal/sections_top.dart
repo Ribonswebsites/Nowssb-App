@@ -11,6 +11,7 @@
 /// on each class say where.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import '../../shell/tablet.dart';
 import '../../admin/layout/scopes.dart' show effectiveOverride;
 import 'package:nowssb/data/day_part.dart';
@@ -108,7 +109,7 @@ class NmGreeting extends StatelessWidget {
             child: Center(
               child: nmGreetSun(now)
                   ? const V4Lottie(kSunLottie, size: 34)
-                  : Icon(nmGreetMark(now), size: 26, color: WrapHead.markGold),
+                  : IconlyIcon(nmGreetMark(now), size: 26, color: WrapHead.markGold),
             ),
           ),
           const SizedBox(width: 14),
@@ -201,7 +202,7 @@ class _SearchBarState extends State<_SearchBar> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, color: NwsbColors.ink, size: 22),
+          const IconlyIcon(Icons.search_rounded, color: NwsbColors.ink, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: TextField(
@@ -426,7 +427,7 @@ class _NmPromoDiscState extends State<NmPromoDisc>
                                     child: NwsbImage(
                                       url: img,
                                       fit: BoxFit.contain,
-                                      fallback: const Icon(
+                                      fallback: const IconlyIcon(
                                         Icons.auto_awesome,
                                         size: 22,
                                         color: Color(0xB3FFFFFF),
@@ -545,7 +546,7 @@ class NmPractice extends StatelessWidget {
                     child: NwsbImage(
                       url: practiceIcon,
                       fit: BoxFit.contain,
-                      fallback: Icon(Icons.headphones,
+                      fallback: IconlyIcon(Icons.headphones,
                           color: Color(0xFFE8D5A3), size: 28),
                           slot: 'normal_sections_top.NmPractice',
                     ),
@@ -635,8 +636,8 @@ class NmTiles extends StatelessWidget {
         // at the other.
         Row(
           children: [
-            const Icon(Icons.chevron_left, size: 15, color: NwsbColors.gold),
-            const Icon(Icons.chevron_left, size: 15, color: NwsbColors.gold),
+            const IconlyIcon(Icons.chevron_left, size: 15, color: NwsbColors.gold),
+            const IconlyIcon(Icons.chevron_left, size: 15, color: NwsbColors.gold),
             const SizedBox(width: 6),
             const Flexible(
               child: EditableLabel('normal_sections_top.NmTiles',
@@ -742,7 +743,7 @@ class _NmTile extends StatelessWidget {
                       shape: BoxShape.circle,
                       boxShadow: NwsbShadows.raisedXs,
                     ),
-                    child: Icon(icon, size: 20, color: NwsbColors.gold),
+                    child: IconlyIcon(icon, size: 20, color: NwsbColors.gold),
                   ),
                   const Spacer(),
                   Container(

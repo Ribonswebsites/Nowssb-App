@@ -5,6 +5,7 @@
 /// its own; a typed one goes in Earn → Invite friends.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -246,7 +247,7 @@ class _PhotoButton extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: Colors.black, width: 2)),
-                child: const Icon(Icons.photo_camera_rounded, size: 17, color: Colors.black),
+                child: const IconlyIcon(Icons.photo_camera_rounded, size: 17, color: Colors.black),
               ),
             ),
           ),

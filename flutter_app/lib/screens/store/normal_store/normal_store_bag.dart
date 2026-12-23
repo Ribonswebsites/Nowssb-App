@@ -9,6 +9,7 @@
 ///   · Floating white pill bottom navigation bar.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/app_haptics.dart';
@@ -385,7 +386,7 @@ class _BagEmptyState extends StatelessWidget {
               color: kReelGreen,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: kReelWhite, size: 26),
+            child: IconlyIcon(icon, color: kReelWhite, size: 26),
           ),
           const SizedBox(height: 14),
           Text(

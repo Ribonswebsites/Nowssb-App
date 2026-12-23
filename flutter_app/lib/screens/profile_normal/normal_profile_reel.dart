@@ -7,6 +7,7 @@
 /// weekly rhythm, Earn, Cart, Plus, and account preferences.
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -890,7 +891,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
             size: 54,
             tooltip: 'Word Store',
             onTap: () => NavScope.goTo(context, 3),
-            child: const Icon(
+            child: const IconlyIcon(
               Icons.add_rounded,
               size: 24,
               color: kNeuInk,
@@ -1518,7 +1519,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                         ? kNeuCoral.withValues(alpha: 0.16)
                         : kNeuRecessDark.withValues(alpha: 0.32),
                   ),
-                  child: Icon(
+                  child: IconlyIcon(
                     icon,
                     size: 18,
                     color: accent ? kNeuCoral : kNeuInk,
@@ -1637,7 +1638,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                 NeuCircleButton(
                   size: 30,
                   onTap: () => widget.onStepDuration(-15),
-                  child: const Icon(Icons.remove_rounded, size: 15, color: kNeuInk),
+                  child: const IconlyIcon(Icons.remove_rounded, size: 15, color: kNeuInk),
                 ),
                 const SizedBox(width: 8),
                 SizedBox(
@@ -1660,7 +1661,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
                 NeuCircleButton(
                   size: 30,
                   onTap: () => widget.onStepDuration(15),
-                  child: const Icon(Icons.add_rounded, size: 15, color: kNeuInk),
+                  child: const IconlyIcon(Icons.add_rounded, size: 15, color: kNeuInk),
                 ),
               ],
             ),
@@ -1726,7 +1727,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right_rounded, size: 18, color: kNeuFaint),
+            const IconlyIcon(Icons.chevron_right_rounded, size: 18, color: kNeuFaint),
           ],
         ),
       ),

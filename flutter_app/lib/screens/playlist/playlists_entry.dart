@@ -2,6 +2,7 @@
 /// Opens the Playlist home (Page B).
 library;
 
+import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
@@ -42,7 +43,7 @@ class PlaylistsEntry extends StatelessWidget {
             ),
           ),
           SizedBox(width: 10),
-          Icon(Icons.chevron_right_rounded, color: NwsbColors.ink, size: 28),
+          IconlyIcon(Icons.chevron_right_rounded, color: NwsbColors.ink, size: 28),
         ],
       ),
     );
