@@ -25,6 +25,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/app_backdrop.dart';
 import '../../widgets/glass_list_card.dart';
 import 'countries.dart';
+import 'country_select_sheet.dart';
 
 export '../../widgets/glass_list_card.dart' show GlassListCard, GlassTile, kGlassMuted, kGlassTile;
 
@@ -605,109 +606,11 @@ Future<T?> showAccountSheet<T>(BuildContext context, {required WidgetBuilder bui
   );
 }
 
-/// Searchable country sheet (all ISO countries with calling codes).
+/// Select country: the light slider sheet from Ribon's reference (all ISO
+/// countries with calling codes and currencies; ••• searches).
 /// [flags] false shows the calling code in the circle instead of a flag.
 Future<NwsbCountry?> pickCountry(BuildContext context, {String? selected, bool flags = true}) {
-  return showAccountSheet<NwsbCountry>(context, tall: true, builder: (_) => _CountrySheet(selected: selected, flags: flags));
-}
-
-class _CountrySheet extends StatefulWidget {
-  const _CountrySheet({this.selected, this.flags = true});
-  final String? selected;
-  final bool flags;
-  @override
-  State<_CountrySheet> createState() => _CountrySheetState();
-}
-
-class _CountrySheetState extends State<_CountrySheet> {
-  final _search = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _search.addListener(() => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final q = _search.text.trim().toLowerCase();
-    final list = kNwsbCountries
-        .where((c) => q.isEmpty || c.name.toLowerCase().contains(q) || c.code.toLowerCase() == q || '+${c.dial}'.startsWith(q.startsWith('+') ? q : '+$q'))
-        .toList();
-    return ClipRRect(
-      key: const Key('country-sheet'),
-      borderRadius: BorderRadius.circular(28),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 16, 14, 0),
-        decoration: BoxDecoration(
-          color: const Color(0xF014141C),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AccountColors.hairline),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-              child: const Icon(Icons.public_rounded, size: 22, color: Color(0xFF0B0B10)),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('CHOOSE', style: TextStyle(color: kGlassMuted, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
-                SizedBox(height: 2),
-                Text('Country', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, height: 1.15)),
-              ]),
-            ),
-          ]),
-          const SizedBox(height: 14),
-          KeyedSubtree(key: const Key('country-search'), child: GlassSearchField(controller: _search, hint: 'Search country or +code')),
-          const SizedBox(height: 10),
-          Expanded(
-            child: list.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 28),
-                    child: Text('No country called "${_search.text.trim()}".', textAlign: TextAlign.center, style: const TextStyle(color: kGlassMuted, fontSize: 13)),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    itemCount: list.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) {
-                      final c = list[i];
-                      final on = c.code == widget.selected;
-                      return TileRow(
-                        key: Key('country-${c.code}'),
-                        leading: widget.flags
-                            ? FlagBadge(c)
-                            : TileBadge(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                                    child: Text('+${c.dial}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
-                                  ),
-                                ),
-                              ),
-                        label: widget.flags ? '+${c.dial}' : 'Calling code',
-                        onTap: () => Navigator.pop(context, c),
-                        body: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: accountFieldStyle),
-                        trailing: on ? const CurrentPill() : tileArrow,
-                      );
-                    },
-                  ),
-          ),
-        ]),
-      ),
-    );
-  }
+  return showAccountSheet<NwsbCountry>(context, tall: true, builder: (_) => CountrySelectSheet(selected: selected, flags: flags));
 }
 
 /// Date of birth in the Settings sheet frame: a dark wheel and the white
