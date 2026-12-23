@@ -21,6 +21,7 @@ import 'package:nowssb/screens/subscription.dart';
 import 'package:nowssb/screens/word_detail.dart';
 import 'package:nowssb/data/store_catalog.dart';
 import 'package:nowssb/screens/ultra/ultra_home.dart';
+import 'package:nowssb/screens/ultra/ultra_syllabus.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -239,6 +240,51 @@ void main() {
     await _pump(t, const EbooksStoreScreen());
     expect(t.takeException(), isNull);
     await _cap(t, '14_ebooks');
+  });
+
+
+  testWidgets('practice follows the lilac syllabus reference', (t) async {
+    await _pump(t, const UltraSyllabus());
+    expect(t.takeException(), isNull);
+    expect(find.text('Your Practice\nPlan'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ig-course-card')), findsOneWidget);
+    expect(find.byType(NwsbVideo), findsNothing);
+    await _cap(t, '20_ig_practice');
+    await _pump(t, const UltraSyllabus(), height: 2300);
+    expect(t.takeException(), isNull);
+    expect(find.byKey(const ValueKey('ig-calendar')), findsOneWidget);
+    await _cap(t, '21_ig_practice_full');
+
+    await _pump(t, const UltraSessionPage(slot: 'evening'));
+    expect(t.takeException(), isNull);
+    expect(find.byKey(const ValueKey('ig-progress-card')), findsOneWidget);
+    expect(find.textContaining('Google Play'), findsNothing);
+    await _cap(t, '22_ig_session');
+    await t.tap(find.byKey(const ValueKey('ig-tab-Meanings')));
+    await _settle(t);
+    expect(t.takeException(), isNull);
+    await _cap(t, '23_ig_session_meanings');
+
+    await _pump(t, const UltraSyllabus(), width: 360, height: 2300, scale: 1.3);
+    expect(t.takeException(), isNull);
+    await _cap(t, '24_ig_practice_360_1_3x');
+    await _pump(t, const UltraSessionPage(slot: 'morning'), width: 360, height: 760, scale: 1.3);
+    expect(t.takeException(), isNull);
+    await _cap(t, '25_ig_session_360_1_3x');
+    await _pump(t, const UltraSyllabus(), width: 320, height: 2300, scale: 1.3);
+    expect(t.takeException(), isNull);
+    await _pump(t, const UltraSessionPage(slot: 'night'), width: 320, height: 700, scale: 1.3);
+    expect(t.takeException(), isNull);
+
+    await _pump(t, const SizedBox());
+    await _pump(t, const UltraSyllabus(), height: 2300);
+    await t.tap(find.byKey(const ValueKey('ig-filter-all')));
+    await _settle(t);
+    expect(t.takeException(), isNull);
+    await t.tap(find.byKey(const ValueKey('ig-course-open')));
+    await _settle(t);
+    expect(find.byType(UltraSessionPage), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 
   for (final cfg in [(360.0, 1.3), (320.0, 1.3)]) {

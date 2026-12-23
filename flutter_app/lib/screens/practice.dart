@@ -10,6 +10,7 @@
 /// screen focused on session selection means the Lab opens over the player
 /// with its live blur, word breakdown, and sound-ripple experience intact.
 library;
+import 'ultra/ultra_syllabus.dart';
 import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 import '../theme/fashion_trending.dart';
@@ -68,7 +69,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (ultraSimpleOn) return const UltraPractice();
+    if (ultraSimpleOn) return const UltraSyllabus();
     final slot = nwsbSlot();
     final all = ContentStore.instance.library;
 
