@@ -8,8 +8,10 @@
 /// cards. Tapping a session opens [UltraSessionPage] — the lecture screen of
 /// the reference: big picture header, round back / play / more buttons, a
 /// small label over a big two-line title, a three-way pill switch, play rows
-/// with durations and a white progress card at the bottom. Real NowssB words
-/// and Store photos only; no background video.
+/// with durations and a white progress card at the bottom. Real NowssB words;
+/// the artwork is the reference's own soft lilac 3D sculpture look (pink and
+/// violet spheres on grey lattice rods) in assets/ultra_ig; no background
+/// video.
 library;
 
 import 'dart:ui' show ImageFilter;
@@ -27,12 +29,13 @@ import '../practice.dart' show nwsbSlot;
 import '../practice_player.dart';
 import '../word_detail.dart';
 import 'ultra_kit.dart';
-import 'ultra_tabs.dart' show UltraLibrary, ultraWordPic;
+import 'ultra_tabs.dart' show UltraLibrary;
 
 /// Reference palette.
 abstract final class IG {
-  static const top = Color(0xFFEDECEF);
-  static const bottom = Color(0xFFDCD6E4);
+  static const top = Color(0xFFE8E7E5);
+  static const bottom = Color(0xFFD2CADD);
+  static const session = Color(0xFFC9C0D5);
   static const lilac = Color(0xFFD6CCE4);
   static const lilacDeep = Color(0xFFC9BCDB);
   static const lilacRow = Color(0xFFDCD3E8);
@@ -166,19 +169,32 @@ class IGRound extends StatelessWidget {
   }
 }
 
-class _Photo extends StatelessWidget {
-  const _Photo(this.word, {this.radius = 0, this.circle = false});
-  final String word;
+/// Reference-style 3D artwork / portrait from assets/ultra_ig.
+class _Art extends StatelessWidget {
+  const _Art(this.name,
+      {this.radius = 0,
+      this.circle = false,
+      this.alignment = Alignment.center});
+  final String name;
   final double radius;
   final bool circle;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
-    final img = UImage(ultraWordPic(word), word: word);
+    final img = Image.asset('assets/ultra_ig/$name.webp',
+        fit: BoxFit.cover,
+        alignment: alignment,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => const ColoredBox(color: IG.lilac));
     if (circle) return ClipOval(child: img);
+    if (radius == 0) return img;
     return ClipRRect(borderRadius: BorderRadius.circular(radius), child: img);
   }
 }
+
+/// Small round 3D icons for the pastel rows, like the reference's icon tiles.
+const _rowIcons = ['ig_icon_b', 'ig_icon_c', 'ig_icon_a'];
 
 // ───────────────────────────── Practice (screens 1 + 3) ─────────────────────────────
 
@@ -361,6 +377,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                   children: [
                     for (var i = 0; i < shownRows.length && i < 6; i++)
                       _PastelRow(
+                        index: i,
                         word: shownRows[i],
                         color: _rowColors[i % _rowColors.length],
                         onTap: () =>
@@ -460,7 +477,6 @@ class _CourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pic = words.isEmpty ? '' : words.first.word;
     return GestureDetector(
       key: const ValueKey('ig-course-card'),
       onTap: onOpen,
@@ -562,7 +578,8 @@ class _CourseCard extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        if (pic.isNotEmpty) _Photo(pic),
+                        const _Art('ig_card',
+                            alignment: Alignment(0.15, 0)),
                         Positioned(
                           right: 10,
                           bottom: 10,
@@ -623,7 +640,11 @@ class _Stat extends StatelessWidget {
 
 class _PastelRow extends StatelessWidget {
   const _PastelRow(
-      {required this.word, required this.color, required this.onTap});
+      {required this.index,
+      required this.word,
+      required this.color,
+      required this.onTap});
+  final int index;
   final Word word;
   final Color color;
   final VoidCallback onTap;
@@ -646,7 +667,9 @@ class _PastelRow extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(
-                  width: 42, height: 42, child: _Photo(word.word, circle: true)),
+                  width: 42,
+                  height: 42,
+                  child: _Art(_rowIcons[index % _rowIcons.length], circle: true)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -888,10 +911,10 @@ class _TimelineSlot extends StatelessWidget {
                                   label: 'Words', value: '${words.length}')),
                           Expanded(child: _Stat(label: 'Done', value: '$done')),
                           if (words.isNotEmpty)
-                            SizedBox(
+                            const SizedBox(
                                 width: 34,
                                 height: 34,
-                                child: _Photo(words.first.word, circle: true)),
+                                child: _Art('ig_face', circle: true)),
                         ],
                       ),
                     ),
@@ -1005,7 +1028,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
 
     return Scaffold(
       key: const ValueKey('ultra-session'),
-      backgroundColor: IG.lilac,
+      backgroundColor: IG.session,
       body: Stack(
         children: [
           ListView(
@@ -1016,40 +1039,28 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (hero.isNotEmpty)
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: MediaQuery.sizeOf(context).width * 0.56,
-                        child: ShaderMask(
-                          shaderCallback: (r) => const LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black,
-                              Colors.black
-                            ],
-                            stops: [0, 0.45, 1],
-                          ).createShader(r),
-                          blendMode: BlendMode.dstIn,
-                          child: ShaderMask(
-                            shaderCallback: (r) => const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.black,
-                                Colors.black,
-                                Colors.transparent
-                              ],
-                              stops: [0, 0.7, 1],
-                            ).createShader(r),
-                            blendMode: BlendMode.dstIn,
-                            child: _Photo(hero),
+                    // Full-bleed lilac 3D sculpture, like the reference
+                    // lecture header: big close-up spheres on the right that
+                    // melt into the page colour on the left and bottom.
+                    Positioned(
+                      right: -MediaQuery.sizeOf(context).width * 0.22,
+                      top: -24,
+                      width: MediaQuery.sizeOf(context).width * 1.3,
+                      height: MediaQuery.sizeOf(context).width * 1.3 * 4 / 3,
+                      child: const _Art('ig_hero', alignment: Alignment.topCenter),
+                    ),
+                    const Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x00C9C0D5), Color(0x00C9C0D5), IG.session],
+                            stops: [0, 0.78, 1],
                           ),
                         ),
                       ),
+                    ),
                     Positioned(
                       left: 20,
                       right: 20,
@@ -1107,14 +1118,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(26),
-                    border:
-                        Border.all(color: Colors.white.withValues(alpha: 0.6)),
-                  ),
+                child: SizedBox(
                   child: Row(
                     children: [
                       for (final t in _tabs)
@@ -1125,12 +1129,19 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                             onTap: () => setState(() => _tab = t),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 160),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
                               padding:
                                   const EdgeInsets.symmetric(vertical: 11),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: _tab == t ? IG.ink : Colors.transparent,
+                                color: _tab == t
+                                    ? IG.ink
+                                    : Colors.white.withValues(alpha: 0.42),
                                 borderRadius: BorderRadius.circular(22),
+                                border: Border.all(
+                                    color: _tab == t
+                                        ? IG.ink
+                                        : Colors.white.withValues(alpha: 0.75)),
                               ),
                               child: Text(t,
                                   maxLines: 1,
@@ -1151,7 +1162,7 @@ class _UltraSessionPageState extends State<UltraSessionPage> {
                 margin: const EdgeInsets.symmetric(horizontal: 8),
                 padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
                 decoration: BoxDecoration(
-                  color: IG.lilacDeep.withValues(alpha: 0.55),
+                  color: const Color(0xFFBCB3CB).withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Column(
@@ -1280,6 +1291,18 @@ class _ProgressCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
+            left: -60,
+            top: -36,
+            child: Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFFE7E3EC)),
+              ),
+            ),
+          ),
+          Positioned(
             right: -40,
             bottom: -70,
             child: Container(
@@ -1294,11 +1317,12 @@ class _ProgressCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (word.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 0, 16),
-                  child: SizedBox(width: 112, child: _Photo(word, radius: 22)),
-                ),
+              const Padding(
+                padding: EdgeInsets.only(left: 8, top: 10),
+                child: SizedBox(
+                    width: 128,
+                    child: _Art('ig_person', alignment: Alignment.topCenter)),
+              ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(18, 18, 12, 14),

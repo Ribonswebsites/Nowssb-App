@@ -114,6 +114,7 @@ flutter:
         - asset: assets/fonts/CormorantGaramond-Variable.ttf
 
   assets:
+    - assets/ultra_ig/
     # Only the clips the app actually plays, plus each clip's poster.
     # Other files in assets/video stay for the website and are not packed in.
     - assets/video/28eb0c85b5fd748e_grok_video_2026-07-24-15-42-55_lknomr.mp4
