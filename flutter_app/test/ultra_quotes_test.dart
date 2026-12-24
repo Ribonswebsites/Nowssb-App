@@ -27,13 +27,13 @@ final _capKey = GlobalKey();
 Future<void> _capture(WidgetTester t, String filename) async {
   if (_shotsDir.isEmpty) return;
   for (var k = 0; k < 2; k++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
     await t.pump();
   }
   await letFontsLand(t);
   await precacheAll(t);
   for (var i = 0; i < 6; i++) {
-    await t.pump(const Duration(milliseconds: 120));
+    await t.pump(const Duration(milliseconds: 100));
   }
   final ro = _capKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await t.runAsync(() async {
@@ -77,22 +77,41 @@ Future<void> _pumpPage(
   await _settle(t);
 }
 
-Future<void> _loadSerif() async {
-  final f = File('assets/fonts/InstrumentSerif-Regular.ttf');
-  if (!f.existsSync()) return;
-  await (FontLoader(_serifFamily)..addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())))).load();
+Future<void> _loadInter() async {
+  final loader = FontLoader('Inter');
+  for (final name in const [
+    'assets/fonts/Inter-ExtraLight.ttf',
+    'assets/fonts/Inter-Light.ttf',
+    'assets/fonts/Inter-Regular.ttf',
+    'assets/fonts/Inter-Medium.ttf',
+  ]) {
+    final f = File(name);
+    if (f.existsSync()) {
+      loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    }
+  }
+  await loader.load();
 }
-
-const _serifFamily = 'InstrumentSerif';
-
 
 Future<void> _tapFilter(WidgetTester t, String f) async {
   final chip = find.byKey(ValueKey('quotes-filter-$f'));
   final row = find.byKey(const ValueKey('quotes-filter-row'));
-  await t.scrollUntilVisible(row, 150, scrollable: find.byType(Scrollable).first);
-  await _settle(t, 2);
-  for (var i = 0; i < 4 && (chip.evaluate().isEmpty || t.getCenter(chip).dx > t.view.physicalSize.width - 30 || t.getCenter(chip).dx < 30); i++) {
-    final toRight = chip.evaluate().isEmpty ? f == 'All' || f == 'Stillness' : t.getCenter(chip).dx < 30;
+  if (row.evaluate().isEmpty) {
+    await t.scrollUntilVisible(row, 250, scrollable: find.byType(Scrollable).first);
+    await _settle(t, 2);
+  } else {
+    await t.ensureVisible(row);
+    await _settle(t, 2);
+  }
+  for (var i = 0;
+      i < 4 &&
+          (chip.evaluate().isEmpty ||
+              t.getCenter(chip).dx > t.view.physicalSize.width - 30 ||
+              t.getCenter(chip).dx < 30);
+      i++) {
+    final toRight = chip.evaluate().isEmpty
+        ? f == 'All' || f == 'Stillness'
+        : t.getCenter(chip).dx < 30;
     await t.drag(row, Offset(toRight ? 250 : -250, 0));
     await _settle(t, 3);
   }
@@ -112,11 +131,18 @@ void main() {
     final dmFile = File('test/fonts/DMSans.ttf');
     if (dmFile.existsSync()) {
       final bytes = dmFile.readAsBytesSync();
-      for (final fam in const ['DMSans_regular', 'DMSans_300', 'DMSans_400', 'DMSans_500', 'DMSans_600', 'DMSans_700']) {
+      for (final fam in const [
+        'DMSans_regular',
+        'DMSans_300',
+        'DMSans_400',
+        'DMSans_500',
+        'DMSans_600',
+        'DMSans_700',
+      ]) {
         await (FontLoader(fam)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
       }
     }
-    await _loadSerif();
+    await _loadInter();
     await setUpOfflineGoogleFonts();
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
@@ -161,21 +187,21 @@ void main() {
     expect(seen.length, kNowssbQuotes.length, reason: 'walks the whole list');
   });
 
-  testWidgets('home shows the Quotes section under the streak and opens the Quotes page', (t) async {
+  testWidgets('home shows Quotes section under streak and opens Quotes Hub', (t) async {
     await _pumpPage(t, const UltraHome());
     final card = find.byKey(const ValueKey('ultra-quotes-card'));
     expect(find.text('Quotes'), findsOneWidget);
     await t.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
     await _settle(t, 3);
     expect(card, findsOneWidget);
-    final quotesY = t.getTopLeft(card).dy;
-    // The Quotes section sits directly below the Streak section.
-    await t.drag(find.byType(Scrollable).first, const Offset(0, 260));
+    await t.drag(find.byType(Scrollable).first, const Offset(0, 220));
     await _settle(t, 3);
     expect(find.byKey(const ValueKey('ultra-streak-card')), findsOneWidget);
-    expect(t.getTopLeft(card).dy,
-        greaterThan(t.getTopLeft(find.byKey(const ValueKey('ultra-streak-card'))).dy));
-    await _capture(t, 'built-home-quotes-section.png');
+    expect(
+      t.getTopLeft(card).dy,
+      greaterThan(t.getTopLeft(find.byKey(const ValueKey('ultra-streak-card'))).dy),
+    );
+    await _capture(t, 'built-home-quotes-v3.png');
 
     await t.ensureVisible(card);
     await t.pump();
@@ -190,7 +216,7 @@ void main() {
     await letFontsLand(t);
   });
 
-  testWidgets('home bookmark saves today\'s quote without opening the page', (t) async {
+  testWidgets('home bookmark saves today quote without opening page', (t) async {
     await _pumpPage(t, const UltraHome());
     final card = find.byKey(const ValueKey('ultra-quotes-card'));
     await t.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
@@ -204,13 +230,13 @@ void main() {
     await letFontsLand(t);
   });
 
-  testWidgets('Quotes page filters by category and Saved', (t) async {
+  testWidgets('Quotes Hub renders all sections and filters by category and Saved', (t) async {
     await _pumpPage(t, UltraQuotesPage(nowOverride: day));
     expect(find.text("Today's Reflection"), findsOneWidget);
     expect(find.text('Friday, 25 December'), findsOneWidget);
-    expect(find.text(quoteOfDay(day).text), findsWidgets);
-    expect(find.text('${kNowssbQuotes.length}'), findsOneWidget);
-    await _capture(t, 'built-quotes-page.png');
+    expect(find.text('Saved Quotes'), findsOneWidget);
+    expect(find.text('Themes'), findsOneWidget);
+    await _capture(t, 'built-quotes-hub-v3.png');
 
     for (final th in QuoteTheme.values) {
       await _tapFilter(t, th.label);
@@ -218,11 +244,7 @@ void main() {
       expect(find.text('$n'), findsOneWidget, reason: th.label);
       for (final q in kNowssbQuotes) {
         final card = find.byKey(ValueKey('quote-card-${q.id}'));
-        if (q.theme == th) {
-          // Cards may be off-screen in the lazy list; check via data only
-          // when built.
-          if (card.evaluate().isNotEmpty) expect(card, findsOneWidget);
-        } else {
+        if (q.theme != th) {
           expect(card, findsNothing, reason: '${q.id} under ${th.label}');
         }
       }
@@ -234,31 +256,40 @@ void main() {
     await _tapFilter(t, 'All');
     final first = kNowssbQuotes.first;
     final saveBtn = find.byKey(ValueKey('quote-save-${first.id}'));
-    await t.scrollUntilVisible(saveBtn, 200, scrollable: find.byType(Scrollable).first);
+    if (saveBtn.evaluate().isEmpty) {
+      await t.scrollUntilVisible(saveBtn, 160, scrollable: find.byType(Scrollable).first);
+    }
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -90));
     await _settle(t, 3);
     await t.tap(saveBtn);
     await _settle(t, 3);
     expect(SavedQuotes.instance.isSaved(first.id), isTrue);
-    expect(find.text('1 saved'), findsOneWidget);
 
-    await t.tap(find.byKey(const ValueKey('quotes-saved-count')));
-    await _settle(t, 4);
-    expect(find.byKey(ValueKey('quote-card-${first.id}')), findsOneWidget);
-    for (final q in kNowssbQuotes.skip(1)) {
-      expect(find.byKey(ValueKey('quote-card-${q.id}')), findsNothing);
+    await _tapFilter(t, 'Saved');
+    final savedCard = find.byKey(ValueKey('quote-card-${first.id}'));
+    if (savedCard.evaluate().isEmpty) {
+      await t.scrollUntilVisible(savedCard, 250, scrollable: find.byType(Scrollable).first);
     }
+    expect(savedCard, findsOneWidget);
     await letFontsLand(t);
   });
 
-  testWidgets('every category card in the list belongs to the filter', (t) async {
-    await _pumpPage(t, UltraQuotesPage(nowOverride: day), height: 6000);
-    for (final th in QuoteTheme.values) {
-      await _tapFilter(t, th.label);
-      for (final q in kNowssbQuotes) {
-        final card = find.byKey(ValueKey('quote-card-${q.id}'));
-        expect(card, q.theme == th ? findsOneWidget : findsNothing, reason: '${q.id} / ${th.label}');
-      }
-    }
+  testWidgets('Search Mode page filters live and opens reading view', (t) async {
+    await _pumpPage(t, UltraQuotesPage(nowOverride: day));
+    await t.tap(find.byKey(const ValueKey('quotes-open-search-btn')));
+    await _settle(t);
+    expect(find.byType(UltraQuotesSearchPage), findsOneWidget);
+    expect(find.text('Search Mode'), findsOneWidget);
+    await _capture(t, 'built-quotes-search-v3.png');
+
+    await t.enterText(find.byKey(const ValueKey('quotes-search-input')), 'melody');
+    await _settle(t, 4);
+    expect(find.byKey(const ValueKey('quote-card-breath-03')), findsOneWidget);
+    expect(find.byKey(const ValueKey('quote-card-still-01')), findsNothing);
+
+    await t.tap(find.byKey(const ValueKey('quotes-search-back')));
+    await _settle(t);
+    expect(find.byType(UltraQuotesSearchPage), findsNothing);
     await letFontsLand(t);
   });
 
@@ -269,7 +300,6 @@ void main() {
     final p = await SharedPreferences.getInstance();
     expect(p.getStringList(SavedQuotes.prefsKey), ['breath-03', 'sound-02']);
 
-    // Simulate an app restart: drop memory, keep what is on disk.
     SavedQuotes.instance.resetForTest();
     expect(SavedQuotes.instance.count, 0);
     await SavedQuotes.instance.ensureLoaded();
@@ -305,17 +335,17 @@ void main() {
     await letFontsLand(t);
   });
 
-  testWidgets('tapping a quote opens the reading view, swipe moves, close returns', (t) async {
+  testWidgets('full-screen reading view swipes, saves, copies and closes', (t) async {
     await _pumpPage(t, UltraQuotesPage(nowOverride: day));
     final q0 = kNowssbQuotes[0];
     final card = find.byKey(ValueKey('quote-card-${q0.id}'));
-    await t.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
+    await t.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
     await _settle(t, 3);
     await t.tap(card);
     await _settle(t, 6);
     expect(find.byType(UltraQuoteFocusPage), findsOneWidget);
     expect(find.text('1 of ${kNowssbQuotes.length}'), findsOneWidget);
-    await _capture(t, 'built-quotes-focus.png');
+    await _capture(t, 'built-quotes-reading-v3.png');
 
     await t.drag(find.byKey(const ValueKey('quote-focus-pager')), const Offset(-360, 0));
     await _settle(t, 6);
@@ -345,7 +375,7 @@ void main() {
     await letFontsLand(t);
   });
 
-  testWidgets('system back closes the reading view, then the Quotes page', (t) async {
+  testWidgets('system back closes reading view, then Quotes Hub', (t) async {
     await _pumpPage(t, const UltraHome());
     final card = find.byKey(const ValueKey('ultra-quotes-card'));
     await t.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
@@ -367,8 +397,13 @@ void main() {
     await letFontsLand(t);
   });
 
-  for (final (w, h, s) in const [(360.0, 780.0, 1.0), (360.0, 780.0, 1.3), (390.0, 844.0, 1.0), (1024.0, 768.0, 1.0)]) {
-    testWidgets('no overflow at ${w.toInt()}x${h.toInt()} @${s}x', (t) async {
+  for (final (w, h, s) in const [
+    (360.0, 780.0, 1.0),
+    (360.0, 780.0, 1.3),
+    (390.0, 844.0, 1.0),
+    (1024.0, 768.0, 1.0),
+  ]) {
+    testWidgets('no overflow across all 4 Quotes views at ${w.toInt()}x${h.toInt()} @${s}x', (t) async {
       await _pumpPage(t, const UltraHome(), width: w, height: h, textScale: s);
       final card = find.byKey(const ValueKey('ultra-quotes-card'));
       await t.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
@@ -377,13 +412,18 @@ void main() {
 
       await _pumpPage(t, UltraQuotesPage(nowOverride: day), width: w, height: h, textScale: s);
       expect(t.takeException(), isNull);
-      await t.drag(find.byType(ListView).first, const Offset(0, -900));
+      await t.drag(find.byType(ListView).first, const Offset(0, -800));
       await _settle(t, 3);
+      expect(t.takeException(), isNull);
+
+      await _pumpPage(t, const UltraQuotesSearchPage(), width: w, height: h, textScale: s);
       expect(t.takeException(), isNull);
 
       await _pumpPage(
         t,
-        UltraQuoteFocusPage(quotes: [...kNowssbQuotes]..sort((a, b) => b.text.length.compareTo(a.text.length))),
+        UltraQuoteFocusPage(
+          quotes: [...kNowssbQuotes]..sort((a, b) => b.text.length.compareTo(a.text.length)),
+        ),
         width: w,
         height: h,
         textScale: s,

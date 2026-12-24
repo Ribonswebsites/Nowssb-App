@@ -118,6 +118,16 @@ flutter:
         - asset: assets/fonts/InstrumentSerif-Regular.ttf
         - asset: assets/fonts/InstrumentSerif-Italic.ttf
           style: italic
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/Inter-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
 
   assets:
     # Only the clips the app actually plays, plus each clip's poster.
@@ -176,6 +186,7 @@ flutter:
     - assets/images/earn_orb_blue.jpg
     - assets/images/earn_orb_amber.jpg
     - assets/images/earn_orb_pearl.jpg
+    - assets/images/quotes_dusk_bg.jpg
     - assets/player/
     - assets/player_entry/
     - assets/earn_svgs/
@@ -284,17 +295,3 @@ flutter:
     - assets/words/washington/
     - assets/words/xie_xie/
     # Doors art (text-free 3:4): Access features, Start art Meanings/eBooks, Fashion Plus Store + TV.
-    - assets/flip_brand/
-    # Word Store liquid glass box backgrounds (text-free, moody 3:4).
-    - assets/store_bg/
-    # Atmospheric imagery for My Notes section & pages.
-    - assets/notes/
-    # Admin thinking-orb Lottie gallery (CS-2). Gold-only; AE-flagged skipped.
-    - assets/anim/orb_gallery.json
-    - assets/anim/thinking/
-    - assets/anim/loaders/
-
-flutter_launcher_icons:
-  android: false
-  ios: true
-  image_path: ../assets/icons/app-icon-512.png
