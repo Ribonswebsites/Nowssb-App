@@ -361,7 +361,7 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
         group: 'sales',
         icon: Icons.auto_awesome_outlined,
         badge: ratePct > 0 ? '$ratePct% rate' : '$sold sold',
-        title: 'Word Sales\nCommission',
+        title: 'Word Sales\nRates',
         onTap: () => _push(const EarnSalesDetailPage()),
       ),
       _BentoMetricSpec(
@@ -369,7 +369,7 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
         group: 'promotion',
         icon: Icons.favorite_border_rounded,
         badge: '$sold/$target',
-        title: 'Target &\nPromotion',
+        title: 'Target &\nRank',
         onTap: () => _push(const EarnTargetsDetailPage()),
       ),
       _BentoMetricSpec(
@@ -628,10 +628,10 @@ class _TabWord extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 26.5,
-              fontWeight: FontWeight.w400,
-              letterSpacing: -0.9,
-              height: 1.05,
+              fontSize: 33,
+              fontWeight: FontWeight.w300,
+              letterSpacing: -1.1,
+              height: 1.02,
               color: active ? _kInk : _kMuted,
             ),
           ),
@@ -787,18 +787,21 @@ class _BentoMetricCard extends StatelessWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: _kPillBg,
+                          color: const Color(0xFFF3F3F3),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: _kPillBorder, width: 1),
+                          border: Border.all(
+                            color: const Color(0xFFE9E9E9),
+                            width: 0.85,
+                          ),
                         ),
                         child: Text(
                           spec.badge,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: _kPillText,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w300,
+                            color: Color(0xFF888888),
                             letterSpacing: -0.1,
                             fontFeatures: [FontFeature.tabularFigures()],
                           ),
@@ -814,11 +817,11 @@ class _BentoMetricCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 19.5,
-                  fontWeight: FontWeight.w400,
+                  fontSize: 21,
+                  fontWeight: FontWeight.w300,
                   height: 1.18,
-                  letterSpacing: -0.45,
-                  color: _kInkSoft,
+                  letterSpacing: -0.5,
+                  color: Color(0xFF2B2B2B),
                 ),
               ),
             ],
@@ -907,10 +910,10 @@ class _GlowingEarnHeroCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 17.5,
-                                fontWeight: FontWeight.w400,
-                                letterSpacing: -0.35,
-                                color: Color(0xFF2D261E),
+                                fontSize: 18,
+                                fontWeight: FontWeight.w300,
+                                letterSpacing: -0.4,
+                                color: Color(0xFF2A241C),
                               ),
                             ),
                           ),
@@ -1010,10 +1013,10 @@ class _GlowingEarnHeroCard extends StatelessWidget {
                           const SizedBox(width: 12),
                           ClipOval(
                             child: Container(
-                              width: 124,
+                              width: 126,
                               height: 156,
-                              color: const Color(0xFFF6F5F3),
-                              padding: const EdgeInsets.all(6),
+                              color: const Color(0xFFFBFBFB),
+                              padding: const EdgeInsets.all(14),
                               child: Image.asset(
                                 _kHeroAsset,
                                 fit: BoxFit.contain,
@@ -1094,6 +1097,7 @@ class _EarnMeshGradientPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
 
+    // Pure vivid sunshine canary-yellow core base matching Slide 3
     canvas.drawRect(
       rect,
       Paint()
@@ -1101,11 +1105,12 @@ class _EarnMeshGradientPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xE8EED0F4),
-            Color(0xF5FFE31A),
-            Color(0xF5F7A048),
+            Color(0xFFF4E4FA),
+            Color(0xFFFFEA17),
+            Color(0xFFFFE41E),
+            Color(0xFFF8A44B),
           ],
-          stops: [0.0, 0.48, 1.0],
+          stops: [0.0, 0.34, 0.68, 1.0],
         ).createShader(rect),
     );
 
@@ -1121,32 +1126,32 @@ class _EarnMeshGradientPainter extends CustomPainter {
       );
     }
 
-    // Bright luminous canary-gold center glow
-    blob(const Alignment(-0.04, -0.02), 0.72, const [
-      Color(0xFFFFE31A),
-      Color(0xEBFFE42B),
-      Color(0x00FFE42B),
+    // Crisp icy lavender-white left/top-left mist (Slide 3 exact corner glow)
+    blob(const Alignment(-1.02, -0.55), 0.62, const [
+      Color(0xFFF2E6FA),
+      Color(0xE6EFE0F7),
+      Color(0x00EFE0F7),
     ]);
 
-    // Top-left pastel lilac-lavender mist
-    blob(const Alignment(-0.98, -0.84), 0.64, const [
-      Color(0xFFE9CEF5),
-      Color(0xDCEFD0F0),
-      Color(0x00EFD0F0),
+    // Crisp icy lavender-pink top-right corner mist
+    blob(const Alignment(1.02, -0.62), 0.56, const [
+      Color(0xFFF0DDF9),
+      Color(0xD8F2E2F8),
+      Color(0x00F2E2F8),
     ]);
 
-    // Top-right pastel pink-lavender mist
-    blob(const Alignment(0.96, -0.80), 0.64, const [
-      Color(0xFFE8CCF5),
-      Color(0xD4F0CEF0),
-      Color(0x00F0CEF0),
+    // Pure luminous electric canary-yellow center burst
+    blob(const Alignment(-0.02, 0.04), 0.64, const [
+      Color(0xFFFFEC1A),
+      Color(0xEEFFE61F),
+      Color(0x00FFE61F),
     ]);
 
-    // Bottom warm peach-amber wash
-    blob(const Alignment(-0.1, 1.18), 0.76, const [
-      Color(0xFFF59B42),
-      Color(0xC2F7AB54),
-      Color(0x00F7AB54),
+    // Warm apricot-tangerine bottom edge glow
+    blob(const Alignment(0.0, 1.24), 0.70, const [
+      Color(0xFFF79C3E),
+      Color(0xCCF8AE52),
+      Color(0x00F8AE52),
     ]);
   }
 

@@ -504,9 +504,9 @@ class EarnScoreDashboardView extends StatelessWidget {
                   const SizedBox(height: 18),
                   EarnDotMatrixText(
                     '$score',
-                    dotRadius: 2.3,
-                    spacing: 6.2,
-                    charGap: 10,
+                    dotRadius: 1.75,
+                    spacing: 4.9,
+                    charGap: 8,
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -806,9 +806,9 @@ class _NestedGreenGlassCard extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: EarnDotMatrixText(
                         dottedValue,
-                        dotRadius: 1.5,
-                        spacing: 4.1,
-                        charGap: 5.5,
+                        dotRadius: 1.2,
+                        spacing: 3.4,
+                        charGap: 4.5,
                       ),
                     ),
                   ),
@@ -884,8 +884,8 @@ class EarnSalesDetailPage extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: 0.25),
-                  Colors.black.withValues(alpha: 0.45),
+                  const Color(0xFF72C34E).withValues(alpha: 0.22),
+                  const Color(0xFF3E8C2E).withValues(alpha: 0.16),
                 ],
               ),
             ),
@@ -1013,35 +1013,34 @@ class EarnTargetsDetailPage extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
                   children: [
-                    const _SubPageBar(title: 'Target & Promotion'),
-                    const SizedBox(height: 14),
-                    // Slide 5 Giant Sunset-Orange -> Ice-Blue Radial Glow Hero + Ruler
-                    Container(
-                      key: const ValueKey('earn-targets-hero'),
-                      height: 280,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(34),
-                        gradient: const RadialGradient(
-                          center: Alignment(0.08, -0.05),
-                          radius: 0.92,
-                          colors: [
-                            Color(0xFFFF7A26),
-                            Color(0xFFFA9C3E),
-                            Color(0xFFD5DCE3),
-                            Color(0xFFCBD8E4),
-                          ],
-                          stops: [0.0, 0.38, 0.78, 1.0],
-                        ),
-                      ),
-                      padding: const EdgeInsets.fromLTRB(20, 28, 20, 22),
-                      child: Column(
-                        children: [
-                          const Spacer(),
+                    Stack(
+                      children: [
+                        Container(
+                          key: const ValueKey('earn-targets-hero'),
+                          height: 312,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(34),
+                            gradient: const RadialGradient(
+                              center: Alignment(0.04, -0.08),
+                              radius: 0.90,
+                              colors: [
+                                Color(0xFFFF8F24),
+                                Color(0xFFFF7836),
+                                Color(0xFFE7C8C8),
+                                Color(0xFFCDE0EE),
+                              ],
+                              stops: [0.0, 0.36, 0.68, 1.0],
+                            ),
+                          ),
+                          padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                          child: Column(
+                            children: [
+                              const Spacer(),
                           EarnDotMatrixText(
                             '$sold',
-                            dotRadius: 2.4,
-                            spacing: 6.4,
-                            charGap: 10,
+                            dotRadius: 1.85,
+                            spacing: 5.2,
+                            charGap: 8.5,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -1055,15 +1054,41 @@ class EarnTargetsDetailPage extends StatelessWidget {
                             ),
                           ),
                           const Spacer(),
-                          SizedBox(
-                            height: 36,
-                            width: double.infinity,
-                            child: CustomPaint(
-                              painter: _RulerScalePainter(progress: progress),
+                              SizedBox(
+                                height: 38,
+                                width: double.infinity,
+                                child: CustomPaint(
+                                  painter: _RulerScalePainter(progress: progress),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          right: 14,
+                          top: 14,
+                          child: Material(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              key: const ValueKey('earn-sub-close'),
+                              customBorder: const CircleBorder(),
+                              onTap: () => Navigator.of(context).maybePop(),
+                              child: const SizedBox(
+                                width: 42,
+                                height: 42,
+                                child: Center(
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                    color: kEarnInk,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 14),
                     // Carousel dots indicator (Slide 5 exact detail)
@@ -1188,10 +1213,19 @@ class _OrbTierCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: darkCard ? const Color(0xFF2E1D27) : Colors.white,
+    return ClipRRect(
       borderRadius: BorderRadius.circular(30),
-      clipBehavior: Clip.antiAlias,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(
+          sigmaX: darkCard ? 16 : 0,
+          sigmaY: darkCard ? 16 : 0,
+        ),
+        child: Material(
+          color: darkCard
+              ? const Color(0xFF2E1D27).withValues(alpha: 0.72)
+              : Colors.white,
+          borderRadius: BorderRadius.circular(30),
+          clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -1229,17 +1263,15 @@ class _OrbTierCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               SizedBox(
-                height: 92,
-                width: 92,
-                child: ClipOval(
-                  child: Image.asset(
-                    asset,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Icon(
-                      Icons.circle,
-                      size: 48,
-                      color: darkCard ? Colors.white24 : Colors.black12,
-                    ),
+                height: 108,
+                width: 108,
+                child: Image.asset(
+                  asset,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Icon(
+                    Icons.circle,
+                    size: 48,
+                    color: darkCard ? Colors.white24 : Colors.black12,
                   ),
                 ),
               ),
@@ -1272,6 +1304,8 @@ class _OrbTierCard extends StatelessWidget {
           ),
         ),
       ),
+        ),
+      ),
     );
   }
 }
@@ -1301,8 +1335,8 @@ class EarnReferralDetailPage extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: 0.2),
-                  Colors.black.withValues(alpha: 0.48),
+                  const Color(0xFFE86A92).withValues(alpha: 0.16),
+                  Colors.black.withValues(alpha: 0.18),
                 ],
               ),
             ),
@@ -1524,8 +1558,8 @@ class EarnPayoutDetailPage extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withValues(alpha: 0.16),
-                  Colors.black.withValues(alpha: 0.56),
+                  const Color(0xFFFF9828).withValues(alpha: 0.12),
+                  Colors.black.withValues(alpha: 0.14),
                 ],
               ),
             ),
@@ -1560,12 +1594,12 @@ class EarnPayoutDetailPage extends StatelessWidget {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    const Color(0xFFE7A14A)
-                                        .withValues(alpha: 0.62),
-                                    const Color(0xFF5A2A10)
-                                        .withValues(alpha: 0.72),
-                                    const Color(0xFF2B1206)
-                                        .withValues(alpha: 0.84),
+                                    const Color(0xFFF9BD54)
+                                        .withValues(alpha: 0.76),
+                                    const Color(0xFF7D3B14)
+                                        .withValues(alpha: 0.64),
+                                    const Color(0xFF2F1406)
+                                        .withValues(alpha: 0.76),
                                   ],
                                 ),
                                 border: Border.all(
@@ -1695,10 +1729,10 @@ class EarnPayoutDetailPage extends StatelessWidget {
                                       const SizedBox(width: 12),
                                       ClipOval(
                                         child: Container(
-                                          width: 122,
-                                          height: 150,
-                                          color: const Color(0xFFF6F5F3),
-                                          padding: const EdgeInsets.all(6),
+                                          width: 124,
+                                          height: 152,
+                                          color: const Color(0xFFFBFBFB),
+                                          padding: const EdgeInsets.all(14),
                                           child: Image.asset(
                                             'assets/images/earn_hero_capsule.jpg',
                                             fit: BoxFit.contain,
@@ -1721,8 +1755,11 @@ class EarnPayoutDetailPage extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.all(18),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.92),
+                                color: Colors.white.withValues(alpha: 0.20),
                                 borderRadius: BorderRadius.circular(28),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.28),
+                                ),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1768,7 +1805,12 @@ class EarnPayoutDetailPage extends StatelessWidget {
                                   OutlinedButton.icon(
                                     key: const ValueKey('earn-payout-bank'),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: kEarnInk,
+                                      foregroundColor: Colors.white,
+                                      side: BorderSide(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.45,
+                                        ),
+                                      ),
                                       padding: const EdgeInsets.symmetric(
                                         vertical: 14,
                                       ),
