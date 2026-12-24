@@ -27,6 +27,9 @@ const kTrendV2StoreMark = 'assets/store/nowssb-store-mark.png';
 /// Real NowssB disc logo.
 const kTrendV2Logo = 'assets/icons/logo-disc.webp';
 
+/// The new minimal NowssB icon (white background, charcoal N + sound orb).
+const kNowssBMarkV2 = 'assets/icons/nowssb-mark-v2.png';
+
 /// Fashion #2 full-bleed visuals matched dot-to-dot to DgnJNzVGDZZ.
 const kTrendV2HomeHero = 'assets/fashion2/fashion2_home_hero.jpg';
 const kTrendV2LibraryMap = 'assets/fashion2/fashion2_library_map.jpg';
@@ -189,7 +192,7 @@ class T2BrandAvatar extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: Image.asset(
-          kTrendV2Logo,
+          kNowssBMarkV2,
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => const Center(
             child: Text('N', style: TextStyle(color: Color(0xFF18181B), fontWeight: FontWeight.w700)),

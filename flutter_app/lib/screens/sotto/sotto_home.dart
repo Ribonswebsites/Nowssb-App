@@ -3,6 +3,7 @@
 /// STRICT APP STORE COMPLIANCE: zero stress/calm/health/medical claims.
 library;
 
+import '../../widgets/nowssb_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -131,19 +132,7 @@ class _SottoHomeState extends State<SottoHome> {
               children: [
                 Row(
                   children: [
-                    ClipOval(
-                      child: Image.asset(
-                        'assets/icons/logo-disc.webp',
-                        width: 32,
-                        height: 32,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Icon(
-                          Icons.graphic_eq_rounded,
-                          color: Colors.white,
-                          size: 28,
-                        ),
-                      ),
-                    ),
+                    const NowssBLogo(height: 24, color: Colors.white),
                     const Spacer(),
                     const Text(
                       'Audio Ready',

@@ -25,6 +25,7 @@ import '../normal/home_v4.dart' show V4Lottie, kSearchLottie;
 import '../../widgets/app_thinking_loader.dart';
 import '../../widgets/nwsb_icon.dart';
 import '../../admin/template/editable.dart';
+import '../../widgets/nowssb_logo.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
@@ -71,46 +72,15 @@ class HomeHeader extends StatelessWidget {
             width: double.infinity,
             child: Row(
               children: [
-                const SizedBox(
-                  width: 42,
-                  height: 42,
-                  child: ClipOval(
-                    child: EditableImage.asset(
-                      'assets/store/nowssb-store-mark.png',
-                      width: 42,
-                      height: 42,
-                      fit: BoxFit.cover,
-                      slot: 'header.HomeHeader',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                // The word scales down rather than pushing the icons off a
-                // 320dp screen at large text (B010).
-                Expanded(
+                // Bold animated NowssB wordmark (white on the glass header)
+                // replaces the old disc + plain "NowssB" text.
+                const Expanded(
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: const EditableLabel('header.HomeHeader',
-                        'NowssB',
-                        maxLines: 1,
-                        softWrap: false,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          height: 1.05,
-                          shadows: [
-                            Shadow(
-                              color: Color(0x80000000),
-                              blurRadius: 8,
-                              offset: Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                      ),
+                      child: NowssBLogo(height: 26, color: Colors.white),
                     ),
                   ),
                 ),

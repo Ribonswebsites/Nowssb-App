@@ -71,6 +71,7 @@ import 'normal/glassmorphism_theme.dart';
 import 'normal/header_actions_sheet.dart';
 import 'fashion/header.dart';
 import '../widgets/nwsb_icon.dart';
+import '../widgets/nowssb_logo.dart';
 import 'normal/neomorphic_essentials.dart';
 import '../widgets/colored_split_promo_banner.dart';
 import 'normal/horizontal_routine_cards.dart';
@@ -657,61 +658,15 @@ class _TopRow extends StatelessWidget {
     final glass = NormalGlassMode.of(context);
     return Row(
       children: [
-        // Normal home only: the static mark sits in a raised neumorphic disc.
-        Container(
-          width: 56,
-          height: 56,
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: glass ? const Color(0xAFFFFFFF) : NwsbColors.surface,
-            border: glass ? Border.all(color: const Color(0xDFFFFFFF)) : null,
-            boxShadow: glass
-                ? null
-                : const [
-                    BoxShadow(
-                        color: Color(0xFFFFFFFF),
-                        blurRadius: 8,
-                        offset: Offset(-4, -4)),
-                    BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 8,
-                        offset: Offset(4, 4)),
-                  ],
-          ),
-          child: ClipOval(
-            child: EditableImage.asset(
-              'assets/store/nowssb-store-mark.png',
-              width: 46,
-              height: 46,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const IconlyIcon(
-                Icons.auto_awesome,
-                color: Color(0xFFFFA21A),
-                size: 24,
-              ),
-              slot: 'home_normal.TopRow',
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        // Shrinks (never grows) on the narrowest phones so the right
-        // cluster keeps its room.
+        // Normal home header: the bold animated NowssB wordmark replaces the
+        // old disc + plain "NowssB" text.
         const Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
+          child: Align(
             alignment: Alignment.centerLeft,
-            child: EditableLabel(
-              'home_normal.TopRow',
-              'NowssB',
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-                color: Color(0xFF1A1A1A),
-              ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: NowssBLogo(height: 26, color: Color(0xFF1A1A1A)),
             ),
           ),
         ),

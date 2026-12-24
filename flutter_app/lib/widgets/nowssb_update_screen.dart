@@ -350,7 +350,7 @@ class _Hero extends StatelessWidget {
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            'assets/icons/logo-disc.webp',
+                            'assets/icons/nowssb-mark-v2.png',
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const ColoredBox(color: Colors.white),
                           ),

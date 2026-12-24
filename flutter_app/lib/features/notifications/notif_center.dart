@@ -254,9 +254,9 @@ class NotifCenter {
   Future<void> _ensureLogo() async {
     try {
       final dir = await getApplicationSupportDirectory();
-      final logo = File('${dir.path}/nwsb_notif_logo.png');
+      final logo = File('${dir.path}/nwsb_notif_logo_v2.png');
       if (!await logo.exists() || await logo.length() < 500) {
-        final data = await rootBundle.load('assets/store/nowssb-store-mark.png');
+        final data = await rootBundle.load('assets/icons/nowssb-mark-v2.png');
         await logo.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
       }
       _logoPath = logo.path;
@@ -266,7 +266,7 @@ class NotifCenter {
   static Future<String?> _existingLogo() async {
     try {
       final dir = await getApplicationSupportDirectory();
-      final logo = File('${dir.path}/nwsb_notif_logo.png');
+      final logo = File('${dir.path}/nwsb_notif_logo_v2.png');
       return await logo.exists() ? logo.path : null;
     } catch (_) {
       return null;
