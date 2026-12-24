@@ -35,6 +35,7 @@ import '../features/stage_practice/stage_pack.dart';
 import '../features/stage_practice/stage_progress.dart';
 import '../features/stage_practice/stage_scoring.dart';
 import '../features/stage_practice/stage_take_panel.dart';
+import 'sotto/sotto_kit.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import '../pronunciation/reference.dart';
 import '../pronunciation/scorer.dart';
@@ -226,6 +227,10 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   }
 
   bool get _staged => widget.pack != null && widget.stage != null;
+
+  /// The scored result is showing: its Try again / Done are pinned below
+  /// the scrolling sheet.
+  bool get _pinScoreActions => _staged && _take != null && _take!.result.scored;
 
   @override
   void initState() {
@@ -1019,6 +1024,10 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                         }
                         return false;
                       },
+                      child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                      Flexible(
                       child: SingleChildScrollView(
                       key: const ValueKey('practice-sheet-scroll'),
                       child: Column(
@@ -1082,6 +1091,8 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                             message: _message,
                             holding: _holding,
                             actions: _staged ? _stageActions() : null,
+                            scoreLook: _take != null && _take!.result.scored,
+                            hideActions: _pinScoreActions,
                             // The middle: a plain white circle with the 3-2-1
                             // number, only the orb video while listening, and
                             // the score once the take is in (the result panel).
@@ -1113,6 +1124,32 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                     ),
                     ),
                     ),
+                      // Score screen: Try again / Done stay pinned under the
+                      // scrolling score so they are always on screen.
+                      if (_pinScoreActions)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF000000),
+                              borderRadius: BorderRadius.circular(32),
+                              border: Border.all(color: const Color(0x24FFFFFF)),
+                            ),
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              _ActionRow(actions: _stageActions(), glass: true),
+                              const SizedBox(height: 10),
+                              Container(
+                                width: 42,
+                                height: 5,
+                                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+                              ),
+                            ]),
+                          ),
+                        ),
+                      ],
+                    ),
+                      ),
                     ),
                   ),
                 ),
@@ -1260,7 +1297,14 @@ class _BlackTab extends StatelessWidget {
     this.live,
     this.intro,
     this.actions,
+    this.scoreLook = false,
+    this.hideActions = false,
   });
+
+  /// The score is showing: pitch-black Liquid Glass sheet and glass buttons
+  /// in the Player's dark palette (DeeHGyjH_IE slide 4 layout).
+  final bool scoreLook;
+  final bool hideActions;
 
   /// The bottom buttons for a teacher stage (by phase); null keeps the
   /// Replay + Start pair of the plain word practice.
@@ -1294,11 +1338,11 @@ class _BlackTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(22, 16, 16, 14),
+      padding: EdgeInsets.fromLTRB(scoreLook ? 12 : 22, 16, scoreLook ? 12 : 16, 14),
       decoration: BoxDecoration(
-        color: const Color(0xF00C0C0E),
+        color: scoreLook ? const Color(0xFF000000) : const Color(0xF00C0C0E),
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: const Color(0x14FFFFFF)),
+        border: Border.all(color: scoreLook ? const Color(0x24FFFFFF) : const Color(0x14FFFFFF)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1449,9 +1493,12 @@ class _BlackTab extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 12),
-          if (actions != null)
-            _ActionRow(actions: actions!)
-          else
+          if (actions != null && !hideActions)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: scoreLook ? 8 : 0),
+              child: _ActionRow(actions: actions!, glass: scoreLook),
+            )
+          else if (!hideActions)
           Row(
               children: [
                 Expanded(
@@ -1500,6 +1547,7 @@ class _BlackTab extends StatelessWidget {
                 ),
               ],
             ),
+          if (!hideActions) ...[
           const SizedBox(height: 14),
           Container(
             width: 42,
@@ -1509,6 +1557,8 @@ class _BlackTab extends StatelessWidget {
               borderRadius: BorderRadius.circular(99),
             ),
           ),
+          ] else
+            const SizedBox(height: 6),
         ],
       ),
     );
@@ -1527,8 +1577,9 @@ class PracticeAction {
 }
 
 class _ActionRow extends StatelessWidget {
-  const _ActionRow({required this.actions});
+  const _ActionRow({required this.actions, this.glass = false});
   final List<PracticeAction> actions;
+  final bool glass;
 
   @override
   Widget build(BuildContext context) {
@@ -1541,7 +1592,9 @@ class _ActionRow extends StatelessWidget {
           Expanded(
             child: SizedBox(
               height: 46,
-              child: actions[i].primary
+              child: glass
+                  ? _GlassActionButton(action: actions[i])
+                  : actions[i].primary
                   ? FilledButton(
                       key: ValueKey(actions[i].key),
                       onPressed: actions[i].onTap,
@@ -1844,4 +1897,61 @@ class _DropFx extends CustomPainter {
 
   @override
   bool shouldRepaint(_DropFx o) => o.t != t || o.fade != fade;
+}
+
+/// Liquid Glass action button for the score screen: a luminous white glass
+/// pill for the main action (Try again) and a smoked glass pill for Done.
+class _GlassActionButton extends StatelessWidget {
+  const _GlassActionButton({required this.action});
+  final PracticeAction action;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = action.primary;
+    return Semantics(
+      button: true,
+      label: action.label,
+      child: GestureDetector(
+        key: ValueKey(action.key),
+        behavior: HitTestBehavior.opaque,
+        onTap: action.onTap,
+        child: primary
+            ? Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFFFF), Color(0xFFE4E5EC)],
+                  ),
+                  border: Border.all(color: const Color(0xFFFFFFFF), width: 0.8),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x40FFFFFF), blurRadius: 18, spreadRadius: -6),
+                    BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 4)),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(action.label,
+                      style: const TextStyle(color: Color(0xFF08090D), fontSize: 15, fontWeight: FontWeight.w700)),
+                ),
+              )
+            : LiquidGlassSurface(
+                radius: 999,
+                blur: 24,
+                tint: const Color(0x73121418),
+                sheenOpacity: 0.16,
+                elevated: false,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(action.label,
+                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
 }

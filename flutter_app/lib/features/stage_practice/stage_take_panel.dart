@@ -13,6 +13,7 @@ import 'stage_checklist.dart';
 import 'stage_pack.dart';
 import 'stage_progress.dart';
 import 'stage_scoring.dart';
+import '../../screens/sotto/sotto_kit.dart';
 
 const _kMuted = Color(0x99FFFFFF);
 
@@ -128,87 +129,415 @@ class _StageResultPanelState extends State<StageResultPanel> with SingleTickerPr
       ]);
     }
     final word = r.overall >= 85 ? 'Great' : (r.passed ? 'Close' : 'Try again');
-    return Column(key: const ValueKey('stage-result'), crossAxisAlignment: CrossAxisAlignment.center, children: [
-      RepaintBoundary(
-        child: SizedBox(
-          width: 132,
-          height: 132,
-          child: CustomPaint(
-            key: const ValueKey('stage-score-ring'),
-            painter: _ScoreRing(_ease, r.overall / 100),
-            child: Center(
-              child: AnimatedBuilder(
-                animation: _ease,
-                builder: (_, __) => Text('${(r.overall * _ease.value).round()}',
-                    key: const ValueKey('stage-score'),
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 52,
-                        fontWeight: FontWeight.w300,
-                        height: 1,
-                        letterSpacing: -2,
-                        fontFeatures: [FontFeature.tabularFigures()])),
+    int sub(String key, int fallback) {
+      for (final s in r.subs) {
+        if (s.key == key) return s.value.clamp(0, 100);
+      }
+      return fallback.clamp(0, 100);
+    }
+
+    final sounds = sub('sounds', r.overall);
+    final rhythm = sub('rhythm', r.overall);
+    final pitch = sub('pitch', r.overall);
+    final completeness = sub('completeness', r.overall);
+    final raw = widget.title.trim();
+    final title = raw.isEmpty
+        ? 'Your word'
+        : raw.split(RegExp(r'\s+')).map((p) => p.isEmpty ? p : '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}').join(' ');
+    final fade = CurvedAnimation(parent: _c, curve: const Interval(.45, 1));
+
+    // Layout matched dot-to-dot to Instagram DeeHGyjH_IE slide 4, in the
+    // Player's own dark palette: luminous dial with edge ticks, big
+    // dot-matrix score, "Overall Score", a Liquid Glass verdict pill, then a
+    // wavy-top dark glass card with the word, three dot-matrix metrics and a
+    // progress line. Pronunciation metrics only.
+    return Column(key: const ValueKey('stage-result'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SizedBox(
+        height: 262,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  key: const ValueKey('stage-score-ring'),
+                  painter: _ScoreDial(_ease, r.overall / 100),
+                ),
               ),
             ),
-          ),
-        ),
-      ),
-      const SizedBox(height: 8),
-      FadeTransition(
-        opacity: CurvedAnimation(parent: _c, curve: const Interval(.55, 1)),
-        child: Text(word,
-            key: const ValueKey('stage-verdict'),
-            style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 1.2)),
-      ),
-      if (r.score != null) ...[
-        const SizedBox(height: 12),
-        GestureDetector(
-          key: const ValueKey('stage-improve-btn'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () => openStageChecklist(context, take, title: widget.title),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0x14FFFFFF),
-              borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: const Color(0x33FFFFFF)),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 44,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedBuilder(
+                    animation: _ease,
+                    builder: (_, __) {
+                      final shown = '${(r.overall * _ease.value).round()}';
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SottoDotMatrixText(shown, dotSize: 6.6, dotGap: 3.2, charGap: 10),
+                          // Kept as a real Text (same digits) for the score checks.
+                          Opacity(
+                            opacity: 0,
+                            child: Text(shown, key: const ValueKey('stage-score'), style: const TextStyle(fontSize: 52)),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  const Text('Overall Score',
+                      style: TextStyle(color: Color(0xE6FFFFFF), fontSize: 17, fontWeight: FontWeight.w400, letterSpacing: -0.2)),
+                  const SizedBox(height: 9),
+                  FadeTransition(
+                    opacity: fade,
+                    child: LiquidGlassSurface(
+                      radius: 999,
+                      blur: 22,
+                      tint: const Color(0x40121418),
+                      sheenOpacity: 0.18,
+                      elevated: false,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(
+                          r.passed ? Icons.trending_up_rounded : Icons.replay_rounded,
+                          size: 15,
+                          color: r.passed ? kSottoAmber : const Color(0xE6FFFFFF),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(word,
+                            key: const ValueKey('stage-verdict'),
+                            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w500)),
+                        Text('  ·  Stage ${widget.stage}',
+                            style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 13, fontWeight: FontWeight.w400)),
+                      ]),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Text('See what to improve',
-                  style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              const SizedBox(width: 4),
-              const IconlyIcon(Icons.chevron_right_rounded, size: 18, color: Colors.white),
-            ]),
+          ],
+        ),
+      ),
+      Transform.translate(
+        offset: const Offset(0, -30),
+        child: FadeTransition(
+          opacity: fade,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ClipPath(
+                clipper: const _WaveTopClipper(),
+                child: CustomPaint(
+                  foregroundPainter: const _WaveTopRimPainter(),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(20, 46, 20, 14),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        stops: [0.0, 0.55, 1.0],
+                        colors: [Color(0xFF151A4A), Color(0xFF0B0C1C), Color(0xFF050507)],
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                const Text('THIS TAKE',
+                                    style: TextStyle(
+                                        color: Color(0xB3FFFFFF), fontSize: 11.5, fontWeight: FontWeight.w500, letterSpacing: 1.4)),
+                                const SizedBox(height: 4),
+                                Text(title,
+                                    key: const ValueKey('stage-result-word'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 27, fontWeight: FontWeight.w500, letterSpacing: -0.6)),
+                              ]),
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 22),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text('Stage ${widget.stage}  ·  Pronunciation',
+                                      maxLines: 1,
+                                      style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 13)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Expanded(child: _Metric(value: sounds, label: 'Sounds', align: CrossAxisAlignment.start)),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: _Metric(value: rhythm, label: 'Rhythm', align: CrossAxisAlignment.center),
+                              ),
+                            ),
+                            Expanded(child: _Metric(value: pitch, label: 'Pitch', align: CrossAxisAlignment.end)),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        _CompletenessLine(value: completeness / 100, animation: _ease),
+                        const SizedBox(height: 10),
+                        Center(
+                          child: Text('Completeness  $completeness / 100',
+                              style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 12.5, letterSpacing: 0.3)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (r.score != null) ...[
+                const SizedBox(height: 8),
+                Center(
+                  child: GestureDetector(
+                    key: const ValueKey('stage-improve-btn'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => openStageChecklist(context, take, title: widget.title),
+                    child: LiquidGlassSurface(
+                      radius: 999,
+                      blur: 22,
+                      tint: const Color(0x59121418),
+                      sheenOpacity: 0.16,
+                      elevated: false,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                      child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text('See what to improve',
+                            style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                        SizedBox(width: 4),
+                        IconlyIcon(Icons.chevron_right_rounded, size: 18, color: Colors.white),
+                      ]),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
-      ],
+      ),
     ]);
   }
 }
 
-class _ScoreRing extends CustomPainter {
-  _ScoreRing(this.t, this.target) : super(repaint: t);
+class _Metric extends StatelessWidget {
+  const _Metric({required this.value, required this.label, required this.align});
+  final int value;
+  final String label;
+  final CrossAxisAlignment align;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: align,
+      children: [
+        SottoDotMatrixText('$value', dotSize: 3.4, dotGap: 1.7, charGap: 5),
+        const SizedBox(height: 8),
+        Text(label, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 13)),
+      ],
+    );
+  }
+}
+
+/// Progress line like the reference: a half-lit glass knob, a thin luminous
+/// line up to the completeness point, and a dotted end ring.
+class _CompletenessLine extends StatelessWidget {
+  const _CompletenessLine({required this.value, required this.animation});
+  final double value;
+  final Animation<double> animation;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 30,
+      child: AnimatedBuilder(
+        animation: animation,
+        builder: (_, __) => CustomPaint(painter: _CompletenessPainter(value * animation.value)),
+      ),
+    );
+  }
+}
+
+class _CompletenessPainter extends CustomPainter {
+  _CompletenessPainter(this.v);
+  final double v;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cy = size.height / 2;
+    const knobR = 14.0;
+    final endX = size.width - 13;
+    final startX = knobR * 2 + 6;
+    final x = startX + (endX - 14 - startX) * v.clamp(0.0, 1.0);
+    // Track.
+    canvas.drawLine(Offset(startX, cy), Offset(endX - 14, cy), Paint()
+      ..color = const Color(0x1FFFFFFF)
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round);
+    // Filled part, indigo → rose like the Player's luminous cards.
+    canvas.drawLine(Offset(startX, cy), Offset(x, cy), Paint()
+      ..shader = const LinearGradient(colors: [Color(0xFF6B7CFF), Color(0xFFFF4F8B)]).createShader(Rect.fromLTWH(startX, 0, math.max(1, x - startX), 1))
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round);
+    canvas.drawCircle(Offset(x, cy), 3.2, Paint()..color = const Color(0xFFFF8FB4));
+    // Knob: glass circle, left half lit.
+    final kc = Offset(knobR, cy);
+    canvas.drawCircle(kc, knobR, Paint()..color = const Color(0x1FFFFFFF));
+    canvas.drawArc(Rect.fromCircle(center: kc, radius: knobR - 1), math.pi / 2, math.pi, true,
+        Paint()..shader = const LinearGradient(colors: [Color(0xFFE8E8EE), Color(0xFF8E8F99)]).createShader(Rect.fromCircle(center: kc, radius: knobR)));
+    canvas.drawCircle(kc, knobR, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0x66FFFFFF));
+    // Dotted end ring.
+    final ec = Offset(endX, cy);
+    final dot = Paint()..color = const Color(0x59FFFFFF);
+    for (var i = 0; i < 16; i++) {
+      final a = i * math.pi * 2 / 16;
+      canvas.drawCircle(ec + Offset(math.cos(a), math.sin(a)) * 11, 1.0, dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CompletenessPainter old) => old.v != v;
+}
+
+/// The dial behind the score: edge tick marks on both sides, a big soft
+/// luminous disc (indigo → rose → amber, the Player's palette) and a ring of
+/// ticks along its lower arc, ending in the wavy horizon.
+class _ScoreDial extends CustomPainter {
+  _ScoreDial(this.t, this.target) : super(repaint: t);
   final Animation<double> t;
   final double target;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fill = t.value * target;
-    final rect = Offset.zero & size;
-    final r = rect.deflate(4);
-    canvas.drawArc(r, 0, math.pi * 2, false, Paint()
+    final w = size.width, h = size.height;
+    final cx = w / 2;
+    final cy = h * 0.50;
+    final radius = math.min(w * 0.62, h * 0.62);
+
+    // Luminous disc.
+    final disc = Rect.fromCircle(center: Offset(cx, cy), radius: radius);
+    canvas.drawCircle(Offset(cx, cy), radius, Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(0, -0.25),
+        radius: 0.95,
+        stops: [0.0, 0.42, 0.72, 1.0],
+        colors: [Color(0xFF3A3FB8), Color(0xFF6A3E9A), Color(0xFF8A3A62), Color(0x00000000)],
+      ).createShader(disc));
+    canvas.drawCircle(Offset(cx, cy - radius * 0.25), radius * 0.55, Paint()
+      ..shader = RadialGradient(
+        colors: [const Color(0xFFFF4F8B).withOpacity(0.28), const Color(0x00FF4F8B)],
+      ).createShader(Rect.fromCircle(center: Offset(cx, cy - radius * 0.25), radius: radius * 0.55)));
+
+    // Score arc: thin luminous sweep showing the score on the lower ring.
+    final sweep = (t.value * target).clamp(0.0, 1.0);
+    final ringR = radius * 0.80;
+    canvas.drawArc(Rect.fromCircle(center: Offset(cx, cy), radius: ringR), math.pi * 0.18, math.pi * 0.64, false, Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..color = const Color(0x1FFFFFFF));
-    canvas.drawArc(r, -math.pi / 2, math.pi * 2 * fill.clamp(0.0, 1.0), false, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
+      ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
-      ..color = Colors.white);
+      ..color = const Color(0x1AFFFFFF));
+    if (sweep > 0) {
+      canvas.drawArc(Rect.fromCircle(center: Offset(cx, cy), radius: ringR), math.pi * 0.82, -math.pi * 0.64 * sweep, false, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round
+        ..shader = const LinearGradient(colors: [Color(0xFFFFB84D), Color(0xFFFF4F8B)]).createShader(disc));
+    }
+
+    // Tick ring along the lower arc.
+    final tickOuter = radius * 0.93;
+    for (var i = 0; i <= 60; i++) {
+      final a = math.pi * (0.12 + 0.76 * i / 60);
+      final long = i % 5 == 0;
+      final len = long ? 11.0 : 6.0;
+      final p1 = Offset(cx + math.cos(a) * tickOuter, cy + math.sin(a) * tickOuter);
+      final p2 = Offset(cx + math.cos(a) * (tickOuter - len), cy + math.sin(a) * (tickOuter - len));
+      canvas.drawLine(p1, p2, Paint()
+        ..color = Colors.white.withOpacity(long ? 0.55 : 0.30)
+        ..strokeWidth = long ? 1.3 : 0.9
+        ..strokeCap = StrokeCap.round);
+    }
+
+    // Ruler ticks on the left and right edges.
+    for (final left in [true, false]) {
+      final x0 = left ? 2.0 : w - 2.0;
+      final dir = left ? 1.0 : -1.0;
+      for (var i = 0; i < 22; i++) {
+        final y = 18 + i * (h - 70) / 21;
+        final long = i % 4 == 0;
+        canvas.drawLine(Offset(x0, y), Offset(x0 + dir * (long ? 12 : 6), y), Paint()
+          ..color = Colors.white.withOpacity(long ? 0.34 : 0.18)
+          ..strokeWidth = 1);
+      }
+    }
   }
 
   @override
-  bool shouldRepaint(_ScoreRing old) => old.target != target || old.t != t;
+  bool shouldRepaint(_ScoreDial old) => old.target != target;
+}
+
+/// Wavy top edge of the dark card, like the reference horizon.
+Path _waveTop(Size size) {
+  final w = size.width, h = size.height;
+  return Path()
+    ..moveTo(0, 32)
+    ..cubicTo(w * 0.10, 14, w * 0.20, 14, w * 0.31, 30)
+    ..cubicTo(w * 0.40, 44, w * 0.46, 50, w * 0.56, 40)
+    ..cubicTo(w * 0.68, 28, w * 0.76, 8, w * 0.88, 12)
+    ..cubicTo(w * 0.94, 14, w * 0.98, 22, w, 28)
+    ..lineTo(w, h)
+    ..lineTo(0, h)
+    ..close();
+}
+
+class _WaveTopClipper extends CustomClipper<Path> {
+  const _WaveTopClipper();
+  @override
+  Path getClip(Size size) => _waveTop(size);
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+class _WaveTopRimPainter extends CustomPainter {
+  const _WaveTopRimPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final edge = Path()
+      ..moveTo(0, 40)
+      ..cubicTo(w * 0.10, 18, w * 0.20, 14, w * 0.31, 30)
+      ..cubicTo(w * 0.40, 44, w * 0.46, 50, w * 0.56, 40)
+      ..cubicTo(w * 0.68, 28, w * 0.76, 8, w * 0.88, 12)
+      ..cubicTo(w * 0.94, 14, w * 0.98, 22, w, 28);
+    canvas.drawPath(edge, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..shader = const LinearGradient(colors: [Color(0x336B7CFF), Color(0x66FFFFFF), Color(0x33FFB84D)]).createShader(Offset.zero & size));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Where in the word the take differed: the teacher's recording drawn as a
