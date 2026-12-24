@@ -32,6 +32,7 @@ import '../word_detail.dart';
 import '../../features/earn/earnings_screen.dart';
 import 'ultra_art.dart';
 import 'ultra_kit.dart';
+import '../../widgets/nowssb_logo.dart';
 import 'ultra_tabs.dart';
 
 const _slotTitle = {
@@ -173,7 +174,7 @@ class _UltraHomeState extends State<UltraHome> {
             padding: EdgeInsets.zero,
             children: [
               UTopBar(
-                title: 'Explore words',
+                titleWidget: const NowssBLogo(height: 27, color: U.ink),
                 actions: [
                   URoundIcon(
                     icon: Icons.notifications_none_rounded,

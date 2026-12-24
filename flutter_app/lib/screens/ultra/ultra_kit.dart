@@ -155,25 +155,28 @@ class URoundIcon extends StatelessWidget {
 class UTopBar extends StatelessWidget {
   const UTopBar({
     super.key,
-    required this.title,
+    this.title = '',
+    this.titleWidget,
     this.onBack,
     this.actions = const [],
     this.center = false,
   });
 
   final String title;
+  final Widget? titleWidget;
   final VoidCallback? onBack;
   final List<Widget> actions;
   final bool center;
 
   @override
   Widget build(BuildContext context) {
-    final t = Text(
-      title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: uText(21, FontWeight.w700, spacing: -0.3),
-    );
+    final t = titleWidget ??
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: uText(21, FontWeight.w700, spacing: -0.3),
+        );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 14, 6),
       child: Row(
@@ -187,7 +190,9 @@ class UTopBar extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Expanded(
-            child: center ? Center(child: t) : t,
+            child: center
+                ? Center(child: t)
+                : Align(alignment: Alignment.centerLeft, child: t),
           ),
           ...actions,
         ],
