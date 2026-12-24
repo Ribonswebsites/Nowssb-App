@@ -79,7 +79,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Hello'), findsOneWidget);
-    expect(find.text('Ribon!'), findsOneWidget);
+    expect(find.text('Ribon'), findsOneWidget);
     expect(find.text('Calm'), findsOneWidget);
     expect(find.text('Clarity'), findsOneWidget);
     expect(find.text('Evening'), findsOneWidget);

@@ -17,6 +17,7 @@ import '../../data/practice_progress.dart';
 import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_origin.dart';
+import '../../data/word_posters.dart';
 import '../../shell/nav_shell.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
@@ -223,7 +224,11 @@ class _UltraHomeState extends State<UltraHome> {
                 _TodayCard(
                   title: sessionTitle,
                   words: session,
-                  art: heroPic,
+                  // The session's first word as its black stacked-letter
+                  // poster, not the Store shopping-bag image.
+                  art: session.isEmpty
+                      ? heroPic
+                      : '$kLivePosterPrefix${posterTextFor(session.first.word)}',
                   streak: PracticeProgress.instance.streak,
                   onStart: () => _practise(session, sessionTitle),
                   onOpen: () => _go(1),

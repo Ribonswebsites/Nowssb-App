@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../data/settings.dart';
+import '../../shell/nav_shell.dart' show NavClearance;
 import '../../data/word_posters.dart';
 import '../../widgets/word_poster_art.dart';
 
@@ -815,6 +816,12 @@ class UNavGap extends StatelessWidget {
   const UNavGap({super.key, this.extra = 0});
   final double extra;
   @override
-  Widget build(BuildContext context) =>
-      SizedBox(height: 96 + MediaQuery.paddingOf(context).bottom + extra);
+  Widget build(BuildContext context) {
+    // Clear the bottom nav AND the floating mini-player row above it, so the
+    // last sections can scroll fully clear of the mini player.
+    final base = 96 + MediaQuery.paddingOf(context).bottom;
+    final clearance = NavClearance.of(context);
+    final needed = clearance > 0 ? clearance + 24 : base;
+    return SizedBox(height: (needed > base ? needed : base) + extra);
+  }
 }

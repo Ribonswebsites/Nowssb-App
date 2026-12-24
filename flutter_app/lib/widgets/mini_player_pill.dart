@@ -15,8 +15,6 @@ import '../admin/template/editable.dart';
 import '../data/word_posters.dart';
 import 'word_poster_art.dart';
 
-const _storeMark = 'assets/store/nowssb-store-mark.png';
-
 class MiniPlayerPill extends StatelessWidget {
   const MiniPlayerPill({
     super.key,
@@ -46,9 +44,12 @@ class MiniPlayerPill extends StatelessWidget {
         if (!session.showPill) return const SizedBox.shrink();
         final playingWord = session.word?.word;
         // The mini player shows the playing word's poster (Ribon, Dec 18).
+        // The bundled poster files were removed in the asset shrink and
+        // wordPosterPath fell back to the Store bag image; draw the word's
+        // poster live in Ribon's black stacked-letter styling instead.
         final art = playingWord == null
             ? session.artwork
-            : wordPosterPath(playingWord);
+            : _wordPosterArtPath(playingWord);
         final title = playingWord ?? session.title;
         return Material(
           color: Colors.transparent,
@@ -85,44 +86,31 @@ class MiniPlayerPill extends StatelessWidget {
                                 child: isLivePoster(art)
                                     ? WordPosterArt(word: livePosterWord(art))
                                     : art.isEmpty
-                                    ? const ColoredBox(color: Color(0xFF222228))
-                                    : art.startsWith('http')
-                                        ? EditableImage.network(
-                                            art,
-                                            fit: BoxFit.cover,
-                                            word: playingWord,
-                                            errorBuilder: (_, __, ___) =>
-                                                const ColoredBox(
-                                              color: Color(0xFF222228),
-                                            ),
-                                            slot: 'mini_player_pill.MiniPlayerPill',
-                                          )
-                                        : EditableImage.asset(
-                                            art,
-                                            fit: BoxFit.cover,
-                                            word: playingWord,
-                                            errorBuilder: (_, __, ___) =>
-                                                const ColoredBox(
-                                              color: Color(0xFF222228),
-                                            ),
-                                            slot: 'mini_player_pill.MiniPlayerPill',
-                                          ),
-                              ),
-                              Positioned(
-                                right: 2,
-                                bottom: 2,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(5),
-                                  child: EditableImage.asset(
-                                    _storeMark,
-                                    width: 14,
-                                    height: 14,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) =>
-                                        const SizedBox.shrink(),
-                                        slot: 'mini_player_pill.MiniPlayerPill',
-                                  ),
-                                ),
+                                        ? const ColoredBox(
+                                            color: Color(0xFF222228))
+                                        : art.startsWith('http')
+                                            ? EditableImage.network(
+                                                art,
+                                                fit: BoxFit.cover,
+                                                word: playingWord,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const ColoredBox(
+                                                  color: Color(0xFF222228),
+                                                ),
+                                                slot:
+                                                    'mini_player_pill.MiniPlayerPill',
+                                              )
+                                            : EditableImage.asset(
+                                                art,
+                                                fit: BoxFit.cover,
+                                                word: playingWord,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const ColoredBox(
+                                                  color: Color(0xFF222228),
+                                                ),
+                                                slot:
+                                                    'mini_player_pill.MiniPlayerPill',
+                                              ),
                               ),
                             ],
                           ),
@@ -147,7 +135,8 @@ class MiniPlayerPill extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              EditableLabel('mini_player_pill.MiniPlayerPill',
+                              EditableLabel(
+                                'mini_player_pill.MiniPlayerPill',
                                 title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -233,4 +222,14 @@ class _WhiteCircleBtn extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Live-drawn poster path for [word] (black background, bold white stacked
+/// letters), unless a real bundled poster file exists.
+String _wordPosterArtPath(String word) {
+  final p = wordPosterPath(word);
+  if (p.isEmpty || p == kNowssbPoster || p.contains('nowssb-store-mark')) {
+    return '$kLivePosterPrefix${posterTextFor(word)}';
+  }
+  return p;
 }
