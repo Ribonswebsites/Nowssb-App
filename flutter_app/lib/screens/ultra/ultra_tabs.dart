@@ -14,6 +14,8 @@ import '../../data/entitlements.dart';
 import '../../data/models.dart';
 import '../../data/practice_progress.dart';
 import '../../data/store_catalog.dart';
+import '../../data/store_categories.dart';
+import '../../widgets/store_search_glass.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_origin.dart';
 import '../../shell/nav_shell.dart';
@@ -493,45 +495,74 @@ class UltraStore extends StatefulWidget {
 
 class _UltraStoreState extends State<UltraStore> {
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   String _q = '';
   late String _filter = widget.initialFilter;
+  bool _suggestOpen = false;
 
   static const _filters = [
-    'All',
-    'Japanese',
-    'Sanskrit',
-    'Azerbaijani',
+    ...kStoreCategoryFilters,
     'Owned',
     'In Cart',
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _searchFocus.addListener(_onFocus);
+  }
+
+  void _onFocus() {
+    if (_searchFocus.hasFocus) {
+      if (!_suggestOpen) setState(() => _suggestOpen = true);
+    } else if (_q.trim().isEmpty && _suggestOpen) {
+      setState(() => _suggestOpen = false);
+    }
+  }
+
+  @override
   void dispose() {
+    _searchFocus.removeListener(_onFocus);
+    _searchFocus.dispose();
     _search.dispose();
     super.dispose();
   }
 
-  bool _matches(RmWordEntry e) {
+  void _clearSearch() {
+    _search.clear();
+    _searchFocus.unfocus();
+    setState(() {
+      _q = '';
+      _suggestOpen = false;
+    });
+  }
+
+  bool _inFilter(RmWordEntry e) {
     final id = 'word:${e.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
-    final origin = wordOriginFor(e.word, e.root);
-    final q = _q.trim().toLowerCase();
-    if (q.isNotEmpty) {
-      final hay =
-          '${e.word} ${e.root} ${origin.country} ${origin.language} ${origin.currency}'
-              .toLowerCase();
-      if (!hay.contains(q)) return false;
-    }
     return switch (_filter) {
-      'Japanese' => origin.language.toLowerCase().contains('japanese'),
-      'Sanskrit' => origin.language.toLowerCase().contains('sanskrit') ||
-          origin.language.toLowerCase().contains('hindi'),
-      'Azerbaijani' => origin.country.toLowerCase().contains('azerbaijan') ||
-          origin.language.toLowerCase().contains('azerbaijani'),
       'Owned' => Entitlements.instance.ownsOrIncluded(id, price: price),
       'In Cart' => CartBag.instance.inCart(id),
-      _ => true,
+      _ => storeCategoryMatches(_filter, e.word),
     };
+  }
+
+  String _facts(RmWordEntry e) {
+    final o = wordOriginFor(e.word, e.root);
+    return '${e.root} ${o.country} ${o.capital} ${o.language} ${o.currency} '
+        '${storeCategoryOf(e.word)}';
+  }
+
+  bool _matches(RmWordEntry e, List<RmWordEntry> pool) {
+    if (!_inFilter(e)) return false;
+    final q = _q.trim();
+    if (q.isEmpty) return true;
+    if (storeSearchScore(q, e.word, _facts(e)) <= 3) return true;
+    // Nothing matches directly: show the closest words instead of an
+    // empty page.
+    if (storeSearchHasDirect(q, pool, (x) => x.word, _facts)) return false;
+    return storeSearchSuggestions(q, pool, (x) => x.word, _facts)
+        .contains(e);
   }
 
   void _open(RmWordEntry e) => openAtelierWord(
@@ -541,6 +572,85 @@ class _UltraStoreState extends State<UltraStore> {
         img: ultraWordPic(e.word),
         price: StorePrices.instance.priceFor('word:${e.word.toLowerCase()}'),
       );
+
+  void _pickSuggestion(RmWordEntry e) {
+    _searchFocus.unfocus();
+    setState(() => _suggestOpen = false);
+    _open(e);
+  }
+
+  Widget _searchField() {
+    final hasText = _q.isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+      child: Container(
+        height: 50,
+        padding: EdgeInsets.only(left: 16, right: hasText ? 6 : 16),
+        decoration: BoxDecoration(
+          color: U.field,
+          borderRadius: BorderRadius.circular(25),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.search_rounded, size: 21, color: U.muted),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                key: const ValueKey('store-search-field'),
+                controller: _search,
+                focusNode: _searchFocus,
+                onChanged: (v) => setState(() {
+                  _q = v;
+                  _suggestOpen = true;
+                }),
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => setState(() => _suggestOpen = false),
+                style: uText(14.5, FontWeight.w500),
+                cursorColor: U.ink,
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  hintText: 'Search words, countries, capitals',
+                  hintStyle: uText(14.5, FontWeight.w500, color: U.muted),
+                ),
+              ),
+            ),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 160),
+              transitionBuilder: (c, a) =>
+                  ScaleTransition(scale: a, child: FadeTransition(opacity: a, child: c)),
+              child: hasText
+                  ? Semantics(
+                      button: true,
+                      label: 'Clear search',
+                      child: GestureDetector(
+                        key: const ValueKey('store-search-clear'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _clearSearch,
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          alignment: Alignment.center,
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFD9D9DF),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.close_rounded,
+                                size: 15, color: U.ink),
+                          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -554,12 +664,36 @@ class _UltraStoreState extends State<UltraStore> {
               [CartBag.instance, Entitlements.instance, StorePrices.instance]),
           builder: (context, _) {
             final all = wordStoreEntries();
-            final shown = all.where(_matches).toList();
+            final pool = all.where(_inFilter).toList();
+            final q = _q.trim();
+            final shown = all.where((e) => _matches(e, pool)).toList();
+            final fuzzy = q.isNotEmpty &&
+                pool.isNotEmpty &&
+                !storeSearchHasDirect(q, pool, (x) => x.word, _facts);
             final sp = UltraPics();
             final featurePics = [for (final e in all.take(8)) sp.forWord(e.word)];
             final gridPics = [for (final e in shown) sp.forWord(e.word)];
-            return ListView(
-              padding: EdgeInsets.zero,
+            final suggestions = storeSearchSuggestions(
+                q, pool, (x) => x.word, _facts);
+            final suggestionTitle = q.isEmpty
+                ? 'Popular words'
+                : storeSearchHasDirect(q, pool, (x) => x.word, _facts)
+                    ? 'Suggestions'
+                    : 'Closest words';
+            final heading = shown.isEmpty
+                ? (_filter == 'Owned'
+                    ? 'No owned words yet'
+                    : _filter == 'In Cart'
+                        ? 'Your cart is empty'
+                        : 'No words here yet')
+                : fuzzy
+                    ? 'Closest words'
+                    : q.isNotEmpty
+                        ? 'Results'
+                        : _filter == 'All'
+                            ? 'All words'
+                            : _filter;
+            return Column(
               children: [
                 UTopBar(
                   title: widget.pushed && _filter != 'All' ? _filter : 'Store',
@@ -574,18 +708,20 @@ class _UltraStoreState extends State<UltraStore> {
                     _cartAction(context),
                   ],
                 ),
-                USearch(
-                  controller: _search,
-                  hint: 'Search',
-                  onChanged: (v) => setState(() => _q = v),
-                ),
+                _searchField(),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      ListView(
+              padding: EdgeInsets.zero,
+              children: [
                 const SizedBox(height: 14),
                 UChipRow(
                   labels: _filters,
                   selected: _filter,
                   onPick: (f) => setState(() => _filter = f),
                 ),
-                if (_q.isEmpty && _filter == 'All' && all.isNotEmpty) ...[
+                if (q.isEmpty && _filter == 'All' && all.isNotEmpty) ...[
                   const USectionHead('Featured'),
                   SizedBox(
                     height: 214,
@@ -630,7 +766,7 @@ class _UltraStoreState extends State<UltraStore> {
                     ],
                   ),
                 ),
-                USectionHead(shown.isEmpty ? 'Nothing here yet' : 'All words'),
+                USectionHead(heading),
                 if (shown.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -662,6 +798,52 @@ class _UltraStoreState extends State<UltraStore> {
                     ),
                   ),
                 const UNavGap(),
+              ],
+            ),
+                      Positioned(
+                        top: 6,
+                        left: 8,
+                        right: 0,
+                        child: IgnorePointer(
+                          ignoring: !_suggestOpen,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 240),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, anim) => FadeTransition(
+                              opacity: anim,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0, -0.06),
+                                  end: Offset.zero,
+                                ).animate(anim),
+                                child: child,
+                              ),
+                            ),
+                            child: _suggestOpen && suggestions.isNotEmpty
+                                ? StoreSearchGlassPanel(
+                                    key: const ValueKey('store-suggest-open'),
+                                    title: suggestionTitle,
+                                    items: [
+                                      for (final e in suggestions)
+                                        StoreSuggestion(
+                                          word: e.word,
+                                          subtitle: storeCategorySubtitle(
+                                              e.word,
+                                              wordOriginFor(e.word, e.root)
+                                                  .country),
+                                          onTap: () => _pickSuggestion(e),
+                                        ),
+                                    ],
+                                  )
+                                : const SizedBox.shrink(
+                                    key: ValueKey('store-suggest-closed')),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             );
           },

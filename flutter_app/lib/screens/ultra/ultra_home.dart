@@ -335,9 +335,10 @@ class _UltraHomeState extends State<UltraHome> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     children: [
                       for (final (i, (label, sub, open)) in <(String, String, VoidCallback)>[
-                        ('Sanskrit', 'Breath and sound', () => _push(const UltraStore(initialFilter: 'Sanskrit', pushed: true))),
-                        ('Japanese', 'Short, bright words', () => _push(const UltraStore(initialFilter: 'Japanese', pushed: true))),
-                        ('Azerbaijani', 'Including MANAT', () => _push(const UltraStore(initialFilter: 'Azerbaijani', pushed: true))),
+                        ('Countries', 'Words that name a country', () => _push(const UltraStore(initialFilter: 'Countries', pushed: true))),
+                        ('Famous Words', 'Loved words from around the world', () => _push(const UltraStore(initialFilter: 'Famous Words', pushed: true))),
+                        ('Capitals', 'Capital city words', () => _push(const UltraStore(initialFilter: 'Capitals', pushed: true))),
+                        ('Currencies', 'Including MANAT', () => _push(const UltraStore(initialFilter: 'Currencies', pushed: true))),
                         ('Meanings', 'Picture meanings', () => _push(const UltraMeaningStore())),
                         ('eBooks', 'Read and practise', () => _push(const UltraEbooksStore())),
                       ].indexed) ...[

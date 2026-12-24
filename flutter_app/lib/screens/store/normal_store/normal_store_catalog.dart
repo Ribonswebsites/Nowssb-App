@@ -16,6 +16,7 @@ import '../../../data/cart_bag.dart';
 import '../../../data/content.dart';
 import '../../../data/entitlements.dart';
 import '../../../data/store_catalog.dart';
+import '../../../data/store_categories.dart';
 import '../../../data/store_prices.dart';
 import '../../../data/word_origin.dart';
 import '../../poster/poster_kit.dart' show inr;
@@ -41,9 +42,10 @@ class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
 
   static const _filters = [
     'All',
-    'Japanese',
-    'Sanskrit',
-    'Azerbaijani',
+    'Countries',
+    'Famous Words',
+    'Currencies',
+    'Capitals',
     'Owned',
     'In Cart',
   ];
@@ -74,11 +76,11 @@ class _NormalWordStoreScreenState extends State<NormalWordStoreScreen> {
       if (!hay.contains(q)) return false;
     }
     return switch (_filter) {
-      'Japanese' => origin.language.toLowerCase().contains('japanese'),
-      'Sanskrit' => origin.language.toLowerCase().contains('sanskrit') ||
-          origin.language.toLowerCase().contains('hindi'),
-      'Azerbaijani' => origin.country.toLowerCase().contains('azerbaijan') ||
-          origin.language.toLowerCase().contains('azerbaijani'),
+      'Countries' ||
+      'Famous Words' ||
+      'Currencies' ||
+      'Capitals' =>
+        storeCategoryMatches(_filter, e.word),
       'Owned' => Entitlements.instance.ownsOrIncluded(id, price: price),
       'In Cart' => CartBag.instance.inCart(id),
       _ => true,
@@ -283,9 +285,10 @@ class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
   String _filter = 'All';
   static const _filters = [
     'All',
-    'Japanese',
-    'Sanskrit',
-    'Azerbaijani',
+    'Countries',
+    'Famous Words',
+    'Currencies',
+    'Capitals',
     'Owned',
   ];
 
@@ -340,11 +343,11 @@ class _NormalMeaningStoreScreenState extends State<NormalMeaningStoreScreen> {
     }
     if (_filter == 'All') return true;
     return switch (_filter) {
-      'Japanese' => origin.language.toLowerCase().contains('japanese'),
-      'Sanskrit' => origin.language.toLowerCase().contains('sanskrit') ||
-          origin.language.toLowerCase().contains('hindi'),
-      'Azerbaijani' => origin.country.toLowerCase().contains('azerbaijan') ||
-          origin.language.toLowerCase().contains('azerbaijani'),
+      'Countries' ||
+      'Famous Words' ||
+      'Currencies' ||
+      'Capitals' =>
+        storeCategoryMatches(_filter, m.word),
       'Owned' => Entitlements.instance.ownsOrIncluded(id, price: m.price),
       _ => true,
     };

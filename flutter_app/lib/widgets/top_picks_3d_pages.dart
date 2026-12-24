@@ -1407,7 +1407,7 @@ class TopPicks3dEntryCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              'Curated 3D word showcase',
+                              'Handpicked words to explore',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

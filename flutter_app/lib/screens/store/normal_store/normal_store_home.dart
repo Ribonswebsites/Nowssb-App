@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import '../../../data/cart_bag.dart';
 import '../../../data/entitlements.dart';
 import '../../../data/store_catalog.dart';
+import '../../../data/store_categories.dart';
 import '../../../data/store_prices.dart';
 import '../../../data/word_origin.dart';
 import '../../../data/word_photos.dart';
@@ -49,9 +50,10 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
 
   static const _filters = [
     'All',
-    'Japanese',
-    'Sanskrit',
-    'Azerbaijani',
+    'Countries',
+    'Famous Words',
+    'Currencies',
+    'Capitals',
     'Owned',
     'In Cart',
   ];
@@ -74,11 +76,11 @@ class _NormalStoreHomeScreenState extends State<NormalStoreHomeScreen> {
       if (!hay.contains(q)) return false;
     }
     return switch (_filter) {
-      'Japanese' => origin.language.toLowerCase().contains('japanese'),
-      'Sanskrit' => origin.language.toLowerCase().contains('sanskrit') ||
-          origin.language.toLowerCase().contains('hindi'),
-      'Azerbaijani' => origin.country.toLowerCase().contains('azerbaijan') ||
-          origin.language.toLowerCase().contains('azerbaijani'),
+      'Countries' ||
+      'Famous Words' ||
+      'Currencies' ||
+      'Capitals' =>
+        storeCategoryMatches(_filter, e.word),
       'Owned' => Entitlements.instance.ownsOrIncluded(id, price: price),
       'In Cart' => CartBag.instance.inCart(id),
       _ => true,
