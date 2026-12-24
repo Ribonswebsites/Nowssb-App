@@ -326,12 +326,55 @@ class ContentStore extends ChangeNotifier {
 
   List<Word> _withClientWords(List<Word> lib) {
     if (_client.isEmpty) return lib;
-    final have = {for (final w in lib) w.key};
-    final extra = [
-      for (final w in _client)
-        if (!have.contains(w.key) && _published[w.key]?['status'] != 'archived') w
-    ];
-    return extra.isEmpty ? lib : [...lib, ...extra];
+    final byClient = {for (final w in _client) w.key: w};
+    final merged = <Word>[];
+    final have = <String>{};
+    for (final w in lib) {
+      have.add(w.key);
+      final cw = byClient[w.key];
+      if (cw == null || _published[w.key]?['status'] == 'archived') {
+        merged.add(w);
+        continue;
+      }
+      merged.add(Word(
+        key: w.key,
+        word: w.word.isNotEmpty ? w.word : cw.word,
+        deva: cw.deva.isNotEmpty ? cw.deva : w.deva,
+        translit: w.translit.isNotEmpty ? w.translit : cw.translit,
+        phonetic: w.phonetic.isNotEmpty ? w.phonetic : cw.phonetic,
+        parts: w.parts.isNotEmpty ? w.parts : cw.parts,
+        audioMale: w.audioMale,
+        audioFemale: w.audioFemale,
+        organ: w.organ,
+        origin: w.origin.isNotEmpty ? w.origin : cw.origin,
+        benefit: w.benefit,
+        meaning: cw.meaning.isNotEmpty ? cw.meaning : w.meaning,
+        mouthPos: w.mouthPos,
+        resonance: w.resonance,
+        mistake: w.mistake,
+        tip: w.tip,
+        categories: w.categories.isNotEmpty ? w.categories : cw.categories,
+        gender: w.gender,
+        time: w.time,
+        price: w.price,
+        img: w.img.isNotEmpty ? w.img : cw.img,
+        audio: cw.audio.isNotEmpty ? cw.audio : w.audio,
+        description: cw.description.isNotEmpty ? cw.description : w.description,
+        meanings: w.meanings.isNotEmpty ? w.meanings : cw.meanings,
+        stage: w.stage,
+        video: w.video,
+        videoPoster: w.videoPoster,
+        images: w.images,
+        stages: cw.stages.isNotEmpty ? cw.stages : w.stages,
+        notes: w.notes,
+      ));
+    }
+    for (final w in _client) {
+      if (!have.contains(w.key) && _published[w.key]?['status'] != 'archived') {
+        merged.add(w);
+      }
+    }
+    return merged;
   }
 
   List<Word> _overlayPublished() {

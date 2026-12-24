@@ -66,6 +66,14 @@ const kGeneratedPosterKeys = <String>{
 const kPosterLabels = <String, String>{
   'abudhabi': 'ABU DHABI',
   'ramram': 'RAM RAM',
+  'turkmenistanmanat': 'MANAT',
+  'nihao': 'NÎ HÂO',
+  'xiexie': 'XIE-XIE',
+  'daijobu': 'DAIJŌBU',
+  'arigatou': 'ARIGATŌ',
+  'hao': 'HÂO',
+  'more': 'MÔRE',
+  'pengyou': 'PÉNGYOU',
 };
 
 /// The NowssB poster, when there is no word at all.

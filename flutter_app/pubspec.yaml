@@ -212,6 +212,60 @@ flutter:
     # add `- assets/words/<word>/` per word here. See tool/audio/README.md.
     - assets/words/ohayo/
     - assets/words/manaat/
+    - assets/words/aarogya/
+    - assets/words/abu_dhabi/
+    - assets/words/adios/
+    - assets/words/alegre/
+    - assets/words/america/
+    - assets/words/ami/
+    - assets/words/amigos/
+    - assets/words/amor/
+    - assets/words/amore/
+    - assets/words/amour/
+    - assets/words/ananda/
+    - assets/words/arigatou/
+    - assets/words/ashgabat/
+    - assets/words/asseblief/
+    - assets/words/bonito/
+    - assets/words/bonjour/
+    - assets/words/chandra/
+    - assets/words/cidade/
+    - assets/words/comida/
+    - assets/words/cuore/
+    - assets/words/daijobu/
+    - assets/words/dankie/
+    - assets/words/felice/
+    - assets/words/giorno/
+    - assets/words/gracias/
+    - assets/words/graizie/
+    - assets/words/hao/
+    - assets/words/kapha/
+    - assets/words/konnichiwa/
+    - assets/words/kudasai/
+    - assets/words/liefde/
+    - assets/words/merci/
+    - assets/words/more/
+    - assets/words/namaskar/
+    - assets/words/ni_hao/
+    - assets/words/noits/
+    - assets/words/obrigado/
+    - assets/words/ojas/
+    - assets/words/oui/
+    - assets/words/pengyou/
+    - assets/words/pitta/
+    - assets/words/ragazzo/
+    - assets/words/ramram/
+    - assets/words/sempre/
+    - assets/words/shakti/
+    - assets/words/sogno/
+    - assets/words/surya/
+    - assets/words/tejas/
+    - assets/words/turkmenistan/
+    - assets/words/turkmenistan_manat/
+    - assets/words/vata/
+    - assets/words/vriend/
+    - assets/words/washington/
+    - assets/words/xie_xie/
     # Doors art (text-free 3:4): Access features, Start art Meanings/eBooks, Fashion Plus Store + TV.
     - assets/flip_brand/
     # Admin thinking-orb Lottie gallery (CS-2). Gold-only; AE-flagged skipped.

@@ -54,6 +54,10 @@ const _canada = _Place('Canada', 'Ottawa', 'Canadian Dollar (CAD)', 'Ojibwe', 50
 const _russia = _Place('Russia', 'Moscow', 'Russian Ruble (RUB)', 'Tungusic', 60.0, 100.0);
 const _azerbaijan = _Place('Azerbaijan', 'Baku', 'Azerbaijani Manat (AZN)', 'Azerbaijani', 40.4093, 49.8671);
 const _eurasia = _Place('Eurasia', 'Eurasian Steppe', 'Various', 'Proto-Indo-European', 48.0, 50.0);
+const _portugal = _Place('Portugal', 'Lisbon', 'Euro (EUR)', 'Portuguese', 39.4, -8.2);
+const _china = _Place('China', 'Beijing', 'Chinese Yuan (CNY)', 'Chinese', 35.9, 104.2);
+const _southAfrica = _Place('South Africa', 'Pretoria', 'South African Rand (ZAR)', 'Afrikaans', -30.6, 22.9);
+const _turkmenistan = _Place('Turkmenistan', 'Ashgabat', 'Turkmenistan Manat (TMT)', 'Turkmen', 38.97, 59.56);
 
 /// Words whose language is known from the word itself.
 const Map<String, _Place> _byWord = {
@@ -90,6 +94,41 @@ const Map<String, _Place> _byWord = {
   'clan': _scotland,
   'totem': _canada,
   'shaman': _russia,
+  'alegre': _portugal,
+  'bonito': _portugal,
+  'cidade': _portugal,
+  'comida': _portugal,
+  'noits': _portugal,
+  'obrigado': _portugal,
+  'sempre': _portugal,
+  'hao': _china,
+  'nihao': _china,
+  'pengyou': _china,
+  'xiexie': _china,
+  'asseblief': _southAfrica,
+  'dankie': _southAfrica,
+  'more': _southAfrica,
+  'turkmenistan': _turkmenistan,
+  'ashgabat': _turkmenistan,
+  'turkmenistanmanat': _turkmenistan,
+  'adios': _spain,
+  'amigos': _spain,
+  'amor': _spain,
+  'gracias': _spain,
+  'ami': _france,
+  'amour': _france,
+  'bonjour': _france,
+  'merci': _france,
+  'oui': _france,
+  'amore': _italy,
+  'cuore': _italy,
+  'felice': _italy,
+  'giorno': _italy,
+  'graizie': _italy,
+  'sogno': _italy,
+  'daijobu': _japan,
+  'liefde': _netherlands,
+  'vriend': _netherlands,
 };
 
 /// Source language (the catalogue's origin label) to its home country.
@@ -114,6 +153,10 @@ const Map<String, _Place> _byLanguage = {
   'old norse': _norway,
   'dutch': _netherlands,
   'spanish': _spain,
+  'portuguese': _portugal,
+  'chinese': _china,
+  'afrikaans': _southAfrica,
+  'turkmen': _turkmenistan,
   'scottish gaelic': _scotland,
   'ojibwe': _canada,
   'tungus': _russia,
