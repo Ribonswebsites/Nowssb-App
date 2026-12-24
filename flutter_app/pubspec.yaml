@@ -112,6 +112,12 @@ flutter:
     - family: CormorantGaramond
       fonts:
         - asset: assets/fonts/CormorantGaramond-Variable.ttf
+    # Editorial serif (SIL OFL) for the full-screen update experience.
+    - family: InstrumentSerif
+      fonts:
+        - asset: assets/fonts/InstrumentSerif-Regular.ttf
+        - asset: assets/fonts/InstrumentSerif-Italic.ttf
+          style: italic
 
   assets:
     # Only the clips the app actually plays, plus each clip's poster.
