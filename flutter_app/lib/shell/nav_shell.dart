@@ -42,6 +42,7 @@ import '../features/notifications/inbox_screen.dart';
 import '../features/notifications/notif_router.dart';
 import '../widgets/pool_hud.dart';
 import '../widgets/mini_player_pill.dart';
+import '../widgets/mini_player_word_list.dart';
 import '../widgets/nwsb_icon.dart';
 import '../data/phone_notifications.dart';
 import '../data/playback_session.dart';
@@ -586,7 +587,12 @@ class _NavShellState extends State<NavShell> {
                     children: [
                       // No look switch on the home (Ribon, Dec 23): the
                       // four looks are picked in Settings.
-                      if (PlaybackSession.instance.showPill)
+                      if (PlaybackSession.instance.showPill) ...[
+                        // Image-backed liquid-glass word-list circle on the
+                        // left; the mini player is shorter beside it, as it
+                        // was beside the old left switch (Ribon, Dec 24).
+                        const MiniPlayerWordListButton(),
+                        const SizedBox(width: kMiniPlayerGlassCircleGap),
                         Expanded(
                           child: MiniPlayerPill(
                             onOpen: _openMiniPlayer,
@@ -594,6 +600,7 @@ class _NavShellState extends State<NavShell> {
                             showLoader: _i != 0,
                           ),
                         ),
+                      ],
                     ],
                   ),
                 ),
