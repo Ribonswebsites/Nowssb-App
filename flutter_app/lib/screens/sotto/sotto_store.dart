@@ -135,10 +135,7 @@ class SottoStore extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            LiquidGlassStoreStage(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 18),
-              borderRadius: 30,
-              child: LayoutBuilder(
+            LayoutBuilder(
                 builder: (context, constraints) {
                   final cols = constraints.maxWidth >= 900
                       ? 4
@@ -154,7 +151,7 @@ class SottoStore extends StatelessWidget {
                       crossAxisCount: cols,
                       mainAxisSpacing: 14,
                       crossAxisSpacing: 12,
-                      childAspectRatio: 0.65,
+                      childAspectRatio: 0.80,
                     ),
                     itemBuilder: (_, i) => _SottoStoreItemCard(
                       item: shown[i],
@@ -162,7 +159,6 @@ class SottoStore extends StatelessWidget {
                     ),
                   );
                 },
-              ),
             ),
           ],
         ),

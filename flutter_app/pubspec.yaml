@@ -273,6 +273,8 @@ flutter:
     - assets/words/xie_xie/
     # Doors art (text-free 3:4): Access features, Start art Meanings/eBooks, Fashion Plus Store + TV.
     - assets/flip_brand/
+    # Word Store liquid glass box backgrounds (text-free, moody 3:4).
+    - assets/store_bg/
     # Admin thinking-orb Lottie gallery (CS-2). Gold-only; AE-flagged skipped.
     - assets/anim/orb_gallery.json
     - assets/anim/thinking/

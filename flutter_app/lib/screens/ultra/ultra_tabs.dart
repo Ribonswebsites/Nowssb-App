@@ -585,20 +585,15 @@ class _UltraStoreState extends State<UltraStore> {
                 ),
                 if (_q.isEmpty && _filter == 'All' && all.isNotEmpty) ...[
                   const USectionHead('Featured'),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: LiquidGlassStoreStage(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      borderRadius: 28,
-                      child: SizedBox(
-                        height: 248,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          itemCount: all.length.clamp(0, 8),
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
-                          itemBuilder: (_, i) => SizedBox(
-                            width: 162,
+                  SizedBox(
+                    height: 214,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: all.length.clamp(0, 8),
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (_, i) => SizedBox(
+                        width: 168,
                             child: _StoreGridCard(
                               entry: all[i],
                               pic: featurePics[i],
@@ -606,8 +601,6 @@ class _UltraStoreState extends State<UltraStore> {
                               onOpen: () => _open(all[i]),
                             ),
                           ),
-                        ),
-                      ),
                     ),
                   ),
                 ],
@@ -637,11 +630,8 @@ class _UltraStoreState extends State<UltraStore> {
                 USectionHead(shown.isEmpty ? 'Nothing here yet' : 'All words'),
                 if (shown.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: LiquidGlassStoreStage(
-                      padding: const EdgeInsets.fromLTRB(12, 16, 12, 18),
-                      borderRadius: 30,
-                      child: LayoutBuilder(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: LayoutBuilder(
                         builder: (context, constraints) {
                           final cols = constraints.maxWidth >= 900
                               ? 4
@@ -655,8 +645,8 @@ class _UltraStoreState extends State<UltraStore> {
                             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: cols,
                               mainAxisSpacing: 14,
-                              crossAxisSpacing: 10,
-                              childAspectRatio: 0.64,
+                              crossAxisSpacing: 12,
+                              childAspectRatio: 0.80,
                             ),
                             itemBuilder: (_, i) => _StoreGridCard(
                               entry: shown[i],
@@ -666,7 +656,6 @@ class _UltraStoreState extends State<UltraStore> {
                             ),
                           );
                         },
-                      ),
                     ),
                   ),
                 const UNavGap(),

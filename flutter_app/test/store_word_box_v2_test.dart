@@ -13,7 +13,6 @@ import 'package:nowssb/screens/sotto/sotto_store.dart';
 import 'package:nowssb/screens/store/product_detail.dart';
 import 'package:nowssb/screens/ultra/ultra_tabs.dart';
 import 'package:nowssb/widgets/liquid_glass_store_word_box.dart';
-import 'package:nowssb/widgets/word_poster_art.dart';
 
 import 'support/fonts_settle.dart';
 import 'support/home_render.dart';
@@ -50,8 +49,8 @@ Future<void> _pumpPage(
 
 Future<void> _capture(WidgetTester t, String fileName) async {
   if (_shotDir.isEmpty) return;
-  for (var k = 0; k < 2; k++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
+  for (var k = 0; k < 4; k++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
     await t.pump();
   }
   await letFontsLand(t);
@@ -97,41 +96,39 @@ void main() {
     await Settings.instance.setHomeLook(1);
   });
 
-  testWidgets('LiquidGlassStoreWordBox renders 3 fanned cards, exact Devanagari, and liquid glass pocket', (t) async {
+  testWidgets('LiquidGlassStoreWordBox is a rounded box with its own photo, glass above it and 3 photo folder cards', (t) async {
     var tapped = false;
     await _pumpPage(
       t,
       Scaffold(
-        backgroundColor: const Color(0xFF090D16),
+        backgroundColor: const Color(0xFFFBFBFC),
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: LiquidGlassStoreStage(
-              child: SizedBox(
-                height: 262,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: LiquidGlassStoreWordBox(
-                        word: 'America',
-                        deva: 'ळमेरिका',
-                        subtitle: '3 stages · ₹99',
-                        variantIndex: 0,
-                        onTap: () => tapped = true,
-                      ),
+            padding: const EdgeInsets.all(20),
+            child: SizedBox(
+              height: 212,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: LiquidGlassStoreWordBox(
+                      word: 'America',
+                      deva: 'ळमेरिका',
+                      subtitle: '3 stages · ₹99',
+                      variantIndex: 0,
+                      onTap: () => tapped = true,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: LiquidGlassStoreWordBox(
-                        word: 'Ohayo',
-                        deva: 'ओहायो',
-                        subtitle: '3 stages · ₹99',
-                        variantIndex: 1,
-                        onTap: () {},
-                      ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: LiquidGlassStoreWordBox(
+                      word: 'Ohayo',
+                      deva: 'ओहायो',
+                      subtitle: '3 stages · ₹99',
+                      variantIndex: 1,
+                      onTap: () {},
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -141,11 +138,22 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('America'), findsOneWidget);
     expect(find.text('Ohayo'), findsOneWidget);
-    expect(find.text('ळमेरिका'), findsOneWidget);
-    expect(find.text('ओहायो'), findsOneWidget);
-    expect(find.byType(WordPosterArt), findsNWidgets(2));
+    // The rejected inner collage art is gone: no 01/03 labels, no stacked poster.
+    expect(find.text('01'), findsNothing);
+    expect(find.text('03'), findsNothing);
+    // Each box: 1 full-bleed background photo + 3 fanned photo cards.
+    expect(find.byType(Image), findsNWidgets(8));
     expect(find.byType(BackdropFilter), findsWidgets);
     expect(find.byIcon(Icons.north_east_rounded), findsNWidgets(2));
+    // Clean rounded rectangular box, not an oval.
+    final clips = t.widgetList<ClipRRect>(find.descendant(
+        of: find.byType(LiquidGlassStoreWordBox), matching: find.byType(ClipRRect)));
+    expect(
+      clips.any((c) => c.borderRadius == BorderRadius.circular(24)),
+      isTrue,
+    );
+    // Neighbouring boxes use different background photographs.
+    expect(storeBoxBackgroundIndex('America', 0) == storeBoxBackgroundIndex('Ohayo', 1), isFalse);
 
     await _capture(t, 'built-store-boxes-pair.png');
 
@@ -154,13 +162,20 @@ void main() {
     expect(tapped, isTrue);
   });
 
+  testWidgets('UltraStore grid sits on the Store page background (no dark stage)', (t) async {
+    await _pumpPage(t, const UltraStore(), width: 390, height: 844);
+    expect(t.takeException(), isNull);
+    final scaffold = t.widget<Scaffold>(find.byKey(const ValueKey('ultra-store')));
+    expect(scaffold.backgroundColor, isNot(const Color(0xFF090D16)));
+  });
+
   testWidgets('UltraStore renders liquid glass word boxes and opens word detail on tap', (t) async {
     await _pumpPage(t, const UltraStore(), width: 390, height: 844);
     expect(t.takeException(), isNull);
     expect(find.byType(LiquidGlassStoreWordBox), findsWidgets);
 
-    // Scroll down slightly so the 2-column All words liquid glass grid is showcased cleanly
-    await t.drag(find.byType(ListView).first, const Offset(0, -455));
+    // Scroll so the Featured boxes and the 2-column All words grid are showcased.
+    await t.drag(find.byType(ListView).first, const Offset(0, -170));
     await t.pump(const Duration(milliseconds: 300));
     expect(t.takeException(), isNull);
     await _capture(t, 'built-store-boxes.png');

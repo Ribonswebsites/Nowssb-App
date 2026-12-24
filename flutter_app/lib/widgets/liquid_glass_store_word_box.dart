@@ -1,107 +1,55 @@
-/// Liquid glass 3-image folder card for every NowssB Word Store item.
+/// Three-image liquid glass word box for the NowssB Word Store, matched to
+/// Ribon's Instagram reference Df2T4HzjGWS (rondesignlabs, Plaud folder cards).
 ///
-/// Modeled dot-for-dot on Ribon's Instagram reference (Df2T4HzjGWS):
-///   - Tall super-rounded liquid glass capsule (stadium arches top & bottom)
-///     with real BackdropFilter blur, luminous cool-blue/silver edge refraction,
-///     and a crisp specular hairline glass border.
-///   - Clean top-left title (Word name) and muted subtitle (stage count + price
-///     or Owned / Included / In Cart status).
-///   - Lower-half 3-image fanned collage peeking out from behind a translucent
-///     frosted liquid-glass folder pocket with a raised top-left folder tab and
-///     a circular white north-east arrow button in the bottom-right corner:
-///       * Left tilted card  (-12.5 deg): Word's exact Devanagari / Stage 1 card.
-///       * Center upright card (0 deg):   Ribon's black-background huge bold
-///                                        white stacked-letter WordPosterArt.
-///       * Right tilted card (+12.5 deg): Stage 3 soundwave resonance card.
+/// Ribon (Dec 24): "each one have the background image so if the liquid glass
+/// go Above it it will create that liquid glass exactly and make Them a Box as
+/// they where not this oval ... and remove the Blue black background".
+///
+/// So every word is a clean rounded rectangular box (radius 24) that carries
+/// its OWN full-bleed moody atmospheric photograph. The translucent liquid
+/// glass (real BackdropFilter blur, soft glass tint, crisp specular rim) sits
+/// above that photograph, so the photo's light and dark areas refract through
+/// the glass exactly like the reference. The box sits straight on the Store's
+/// own page background — there is no extra stage behind the grid.
+///
+/// Inside: white word title + muted one-line subtitle at the top, and in the
+/// lower half three fanned photographic mini-cards peeking out above and
+/// behind a frosted liquid-glass folder pocket with a raised top-left tab and
+/// a white circular north-east arrow button.
 library;
 
-import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_haptics.dart';
-import '../data/content.dart';
-import '../data/models.dart';
-import '../data/word_origin.dart';
-import 'word_poster_art.dart';
 
-/// Atmospheric dark blue-silver backdrop stage behind a grid or row of
-/// [LiquidGlassStoreWordBox] capsules so their real [BackdropFilter] blur
-/// refracts soft luminous light pools, matching Df2T4HzjGWS.
-class LiquidGlassStoreStage extends StatelessWidget {
-  const LiquidGlassStoreStage({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.fromLTRB(14, 18, 14, 20),
-    this.borderRadius = 30,
-  });
+/// Moody, text-free atmospheric photographs used behind each word's glass.
+const kStoreBoxBackgrounds = <String>[
+  'assets/store_bg/store-bg-01.jpg',
+  'assets/store_bg/store-bg-02.jpg',
+  'assets/store_bg/store-bg-03.jpg',
+  'assets/store_bg/store-bg-04.jpg',
+  'assets/store_bg/store-bg-05.jpg',
+  'assets/store_bg/store-bg-06.jpg',
+];
 
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final double borderRadius;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: CustomPaint(painter: _AtmosphericStagePainter()),
-          ),
-          Padding(padding: padding, child: child),
-        ],
-      ),
-    );
+/// Stable hash so a word always gets the same background on every device.
+int _stableHash(String s) {
+  var h = 17;
+  for (final c in s.trim().toLowerCase().codeUnits) {
+    h = (h * 31 + c) & 0x3fffffff;
   }
+  return h;
 }
 
-class _AtmosphericStagePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF0B101D),
-            Color(0xFF121A2C),
-            Color(0xFF090D16),
-          ],
-          stops: [0.0, 0.52, 1.0],
-        ).createShader(rect),
-    );
+/// Background photo index for [word] at grid position [index]. Adding the grid
+/// position keeps neighbouring cards on different photographs.
+int storeBoxBackgroundIndex(String word, int index) =>
+    (_stableHash(word) + index) % kStoreBoxBackgrounds.length;
 
-    void glow(Offset center, double radius, Color color) {
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [color, color.withValues(alpha: 0)],
-          ).createShader(Rect.fromCircle(center: center, radius: radius)),
-      );
-    }
-
-    final w = size.width;
-    final h = size.height;
-    glow(Offset(w * 0.14, h * 0.08), w * 0.52, const Color(0x5288A4C8));
-    glow(Offset(w * 0.86, h * 0.22), w * 0.55, const Color(0x4D5B8CE8));
-    glow(Offset(w * 0.22, h * 0.52), w * 0.48, const Color(0x3D9CB4D4));
-    glow(Offset(w * 0.82, h * 0.72), w * 0.52, const Color(0x444D7AE0));
-    glow(Offset(w * 0.48, h * 0.94), w * 0.55, const Color(0x3885A2CC));
-  }
-
-  @override
-  bool shouldRepaint(covariant _AtmosphericStagePainter oldDelegate) => false;
-}
-
-/// Exact three-image liquid glass Word Store box for one NowssB word.
+/// Clean rounded rectangular three-image liquid glass Word Store box.
 class LiquidGlassStoreWordBox extends StatelessWidget {
   const LiquidGlassStoreWordBox({
     super.key,
@@ -115,6 +63,7 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
     this.owned = false,
     this.inCart = false,
     this.onActionTap,
+    this.radius = 24,
   });
 
   final String word;
@@ -122,52 +71,33 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
   final VoidCallback onTap;
   final String root;
 
-  /// Optional explicit Devanagari spelling (preserved verbatim — never altered).
+  /// Kept for callers; the Devanagari spelling is shown unchanged elsewhere.
   final String? deva;
-
-  /// Optional explicit stage count; defaults to library word stages or 3.
   final int? stageCount;
 
-  /// Alternates subtle left/right rim lighting tones like the two reference cards.
+  /// Grid position, used to vary the background photograph.
   final int variantIndex;
-
   final bool owned;
   final bool inCart;
-
-  /// Optional separate tap handler for the bottom-right circular arrow button.
   final VoidCallback? onActionTap;
-
-  Word? _resolveLibraryWord() {
-    final target = word.trim().toLowerCase();
-    for (final w in ContentStore.instance.library) {
-      if (w.word.trim().toLowerCase() == target) return w;
-    }
-    return null;
-  }
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
-    final libWord = _resolveLibraryWord();
-    final exactDeva = (deva != null && deva!.trim().isNotEmpty)
-        ? deva!.trim()
-        : (libWord != null && libWord.deva.trim().isNotEmpty)
-            ? libWord.deva.trim()
-            : '';
-    final stages = stageCount ??
-        (libWord != null && libWord.stages.isNotEmpty
-            ? libWord.stages.length
-            : 3);
-    final origin = wordOriginFor(word, root);
-    final isCoolRight = variantIndex.isOdd;
+    final bgIndex = storeBoxBackgroundIndex(word, variantIndex);
+    final bg = kStoreBoxBackgrounds[bgIndex];
+    final n = kStoreBoxBackgrounds.length;
+    final left = kStoreBoxBackgrounds[(bgIndex + 2) % n];
+    final center = kStoreBoxBackgrounds[(bgIndex + 3) % n];
+    final right = kStoreBoxBackgrounds[(bgIndex + 5) % n];
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth.isFinite ? constraints.maxWidth : 168.0;
-        final h = constraints.maxHeight.isFinite ? constraints.maxHeight : 258.0;
-        final outerRadius = (w * 0.44).clamp(42.0, 82.0);
-        final topPad = (h * 0.125).clamp(18.0, 34.0);
-        final sidePad = (w * 0.13).clamp(14.0, 26.0);
-        final titleSize = (w * 0.102).clamp(13.5, 19.0);
+        final h = constraints.maxHeight.isFinite ? constraints.maxHeight : 210.0;
+        final sidePad = (w * 0.085).clamp(10.0, 20.0);
+        final topPad = (h * 0.085).clamp(12.0, 22.0);
+        final titleSize = (w * 0.108).clamp(14.5, 21.0);
         final subSize = (w * 0.072).clamp(10.5, 13.5);
 
         return Semantics(
@@ -179,89 +109,129 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
               AppHaptics.selection();
               onTap();
             },
-            child: Container(
+            child: DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(outerRadius),
+                borderRadius: BorderRadius.circular(radius),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF040712).withValues(alpha: 0.48),
-                    blurRadius: 24,
-                    offset: const Offset(0, 12),
+                    color: Colors.black.withValues(alpha: 0.14),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(outerRadius),
+                borderRadius: BorderRadius.circular(radius),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
+                    // 1. The box's own full-bleed atmospheric photograph.
+                    Image.asset(
+                      bg,
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.medium,
+                      errorBuilder: (_, __, ___) =>
+                          const ColoredBox(color: Color(0xFF121826)),
+                    ),
+
+                    // 2. Liquid glass above the photograph: real blur + tint.
                     BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                      filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                       child: const SizedBox.expand(),
                     ),
-                    CustomPaint(
-                      painter: _LiquidGlassCapsulePainter(
-                        radius: outerRadius,
-                        isCoolRight: isCoolRight,
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0x24FFFFFF),
+                            Color(0x0D101824),
+                            Color(0x2E05080F),
+                          ],
+                          stops: [0.0, 0.5, 1.0],
+                        ),
                       ),
                     ),
+                    // Soft top sheen so the title stays crisp.
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.center,
+                          colors: [Color(0x40060A12), Color(0x00060A12)],
+                        ),
+                      ),
+                    ),
+
+                    // 3. Content.
                     Padding(
                       padding: EdgeInsets.fromLTRB(
                         sidePad,
                         topPad,
                         sidePad,
-                        (h * 0.125).clamp(16.0, 30.0),
+                        (h * 0.06).clamp(8.0, 16.0),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            word,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.dmSans(
-                              color: Colors.white,
-                              fontSize: titleSize,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: -0.35,
-                              height: 1.15,
+                          Padding(
+                            padding: EdgeInsets.only(left: sidePad * 0.35),
+                            child: Text(
+                              word,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.dmSans(
+                                color: Colors.white,
+                                fontSize: titleSize,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: -0.3,
+                                height: 1.15,
+                                shadows: const [
+                                  Shadow(color: Color(0x66000000), blurRadius: 8),
+                                ],
+                              ),
                             ),
                           ),
-                          SizedBox(height: (h * 0.018).clamp(2.5, 6.0)),
-                          Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.dmSans(
-                              color: Colors.white.withValues(alpha: 0.62),
-                              fontSize: subSize,
-                              fontWeight: FontWeight.w400,
-                              letterSpacing: -0.1,
-                              height: 1.2,
+                          SizedBox(height: (h * 0.012).clamp(2.0, 5.0)),
+                          Padding(
+                            padding: EdgeInsets.only(left: sidePad * 0.35),
+                            child: Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.dmSans(
+                                color: Colors.white.withValues(alpha: 0.72),
+                                fontSize: subSize,
+                                fontWeight: FontWeight.w400,
+                                letterSpacing: -0.1,
+                                height: 1.2,
+                                shadows: const [
+                                  Shadow(color: Color(0x66000000), blurRadius: 6),
+                                ],
+                              ),
                             ),
                           ),
-                          const Spacer(),
-                          Center(
-                            child: _ThreeImageLiquidFolder(
-                              word: word,
-                              deva: exactDeva,
-                              language: origin.language,
-                              stages: stages,
-                              isCoolRight: isCoolRight,
-                              availableWidth: (w - sidePad * 2).clamp(80.0, 260.0),
-                              availableHeight: (h * 0.50).clamp(82.0, 190.0),
-                              onArrowTap: onActionTap ?? onTap,
+                          SizedBox(height: (h * 0.03).clamp(4.0, 10.0)),
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: _ThreePhotoLiquidFolder(
+                                left: left,
+                                center: center,
+                                right: right,
+                                onArrowTap: onActionTap ?? onTap,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
+
+                    // 4. Crisp specular liquid-glass rim.
                     IgnorePointer(
                       child: CustomPaint(
-                        painter: _LiquidGlassRimBorderPainter(
-                          radius: outerRadius,
-                          isCoolRight: isCoolRight,
-                        ),
+                        painter: _GlassRimPainter(radius: radius),
                       ),
                     ),
                   ],
@@ -275,130 +245,15 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
   }
 }
 
-class _LiquidGlassCapsulePainter extends CustomPainter {
-  const _LiquidGlassCapsulePainter({
-    required this.radius,
-    required this.isCoolRight,
-  });
-
+class _GlassRimPainter extends CustomPainter {
+  const _GlassRimPainter({required this.radius});
   final double radius;
-  final bool isCoolRight;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isCoolRight
-              ? const [
-                  Color(0x9E121622),
-                  Color(0xBD0D1018),
-                  Color(0xD407090E),
-                ]
-              : const [
-                  Color(0x8A1E242F),
-                  Color(0xA8161B24),
-                  Color(0x991E2634),
-                ],
-          stops: const [0.0, 0.52, 1.0],
-        ).createShader(rect),
-    );
-
-    void bloom(Offset center, double r, Color color) {
-      canvas.drawCircle(
-        center,
-        r,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [color, color.withValues(alpha: 0)],
-          ).createShader(Rect.fromCircle(center: center, radius: r)),
-      );
-    }
-
-    final w = size.width;
-    final h = size.height;
-    if (!isCoolRight) {
-      bloom(Offset(w * 0.66, h * 0.16), w * 0.70, const Color(0x54B9C8DC));
-      bloom(Offset(w * 0.52, h * 0.96), w * 0.76, const Color(0x949CB8DC));
-      bloom(Offset(w * 0.50, h * 1.00), w * 0.52, const Color(0x855E93EE));
-      bloom(Offset(w * 0.14, h * 0.82), w * 0.52, const Color(0x52829CC4));
-      bloom(Offset(w * 0.88, h * 0.78), w * 0.48, const Color(0x5A6B9BF0));
-    } else {
-      bloom(Offset(w * 0.94, h * 0.22), w * 0.70, const Color(0xA685B6FF));
-      bloom(Offset(w * 0.98, h * 0.36), w * 0.52, const Color(0x94E4F0FF));
-      bloom(Offset(w * 0.90, h * 0.80), w * 0.54, const Color(0x685284E8));
-      bloom(Offset(w * 0.18, h * 0.14), w * 0.48, const Color(0x3098ACC8));
-    }
-
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.11),
-            Colors.white.withValues(alpha: 0.02),
-            Colors.transparent,
-            Colors.white.withValues(alpha: 0.06),
-          ],
-          stops: const [0.0, 0.24, 0.68, 1.0],
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _LiquidGlassCapsulePainter oldDelegate) =>
-      oldDelegate.radius != radius || oldDelegate.isCoolRight != isCoolRight;
-}
-
-class _LiquidGlassRimBorderPainter extends CustomPainter {
-  const _LiquidGlassRimBorderPainter({
-    required this.radius,
-    required this.isCoolRight,
-  });
-
-  final double radius;
-  final bool isCoolRight;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(
-      rect.deflate(0.6),
-      Radius.circular(radius),
-    );
-
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect.deflate(1.8), Radius.circular(radius - 1)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.4
-        ..shader = SweepGradient(
-          colors: isCoolRight
-              ? const [
-                  Color(0x5582B4FF),
-                  Color(0x33D4E6FF),
-                  Color(0x18FFFFFF),
-                  Color(0x266292E8),
-                  Color(0x5582B4FF),
-                ]
-              : const [
-                  Color(0x38C6D6EA),
-                  Color(0x457CA8F0),
-                  Color(0x22FFFFFF),
-                  Color(0x38B4C6DF),
-                  Color(0x38C6D6EA),
-                ],
-        ).createShader(rect),
-    );
-
-    canvas.drawRRect(
-      rrect,
+      RRect.fromRectAndRadius(rect.deflate(0.6), Radius.circular(radius)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.1
@@ -406,205 +261,198 @@ class _LiquidGlassRimBorderPainter extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.white.withValues(alpha: 0.48),
-            Colors.white.withValues(alpha: 0.14),
+            Colors.white.withValues(alpha: 0.62),
+            Colors.white.withValues(alpha: 0.16),
             Colors.white.withValues(alpha: 0.10),
-            Colors.white.withValues(alpha: 0.42),
+            Colors.white.withValues(alpha: 0.46),
           ],
-          stops: const [0.0, 0.34, 0.68, 1.0],
+          stops: const [0.0, 0.35, 0.7, 1.0],
         ).createShader(rect),
     );
   }
 
   @override
-  bool shouldRepaint(covariant _LiquidGlassRimBorderPainter oldDelegate) =>
-      oldDelegate.radius != radius || oldDelegate.isCoolRight != isCoolRight;
+  bool shouldRepaint(covariant _GlassRimPainter oldDelegate) =>
+      oldDelegate.radius != radius;
 }
 
-class _ThreeImageLiquidFolder extends StatelessWidget {
-  const _ThreeImageLiquidFolder({
-    required this.word,
-    required this.deva,
-    required this.language,
-    required this.stages,
-    required this.isCoolRight,
-    required this.availableWidth,
-    required this.availableHeight,
+/// Three fanned photographic mini-cards behind a frosted liquid-glass folder.
+class _ThreePhotoLiquidFolder extends StatelessWidget {
+  const _ThreePhotoLiquidFolder({
+    required this.left,
+    required this.center,
+    required this.right,
     required this.onArrowTap,
   });
 
-  final String word;
-  final String deva;
-  final String language;
-  final int stages;
-  final bool isCoolRight;
-  final double availableWidth;
-  final double availableHeight;
+  final String left;
+  final String center;
+  final String right;
   final VoidCallback onArrowTap;
 
   @override
   Widget build(BuildContext context) {
-    final folderW = (availableWidth * 0.90).clamp(76.0, 198.0);
-    final totalH = math.min(availableHeight, folderW * 0.90).clamp(76.0, 175.0);
-    final pocketH = totalH * 0.60;
-    final sideCardW = folderW * 0.42;
-    final sideCardH = totalH * 0.62;
-    final centerCardW = folderW * 0.49;
-    final centerCardH = totalH * 0.72;
-    final cardRadius = (folderW * 0.085).clamp(8.0, 13.0);
-    final arrowSize = (folderW * 0.175).clamp(18.0, 27.0);
+    return LayoutBuilder(
+      builder: (context, c) {
+        final maxW = c.maxWidth.isFinite ? c.maxWidth : 140.0;
+        final maxH = c.maxHeight.isFinite ? c.maxHeight : 110.0;
+        var folderW = (maxW * 0.80).clamp(70.0, 190.0);
+        var totalH = folderW * 0.86;
+        if (totalH > maxH) {
+          totalH = maxH;
+          folderW = (totalH / 0.86).clamp(60.0, 190.0);
+        }
+        final pocketH = totalH * 0.56;
+        final sideW = folderW * 0.40;
+        final sideH = totalH * 0.66;
+        final centerW = folderW * 0.44;
+        final centerH = totalH * 0.76;
+        final cardR = (folderW * 0.09).clamp(7.0, 12.0);
+        final arrow = (folderW * 0.19).clamp(18.0, 26.0);
 
-    return SizedBox(
-      width: folderW,
-      height: totalH,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.bottomCenter,
-        children: [
-          Positioned(
-            left: folderW * 0.03,
-            top: totalH * 0.11,
-            child: Transform.rotate(
-              angle: -0.22,
-              child: _FannedTileFrame(
-                width: sideCardW,
-                height: sideCardH,
-                radius: cardRadius,
-                child: _DevanagariStageTile(
-                  word: word,
-                  deva: deva,
-                  isCoolRight: isCoolRight,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: folderW * 0.03,
-            top: totalH * 0.11,
-            child: Transform.rotate(
-              angle: 0.22,
-              child: _FannedTileFrame(
-                width: sideCardW,
-                height: sideCardH,
-                radius: cardRadius,
-                child: _ResonanceStageTile(
-                  word: word,
-                  language: language,
-                  stages: stages,
-                  isCoolRight: isCoolRight,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            child: _FannedTileFrame(
-              width: centerCardW,
-              height: centerCardH,
-              radius: cardRadius,
-              elevated: true,
-              child: ColoredBox(
-                color: Colors.black,
-                child: WordPosterArt(word: word),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: pocketH,
-            child: ClipPath(
-              clipper: _FolderPocketClipper(),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                    child: const SizedBox.expand(),
+        return SizedBox(
+          width: folderW,
+          height: totalH,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.bottomCenter,
+            children: [
+              Positioned(
+                left: folderW * 0.04,
+                top: totalH * 0.12,
+                child: Transform.rotate(
+                  angle: -0.21,
+                  child: _PhotoTile(
+                    asset: left,
+                    width: sideW,
+                    height: sideH,
+                    radius: cardR,
                   ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.19),
-                          Colors.white.withValues(alpha: 0.09),
-                          const Color(0x140A0E18),
-                        ],
-                        stops: const [0.0, 0.55, 1.0],
+                ),
+              ),
+              Positioned(
+                right: folderW * 0.04,
+                top: totalH * 0.12,
+                child: Transform.rotate(
+                  angle: 0.21,
+                  child: _PhotoTile(
+                    asset: right,
+                    width: sideW,
+                    height: sideH,
+                    radius: cardR,
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 0,
+                child: _PhotoTile(
+                  asset: center,
+                  width: centerW,
+                  height: centerH,
+                  radius: cardR,
+                  elevated: true,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: pocketH,
+                child: ClipPath(
+                  clipper: _FolderPocketClipper(),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                        child: const SizedBox.expand(),
                       ),
-                    ),
-                  ),
-                  IgnorePointer(
-                    child: CustomPaint(painter: _FolderPocketBorderPainter()),
-                  ),
-                  Positioned(
-                    right: (folderW * 0.075).clamp(7.0, 13.0),
-                    bottom: (pocketH * 0.12).clamp(7.0, 12.0),
-                    child: GestureDetector(
-                      onTap: () {
-                        AppHaptics.selection();
-                        onArrowTap();
-                      },
-                      child: Container(
-                        width: arrowSize,
-                        height: arrowSize,
+                      DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.28),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.north_east_rounded,
-                          size: arrowSize * 0.58,
-                          color: const Color(0xFF10131A),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Colors.white.withValues(alpha: 0.24),
+                              Colors.white.withValues(alpha: 0.10),
+                              const Color(0x1A0A0E18),
+                            ],
+                            stops: const [0.0, 0.55, 1.0],
+                          ),
                         ),
                       ),
-                    ),
+                      IgnorePointer(
+                        child:
+                            CustomPaint(painter: _FolderPocketBorderPainter()),
+                      ),
+                      Positioned(
+                        right: (folderW * 0.07).clamp(6.0, 12.0),
+                        bottom: (pocketH * 0.13).clamp(6.0, 11.0),
+                        child: GestureDetector(
+                          onTap: () {
+                            AppHaptics.selection();
+                            onArrowTap();
+                          },
+                          child: Container(
+                            width: arrow,
+                            height: arrow,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.26),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              Icons.north_east_rounded,
+                              size: arrow * 0.58,
+                              color: const Color(0xFF10131A),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
 
-class _FannedTileFrame extends StatelessWidget {
-  const _FannedTileFrame({
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({
+    required this.asset,
     required this.width,
     required this.height,
     required this.radius,
-    required this.child,
     this.elevated = false,
   });
 
+  final String asset;
   final double width;
   final double height;
   final double radius;
-  final Widget child;
   final bool elevated;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: ValueKey('store-box-photo-$asset${elevated ? '-front' : ''}'),
       width: width,
       height: height,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: elevated ? 0.45 : 0.28),
+            color: Colors.black.withValues(alpha: elevated ? 0.42 : 0.26),
             blurRadius: elevated ? 12 : 7,
             offset: Offset(0, elevated ? 5 : 3),
           ),
@@ -615,13 +463,19 @@ class _FannedTileFrame extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            child,
+            Image.asset(
+              asset,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (_, __, ___) =>
+                  const ColoredBox(color: Color(0xFF1A2233)),
+            ),
             IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(radius),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: elevated ? 0.28 : 0.16),
+                    color: Colors.white.withValues(alpha: elevated ? 0.30 : 0.18),
                     width: 0.75,
                   ),
                 ),
@@ -634,188 +488,14 @@ class _FannedTileFrame extends StatelessWidget {
   }
 }
 
-class _DevanagariStageTile extends StatelessWidget {
-  const _DevanagariStageTile({
-    required this.word,
-    required this.deva,
-    required this.isCoolRight,
-  });
-
-  final String word;
-  final String deva;
-  final bool isCoolRight;
-
-  @override
-  Widget build(BuildContext context) {
-    final trimmed = word.trim();
-    final fallback = trimmed.isEmpty
-        ? '01'
-        : trimmed.toUpperCase().substring(0, math.min(3, trimmed.length));
-    final displayText = deva.isNotEmpty ? deva : fallback;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isCoolRight
-              ? const [Color(0xFF171C28), Color(0xFF0A0D14)]
-              : const [Color(0xFF42545A), Color(0xFF1B272E), Color(0xFF0E141B)],
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned(
-            top: -10,
-            left: -6,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    (isCoolRight
-                            ? const Color(0xFF8AA8D8)
-                            : const Color(0xFFDCE6C8))
-                        .withValues(alpha: 0.45),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(6, 7, 6, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '01',
-                  style: GoogleFonts.dmSans(
-                    color: Colors.white.withValues(alpha: 0.55),
-                    fontSize: 7.5,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.6,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      displayText,
-                      maxLines: 1,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ResonanceStageTile extends StatelessWidget {
-  const _ResonanceStageTile({
-    required this.word,
-    required this.language,
-    required this.stages,
-    required this.isCoolRight,
-  });
-
-  final String word;
-  final String language;
-  final int stages;
-  final bool isCoolRight;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: isCoolRight
-              ? const [
-                  Color(0xFFE86EA8),
-                  Color(0xFF742A5E),
-                  Color(0xFF140D1B),
-                ]
-              : const [
-                  Color(0xFFEAF0F8),
-                  Color(0xFF6B7B94),
-                  Color(0xFF111620),
-                ],
-          stops: const [0.0, 0.45, 1.0],
-        ),
-      ),
-      child: CustomPaint(
-        painter: _MiniSoundwavePainter(seed: word.hashCode),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 7, 6, 18),
-          child: Align(
-            alignment: Alignment.topRight,
-            child: Text(
-              '0$stages',
-              style: GoogleFonts.dmSans(
-                color: isCoolRight
-                    ? Colors.white.withValues(alpha: 0.85)
-                    : const Color(0xFF101520).withValues(alpha: 0.78),
-                fontSize: 7.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniSoundwavePainter extends CustomPainter {
-  const _MiniSoundwavePainter({required this.seed});
-  final int seed;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rnd = math.Random(seed & 0x7fffffff);
-    const barCount = 7;
-    final spacing = size.width / (barCount + 2);
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.65)
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
-    final cy = size.height * 0.44;
-    for (var i = 0; i < barCount; i++) {
-      final x = spacing * (i + 1.5);
-      final h = (0.14 + rnd.nextDouble() * 0.24) * size.height;
-      canvas.drawLine(Offset(x, cy - h * 0.5), Offset(x, cy + h * 0.5), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _MiniSoundwavePainter oldDelegate) =>
-      oldDelegate.seed != seed;
-}
-
+/// Smooth rounded folder silhouette with a raised top-left shoulder tab.
 Path _buildFolderPocketPath(Size size) {
   final w = size.width;
   final h = size.height;
-  final r = (h * 0.21).clamp(10.0, 16.0);
+  final r = (h * 0.22).clamp(9.0, 15.0);
   final tabH = h * 0.17;
   final tabEndX = w * 0.36;
-  final slopeEndX = w * 0.49;
+  final slopeEndX = w * 0.50;
 
   return Path()
     ..moveTo(0, r)
@@ -855,14 +535,14 @@ class _FolderPocketBorderPainter extends CustomPainter {
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.05
+        ..strokeWidth = 1.0
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.white.withValues(alpha: 0.52),
+            Colors.white.withValues(alpha: 0.55),
             Colors.white.withValues(alpha: 0.22),
-            Colors.white.withValues(alpha: 0.34),
+            Colors.white.withValues(alpha: 0.36),
           ],
           stops: const [0.0, 0.5, 1.0],
         ).createShader(rect),
