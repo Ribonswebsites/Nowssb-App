@@ -162,6 +162,7 @@ flutter:
     - assets/images/streak_hero.jpg
     - assets/images/player_home_aura.jpg
     - assets/images/player_home_orb.png
+    - assets/images/earn_hero_capsule.jpg
     - assets/player/
     - assets/earn_svgs/
     - assets/ui_svgs/

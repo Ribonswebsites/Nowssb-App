@@ -25,6 +25,7 @@ import '../circle/circle_screen.dart';
 import '../account/payout_details_page.dart';
 import 'earn_performance.dart';
 import 'ultra_earn_pages.dart';
+import 'earn_v2_page.dart';
 
 class EarningsScreen extends StatefulWidget {
   const EarningsScreen({super.key});
@@ -305,160 +306,11 @@ class _EarningsScreenState extends State<EarningsScreen> {
   /// Normal #2 — Ultra Simple Earn: light page, bold title, a dark rounded
   /// balance panel like the reference's bottom panel, then plain rows.
   Widget _ultraEarnings(BuildContext context) {
-    return Scaffold(
-      key: const ValueKey('ultra-earn'),
-      backgroundColor: EG.page,
-      body: SafeArea(
-        bottom: false,
-        child: ListenableBuilder(
-          listenable: EconomyMirror.instance,
-          builder: (context, _) {
-            final w = EconomyMirror.instance;
-            final unsupported = _country == 'XX';
-            final canPay =
-                !unsupported && w.payoutRail.isNotEmpty && w.cash > 0;
-            final VoidCallback payTap = canPay
-                ? () => _requestPayout(context, w.cash)
-                : w.payoutRail.isEmpty
-                    ? () => _openAccount(context)
-                    : () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text(
-                                'Nothing is available to pay out yet. Cleared sales show up here after 30 days.')));
-            void go(Widget page) => Navigator.of(context)
-                .push(MaterialPageRoute<void>(builder: (_) => page));
-            void open(String tab) => go(switch (tab) {
-                  'sales' => const UltraEarnLifetimePage(),
-                  'payouts' => UltraEarnAvailablePage(
-                      onRequest: () => _requestPayout(context, w.cash),
-                      onAccount: () => go(const UltraPayoutAccountPage())),
-                  'team' => const UltraEarnTeamPage(),
-                  'invite' => const UltraEarnInvitePage(),
-                  _ => const UltraEarnTargetsPage(),
-                });
-            return ListView(
-              padding: const EdgeInsets.only(bottom: 32),
-              children: [
-                // Daily earnings + performance, laid out like the banking
-                // reference: avatar row, centred balance, action row, week card.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
-                  child: Row(
-                    children: [
-                      // Avatar alone on the left like the reference; system back
-                      // and the iOS edge swipe close the page.
-                      const _EarnAvatar(),
-                      const Spacer(),
-                      EarnRoundButton(
-                        key: const Key('earn-perf-invite-link'),
-                        icon: Icons.qr_code_scanner_rounded,
-                        tooltip: 'Your reference link',
-                        child: const EarnScanMark(),
-                        onTap: () => open('invite'),
-                      ),
-                      const SizedBox(width: 10),
-                      EarnRoundButton(
-                        key: const Key('earn-perf-activity'),
-                        icon: Icons.notifications_none_rounded,
-                        tooltip: 'Sales activity',
-                        dot: w.unread > 0,
-                        onTap: () => open('sales'),
-                      ),
-                    ],
-                  ),
-                ),
-                EarnDailyBuilder(
-                  builder: (context, daily) {
-                    final (progress, leftNote, rightNote) = earnTargetNotes(w);
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
-                      child: Column(
-                        children: [
-                          const SizedBox(height: 62),
-                          EarnBalanceHero(
-                            key: const ValueKey('earn-perf-hero'),
-                            cents: w.cash,
-                            monthCents: daily.monthCents,
-                          ),
-                          const SizedBox(height: 74),
-                          EarnActionRow(
-                            // Without a saved account this opens the account sheet first.
-                            primaryLabel: 'Withdraw',
-                            onPrimary: payTap,
-                            secondaryLabel: 'Invite',
-                            onSecondary: () => open('invite'),
-                            onPlus: () => open('team'),
-                          ),
-                          const SizedBox(height: 12),
-                          EarnWeekCard(
-                            daily: daily,
-                            progress: progress,
-                            leftNote: leftNote,
-                            rightNote: rightNote,
-                            onInsights: () => open('targets'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-                const USectionHead('Your earning'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    children: [
-                      URow(
-                        icon: Icons.trending_up_rounded,
-                        title: 'Lifetime',
-                        subtitle:
-                            '${FxBook.instance.formatCents(w.lifetimeCents)} · Sales',
-                        onTap: () => open('sales'),
-                      ),
-                      URow(
-                        icon: Icons.account_balance_wallet_outlined,
-                        title: 'Available',
-                        subtitle:
-                            '${FxBook.instance.formatCents(w.cash)} · Payouts',
-                        onTap: () => open('payouts'),
-                      ),
-                      URow(
-                        icon: Icons.group_outlined,
-                        title: 'Team',
-                        subtitle: 'Add people · Leg 1 and Leg 2',
-                        onTap: () => EarnTeamPage.open(context),
-                      ),
-                      URow(
-                        icon: Icons.link_rounded,
-                        title: 'Invite',
-                        subtitle: 'Your reference link',
-                        onTap: () => open('invite'),
-                      ),
-                      URow(
-                        icon: Icons.flag_outlined,
-                        title: 'Targets',
-                        onTap: () => open('targets'),
-                      ),
-                      URow(
-                        icon: Icons.account_balance_outlined,
-                        title: 'Payout account',
-                        subtitle: w.payoutRail.isEmpty
-                            ? 'Wise or PayPal · Set account'
-                            : 'Saved · Change',
-                        onTap: () => go(const UltraPayoutAccountPage()),
-                      ),
-                      URow(
-                        icon: Icons.credit_card_outlined,
-                        title: 'Bank / payout details',
-                        subtitle: 'Bank account, UPI, IBAN, PayPal or Wise',
-                        onTap: () => PayoutDetailsPage.open(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+    final w = EconomyMirror.instance;
+    return NowssbEarnV2Page(
+      onRequestPayout: () => _requestPayout(context, w.cash),
+      onOpenAccount: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const UltraPayoutAccountPage()),
       ),
     );
   }

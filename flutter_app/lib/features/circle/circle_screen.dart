@@ -9,6 +9,7 @@ import '../economy/economy_api.dart';
 import '../programs/program_kit.dart';
 import '../programs/earn_program.dart' show payoutReady;
 import '../earn/earn_start.dart';
+import '../earn/earn_v2_page.dart';
 import '../account/payout_details_page.dart';
 import '../economy/money.dart';
 import '../../widgets/earn_tier_svg.dart';
@@ -46,7 +47,7 @@ class _CircleScreenState extends State<CircleScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => const _EarnPage();
+  Widget build(BuildContext context) => NowssbEarnV2Page(initialTab: widget.initialTab);
 }
 
 /// Older links that opened one Earn section page land on the same single
@@ -56,7 +57,7 @@ class EarnTabsPage extends StatelessWidget {
   final String initialTab;
 
   @override
-  Widget build(BuildContext context) => const _EarnPage();
+  Widget build(BuildContext context) => NowssbEarnV2Page(initialTab: initialTab);
 }
 
 /// Kept for the older Earn card checks (no longer shown on the Earn page).
