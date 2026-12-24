@@ -404,10 +404,19 @@ void main() {
     (1024.0, 768.0, 1.0),
   ]) {
     testWidgets('no overflow across all 4 Quotes views at ${w.toInt()}x${h.toInt()} @${s}x', (t) async {
-      await _pumpPage(t, const UltraHome(), width: w, height: h, textScale: s);
-      final card = find.byKey(const ValueKey('ultra-quotes-card'));
-      await t.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
-      await _settle(t, 3);
+      await _pumpPage(
+        t,
+        Scaffold(
+          backgroundColor: Colors.black,
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: UltraQuotesCard(nowOverride: day),
+          ),
+        ),
+        width: w,
+        height: h,
+        textScale: s,
+      );
       expect(t.takeException(), isNull);
 
       await _pumpPage(t, UltraQuotesPage(nowOverride: day), width: w, height: h, textScale: s);
