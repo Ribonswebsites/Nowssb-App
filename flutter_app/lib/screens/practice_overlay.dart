@@ -967,9 +967,161 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     }
   }
 
+  /// The scored take, as a full-screen pure-black Practice Score page in the
+  /// Player's own styling (Live Practice top bar, tick dial, dark-glass
+  /// cards). Keeps the meaning card, the word card, "Next: Stage N", and the
+  /// pinned Try again / Done, plus swipe-down to close.
+  Widget _scoreScreen(BuildContext context) {
+    final raw = widget.word.word.trim();
+    final name = raw
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
+        .join(' ');
+    final stage = widget.stage!.number;
+    final next = _nextStage;
+    return Material(
+      key: const ValueKey('practice-score-screen'),
+      color: const Color(0xFF000000),
+      child: GestureDetector(
+        onVerticalDragUpdate: (d) => setState(() => _drag = math.max(0, _drag + d.delta.dy)),
+        onVerticalDragEnd: (d) {
+          if (_drag > 70 || (d.primaryVelocity ?? 0) > 600) {
+            widget.onClose();
+          } else {
+            setState(() => _drag = 0);
+          }
+        },
+        onVerticalDragCancel: () => setState(() => _drag = 0),
+        child: Transform.translate(
+          offset: Offset(0, _drag),
+          child: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  child: SizedBox(
+                    height: 46,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Semantics(
+                            button: true,
+                            label: 'Close',
+                            child: GestureDetector(
+                              key: const ValueKey('practice-score-close'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: widget.onClose,
+                              child: const LiquidGlassSurface(
+                                radius: 999,
+                                blur: 24,
+                                tint: Color(0x8814151A),
+                                child: SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Icon(Icons.close_rounded, color: kSottoWhite, size: 19),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Text(
+                          'Practice Score',
+                          style: TextStyle(
+                            color: kSottoWhite,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (n) {
+                      if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0) {
+                        _pull -= n.overscroll;
+                      } else if (n is ScrollEndNotification) {
+                        if (_pull > 70) widget.onClose();
+                        _pull = 0;
+                      }
+                      return false;
+                    },
+                    child: SingleChildScrollView(
+                      key: const ValueKey('practice-sheet-scroll'),
+                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            '${name.isEmpty ? 'Your word' : name} // Stage $stage',
+                            style: const TextStyle(
+                              color: kSottoMuted,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          if (_showMeaningCard) ...[
+                            MeaningAskCard(word: widget.word, playerLook: true),
+                            const SizedBox(height: 16),
+                          ],
+                          StageResultPanel(take: _take!, stage: stage, title: widget.word.word),
+                          const SizedBox(height: 14),
+                          _WordBreakTab(
+                            key: const ValueKey('practice-word-card'),
+                            word: widget.word,
+                            stage: stage,
+                            karaoke: _cardKaraoke(),
+                            playerLook: true,
+                          ),
+                          if (next != null && widget.onStage != null) ...[
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              height: 48,
+                              width: double.infinity,
+                              child: GestureDetector(
+                                key: const ValueKey('practice-next-stage'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => widget.onStage!(next.number),
+                                child: LiquidGlassSurface(
+                                  radius: 999,
+                                  blur: 24,
+                                  tint: const Color(0x8814161D),
+                                  elevated: false,
+                                  child: Center(
+                                    child: Text('Next: Stage ${next.number}  ›',
+                                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+                  child: _ActionRow(actions: _stageActions(), glass: true),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     assert(widget.video.isNotEmpty || widget.video.isEmpty);
+    if (_pinScoreActions) return _scoreScreen(context);
     return Material(
       color: Colors.transparent,
       child: Stack(
@@ -1165,10 +1317,14 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
 }
 
 class _WordBreakTab extends StatelessWidget {
-  const _WordBreakTab({super.key, required this.word, this.result, this.stages, this.karaoke, this.stage});
+  const _WordBreakTab({super.key, required this.word, this.result, this.stages, this.karaoke, this.stage, this.playerLook = false});
 
   /// Teacher-recorded words: "Stage N" on the card.
   final int? stage;
+
+  /// On the full-screen Practice Score: monochrome dark glass, no outer
+  /// glass wrapper.
+  final bool playerLook;
 
   /// Staged words: the Devanagari as the recording writes it (lit as it is
   /// said) with the English word under it, in place of the title lines.
@@ -1192,6 +1348,49 @@ class _WordBreakTab extends StatelessWidget {
     // transliterated) on the line under it. No English syllable pills.
     final deva = wordDevanagari(word);
 
+    if (playerLook) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(16, 12, 18, 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0E0E11),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0x1FFFFFFF)),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(
+              key: ValueKey('practice-card-orb'),
+              width: 52,
+              height: 52,
+              child: FittedBox(
+                child: AppThinkingLoader(orb: true, size: 44, state: OrbState.composing, circlePad: 6),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (stage != null) _StageTag(stage!),
+                  if (karaoke != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: karaoke),
+                    )
+                  else
+                    Text(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFFF5F5F7), fontSize: 22, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     // Glass wrapper around a black pill: [bigger composing] [Ananda + syllables].
     return GlassWrap(
       margin: EdgeInsets.zero,

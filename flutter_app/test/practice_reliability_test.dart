@@ -383,11 +383,21 @@ void main() {
           case 'done':
             await t.tap(find.byKey(const ValueKey('practice-done')));
           case 'outside':
-            await t.tapAt(const Offset(10, 10));
+            // The scored take is now a full-screen Practice Score page, so
+            // there is no outside to tap: its close button closes it.
+            if (find.byKey(const ValueKey('practice-score-close')).evaluate().isNotEmpty) {
+              await t.tap(find.byKey(const ValueKey('practice-score-close')));
+            } else {
+              await t.tapAt(const Offset(10, 10));
+            }
           case 'back':
             await t.binding.handlePopRoute();
           case 'swipe':
-            await t.drag(find.text('PRACTICE'), const Offset(0, 260));
+            if (find.byKey(const ValueKey('practice-score-screen')).evaluate().isNotEmpty) {
+              await t.drag(find.byKey(const ValueKey('practice-score-screen')), const Offset(0, 260));
+            } else {
+              await t.drag(find.text('PRACTICE'), const Offset(0, 260));
+            }
         }
       }
       for (var k = 0; k < 10; k++) {

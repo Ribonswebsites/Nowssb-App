@@ -190,17 +190,17 @@ class _PlayerSuiteSettingsState extends State<PlayerSuiteSettings> {
             final speed = _speeds.reduce((a, b) => (a - s.speed).abs() < (b - s.speed).abs() ? a : b);
             final boost = _boosts.contains(s.voiceBoost) ? s.voiceBoost : 0;
             return ListView(
-              padding: EdgeInsets.fromLTRB(20, 10, 20, widget.bottomInset + 44),
+              padding: EdgeInsets.fromLTRB(20, 8, 20, widget.bottomInset + MediaQuery.paddingOf(context).bottom + 36),
               children: [
                 Row(
                   children: [
-                    LiquidGlassSurface(
+                    const LiquidGlassSurface(
                       radius: 999,
                       blur: 24,
-                      tint: const Color(0x8814161D),
-                      child: const SizedBox(
-                        width: 40,
-                        height: 40,
+                      tint: Color(0x8814151A),
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
                         child: Icon(Icons.tune_rounded, color: kSottoWhite, size: 19),
                       ),
                     ),
@@ -221,10 +221,10 @@ class _PlayerSuiteSettingsState extends State<PlayerSuiteSettings> {
                     LiquidGlassSurface(
                       radius: 999,
                       blur: 24,
-                      tint: const Color(0x8814161D),
+                      tint: const Color(0x8814151A),
                       child: SizedBox(
-                        width: 40,
-                        height: 40,
+                        width: 44,
+                        height: 44,
                         child: GestureDetector(
                           key: const ValueKey('player-suite-more-top'),
                           behavior: HitTestBehavior.opaque,
@@ -240,7 +240,7 @@ class _PlayerSuiteSettingsState extends State<PlayerSuiteSettings> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 24),
                 const Text(
                   'Voice, stages and sound',
                   style: TextStyle(color: kSottoMuted, fontSize: 13, letterSpacing: 0.2),
@@ -263,7 +263,7 @@ class _PlayerSuiteSettingsState extends State<PlayerSuiteSettings> {
                     _Readout(value: _speedReadout(speed), caption: 'Voice pace'),
                     const Spacer(),
                     _Readout(
-                      value: boost == 0 ? '+0' : '+$boost',
+                      value: boost == 0 ? '0' : '+$boost',
                       unit: 'dB',
                       caption: 'Voice boost',
                       alignEnd: true,
@@ -275,13 +275,6 @@ class _PlayerSuiteSettingsState extends State<PlayerSuiteSettings> {
                 _GlowCard(
                   title: 'Voice pace',
                   icon: Icons.speed_rounded,
-                  glow: const Color(0xFF6B7CFF),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF171C66), Color(0xFF12152E), Color(0xFF07070B)],
-                    stops: [0.0, 0.55, 1.0],
-                  ),
                   children: [
                     _LiquidSegmented<double>(
                       keyPrefix: 'player-suite-speed',
@@ -296,13 +289,6 @@ class _PlayerSuiteSettingsState extends State<PlayerSuiteSettings> {
                 _GlowCard(
                   title: 'Stages & repeat',
                   icon: Icons.layers_outlined,
-                  glow: kSottoRose,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [Color(0xFF4A1230), Color(0xFF1C0D17), Color(0xFF07070A)],
-                    stops: [0.0, 0.5, 1.0],
-                  ),
                   children: [
                     _row(
                       'Stage',
@@ -325,13 +311,6 @@ class _PlayerSuiteSettingsState extends State<PlayerSuiteSettings> {
                 _GlowCard(
                   title: 'Sound & feel',
                   icon: Icons.graphic_eq_rounded,
-                  glow: kSottoAmber,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF4A2E0C), Color(0xFF1E1A16), Color(0xFF07070A)],
-                    stops: [0.0, 0.5, 1.0],
-                  ),
                   children: [
                     const Padding(
                       padding: EdgeInsets.only(top: 2, bottom: 10),
@@ -365,12 +344,6 @@ class _PlayerSuiteSettingsState extends State<PlayerSuiteSettings> {
                 _GlowCard(
                   title: 'More',
                   icon: Icons.more_horiz_rounded,
-                  glow: const Color(0xFF9AA3B8),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF1C1E26), Color(0xFF0C0D11), Color(0xFF050506)],
-                  ),
                   children: [
                     _row('Sleep timer', s.sleepTimer, key: const ValueKey('player-suite-more'), onTap: () {
                       Navigator.of(context).push(
@@ -496,49 +469,38 @@ class _GlowCard extends StatelessWidget {
   const _GlowCard({
     required this.title,
     required this.icon,
-    required this.glow,
-    required this.gradient,
     required this.children,
   });
 
   final String title;
   final IconData icon;
-  final Color glow;
-  final Gradient gradient;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    const radius = 28.0;
+    const radius = 24.0;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          BoxShadow(color: glow.withOpacity(0.16), blurRadius: 26, spreadRadius: -8, offset: const Offset(0, 12)),
-        ],
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF121215), Color(0xFF0C0C0E)],
+        ),
+        border: Border.all(color: const Color(0x1FFFFFFF), width: 1),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: CustomPaint(
-          foregroundPainter: LiquidGlassRimPainter(
-            radius: radius,
-            strokeWidth: 1.2,
-            topLeftColor: Colors.white.withOpacity(0.42),
-            bottomRightColor: glow.withOpacity(0.45),
-            midColor: Colors.white.withOpacity(0.10),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: const [0.0, 0.25, 1.0],
+              colors: [Colors.white.withValues(alpha: 0.035), Colors.white.withValues(alpha: 0.008), Colors.transparent],
+            ),
           ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), gradient: gradient),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(radius),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0.0, 0.3, 1.0],
-                  colors: [Colors.white.withOpacity(0.07), Colors.white.withOpacity(0.015), Colors.transparent],
-                ),
-              ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
                 child: Column(
@@ -570,8 +532,6 @@ class _GlowCard extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
     );
   }
 }
@@ -603,7 +563,7 @@ class _LiquidGlassToggle extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             boxShadow: value
-                ? [BoxShadow(color: kSottoAmber.withOpacity(0.30), blurRadius: 14, spreadRadius: -2)]
+                ? [BoxShadow(color: const Color(0x33FFFFFF), blurRadius: 14, spreadRadius: -2)]
                 : const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 3))],
           ),
           child: ClipRRect(
@@ -615,7 +575,7 @@ class _LiquidGlassToggle extends StatelessWidget {
                   radius: 999,
                   strokeWidth: 1.1,
                   topLeftColor: value ? const Color(0xB3FFFFFF) : const Color(0x59FFFFFF),
-                  bottomRightColor: value ? kSottoAmber.withOpacity(0.55) : const Color(0x26FFFFFF),
+                  bottomRightColor: value ? const Color(0x80FFFFFF) : const Color(0x26FFFFFF),
                   midColor: const Color(0x14FFFFFF),
                 ),
                 child: AnimatedContainer(
@@ -627,7 +587,7 @@ class _LiquidGlassToggle extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: value
-                          ? [const Color(0x66FFE0A8), const Color(0x40FFB84D), const Color(0x33FFFFFF)]
+                          ? [const Color(0x59FFFFFF), const Color(0x40FFFFFF), const Color(0x2EFFFFFF)]
                           : [const Color(0x14FFFFFF), const Color(0x0AFFFFFF), const Color(0x33000000)],
                     ),
                   ),
@@ -646,7 +606,7 @@ class _LiquidGlassToggle extends StatelessWidget {
                             center: const Alignment(-0.35, -0.45),
                             radius: 1.0,
                             colors: value
-                                ? const [Color(0xFFFFFFFF), Color(0xFFFFF1D6), Color(0xFFFFD89A)]
+                                ? const [Color(0xFFFFFFFF), Color(0xFFF4F4F6), Color(0xFFDCDCE2)]
                                 : const [Color(0xFFB9BAC2), Color(0xFF8C8D96), Color(0xFF5E5F68)],
                           ),
                           border: Border.all(
@@ -655,7 +615,7 @@ class _LiquidGlassToggle extends StatelessWidget {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: value ? const Color(0x80FFCF80) : const Color(0x66000000),
+                              color: const Color(0x66000000),
                               blurRadius: value ? 8 : 4,
                               offset: const Offset(0, 1.5),
                             ),

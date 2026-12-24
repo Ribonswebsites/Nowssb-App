@@ -16,12 +16,16 @@ import 'word_meaning.dart';
 enum _Ask { idle, sending, asked, waiting, ready }
 
 class MeaningAskCard extends StatefulWidget {
-  const MeaningAskCard({super.key, required this.word, this.onOpen});
+  const MeaningAskCard({super.key, required this.word, this.onOpen, this.playerLook = false});
 
   final Word word;
 
   /// Test hook: replaces opening the meaning page.
   final Future<void> Function(MeaningLookup found)? onOpen;
+
+  /// On the full-screen Practice Score: a monochrome dark-glass card that
+  /// matches the Player (pure black, 1px hairline), same content and button.
+  final bool playerLook;
 
   @override
   State<MeaningAskCard> createState() => _MeaningAskCardState();
@@ -125,6 +129,108 @@ class _MeaningAskCardState extends State<MeaningAskCard> {
     }
     final done = !hasIt && _ask == _Ask.asked;
     final waiting = !hasIt && _ask == _Ask.waiting;
+    if (widget.playerLook) {
+      // Compact single row so the score dial stays the hero of the page.
+      final label = hasIt ? 'See meaning' : done ? 'Requested' : waiting ? 'Saved' : 'Request';
+      final sending = _ask == _Ask.sending;
+      return Container(
+        key: const ValueKey('meaning-card'),
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0E0E11),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0x1FFFFFFF)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0x14FFFFFF),
+                border: Border.all(color: const Color(0x26FFFFFF)),
+              ),
+              alignment: Alignment.center,
+              child: const NwsbIcon(NwsbMarks.book, size: 17, color: Color(0xFFF5F5F7)),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Want to know the meaning?',
+                    key: ValueKey('meaning-title'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Color(0xFFF5F5F7), fontSize: 14.5, fontWeight: FontWeight.w600, letterSpacing: -0.2, height: 1.2),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _error ?? line,
+                    key: const ValueKey('meaning-line'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _error != null ? const Color(0xFFFFB4AB) : const Color(0xB3FFFFFF),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Semantics(
+              button: true,
+              label: hasIt ? 'See meaning' : 'Request the meaning',
+              child: GestureDetector(
+                key: const ValueKey('meaning-button'),
+                behavior: HitTestBehavior.opaque,
+                onTap: done || waiting || sending ? null : (hasIt ? _open : _request),
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 76, minHeight: 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    color: done || waiting ? const Color(0x14FFFFFF) : const Color(0xFFF5F5F7),
+                    border: Border.all(color: done || waiting ? const Color(0x26FFFFFF) : const Color(0xFFF5F5F7)),
+                  ),
+                  alignment: Alignment.center,
+                  child: sending
+                      ? const SizedBox(
+                          width: 15,
+                          height: 15,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0C0C0E)),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (done) ...[
+                              const IconlyIcon(Icons.check_rounded, size: 14, color: Color(0xFFF5F5F7)),
+                              const SizedBox(width: 4),
+                            ],
+                            Text(
+                              label,
+                              style: TextStyle(
+                                color: done || waiting ? const Color(0xFFF5F5F7) : const Color(0xFF0C0C0E),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return GlassWrap(
       key: const ValueKey('meaning-card'),
       margin: EdgeInsets.zero,
