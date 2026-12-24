@@ -2020,13 +2020,18 @@ Future<bool?> confirmDeleteRoutine(BuildContext context, Routine r) => showModal
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Container(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+              child: Container(
             padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: const Color(0xD92B3A36),
               borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: const Color(0x59FFFFFF)),
               boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8)),
+                BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 8)),
               ],
             ),
             child: Column(
@@ -2048,6 +2053,8 @@ Future<bool?> confirmDeleteRoutine(BuildContext context, Routine r) => showModal
                   ],
                 ),
               ],
+            ),
+              ),
             ),
           ),
         ),
@@ -2130,15 +2137,18 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       context: context,
       initialTime: TimeOfDay(hour: _minute ~/ 60, minute: _minute % 60),
       builder: (ctx, child) => Theme(
-        data: ThemeData.light().copyWith(
-          colorScheme: const ColorScheme.light(
-              primary: _edInk, onPrimary: Colors.white, surface: Colors.white, onSurface: _edInk),
+        data: ThemeData.dark().copyWith(
+          colorScheme: const ColorScheme.dark(
+              primary: Colors.white,
+              onPrimary: _edOnWhite,
+              surface: Color(0xFF2B3A36),
+              onSurface: Colors.white),
           timePickerTheme: TimePickerThemeData(
-            backgroundColor: Colors.white,
+            backgroundColor: const Color(0xFF2B3A36),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-            dialBackgroundColor: _edSoft,
-            hourMinuteColor: _edSoft,
-            dayPeriodColor: _edSoft,
+            dialBackgroundColor: const Color(0x24FFFFFF),
+            hourMinuteColor: const Color(0x24FFFFFF),
+            dayPeriodColor: const Color(0x24FFFFFF),
           ),
         ),
         child: child!,
@@ -2195,14 +2205,18 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final pool = routineWords();
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(
+      value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: _edCanvas,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        systemNavigationBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
         backgroundColor: _edCanvas,
-        body: SafeArea(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            const _EditorAtmosphere(),
+            SafeArea(
           bottom: false,
           child: Column(
             children: [
@@ -2224,13 +2238,13 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                         controller: _name,
                         maxLength: 40,
                         textCapitalization: TextCapitalization.words,
-                        cursorColor: _edInk,
-                        style: const TextStyle(color: _edInk, fontSize: 16, fontWeight: FontWeight.w600),
+                        cursorColor: Colors.white,
+                        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
                         decoration: const InputDecoration(
                           border: InputBorder.none,
                           counterText: '',
                           hintText: 'Name your routine, e.g. Morning calm',
-                          hintStyle: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w500),
+                          hintStyle: TextStyle(color: Color(0xB3FFFFFF), fontWeight: FontWeight.w500),
                         ),
                       ),
                     ),
@@ -2249,9 +2263,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                               buildDefaultDragHandles: false,
                               itemCount: _items.length,
                               proxyDecorator: (child, _, __) => Material(
-                                color: Colors.white,
-                                elevation: 6,
-                                shadowColor: Colors.black.withValues(alpha: 0.18),
+                                color: const Color(0xE63A4A45),
+                                elevation: 8,
+                                shadowColor: Colors.black.withValues(alpha: 0.35),
                                 borderRadius: BorderRadius.circular(18),
                                 child: child,
                               ),
@@ -2315,8 +2329,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                           Container(
                             padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
                             decoration: BoxDecoration(
-                              color: _edCanvas,
+                              color: const Color(0x1FFFFFFF),
                               borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: const Color(0x33FFFFFF)),
                             ),
                             child: Row(
                               children: [
@@ -2338,10 +2353,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                                 Switch.adaptive(
                                   key: const ValueKey('routine-reminder'),
                                   value: _reminder,
-                                  activeThumbColor: Colors.white,
-                                  activeTrackColor: _edInk,
+                                  activeThumbColor: _edOnWhite,
+                                  activeTrackColor: const Color(0xF2FFFFFF),
                                   inactiveThumbColor: Colors.white,
-                                  inactiveTrackColor: const Color(0xFFD9D9DE),
+                                  inactiveTrackColor: const Color(0x40FFFFFF),
                                   trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
                                   onChanged: (v) => setState(() => _reminder = v),
                                 ),
@@ -2402,6 +2417,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
             ],
           ),
         ),
+          ],
+        ),
       ),
     );
   }
@@ -2431,8 +2448,9 @@ class _OrderRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(2, 8, 6, 8),
           decoration: BoxDecoration(
-            color: _edCanvas,
+            color: const Color(0x1FFFFFFF),
             borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0x2EFFFFFF)),
           ),
           child: Row(
             children: [
@@ -2440,7 +2458,7 @@ class _OrderRow extends StatelessWidget {
                 index: index,
                 child: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                  child: IconlyIcon(Icons.drag_indicator_rounded, color: Color(0xFFAEAEB2), size: 20),
+                  child: IconlyIcon(Icons.drag_indicator_rounded, color: Color(0xB3FFFFFF), size: 20),
                 ),
               ),
               SizedBox(
@@ -2487,18 +2505,113 @@ class _Heading extends StatelessWidget {
       );
 }
 
-// ─── Editor light editorial pieces ─────────────────────────────────────────
+// ─── Editor atmospheric liquid-glass pieces ─────────────────────────────────
 
-const _edCanvas = Color(0xFFF7F7F7);
-const _edInk = Color(0xFF111111);
-const _edMuted = Color(0xFF6E6E73);
-const _edSoft = Color(0xFFF2F2F5);
+const _edCanvas = Color(0xFF1E2A26);
+const _edInk = Colors.white;
+const _edMuted = Color(0xC7FFFFFF);
+const _edSoft = Color(0x1FFFFFFF);
+const _edOnWhite = Color(0xFF16241F);
 
 List<BoxShadow> get _edCardShadow => [
-      BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, 6)),
+      BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 26, offset: const Offset(0, 10)),
     ];
 
-/// Pure-white rounded card with a soft diffused shadow.
+/// Full-bleed atmospheric backdrop: the My Routine silk hero, washed with a
+/// soft rose/blush glow at the top and sage-mist depth toward the bottom so the
+/// frosted glass cards blur rich colour and light behind them.
+class _EditorAtmosphere extends StatelessWidget {
+  const _EditorAtmosphere();
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/home/routine_hero_bg.jpg',
+            fit: BoxFit.cover,
+            alignment: const Alignment(0.0, -0.18),
+            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF8A9195)),
+          ),
+          // Sage-mist dusk wash: keeps the silk texture visible while giving
+          // white type razor-sharp contrast.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0.0, 0.35, 0.7, 1.0],
+                colors: [Color(0xB83A4A50), Color(0xC23C4E48), Color(0xCC31443A), Color(0xD91E2C26)],
+              ),
+            ),
+          ),
+          // Rose / blush aurora, top right.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(0.85, -0.75),
+                radius: 1.05,
+                colors: [Color(0x8CF0A9BE), Color(0x40E7A3B8), Color(0x00E7A3B8)],
+                stops: [0.0, 0.45, 1.0],
+              ),
+            ),
+          ),
+          // Soft blush, mid left.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(-0.95, 0.05),
+                radius: 0.9,
+                colors: [Color(0x59F2B9C6), Color(0x00F2B9C6)],
+              ),
+            ),
+          ),
+          // Sage-mist glow, lower right.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(0.9, 0.85),
+                radius: 0.95,
+                colors: [Color(0x667FA88E), Color(0x007FA88E)],
+              ),
+            ),
+          ),
+        ],
+      );
+}
+
+/// Luminous 1px specular rim: bright at the top, softer at the bottom.
+class _GlassRimPainter extends CustomPainter {
+  const _GlassRimPainter({required this.radius, this.top = 0.42, this.bottom = 0.14, this.circle = false});
+  final double radius;
+  final double top;
+  final double bottom;
+  final bool circle;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.white.withValues(alpha: top), Colors.white.withValues(alpha: bottom)],
+      ).createShader(rect);
+    if (circle) {
+      canvas.drawCircle(rect.center, size.shortestSide / 2 - 0.5, paint);
+    } else {
+      canvas.drawRRect(RRect.fromRectAndRadius(rect.deflate(0.5), Radius.circular(radius)), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlassRimPainter old) =>
+      old.radius != radius || old.top != top || old.bottom != bottom || old.circle != circle;
+}
+
+/// Real translucent frosted liquid-glass card.
 class _EditorCard extends StatelessWidget {
   const _EditorCard({required this.child, this.radius = 28, this.padding = const EdgeInsets.all(14)});
   final Widget child;
@@ -2506,14 +2619,29 @@ class _EditorCard extends StatelessWidget {
   final EdgeInsets padding;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: Colors.white,
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), boxShadow: _edCardShadow),
+        child: ClipRRect(
           borderRadius: BorderRadius.circular(radius),
-          boxShadow: _edCardShadow,
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: CustomPaint(
+              foregroundPainter: _GlassRimPainter(radius: radius),
+              child: Container(
+                padding: padding,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(radius),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0x3DFFFFFF), Color(0x24FFFFFF)],
+                  ),
+                ),
+                child: child,
+              ),
+            ),
+          ),
         ),
-        child: child,
       );
 }
 
@@ -2529,23 +2657,25 @@ class _EditorCircleButton extends StatelessWidget {
         label: tooltip,
         child: Tooltip(
           message: tooltip,
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 12, offset: const Offset(0, 4)),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onTap,
-                child: Center(child: IconlyIcon(icon, size: 20, color: _edInk)),
+          child: ClipOval(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: CustomPaint(
+                foregroundPainter: const _GlassRimPainter(radius: 22, circle: true, top: 0.46, bottom: 0.18),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  color: const Color(0x29FFFFFF),
+                  child: Material(
+                    color: Colors.transparent,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: onTap,
+                      child: Center(child: IconlyIcon(icon, size: 20, color: Colors.white)),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -2575,7 +2705,11 @@ class _EditorTopBar extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      color: _edInk, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                      shadows: [Shadow(color: Color(0x33000000), blurRadius: 10)])),
             ),
             if (onDelete != null) ...[
               _EditorCircleButton(
@@ -2586,22 +2720,30 @@ class _EditorTopBar extends StatelessWidget {
               ),
               const SizedBox(width: 8),
             ],
-            Material(
-              color: _edInk,
-              shape: const StadiumBorder(),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: () {
-                  AppHaptics.selection();
-                  onSave();
-                },
-                child: const SizedBox(
-                  height: 40,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 18),
-                    child: Center(
-                      child: Text('Save',
-                          style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 16, offset: const Offset(0, 6)),
+                ],
+              ),
+              child: Material(
+                color: Colors.white,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () {
+                    AppHaptics.selection();
+                    onSave();
+                  },
+                  child: const SizedBox(
+                    height: 40,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 18),
+                      child: Center(
+                        child: Text('Save',
+                            style: TextStyle(color: _edOnWhite, fontSize: 14, fontWeight: FontWeight.w700)),
+                      ),
                     ),
                   ),
                 ),
@@ -2664,14 +2806,12 @@ class RoutineIconBox extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: const Color(0x2EFFFFFF),
           borderRadius: BorderRadius.circular(13),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8, offset: const Offset(0, 2)),
-          ],
+          border: Border.all(color: const Color(0x47FFFFFF)),
         ),
         alignment: Alignment.center,
-        child: NwsbIcon(mark, size: 18, color: _edInk),
+        child: NwsbIcon(mark, size: 18, color: Colors.white),
       );
 }
 
@@ -2687,9 +2827,13 @@ class RoutineActionRow extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(color: _edSoft, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: const Color(0x2EFFFFFF),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0x47FFFFFF)),
+            ),
             alignment: Alignment.center,
-            child: NwsbIcon(mark, size: 19, color: _edInk),
+            child: NwsbIcon(mark, size: 19, color: Colors.white),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -2705,9 +2849,13 @@ class RoutineActionRow extends StatelessWidget {
           Container(
             width: 32,
             height: 32,
-            decoration: const BoxDecoration(shape: BoxShape.circle, color: _edSoft),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0x2EFFFFFF),
+              border: Border.all(color: const Color(0x47FFFFFF)),
+            ),
             alignment: Alignment.center,
-            child: const IconlyIcon(Icons.chevron_right_rounded, size: 18, color: _edInk),
+            child: const IconlyIcon(Icons.chevron_right_rounded, size: 18, color: Colors.white),
           ),
         ],
       );
@@ -2732,15 +2880,19 @@ class RoutineChip extends StatelessWidget {
             alignment: compact ? Alignment.center : null,
             padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 15, vertical: compact ? 11 : 10),
             decoration: BoxDecoration(
-              color: selected ? _edInk : _edSoft,
+              color: selected ? Colors.white : const Color(0x24FFFFFF),
               borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: selected ? Colors.white : const Color(0x4DFFFFFF)),
+              boxShadow: selected
+                  ? [BoxShadow(color: Colors.white.withValues(alpha: 0.28), blurRadius: 14, offset: const Offset(0, 2))]
+                  : null,
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(label,
                   maxLines: 1,
                   style: TextStyle(
-                    color: selected ? Colors.white : _edInk,
+                    color: selected ? _edOnWhite : Colors.white,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   )),
@@ -2761,17 +2913,20 @@ class RoutinePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = outline ? _edInk : Colors.white;
+    final fg = outline ? Colors.white : _edOnWhite;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        boxShadow: outline
-            ? null
-            : [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 6))],
+        boxShadow: [
+          BoxShadow(
+              color: outline ? Colors.black.withValues(alpha: 0.10) : Colors.white.withValues(alpha: 0.16),
+              blurRadius: 16,
+              offset: const Offset(0, 6)),
+        ],
       ),
       child: Material(
-        color: outline ? Colors.white : _edInk,
-        shape: StadiumBorder(side: BorderSide(color: outline ? const Color(0xFFE3E3E8) : _edInk)),
+        color: outline ? const Color(0x26FFFFFF) : Colors.white,
+        shape: StadiumBorder(side: BorderSide(color: outline ? const Color(0x66FFFFFF) : Colors.white)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: () {
@@ -2812,15 +2967,15 @@ class RoutineRoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: subtle ? Colors.transparent : Colors.white,
-        shape: CircleBorder(side: BorderSide(color: subtle ? Colors.transparent : const Color(0xFFE6E6EA))),
+        color: subtle ? const Color(0x14FFFFFF) : const Color(0x33FFFFFF),
+        shape: CircleBorder(side: BorderSide(color: subtle ? const Color(0x33FFFFFF) : const Color(0x66FFFFFF))),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: SizedBox(
             width: size,
             height: size,
-            child: IconlyIcon(icon, color: subtle ? _edMuted : _edInk, size: size * .52),
+            child: IconlyIcon(icon, color: Colors.white, size: size * .52),
           ),
         ),
       );
