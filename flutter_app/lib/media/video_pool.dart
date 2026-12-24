@@ -1000,18 +1000,7 @@ class VideoPool {
 
   /// Feature UI loops warmed at startup so first paint is not a cold 8–13MB
   /// asset read (player tab, orb, page bg, login, progress, fashion films).
-  static const List<String> featureWarmAssets = [
-    'assets/video/player-actions-tab.mp4',
-    'assets/video/orb-loop.mp4',
-    'assets/video/player-bg-loop.mp4',
-    'assets/video/word-acts.mp4',
-    'assets/video/login-phone.mp4',
-    'assets/video/my-progress-scene-1.mp4',
-    'assets/video/fashion-plus-bg-5.mp4',
-    'assets/video/normal-glass-background.mp4',
-    'assets/video/healing-path-bg.mp4',
-    'assets/video/sound-library-banner.mp4',
-  ];
+  static const List<String> featureWarmAssets = <String>[];
 
   /// Prefetch [featureWarmAssets] (or [assetPaths]) into the OS page cache
   /// with throwaway controllers — does NOT consume pool decoder slots.

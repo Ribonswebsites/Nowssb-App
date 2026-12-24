@@ -81,6 +81,10 @@ class _SplashState extends State<Splash> {
   }
 
   Future<void> _start() async {
+    // Intro video removed to keep app lightweight; enter immediately.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _leave());
+    return;
+    // ignore: dead_code
     final c = VideoPlayerController.asset(_asset);
     _c = c;
     try {

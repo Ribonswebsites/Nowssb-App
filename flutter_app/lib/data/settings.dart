@@ -24,20 +24,17 @@ class Settings extends ChangeNotifier {
   Settings._();
   static final Settings instance = Settings._();
 
-  static const _kPlus = 'nwsb_fashplus';
   static const _kHome = 'nwsb_home_mode';
 
   /// Normal's second look (Dec 23, Ribon: Normal and Fashion each get 2 UIs).
   /// 0 = Normal #1 (the existing pale home), 1 = Normal #2 (Ultra Simple).
   /// The Fashion family's second look is [zenStyle] (Classic / Trending).
-  static const _kNormalLook = 'nwsb_normal_look';
 
   /// The look a fresh install starts on when nothing is saved yet:
   /// 1 = Ultra Simple (Ribon, Dec 23: "make the ultra simple ui as the
   /// default"). Older widget tests that were written for the Simple home pin
   /// this to 0 in test/flutter_test_config.dart.
   static int defaultNormalLook = 1;
-  static const _kZenStyle = 'nwsb_zen_style';
   static const _kVideo = 'nwsb_fashplus_video';
   static const _kImage = 'nwsb_fashplus_image';
   static const _kHomeBgVideo = 'nwsb_home_bg_video';
@@ -73,12 +70,7 @@ class Settings extends ChangeNotifier {
 
   /// One selected Fashion Plus film plays behind every primary page while
   /// motion mode is enabled.
-  static const fashionVideos = <String>[
-    'assets/video/fashion-plus-bg-5.mp4',
-    'assets/video/fashion-plus-bg-6.mp4',
-    'assets/video/fashion-plus-bg-ember.mp4',
-    'assets/video/fashion-plus-bg-silver.mp4',
-  ];
+  static const fashionVideos = <String>[];
   static const fashionVideoNames = <String>[
     'Falling Diamonds',
     'Violet Silk',
@@ -89,11 +81,7 @@ class Settings extends ChangeNotifier {
   /// Home background films. The first is the original purple wave film that
   /// has always played behind the dark home; red and white are the same film
   /// recoloured, so the motion is identical. Index 0 is the default.
-  static const homeBgVideos = <String>[
-    'assets/video/subscription-bg.mp4',
-    'assets/video/home-bg-red.mp4',
-    'assets/video/home-bg-white.mp4',
-  ];
+  static const homeBgVideos = <String>[];
   static const homeBgVideoNames = <String>[
     'Purple waves',
     'Red waves',
@@ -149,10 +137,7 @@ class Settings extends ChangeNotifier {
 
   // First launch is intentionally still and pale; users opt into motion and
   // the dark Fashion home from the visible controls.
-  bool _fashionPlus = true;
   bool _fashionHome = false;
-  int _normalLook = defaultNormalLook;
-  int _zenStyle = 0;
   int _fashionVideo = 1;
   int _fashionImage = -1;
   int _backgroundTransition = 0;
@@ -215,38 +200,38 @@ class Settings extends ChangeNotifier {
   List<String> _sharedThoughts = const [];
 
   /// Motion mode: do page backgrounds play, or hold their first frame?
-  bool get fashionPlus => _fashionPlus;
+  bool get fashionPlus => false;
 
   /// Which home is behind the Connect tab.
-  bool get fashionHome => _fashionHome;
+  bool get fashionHome => false;
 
   /// Which look the NowssB (Zen) home wears: 0 Classic (the glass look it
   /// has always had), 1 Trending (every section and page in the Today's
   /// Trending card grammar — theme/fashion_trending.dart).
-  int get zenStyle => _zenStyle;
+  int get zenStyle => 0;
   static const zenStyleNames = <String>['Classic', 'Trending'];
-  String get zenStyleName => zenStyleNames[_zenStyle];
+  String get zenStyleName => zenStyleNames[0];
 
   /// Trending is on AND the user is on the NowssB home.
-  bool get zenTrendingActive => _fashionHome && _zenStyle == 1;
+  bool get zenTrendingActive => false;
 
 
   /// 0 = Normal #1 (the existing pale home), 1 = Normal #2 (Ultra Simple).
-  int get normalLook => _normalLook;
+  int get normalLook => 1;
 
   /// 0 = Fashion #1 Classic, 1 = Fashion #2 Trending.
-  int get fashionLook => _zenStyle.clamp(0, 1);
+  int get fashionLook => 0;
 
   /// The one of four looks in use: 0 Normal #1, 1 Normal #2 Ultra Simple,
   /// 2 Fashion #1 Classic, 3 Fashion #2 Trending.
-  int get homeLook => _fashionHome ? 2 + fashionLook : _normalLook;
+  int get homeLook => 1;
 
   /// Normal #2, the Ultra Simple look.
-  bool get ultraSimple => !_fashionHome && _normalLook == 1;
+  bool get ultraSimple => true;
 
   int get fashionVideoIndex => _fashionVideo;
   int get fashionImageIndex => _fashionImage;
-  String get fashionVideoAsset => fashionVideos[_fashionVideo];
+  String get fashionVideoAsset => '';
   String? get fashionImageAsset =>
       _fashionImage < 0 ? null : fashionImages[_fashionImage];
   int get backgroundTransition => _backgroundTransition;
@@ -259,7 +244,7 @@ class Settings extends ChangeNotifier {
   int get homeBgImageIndex => _homeBgImage;
 
   /// The film that plays behind the home (its poster shows in Still).
-  String get homeBgVideoAsset => homeBgVideos[_homeBgVideo];
+  String get homeBgVideoAsset => '';
 
   /// The still picture behind the home, or null when a film is chosen.
   String? get homeBgImageAsset =>
@@ -365,31 +350,10 @@ class Settings extends ChangeNotifier {
     await FashionBgDim.instance.load();
     try {
       final p = await SharedPreferences.getInstance();
-      _fashionPlus = p.getBool(_kPlus) ?? true;
-      _fashionHome = p.getBool(_kHome) ?? false;
-      _normalLook = (p.getInt(_kNormalLook) ?? defaultNormalLook) == 1 ? 1 : 0;
-      final savedZen = p.getInt(_kZenStyle) ?? 0;
-      // The old "NowssB Sotto" look (zen style 2, look 4) is no longer a
-      // theme: its dark Liquid Glass tabs now live inside the Player. A saved
-      // Sotto falls back to the default look 0.
-      if (savedZen == 2) {
-        _zenStyle = 0;
-        _fashionHome = false;
-        _normalLook = 0;
-      } else {
-        _zenStyle = _validIndex(savedZen, zenStyleNames.length, fallback: 0);
-      }
-      _fashionVideo = _validIndex(
-        p.getInt(_kVideo) ?? _fashionVideo,
-        fashionVideos.length,
-        fallback: 1,
-      );
-      _fashionImage = _validImageIndex(p.getInt(_kImage) ?? _fashionImage);
-      _homeBgVideo = _validIndex(
-        p.getInt(_kHomeBgVideo) ?? 0,
-        homeBgVideos.length,
-        fallback: 0,
-      );
+      _fashionHome = false;
+      _fashionVideo = 0;
+      _fashionImage = -1;
+      _homeBgVideo = 0;
       final hb = p.getInt(_kHomeBgImage) ?? -1;
       _homeBgImage = hb >= 0 && hb < homeBgImages.length ? hb : -1;
       _eq = p.getString(_kEq) ?? _eq;
@@ -464,51 +428,18 @@ class Settings extends ChangeNotifier {
 
   /// Picks one of the four looks (see [homeLook]).
   Future<void> setHomeLook(int look) async {
-    final l = look >= 4 || look < 0 ? 0 : look;
-    final fashion = l >= 2;
-    final variant = fashion ? (l - 2) : l;
-    var changed = false;
-    if (!fashion && _normalLook != variant) {
-      _normalLook = variant;
-      await _saveInt(_kNormalLook, variant);
-      changed = true;
-    }
-    if (fashion && _zenStyle != variant) {
-      _zenStyle = variant;
-      await _saveInt(_kZenStyle, variant);
-      changed = true;
-    }
-    if (_fashionHome != fashion) {
-      _fashionHome = fashion;
-      _advanceBackgroundTransition();
-      await _save(_kHome, fashion);
-      changed = true;
-    }
-    if (changed) notifyListeners();
+    // Ultra Simple is the sole active theme.
+    _fashionHome = false;
   }
 
   Future<void> setFashionPlus(bool on) async {
-    if (_fashionPlus == on) return;
-    _fashionPlus = on;
-    _advanceBackgroundTransition();
-    await _save(_kPlus, on);
-    notifyListeners();
   }
 
   Future<void> setFashionHome(bool on) async {
-    if (_fashionHome == on) return;
-    _fashionHome = on;
-    _advanceBackgroundTransition();
-    await _save(_kHome, on);
-    notifyListeners();
+    _fashionHome = false;
   }
 
   Future<void> setZenStyle(int style) async {
-    final next = _validIndex(style, zenStyleNames.length, fallback: 0);
-    if (_zenStyle == next) return;
-    _zenStyle = next;
-    await _saveInt(_kZenStyle, next);
-    notifyListeners();
   }
 
   Future<void> setFashionVideo(int index) async {

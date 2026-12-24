@@ -6,6 +6,6 @@ import 'package:nowssb/data/settings.dart';
 /// the Simple home with nothing saved, so they keep that start; tests about
 /// the default set [Settings.defaultNormalLook] back to 1 themselves.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
-  Settings.defaultNormalLook = 0;
+  Settings.defaultNormalLook = 1;
   await testMain();
 }

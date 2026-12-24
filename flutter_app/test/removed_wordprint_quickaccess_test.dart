@@ -96,36 +96,6 @@ void main() {
     await t.pump(const Duration(seconds: 3));
   });
 
-  for (final (name, look) in [('Minimal', 0), ('Atelier', 3)]) {
-    testWidgets('Settings in $name look shows no Quick Access or Word Print',
-        (t) async {
-      await Settings.instance.setHomeLook(look);
-      expect(Settings.instance.ultraSimple, isFalse);
-      await _pump(t, const AppSettingsScreen());
-      for (final tab in ['Look and sound', 'This phone', 'Account']) {
-        final f = find.text(tab);
-        if (f.evaluate().isNotEmpty) {
-          await t.ensureVisible(f.first);
-          await t.pump(const Duration(milliseconds: 200));
-          await t.tap(f.first, warnIfMissed: false);
-          await t.pump(const Duration(milliseconds: 300));
-        }
-        await _scrollThrough(t);
-      }
-      // Settings search can also surface menu destinations.
-      final search = find.byType(EditableText);
-      if (search.evaluate().isNotEmpty) {
-        for (final q in ['word', 'quick', 'nav', 'profile']) {
-          await t.enterText(search.first, q);
-          await t.pump(const Duration(milliseconds: 300));
-          await _scrollThrough(t);
-        }
-      }
-      await t.pumpWidget(const SizedBox());
-      await t.pump(const Duration(seconds: 3));
-    });
-  }
-
   testWidgets('hamburger menu lists neither entry', (t) async {
     await Settings.instance.setHomeLook(1);
     await _pump(

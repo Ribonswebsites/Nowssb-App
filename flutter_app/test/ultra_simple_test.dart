@@ -117,22 +117,17 @@ void main() {
     await CartBag.instance.load();
   });
 
-  test('four looks: model keeps families apart', () async {
+  test('Ultra Simple is locked as the sole active theme', () async {
     await Settings.instance.setHomeLook(0);
-    expect(Settings.instance.ultraSimple, isFalse);
-    expect(Settings.instance.fashionHome, isFalse);
-    await Settings.instance.setHomeLook(1);
     expect(Settings.instance.ultraSimple, isTrue);
     expect(Settings.instance.fashionHome, isFalse);
-    await Settings.instance.setHomeLook(3);
-    expect(Settings.instance.fashionHome, isTrue);
-    expect(Settings.instance.fashionLook, 1);
-    expect(Settings.instance.ultraSimple, isFalse);
-    // Switching family with the old toggle keeps each family's own look.
-    await Settings.instance.setFashionHome(false);
     expect(Settings.instance.homeLook, 1);
+    await Settings.instance.setHomeLook(3);
+    expect(Settings.instance.ultraSimple, isTrue);
+    expect(Settings.instance.fashionHome, isFalse);
+    expect(Settings.instance.fashionPlus, isFalse);
     await Settings.instance.setFashionHome(true);
-    expect(Settings.instance.homeLook, 3);
+    expect(Settings.instance.homeLook, 1);
   });
 
   testWidgets('shell shows Ultra Simple home and white nav', (t) async {
@@ -181,11 +176,11 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('settings lists the four looks', (t) async {
+  testWidgets('settings removes theme switcher and keeps Ultra Simple menu', (t) async {
     await _pump(t, const AppSettingsScreen());
-    // Ultra Simple: Settings and Menu are one page; the looks live in Themes.
     expect(find.byKey(const ValueKey('ultra-settings-menu-page')), findsOneWidget);
-    expect(find.text('Minimal'), findsWidgets);
+    expect(find.byKey(const ValueKey('ultra-settings-themes')), findsNothing);
+    expect(find.text('Themes'), findsNothing);
     await _cap(t, '06_settings');
     expect(t.takeException(), isNull);
   });

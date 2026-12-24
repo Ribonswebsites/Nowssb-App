@@ -5,7 +5,6 @@
 library;
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
-import 'fashion_plus.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -37,7 +36,6 @@ import '../widgets/page_shell.dart';
 import '../widgets/colored_split_promo_banner.dart';
 import '../widgets/settings_choice_sheet.dart';
 import 'notifications_settings.dart';
-import 'themes_page.dart';
 import 'ultra/ultra_kit.dart';
 import '../features/earn/earnings_screen.dart';
 import 'player_settings.dart';
@@ -150,80 +148,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   String _discoverLabel(bool visible) =>
       visible ? 'Others can find you' : 'Hidden';
 
-  Future<void> _pickHome() async {
-    final s = Settings.instance;
-    final chosen = await showSettingsChoiceSheet<int>(
-      context: context,
-      icon: Icons.home_outlined,
-      overline: 'Look',
-      title: 'Home',
-      current: s.homeLook,
-      choices: const [
-        SettingsChoice(
-            value: 0, label: 'Classic', icon: Icons.home_outlined),
-        SettingsChoice(
-            value: 1,
-            label: 'Minimal',
-            icon: Icons.crop_square_rounded),
-        SettingsChoice(
-            value: 2,
-            label: 'Atelier',
-            icon: Icons.auto_awesome_outlined),
-        SettingsChoice(
-            value: 3,
-            label: 'Trending',
-            icon: Icons.auto_awesome_mosaic_outlined),
-      ],
-    );
-    if (chosen == null || !mounted) return;
-    await Settings.instance.setHomeLook(chosen);
-    if (mounted) _toast('Home set to ${_lookLabel(chosen)}');
-  }
-
-  Future<void> _pickZenStyle() async {
-    final s = Settings.instance;
-    final chosen = await showSettingsChoiceSheet<int>(
-      context: context,
-      icon: Icons.auto_awesome_mosaic_outlined,
-      overline: 'Look',
-      title: 'NowssB style',
-      current: s.zenStyle,
-      choices: const [
-        SettingsChoice(
-            value: 0, label: 'Classic', icon: Icons.blur_on_outlined),
-        SettingsChoice(
-            value: 1, label: 'Trending', icon: Icons.trending_up_rounded),
-      ],
-    );
-    if (chosen == null || !mounted) return;
-    await Settings.instance.setZenStyle(chosen);
-    // The style belongs to the NowssB home, so picking it turns that home on.
-    if (!Settings.instance.fashionHome) {
-      await Settings.instance.setFashionHome(true);
-    }
-    if (mounted) _toast('NowssB style set to ${Settings.zenStyleNames[chosen]}');
-  }
-
-  Future<void> _pickMotion() async {
-    final s = Settings.instance;
-    final chosen = await showSettingsChoiceSheet<bool>(
-      context: context,
-      icon: Icons.auto_awesome_outlined,
-      overline: 'Look',
-      title: 'Zen Plus',
-      current: s.fashionPlus,
-      choices: const [
-        SettingsChoice(
-            value: true, label: 'Moving', icon: Icons.auto_awesome_outlined),
-        SettingsChoice(
-            value: false, label: 'Still', icon: Icons.pause_outlined),
-      ],
-    );
-    if (chosen == null || !mounted) return;
-    await Settings.instance.setFashionPlus(chosen);
-    if (mounted) _toast('Zen Plus set to ${_motionLabel(chosen)}');
-  }
-
   Future<void> _pickNav() async {
     final s = Settings.instance;
     final chosen = await showSettingsChoiceSheet<String>(
@@ -314,28 +238,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               _push(PlayerGuideScreen(
                   onDone: () => Navigator.of(context).maybePop()));
             }),
-        GlassItemCard(
-            icon: Icons.auto_awesome_outlined,
-            overline: 'Look',
-            title: 'Zen Plus',
-            pill: _motionLabel(s.fashionPlus),
-            pillSub: _motionLabel(s.fashionPlus),
-            onTap: _pickMotion),
-        GlassItemCard(
-            icon: Icons.water_drop_outlined,
-            overline: 'Look',
-            title: 'Open Zen Plus',
-            pill: 'Backgrounds and start art',
-            pillSub: 'The Zen Plus page',
-            onTap: () => _push(const FashionPlusScreen())),
-        GlassItemCard(
-            key: const ValueKey('settings-themes'),
-            icon: Icons.palette_outlined,
-            overline: 'Look',
-            title: 'Themes',
-            pill: kThemes[s.homeLook.clamp(0, kThemes.length - 1)].name,
-            pillSub: 'Classic, Minimal, Atelier or Trending',
-            onTap: () => _push(const ThemesPage())),
         GlassItemCard(
             icon: Icons.space_bar_rounded,
             overline: 'Navigation',
@@ -610,16 +512,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               title: 'Settings & Menu',
               onBack: () => Navigator.of(context).maybePop(),
             ),
-            const USectionHead('Appearance'),
-            rows([
-              URow(
-                key: const ValueKey('ultra-settings-themes'),
-                icon: Icons.palette_outlined,
-                title: 'Themes',
-                subtitle: kThemes[s.homeLook.clamp(0, kThemes.length - 1)].name,
-                onTap: () => _push(const ThemesPage()),
-              ),
-            ]),
             const USectionHead('Explore'),
             rows([
               for (final (id, title, sub) in explore)

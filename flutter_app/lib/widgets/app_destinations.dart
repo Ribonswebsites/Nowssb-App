@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 
 import '../screens/about_page.dart';
 import '../screens/app_settings.dart';
-import '../screens/fashion_plus.dart';
 import '../screens/notifications_settings.dart';
 import '../screens/player_settings.dart';
 import '../screens/sound_library.dart';
@@ -59,7 +58,6 @@ final List<AppDest> menuDestinations = [
   const AppDest(id: 'store', icon: Icons.shopping_bag_outlined, overline: 'Store', title: 'NowssB Store', pill: 'Words, meanings, eBooks', sub: 'Word Atelier, Meanings and eBooks', tab: 3, keywords: 'buy shop meaning atelier ebooks'),
   AppDest(id: 'plans', icon: Icons.workspace_premium_outlined, overline: 'Plans', title: 'Your plan', pill: 'Resonance, Frequency, Frequency X', sub: 'Compare and change plans', page: (_) => const SubscriptionScreen(), keywords: 'subscription premium upgrade billing'),
   const AppDest(id: 'profile', icon: Icons.person_outline_rounded, overline: 'You', title: 'Profile', pill: 'Account and plan', sub: 'Your name, photo and account', tab: 4, keywords: 'account me edit'),
-  AppDest(id: 'zenplus', icon: Icons.auto_awesome_outlined, overline: 'Settings · Look', title: 'Zen Plus', pill: 'Moving backgrounds', sub: 'Motion on or still', page: (_) => const FashionPlusScreen(), keywords: 'motion video background animation experience'),
   AppDest(id: 'settings', icon: Icons.settings_outlined, overline: 'Settings', title: 'Settings', pill: 'Player, look, alerts, account', sub: 'Everything you can change', page: (_) => const AppSettingsScreen(), keywords: 'preferences options'),
 ];
 

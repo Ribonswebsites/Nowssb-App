@@ -154,10 +154,11 @@ void main() {
     await _save(tester, 'themes_clean');
   });
 
-  test('a saved Sotto look (zen style 2) falls back to look 0', () async {
+  test('a saved legacy look (zen style 2) falls back to Ultra Simple (look 1)', () async {
     SharedPreferences.setMockInitialValues({'nwsb_zen_style': 2, 'nwsb_home_mode': true});
     await Settings.instance.load();
-    expect(Settings.instance.homeLook, 0);
+    expect(Settings.instance.homeLook, 1);
+    expect(Settings.instance.ultraSimple, isTrue);
   });
 
   for (final (w, h, scale) in [(390.0, 844.0, 1.0), (360.0, 800.0, 1.3)]) {

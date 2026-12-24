@@ -12,10 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, '.pages-dist');
-const omitted = new Set([
-  'assets/videos/55c1ef594a28bcc7_grok_video_2026-07-31-20-42-12_lcwctk.mp4',
-  'assets/videos/7b89d3bbdf9ef897_grok_video_2026-07-31-22-41-02_fy7mnv.mp4',
-]);
+const omitted = new Set([]);
 const skippedDirectories = new Set([
   '.git',
   '.github',

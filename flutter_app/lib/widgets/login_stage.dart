@@ -622,7 +622,6 @@ class _LoginFilm extends StatefulWidget {
 class _LoginFilmState extends State<_LoginFilm> {
   VideoPlayerController? _film;
   var _ready = false;
-  int _gen = 0;
 
   bool get _motionOn => Settings.instance.fashionPlus;
 
@@ -647,24 +646,10 @@ class _LoginFilmState extends State<_LoginFilm> {
   }
 
   void _open() {
-    final gen = ++_gen;
-    final film = VideoPlayerController.asset('assets/video/login-phone.mp4')
-      ..setLooping(true)
-      ..setVolume(0);
-    _film = film;
-    // A film that cannot load (no decoder, missing platform) must never
-    // take the login screen down; the still backdrop stays instead.
-    try {
-      film.initialize().then((_) {
-        if (!mounted || gen != _gen || !_motionOn) return;
-        film.play();
-        setState(() => _ready = true);
-      }).catchError((Object _) {});
-    } catch (_) {}
+    // Background login video removed; still backdrop stays.
   }
 
   void _close() {
-    _gen++;
     final film = _film;
     _film = null;
     _ready = false;
@@ -678,7 +663,6 @@ class _LoginFilmState extends State<_LoginFilm> {
   @override
   void dispose() {
     Settings.instance.removeListener(_onMotion);
-    _gen++;
     try {
       _film?.dispose();
     } catch (_) {}

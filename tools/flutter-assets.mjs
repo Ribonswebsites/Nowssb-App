@@ -28,7 +28,6 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
    the intro-page paintings, the logo disc, the collection banners. All of
    it is already in this repository; none of it needed downloading. */
 const FOLDERS = [
-  'video',        // the clips and their posters
   // NOTE: do NOT list 'videos' here. Copying assets/videos/ (~664MB library)
   // into flutter_app/assets/videos ballooned the APK to ~1GB. Fashion /
   // home only need a handful of those clips; ensureVideosAllowlist() below
@@ -45,19 +44,13 @@ const FOLDERS = [
   'signature',    // the Signature's marks
   'certificates',
   'banners',      // the collection banners
-  'gifts',        // the headphone gift boxes
   'hero-curve',   // Lesmana-style 3D home gallery
 ];
 
 /* Local asset paths referenced by Flutter (assets/videos/...). Practice
    player themes use https://nowssb.com/… and are NOT bundled. Posters that
    only live under flutter_app/assets/videos/ are left alone. */
-const VIDEOS_ALLOWLIST = [
-  // Only clips the Flutter code names under assets/videos/. The other
-  // grok clips it plays are referenced from assets/video/ — listing them
-  // here too shipped every one of them twice.
-  '1e9a0c8d452a809f_grok_video_2026-05-06-15-27-23_zhylbe.mp4',
-];
+const VIDEOS_ALLOWLIST = [];
 
 const KEEP = /\.(mp4|webp|png|jpe?g|svg)$/i;
 
@@ -144,7 +137,6 @@ function ensureVideosAllowlist() {
 }
 
 for (const f of FOLDERS) copyDir(f);
-ensureVideosAllowlist();
 
 console.log(
   `flutter_app/assets/  ${copied} copied, ${skipped} already current, ` +

@@ -159,8 +159,16 @@ class _NwsbVideoState extends State<NwsbVideo> with WidgetsBindingObserver {
 
   /// Background films ([obeyMotion]) play only while motion is Moving.
   /// Everything else is left alone.
+  bool get _isRemovedClip =>
+      _src.isEmpty ||
+      _src.startsWith('assets/video/') ||
+      _src.startsWith('assets/videos/') ||
+      _src.startsWith('assets/tv/');
+
   bool get _wantsDecoder =>
-      widget.autoplay && (!widget.obeyMotion || Settings.instance.fashionPlus);
+      !_isRemovedClip &&
+      widget.autoplay &&
+      (!widget.obeyMotion || Settings.instance.fashionPlus);
 
   void _onMotion() {
     final had = _lease != null;
@@ -399,6 +407,9 @@ class _NwsbVideoState extends State<NwsbVideo> with WidgetsBindingObserver {
   }
 
   Widget _clip() {
+    if (_isRemovedClip) {
+      return const ColoredBox(color: Colors.black);
+    }
     final c = _lease?.controller;
     final ready = (_lease?.isReady ?? false) && c != null;
 
