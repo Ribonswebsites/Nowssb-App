@@ -1,11 +1,12 @@
 /// Bold animated NowssB wordmark for the Simple home header.
 ///
-/// v2 (Ribon: letters too thin, and "something with sound meditation"):
-/// bold rounded letters (Nunito ExtraBold outlines) with the `o` drawn as a
-/// solid charcoal sound-meditation orb. Three harmonic sound bars are cut
-/// cleanly out of the orb (`PathFillType.evenOdd`) and breathe slowly in a
-/// calm, staggered wave, like a singing bowl humming. The letters and the
-/// orb itself stay perfectly still.
+/// v3 (Ribon shared the Instagram wordmark-craft carousel DhU3qiFHzQd and asked
+/// for a moving thing): the bold rounded letters stay. The `o` stays a solid
+/// sound-meditation orb, and a bold comma-shaped sound swirl is cut cleanly out
+/// of it; the swirl turns slowly and continuously around the centre of the orb,
+/// like a tone circling inside a singing bowl. Under the wordmark a bold sound
+/// wave flows steadily from left to right, so the motion is obvious at a glance
+/// even at header size. Both motions share one seamless loop.
 library;
 
 import 'dart:math' as math;
@@ -26,7 +27,7 @@ class NowssBLogo extends StatefulWidget {
   /// Ink colour for the bold letters and the solid sound orb.
   final Color color;
 
-  /// Whether the inner sound bars breathe (paused when the system asks for
+  /// Whether the orb swirl turns and the sound wave flows (paused when the system asks for
   /// reduced motion via `MediaQuery.disableAnimationsOf`).
   final bool animate;
 
@@ -40,8 +41,8 @@ class NowssBLogo extends StatefulWidget {
 
 class _NowssBLogoState extends State<NowssBLogo>
     with SingleTickerProviderStateMixin {
-  /// One slow breath of the sound wave.
-  static const Duration _kLoop = Duration(milliseconds: 4600);
+  /// One full turn of the orb swirl (the sound wave flows twice per loop).
+  static const Duration _kLoop = Duration(milliseconds: 3600);
 
   late final AnimationController _controller;
 
@@ -69,7 +70,7 @@ class _NowssBLogoState extends State<NowssBLogo>
       _controller.repeat();
     } else if (!run) {
       if (_controller.isAnimating) _controller.stop();
-      _controller.value = 0.0; // resting breath
+      _controller.value = 0.0; // resting pose
     }
   }
 
@@ -112,11 +113,21 @@ class NowssBLogoPainter extends CustomPainter {
   static const double _orbCx = 47.252;
   static const double _orbCy = 18.516;
   static const double _orbR = 12.944;
-  static const double _barW = 3.236;
-  static const double _barGap = 2.136;
-  static const List<double> _barBase = [0.58, 1.16, 0.84];
-  static const List<double> _barAmp = [0.20, 0.26, 0.22];
-  static const List<double> _barPhase = [0.0, 0.34, 0.68];
+
+  // Comma-shaped sound swirl cut out of the orb.
+  static const double _swirlIn = 3.0;
+  static const double _swirlOut = 10.4;
+  static const double _swirlSweep = 250 * math.pi / 180;
+  static const double _swirlHole = 2.6;
+
+  // Flowing sound wave under the wordmark.
+  static const double _waveY = 39.0;
+  static const double _waveAmp = 3.4;
+  static const double _waveThick = 4.6;
+  static const double _waveLen = 44.0;
+  static const double _waveX0 = 4.0;
+  static const double _waveX1 = 178.0;
+  static const double _waveCycles = 2.0;
 
   // N
   static final Path _letterN = Path()
@@ -324,26 +335,63 @@ class NowssBLogoPainter extends CustomPainter {
     canvas.drawPath(_s2, fill);
     canvas.drawPath(_letterB, fill);
 
-    // Solid sound orb with three negative-space harmonic bars.
-    final orb = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addOval(Rect.fromCircle(
-          center: const Offset(_orbCx, _orbCy), radius: _orbR));
-    const pitch = _barW + _barGap;
-    for (var i = 0; i < 3; i++) {
-      final h = (_barBase[i] +
-              _barAmp[i] * math.sin(2 * math.pi * (t - _barPhase[i]))) *
-          _orbR;
-      final x = _orbCx + (i - 1) * pitch;
-      orb.addRRect(RRect.fromRectAndRadius(
-        Rect.fromCenter(
-            center: Offset(x, _orbCy), width: _barW, height: math.max(h, _barW)),
-        const Radius.circular(_barW / 2),
-      ));
-    }
-    canvas.drawPath(orb, fill);
+    // Solid sound orb with a rotating negative-space sound swirl.
+    final swirlAngle = 2 * math.pi * t - math.pi / 2;
+    const orbC = Offset(_orbCx, _orbCy);
+    final orbRect = Rect.fromCircle(center: orbC, radius: _orbR + 1);
+    canvas.saveLayer(orbRect, Paint());
+    canvas.drawCircle(orbC, _orbR, fill);
+    final cut = Paint()
+      ..blendMode = BlendMode.clear
+      ..isAntiAlias = true
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _swirlOut - _swirlIn
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      Rect.fromCircle(center: orbC, radius: (_swirlIn + _swirlOut) / 2),
+      swirlAngle,
+      _swirlSweep,
+      false,
+      cut,
+    );
+    canvas.drawCircle(
+        orbC, _swirlHole, Paint()..blendMode = BlendMode.clear..isAntiAlias = true);
+    canvas.restore();
+
+    // Bold sound wave flowing under the wordmark.
+    canvas.drawPath(_wavePath(t), fill);
 
     canvas.restore();
+  }
+
+  /// Thick sine ribbon with softly tapered ends; travels to the right.
+  static Path _wavePath(double t) {
+    const n = 160;
+    final top = <Offset>[];
+    final bot = <Offset>[];
+    for (var i = 0; i <= n; i++) {
+      final u = i / n;
+      final x = _waveX0 + (_waveX1 - _waveX0) * u;
+      final env = math.pow(math.sin(math.pi * u), 0.6).toDouble();
+      final y = _waveY +
+          _waveAmp *
+              env *
+              math.sin(2 * math.pi * ((x - _waveX0) / _waveLen - _waveCycles * t));
+      // Taper thickness at the very ends for rounded, finished tips.
+      final tip = math.min(1.0, math.min(u, 1 - u) / 0.035);
+      final half = _waveThick / 2 * (0.35 + 0.65 * tip);
+      top.add(Offset(x, y - half));
+      bot.add(Offset(x, y + half));
+    }
+    final p = Path()..moveTo(top.first.dx, top.first.dy);
+    for (final o in top.skip(1)) {
+      p.lineTo(o.dx, o.dy);
+    }
+    for (final o in bot.reversed) {
+      p.lineTo(o.dx, o.dy);
+    }
+    p.close();
+    return p;
   }
 
   @override
