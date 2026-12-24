@@ -133,23 +133,29 @@ void main() {
 
     expect(find.text('Day 18'), findsOneWidget);
     expect(find.text('Today, 24 December'), findsOneWidget);
-    expect(find.text('Deep flow'), findsOneWidget);
+    expect(find.text('Steady practice'), findsOneWidget);
+    expect(find.text('Energy'), findsNothing);
+    expect(find.text('Mood'), findsNothing);
+    expect(find.text('Sleep'), findsNothing);
+    expect(find.text('Listen'), findsOneWidget);
+    expect(find.text('Practice'), findsOneWidget);
+    expect(find.text('Stillness'), findsOneWidget);
 
     // Capture Screen 1 preview (matching phone-left.png)
     await _capture(t, 'built-streak-day.png');
 
-    // Toggle metric pills (Energy, Mood, Sleep)
-    await t.tap(find.byKey(const ValueKey('streak-pill-energy')));
+    // Toggle pillar pills (Listen, Practice, Stillness)
+    await t.tap(find.byKey(const ValueKey('streak-pill-listen')));
     await t.pump(const Duration(milliseconds: 150));
-    expect(UltraStreakStore.instance.metricsFor(sampleDate).contains('energy'), isTrue);
+    expect(UltraStreakStore.instance.metricsFor(sampleDate).contains('listen'), isTrue);
 
-    await t.tap(find.byKey(const ValueKey('streak-pill-mood')));
+    await t.tap(find.byKey(const ValueKey('streak-pill-practice')));
     await t.pump(const Duration(milliseconds: 150));
-    expect(UltraStreakStore.instance.metricsFor(sampleDate).contains('mood'), isTrue);
+    expect(UltraStreakStore.instance.metricsFor(sampleDate).contains('practice'), isTrue);
 
-    await t.tap(find.byKey(const ValueKey('streak-pill-sleep')));
+    await t.tap(find.byKey(const ValueKey('streak-pill-stillness')));
     await t.pump(const Duration(milliseconds: 150));
-    expect(UltraStreakStore.instance.metricsFor(sampleDate).contains('sleep'), isTrue);
+    expect(UltraStreakStore.instance.metricsFor(sampleDate).contains('stillness'), isTrue);
 
     // Switch Day -> Month -> Day
     await t.tap(find.byKey(const ValueKey('streak-tab-month')));
@@ -162,7 +168,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 80));
     }
-    expect(find.byKey(const ValueKey('streak-pill-energy')), findsOneWidget);
+    expect(find.byKey(const ValueKey('streak-pill-listen')), findsOneWidget);
 
     // Tap charcoal '>' button to open Screen 2 (Streak Detail)
     await t.tap(find.byKey(const ValueKey('streak-open-detail-btn')));
@@ -174,6 +180,11 @@ void main() {
     expect(find.byKey(const ValueKey('streak-checkin-card')), findsOneWidget);
     expect(find.byKey(const ValueKey('streak-insights-card')), findsOneWidget);
     expect(find.text('24 December'), findsOneWidget);
+    expect(find.text('Sound meditation'), findsOneWidget);
+    expect(find.text('Steady\npractice'), findsOneWidget);
+    expect(find.text('Check-in'), findsNothing);
+    expect(find.textContaining('Mood'), findsNothing);
+    expect(find.text('No practice'), findsOneWidget);
 
     // Capture Screen 2 preview (matching phone-right.png)
     await _capture(t, 'built-streak-detail.png');
@@ -186,12 +197,12 @@ void main() {
     expect(find.text('23 December'), findsOneWidget);
 
     // Toggle a check-in icon on the selected date
-    await t.tap(find.byKey(const ValueKey('streak-tag-breath')));
+    await t.tap(find.byKey(const ValueKey('streak-tag-listen')));
     await t.pump(const Duration(milliseconds: 150));
     expect(
       UltraStreakStore.instance
           .tagsFor(DateTime(2026, 12, 23))
-          .contains('breath'),
+          .contains('listen'),
       isTrue,
     );
 

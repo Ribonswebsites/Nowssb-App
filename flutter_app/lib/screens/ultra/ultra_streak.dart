@@ -3,11 +3,11 @@
 /// Matches the rose-organza liquid frosted-glass reference dot for dot:
 ///   • [UltraStreakCard] — section card embedded in Ultra Simple home.
 ///   • [UltraStreakPage] — Screen 1 (Day / Month hero view with dark liquid
-///     frosted-glass segmented capsule, frosted Energy/Mood/Sleep check-in
+///     frosted-glass segmented capsule, frosted Listen/Practice/Stillness
 ///     pills, and overlapping pure-white bottom sheet).
 ///   • [UltraStreakDetailPage] — Screen 2 (light grey canvas, glowing radial
 ///     pink-orb frosted-glass 9-bar chart with floating callout & 5-day picker,
-///     plus side-by-side Check-in and Insights cards).
+///     plus side-by-side Practice and Insights cards).
 library;
 
 import 'dart:convert';
@@ -48,23 +48,29 @@ String _formatDayMonth(DateTime d) => '${d.day} ${_kMonths[d.month - 1]}';
 
 /// Maps a real streak count to a calm, human phase label.
 String streakPhaseLabel(int streak) {
-  if (streak <= 0) return 'Start today';
-  if (streak <= 2) return 'Building';
-  if (streak <= 6) return 'Rhythm phase';
-  if (streak <= 13) return 'Flow phase';
-  if (streak <= 29) return 'Deep flow';
-  return 'Luminous';
+  if (streak <= 0) return 'Begin today';
+  if (streak == 1) return 'First step';
+  if (streak <= 6) return 'Building rhythm';
+  if (streak <= 20) return 'Steady practice';
+  return 'Deep stillness';
 }
 
 /// 2-line display heading for the Streak Detail screen.
 String streakPhaseHeading(int streak) {
-  if (streak <= 0) return 'Practice\nstreak';
-  if (streak <= 2) return 'Building\nrhythm';
-  if (streak <= 6) return 'Rhythm\nphase';
-  if (streak <= 13) return 'Flow\nphase';
-  if (streak <= 29) return 'Deep\nflow';
-  return 'Luminous\nstreak';
+  if (streak <= 0) return 'Daily\npractice';
+  if (streak == 1) return 'First\nstep';
+  if (streak <= 6) return 'Building\nrhythm';
+  if (streak <= 20) return 'Steady\npractice';
+  return 'Deep\nstillness';
 }
+
+/// The four NowssB daily practice rituals shown on the Streak Detail page.
+const kStreakRituals = <(String, String, IconData)>[
+  ('listen', 'Sound listening', Icons.headphones_rounded),
+  ('voice', 'Voice word practice', Icons.mic_none_rounded),
+  ('chant', 'Sacred chanting', Icons.graphic_eq_rounded),
+  ('calm', 'Evening calm', Icons.nights_stay_outlined),
+];
 
 /// Persistent check-in & reminder state for the Ultra Streak experience.
 class UltraStreakStore extends ChangeNotifier {
@@ -211,48 +217,86 @@ class UltraStreakStore extends ChangeNotifier {
     return (ambient + realScore * 0.45).clamp(0.18, 0.78);
   }
 
-  /// Real insight headline & summary derived from practice + check-ins.
-  ({String headline, String subtitle, String detail}) insightFor(int streak) {
-    final total = PracticeProgress.instance.totalSessions;
-    final mins = PracticeProgress.instance.totalMinutes;
-    final todayMetrics = metricsFor(DateTime.now());
-    final todayTags = tagsFor(DateTime.now());
-
-    if (todayMetrics.contains('mood') || todayTags.contains('clarity')) {
-      return (
-        headline: 'Mood tends\nto be higher?',
-        subtitle: 'Check your mood trends...',
-        detail:
-            'You logged a mood & clarity check-in today. '
-            'With ${streak == 0 ? 'your first session ready' : 'a $streak-day streak'} '
-            'and $total completed sessions ($mins min total), short daily sound '
-            'practice keeps your baseline steadier.',
-      );
+  /// Longest run of consecutive practice days on record.
+  int bestStreak() {
+    final days = practicedDateKeys().toList()..sort();
+    var best = 0, run = 0;
+    DateTime? prev;
+    for (final key in days) {
+      final parts = key.split('-').map(int.tryParse).toList();
+      if (parts.length != 3 || parts.contains(null)) continue;
+      final d = DateTime(parts[0]!, parts[1]!, parts[2]!);
+      if (prev != null &&
+          DateTime(prev.year, prev.month, prev.day + 1) == d) {
+        run += 1;
+      } else {
+        run = 1;
+      }
+      if (run > best) best = run;
+      prev = d;
     }
-    if (streak >= 7) {
+    return best;
+  }
+
+  /// How many of the four daily rituals are logged on [d].
+  int ritualsDoneOn(DateTime d) {
+    final tags = tagsFor(d);
+    return kStreakRituals.where((r) => tags.contains(r.$1)).length;
+  }
+
+  /// Callout text over the chart for [d], from that day's real practice.
+  String calloutFor(DateTime d, DateTime today) {
+    final n = sessionsOn(d);
+    if (n > 0) return '↑ $n ${n == 1 ? 'session' : 'sessions'}';
+    final rituals = ritualsDoneOn(d);
+    if (rituals > 0) {
+      return '↑ $rituals ${rituals == 1 ? 'ritual' : 'rituals'}';
+    }
+    if (d.isAfter(today)) return '↑ Coming up';
+    return 'No practice';
+  }
+
+  /// Real insight headline & summary derived from practice + logged rituals.
+  ({String headline, String subtitle, String detail}) insightFor(
+      int streak, DateTime today) {
+    final pp = PracticeProgress.instance;
+    final total = pp.totalSessions;
+    final words = pp.uniqueWords;
+    final mins = pp.totalMinutes;
+    final todaySessions = sessionsOn(today);
+    final rituals = ritualsDoneOn(today);
+    final best = bestStreak();
+    final stats =
+        'Current streak: ${streak == 1 ? 'Day 1' : '$streak days'}\n'
+        'Best streak: $best ${best == 1 ? 'day' : 'days'}\n'
+        'Completed sessions: $total\n'
+        'Words practised: $words\n'
+        'Total practice time: $mins min\n'
+        'Today: $todaySessions ${todaySessions == 1 ? 'session' : 'sessions'}, '
+        '$rituals of ${kStreakRituals.length} daily rituals logged';
+
+    if (streak >= 3 && todaySessions > 0) {
       return (
-        headline: 'Calm tends\nto be higher?',
-        subtitle: 'Check your practice tr...',
-        detail:
-            'Your $streak-day streak is in full flow. You have completed '
-            '$total sessions ($mins min total). Keep your daily rhythm gentle and steady.',
+        headline: '$streak-day sound\npractice streak',
+        subtitle: rituals == kStreakRituals.length
+            ? 'All ${kStreakRituals.length} daily rituals done'
+            : '$total ${total == 1 ? 'session' : 'sessions'} logged',
+        detail: stats,
       );
     }
     if (streak >= 1) {
       return (
-        headline: 'Rhythm is\nbuilding up',
-        subtitle: 'Check your streak tr...',
-        detail:
-            'Day $streak is underway with $total completed sessions '
-            '($mins min total). Logging Energy, Mood, or Sleep helps track how practice lifts your day.',
+        headline: todaySessions > 0
+            ? 'Your daily\npractice is live'
+            : 'Practise today\nto keep Day $streak',
+        subtitle: 'Tap for your summary',
+        detail: stats,
       );
     }
     return (
-      headline: 'Calm tends\nto be higher?',
-      subtitle: 'Check your practice tr...',
-      detail:
-          'Complete one short word session today to start Day 1 of your streak, '
-          'and tap Energy, Mood, or Sleep to record how you feel.',
+      headline: 'Begin your\nfirst session',
+      subtitle: 'Listen or chant to start Day 1',
+      detail: stats,
     );
   }
 }
@@ -642,7 +686,7 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                                   ),
                                 ),
                                 child: Text(
-                                  '${metrics.length} checked in',
+                                  '${metrics.length} of 3 logged',
                                   style: uText(11.5, FontWeight.w500,
                                       color: Colors.white),
                                 ),
@@ -983,34 +1027,34 @@ class _UltraStreakPageState extends State<UltraStreakPage> {
               children: [
                 Flexible(
                   child: _LiquidGlassPill(
-                    key: const ValueKey('streak-pill-energy'),
-                    icon: Icons.waves_rounded,
-                    label: 'Energy',
-                    active: activeMetrics.contains('energy'),
+                    key: const ValueKey('streak-pill-listen'),
+                    icon: Icons.headphones_rounded,
+                    label: 'Listen',
+                    active: activeMetrics.contains('listen'),
                     onTap: () =>
-                        UltraStreakStore.instance.toggleMetric(today, 'energy'),
+                        UltraStreakStore.instance.toggleMetric(today, 'listen'),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Flexible(
                   child: _LiquidGlassPill(
-                    key: const ValueKey('streak-pill-mood'),
-                    icon: Icons.favorite_border_rounded,
-                    label: 'Mood',
-                    active: activeMetrics.contains('mood'),
+                    key: const ValueKey('streak-pill-practice'),
+                    icon: Icons.mic_none_rounded,
+                    label: 'Practice',
+                    active: activeMetrics.contains('practice'),
                     onTap: () =>
-                        UltraStreakStore.instance.toggleMetric(today, 'mood'),
+                        UltraStreakStore.instance.toggleMetric(today, 'practice'),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Flexible(
                   child: _LiquidGlassPill(
-                    key: const ValueKey('streak-pill-sleep'),
-                    icon: Icons.nightlight_outlined,
-                    label: 'Sleep',
-                    active: activeMetrics.contains('sleep'),
+                    key: const ValueKey('streak-pill-stillness'),
+                    icon: Icons.nights_stay_outlined,
+                    label: 'Stillness',
+                    active: activeMetrics.contains('stillness'),
                     onTap: () =>
-                        UltraStreakStore.instance.toggleMetric(today, 'sleep'),
+                        UltraStreakStore.instance.toggleMetric(today, 'stillness'),
                   ),
                 ),
               ],
@@ -1369,7 +1413,7 @@ class _FrostedMonthOverlay extends StatelessWidget {
                   child: Text(
                     '${_formatDayMonth(sel)} · '
                     '${selPracticed ? 'Practiced' : 'No practice logged'}'
-                    '${selMetrics.isEmpty ? '' : ' · ${selMetrics.length} check-ins'}',
+                    '${selMetrics.isEmpty ? '' : ' · ${selMetrics.length} of 3 logged'}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: uText(12.5, FontWeight.w400,
@@ -1404,9 +1448,7 @@ class UltraStreakDetailPage extends StatefulWidget {
 }
 
 class _UltraStreakDetailPageState extends State<UltraStreakDetailPage> {
-  static const _calloutLabels = <String>['Energy', 'Mood', 'Sleep', 'Practice'];
   int _selectedOffset = 0; // -2, -1, 0 (today), +1, +2
-  int _calloutIdx = 0;
 
   @override
   void initState() {
@@ -1559,12 +1601,7 @@ class _UltraStreakDetailPageState extends State<UltraStreakDetailPage> {
   }
 
   void _openQuickCheckinSheet(DateTime day) {
-    final items = <(String, String, IconData)>[
-      ('breath', 'Calm breath', Icons.water_drop_outlined),
-      ('movement', 'Movement', Icons.directions_run_rounded),
-      ('clarity', 'Clarity', Icons.wb_sunny_outlined),
-      ('rest', 'Rest', Icons.bedtime_outlined),
-    ];
+    const items = kStreakRituals;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -1592,7 +1629,7 @@ class _UltraStreakDetailPageState extends State<UltraStreakDetailPage> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text('Check-in · ${_formatDayMonth(day)}',
+                Text('Practice · ${_formatDayMonth(day)}',
                     style: uText(19, FontWeight.w500,
                         color: const Color(0xFF252528))),
                 const SizedBox(height: 14),
@@ -1681,7 +1718,7 @@ class _UltraStreakDetailPageState extends State<UltraStreakDetailPage> {
     final streak = widget.streakOverride ?? PracticeProgress.instance.streak;
     final reminderOn = UltraStreakStore.instance.reminderOn;
     final activeTags = UltraStreakStore.instance.tagsFor(selectedDate);
-    final insight = UltraStreakStore.instance.insightFor(streak);
+    final insight = UltraStreakStore.instance.insightFor(streak, today);
 
     return Scaffold(
       backgroundColor: const Color(0xFFECECEE),
@@ -1823,7 +1860,7 @@ class _UltraStreakDetailPageState extends State<UltraStreakDetailPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Daily rhythm',
+                    'Sound meditation',
                     style: uText(
                       14,
                       FontWeight.w400,
@@ -1836,16 +1873,14 @@ class _UltraStreakDetailPageState extends State<UltraStreakDetailPage> {
                   _GlowingOrbChartCard(
                     today: today,
                     selectedOffset: _selectedOffset,
-                    calloutLabel: _calloutLabels[_calloutIdx],
+                    calloutLabel: UltraStreakStore.instance
+                        .calloutFor(selectedDate, today),
                     onSelectOffset: (offset) =>
                         setState(() => _selectedOffset = offset),
-                    onCycleCallout: () => setState(() {
-                      _calloutIdx = (_calloutIdx + 1) % _calloutLabels.length;
-                    }),
                   ),
                   const SizedBox(height: 12),
 
-                  // 4. Two side-by-side pure-white rounded cards (Check-in + Insights)
+                  // 4. Two side-by-side pure-white rounded cards (Practice + Insights)
                   IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1890,14 +1925,12 @@ class _GlowingOrbChartCard extends StatelessWidget {
     required this.selectedOffset,
     required this.calloutLabel,
     required this.onSelectOffset,
-    required this.onCycleCallout,
   });
 
   final DateTime today;
   final int selectedOffset;
   final String calloutLabel;
   final ValueChanged<int> onSelectOffset;
-  final VoidCallback onCycleCallout;
 
   @override
   Widget build(BuildContext context) {
@@ -1931,8 +1964,8 @@ class _GlowingOrbChartCard extends StatelessWidget {
             final dotCenterY = chartBottom - activeBarH - 18;
             final calloutOnRight = activeBarIndex <= 5;
             final calloutLeft = calloutOnRight
-                ? (dotCenterX + 26).clamp(16.0, w - 118)
-                : (dotCenterX - 122).clamp(16.0, w - 118);
+                ? (dotCenterX + 26).clamp(16.0, w - 132)
+                : (dotCenterX - 136).clamp(16.0, w - 132);
             final calloutTop = (dotCenterY - 16).clamp(14.0, h - 160);
 
             return Stack(
@@ -2028,14 +2061,13 @@ class _GlowingOrbChartCard extends StatelessWidget {
                   ),
                 ),
 
-                // 6. Floating frosted-glass callout pill ("↑ Energy")
+                // 6. Floating frosted-glass callout pill (selected day's real practice)
                 Positioned(
                   left: calloutLeft,
                   top: calloutTop,
                   child: GestureDetector(
                     key: const ValueKey('streak-chart-callout'),
                     behavior: HitTestBehavior.opaque,
-                    onTap: onCycleCallout,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(18),
                       child: BackdropFilter(
@@ -2052,7 +2084,7 @@ class _GlowingOrbChartCard extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            '↑ $calloutLabel',
+                            calloutLabel,
                             style: uText(
                               13,
                               FontWeight.w400,
@@ -2264,7 +2296,7 @@ class _CalloutLeaderPainter extends CustomPainter {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Bottom Cards — Check-in (with centred pink radial glow) & Insights
+// Bottom Cards — Practice (with centred pink radial glow) & Insights
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _CheckInCard extends StatelessWidget {
@@ -2301,7 +2333,7 @@ class _CheckInCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Check-in',
+                  'Practice',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: uText(15, FontWeight.w400,
@@ -2360,16 +2392,16 @@ class _CheckInCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         _CheckInOrbIcon(
-                          key: const ValueKey('streak-tag-breath'),
-                          icon: Icons.water_drop_outlined,
-                          active: activeTags.contains('breath'),
-                          onTap: () => onToggleTag('breath'),
+                          key: const ValueKey('streak-tag-listen'),
+                          icon: Icons.headphones_rounded,
+                          active: activeTags.contains('listen'),
+                          onTap: () => onToggleTag('listen'),
                         ),
                         _CheckInOrbIcon(
-                          key: const ValueKey('streak-tag-movement'),
-                          icon: Icons.directions_run_rounded,
-                          active: activeTags.contains('movement'),
-                          onTap: () => onToggleTag('movement'),
+                          key: const ValueKey('streak-tag-voice'),
+                          icon: Icons.mic_none_rounded,
+                          active: activeTags.contains('voice'),
+                          onTap: () => onToggleTag('voice'),
                         ),
                       ],
                     ),
@@ -2377,16 +2409,16 @@ class _CheckInCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         _CheckInOrbIcon(
-                          key: const ValueKey('streak-tag-clarity'),
-                          icon: Icons.wb_sunny_outlined,
-                          active: activeTags.contains('clarity'),
-                          onTap: () => onToggleTag('clarity'),
+                          key: const ValueKey('streak-tag-chant'),
+                          icon: Icons.graphic_eq_rounded,
+                          active: activeTags.contains('chant'),
+                          onTap: () => onToggleTag('chant'),
                         ),
                         _CheckInOrbIcon(
-                          key: const ValueKey('streak-tag-rest'),
-                          icon: Icons.bedtime_outlined,
-                          active: activeTags.contains('rest'),
-                          onTap: () => onToggleTag('rest'),
+                          key: const ValueKey('streak-tag-calm'),
+                          icon: Icons.nights_stay_outlined,
+                          active: activeTags.contains('calm'),
+                          onTap: () => onToggleTag('calm'),
                         ),
                       ],
                     ),
