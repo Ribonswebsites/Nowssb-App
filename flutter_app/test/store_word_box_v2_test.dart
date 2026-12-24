@@ -7,9 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:nowssb/data/cart_bag.dart';
 import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/screens/sotto/sotto_store.dart';
+import 'package:nowssb/screens/store/cart_pages.dart';
 import 'package:nowssb/screens/store/product_detail.dart';
 import 'package:nowssb/screens/ultra/ultra_tabs.dart';
 import 'package:nowssb/widgets/liquid_glass_store_word_box.dart';
@@ -194,6 +196,45 @@ void main() {
     await t.tap(find.byType(LiquidGlassStoreWordBox).hitTestable().first);
     await t.pumpAndSettle(const Duration(milliseconds: 300));
     expect(find.byType(StoreProductPage), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Top-right heart toggles the real wishlist without opening the word', (t) async {
+    await _pumpPage(t, const UltraStore(), width: 390, height: 844);
+    await t.drag(find.byType(ListView).first, const Offset(0, -170));
+    await t.pump(const Duration(milliseconds: 300));
+    final heart = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('store-box-wish-')).hitTestable();
+    expect(heart, findsWidgets);
+    final key = (t.widget(heart.first).key! as ValueKey<String>).value;
+    final id = 'word:${key.substring('store-box-wish-'.length)}';
+    final before = CartBag.instance.inWish(id);
+    await t.tap(heart.first);
+    await t.pump(const Duration(milliseconds: 300));
+    expect(CartBag.instance.inWish(id), !before);
+    expect(find.byType(StoreProductPage), findsNothing);
+    await t.tap(heart.first);
+    await t.pump(const Duration(milliseconds: 300));
+    expect(CartBag.instance.inWish(id), before);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Folder Buy now adds the word to the cart and opens checkout', (t) async {
+    await _pumpPage(t, const UltraStore(), width: 390, height: 844);
+    await t.drag(find.byType(ListView).first, const Offset(0, -170));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Buy now').hitTestable(), findsWidgets);
+    final pill = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('store-box-action-')).hitTestable();
+    final key = (t.widget(pill.first).key! as ValueKey<String>).value;
+    final id = 'word:${key.substring('store-box-action-'.length)}';
+    expect(CartBag.instance.inCart(id), isFalse);
+    await t.tap(pill.first);
+    await t.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(CartBag.instance.inCart(id), isTrue);
+    expect(find.byType(CheckoutPage), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 

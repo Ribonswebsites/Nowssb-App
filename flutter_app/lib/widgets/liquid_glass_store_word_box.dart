@@ -24,6 +24,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_haptics.dart';
+import '../data/cart_bag.dart';
+import '../data/entitlements.dart';
+import '../data/store_prices.dart';
+import '../screens/store/cart_pages.dart';
+import '../screens/store/store_actions.dart';
+import 'nowssb_icon.dart';
 
 /// Twelve text-free atmospheric photographs, each in its own colour mood:
 /// golden amber, emerald mist, rose twilight, ocean teal, burnt copper,
@@ -74,6 +80,7 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
     this.inCart = false,
     this.onActionTap,
     this.radius = 24,
+    this.showActions = true,
   });
 
   final String word;
@@ -92,8 +99,22 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
   final VoidCallback? onActionTap;
   final double radius;
 
+  /// Shows the top-right wishlist heart and the folder's Store + action pill.
+  final bool showActions;
+
   @override
   Widget build(BuildContext context) {
+
+    if (!showActions) return buildBox(context, null);
+    return ListenableBuilder(
+      listenable: Listenable.merge(
+          [CartBag.instance, Entitlements.instance, StorePrices.instance]),
+      builder: (context, _) => buildBox(context, _BoxActions.of(word, root)),
+    );
+  }
+
+  // ignore: library_private_types_in_public_api
+  Widget buildBox(BuildContext context, _BoxActions? actions) {
     final bgIndex = storeBoxBackgroundIndex(word, variantIndex);
     final bg = kStoreBoxBackgrounds[bgIndex];
     // Left card: this box's own colour mood. Centre: the real Store image.
@@ -101,7 +122,6 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
     final left = bg;
     const center = kStoreBoxStoreImage;
     final right = kStoreBoxBackgrounds[storeBoxAccentIndex(variantIndex)];
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth.isFinite ? constraints.maxWidth : 168.0;
@@ -187,7 +207,12 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: EdgeInsets.only(left: sidePad * 0.35),
+                            padding: EdgeInsets.only(
+                              left: sidePad * 0.35,
+                              right: actions == null
+                                  ? 0
+                                  : (w * 0.19).clamp(28.0, 36.0) + 4,
+                            ),
                             child: Text(
                               word,
                               maxLines: 1,
@@ -232,12 +257,26 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
                                 center: center,
                                 right: right,
                                 onArrowTap: onActionTap ?? onTap,
+                                actions: actions,
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
+
+                    // 3b. Top-right frosted wishlist heart (ui_svgs heart).
+                    if (actions != null)
+                      Positioned(
+                        top: (h * 0.055).clamp(8.0, 14.0),
+                        right: (w * 0.07).clamp(8.0, 14.0),
+                        child: _WishHeartButton(
+                          word: word,
+                          wished: actions.wished,
+                          size: (w * 0.19).clamp(28.0, 36.0),
+                          onTap: () => actions.toggleWish(),
+                        ),
+                      ),
 
                     // 4. Crisp specular liquid-glass rim.
                     IgnorePointer(
@@ -294,12 +333,14 @@ class _ThreePhotoLiquidFolder extends StatelessWidget {
     required this.center,
     required this.right,
     required this.onArrowTap,
+    this.actions,
   });
 
   final String left;
   final String center;
   final String right;
   final VoidCallback onArrowTap;
+  final _BoxActions? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -401,36 +442,48 @@ class _ThreePhotoLiquidFolder extends StatelessWidget {
                         child:
                             CustomPaint(painter: _FolderPocketBorderPainter()),
                       ),
-                      Positioned(
-                        right: (folderW * 0.07).clamp(6.0, 12.0),
-                        bottom: (pocketH * 0.13).clamp(6.0, 11.0),
-                        child: GestureDetector(
-                          onTap: () {
-                            AppHaptics.selection();
-                            onArrowTap();
-                          },
-                          child: Container(
-                            width: arrow,
-                            height: arrow,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.26),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.north_east_rounded,
-                              size: arrow * 0.58,
-                              color: const Color(0xFF10131A),
+                      if (actions == null)
+                        Positioned(
+                          right: (folderW * 0.07).clamp(6.0, 12.0),
+                          bottom: (pocketH * 0.13).clamp(6.0, 11.0),
+                          child: GestureDetector(
+                            onTap: () {
+                              AppHaptics.selection();
+                              onArrowTap();
+                            },
+                            child: Container(
+                              width: arrow,
+                              height: arrow,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.26),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Icon(
+                                Icons.north_east_rounded,
+                                size: arrow * 0.58,
+                                color: const Color(0xFF10131A),
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      if (actions != null)
+                        Positioned(
+                          left: (folderW * 0.07).clamp(6.0, 11.0),
+                          right: (folderW * 0.06).clamp(5.0, 10.0),
+                          bottom: (pocketH * 0.12).clamp(6.0, 10.0),
+                          child: _FolderActionRow(
+                            actions: actions!,
+                            arrowSize: arrow,
+                            onOpen: onArrowTap,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -576,4 +629,233 @@ class _FolderPocketBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _FolderPocketBorderPainter oldDelegate) => false;
+}
+
+/// Real Store state for one word box: wishlist, cart, owned, and the actions.
+class _BoxActions {
+  const _BoxActions({
+    required this.item,
+    required this.wished,
+    required this.inCart,
+    required this.owned,
+  });
+
+  factory _BoxActions.of(String word, String root) {
+    final id = 'word:${word.trim().toLowerCase()}';
+    final price = StorePrices.instance.priceFor(id);
+    return _BoxActions(
+      item: wordBagItem(
+        name: word,
+        root: root,
+        img: kStoreBoxStoreImage,
+        price: price,
+      ),
+      wished: CartBag.instance.inWish(id),
+      inCart: CartBag.instance.inCart(id),
+      owned: Entitlements.instance.ownsOrIncluded(id, price: price),
+    );
+  }
+
+  final BagItem item;
+  final bool wished;
+  final bool inCart;
+  final bool owned;
+
+  String get id => item.id;
+
+  void toggleWish() {
+    AppHaptics.selection();
+    if (CartBag.instance.inWish(id)) {
+      CartBag.instance.removeWishlist(id);
+    } else {
+      CartBag.instance.addWishlist(item);
+    }
+  }
+}
+
+/// Frosted circular wishlist heart at the top-right of a word box.
+class _WishHeartButton extends StatelessWidget {
+  const _WishHeartButton({
+    required this.word,
+    required this.wished,
+    required this.size,
+    required this.onTap,
+  });
+
+  final String word;
+  final bool wished;
+  final double size;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: wished ? 'Remove $word from wishlist' : 'Add $word to wishlist',
+      child: GestureDetector(
+        key: ValueKey('store-box-wish-${word.toLowerCase()}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ClipOval(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: wished
+                    ? Colors.white.withValues(alpha: 0.94)
+                    : Colors.white.withValues(alpha: 0.18),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: wished ? 0.95 : 0.55),
+                  width: 1,
+                ),
+              ),
+              child: Center(
+                child: NowssbIcon(
+                  wished ? 'heart_bold' : 'heart',
+                  size: size * 0.52,
+                  color: wished ? const Color(0xFFE8336D) : Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Front of the frosted folder: Store SVG + Buy now / In cart / Play pill,
+/// with the white round arrow kept at the right.
+class _FolderActionRow extends StatelessWidget {
+  const _FolderActionRow({
+    required this.actions,
+    required this.arrowSize,
+    required this.onOpen,
+  });
+
+  final _BoxActions actions;
+  final double arrowSize;
+  final VoidCallback onOpen;
+
+  void _openCart(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const CartPage()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String label;
+    final String icon;
+    final VoidCallback onTap;
+    if (actions.owned) {
+      label = 'Play';
+      icon = 'play_bold';
+      onTap = onOpen;
+    } else if (actions.inCart) {
+      label = 'In cart';
+      icon = 'check';
+      onTap = () => _openCart(context);
+    } else {
+      label = 'Buy now';
+      icon = 'bag';
+      onTap = () => storeBuyNow(context, actions.item);
+    }
+    final h = arrowSize.clamp(18.0, 26.0);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        NowssbIcon('store', size: h * 0.72, color: Colors.white),
+        SizedBox(width: h * 0.18),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Semantics(
+              button: true,
+              label: label,
+              child: GestureDetector(
+                key: ValueKey('store-box-action-${actions.item.title.toLowerCase()}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  AppHaptics.selection();
+                  onTap();
+                },
+                child: Container(
+                  height: h,
+                  padding: EdgeInsets.symmetric(horizontal: h * 0.34),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.22),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      NowssbIcon(icon, size: h * 0.5, color: const Color(0xFF10131A)),
+                      SizedBox(width: h * 0.16),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            style: GoogleFonts.dmSans(
+                              color: const Color(0xFF10131A),
+                              fontSize: h * 0.46,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.1,
+                              height: 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: h * 0.18),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            AppHaptics.selection();
+            onOpen();
+          },
+          child: Container(
+            width: arrowSize,
+            height: arrowSize,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.26),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.north_east_rounded,
+              size: arrowSize * 0.58,
+              color: const Color(0xFF10131A),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
