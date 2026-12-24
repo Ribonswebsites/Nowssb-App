@@ -24,9 +24,6 @@ import '../data/home_widget_sync.dart';
 import '../data/models.dart';
 import '../screens/home_fashion.dart';
 import '../screens/fashion_v2/trend_v2_kit.dart' show TrendV2BottomDock;
-import '../screens/sotto/sotto_home.dart';
-import '../screens/sotto/sotto_kit.dart' show SottoBottomDock, showSottoQuickActions;
-import '../screens/sotto/sotto_live_practice.dart';
 import '../data/app_haptics.dart';
 import '../screens/home_normal.dart';
 import '../screens/sound_library.dart';
@@ -549,9 +546,7 @@ class _NavShellState extends State<NavShell> {
                     // laid out in the frame's centre column: the old
                     // tablet-only home showed one banner and one playlist
                     // card over an empty panel (Ribon, Nov 25).
-                    Settings.instance.sottoDarkActive
-                        ? const SottoHome()
-                        : _fashion
+                    _fashion
                             ? const TrendHueScope(
                                 hue: TrendHue.ember, child: HomeFashion())
                         : ultraSimpleOn
@@ -610,46 +605,7 @@ class _NavShellState extends State<NavShell> {
             const Positioned(
                 top: 4, right: 8, child: SafeArea(child: PoolHud())),
             // On a tablet the frame's sidebar is the nav.
-            if (!framed && !normalStoreTab && Settings.instance.sottoDarkActive)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: SottoBottomDock(
-                  activeTab: _i,
-                  onSelectTab: _goToTab,
-                  onQuickAction: () => showSottoQuickActions(
-                    context,
-                    onStartPlayer: () {
-                      final words = ContentStore.instance.library;
-                      if (words.isEmpty) {
-                        _goToTab(1);
-                        return;
-                      }
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => PracticePlayerScreen(
-                            words: words,
-                            title: 'Daily Practice',
-                          ),
-                        ),
-                      );
-                    },
-                    onLivePractice: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const SottoLivePracticeScreen(),
-                      ),
-                    ),
-                    onOpenLibrary: () => _goToTab(2),
-                    onOpenSettings: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const AppSettingsScreen(),
-                      ),
-                    ),
-                  ),
-                ),
-              )
-            else if (!framed && !normalStoreTab && Settings.instance.zenTrendingActive)
+            if (!framed && !normalStoreTab && Settings.instance.zenTrendingActive)
               Positioned(
                 left: 0,
                 right: 0,

@@ -18,10 +18,16 @@ class SottoLivePracticeScreen extends StatefulWidget {
     super.key,
     this.wordTitle,
     this.onOpenPlayer,
+    this.onBack,
+    this.bottomInset = 0,
   });
 
   final String? wordTitle;
   final VoidCallback? onOpenPlayer;
+
+  /// Inside the Player's tab suite, Back returns to the Player tab.
+  final VoidCallback? onBack;
+  final double bottomInset;
 
   @override
   State<SottoLivePracticeScreen> createState() =>
@@ -107,7 +113,7 @@ class _SottoLivePracticeScreenState extends State<SottoLivePracticeScreen>
       backgroundColor: kSottoBg,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 10, 22, 18),
+          padding: EdgeInsets.fromLTRB(22, 10, 22, 18 + widget.bottomInset),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -125,7 +131,11 @@ class _SottoLivePracticeScreenState extends State<SottoLivePracticeScreen>
                           key: const ValueKey('sotto-live-back'),
                           onTap: () {
                             AppHaptics.selection();
-                            Navigator.of(context).maybePop();
+                            if (widget.onBack != null) {
+                              widget.onBack!();
+                            } else {
+                              Navigator.of(context).maybePop();
+                            }
                           },
                           child: LiquidGlassSurface(
                             radius: 999,

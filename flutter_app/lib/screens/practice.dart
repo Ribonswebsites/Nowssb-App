@@ -16,7 +16,6 @@ import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 import '../theme/fashion_trending.dart';
 import 'fashion_v2/practice_trending_v2.dart';
-import 'sotto/sotto_practice.dart';
 import 'practice_looks.dart';
 import '../data/settings.dart';
 
@@ -97,23 +96,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
           MaterialPageRoute(builder: (_) => WordDetail(word: w)),
         );
 
-    // NowssB Sotto Dark suite: pitch-black Liquid Glass practice hub.
-    if (Settings.instance.sottoDarkActive) {
-      return SottoPractice(
-        title: _slotTitle[slot] ?? 'Practice',
-        words: sessionWords,
-        also: now.isEmpty ? const <Word>[] : rest,
-        onOpenWord: openWord,
-        onPlayFrom: (i, q) => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => PracticePlayerScreen(
-              words: [...q.skip(i), ...q.take(i)],
-              title: _slotTitle[slot] ?? 'Practice',
-            ),
-          ),
-        ),
-      );
-    }
     // NowssB Trending v2: Practice's own layout over a still backdrop.
     if (FashionTrendingScope.of(context) || Settings.instance.homeLook == 3) {
       return TrendV2Practice(

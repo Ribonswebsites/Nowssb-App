@@ -15,7 +15,6 @@ import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 import '../theme/fashion_trending.dart';
 import 'fashion_v2/library_trending_v2.dart';
 import '../data/settings.dart';
-import 'sotto/sotto_library.dart';
 import '../shell/tablet.dart' show TabletAspectRatio, TabletScope;
 import '../features/downloads/downloads_screen.dart';
 import '../data/word_voice.dart';
@@ -404,26 +403,6 @@ class _SlmFeed extends StatelessWidget {
     final trending = pool.take(12).toList();
     // One picture per tile across the three glass sections of this page.
     final ledger = SoundArtLedger();
-    // NowssB Sotto Dark suite: pitch-black Liquid Glass sound library.
-    if (Settings.instance.sottoDarkActive) {
-      return SottoLibrary(
-        words: pool,
-        chips: chips,
-        chip: chip,
-        onChip: onChip,
-        onPlayWord: (w) => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => PracticePlayerScreen(
-              words: [w, ...pool.where((x) => x.word != w.word)],
-              title: w.word,
-            ),
-          ),
-        ),
-        onOpenWord: onOpenWord,
-        embedded: embedded,
-        onBack: onBack,
-      );
-    }
     // NowssB Trending v2: the library's own layout over a still backdrop.
     if (FashionTrendingScope.of(context)) {
       return TrendV2Library(

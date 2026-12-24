@@ -52,6 +52,9 @@ import 'select_level.dart';
 export '../data/word_devanagari.dart' show wordDevanagari;
 import 'player_intro.dart';
 import 'player_sotto.dart';
+import 'player_suite.dart';
+import 'sotto/sotto_home.dart';
+import 'sotto/sotto_live_practice.dart';
 import 'player_guide.dart';
 import 'practice_overlay.dart';
 import '../widgets/pronunciation_survey.dart';
@@ -201,6 +204,14 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   /// or while the Practice Lab speaking sheet is open); false during Stage 1
   /// listening.
   bool? _speakingOverride;
+
+  /// Player tab suite: 0 Player, 1 Home, 2 Live, 3 Settings.
+  int _suiteTab = 0;
+
+  void _selectSuiteTab(int t) {
+    if (_suiteTab == t) return;
+    setState(() => _suiteTab = t);
+  }
 
   bool get _isSpeakingStage =>
       _speakingOverride ?? ((_packStage?.number ?? 1) >= 2 || _practiceOpen);
@@ -1712,7 +1723,11 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                         ),
                       );
                     }
-                    return SingleChildScrollView(
+                    return Padding(
+                      // Keep the scrolled content (seek, transport, tools)
+                      // from peeking out under the floating tab dock.
+                      padding: const EdgeInsets.only(bottom: kPlayerSuiteDockSpace - 6),
+                      child: SingleChildScrollView(
                       controller: _pageScroll,
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
                       child: ConstrainedBox(
@@ -1728,7 +1743,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                             // title, the glass quote pill, then Listening /
                             // orb / Learned. Seek, transport and the tools sit
                             // under it, then the actions / Up next strip.
-                            _firstScreen(constraints.maxHeight - 28, [
+                            _firstScreen(constraints.maxHeight - 8 - kPlayerSuiteDockSpace, [
                             SottoTopBar(
                               onBack: () => unawaited(_minimizeToPill()),
                               onSkip: () => unawaited(_move(1)),
@@ -1772,7 +1787,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                               ),
                             ),
                             const SizedBox(height: 18),
-                            SottoQuotePill(
+                            if (Settings.instance.playerCaptions) SottoQuotePill(
                               lead: _word.deva.isNotEmpty
                                   ? _word.deva
                                   : _prettyTitle(_word.word),
@@ -1882,11 +1897,51 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                           ],
                         ),
                       ),
+                      ),
                     );
                   },
                 ),
               ),
             ),
+            if (!isTablet(context) && _suiteTab != 0)
+              Positioned.fill(
+                child: ColoredBox(
+                  color: const Color(0xFF000000),
+                  child: switch (_suiteTab) {
+                    1 => SottoHome(
+                        bottomInset: kPlayerSuiteDockSpace,
+                        onOpenPlayer: () => _selectSuiteTab(0),
+                        onOpenLive: () => _selectSuiteTab(2),
+                        onOpenSettings: () => _selectSuiteTab(3),
+                      ),
+                    2 => SottoLivePracticeScreen(
+                        wordTitle: _prettyTitle(_word.word),
+                        bottomInset: kPlayerSuiteDockSpace,
+                        onBack: () => _selectSuiteTab(0),
+                        onOpenPlayer: () => _selectSuiteTab(0),
+                      ),
+                    _ => PlayerSuiteSettings(
+                        loop: _loop,
+                        onLoop: (v) => setState(() {
+                          _loop = v;
+                          PlaybackSession.instance.setLoop(v);
+                        }),
+                        shuffle: _shuffle,
+                        onShuffle: (_) => _toggleShuffle(),
+                        onOpenStages: _openLevel,
+                        stageLabel: _packStage?.number != null ? 'Stage ${_packStage!.number}' : null,
+                        bottomInset: kPlayerSuiteDockSpace,
+                      ),
+                  },
+                ),
+              ),
+            if (!isTablet(context))
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: PlayerSuiteDock(active: _suiteTab, onSelect: _selectSuiteTab),
+              ),
           ],
         ),
       ),

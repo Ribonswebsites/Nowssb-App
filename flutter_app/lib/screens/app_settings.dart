@@ -131,16 +131,15 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
-  String _homeLabel(bool zen) => zen ? 'NowssB home' : 'Simple home';
+  String _homeLabel(bool zen) => zen ? 'Atelier' : 'Classic';
 
   /// One of the four looks: Normal #1, Normal #2 Ultra Simple, Fashion #1,
   /// Fashion #2.
   String _lookLabel(int look) => switch (look) {
-        1 => 'Ultra simple',
-        2 => 'NowssB home',
-        3 => 'NowssB Trending',
-        4 => 'NowssB Sotto',
-        _ => 'Simple home',
+        1 => 'Minimal',
+        2 => 'Atelier',
+        3 => 'Trending',
+        _ => 'Classic',
       };
 
   String _motionLabel(bool moving) => moving ? 'Moving' : 'Still';
@@ -162,18 +161,18 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       current: s.homeLook,
       choices: const [
         SettingsChoice(
-            value: 0, label: 'Simple home', icon: Icons.home_outlined),
+            value: 0, label: 'Classic', icon: Icons.home_outlined),
         SettingsChoice(
             value: 1,
-            label: 'Ultra simple',
+            label: 'Minimal',
             icon: Icons.crop_square_rounded),
         SettingsChoice(
             value: 2,
-            label: 'NowssB home',
+            label: 'Atelier',
             icon: Icons.auto_awesome_outlined),
         SettingsChoice(
             value: 3,
-            label: 'NowssB Trending',
+            label: 'Trending',
             icon: Icons.auto_awesome_mosaic_outlined),
       ],
     );
@@ -336,7 +335,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             overline: 'Look',
             title: 'Themes',
             pill: kThemes[s.homeLook.clamp(0, kThemes.length - 1)].name,
-            pillSub: 'Simple, Ultra Simple, Classic, Trending or Sotto',
+            pillSub: 'Classic, Minimal, Atelier or Trending',
             onTap: () => _push(const ThemesPage())),
         GlassItemCard(
             icon: Icons.dashboard_customize_outlined,

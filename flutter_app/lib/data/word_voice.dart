@@ -195,6 +195,13 @@ class WordVoice {
     }
   }
 
+  /// Live pace while a recording is playing (Player Settings tab).
+  Future<void> setSpeed(double speed) async {
+    try {
+      await _player?.setSpeed(speed.clamp(0.5, 2.0));
+    } catch (_) {}
+  }
+
   /// Live volume while a recording is playing (0 = mute).
   Future<void> setVolume(double volume) async {
     try {

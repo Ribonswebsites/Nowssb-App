@@ -24,7 +24,6 @@ class AppBackdrop extends StatelessWidget {
       builder: (_, __) {
         final s = Settings.instance;
         // NowssB Trending: a static editorial picture, never a film.
-        if (s.sottoDarkActive) return const ColoredBox(color: Color(0xFF000000));
         if (s.zenTrendingActive) return const TrendV2Backdrop();
         final still = s.homeBgImageAsset;
         return Stack(

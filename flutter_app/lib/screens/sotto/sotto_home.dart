@@ -17,7 +17,21 @@ import 'sotto_kit.dart';
 import 'sotto_live_practice.dart';
 
 class SottoHome extends StatefulWidget {
-  const SottoHome({super.key});
+  const SottoHome({
+    super.key,
+    this.onOpenPlayer,
+    this.onOpenLive,
+    this.onOpenSettings,
+    this.bottomInset = 0,
+  });
+
+  /// When the Home dashboard sits inside the Player as a tab, these jump
+  /// to the Player's own Player / Live / Settings tabs instead of pushing
+  /// new routes.
+  final VoidCallback? onOpenPlayer;
+  final VoidCallback? onOpenLive;
+  final VoidCallback? onOpenSettings;
+  final double bottomInset;
 
   @override
   State<SottoHome> createState() => _SottoHomeState();
@@ -34,6 +48,10 @@ class _SottoHomeState extends State<SottoHome> {
   ];
 
   void _openPlayer(BuildContext context, {Word? word}) {
+    if (widget.onOpenPlayer != null) {
+      widget.onOpenPlayer!();
+      return;
+    }
     final all = ContentStore.instance.library;
     if (all.isEmpty) {
       NavScope.goTo(context, 1);
@@ -54,6 +72,10 @@ class _SottoHomeState extends State<SottoHome> {
   }
 
   void _openLivePractice(BuildContext context, {String? wordTitle}) {
+    if (widget.onOpenLive != null) {
+      widget.onOpenLive!();
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SottoLivePracticeScreen(
@@ -104,7 +126,7 @@ class _SottoHomeState extends State<SottoHome> {
                 20,
                 10,
                 20,
-                (navClear > 0 ? navClear : 104) + 20,
+                (navClear > 0 ? navClear : 104) + 20 + widget.bottomInset,
               ),
               children: [
                 Row(
@@ -139,6 +161,10 @@ class _SottoHomeState extends State<SottoHome> {
                         key: const ValueKey('sotto-home-settings'),
                         onTap: () {
                           AppHaptics.selection();
+                          if (widget.onOpenSettings != null) {
+                            widget.onOpenSettings!();
+                            return;
+                          }
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const AppSettingsScreen(),
@@ -255,7 +281,9 @@ class _SottoHomeState extends State<SottoHome> {
                             Color(0xFFCFA0AF),
                           ],
                         ),
-                        onTap: () => NavScope.goTo(context, 1),
+                        onTap: () => widget.onOpenPlayer != null
+                            ? widget.onOpenPlayer!()
+                            : NavScope.goTo(context, 1),
                       ),
                     ),
                     const SizedBox(width: 14),

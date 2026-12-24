@@ -185,7 +185,7 @@ void main() {
     await _pump(t, const AppSettingsScreen());
     // Ultra Simple: Settings and Menu are one page; the looks live in Themes.
     expect(find.byKey(const ValueKey('ultra-settings-menu-page')), findsOneWidget);
-    expect(find.text('Ultra Simple'), findsWidgets);
+    expect(find.text('Minimal'), findsWidgets);
     await _cap(t, '06_settings');
     expect(t.takeException(), isNull);
   });

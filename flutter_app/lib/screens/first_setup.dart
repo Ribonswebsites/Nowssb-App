@@ -663,12 +663,12 @@ class _LookPicker extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: opt(0, 'setup-look-simple', 'Simple home',
+                  child: opt(0, 'setup-look-simple', 'Classic',
                       preview: const ThemePreview(look: 0)),
                 ),
                 const SizedBox(width: 22),
                 Expanded(
-                  child: opt(1, 'setup-look-ultra', 'Ultra simple',
+                  child: opt(1, 'setup-look-ultra', 'Minimal',
                       preview: const ThemePreview(look: 1)),
                 ),
               ],
@@ -680,12 +680,12 @@ class _LookPicker extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: opt(2, 'setup-look-nowssb', 'NowssB home',
+                  child: opt(2, 'setup-look-nowssb', 'Atelier',
                       preview: const ThemePreview(look: 2)),
                 ),
                 const SizedBox(width: 22),
                 Expanded(
-                  child: opt(3, 'setup-look-nowssb2', 'NowssB Trending',
+                  child: opt(3, 'setup-look-nowssb2', 'Trending',
                       preview: const ThemePreview(look: 3)),
                 ),
               ],

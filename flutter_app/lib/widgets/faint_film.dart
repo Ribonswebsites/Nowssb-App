@@ -44,7 +44,6 @@ class FaintFilm extends StatelessWidget {
           builder: (context, _) {
             final settings = Settings.instance;
             // NowssB Trending: static editorial picture, no film.
-            if (settings.sottoDarkActive) return const ColoredBox(color: Color(0xFF000000));
             if (settings.zenTrendingActive) return const TrendV2Backdrop();
             final still = settings.homeBgImageAsset;
             final reduce =

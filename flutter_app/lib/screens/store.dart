@@ -11,7 +11,6 @@ import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 import '../theme/fashion_trending.dart';
 import 'fashion_v2/store_trending_v2.dart';
 import '../data/settings.dart';
-import 'sotto/sotto_store.dart';
 import '../shell/tablet.dart';
 import 'dart:async';
 
@@ -97,8 +96,6 @@ class _StoreHomeContentState extends State<_StoreHomeContent> {
 
   @override
   Widget build(BuildContext context) {
-    // NowssB Sotto Dark suite: pitch-black Liquid Glass store.
-    if (Settings.instance.sottoDarkActive) return const SottoStore();
     // NowssB Trending v2: the store's own editorial layout, no film.
     if (FashionTrendingScope.of(context)) return const TrendV2Store();
     final items = <Widget>[

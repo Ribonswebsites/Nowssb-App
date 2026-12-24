@@ -49,6 +49,7 @@ class Settings extends ChangeNotifier {
   static const _kQuality = 'nwsb_player_quality';
   static const _kBass = 'nwsb_player_bass';
   static const _kStageMusic = 'nwsb_stage_music';
+  static const _kPlayerCaptions = 'nwsb_player_captions';
   static const _kStageBed = 'nwsb_stage_bed';
   static const _kVoiceBoost = 'nwsb_voice_boost';
   static const _kSpeed = 'nwsb_player_speed';
@@ -164,6 +165,7 @@ class Settings extends ChangeNotifier {
   String _quality = 'Normal';
   bool _bassBoost = false;
   bool _stageMusic = true;
+  bool _playerCaptions = true;
   String _stageBed = 'chords';
   int _voiceBoost = 0;
   double _speed = 1.0;
@@ -222,20 +224,18 @@ class Settings extends ChangeNotifier {
   /// has always had), 1 Trending (every section and page in the Today's
   /// Trending card grammar — theme/fashion_trending.dart).
   int get zenStyle => _zenStyle;
-  static const zenStyleNames = <String>['Classic', 'Trending', 'Sotto'];
+  static const zenStyleNames = <String>['Classic', 'Trending'];
   String get zenStyleName => zenStyleNames[_zenStyle];
 
   /// Trending is on AND the user is on the NowssB home.
   bool get zenTrendingActive => _fashionHome && _zenStyle == 1;
 
-  /// Sotto Dark Liquid Glass suite (DhDj3aHDZyu) is active.
-  bool get sottoDarkActive => _fashionHome && _zenStyle == 2;
 
   /// 0 = Normal #1 (the existing pale home), 1 = Normal #2 (Ultra Simple).
   int get normalLook => _normalLook;
 
   /// 0 = Fashion #1 Classic, 1 = Fashion #2 Trending.
-  int get fashionLook => _zenStyle.clamp(0, 2);
+  int get fashionLook => _zenStyle.clamp(0, 1);
 
   /// The one of four looks in use: 0 Normal #1, 1 Normal #2 Ultra Simple,
   /// 2 Fashion #1 Classic, 3 Fashion #2 Trending.
@@ -280,6 +280,15 @@ class Settings extends ChangeNotifier {
   /// Teacher stage recordings play over the soft music that ducks under the
   /// voice (on), or as the cleaned voice alone (off).
   bool get stageMusic => _stageMusic;
+
+  /// Player: show the quote / Devanagari pill and karaoke captions.
+  bool get playerCaptions => _playerCaptions;
+  Future<void> setPlayerCaptions(bool on) async {
+    if (_playerCaptions == on) return;
+    _playerCaptions = on;
+    await _save(_kPlayerCaptions, on);
+    notifyListeners();
+  }
 
   /// Background under the teacher's stage recordings: 'chords' (the
   /// default), 'drone', 'pad', 'bowl', 'bansuri' or 'tanpura'
@@ -359,7 +368,17 @@ class Settings extends ChangeNotifier {
       _fashionPlus = p.getBool(_kPlus) ?? true;
       _fashionHome = p.getBool(_kHome) ?? false;
       _normalLook = (p.getInt(_kNormalLook) ?? defaultNormalLook) == 1 ? 1 : 0;
-      _zenStyle = _validIndex(p.getInt(_kZenStyle) ?? 0, zenStyleNames.length, fallback: 0);
+      final savedZen = p.getInt(_kZenStyle) ?? 0;
+      // The old "NowssB Sotto" look (zen style 2, look 4) is no longer a
+      // theme: its dark Liquid Glass tabs now live inside the Player. A saved
+      // Sotto falls back to the default look 0.
+      if (savedZen == 2) {
+        _zenStyle = 0;
+        _fashionHome = false;
+        _normalLook = 0;
+      } else {
+        _zenStyle = _validIndex(savedZen, zenStyleNames.length, fallback: 0);
+      }
       _fashionVideo = _validIndex(
         p.getInt(_kVideo) ?? _fashionVideo,
         fashionVideos.length,
@@ -380,6 +399,7 @@ class Settings extends ChangeNotifier {
       _quality = p.getString(_kQuality) ?? _quality;
       _bassBoost = p.getBool(_kBass) ?? _bassBoost;
       _stageMusic = p.getBool(_kStageMusic) ?? _stageMusic;
+      _playerCaptions = p.getBool(_kPlayerCaptions) ?? _playerCaptions;
       _stageBed = p.getString(_kStageBed) ?? _stageBed;
       _voiceBoost = p.getInt(_kVoiceBoost) ?? _voiceBoost;
       if (![0, 6, 12].contains(_voiceBoost)) _voiceBoost = 0;
@@ -444,7 +464,7 @@ class Settings extends ChangeNotifier {
 
   /// Picks one of the four looks (see [homeLook]).
   Future<void> setHomeLook(int look) async {
-    final l = look.clamp(0, 4);
+    final l = look >= 4 || look < 0 ? 0 : look;
     final fashion = l >= 2;
     final variant = fashion ? (l - 2) : l;
     var changed = false;
