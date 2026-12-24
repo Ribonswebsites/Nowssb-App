@@ -206,7 +206,7 @@ void main() {
 
   testWidgets('Quotes page filters by category and Saved', (t) async {
     await _pumpPage(t, UltraQuotesPage(nowOverride: day));
-    expect(find.text("TODAY'S REFLECTION"), findsOneWidget);
+    expect(find.text("Today's Reflection"), findsOneWidget);
     expect(find.text('Friday, 25 December'), findsOneWidget);
     expect(find.text(quoteOfDay(day).text), findsWidgets);
     expect(find.text('${kNowssbQuotes.length}'), findsOneWidget);
@@ -298,8 +298,8 @@ void main() {
 
     await t.tap(find.byKey(const ValueKey('quotes-next-reflection')));
     await _settle(t, 5);
-    expect(find.text("TODAY'S REFLECTION"), findsNothing);
-    expect(find.text('ANOTHER REFLECTION'), findsOneWidget);
+    expect(find.text("Today's Reflection"), findsNothing);
+    expect(find.text('Another Reflection'), findsOneWidget);
     final next = kNowssbQuotes[(quoteOfDayIndex(day) + 1) % kNowssbQuotes.length];
     expect(find.byKey(ValueKey('featured-${next.id}')), findsOneWidget);
     await letFontsLand(t);
