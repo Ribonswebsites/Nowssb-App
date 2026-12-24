@@ -25,29 +25,39 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_haptics.dart';
 
-/// Moody, text-free atmospheric photographs used behind each word's glass.
+/// Twelve text-free atmospheric photographs, each in its own colour mood:
+/// golden amber, emerald mist, rose twilight, ocean teal, burnt copper,
+/// lavender dusk, ivory sand, cobalt midnight, sage botanical, plum magenta,
+/// crimson wine and silver moonlight.
 const kStoreBoxBackgrounds = <String>[
-  'assets/store_bg/store-bg-01.jpg',
-  'assets/store_bg/store-bg-02.jpg',
-  'assets/store_bg/store-bg-03.jpg',
-  'assets/store_bg/store-bg-04.jpg',
-  'assets/store_bg/store-bg-05.jpg',
-  'assets/store_bg/store-bg-06.jpg',
+  'assets/store_bg/store-mood-01.jpg',
+  'assets/store_bg/store-mood-02.jpg',
+  'assets/store_bg/store-mood-03.jpg',
+  'assets/store_bg/store-mood-04.jpg',
+  'assets/store_bg/store-mood-05.jpg',
+  'assets/store_bg/store-mood-06.jpg',
+  'assets/store_bg/store-mood-07.jpg',
+  'assets/store_bg/store-mood-08.jpg',
+  'assets/store_bg/store-mood-09.jpg',
+  'assets/store_bg/store-mood-10.jpg',
+  'assets/store_bg/store-mood-11.jpg',
+  'assets/store_bg/store-mood-12.jpg',
 ];
 
-/// Stable hash so a word always gets the same background on every device.
-int _stableHash(String s) {
-  var h = 17;
-  for (final c in s.trim().toLowerCase().codeUnits) {
-    h = (h * 31 + c) & 0x3fffffff;
-  }
-  return h;
-}
+/// The real NowssB Store image (white bag with headphones), shown as the
+/// centre card inside every word's frosted folder.
+const kStoreBoxStoreImage = 'assets/store/nowssb-store-mark.png';
 
-/// Background photo index for [word] at grid position [index]. Adding the grid
-/// position keeps neighbouring cards on different photographs.
+/// Background photo index for the box at grid position [index]. The position
+/// alone picks the mood, stepping through all twelve, so side-by-side and
+/// stacked neighbours (2, 3 or 4 columns) never share a picture or colour.
 int storeBoxBackgroundIndex(String word, int index) =>
-    (_stableHash(word) + index) % kStoreBoxBackgrounds.length;
+    index % kStoreBoxBackgrounds.length;
+
+/// Second mood shown on the right fanned card: five steps on, a different
+/// colour from this box and from its neighbours.
+int storeBoxAccentIndex(int index) =>
+    (index + 5) % kStoreBoxBackgrounds.length;
 
 /// Clean rounded rectangular three-image liquid glass Word Store box.
 class LiquidGlassStoreWordBox extends StatelessWidget {
@@ -86,10 +96,11 @@ class LiquidGlassStoreWordBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final bgIndex = storeBoxBackgroundIndex(word, variantIndex);
     final bg = kStoreBoxBackgrounds[bgIndex];
-    final n = kStoreBoxBackgrounds.length;
-    final left = kStoreBoxBackgrounds[(bgIndex + 2) % n];
-    final center = kStoreBoxBackgrounds[(bgIndex + 3) % n];
-    final right = kStoreBoxBackgrounds[(bgIndex + 5) % n];
+    // Left card: this box's own colour mood. Centre: the real Store image.
+    // Right card: a second, different colour mood.
+    final left = bg;
+    const center = kStoreBoxStoreImage;
+    final right = kStoreBoxBackgrounds[storeBoxAccentIndex(variantIndex)];
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -327,6 +338,7 @@ class _ThreePhotoLiquidFolder extends StatelessWidget {
                     width: sideW,
                     height: sideH,
                     radius: cardR,
+                    alignment: Alignment.topLeft,
                   ),
                 ),
               ),
@@ -340,17 +352,21 @@ class _ThreePhotoLiquidFolder extends StatelessWidget {
                     width: sideW,
                     height: sideH,
                     radius: cardR,
+                    alignment: Alignment.bottomRight,
                   ),
                 ),
               ),
               Positioned(
                 top: 0,
                 child: _PhotoTile(
+                  key: const ValueKey('store-box-store-image'),
                   asset: center,
                   width: centerW,
                   height: centerH,
                   radius: cardR,
                   elevated: true,
+                  fit: BoxFit.contain,
+                  background: Colors.black,
                 ),
               ),
               Positioned(
@@ -429,11 +445,15 @@ class _ThreePhotoLiquidFolder extends StatelessWidget {
 
 class _PhotoTile extends StatelessWidget {
   const _PhotoTile({
+    super.key,
     required this.asset,
     required this.width,
     required this.height,
     required this.radius,
     this.elevated = false,
+    this.alignment = Alignment.center,
+    this.fit = BoxFit.cover,
+    this.background,
   });
 
   final String asset;
@@ -441,6 +461,9 @@ class _PhotoTile extends StatelessWidget {
   final double height;
   final double radius;
   final bool elevated;
+  final Alignment alignment;
+  final BoxFit fit;
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
@@ -463,9 +486,11 @@ class _PhotoTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            if (background != null) ColoredBox(color: background!),
             Image.asset(
               asset,
-              fit: BoxFit.cover,
+              fit: fit,
+              alignment: alignment,
               filterQuality: FilterQuality.medium,
               errorBuilder: (_, __, ___) =>
                   const ColoredBox(color: Color(0xFF1A2233)),

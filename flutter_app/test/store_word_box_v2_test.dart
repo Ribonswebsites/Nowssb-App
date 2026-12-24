@@ -153,7 +153,17 @@ void main() {
       isTrue,
     );
     // Neighbouring boxes use different background photographs.
-    expect(storeBoxBackgroundIndex('America', 0) == storeBoxBackgroundIndex('Ohayo', 1), isFalse);
+    // The real Store image is the centre card of each folder.
+    expect(find.byKey(const ValueKey('store-box-store-image')), findsNWidgets(2));
+    // Grid positions give every neighbour a different mood, across 2/3/4 columns.
+    expect(kStoreBoxBackgrounds.length, 12);
+    for (var cols = 2; cols <= 4; cols++) {
+      for (var i = 0; i < 40; i++) {
+        final here = storeBoxBackgroundIndex('w$i', i);
+        expect(here == storeBoxBackgroundIndex('w', i + 1), isFalse);
+        expect(here == storeBoxBackgroundIndex('w', i + cols), isFalse);
+      }
+    }
 
     await _capture(t, 'built-store-boxes-pair.png');
 
