@@ -43,6 +43,7 @@ import '../pronunciation/shabda/shabda_practice.dart' show AttemptResult, Attemp
 import '../media/nwsb_video.dart';
 import '../media/video_pool.dart';
 import '../widgets/app_thinking_loader.dart';
+import '../widgets/listen_speak_visuals.dart';
 import '../widgets/glass_wrap.dart';
 import '../features/meaning/meaning_card.dart';
 import '../admin/template/editable.dart';
@@ -967,6 +968,18 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     }
   }
 
+  /// Which of the Listening / Speaking visuals sits above the practice tab.
+  ListenSpeakMode get _listenSpeakMode {
+    final speaking = _staged
+        ? (_phase == PracticeSheetPhase.countdown ||
+            _phase == PracticeSheetPhase.opening ||
+            _phase == PracticeSheetPhase.listening)
+        : (_holding ||
+            _status == _PracticeStatus.recording ||
+            _status == _PracticeStatus.listening);
+    return speaking ? ListenSpeakMode.speaking : ListenSpeakMode.listening;
+  }
+
   /// The scored take, as a full-screen pure-black Practice Score page in the
   /// Player's own styling (Live Practice top bar, tick dial, dark-glass
   /// cards). Keeps the meaning card, the word card, "Next: Stage N", and the
@@ -1235,6 +1248,18 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                     ),
                                   ),
                           ),
+                        // Listening & Speaking visuals (Ribon's DhDj3aHDZyu
+                        // reference): the ear with our NowssB earbud while the
+                        // word is heard, the mouth with sound waves while the
+                        // user speaks. Added beside the existing orb, which
+                        // stays as it is.
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ListenSpeakVisualCard(
+                            key: const ValueKey('practice-listen-speak-visual'),
+                            mode: _listenSpeakMode,
+                          ),
+                        ),
                         GestureDetector(
                           onTap: () {},
                           child: _BlackTab(
