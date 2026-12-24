@@ -3,7 +3,7 @@
 /// monochrome particle mouth with flowing sound waves for Speaking.
 ///
 /// The other brand's three-blob mark on the earbud is replaced by our own
-/// NowssB "No" mark (Logo v3, bc914496) in [kListenSpeakEarAsset].
+/// NowssB headphones mark (Logo v4) in [kListenSpeakEarAsset].
 ///
 /// These are additive: the existing practice orb and the Player's own
 /// listening / practising hero stay exactly as they are.
@@ -11,17 +11,24 @@ library;
 
 import 'dart:math' as math;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 const kListenSpeakEarAsset = 'assets/player/player_hero_earbud_nowssb.jpg';
 const kListenSpeakMouthAsset = 'assets/player/player_hero_mouth_mono.jpg';
+
+/// The reference's own flowing sound-wave loop of the mouth visual (the same
+/// clip the Player's Practising hero plays), so Speaking moves exactly as shown.
+const kListenSpeakMouthVideoAsset = 'assets/player/player_hero_mouth_loop.mp4';
 
 enum ListenSpeakMode { listening, speaking }
 
 /// A dark, rounded card showing the Listening (ear + NowssB earbud) or the
 /// Speaking (mouth + sound waves) visual, with a gentle continuous motion:
-/// soft sound rings travel out of the earbud while listening, and the sound
-/// waves drift out of the mouth while speaking. Crossfades when [mode] flips.
+/// the sound waves flow out of the mouth exactly as in the reference loop
+/// while speaking. Crossfades when [mode] flips.
 class ListenSpeakVisualCard extends StatefulWidget {
   const ListenSpeakVisualCard({
     super.key,
@@ -178,9 +185,10 @@ class _ListeningArt extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
       final h = c.maxHeight;
-      final side = h * 1.16;
+      // Show the whole ear with a little black above it, as in the reference.
+      final side = h * 1.0;
       final left = c.maxWidth * 0.58 - side * _bud.dx;
-      final top = (h - side) / 2 - side * 0.03;
+      final top = h * 0.035;
       return Stack(
         clipBehavior: Clip.hardEdge,
         children: [
@@ -198,77 +206,84 @@ class _ListeningArt extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
-            left: left,
-            top: top,
-            width: side,
-            height: side,
-            child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: loop,
-                builder: (_, __) => CustomPaint(
-                  painter: _EarRingsPainter(t: loop.value, centre: _bud, active: active),
-                ),
-              ),
-            ),
-          ),
         ],
       );
     });
   }
 }
 
-class _EarRingsPainter extends CustomPainter {
-  _EarRingsPainter({required this.t, required this.centre, required this.active});
-  final double t;
-  final Offset centre;
-  final bool active;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(centre.dx * size.width, centre.dy * size.height);
-    final base = size.width * 0.105;
-    final strength = active ? 1.0 : 0.45;
-    for (var i = 0; i < 3; i++) {
-      final p = (t + i / 3) % 1.0;
-      final radius = base * (1.08 + p * 1.1);
-      final alpha = (1 - p) * 0.40 * strength;
-      canvas.drawCircle(
-        c,
-        radius,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = Colors.white.withValues(alpha: alpha),
-      );
-    }
-    final breath = 0.5 + 0.5 * math.sin(t * math.pi * 2);
-    canvas.drawCircle(
-      c,
-      base * (1.0 + breath * 0.08),
-      Paint()
-        ..color = const Color(0xFFBFD8FF).withValues(alpha: (0.05 + 0.05 * breath) * strength)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _EarRingsPainter old) =>
-      old.t != t || old.active != active || old.centre != centre;
-}
-
-class _SpeakingArt extends StatelessWidget {
+class _SpeakingArt extends StatefulWidget {
   const _SpeakingArt({super.key, required this.loop, required this.active});
   final Animation<double> loop;
   final bool active;
 
   @override
+  State<_SpeakingArt> createState() => _SpeakingArtState();
+}
+
+class _SpeakingArtState extends State<_SpeakingArt> {
+  VideoPlayerController? _video;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_init());
+  }
+
+  Future<void> _init() async {
+    VideoPlayerController? c;
+    try {
+      c = VideoPlayerController.asset(
+        kListenSpeakMouthVideoAsset,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+      await c.initialize();
+      await c.setVolume(0);
+      await c.setLooping(true);
+      if (widget.active) await c.play();
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
+      setState(() {
+        _video = c;
+        _ready = true;
+      });
+    } catch (_) {
+      try {
+        await c?.dispose();
+      } catch (_) {}
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _SpeakingArt oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final c = _video;
+    if (c == null || !_ready) return;
+    if (widget.active && !c.value.isPlaying) {
+      unawaited(c.play());
+    } else if (!widget.active && c.value.isPlaying) {
+      unawaited(c.pause());
+    }
+  }
+
+  @override
+  void dispose() {
+    _video?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final h = c.maxHeight;
+    final c = _video;
+    final showVideo = _ready && c != null && c.value.isInitialized;
+    return LayoutBuilder(builder: (context, box) {
+      final h = box.maxHeight;
       final side = h * 1.02;
-      final left = c.maxWidth - side * 0.93;
-      final top = (h - side) / 2 + side * 0.0;
+      final left = box.maxWidth - side * 0.93;
+      final top = (h - side) / 2;
       return Stack(
         clipBehavior: Clip.hardEdge,
         children: [
@@ -278,25 +293,17 @@ class _SpeakingArt extends StatelessWidget {
             width: side,
             height: side,
             child: _EdgeFade(
-              child: Image.asset(
-                kListenSpeakMouthAsset,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-                gaplessPlayback: true,
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: math.max(0.0, left + side * 0.47),
-            child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: loop,
-                builder: (_, __) => CustomPaint(
-                  painter: _VoiceFlowPainter(t: loop.value, active: active),
-                ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    kListenSpeakMouthAsset,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
+                    gaplessPlayback: true,
+                  ),
+                  if (showVideo) VideoPlayer(c),
+                ],
               ),
             ),
           ),
@@ -304,55 +311,6 @@ class _SpeakingArt extends StatelessWidget {
       );
     });
   }
-}
-
-class _VoiceFlowPainter extends CustomPainter {
-  _VoiceFlowPainter({required this.t, required this.active});
-  final double t;
-  final bool active;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-    final strength = active ? 1.0 : 0.5;
-    final midY = size.height * 0.50;
-    for (var k = 0; k < 5; k++) {
-      final path = Path();
-      final amp = size.height * (0.05 + 0.025 * k);
-      final phase = t * math.pi * 4 + k * 0.7;
-      for (var x = 0.0; x <= size.width; x += 3) {
-        final u = x / size.width;
-        final env = math.sin(u * math.pi) * (0.35 + 0.65 * u);
-        final y = midY +
-            math.sin(u * math.pi * 3.2 - phase) * amp * env +
-            (k - 2) * size.height * 0.018;
-        if (x == 0) {
-          path.moveTo(x, y);
-        } else {
-          path.lineTo(x, y);
-        }
-      }
-      final a = (0.62 - k * 0.08) * strength;
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = k == 2 ? 1.8 : 1.1
-          ..strokeCap = StrokeCap.round
-          ..shader = LinearGradient(
-            colors: [
-              Colors.white.withValues(alpha: 0),
-              Colors.white.withValues(alpha: a),
-              Colors.white.withValues(alpha: a * 0.9),
-            ],
-            stops: const [0.0, 0.45, 1.0],
-          ).createShader(Offset.zero & size),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _VoiceFlowPainter old) => old.t != t || old.active != active;
 }
 
 class _PulseDot extends StatelessWidget {
