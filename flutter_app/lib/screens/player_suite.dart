@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../data/app_haptics.dart';
+import '../widgets/nowssb_icon.dart';
 import 'player_settings_view.dart';
 import 'sotto/sotto_kit.dart';
 
@@ -48,7 +49,7 @@ class PlayerSuiteDock extends StatelessWidget {
                       child: _GlassTabIcon(
                         tabKey: const ValueKey('player-suite-tab-home'),
                         label: 'Home',
-                        glyph: _DockGlyph.home,
+                        svg: 'home',
                         selected: active == 1,
                         onTap: () => _pick(1),
                       ),
@@ -57,7 +58,7 @@ class PlayerSuiteDock extends StatelessWidget {
                       child: _GlassTabIcon(
                         tabKey: const ValueKey('player-suite-tab-player'),
                         label: 'Player',
-                        glyph: _DockGlyph.player,
+                        svg: 'play_circle',
                         selected: active == 0,
                         onTap: () => _pick(0),
                       ),
@@ -66,7 +67,7 @@ class PlayerSuiteDock extends StatelessWidget {
                       child: _GlassTabIcon(
                         tabKey: const ValueKey('player-suite-tab-settings'),
                         label: 'Settings',
-                        glyph: _DockGlyph.settings,
+                        svg: 'settings',
                         selected: active == 3,
                         onTap: () => _pick(3),
                       ),
@@ -172,20 +173,20 @@ class _SpecularRimPainter extends CustomPainter {
       old.radius != radius || old.strokeWidth != strokeWidth;
 }
 
-enum _DockGlyph { home, player, settings, live }
-
 class _GlassTabIcon extends StatelessWidget {
   const _GlassTabIcon({
     required this.tabKey,
     required this.label,
-    required this.glyph,
+    required this.svg,
     required this.selected,
     required this.onTap,
   });
 
   final Key tabKey;
   final String label;
-  final _DockGlyph glyph;
+
+  /// Name of the app's Iconly-style outline in `assets/ui_svgs/`.
+  final String svg;
   final bool selected;
   final VoidCallback onTap;
 
@@ -225,14 +226,12 @@ class _GlassTabIcon extends StatelessWidget {
                     : null,
               ),
               child: Center(
-                child: CustomPaint(
-                  size: const Size(24, 24),
-                  painter: _DockGlyphPainter(
-                    glyph: glyph,
-                    color: selected
-                        ? const Color(0xFFFFFFFF)
-                        : const Color(0xE6FFFFFF),
-                  ),
+                child: NowssbIcon(
+                  svg,
+                  size: 24,
+                  color: selected
+                      ? const Color(0xFFFFFFFF)
+                      : const Color(0xE6FFFFFF),
                 ),
               ),
             ),
@@ -288,86 +287,13 @@ class _WhiteLiveButton extends StatelessWidget {
               ],
             ),
             child: const Center(
-              child: CustomPaint(
-                size: Size(26, 26),
-                painter: _DockGlyphPainter(
-                    glyph: _DockGlyph.live, color: Color(0xFF111114)),
-              ),
+              child: NowssbIcon('mic', size: 26, color: Color(0xFF111114)),
             ),
           ),
         ),
       ),
     );
   }
-}
-
-/// Thin-stroke outline glyphs matching the DhA_GwMDfUF dock icons.
-class _DockGlyphPainter extends CustomPainter {
-  const _DockGlyphPainter({required this.glyph, required this.color});
-
-  final _DockGlyph glyph;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width / 24;
-    final p = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6 * s
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    Offset o(double x, double y) => Offset(x * s, y * s);
-
-    switch (glyph) {
-      case _DockGlyph.home:
-        // Pentagon outline house (as in the reference dock).
-        final path = ui.Path()
-          ..moveTo(12 * s, 3.2 * s)
-          ..lineTo(20.6 * s, 9.6 * s)
-          ..lineTo(17.4 * s, 20.2 * s)
-          ..lineTo(6.6 * s, 20.2 * s)
-          ..lineTo(3.4 * s, 9.6 * s)
-          ..close();
-        canvas.drawPath(path, p);
-      case _DockGlyph.player:
-        // Thin outline play circle.
-        canvas.drawCircle(o(12, 12), 8.8 * s, p);
-        final tri = ui.Path()
-          ..moveTo(10 * s, 8.2 * s)
-          ..lineTo(16 * s, 12 * s)
-          ..lineTo(10 * s, 15.8 * s)
-          ..close();
-        canvas.drawPath(tri, p);
-      case _DockGlyph.settings:
-        // Two thin slider lines with knobs.
-        canvas.drawLine(o(3.5, 8.5), o(20.5, 8.5), p);
-        canvas.drawLine(o(3.5, 15.5), o(20.5, 15.5), p);
-        for (final c in [o(9, 8.5), o(15.5, 15.5)]) {
-          canvas.drawCircle(c, 2.4 * s, p);
-        }
-      case _DockGlyph.live:
-        // Thin-stroke microphone.
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTRB(8.6 * s, 3 * s, 15.4 * s, 14 * s),
-            Radius.circular(3.4 * s),
-          ),
-          p,
-        );
-        final arc = ui.Path()
-          ..moveTo(5.6 * s, 11.4 * s)
-          ..arcToPoint(o(18.4, 11.4),
-              radius: Radius.circular(6.4 * s), clockwise: false);
-        canvas.drawPath(arc, p);
-        canvas.drawLine(o(12, 17.8), o(12, 21), p);
-        canvas.drawLine(o(8.8, 21), o(15.2, 21), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DockGlyphPainter old) =>
-      old.glyph != glyph || old.color != color;
 }
 
 /// Dark Liquid Glass Player Settings tab — delegates to [PlayerSettingsView]
