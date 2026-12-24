@@ -51,6 +51,7 @@ import '../features/routine/routine_store.dart';
 import 'select_level.dart';
 export '../data/word_devanagari.dart' show wordDevanagari;
 import 'player_intro.dart';
+import 'player_pre_entry_screen.dart';
 import 'player_sotto.dart';
 import 'player_suite.dart';
 import 'sotto/sotto_home.dart';
@@ -363,9 +364,8 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       }
     } else if (_cachedGuideSeen != null && _cachedIntroSeen != null) {
       _guideDone = _cachedGuideSeen!;
-      _introDone = _cachedIntroSeen!;
+      _introDone = false;
       _flagsReady = true;
-      if (_introDone && _guideDone) _rewardPlayerOpen();
     } else {
       unawaited(_loadIntroFlags());
     }
@@ -394,7 +394,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       if (!introSeen) unawaited(OnboardingWarmup.playerIntro(context));
       setState(() {
         _guideDone = guideSeen;
-        _introDone = introSeen;
+        _introDone = false;
         _flagsReady = true;
       });
       if (_introDone && _guideDone) {
@@ -1468,25 +1468,54 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       );
     }
 
+    // Pre-entry hub shown before entering the Player (replaces legacy PlayerIntroScreen).
+    if (!_introDone) {
+      return PlayerPreEntryScreen(
+        onBack: () => Navigator.of(context).maybePop(),
+        onOpenRoutine: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const MyRoutineScreen()),
+        ),
+        onOpenReminder: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const MyRoutineScreen()),
+        ),
+        onSelectFocus: (focus) {
+          final key = focus.id;
+          final idx = widget.words.indexWhere((w) {
+            final hay = '${w.word} ${w.meaning} ${w.benefit} ${w.time} ${w.categories.join(' ')}'.toLowerCase();
+            if (key == 'sleep') {
+              return hay.contains('sleep') || hay.contains('night') || hay.contains('rest') || hay.contains('calm');
+            }
+            if (key == 'anxiety') {
+              return hay.contains('anxiety') || hay.contains('peace') || hay.contains('calm') || hay.contains('breath');
+            }
+            return hay.contains('stress') || hay.contains('relax') || hay.contains('calm') || hay.contains('balance');
+          });
+          unawaited(_markIntroSeen());
+          _cachedGuideSeen = true;
+          setState(() {
+            if (idx >= 0) _index = idx;
+            _introDone = true;
+            _guideDone = true;
+          });
+          _rewardPlayerOpen();
+        },
+        onEnterPlayer: () {
+          unawaited(_markIntroSeen());
+          _cachedGuideSeen = true;
+          setState(() {
+            _introDone = true;
+            _guideDone = true;
+          });
+          _rewardPlayerOpen();
+        },
+      );
+    }
+
     if (!_guideDone) {
       return PlayerGuideScreen(onDone: () {
         _cachedGuideSeen = true;
         setState(() => _guideDone = true);
       });
-    }
-
-    if (!_introDone) {
-      return PlayerIntroScreen(
-        sessionTitle: widget.title,
-        wordCount: widget.words.length,
-        onBack: () => Navigator.of(context).maybePop(),
-        onSettings: _openSettings,
-        onBegin: () {
-          unawaited(_markIntroSeen());
-          setState(() => _introDone = true);
-          _rewardPlayerOpen();
-        },
-      );
     }
 
     final theme = _theme;

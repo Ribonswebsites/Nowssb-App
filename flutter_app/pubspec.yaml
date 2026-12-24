@@ -177,6 +177,7 @@ flutter:
     - assets/images/earn_orb_amber.jpg
     - assets/images/earn_orb_pearl.jpg
     - assets/player/
+    - assets/player_entry/
     - assets/earn_svgs/
     - assets/ui_svgs/
     - assets/video/hero-ebooks.mp4
