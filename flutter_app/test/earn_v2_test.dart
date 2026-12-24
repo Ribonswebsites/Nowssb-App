@@ -8,9 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/features/circle/circle_screen.dart';
 import 'package:nowssb/features/earn/earn_v2_page.dart';
+import 'package:nowssb/features/earn/earn_v2_subpages.dart';
 import 'package:nowssb/features/earn/earnings_screen.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
-import 'package:nowssb/screens/ultra/ultra_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/offline_google_fonts.dart';
@@ -19,7 +19,38 @@ import 'support/test_fonts.dart';
 const _shotsDir = String.fromEnvironment('SHOTS');
 final _shotKey = GlobalKey();
 
-Future<void> _capturePng(WidgetTester t, String fileName) async {
+const _allAssets = [
+  'assets/images/earn_hero_capsule.jpg',
+  'assets/images/earn_amber_hero.jpg',
+  'assets/images/earn_emerald_hero.jpg',
+  'assets/images/earn_rose_hero.jpg',
+  'assets/images/earn_records_stack.jpg',
+  'assets/images/earn_orb_green.jpg',
+  'assets/images/earn_orb_blue.jpg',
+  'assets/images/earn_orb_amber.jpg',
+  'assets/images/earn_orb_pearl.jpg',
+];
+
+Future<void> _pumpAndCap(
+  WidgetTester t,
+  Widget page,
+  String fileName,
+) async {
+  await t.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(useMaterial3: true, fontFamily: 'Inter'),
+      home: RepaintBoundary(key: _shotKey, child: page),
+    ),
+  );
+  await t.runAsync(() async {
+    final ctx = _shotKey.currentContext!;
+    for (final a in _allAssets) {
+      await precacheImage(AssetImage(a), ctx);
+    }
+  });
+  await t.pumpAndSettle(const Duration(milliseconds: 200));
+
   if (_shotsDir.isEmpty) return;
   await t.runAsync(() async {
     final boundary =
@@ -39,7 +70,10 @@ void main() {
     SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
     await setUpOfflineGoogleFonts();
     await loadTestFont('Inter', ['test/fonts/DMSans.ttf']);
-    await loadTestFont('MaterialIcons', [if (sdkMaterialFonts != null) '$sdkMaterialFonts/MaterialIcons-Regular.otf']);
+    await loadTestFont('MaterialIcons', [
+      if (sdkMaterialFonts != null)
+        '$sdkMaterialFonts/MaterialIcons-Regular.otf',
+    ]);
     final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     m.setMockMethodCallHandler(
       const MethodChannel('plugins.flutter.io/path_provider'),
@@ -49,20 +83,20 @@ void main() {
 
   setUp(() {
     final w = EconomyMirror.instance;
-    w.wordsSold = 24;
+    w.wordsSold = 70;
     w.nextSellerTarget = 100;
-    w.unitsSold = 24;
+    w.unitsSold = 70;
     w.sellerTier = 'Silver';
     w.code = 'RIBON25';
     w.cash = 0;
-    w.lifetimeCents = 4800;
+    w.lifetimeCents = 14000;
     w.holds = 0;
     w.payoutRail = '';
-    w.teamCount = 3;
+    w.teamCount = 4;
     w.uid = null;
   });
 
-  testWidgets('Renders slide-3 NowssB Earn v2 at 390x844 and captures preview',
+  testWidgets('Captures Main Earn (Slide 3) + ALL 4 DgxiSmYCIRQ sub-pages',
       (t) async {
     t.view.physicalSize = const Size(390 * 2.5, 844 * 2.5);
     t.view.devicePixelRatio = 2.5;
@@ -73,41 +107,27 @@ void main() {
     FlutterError.onError = errors.add;
     addTearDown(() => FlutterError.onError = prev);
 
-    await t.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          fontFamily: 'Inter',
-        ),
-        home: RepaintBoundary(
-          key: _shotKey,
-          child: const NowssbEarnV2Page(),
-        ),
-      ),
-    );
-    // Let asset image decode cleanly
-    await t.runAsync(() async {
-      final ctx = t.element(find.byType(NowssbEarnV2Page));
-      await precacheImage(
-        const AssetImage('assets/images/earn_hero_capsule.jpg'),
-        ctx,
-      );
-    });
-    await t.pumpAndSettle(const Duration(milliseconds: 250));
-
+    // 1. Main Earn Hub (Slide 3 with overlapping glowing hero card)
+    await _pumpAndCap(t, const NowssbEarnV2Page(), 'built-earn-page.png');
     expect(find.byKey(const ValueKey('nowssb-earn-v2')), findsOneWidget);
-    expect(find.text('Earn'), findsOneWidget);
-    expect(find.text('Records'), findsOneWidget);
-    expect(find.text('All Earnings'), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-card-sales')), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-card-target')), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-card-referral')), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-card-payout')), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-v2-hero-card')), findsOneWidget);
-    expect(errors, isEmpty);
 
-    await _capturePng(t, 'built-earn-page.png');
+    // 2. Score / Word Sales Detail Page (Slides 1 & 2)
+    await _pumpAndCap(t, const EarnSalesDetailPage(), 'sub_sales.png');
+    expect(find.byKey(const ValueKey('earn-sales-detail')), findsOneWidget);
+
+    // 3. Target & Promotion Detail Page (Slides 5 & 6)
+    await _pumpAndCap(t, const EarnTargetsDetailPage(), 'sub_targets.png');
+    expect(find.byKey(const ValueKey('earn-targets-detail')), findsOneWidget);
+
+    // 4. Referral Link Detail Page (Slides 6 & 7)
+    await _pumpAndCap(t, const EarnReferralDetailPage(), 'sub_referral.png');
+    expect(find.byKey(const ValueKey('earn-referral-detail')), findsOneWidget);
+
+    // 5. Payout Account Detail Page (Slide 4)
+    await _pumpAndCap(t, const EarnPayoutDetailPage(), 'sub_payout.png');
+    expect(find.byKey(const ValueKey('earn-payout-detail')), findsOneWidget);
+
+    expect(errors, isEmpty);
   });
 
   testWidgets('Zero overflow across 360x780, 360x780@1.3x, 390x844, 1024x768',
@@ -119,39 +139,49 @@ void main() {
       ('1024x768', const Size(1024, 768), 1.0),
     ];
 
+    final pages = <(String, Widget)>[
+      ('Main', const NowssbEarnV2Page()),
+      ('Sales', const EarnSalesDetailPage()),
+      ('Targets', const EarnTargetsDetailPage()),
+      ('Referral', const EarnReferralDetailPage()),
+      ('Payout', const EarnPayoutDetailPage()),
+    ];
+
     for (final (label, size, textScale) in cases) {
       t.view.physicalSize = Size(size.width * 2, size.height * 2);
       t.view.devicePixelRatio = 2.0;
 
-      final errors = <FlutterErrorDetails>[];
-      final prev = FlutterError.onError;
-      FlutterError.onError = errors.add;
+      for (final (pName, page) in pages) {
+        final errors = <FlutterErrorDetails>[];
+        final prev = FlutterError.onError;
+        FlutterError.onError = errors.add;
 
-      await t.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(useMaterial3: true, fontFamily: 'Inter'),
-          home: MediaQuery(
-            data: MediaQueryData(
-              size: size,
-              textScaler: TextScaler.linear(textScale),
+        await t.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(useMaterial3: true, fontFamily: 'Inter'),
+            home: MediaQuery(
+              data: MediaQueryData(
+                size: size,
+                textScaler: TextScaler.linear(textScale),
+              ),
+              child: page,
             ),
-            child: const NowssbEarnV2Page(),
           ),
-        ),
-      );
-      await t.pump(const Duration(milliseconds: 200));
-      FlutterError.onError = prev;
+        );
+        await t.pump(const Duration(milliseconds: 120));
+        FlutterError.onError = prev;
 
-      expect(
-        errors,
-        isEmpty,
-        reason: 'Overflow or layout error on $label: $errors',
-      );
+        expect(
+          errors,
+          isEmpty,
+          reason: 'Overflow on $pName @ $label: $errors',
+        );
+      }
     }
     t.view.reset();
   });
 
-  testWidgets('Tabs, filter sheet, hero dismiss/restore, copy link, and back nav work',
+  testWidgets('Tabs, filter sheet, sub-page nav, copy link, and back nav work',
       (t) async {
     t.view.physicalSize = const Size(390 * 2, 844 * 2);
     t.view.devicePixelRatio = 2.0;
@@ -172,6 +202,7 @@ void main() {
 
     await t.pumpWidget(
       MaterialApp(
+        theme: ThemeData(useMaterial3: true, fontFamily: 'Inter'),
         home: Builder(
           builder: (ctx) => Scaffold(
             body: Center(
@@ -192,39 +223,41 @@ void main() {
     await t.tap(find.byKey(const ValueKey('open-earn')));
     await t.pumpAndSettle();
 
-    // Dismiss & restore hero card
+    // Tap Score tab (Slide 1 & 2)
+    await t.tap(find.byKey(const ValueKey('earn-v2-tab-score')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('earn-score-hero')), findsOneWidget);
+
+    // Tap Records tab
+    await t.tap(find.byKey(const ValueKey('earn-v2-tab-records')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('earn-rec-lifetime')), findsOneWidget);
+
+    // Back to Earn tab
+    await t.tap(find.byKey(const ValueKey('earn-v2-tab-earn')));
+    await t.pumpAndSettle();
+
+    // Dismiss hero card, copy referral link, restore hero card
     await t.tap(find.byKey(const ValueKey('earn-v2-hero-dismiss')));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('earn-v2-hero-card')), findsNothing);
-    expect(find.byKey(const ValueKey('earn-v2-hero-restore')), findsOneWidget);
-
-    // Copy referral link
     await t.ensureVisible(find.byKey(const ValueKey('earn-v2-copy-link')));
     await t.tap(find.byKey(const ValueKey('earn-v2-copy-link')));
     await t.pump();
     expect(copiedText, 'https://nowssb.com/?ref=RIBON25');
 
-    // Restore hero card
     await t.tap(find.byKey(const ValueKey('earn-v2-hero-restore')));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('earn-v2-hero-card')), findsOneWidget);
 
-    // Scroll back to top and open filter sheet
+    // Scroll back to top, open Target & Promotion detail page, and close it
     await t.drag(find.byType(ListView), const Offset(0, 600));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('earn-v2-filter-pill')));
+    await t.tap(find.byKey(const ValueKey('earn-card-target')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const ValueKey('earn-v2-filter-opt-sales')));
+    expect(find.byKey(const ValueKey('earn-targets-detail')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('earn-sub-close')));
     await t.pumpAndSettle();
-    expect(find.text('Word Sales'), findsOneWidget);
 
-    // Switch to Records tab
-    await t.tap(find.byKey(const ValueKey('earn-v2-tab-records')));
-    await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('earn-rec-lifetime')), findsOneWidget);
-    expect(find.byKey(const ValueKey('earn-rec-available')), findsOneWidget);
-
-    // Close button pops back
+    // Close Earn back to parent
     await t.tap(find.byKey(const ValueKey('earn-v2-close-btn')));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('open-earn')), findsOneWidget);

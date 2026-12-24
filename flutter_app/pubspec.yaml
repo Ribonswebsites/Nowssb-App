@@ -168,6 +168,14 @@ flutter:
     - assets/images/update_orb_coral.png
     - assets/images/update_orb_lavender.png
     - assets/images/update_orb_teal.png
+    - assets/images/earn_amber_hero.jpg
+    - assets/images/earn_emerald_hero.jpg
+    - assets/images/earn_rose_hero.jpg
+    - assets/images/earn_records_stack.jpg
+    - assets/images/earn_orb_green.jpg
+    - assets/images/earn_orb_blue.jpg
+    - assets/images/earn_orb_amber.jpg
+    - assets/images/earn_orb_pearl.jpg
     - assets/player/
     - assets/earn_svgs/
     - assets/ui_svgs/
