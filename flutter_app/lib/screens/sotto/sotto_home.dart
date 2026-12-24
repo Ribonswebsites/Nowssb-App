@@ -298,8 +298,7 @@ class _SottoHomeState extends State<SottoHome>
       return;
     }
     if (word == null) return;
-    final text =
-        word.deva.isNotEmpty ? '${word.word} · ${word.deva}' : word.word;
+    final text = word.deva.isNotEmpty ? '${word.word} · ${word.deva}' : word.word;
     unawaited(Clipboard.setData(ClipboardData(text: text)));
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -409,9 +408,7 @@ class _SottoHomeState extends State<SottoHome>
                   for (final n in stages)
                     Expanded(
                       child: Padding(
-                        padding: EdgeInsets.only(
-                          right: n == stages.last ? 0 : 8,
-                        ),
+                        padding: EdgeInsets.only(right: n == stages.last ? 0 : 8),
                         child: _GlassChoicePill(
                           label: 'Stage $n',
                           active: _activeStage == n,
@@ -566,7 +563,6 @@ class _SottoHomeState extends State<SottoHome>
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: const Color(0x33000000),
       builder: (ctx) => _DarkGlassSheet(
         title: 'My Player',
         child: Column(
@@ -728,9 +724,7 @@ class _SottoHomeState extends State<SottoHome>
 
                             // 2. Foreground UI column
                             Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
                               child: Column(
                                 children: [
                                   const SizedBox(height: 6),
@@ -760,8 +754,7 @@ class _SottoHomeState extends State<SottoHome>
                                                 alignment: Alignment.center,
                                                 child: CustomPaint(
                                                   size: const Size(10, 6),
-                                                  painter:
-                                                      _DownTrianglePainter(),
+                                                  painter: _DownTrianglePainter(),
                                                 ),
                                               ),
                                             ),
@@ -846,9 +839,7 @@ class _SottoHomeState extends State<SottoHome>
                                             ? 'Pause word'
                                             : 'Play word',
                                         child: GestureDetector(
-                                          key: const ValueKey(
-                                            'player-home-orb',
-                                          ),
+                                          key: const ValueKey('player-home-orb'),
                                           onTap: _togglePlay,
                                           onLongPress: () {
                                             AppHaptics.selection();
@@ -944,15 +935,11 @@ class _SottoHomeState extends State<SottoHome>
                                                     gradient: LinearGradient(
                                                       begin:
                                                           Alignment.topCenter,
-                                                      end: Alignment
-                                                          .bottomCenter,
+                                                      end:
+                                                          Alignment.bottomCenter,
                                                       colors: [
-                                                        Color(
-                                                          0x00FFFFFF,
-                                                        ),
-                                                        Color(
-                                                          0x45FFFFFF,
-                                                        ),
+                                                        Color(0x00FFFFFF),
+                                                        Color(0x45FFFFFF),
                                                       ],
                                                     ),
                                                   ),
@@ -994,9 +981,8 @@ class _SottoHomeState extends State<SottoHome>
                                             semanticLabel:
                                                 'Stages, words and queue',
                                             tint: const Color(0xBD121318),
-                                            borderColor: const Color(
-                                              0x1EFFFFFF,
-                                            ),
+                                            borderColor:
+                                                const Color(0x1EFFFFFF),
                                             onTap: _openStageAndQueueSheet,
                                             child: CustomPaint(
                                               size: Size(
@@ -1019,9 +1005,8 @@ class _SottoHomeState extends State<SottoHome>
                                             size: bigCircle,
                                             semanticLabel: 'Live practice',
                                             tint: const Color(0xA6101728),
-                                            borderColor: const Color(
-                                              0x28FFFFFF,
-                                            ),
+                                            borderColor:
+                                                const Color(0x28FFFFFF),
                                             onTap: () =>
                                                 _openLive(wordTitle: wordName),
                                             child: CustomPaint(
@@ -1047,9 +1032,8 @@ class _SottoHomeState extends State<SottoHome>
                                             semanticLabel:
                                                 'Music beds and volume',
                                             tint: const Color(0xE6151519),
-                                            borderColor: const Color(
-                                              0x18FFFFFF,
-                                            ),
+                                            borderColor:
+                                                const Color(0x18FFFFFF),
                                             onTap: _openSoundMixSheet,
                                             child: CustomPaint(
                                               size: Size(
@@ -1073,9 +1057,8 @@ class _SottoHomeState extends State<SottoHome>
                                             size: smallCircle,
                                             semanticLabel: 'All player options',
                                             tint: const Color(0xE619191E),
-                                            borderColor: const Color(
-                                              0x18FFFFFF,
-                                            ),
+                                            borderColor:
+                                                const Color(0x18FFFFFF),
                                             onTap: _scrollToOptions,
                                             child: CustomPaint(
                                               size: Size(
@@ -1371,9 +1354,8 @@ class _SottoHomeState extends State<SottoHome>
                                           compact: true,
                                           onTap: () async {
                                             AppHaptics.selection();
-                                            await Settings.instance.setStageBed(
-                                              b.id,
-                                            );
+                                            await Settings.instance
+                                                .setStageBed(b.id);
                                             if (mounted) setState(() {});
                                           },
                                         ),
@@ -1403,23 +1385,18 @@ class _SottoHomeState extends State<SottoHome>
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: SliderTheme(
-                                          data:
-                                              SliderTheme.of(context).copyWith(
+                                          data: SliderTheme.of(context).copyWith(
                                             activeTrackColor: kSottoWhite,
-                                            inactiveTrackColor: const Color(
-                                              0x2EFFFFFF,
-                                            ),
+                                            inactiveTrackColor:
+                                                const Color(0x2EFFFFFF),
                                             thumbColor: kSottoWhite,
-                                            overlayColor: const Color(
-                                              0x22FFFFFF,
-                                            ),
+                                            overlayColor:
+                                                const Color(0x22FFFFFF),
                                             trackHeight: 2.5,
                                           ),
                                           child: Slider(
-                                            value: _activeVolume.clamp(
-                                              0.0,
-                                              1.0,
-                                            ),
+                                            value:
+                                                _activeVolume.clamp(0.0, 1.0),
                                             onChanged: _setVolume,
                                           ),
                                         ),
@@ -1542,7 +1519,10 @@ class _SottoHomeState extends State<SottoHome>
                                   label: 'Trending',
                                   onTap: () {
                                     AppHaptics.selection();
-                                    posterPush(context, const TrendingScreen());
+                                    posterPush(
+                                      context,
+                                      const TrendingScreen(),
+                                    );
                                   },
                                 ),
                                 _OptionItem(
@@ -1641,29 +1621,22 @@ class _PrecisionDialPainter extends CustomPainter {
     final orbR = size.width * 0.155;
 
     // 1. Frosted translucent wedge sector between orbR and innerR (~9:00 to ~10:45)
-    final startAngle =
-        math.pi * 0.96 + (playing ? math.sin(phase * 2 * math.pi) * 0.08 : 0.0);
+    final startAngle = math.pi * 0.96 + (playing ? math.sin(phase * 2 * math.pi) * 0.08 : 0.0);
     const sweepAngle = math.pi * 0.31;
     final wedgePath = Path()
-      ..arcTo(
-        Rect.fromCircle(center: c, radius: innerR),
-        startAngle,
-        sweepAngle,
-        false,
-      )
-      ..arcTo(
-        Rect.fromCircle(center: c, radius: orbR),
-        startAngle + sweepAngle,
-        -sweepAngle,
-        false,
-      )
+      ..arcTo(Rect.fromCircle(center: c, radius: innerR), startAngle, sweepAngle, false)
+      ..arcTo(Rect.fromCircle(center: c, radius: orbR), startAngle + sweepAngle, -sweepAngle, false)
       ..close();
 
     final wedgePaint = Paint()
       ..shader = ui.Gradient.radial(
         c + Offset(-innerR * 0.55, -innerR * 0.28),
         innerR * 0.95,
-        const [Color(0xC2ECF2FF), Color(0x78C8D6F0), Color(0x2EFFFFFF)],
+        const [
+          Color(0xC2ECF2FF),
+          Color(0x78C8D6F0),
+          Color(0x2EFFFFFF),
+        ],
         const [0.0, 0.55, 1.0],
       );
     canvas.drawPath(wedgePath, wedgePaint);
@@ -1681,8 +1654,7 @@ class _PrecisionDialPainter extends CustomPainter {
     // 3. Outer 60-tick radial scale + bottom 6 o'clock luminous equalizer spikes
     const tickCount = 60;
     const bottomIdx = 15; // 15/60 * 2pi = pi/2 (6 o'clock)
-    final breathe =
-        playing ? (0.88 + 0.18 * math.sin(phase * 4 * math.pi)) : 1.0;
+    final breathe = playing ? (0.88 + 0.18 * math.sin(phase * 4 * math.pi)) : 1.0;
 
     for (var i = 0; i < tickCount; i++) {
       final angle = (i / tickCount) * 2 * math.pi;
@@ -1699,13 +1671,8 @@ class _PrecisionDialPainter extends CustomPainter {
         // Center 6 o'clock glowing yellow-gold needle
         length = (size.width * 0.145) * breathe;
         strokeW = 2.0;
-        final pOuter =
-            c + Offset(math.cos(angle) * outerR, math.sin(angle) * outerR);
-        final pInner = c +
-            Offset(
-              math.cos(angle) * (outerR - length),
-              math.sin(angle) * (outerR - length),
-            );
+        final pOuter = c + Offset(math.cos(angle) * outerR, math.sin(angle) * outerR);
+        final pInner = c + Offset(math.cos(angle) * (outerR - length), math.sin(angle) * (outerR - length));
         canvas.drawLine(
           pOuter,
           pInner,
@@ -1739,11 +1706,7 @@ class _PrecisionDialPainter extends CustomPainter {
       }
 
       final p1 = c + Offset(math.cos(angle) * outerR, math.sin(angle) * outerR);
-      final p2 = c +
-          Offset(
-            math.cos(angle) * (outerR - length),
-            math.sin(angle) * (outerR - length),
-          );
+      final p2 = c + Offset(math.cos(angle) * (outerR - length), math.sin(angle) * (outerR - length));
       canvas.drawLine(
         p1,
         p2,
@@ -1860,7 +1823,11 @@ class _ConcentricTargetPainter extends CustomPainter {
           ..strokeWidth = 0.85,
       );
     }
-    canvas.drawCircle(c, 3.8, Paint()..color = const Color(0xFFFFFFFF));
+    canvas.drawCircle(
+      c,
+      3.8,
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
   }
 
   @override
@@ -2256,9 +2223,6 @@ class _OptionGrid extends StatelessWidget {
   }
 }
 
-/// Translucent liquid-glass Player sheet: the glowing Player artwork behind
-/// is blurred and shines through the frosted pane, with a crisp specular
-/// top-edge rim (never a flat opaque dark-grey box).
 class _DarkGlassSheet extends StatelessWidget {
   const _DarkGlassSheet({required this.title, required this.child});
   final String title;
@@ -2266,133 +2230,47 @@ class _DarkGlassSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.vertical(
-      top: Radius.circular(32),
-      bottom: Radius.circular(32),
-    );
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
-                blurRadius: 30,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-              child: CustomPaint(
-                foregroundPainter: const _GlassRimPainter(radius: 32),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: radius,
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color.alphaBlend(
-                          Colors.white.withValues(alpha: 0.10),
-                          Colors.black.withValues(alpha: 0.40),
-                        ),
-                        Color.alphaBlend(
-                          Colors.white.withValues(alpha: 0.06),
-                          Colors.black.withValues(alpha: 0.50),
-                        ),
-                      ],
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Center(
-                          child: Container(
-                            width: 38,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: const Color(0x66FFFFFF),
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          title,
-                          style: const TextStyle(
-                            color: kSottoWhite,
-                            fontSize: 16.5,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        child,
-                      ],
-                    ),
-                  ),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+        decoration: BoxDecoration(
+          color: const Color(0xF50C0C10),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: const Color(0x26FFFFFF), width: 0.8),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 3.5,
+                decoration: BoxDecoration(
+                  color: const Color(0x40FFFFFF),
+                  borderRadius: BorderRadius.circular(99),
                 ),
               ),
             ),
-          ),
+            const SizedBox(height: 14),
+            Text(
+              title,
+              style: const TextStyle(
+                color: kSottoWhite,
+                fontSize: 16.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+              ),
+            ),
+            const SizedBox(height: 14),
+            child,
+          ],
         ),
       ),
     );
   }
-}
-
-/// 1px specular rim: bright at the top edge, fading toward the bottom.
-class _GlassRimPainter extends CustomPainter {
-  const _GlassRimPainter({required this.radius});
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(
-      rect.deflate(0.5),
-      Radius.circular(radius - 0.5),
-    );
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          Colors.white.withValues(alpha: 0.34),
-          Colors.white.withValues(alpha: 0.14),
-          Colors.white.withValues(alpha: 0.06),
-        ],
-        stops: const [0.0, 0.45, 1.0],
-      ).createShader(rect);
-    canvas.drawRRect(rrect, paint);
-    // Specular highlight running along the top edge.
-    final top = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..shader = LinearGradient(
-        colors: [
-          Colors.white.withValues(alpha: 0.0),
-          Colors.white.withValues(alpha: 0.55),
-          Colors.white.withValues(alpha: 0.0),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, 2));
-    canvas.drawLine(Offset(radius, 0.8), Offset(size.width - radius, 0.8), top);
-  }
-
-  @override
-  bool shouldRepaint(covariant _GlassRimPainter oldDelegate) =>
-      oldDelegate.radius != radius;
 }
 
 class _SheetActionTile extends StatelessWidget {
@@ -2414,85 +2292,50 @@ class _SheetActionTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: GestureDetector(
         onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.11),
-                    Colors.white.withValues(alpha: 0.05),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xFF16161C),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0x16FFFFFF), width: 0.7),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: kSottoWhite, size: 19),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: kSottoWhite,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: kSottoMuted,
+                        fontSize: 12,
+                      ),
+                    ),
                   ],
                 ),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.14),
-                  width: 0.8,
-                ),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.20),
-                          Colors.white.withValues(alpha: 0.07),
-                        ],
-                      ),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Icon(icon, color: kSottoWhite, size: 18),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: kSottoWhite,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: kSottoMuted,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: kSottoMuted,
-                    size: 18,
-                  ),
-                ],
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: kSottoMuted,
+                size: 18,
               ),
-            ),
+            ],
           ),
         ),
       ),

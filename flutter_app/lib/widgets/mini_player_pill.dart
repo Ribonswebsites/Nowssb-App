@@ -47,9 +47,11 @@ class MiniPlayerPill extends StatelessWidget {
         // The bundled poster files were removed in the asset shrink and
         // wordPosterPath fell back to the Store bag image; draw the word's
         // poster live in Ribon's black stacked-letter styling instead.
+        // The mini player thumbnail shows the playing word in the Store
+        // word-card artwork style (atmospheric photo + glass pocket).
         final art = playingWord == null
             ? session.artwork
-            : _wordPosterArtPath(playingWord);
+            : '$kLivePosterPrefix${posterTextFor(playingWord)}';
         final title = playingWord ?? session.title;
         return Material(
           color: Colors.transparent,
@@ -222,14 +224,4 @@ class _WhiteCircleBtn extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Live-drawn poster path for [word] (black background, bold white stacked
-/// letters), unless a real bundled poster file exists.
-String _wordPosterArtPath(String word) {
-  final p = wordPosterPath(word);
-  if (p.isEmpty || p == kNowssbPoster || p.contains('nowssb-store-mark')) {
-    return '$kLivePosterPrefix${posterTextFor(word)}';
-  }
-  return p;
 }

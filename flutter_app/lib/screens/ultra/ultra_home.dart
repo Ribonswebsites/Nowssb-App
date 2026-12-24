@@ -7,6 +7,8 @@
 /// a real Store photograph and no two cards share one (ultra_art.dart).
 library;
 
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../../data/cart_bag.dart';
@@ -17,7 +19,9 @@ import '../../data/practice_progress.dart';
 import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_origin.dart';
-import '../../data/word_posters.dart';
+import '../../widgets/liquid_glass_store_word_box.dart'
+    show kStoreBoxBackgrounds;
+import '../../widgets/word_poster_art.dart';
 import '../../shell/nav_shell.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
@@ -158,7 +162,7 @@ class _UltraHomeState extends State<UltraHome> {
     final featuredPics = [for (final w in featured) pics.forWord(w.word)];
     final dailyPic = daily == null ? '' : pics.forWord(daily.word);
     final trendPic = store.isEmpty ? '' : pics.forWord(store.first.word);
-    final collectionPics = [for (var i = 0; i < 5; i++) pics.next()];
+    final collectionPics = [for (var i = 0; i < 6; i++) pics.next()];
     final shelf = store.skip(1).take(4).toList();
     final shelfPics = [for (final e in shelf) pics.forWord(e.word)];
 
@@ -224,11 +228,7 @@ class _UltraHomeState extends State<UltraHome> {
                 _TodayCard(
                   title: sessionTitle,
                   words: session,
-                  // The session's first word as its black stacked-letter
-                  // poster, not the Store shopping-bag image.
-                  art: session.isEmpty
-                      ? heroPic
-                      : '$kLivePosterPrefix${posterTextFor(session.first.word)}',
+                  art: heroPic,
                   streak: PracticeProgress.instance.streak,
                   onStart: () => _practise(session, sessionTitle),
                   onOpen: () => _go(1),
@@ -449,85 +449,223 @@ class _TodayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = words.length;
     final mins = (n * 2).clamp(2, 30);
+    final moodWord = words.isEmpty ? title : words.first.word;
+    final mood = storeMoodIndexFor(moodWord);
+    const radius = 28.0;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GestureDetector(
         key: const ValueKey('ultra-today'),
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: _cardBox(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("TODAY'S PRACTICE",
-                            style: uText(11, FontWeight.w700,
-                                color: U.muted, spacing: 1.2)),
-                        const SizedBox(height: 6),
-                        Text(title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: uText(22, FontWeight.w800,
-                                spacing: -0.4, height: 1.1)),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${n} ${n == 1 ? 'word' : 'words'} ready · about ${mins} min'
-                          '${streak > 0 ? ' · ${streak}-day streak' : ''}',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: uText(13, FontWeight.w500,
-                              color: U.muted, height: 1.3),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: SizedBox(width: 78, height: 78, child: UImage(art)),
-                  ),
-                ],
-              ),
-              if (words.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final w in words.take(4))
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: U.chip,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(w.word, style: uText(12.5, FontWeight.w600)),
-                      ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 14),
-              UPillButton(
-                key: const ValueKey('ultra-start-practice'),
-                solid: true,
-                label: 'Start practice',
-                icon: Icons.play_arrow_rounded,
-                light: false,
-                height: 48,
-                expand: true,
-                onTap: onStart,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.16),
+                blurRadius: 22,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: Stack(
+              children: [
+                // Full-bleed warm atmospheric photograph, softly blurred.
+                Positioned.fill(
+                  child: ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                    child: Transform.scale(
+                      scale: 1.08,
+                      child: Image.asset(
+                        kStoreBoxBackgrounds[mood],
+                        fit: BoxFit.cover,
+                        filterQuality: FilterQuality.medium,
+                        errorBuilder: (_, __, ___) =>
+                            const ColoredBox(color: Color(0xFF3A2418)),
+                      ),
+                    ),
+                  ),
+                ),
+                // Dark scrim for crisp white text.
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0x8C0A0706),
+                          Color(0x590A0706),
+                          Color(0x99070504),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("TODAY'S PRACTICE",
+                                    style: uText(11, FontWeight.w700,
+                                        color: const Color(0xD9FFFFFF),
+                                        spacing: 1.4)),
+                                const SizedBox(height: 6),
+                                Text(title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: uText(23, FontWeight.w800,
+                                        color: Colors.white,
+                                        spacing: -0.4,
+                                        height: 1.1)),
+                                const SizedBox(height: 6),
+                                Text(
+                                  '${n} ${n == 1 ? 'word' : 'words'} ready · about ${mins} min'
+                                  '${streak > 0 ? ' · ${streak}-day streak' : ''}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: uText(13, FontWeight.w500,
+                                      color: const Color(0xCCFFFFFF),
+                                      height: 1.3),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          // Store word-card artwork thumbnail.
+                          Container(
+                            width: 80,
+                            height: 80,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                  color: const Color(0x8CFFFFFF), width: 1),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Color(0x4D000000),
+                                    blurRadius: 12,
+                                    offset: Offset(0, 4)),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(19),
+                              child: StoreWordCardArt(
+                                word: moodWord,
+                                moodIndex: (mood + 5) % kStoreBoxBackgrounds.length,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (words.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final w in words.take(4)) _GlassChip(w.word),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 16),
+                      // Crisp white pill CTA with dark text, like the Store
+                      // cards' white Play pill.
+                      Semantics(
+                        button: true,
+                        child: GestureDetector(
+                          key: const ValueKey('ultra-start-practice'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onStart,
+                          child: Container(
+                            height: 50,
+                            width: double.infinity,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(25),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Color(0x33000000),
+                                    blurRadius: 14,
+                                    offset: Offset(0, 6)),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('Start practice',
+                                    style: uText(15.5, FontWeight.w700,
+                                        color: const Color(0xFF111111))),
+                                const SizedBox(width: 6),
+                                const Icon(Icons.play_arrow_rounded,
+                                    size: 22, color: Color(0xFF111111)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Luminous specular rim.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(radius),
+                        border: Border.all(
+                            color: const Color(0x73FFFFFF), width: 1),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Translucent frosted-glass word chip with a thin luminous white rim.
+class _GlassChip extends StatelessWidget {
+  const _GlassChip(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withValues(alpha: 0.30),
+                Colors.white.withValues(alpha: 0.14),
+              ],
+            ),
+            border: Border.all(color: const Color(0xA6FFFFFF), width: 1),
+          ),
+          child: Text(label,
+              style: uText(12.5, FontWeight.w700, color: Colors.white)),
         ),
       ),
     );

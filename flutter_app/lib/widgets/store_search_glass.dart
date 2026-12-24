@@ -17,9 +17,9 @@ class StoreSuggestion {
   final VoidCallback onTap;
 }
 
-/// A word's own artwork: its bundled poster when there is one, otherwise
-/// the poster drawn live in the official black styling with the word in
-/// huge bold white stacked capitals. Never a broken image.
+/// A word's own artwork in the Store word-card style: the word's atmospheric
+/// blurred photograph with fanned mini-cards in a frosted glass pocket.
+/// Never a broken image.
 class StoreWordArtwork extends StatelessWidget {
   const StoreWordArtwork({super.key, required this.word});
 
@@ -52,8 +52,8 @@ class StoreSearchGlassPanel extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 28,
+              color: Colors.black.withValues(alpha: 0.14),
+              blurRadius: 32,
               offset: const Offset(0, 12),
             ),
           ],
@@ -61,7 +61,7 @@ class StoreSearchGlassPanel extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
             child: Container(
               key: const ValueKey('store-search-glass'),
               decoration: BoxDecoration(
@@ -70,13 +70,13 @@ class StoreSearchGlassPanel extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.90),
-                    Colors.white.withValues(alpha: 0.82),
+                    Colors.white.withValues(alpha: 0.42),
+                    Colors.white.withValues(alpha: 0.24),
                   ],
                 ),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.95),
-                  width: 1,
+                  color: Colors.white.withValues(alpha: 0.85),
+                  width: 1.2,
                 ),
               ),
               padding: const EdgeInsets.fromLTRB(12, 12, 8, 8),

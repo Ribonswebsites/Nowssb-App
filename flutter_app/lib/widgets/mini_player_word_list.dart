@@ -165,14 +165,8 @@ class _WordThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final art = wordPosterPath(word);
-    if (isLivePoster(art)) return WordPosterArt(word: livePosterWord(art));
-    if (art.startsWith('http')) {
-      return Image.network(art, fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const SizedBox.shrink());
-    }
-    return Image.asset(art, fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => const SizedBox.shrink());
+    // Store word-card artwork for every word (never the Store bag image).
+    return WordPosterArt(word: word);
   }
 }
 

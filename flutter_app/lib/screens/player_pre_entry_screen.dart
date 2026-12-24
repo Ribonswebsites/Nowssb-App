@@ -183,8 +183,7 @@ class _PlayerPreEntryScreenState extends State<PlayerPreEntryScreen>
   }
 
   int get _dailyGoal =>
-      (widget.dailyGoalOverride ?? PracticeProgress.dailyPracticeGoal)
-          .clamp(1, 20);
+      (widget.dailyGoalOverride ?? PracticeProgress.dailyPracticeGoal).clamp(1, 20);
 
   int get _completedToday =>
       (widget.completedTodayOverride ?? PracticeProgress.instance.todaySessions)
@@ -254,7 +253,7 @@ class _PlayerPreEntryScreenState extends State<PlayerPreEntryScreen>
     final goal = _dailyGoal;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF000000),
+      backgroundColor: const Color(0xFF06080D),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -265,35 +264,47 @@ class _PlayerPreEntryScreenState extends State<PlayerPreEntryScreen>
             ),
           ),
 
-          // 1b. The Player's own prism artwork on pure black, dimmed so the
-          // canvas stays OLED black while the glass card refracts its glow.
+          // 1b. Atmospheric cobalt/amber light backdrop behind the Daily Goal
+          // liquid-glass plane, so the card's BackdropFilter visibly refracts
+          // real glowing contours (strongest around the card, fading at top).
           Positioned.fill(
             child: IgnorePointer(
-              child: Opacity(
-                opacity: 0.62,
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0x66000000), Color(0xFF000000)],
+                  stops: [0.16, 0.30, 0.46],
+                ).createShader(rect),
                 child: Image.asset(
-                  'assets/images/player_home_aura.jpg',
+                  'assets/player_entry/pre_entry_glass_backdrop.jpg',
                   fit: BoxFit.cover,
-                  alignment: const Alignment(0, 0.1),
+                  alignment: const Alignment(0, 0.35),
                   filterQuality: FilterQuality.high,
                 ),
               ),
             ),
           ),
 
-          // 2. Soft top fade so the greeting stays crisp on pure black.
-          const Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: 220,
+          // 2. Soft ambient cobalt radial glow behind the Daily Goal card
+          Positioned(
+            left: -40,
+            right: -40,
+            bottom: -60,
+            height: 460,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xB3000000), Color(0x00000000)],
+                  gradient: RadialGradient(
+                    center: const Alignment(0, 0.25),
+                    radius: 0.92,
+                    colors: [
+                      const Color(0xFF1D62B5).withValues(alpha: 0.22),
+                      const Color(0xFF0E2C56).withValues(alpha: 0.10),
+                      Colors.transparent,
+                    ],
+                    stops: const [0.0, 0.55, 1.0],
                   ),
                 ),
               ),
@@ -332,8 +343,7 @@ class _PlayerPreEntryScreenState extends State<PlayerPreEntryScreen>
                               children: [
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
@@ -477,42 +487,29 @@ class _FocusOrbStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.white.withValues(alpha: 0.09),
-                Colors.white.withValues(alpha: 0.035),
-              ],
-            ),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.16),
-              width: 0.9,
-            ),
-          ),
-          child: Row(
-            children: [
-              for (var i = 0; i < PlayerEntryFocus.values.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: _FrostedFocusOrb(
-                    focus: PlayerEntryFocus.values[i],
-                    selected: selected == PlayerEntryFocus.values[i],
-                    onTap: () => onSelect(PlayerEntryFocus.values[i]),
-                  ),
-                ),
-              ],
-            ],
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0x8C0D1118),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: const Color(0x0EFFFFFF),
+          width: 0.8,
         ),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < PlayerEntryFocus.values.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: _FrostedFocusOrb(
+                focus: PlayerEntryFocus.values[i],
+                selected: selected == PlayerEntryFocus.values[i],
+                onTap: () => onSelect(PlayerEntryFocus.values[i]),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -663,26 +660,25 @@ class _DailyGoalGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(36);
-    return DecoratedBox(
+    final radius = BorderRadius.circular(38);
+    return Container(
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.45),
-            blurRadius: 36,
-            spreadRadius: -6,
-            offset: const Offset(0, 14),
+            color: const Color(0xFF1F6AC2).withValues(alpha: 0.30),
+            blurRadius: 38,
+            spreadRadius: -8,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: radius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
           child: CustomPaint(
-            foregroundPainter: const _LiquidGlassRimPainter(radius: 36),
-            painter: const _LiquidGlassFillPainter(radius: 36),
+            painter: const _CobaltGlassCardPainter(borderRadius: 38),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 18,
@@ -704,19 +700,67 @@ class _DailyGoalGlassCard extends StatelessWidget {
                     ),
                   ),
 
-                  // Glowing progress ring + Player orb, showing done/goal.
+                  // Center Dual-Dial Graphic
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, box) {
-                        final side = math
-                            .min(box.maxWidth * 0.78, box.maxHeight * 0.92)
-                            .clamp(120.0, 250.0);
+                        final maxDialByW = (box.maxWidth - 20) / 1.98;
+                        final maxDialByH = box.maxHeight * 0.86;
+                        final dialSize =
+                            math.min(maxDialByW, maxDialByH).clamp(92.0, 148.0);
                         return Center(
-                          child: _GoalRing(
-                            side: side,
-                            done: done,
-                            goal: goal,
-                            ambient: ambient,
+                          child: AnimatedBuilder(
+                            animation: ambient,
+                            builder: (context, _) {
+                              final w = dialSize * 1.98;
+                              final h = dialSize * 1.12;
+                              final r = dialSize / 2;
+                              final rightCx = w / 2 + r * 0.96;
+                              final coreR = r * 0.56;
+                              // The amber video's ring spans ~76% of its frame.
+                              final videoSide = coreR * 2 / 0.76;
+                              return SizedBox(
+                                width: w,
+                                height: h,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Positioned.fill(
+                                      child: CustomPaint(
+                                        painter: _DailyGoalDualDialPainter(
+                                          done: done,
+                                          goal: goal,
+                                          phase: ambient.value,
+                                          dialDiameter: dialSize,
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      left: rightCx - coreR,
+                                      top: h / 2 - coreR,
+                                      width: coreR * 2,
+                                      height: coreR * 2,
+                                      child: IgnorePointer(
+                                        child: ClipOval(
+                                          child: OverflowBox(
+                                            maxWidth: videoSide,
+                                            maxHeight: videoSide,
+                                            child: SizedBox(
+                                              width: videoSide,
+                                              height: videoSide,
+                                              child: const _LoopingOrbVideo(
+                                                asset:
+                                                    'assets/player_entry/orb_amber_core_loop.mp4',
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
                         );
                       },
@@ -818,16 +862,16 @@ class _CircleGlassActionState extends State<_CircleGlassAction> {
               height: 58,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.16),
-                    Colors.white.withValues(alpha: 0.06),
+                    Color(0xD9121C2C),
+                    Color(0xE60B111C),
                   ],
                 ),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.26),
+                  color: const Color(0x286FA6DF),
                   width: 1.0,
                 ),
                 boxShadow: [
@@ -886,30 +930,27 @@ class _CobaltPrimaryPillButtonState extends State<_CobaltPrimaryPillButton> {
           child: Container(
             height: 60,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(24),
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFFFFFFFF),
-                  Color(0xFFF1F1F4),
+                  Color(0xFF2B6BB0),
+                  Color(0xFF1F538C),
+                  Color(0xFF163D6A),
                 ],
+                stops: [0.0, 0.55, 1.0],
               ),
               border: Border.all(
-                color: const Color(0xFFFFFFFF),
-                width: 1.0,
+                color: const Color(0x886AB3FA),
+                width: 1.15,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  blurRadius: 26,
-                  spreadRadius: -4,
+                  color: const Color(0xFF2574CC).withValues(alpha: 0.44),
+                  blurRadius: 22,
+                  spreadRadius: -2,
                   offset: const Offset(0, 6),
-                ),
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.40),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -919,12 +960,12 @@ class _CobaltPrimaryPillButtonState extends State<_CobaltPrimaryPillButton> {
                 // Subtle luminous glass sheen along top edge
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius: BorderRadius.circular(24),
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.center,
                       colors: [
-                        Colors.white.withValues(alpha: 0.0),
+                        Colors.white.withValues(alpha: 0.22),
                         Colors.transparent,
                       ],
                     ),
@@ -938,9 +979,9 @@ class _CobaltPrimaryPillButtonState extends State<_CobaltPrimaryPillButton> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.dmSans(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0A0A0C),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFFF6F9FF),
                         letterSpacing: 0.1,
                       ),
                     ),
@@ -976,322 +1017,343 @@ class _OledDotGridPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Translucent frosted fill for the Daily Goal liquid-glass card: a faint
-/// white frost over a soft black tint, so the Player prism artwork behind
-/// stays visible through the blur.
-class _LiquidGlassFillPainter extends CustomPainter {
-  const _LiquidGlassFillPainter({required this.radius});
-  final double radius;
+/// Cobalt-blue luminous inner/outer rimmed dark glass card painter.
+class _CobaltGlassCardPainter extends CustomPainter {
+  const _CobaltGlassCardPainter({required this.borderRadius});
+  final double borderRadius;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color.alphaBlend(
-              Colors.white.withValues(alpha: 0.09),
-              Colors.black.withValues(alpha: 0.34),
-            ),
-            Color.alphaBlend(
-              Colors.white.withValues(alpha: 0.04),
-              Colors.black.withValues(alpha: 0.46),
-            ),
-          ],
-        ).createShader(rect),
-    );
-    // Gentle top sheen.
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(borderRadius));
+
+    // 1. Deep dark navy-black glass interior
+    final bgPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0x5C0A1424),
+          Color(0x78070C15),
+          Color(0x5C081222),
+        ],
+        stops: [0.0, 0.52, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, bgPaint);
+
+    // 2. Clipped luminous cobalt-blue inner bezel aura (thick glowing glass edge)
     canvas.save();
     canvas.clipRRect(rrect);
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, size.width, size.height * 0.35),
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.07),
-            Colors.white.withValues(alpha: 0.0),
-          ],
-        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height * 0.35)),
-    );
+
+    final innerGlowPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 22
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18)
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xCC4B9CF2),
+          Color(0x882468B8),
+          Color(0xAA2973C7),
+        ],
+        stops: [0.0, 0.52, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(rrect.deflate(2), innerGlowPaint);
+
+    // Extra soft top-edge cyan-cobalt highlight reflection
+    final topArcPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xBB7BC2FF),
+          Color(0x001E5EA8),
+        ],
+        stops: [0.0, 0.35],
+      ).createShader(rect);
+    canvas.drawRRect(rrect.deflate(1), topArcPaint);
+
     canvas.restore();
+
+    // 3. Crisp outer cobalt glass border stroke
+    final strokePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xCC6BB5FA),
+          Color(0x662768B2),
+          Color(0x88357EC9),
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(rrect.deflate(0.7), strokePaint);
   }
 
   @override
-  bool shouldRepaint(covariant _LiquidGlassFillPainter oldDelegate) =>
-      oldDelegate.radius != radius;
+  bool shouldRepaint(covariant _CobaltGlassCardPainter oldDelegate) =>
+      oldDelegate.borderRadius != borderRadius;
 }
 
-/// 1px specular rim, brightest along the top edge.
-class _LiquidGlassRimPainter extends CustomPainter {
-  const _LiquidGlassRimPainter({required this.radius});
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(
-      rect.deflate(0.6),
-      Radius.circular(radius - 0.6),
-    );
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.42),
-            Colors.white.withValues(alpha: 0.16),
-            Colors.white.withValues(alpha: 0.07),
-          ],
-          stops: const [0.0, 0.4, 1.0],
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _LiquidGlassRimPainter oldDelegate) =>
-      oldDelegate.radius != radius;
-}
-
-/// Player-style tick ring around the glowing listening orb, with the real
-/// daily progress (done / goal) in the middle.
-class _GoalRing extends StatelessWidget {
-  const _GoalRing({
-    required this.side,
+/// Dual-dial progress graphic:
+/// - Left: metallic silver-white conic sweep progress disc with square ticks.
+/// - Right: fine dotted circular orbit ring surrounding a molten-amber rimmed
+///   dark glass core displaying done/goal.
+class _DailyGoalDualDialPainter extends CustomPainter {
+  const _DailyGoalDualDialPainter({
     required this.done,
     required this.goal,
-    required this.ambient,
+    required this.phase,
+    required this.dialDiameter,
   });
 
-  final double side;
   final int done;
   final int goal;
-  final Animation<double> ambient;
-
-  @override
-  Widget build(BuildContext context) {
-    final orbSide = side * 0.66;
-    return Semantics(
-      label: 'Daily goal, $done of $goal practices done today',
-      child: SizedBox(
-        width: side,
-        height: side,
-        child: AnimatedBuilder(
-          animation: ambient,
-          builder: (context, _) => Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _GoalTickRingPainter(
-                    progress: goal <= 0 ? 0 : (done / goal).clamp(0.0, 1.0),
-                    goal: goal,
-                    phase: ambient.value,
-                  ),
-                ),
-              ),
-              // Glowing orb
-              Container(
-                width: orbSide,
-                height: orbSide,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const RadialGradient(
-                    center: Alignment(-0.2, -0.25),
-                    colors: [
-                      Color(0xFF3A2A2E),
-                      Color(0xFF15121A),
-                      Color(0xFF050507),
-                    ],
-                    stops: [0.0, 0.6, 1.0],
-                  ),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    width: 1,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFFF9A5C).withValues(alpha: 0.22),
-                      blurRadius: 34,
-                      spreadRadius: -4,
-                    ),
-                    BoxShadow(
-                      color: const Color(0xFF5C8CFF).withValues(alpha: 0.20),
-                      blurRadius: 40,
-                      spreadRadius: -2,
-                      offset: const Offset(-6, 4),
-                    ),
-                  ],
-                ),
-                child: ClipOval(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        'assets/player/sotto_listening_orb_still.jpg',
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                      ),
-                      const _LoopingOrbVideo(
-                        asset: 'assets/player/sotto_listening_orb_loop.mp4',
-                      ),
-                      // Dark veil keeps the progress readout legible.
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              Colors.black.withValues(alpha: 0.62),
-                              Colors.black.withValues(alpha: 0.30),
-                              Colors.black.withValues(alpha: 0.05),
-                            ],
-                            stops: const [0.0, 0.6, 1.0],
-                          ),
-                        ),
-                      ),
-                      Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '$done/$goal',
-                              key: const ValueKey('pre_entry_goal_count'),
-                              style: GoogleFonts.dmSans(
-                                fontSize: orbSide * 0.26,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                                height: 1.0,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                            SizedBox(height: orbSide * 0.04),
-                            Text(
-                              'today',
-                              style: GoogleFonts.dmSans(
-                                fontSize: math.max(10.0, orbSide * 0.085),
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white.withValues(alpha: 0.62),
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GoalTickRingPainter extends CustomPainter {
-  const _GoalTickRingPainter({
-    required this.progress,
-    required this.goal,
-    required this.phase,
-  });
-
-  final double progress;
-  final int goal;
   final double phase;
+  final double dialDiameter;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final outer = size.shortestSide / 2 - 2;
-    const ticks = 60;
-    final lit = (ticks * progress).round();
-    for (var i = 0; i < ticks; i++) {
-      final a = -math.pi / 2 + (i / ticks) * math.pi * 2;
-      final major = i % 5 == 0;
-      final len = outer * (major ? 0.075 : 0.045);
-      final on = i < lit;
-      final p1 = c + Offset(math.cos(a), math.sin(a)) * (outer - len);
-      final p2 = c + Offset(math.cos(a), math.sin(a)) * outer;
-      canvas.drawLine(
-        p1,
-        p2,
-        Paint()
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = major ? 1.8 : 1.2
-          ..color = on
-              ? Colors.white.withValues(alpha: 0.95)
-              : Colors.white.withValues(alpha: major ? 0.34 : 0.18),
-      );
-    }
-    // Thin progress arc inside the ticks.
-    final arcR = outer * 0.86;
-    final arcRect = Rect.fromCircle(center: c, radius: arcR);
+    final r = dialDiameter / 2;
+    final cy = size.height / 2;
+    final leftCenter = Offset(size.width / 2 - r * 0.96, cy);
+    final rightCenter = Offset(size.width / 2 + r * 0.96, cy);
+
+    // 1. Very faint outer dotted ring around the left disc
+    _drawDottedCircle(
+      canvas,
+      leftCenter,
+      r + 7,
+      dotCount: 56,
+      dotRadius: 0.75,
+      color: const Color(0x22A8BBD4),
+    );
+
+    // 2. Left metallic silver-white conic sweep disc
+    final leftRect = Rect.fromCircle(center: leftCenter, radius: r);
+    final rawRatio = goal > 0 ? (done / goal).clamp(0.0, 1.0) : 0.0;
+    final visualProgress = rawRatio == 0 ? 0.18 : rawRatio.clamp(0.18, 1.0);
+
+    canvas.save();
+    canvas.clipPath(Path()..addOval(leftRect));
+
+    canvas.drawCircle(leftCenter, r, Paint()..color = const Color(0xFF151920));
+
+    const sweepStart = 0.18;
+    final metallicPaint = Paint()
+      ..shader = SweepGradient(
+        startAngle: 0,
+        endAngle: math.pi * 2,
+        transform: const GradientRotation(sweepStart),
+        colors: const [
+          Color(0xFFFFFFFF),
+          Color(0xFFE7EBF0),
+          Color(0xFFB5BDC8),
+          Color(0xFF6B7380),
+          Color(0xFF2B303A),
+          Color(0xFF0C0F14),
+          Color(0xFF0A0D12),
+        ],
+        stops: [
+          0.0,
+          (visualProgress * 0.38).clamp(0.08, 0.42),
+          (visualProgress * 0.75).clamp(0.18, 0.72),
+          (visualProgress * 1.05).clamp(0.30, 0.86),
+          (visualProgress * 1.30).clamp(0.45, 0.94),
+          0.96,
+          1.0,
+        ],
+      ).createShader(leftRect);
+    canvas.drawCircle(leftCenter, r, metallicPaint);
+
+    final seamEnd = Offset(
+      leftCenter.dx + math.cos(sweepStart) * r,
+      leftCenter.dy + math.sin(sweepStart) * r,
+    );
+    canvas.drawLine(
+      leftCenter,
+      seamEnd,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.55)
+        ..strokeWidth = 0.9,
+    );
+
     canvas.drawCircle(
-      c,
-      arcR,
+      leftCenter,
+      r - 0.5,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = Colors.white.withValues(alpha: 0.10),
+        ..strokeWidth = 1.0
+        ..color = Colors.white.withValues(alpha: 0.14),
     );
-    if (progress > 0) {
-      canvas.drawArc(
-        arcRect,
-        -math.pi / 2,
-        math.pi * 2 * progress,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = 2.4
-          ..shader = SweepGradient(
-            startAngle: -math.pi / 2,
-            endAngle: math.pi * 1.5,
-            colors: const [
-              Color(0xFF8FB8FF),
-              Color(0xFFFFD2A8),
-              Color(0xFFFFFFFF),
-            ],
-            transform: const GradientRotation(-math.pi / 2),
-          ).createShader(arcRect),
-      );
-    }
-    // Goal segment markers.
-    final segs = goal.clamp(1, 12);
-    for (var k = 0; k < segs; k++) {
-      final a = -math.pi / 2 + (k / segs) * math.pi * 2;
-      final p = c + Offset(math.cos(a), math.sin(a)) * arcR;
+    canvas.restore();
+
+    // 3. Right dotted circular orbit ring
+    _drawDottedCircle(
+      canvas,
+      rightCenter,
+      r,
+      dotCount: 68,
+      dotRadius: 1.05,
+      color: const Color(0x8CC4D2E6),
+    );
+    _drawDottedCircle(
+      canvas,
+      rightCenter,
+      r + 7,
+      dotCount: 56,
+      dotRadius: 0.75,
+      color: const Color(0x22A8BBD4),
+    );
+
+    // 4. Right inner dark glass core with molten-amber fiery rim glow
+    final coreR = r * 0.56;
+    final coreRect = Rect.fromCircle(center: rightCenter, radius: coreR);
+    final pulse = 0.92 + 0.08 * math.sin(phase * math.pi * 2);
+
+    canvas.drawCircle(
+      rightCenter,
+      coreR + 3,
+      Paint()
+        ..color = const Color(0xFFEA7428).withValues(alpha: 0.24 * pulse)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    );
+
+    canvas.drawCircle(
+      rightCenter,
+      coreR,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [
+            Color(0xFF141822),
+            Color(0xFF0A0D13),
+          ],
+        ).createShader(coreRect),
+    );
+
+    canvas.save();
+    canvas.clipPath(Path()..addOval(coreRect.inflate(6)));
+
+    final fireRimPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.2
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.5)
+      ..shader = SweepGradient(
+        transform: GradientRotation(phase * 0.35),
+        colors: const [
+          Color(0xFFFFD8A6),
+          Color(0xFFFF8833),
+          Color(0x33B04512),
+          Color(0xFFFF9840),
+          Color(0xFFFFE6C2),
+          Color(0x44A03D10),
+          Color(0xFFFF7A26),
+          Color(0xFFFFD8A6),
+        ],
+        stops: const [0.0, 0.14, 0.30, 0.48, 0.58, 0.74, 0.88, 1.0],
+      ).createShader(coreRect);
+    canvas.drawCircle(rightCenter, coreR - 1.5, fireRimPaint);
+
+    final hotArc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFFFEED6).withValues(alpha: 0.88 * pulse)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2);
+    canvas.drawArc(
+      Rect.fromCircle(center: rightCenter, radius: coreR - 1.2),
+      2.35,
+      1.15,
+      false,
+      hotArc,
+    );
+    canvas.drawArc(
+      Rect.fromCircle(center: rightCenter, radius: coreR - 1.2),
+      -0.35,
+      1.15,
+      false,
+      hotArc,
+    );
+
+    canvas.restore();
+
+    canvas.drawCircle(
+      rightCenter,
+      coreR,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.9
+        ..color = const Color(0x66FFBA78),
+    );
+
+    final label = '$done/$goal';
+    final tp = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: GoogleFonts.dmSans(
+          fontSize: (coreR * 0.56).clamp(17.0, 24.0),
+          fontWeight: FontWeight.w400,
+          color: const Color(0xFFF8FAFF),
+          letterSpacing: 1.0,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(
+      canvas,
+      Offset(rightCenter.dx - tp.width / 2, rightCenter.dy - tp.height / 2),
+    );
+
+    // 5. Three crisp tiny white square endpoint ticks
+    _drawSquareTick(canvas, Offset(leftCenter.dx - r, cy));
+    _drawSquareTick(canvas, Offset(size.width / 2, cy));
+    _drawSquareTick(canvas, Offset(rightCenter.dx + r, cy));
+  }
+
+  void _drawDottedCircle(
+    Canvas canvas,
+    Offset center,
+    double radius, {
+    required int dotCount,
+    required double dotRadius,
+    required Color color,
+  }) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    for (var i = 0; i < dotCount; i++) {
+      final a = (i / dotCount) * math.pi * 2;
       canvas.drawCircle(
+        Offset(center.dx + math.cos(a) * radius, center.dy + math.sin(a) * radius),
+        dotRadius,
         p,
-        2.2,
-        Paint()..color = Colors.black.withValues(alpha: 0.85),
-      );
-      canvas.drawCircle(
-        p,
-        1.4,
-        Paint()..color = Colors.white.withValues(alpha: 0.7),
       );
     }
   }
 
+  void _drawSquareTick(Canvas canvas, Offset center) {
+    const s = 5.4;
+    final rect = Rect.fromCenter(center: center, width: s, height: s);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(1.0)),
+      Paint()..color = Colors.white,
+    );
+  }
+
   @override
-  bool shouldRepaint(covariant _GoalTickRingPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
+  bool shouldRepaint(covariant _DailyGoalDualDialPainter oldDelegate) =>
+      oldDelegate.done != done ||
       oldDelegate.goal != goal ||
-      oldDelegate.phase != phase;
+      oldDelegate.phase != phase ||
+      oldDelegate.dialDiameter != dialDiameter;
 }
 
+/// Crisp thin-stroke calendar icon matching DYCp1ScDMvB slide 9 bottom-left button.
 class _CalendarIconPainter extends CustomPainter {
   const _CalendarIconPainter();
 
@@ -1311,12 +1373,9 @@ class _CalendarIconPainter extends CustomPainter {
       const Radius.circular(3.5),
     );
     canvas.drawRRect(body, stroke);
-    canvas.drawLine(
-        Offset(w * 0.34, h * 0.12), Offset(w * 0.34, h * 0.27), stroke);
-    canvas.drawLine(
-        Offset(w * 0.66, h * 0.12), Offset(w * 0.66, h * 0.27), stroke);
-    canvas.drawLine(
-        Offset(w * 0.14, h * 0.42), Offset(w * 0.86, h * 0.42), stroke);
+    canvas.drawLine(Offset(w * 0.34, h * 0.12), Offset(w * 0.34, h * 0.27), stroke);
+    canvas.drawLine(Offset(w * 0.66, h * 0.12), Offset(w * 0.66, h * 0.27), stroke);
+    canvas.drawLine(Offset(w * 0.14, h * 0.42), Offset(w * 0.86, h * 0.42), stroke);
     final dot = Paint()..color = const Color(0xE6F4F7FC);
     canvas.drawCircle(Offset(w * 0.36, h * 0.58), 1.1, dot);
     canvas.drawCircle(Offset(w * 0.52, h * 0.58), 1.1, dot);
