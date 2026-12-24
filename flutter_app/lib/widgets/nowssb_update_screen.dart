@@ -14,16 +14,15 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../app_update.dart';
-import 'nowssb_logo.dart';
 
-const Color kUpdateCanvas = Color(0xFF06080D);
+const Color kUpdateCanvas = Color(0xFF0B0B0C);
 const Color _kInk = Color(0xFFF4F5F7);
 const Color _kMuted = Color(0xFF9A9DA6);
 const Color _kFaint = Color(0xFF6E727C);
 const Color _kCobaltRim = Color(0xFF3D86D6);
 const Color _kCobaltDeep = Color(0xFF143A6B);
-const Color _kPillTop = Color(0xFF2A66A8);
-const Color _kPillBottom = Color(0xFF184273);
+const Color _kPillTop = Color(0xFF1E4E7E);
+const Color _kPillBottom = Color(0xFF1B4A78);
 
 TextStyle _sans(
   double size, {
@@ -250,15 +249,6 @@ class _DotGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = kUpdateCanvas);
-    // Soft cobalt bloom rising from the bottom, like the reference's lower glow.
-    final bloom = Paint()
-      ..shader = ui.Gradient.radial(
-        Offset(size.width * 0.5, size.height * 1.02),
-        size.width * 0.9,
-        [const Color(0xFF12305A).withValues(alpha: 0.38), const Color(0x0012305A)],
-      );
-    canvas.drawRect(Offset.zero & size, bloom);
-
     const step = 13.0;
     final dot = Paint()..color = Colors.white.withValues(alpha: 0.055);
     for (var y = step / 2; y < size.height; y += step) {
@@ -407,9 +397,7 @@ class _Header extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              NowssBLogo(height: compact ? 18 : 21, color: Colors.white),
               if (!requiredUpdate) ...[
-                const SizedBox(width: 12),
                 Semantics(
                   button: true,
                   label: 'Close',
@@ -556,10 +544,10 @@ class _GlassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
           BoxShadow(
-            color: _kCobaltRim.withValues(alpha: 0.22),
-            blurRadius: 34,
-            spreadRadius: -6,
-            offset: const Offset(0, -4),
+            color: const Color(0xFF1E5AA8).withValues(alpha: 0.16),
+            blurRadius: 26,
+            spreadRadius: -8,
+            offset: const Offset(0, -2),
           ),
         ],
       ),
@@ -572,13 +560,13 @@ class _GlassCard extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(radius),
-                gradient: LinearGradient(
+                gradient: const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF0B1422).withValues(alpha: 0.90),
-                    const Color(0xFF070B12).withValues(alpha: 0.94),
-                    const Color(0xFF06090F).withValues(alpha: 0.96),
+                    Color(0xFF070A10),
+                    Color(0xFF060A10),
+                    Color(0xFF06090E),
                   ],
                 ),
               ),
@@ -604,72 +592,77 @@ class _CardRimPainter extends CustomPainter {
 
   final double radius;
 
+  /// Inner perimeter bloom: cobalt near the border, fading to nothing within
+  /// about [depth] pixels, so the card body stays jet black.
+  void _innerBloom(Canvas canvas, Size size, RRect rrect, double depth, double alpha, double blur) {
+    canvas.save();
+    canvas.clipRRect(rrect);
+    final outer = Path()..addRect((Offset.zero & size).inflate(depth * 2));
+    final inset = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(depth),
+      Radius.circular(math.max(2.0, radius - depth)),
+    );
+    final ring = Path.combine(PathOperation.difference, outer, Path()..addRRect(inset));
+    canvas.drawPath(
+      ring,
+      Paint()
+        ..color = const Color(0xFF1E5AA8).withValues(alpha: alpha)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
+    );
+    canvas.restore();
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final rrect = RRect.fromRectAndRadius(rect.deflate(0.8), Radius.circular(radius));
 
-    // Inner cobalt wash hugging the rim, strongest along the top edge.
+    _innerBloom(canvas, size, rrect, 26, 0.42, 14);
+    _innerBloom(canvas, size, rrect, 8, 0.55, 5);
+
+    // Slightly stronger bloom at the top-left corner, like the reference.
     canvas.save();
     canvas.clipRRect(rrect);
-    final wash = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset(size.width * 0.5, 0),
-        Offset(size.width * 0.5, size.height * 0.42),
-        [_kCobaltRim.withValues(alpha: 0.30), const Color(0x002A6EB8)],
-      );
-    canvas.drawRect(rect, wash);
-    final sideL = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset.zero,
-        Offset(size.width * 0.18, 0),
-        [_kCobaltDeep.withValues(alpha: 0.55), const Color(0x00143A6B)],
-      );
-    canvas.drawRect(rect, sideL);
-    final sideR = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset(size.width, 0),
-        Offset(size.width * 0.82, 0),
-        [_kCobaltDeep.withValues(alpha: 0.55), const Color(0x00143A6B)],
-      );
-    canvas.drawRect(rect, sideR);
-    final bottomGlow = Paint()
-      ..shader = ui.Gradient.radial(
-        Offset(size.width * 0.5, size.height * 1.02),
-        size.width * 0.7,
-        [const Color(0xFF1D4F8C).withValues(alpha: 0.32), const Color(0x001D4F8C)],
-      );
-    canvas.drawRect(rect, bottomGlow);
+    canvas.drawCircle(
+      Offset(radius * 0.6, radius * 0.4),
+      radius * 2.2,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          Offset(radius * 0.6, radius * 0.4),
+          radius * 2.2,
+          [const Color(0xFF2A6EB8).withValues(alpha: 0.34), const Color(0x002A6EB8)],
+        ),
+    );
     canvas.restore();
 
-    // Glowing rim stroke.
-    final glow = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
-      ..shader = ui.Gradient.linear(
-        Offset(size.width * 0.2, 0),
-        Offset(size.width * 0.6, size.height),
-        [_kCobaltRim.withValues(alpha: 0.75), _kCobaltDeep.withValues(alpha: 0.35), _kCobaltRim.withValues(alpha: 0.45)],
-        const [0, 0.55, 1],
-      )
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-    canvas.drawRRect(rrect, glow);
+    // Outer glow hugging the rim.
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.5
+        ..color = const Color(0xFF2A6EB8).withValues(alpha: 0.42)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    );
 
-    final rim = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..shader = ui.Gradient.linear(
-        Offset(size.width * 0.15, 0),
-        Offset(size.width * 0.7, size.height),
-        [
-          const Color(0xFF6FB0F0).withValues(alpha: 0.95),
-          _kCobaltRim.withValues(alpha: 0.75),
-          _kCobaltDeep.withValues(alpha: 0.7),
-          const Color(0xFF3E7FC4).withValues(alpha: 0.8),
-        ],
-        const [0, 0.3, 0.7, 1],
-      );
-    canvas.drawRRect(rrect, rim);
+    // Crisp rim line, brightest on the top and left edges.
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..shader = ui.Gradient.linear(
+          rect.topLeft,
+          rect.bottomRight,
+          [
+            const Color(0xFF5C9BE0).withValues(alpha: 0.95),
+            const Color(0xFF2A6EB8).withValues(alpha: 0.85),
+            const Color(0xFF1E4F8C).withValues(alpha: 0.75),
+            const Color(0xFF2F6FB0).withValues(alpha: 0.85),
+          ],
+          const [0, 0.35, 0.7, 1],
+        ),
+    );
   }
 
   @override
@@ -870,62 +863,61 @@ class _DualDialPainter extends CustomPainter {
 
   void _paintSweepDial(Canvas canvas, Offset c, double r) {
     final rect = Rect.fromCircle(center: c, radius: r);
-    // Base metallic disc.
+    final s = sweep.clamp(0.0, 1.0);
+    // The razor seam sits at the leading edge of the sweep. At the idle
+    // "ready" half sweep it lies at 3 o'clock, matching the reference.
+    final seam = s >= 0.999 ? 0.0 : s * 2 * math.pi - math.pi;
+
+    // True 360° conic sweep: luminous brushed silver just after the seam,
+    // easing through steel grey and ending in dark charcoal just before it.
     canvas.drawCircle(
       c,
       r,
       Paint()
-        ..shader = ui.Gradient.linear(
-          rect.topLeft,
-          rect.bottomRight,
-          const [Color(0xFF8E9096), Color(0xFF5E6066), Color(0xFF7A7C82)],
-          const [0, 0.55, 1],
+        ..shader = ui.Gradient.sweep(
+          c,
+          const [
+            Color(0xFFF1F1F2),
+            Color(0xFFE8E8EA),
+            Color(0xFFD6D7D9),
+            Color(0xFFB8B9BD),
+            Color(0xFF96979C),
+            Color(0xFF707176),
+            Color(0xFF56575C),
+            Color(0xFF3E3F44),
+            Color(0xFF34353A),
+          ],
+          const [0.0, 0.10, 0.25, 0.40, 0.55, 0.70, 0.84, 0.955, 1.0],
+          TileMode.clamp,
+          seam,
+          seam + 2 * math.pi,
         ),
     );
-    // Soft top-left sheen on the unfilled part.
+
+    // Brushed metallic sheen, soft and off-centre.
+    canvas.save();
+    canvas.clipPath(Path()..addOval(rect));
     canvas.drawCircle(
       c,
       r,
       Paint()
         ..shader = ui.Gradient.radial(
-          c + Offset(-r * 0.35, -r * 0.45),
-          r * 1.1,
-          [Colors.white.withValues(alpha: 0.16), Colors.white.withValues(alpha: 0)],
+          c + Offset(-r * 0.35, r * 0.45),
+          r * 1.0,
+          [Colors.white.withValues(alpha: 0.14), Colors.white.withValues(alpha: 0)],
         ),
     );
 
-    final s = sweep.clamp(0.0, 1.0);
-    if (s > 0.001) {
-      canvas.save();
-      canvas.clipPath(Path()..addOval(rect));
-      // Bright silver sector starting at 3 o'clock, sweeping clockwise.
-      final wedge = Path()
-        ..moveTo(c.dx, c.dy)
-        ..arcTo(rect.inflate(2), 0, s * 2 * math.pi - (s >= 0.999 ? 0.0001 : 0), false)
-        ..close();
-      final path = s >= 0.999 ? (Path()..addOval(rect)) : wedge;
-      canvas.drawPath(
-        path,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            Offset(c.dx - r, c.dy - r * 0.2),
-            Offset(c.dx + r * 0.6, c.dy + r),
-            const [Color(0xFFF4F4F5), Color(0xFFD9DADD), Color(0xFFBFC1C6)],
-            const [0, 0.6, 1],
-          ),
-      );
-      // Brushed highlight across the silver sector.
-      canvas.drawPath(
-        path,
-        Paint()
-          ..shader = ui.Gradient.radial(
-            c + Offset(-r * 0.2, r * 0.55),
-            r * 0.9,
-            [Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0)],
-          ),
-      );
-      canvas.restore();
-    }
+    // Crisp seam line from the centre to the edge.
+    final edge = c + Offset(math.cos(seam) * r, math.sin(seam) * r);
+    canvas.drawLine(
+      c,
+      edge,
+      Paint()
+        ..color = const Color(0xFF26272B).withValues(alpha: 0.55)
+        ..strokeWidth = 0.8,
+    );
+    canvas.restore();
 
     // Thin rim.
     canvas.drawCircle(
@@ -1041,7 +1033,7 @@ class _DualDialPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: core,
-        style: _sans(coreR * (core.length > 3 ? 0.50 : 0.62), weight: FontWeight.w400, letterSpacing: 0.2),
+        style: _sans(coreR * (core.length > 3 ? 0.50 : 0.64), weight: FontWeight.w300, letterSpacing: 0.2),
       ),
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: coreR * 1.8);
@@ -1182,15 +1174,12 @@ class _GlassIconButton extends StatelessWidget {
           height: 58,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(19),
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.09),
-                Colors.white.withValues(alpha: 0.035),
-              ],
+              colors: [Color(0xFF141A24), Color(0xFF0E131B)],
             ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
           ),
           child: Icon(icon, size: 23, color: const Color(0xFFE3E5EA)),
         ),
@@ -1238,7 +1227,7 @@ class _PillButton extends StatelessWidget {
                     end: Alignment.bottomRight,
                     colors: busy
                         ? [const Color(0xFF1B3D66), const Color(0xFF122A48)]
-                        : const [_kPillTop, Color(0xFF1F5289), _kPillBottom],
+                        : const [_kPillTop, Color(0xFF1C4C7B), _kPillBottom],
                   ),
                 ),
                 child: Center(
@@ -1280,7 +1269,7 @@ class _PillSheenPainter extends CustomPainter {
         ..shader = ui.Gradient.radial(
           Offset(size.width * 0.25, -size.height * 0.2),
           size.width * 0.7,
-          [Colors.white.withValues(alpha: 0.20), Colors.white.withValues(alpha: 0)],
+          [const Color(0xFF4E8FD0).withValues(alpha: 0.34), const Color(0x004E8FD0)],
         ),
     );
     // Deeper lower edge.
