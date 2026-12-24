@@ -13,6 +13,7 @@ import '../../shell/nav_shell.dart' show NavClearance;
 import '../fashion_v2/home_trending_v2.dart' show t2PriceLabel;
 import '../store/cart_pages.dart';
 import '../store/product_detail.dart' show openAtelierWord;
+import '../../widgets/liquid_glass_store_word_box.dart';
 import 'sotto_kit.dart';
 
 class SottoStore extends StatelessWidget {
@@ -56,11 +57,11 @@ class SottoStore extends StatelessWidget {
                       MaterialPageRoute<void>(builder: (_) => const CartPage()),
                     );
                   },
-                  child: LiquidGlassSurface(
+                  child: const LiquidGlassSurface(
                     radius: 999,
                     blur: 24,
-                    tint: const Color(0x8814161D),
-                    child: const SizedBox(
+                    tint: Color(0x8814161D),
+                    child: SizedBox(
                       width: 42,
                       height: 42,
                       child: Icon(
@@ -134,10 +135,35 @@ class SottoStore extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            for (final item in items.take(20)) ...[
-              _SottoStoreItemCard(item: item),
-              const SizedBox(height: 12),
-            ],
+            LiquidGlassStoreStage(
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 18),
+              borderRadius: 30,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final cols = constraints.maxWidth >= 900
+                      ? 4
+                      : constraints.maxWidth >= 580
+                          ? 3
+                          : 2;
+                  final shown = items.take(20).toList();
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: shown.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: cols,
+                      mainAxisSpacing: 14,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 0.65,
+                    ),
+                    itemBuilder: (_, i) => _SottoStoreItemCard(
+                      item: shown[i],
+                      variantIndex: i,
+                    ),
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -146,8 +172,9 @@ class SottoStore extends StatelessWidget {
 }
 
 class _SottoStoreItemCard extends StatelessWidget {
-  const _SottoStoreItemCard({required this.item});
+  const _SottoStoreItemCard({required this.item, this.variantIndex = 0});
   final RmWordEntry item;
+  final int variantIndex;
 
   void _open(BuildContext context) {
     openAtelierWord(
@@ -164,77 +191,14 @@ class _SottoStoreItemCard extends StatelessWidget {
     final id = 'word:${item.word.toLowerCase()}';
     final price = t2PriceLabel(id);
     final owned = Entitlements.instance.ownsOrIncluded(id);
-    return GestureDetector(
-      onTap: () {
-        AppHaptics.selection();
-        _open(context);
-      },
-      child: LiquidGlassSurface(
-        radius: 24,
-        blur: 24,
-        elevated: false,
-        tint: const Color(0x6613161E),
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.asset(
-                'assets/store/nowssb-store-mark.png',
-                width: 52,
-                height: 52,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.word,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: kSottoWhite,
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    price,
-                    style: const TextStyle(
-                      color: kSottoAmber,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            LiquidGlassSurface(
-              radius: 999,
-              blur: 18,
-              elevated: false,
-              tint: owned ? const Color(0x28FFFFFF) : const Color(0x44FF8A3D),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 9,
-              ),
-              child: Text(
-                owned ? 'Open' : 'Buy now',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return LiquidGlassStoreWordBox(
+      word: item.word,
+      root: item.root,
+      subtitle: owned ? '3 stages · Owned' : '3 stages · $price',
+      variantIndex: variantIndex,
+      owned: owned,
+      onTap: () => _open(context),
+      onActionTap: () => _open(context),
     );
   }
 }

@@ -23,6 +23,7 @@ import '../store/product_detail.dart';
 import '../store/store_actions.dart';
 import '../word_detail.dart';
 import 'ultra_art.dart';
+import '../../widgets/liquid_glass_store_word_box.dart';
 import 'ultra_kit.dart';
 
 
@@ -584,16 +585,28 @@ class _UltraStoreState extends State<UltraStore> {
                 ),
                 if (_q.isEmpty && _filter == 'All' && all.isNotEmpty) ...[
                   const USectionHead('Featured'),
-                  SizedBox(
-                    height: 236,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: all.length.clamp(0, 8),
-                      separatorBuilder: (_, __) => const SizedBox(width: 12),
-                      itemBuilder: (_, i) => SizedBox(
-                        width: 214,
-                        child: _StoreFeatureCard(entry: all[i], pic: featurePics[i], onOpen: () => _open(all[i])),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: LiquidGlassStoreStage(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      borderRadius: 28,
+                      child: SizedBox(
+                        height: 248,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          itemCount: all.length.clamp(0, 8),
+                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          itemBuilder: (_, i) => SizedBox(
+                            width: 162,
+                            child: _StoreGridCard(
+                              entry: all[i],
+                              pic: featurePics[i],
+                              variantIndex: i,
+                              onOpen: () => _open(all[i]),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -622,25 +635,40 @@ class _UltraStoreState extends State<UltraStore> {
                   ),
                 ),
                 USectionHead(shown.isEmpty ? 'Nothing here yet' : 'All words'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: shown.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 0.72,
-                    ),
-                    itemBuilder: (_, i) => _StoreGridCard(
-                      entry: shown[i],
-                      pic: gridPics[i],
-                      onOpen: () => _open(shown[i]),
+                if (shown.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: LiquidGlassStoreStage(
+                      padding: const EdgeInsets.fromLTRB(12, 16, 12, 18),
+                      borderRadius: 30,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final cols = constraints.maxWidth >= 900
+                              ? 4
+                              : constraints.maxWidth >= 580
+                                  ? 3
+                                  : 2;
+                          return GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: shown.length,
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: cols,
+                              mainAxisSpacing: 14,
+                              crossAxisSpacing: 10,
+                              childAspectRatio: 0.64,
+                            ),
+                            itemBuilder: (_, i) => _StoreGridCard(
+                              entry: shown[i],
+                              pic: gridPics[i],
+                              variantIndex: i,
+                              onOpen: () => _open(shown[i]),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ),
                 const UNavGap(),
               ],
             );
@@ -651,47 +679,18 @@ class _UltraStoreState extends State<UltraStore> {
   }
 }
 
-class _StoreFeatureCard extends StatelessWidget {
-  const _StoreFeatureCard({required this.entry, required this.pic, required this.onOpen});
-  final RmWordEntry entry;
-  final String pic;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final id = 'word:${entry.word.toLowerCase()}';
-    final price = StorePrices.instance.priceFor(id);
-    final owned = Entitlements.instance.ownsOrIncluded(id, price: price);
-    final inCart = CartBag.instance.inCart(id);
-    final item = wordBagItem(name: entry.word, root: entry.root, img: pic, price: price);
-    return UFeatureCard(
-      image: pic,
-      title: entry.word,
-      subtitle: entry.root,
-      stats: [
-        (Icons.sell_outlined, _priceLabel(id)),
-        if (entry.root.isNotEmpty) (Icons.public_rounded, entry.root),
-      ],
-      primaryLabel: owned ? 'Open' : 'Buy now',
-      onPrimary: owned
-          ? onOpen
-          : () => storeBuyNow(context, item),
-      secondaryLabel: owned ? 'Practise' : (inCart ? 'In Cart' : 'Add to Cart'),
-      onSecondary: owned
-          ? onOpen
-          : inCart
-              ? () => _push(context, const CartPage())
-              : () => storeAddToCart(context, item),
-      onTap: onOpen,
-    );
-  }
-}
-
 class _StoreGridCard extends StatelessWidget {
-  const _StoreGridCard({required this.entry, required this.pic, required this.onOpen});
+  const _StoreGridCard({
+    required this.entry,
+    required this.pic,
+    required this.onOpen,
+    this.variantIndex = 0,
+  });
+
   final RmWordEntry entry;
   final String pic;
   final VoidCallback onOpen;
+  final int variantIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -699,56 +698,36 @@ class _StoreGridCard extends StatelessWidget {
     final price = StorePrices.instance.priceFor(id);
     final owned = Entitlements.instance.ownsOrIncluded(id, price: price);
     final inCart = CartBag.instance.inCart(id);
-    final item = wordBagItem(name: entry.word, root: entry.root, img: pic, price: price);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: UFeatureCard(
-            image: pic,
-            radius: 22,
-            stats: [(Icons.sell_outlined, _priceLabel(id))],
-            onTap: onOpen,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(entry.word,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: uText(14.5, FontWeight.w700)),
-        Text(entry.root,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: uText(12, FontWeight.w500, color: U.muted)),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: _SmallBtn(
-                label: owned ? 'Open' : 'Buy now',
-                filled: true,
-                onTap: owned ? onOpen : () => storeBuyNow(context, item),
-              ),
-            ),
-            if (!owned) ...[
-              const SizedBox(width: 6),
-              Expanded(
-                child: _SmallBtn(
-                  label: inCart ? 'In Cart' : 'Add to Cart',
-                  filled: false,
-                  onTap: inCart
-                      ? () => _push(context, const CartPage())
-                      : () => storeAddToCart(context, item),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ],
+    final target = entry.word.trim().toLowerCase();
+    Word? libWord;
+    for (final w in ContentStore.instance.library) {
+      if (w.word.trim().toLowerCase() == target) {
+        libWord = w;
+        break;
+      }
+    }
+    final stages = (libWord != null && libWord.stages.isNotEmpty)
+        ? libWord.stages.length
+        : 3;
+    final status = owned
+        ? (price <= 0 ? 'Included' : 'Owned')
+        : inCart
+            ? 'In Cart'
+            : _priceLabel(id);
+    final subtitle = '$stages stages · $status';
+    return LiquidGlassStoreWordBox(
+      word: entry.word,
+      root: entry.root,
+      subtitle: subtitle,
+      stageCount: stages,
+      variantIndex: variantIndex,
+      owned: owned,
+      inCart: inCart,
+      onTap: onOpen,
+      onActionTap: onOpen,
     );
   }
 }
-
 class _SmallBtn extends StatelessWidget {
   const _SmallBtn({required this.label, required this.filled, required this.onTap});
   final String label;
