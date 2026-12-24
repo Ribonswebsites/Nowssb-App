@@ -239,7 +239,7 @@ void main() {
     expect(find.byIcon(Icons.mic_rounded), findsNothing);
     expect(find.descendant(of: orb, matching: find.byType(ClipOval)), findsOneWidget);
     final film = t.widget<NwsbVideo>(find.descendant(of: orb, matching: find.byType(NwsbVideo)));
-    expect(film.asset, 'assets/video/practice-orb.mp4');
+    expect(film.asset, 'assets/player/sotto_listening_orb_loop.mp4');
     expect(film.loop, isTrue);
     expect(find.text('Say it now. It stops by itself.'), findsOneWidget);
     // Listening: Stop only (Nov 30 — no Replay into an open mic).

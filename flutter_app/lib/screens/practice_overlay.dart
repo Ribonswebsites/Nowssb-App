@@ -72,7 +72,10 @@ enum PracticeSheetPhase { idle, countdown, opening, listening, scoring, replayin
 bool motionHeld(BuildContext context) =>
     !Settings.instance.fashionPlus || (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
 
-const _practiceOrbClip = 'assets/video/practice-orb.mp4';
+// The listening orb loop that survived the Dec 24 asset shrink (same orb as
+// the old assets/video/practice-orb.mp4, which was deleted with assets/video).
+const _practiceOrbClip = 'assets/player/sotto_listening_orb_loop.mp4';
+const _practiceOrbStill = 'assets/player/sotto_listening_orb_still.jpg';
 const _storeMark = 'assets/store/nowssb-store-mark.png';
 
 /// Compact microphone used in the Now Playing dock.
@@ -2033,6 +2036,7 @@ class _OrbFilm extends StatelessWidget {
               scale: 1.04,
               child: const NwsbVideo(
                 asset: _practiceOrbClip,
+                poster: _practiceOrbStill,
                 fit: BoxFit.cover,
                 priority: ClipPriority.feature,
                 loop: true,

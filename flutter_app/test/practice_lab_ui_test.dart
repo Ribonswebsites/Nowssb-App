@@ -61,5 +61,5 @@ void main() {
   });
 }
 
-const _practiceOrbClipLiteral = 'assets/video/practice-orb.mp4';
+const _practiceOrbClipLiteral = 'assets/player/sotto_listening_orb_loop.mp4';
 const _storeMarkLiteral = 'assets/store/nowssb-store-mark.png';
