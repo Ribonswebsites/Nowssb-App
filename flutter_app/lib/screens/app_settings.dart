@@ -43,7 +43,6 @@ import '../features/earn/earnings_screen.dart';
 import 'player_settings.dart';
 import 'player_guide.dart';
 import 'auth_gate.dart';
-import 'quick_access.dart';
 import 'quotes_live.dart';
 import 'store/request_words.dart';
 import '../admin/template/editable.dart';
@@ -338,13 +337,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             pillSub: 'Classic, Minimal, Atelier or Trending',
             onTap: () => _push(const ThemesPage())),
         GlassItemCard(
-            icon: Icons.dashboard_customize_outlined,
-            overline: 'Navigation',
-            title: 'Quick Access',
-            pill: 'Bottom navigation',
-            pillSub: 'Shape, colour and icons',
-            onTap: () => _push(const QuickAccessScreen())),
-        GlassItemCard(
             icon: Icons.space_bar_rounded,
             overline: 'Navigation',
             title: 'Nav Bar',
@@ -594,7 +586,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       ('science', 'Word Science', 'How Prakrit words carry meaning'),
       ('store', 'Store', 'Words, meanings and eBooks'),
       ('plans', 'Plans', 'Compare and change plans'),
-      ('wordprint', 'Word Print', 'Your public profile'),
     ];
     Widget rows(List<Widget> children) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),

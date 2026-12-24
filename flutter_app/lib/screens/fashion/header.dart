@@ -397,7 +397,6 @@ const kNwsbSearchDestinations = <(String, String)>[
   ('Player', 'player'),
   ('Practice', 'practice'),
   ('Profile', 'profile'),
-  ('Quick Access', 'quick-access'),
   ('Request Words', 'request-words'),
   ('Settings', 'settings'),
   ('Sound Library', 'sound-library'),

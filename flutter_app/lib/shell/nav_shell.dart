@@ -34,7 +34,6 @@ import '../screens/quotes_live.dart';
 import '../screens/splash.dart';
 import '../screens/store.dart';
 import '../screens/store/normal_store/normal_store_theme.dart';
-import '../screens/quick_access.dart';
 import '../screens/app_settings.dart';
 import '../screens/store/cart_pages.dart';
 import '../screens/store/meaning_store.dart';
@@ -405,8 +404,7 @@ class _NavShellState extends State<NavShell> {
       _goToTab(tab);
       return;
     }
-    // Shortcuts with their own page open it; the rest keep opening Quick
-    // access (the customiser) as before.
+    // Shortcuts with their own page open it; anything else opens Settings.
     final Widget? page = switch (id) {
       'journal' => const InboxScreen(),
       'cart' => const CartPage(),
@@ -417,7 +415,7 @@ class _NavShellState extends State<NavShell> {
     };
     _popShellOverlays();
     Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => page ?? const QuickAccessScreen()));
+        MaterialPageRoute(builder: (_) => page ?? const AppSettingsScreen()));
   }
 
   /// Keep inactive tabs mounted (IndexedStack) but off-stage so their videos

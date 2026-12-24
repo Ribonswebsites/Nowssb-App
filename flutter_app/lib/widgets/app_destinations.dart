@@ -6,13 +6,11 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../features/wordprint/word_print_screen.dart';
 import '../screens/about_page.dart';
 import '../screens/app_settings.dart';
 import '../screens/fashion_plus.dart';
 import '../screens/notifications_settings.dart';
 import '../screens/player_settings.dart';
-import '../screens/quick_access.dart';
 import '../screens/sound_library.dart';
 import '../screens/store/request_words.dart';
 import '../screens/subscription.dart';
@@ -60,7 +58,6 @@ final List<AppDest> menuDestinations = [
   AppDest(id: 'science', icon: Icons.science_outlined, overline: 'Learn', title: 'Word Science', pill: 'The NowssB system', sub: 'How Prakrit words carry meaning', page: (_) => const AboutNowssbScreen(science: true), keywords: 'about prakrit learn system'),
   const AppDest(id: 'store', icon: Icons.shopping_bag_outlined, overline: 'Store', title: 'NowssB Store', pill: 'Words, meanings, eBooks', sub: 'Word Atelier, Meanings and eBooks', tab: 3, keywords: 'buy shop meaning atelier ebooks'),
   AppDest(id: 'plans', icon: Icons.workspace_premium_outlined, overline: 'Plans', title: 'Your plan', pill: 'Resonance, Frequency, Frequency X', sub: 'Compare and change plans', page: (_) => const SubscriptionScreen(), keywords: 'subscription premium upgrade billing'),
-  AppDest(id: 'wordprint', icon: Icons.fingerprint_rounded, overline: 'You', title: 'Word Print', pill: 'Your public profile', sub: 'What others see of your practice', page: (_) => const WordPrintScreen(), keywords: 'public profile'),
   const AppDest(id: 'profile', icon: Icons.person_outline_rounded, overline: 'You', title: 'Profile', pill: 'Account and plan', sub: 'Your name, photo and account', tab: 4, keywords: 'account me edit'),
   AppDest(id: 'zenplus', icon: Icons.auto_awesome_outlined, overline: 'Settings · Look', title: 'Zen Plus', pill: 'Moving backgrounds', sub: 'Motion on or still', page: (_) => const FashionPlusScreen(), keywords: 'motion video background animation experience'),
   AppDest(id: 'settings', icon: Icons.settings_outlined, overline: 'Settings', title: 'Settings', pill: 'Player, look, alerts, account', sub: 'Everything you can change', page: (_) => const AppSettingsScreen(), keywords: 'preferences options'),
@@ -70,7 +67,6 @@ final List<AppDest> menuDestinations = [
 final List<AppDest> settingsDestinations = [
   AppDest(id: 'notifications', icon: Icons.notifications_none_rounded, overline: 'Settings · Alerts', title: 'Notifications', pill: 'Daily words and reminders', sub: 'What this phone tells you', page: (_) => const NotificationsSettingsPage(), keywords: 'alerts push reminders'),
   AppDest(id: 'player', icon: Icons.equalizer_rounded, overline: 'Settings · Player', title: 'Player Settings', pill: 'Voice boost, sleep timer', sub: 'How words play', page: (_) => const PlayerSettingsScreen(), keywords: 'voice boost louder volume sleep timer mini player'),
-  AppDest(id: 'quickaccess', icon: Icons.dashboard_customize_outlined, overline: 'Settings · Nav', title: 'Quick Access', pill: 'Bottom navigation', sub: 'Shape, colour and icons', page: (_) => const QuickAccessScreen(), keywords: 'nav bar bottom tabs customize'),
   AppDest(id: 'request', icon: Icons.edit_note_rounded, overline: 'Words', title: 'Request Words', pill: 'Ask the atelier', sub: 'Request a word to be made', action: openRequestWords, keywords: 'request word atelier'),
 ];
 
