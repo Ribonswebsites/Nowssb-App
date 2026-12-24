@@ -27,6 +27,7 @@ import '../features/routine/routine_store.dart';
 import '../widgets/black_glass_banner.dart';
 import '../widgets/nwsb_icon.dart';
 import 'practice_player.dart';
+import 'routine_insights.dart';
 import 'sound_library.dart';
 import 'store/word_atelier.dart';
 
@@ -111,6 +112,7 @@ const _muted = Color(0xFF8A8A93);
 const _soft = Color(0xFFF2F2F5);
 const _auroraBg = Color(0xFF0A0D1C);
 const _electricViolet = Color(0xFF7D4CFF);
+const _kInter = 'Inter';
 
 const _kWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _kMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -377,32 +379,35 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
             Widget content = Stack(
               fit: StackFit.expand,
               children: [
-                // Full-bleed fluted-glass monochrome hero backdrop
+                // Full-bleed high-key silver-white fluted-glass hero backdrop
+                // Extends behind the floating summary capsule so vertical glass ribs
+                // genuinely refract and blur through the liquid-glass cards (Slide 3).
                 Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
-                  height: heroH + 96,
+                  height: heroH + 148,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
                       Image.asset(
                         'assets/home/routine_hero_bg.jpg',
                         fit: BoxFit.cover,
-                        alignment: const Alignment(0.18, -0.25),
-                        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF474E52)),
+                        alignment: const Alignment(0.0, -0.18),
+                        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF8A9195)),
                       ),
-                      // Subtle top scrim for crisp white header + bottom fade into aurora card
+                      // Gentle cool mist vignette at very top only; keep lower fluted glass luminous
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            stops: [0.0, 0.35, 0.78, 1.0],
+                            stops: [0.0, 0.26, 0.68, 0.88, 1.0],
                             colors: [
-                              Color(0x52101518),
-                              Color(0x0A101518),
-                              Color(0x450A0D1C),
+                              Color(0x441B2226),
+                              Color(0x001B2226),
+                              Color(0x000A0D1C),
+                              Color(0xCC0A0D1C),
                               Color(0xFF0A0D1C),
                             ],
                           ),
@@ -437,11 +442,13 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
+                                          fontFamily: _kInter,
                                           color: Colors.white,
-                                          fontSize: 23,
-                                          fontWeight: FontWeight.w400,
-                                          letterSpacing: -0.4,
-                                          height: 1.12,
+                                          fontSize: 25,
+                                          fontWeight: FontWeight.w300,
+                                          letterSpacing: -0.5,
+                                          height: 1.1,
+                                          shadows: [Shadow(color: Color(0x2E000000), blurRadius: 10)],
                                         ),
                                       ),
                                       const SizedBox(height: 3),
@@ -450,9 +457,10 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: Colors.white.withValues(alpha: 0.74),
+                                          fontFamily: _kInter,
+                                          color: Colors.white.withValues(alpha: 0.80),
                                           fontSize: 13.5,
-                                          fontWeight: FontWeight.w400,
+                                          fontWeight: FontWeight.w300,
                                           letterSpacing: -0.1,
                                         ),
                                       ),
@@ -471,30 +479,40 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                             const Spacer(),
 
                             // Lower-left ultra-light metric ("24 Active Tasks" -> "<N> Active Words")
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text(
-                                  '$activeWords',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 56,
-                                    fontWeight: FontWeight.w200,
-                                    height: 0.92,
-                                    letterSpacing: -2.2,
+                            GestureDetector(
+                              key: const ValueKey('routine-insights-trigger'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _push(RoutineInsightsScreen(initialRoutineId: r?.id)),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    '$activeWords',
+                                    style: const TextStyle(
+                                      fontFamily: _kInter,
+                                      color: Colors.white,
+                                      fontSize: 64,
+                                      fontWeight: FontWeight.w200,
+                                      height: 0.92,
+                                      letterSpacing: -2.4,
+                                      shadows: [Shadow(color: Color(0x30000000), blurRadius: 14)],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  'Active\nWords',
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.86),
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w300,
-                                    height: 1.24,
+                                  const SizedBox(width: 11),
+                                  Text(
+                                    'Active\nWords',
+                                    style: TextStyle(
+                                      fontFamily: _kInter,
+                                      color: Colors.white.withValues(alpha: 0.92),
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w300,
+                                      height: 1.24,
+                                      shadows: const [Shadow(color: Color(0x28000000), blurRadius: 10)],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -600,35 +618,38 @@ class _FrostedSwitcherPill extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
-                height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0x5A889094), Color(0x424E545A)],
-                  ),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.22), width: 0.9),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.72),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                      ),
+              filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: CustomPaint(
+                foregroundPainter: const _LiquidGlassRimPainter(radius: 24, topAlpha: 0.30, bottomAlpha: 0.04),
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0x489EA4A8), Color(0x325C6268)],
                     ),
-                    const SizedBox(width: 9),
-                    const _NowssbMiniGlyph(size: 16, color: Colors.white),
-                    const SizedBox(width: 7),
-                    Icon(Icons.chevron_right_rounded, size: 18, color: Colors.white.withValues(alpha: 0.9)),
-                  ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontFamily: _kInter,
+                          color: Colors.white.withValues(alpha: 0.76),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w300,
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      const _NowssbMiniGlyph(size: 16, color: Colors.white),
+                      const SizedBox(width: 7),
+                      Icon(Icons.chevron_right_rounded, size: 18, color: Colors.white.withValues(alpha: 0.92)),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -661,10 +682,10 @@ class _FloatingSummaryRow extends StatelessWidget {
     final rightLabel = r == null ? '+ Add' : r.timeLabel;
 
     return SizedBox(
-      height: 76,
+      height: 78,
       child: Row(
         children: [
-          // Left frosted capsule
+          // Left translucent liquid-glass capsule (fluted stripes blur right through)
           Expanded(
             child: GestureDetector(
               key: const ValueKey('routine-summary-pill'),
@@ -672,76 +693,79 @@ class _FloatingSummaryRow extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(26),
                 child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                  child: Container(
-                    height: 76,
-                    padding: const EdgeInsets.symmetric(horizontal: 13),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0x9480858A), Color(0x765C6168)],
+                  filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                  child: CustomPaint(
+                    foregroundPainter: const _LiquidGlassRimPainter(radius: 26, topAlpha: 0.36, bottomAlpha: 0.05),
+                    child: Container(
+                      height: 78,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(26),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0x668C9196), Color(0x4C646970)],
+                        ),
                       ),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.24), width: 0.95),
-                    ),
-                    child: Row(
-                      children: [
-                        // Left frosted icon circle
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.12),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 0.8),
-                          ),
-                          child: const Center(child: _NowssbMiniGlyph(size: 19, color: Colors.white)),
-                        ),
-                        const SizedBox(width: 14),
-                        // Routine name
-                        Expanded(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w400,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        // Solid pure white circle badge with dark numeral
-                        GestureDetector(
-                          key: const ValueKey('routine-next'),
-                          onTap: onTapBadge,
-                          child: Container(
-                            width: 48,
-                            height: 48,
-                            decoration: const BoxDecoration(
+                      child: Row(
+                        children: [
+                          // Soft frosted icon circle (no harsh outline)
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Colors.white,
-                              boxShadow: [
-                                BoxShadow(color: Color(0x28000000), blurRadius: 10, offset: Offset(0, 3)),
-                              ],
+                              color: Colors.white.withValues(alpha: 0.14),
                             ),
-                            child: Center(
-                              child: Text(
-                                '$selectedWordCount',
-                                style: const TextStyle(
-                                  color: _ink,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: -0.2,
+                            child: const Center(child: _NowssbMiniGlyph(size: 19, color: Colors.white)),
+                          ),
+                          const SizedBox(width: 14),
+                          // Routine name
+                          Expanded(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: _kInter,
+                                color: Colors.white,
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w400,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          // Solid pure white circle badge with crisp dark numeral
+                          GestureDetector(
+                            key: const ValueKey('routine-next'),
+                            onTap: onTapBadge,
+                            child: Container(
+                              width: 50,
+                              height: 50,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.white,
+                                boxShadow: [
+                                  BoxShadow(color: Color(0x24000000), blurRadius: 12, offset: Offset(0, 3)),
+                                ],
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '$selectedWordCount',
+                                  style: const TextStyle(
+                                    fontFamily: _kInter,
+                                    color: _ink,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w500,
+                                    letterSpacing: -0.2,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -751,38 +775,41 @@ class _FloatingSummaryRow extends StatelessWidget {
 
           const SizedBox(width: 8),
 
-          // Right compact frosted time tile
+          // Right compact translucent liquid-glass time tile
           GestureDetector(
             key: const ValueKey('routine-time-tile'),
             onTap: onTapTime,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(24),
               child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                child: Container(
-                  width: 88,
-                  height: 76,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0x9480858A), Color(0x765C6168)],
+                filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                child: CustomPaint(
+                  foregroundPainter: const _LiquidGlassRimPainter(radius: 24, topAlpha: 0.34, bottomAlpha: 0.05),
+                  child: Container(
+                    width: 88,
+                    height: 78,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0x60868B91), Color(0x4A5E636B)],
+                      ),
                     ),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.24), width: 0.95),
-                  ),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        rightLabel,
-                        maxLines: 1,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: -0.2,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          rightLabel,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontFamily: _kInter,
+                            color: Colors.white,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: -0.2,
+                          ),
                         ),
                       ),
                     ),
@@ -851,14 +878,11 @@ class _AuroraTimelineCard extends StatelessWidget {
           // Deep-navy -> cyan -> magenta-rose aurora mesh backdrop
           const Positioned.fill(child: CustomPaint(painter: _AuroraTimelinePainter())),
 
-          // Subtle glass rim border
-          Positioned.fill(
+          // Luminous specular top-curve glass rim matching Slides 2 & 3
+          const Positioned.fill(
             child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(34),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 0.9),
-                ),
+              child: CustomPaint(
+                painter: _LiquidGlassRimPainter(radius: 34, topAlpha: 0.34, bottomAlpha: 0.05, strokeWidth: 1.0),
               ),
             ),
           ),
@@ -874,8 +898,9 @@ class _AuroraTimelineCard extends StatelessWidget {
                     Text(
                       _shortMonthDay(viewedDay),
                       style: const TextStyle(
+                        fontFamily: _kInter,
                         color: Colors.white,
-                        fontSize: 17.5,
+                        fontSize: 18,
                         fontWeight: FontWeight.w300,
                         letterSpacing: -0.2,
                       ),
@@ -886,8 +911,9 @@ class _AuroraTimelineCard extends StatelessWidget {
                       child: Text(
                         _shortMonthDay(nextDay),
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.62),
-                          fontSize: 16.5,
+                          fontFamily: _kInter,
+                          color: Colors.white.withValues(alpha: 0.66),
+                          fontSize: 17,
                           fontWeight: FontWeight.w300,
                           letterSpacing: -0.2,
                         ),
@@ -1062,24 +1088,32 @@ class _TimelineCanvas extends StatelessWidget {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            // Frosted active-window overlay pane (exact match to 6pm glass pane in slides #1, #2, #3, #12)
+            // Frosted active-window overlay pane with real BackdropFilter blur (Slides 1–3)
             Positioned(
               left: paneLeft,
               top: 4,
-              right: 12,
+              right: 10,
               bottom: 4,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.085),
-                      Colors.white.withValues(alpha: 0.03),
-                    ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: CustomPaint(
+                    foregroundPainter: const _LiquidGlassRimPainter(radius: 22, topAlpha: 0.22, bottomAlpha: 0.03),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(22),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.11),
+                            Colors.white.withValues(alpha: 0.03),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.85),
                 ),
               ),
             ),
@@ -1090,7 +1124,7 @@ class _TimelineCanvas extends StatelessWidget {
                 painter: _TimelineRulerPainter(
                   nowX: nowX,
                   labels: const [(0.11, '10 am'), (0.35, '2pm'), (0.57, '6pm'), (0.86, '9pm')],
-                  fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                  fontFamily: _kInter,
                 ),
               ),
             ),
@@ -1125,61 +1159,79 @@ class _TimelinePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = switch (style) {
-      _PillStyle.frostedDark => Colors.white.withValues(alpha: 0.11),
-      _PillStyle.frostedLight => Colors.white.withValues(alpha: 0.23),
-      _PillStyle.hatched => Colors.white.withValues(alpha: 0.08),
-      _PillStyle.frostedRose => const Color(0x78E64A83),
+      _PillStyle.frostedDark => const Color(0x40324460),
+      _PillStyle.frostedLight => Colors.white.withValues(alpha: 0.24),
+      _PillStyle.hatched => const Color(0x2A1A223C),
+      _PillStyle.frostedRose => const Color(0x8AF04E88),
       _PillStyle.electricViolet => _electricViolet,
     };
-    final border = switch (style) {
-      _PillStyle.electricViolet => Colors.white.withValues(alpha: 0.18),
-      _PillStyle.frostedRose => Colors.white.withValues(alpha: 0.16),
-      _ => Colors.white.withValues(alpha: 0.14),
-    };
+
+    Widget inner = CustomPaint(
+      painter: style == _PillStyle.hatched ? const _DiagonalHatchPainter() : null,
+      foregroundPainter: style == _PillStyle.hatched
+          ? null
+          : _LiquidGlassRimPainter(
+              radius: 20,
+              topAlpha: style == _PillStyle.electricViolet ? 0.28 : 0.24,
+              bottomAlpha: 0.04,
+            ),
+      child: Container(
+        height: 36,
+        constraints: const BoxConstraints(maxWidth: 164),
+        padding: const EdgeInsets.symmetric(horizontal: 15),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(20),
+          gradient: style == _PillStyle.electricViolet
+              ? const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF8A5CFF), Color(0xFF7542FF)],
+                )
+              : null,
+          boxShadow: style == _PillStyle.electricViolet
+              ? const [BoxShadow(color: Color(0x6E7D4CFF), blurRadius: 18, offset: Offset(0, 4))]
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (done) ...[
+              const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+              const SizedBox(width: 6),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: _kInter,
+                  color: Colors.white.withValues(alpha: style == _PillStyle.electricViolet ? 0.99 : 0.92),
+                  fontSize: 13,
+                  fontWeight: style == _PillStyle.electricViolet ? FontWeight.w400 : FontWeight.w300,
+                  letterSpacing: -0.1,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (style != _PillStyle.electricViolet) {
+      inner = BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: inner,
+      );
+    }
 
     return GestureDetector(
       onTap: onTap,
       onDoubleTap: onDoubleTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: CustomPaint(
-          painter: style == _PillStyle.hatched ? const _DiagonalHatchPainter() : null,
-          child: Container(
-            height: 35,
-            constraints: const BoxConstraints(maxWidth: 156),
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: border, width: 0.8),
-              boxShadow: style == _PillStyle.electricViolet
-                  ? const [BoxShadow(color: Color(0x557D4CFF), blurRadius: 16, offset: Offset(0, 4))]
-                  : null,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (done) ...[
-                  const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: style == _PillStyle.electricViolet ? 0.98 : 0.9),
-                    fontSize: 12.5,
-                    fontWeight: style == _PillStyle.electricViolet ? FontWeight.w500 : FontWeight.w400,
-                    letterSpacing: -0.1,
-                  ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        child: inner,
       ),
     );
   }
@@ -1209,41 +1261,49 @@ class _BottomGlassDock extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(34),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(34),
-            color: Colors.white.withValues(alpha: 0.16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22), width: 0.9),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // 1. Dark charcoal back circle
-              _DockButton(
-                key: const ValueKey('routine-back'),
-                tooltip: 'Back',
-                size: 48,
-                fill: const Color(0xC91C1624),
-                icon: Icons.arrow_back_rounded,
-                iconColor: Colors.white,
-                iconSize: 19,
-                onTap: onBack,
+        filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+        child: CustomPaint(
+          foregroundPainter: const _LiquidGlassRimPainter(radius: 34, topAlpha: 0.28, bottomAlpha: 0.05),
+          child: Container(
+            height: 66,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(34),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.19),
+                  Colors.white.withValues(alpha: 0.11),
+                ],
               ),
-              // 2. Solid pure white primary action circle (Start routine / Create routine)
-              _DockButton(
-                key: ValueKey(hasRoutine ? 'routine-start' : 'routine-create'),
-                tooltip: hasRoutine ? 'Start routine' : 'Create your routine',
-                size: 52,
-                fill: Colors.white,
-                icon: hasRoutine ? Icons.play_arrow_rounded : Icons.add_rounded,
-                iconColor: _ink,
-                iconSize: 24,
-                shadow: true,
-                onTap: onPrimary,
-              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                // 1. Dark charcoal-plum back circle matching Slide 2 & Slide 3
+                _DockButton(
+                  key: const ValueKey('routine-back'),
+                  tooltip: 'Back',
+                  size: 50,
+                  fill: const Color(0xDC331F2A),
+                  icon: Icons.arrow_back_rounded,
+                  iconColor: Colors.white,
+                  iconSize: 19,
+                  onTap: onBack,
+                ),
+                // 2. Solid pure white primary action circle (Start routine / Create routine)
+                _DockButton(
+                  key: ValueKey(hasRoutine ? 'routine-start' : 'routine-create'),
+                  tooltip: hasRoutine ? 'Start routine' : 'Create your routine',
+                  size: 54,
+                  fill: Colors.white,
+                  icon: hasRoutine ? Icons.play_arrow_rounded : Icons.add_rounded,
+                  iconColor: _ink,
+                  iconSize: 24,
+                  shadow: true,
+                  onTap: onPrimary,
+                ),
               // 3. Quick controls (minutes, time, reminder, mark done)
               _DockButton(
                 key: const ValueKey('routine-adjust'),
@@ -1280,6 +1340,7 @@ class _BottomGlassDock extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -1648,20 +1709,69 @@ class _NowssbGlyphPainter extends CustomPainter {
 
 /// Multi-blob aurora mesh gradient matching slides #1, #2, #3, #12:
 /// deep midnight-navy top -> electric cyan/teal mid-right -> vibrant coral-magenta bottom.
+/// Directional specular liquid-glass rim (bright top-left sheen fading softly
+/// to bottom-right — never a flat opaque grey outline).
+class _LiquidGlassRimPainter extends CustomPainter {
+  const _LiquidGlassRimPainter({
+    required this.radius,
+    this.topAlpha = 0.32,
+    this.bottomAlpha = 0.05,
+    this.strokeWidth = 0.9,
+  });
+
+  final double radius;
+  final double topAlpha;
+  final double bottomAlpha;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect.deflate(strokeWidth / 2), Radius.circular(radius));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: const [0.0, 0.45, 1.0],
+        colors: [
+          Colors.white.withValues(alpha: topAlpha),
+          Colors.white.withValues(alpha: (topAlpha + bottomAlpha) * 0.32),
+          Colors.white.withValues(alpha: bottomAlpha),
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(_LiquidGlassRimPainter old) =>
+      old.radius != radius ||
+      old.topAlpha != topAlpha ||
+      old.bottomAlpha != bottomAlpha ||
+      old.strokeWidth != strokeWidth;
+}
+
 class _AuroraTimelinePainter extends CustomPainter {
   const _AuroraTimelinePainter();
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    // Deep midnight navy base
+    // Deep crisp midnight-obsidian top half (so Dec 24 & ticks have sharp contrast)
     canvas.drawRect(
       rect,
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF0A0D20), Color(0xFF141838), Color(0xFF24163A)],
+          stops: [0.0, 0.38, 0.72, 1.0],
+          colors: [
+            Color(0xFF060918),
+            Color(0xFF0D132E),
+            Color(0xFF1A1636),
+            Color(0xFF281232),
+          ],
         ).createShader(rect),
     );
 
@@ -1675,36 +1785,47 @@ class _AuroraTimelinePainter extends CustomPainter {
       );
     }
 
-    // Electric cyan-teal mid-right bloom (behind 6pm / hatched pill & violet pill)
+    // Vivid electric cyan-turquoise bloom behind center-right (6pm / violet pill)
     blob(
-      Offset(size.width * 0.70, size.height * 0.62),
+      Offset(size.width * 0.80, size.height * 0.69),
       size.width * 0.72,
-      const [Color(0xB83EC4DC), Color(0x5A1C7EA8), Color(0x001C7EA8)],
-      const [0.0, 0.48, 1.0],
+      const [Color(0xEC46E2FF), Color(0x981FA4DE), Color(0x001FA4DE)],
+      const [0.0, 0.46, 1.0],
     );
 
-    // Secondary soft teal bloom on mid-left (behind TikTok Trend pill)
+    // Luminous sky-teal secondary bloom behind mid-left (TikTok Trend slot)
     blob(
-      Offset(size.width * 0.30, size.height * 0.55),
-      size.width * 0.52,
-      const [Color(0x662B8EB0), Color(0x002B8EB0)],
-      const [0.0, 1.0],
-    );
-
-    // Luminous coral-magenta bottom-left & bottom-dock bloom
-    blob(
-      Offset(size.width * 0.24, size.height * 0.94),
-      size.width * 0.85,
-      const [Color(0xE8F04682), Color(0x98D62E72), Color(0x00D62E72)],
+      Offset(size.width * 0.36, size.height * 0.56),
+      size.width * 0.48,
+      const [Color(0x9836B6DC), Color(0x361A6E9E), Color(0x001A6E9E)],
       const [0.0, 0.52, 1.0],
     );
 
-    // Warm rose-pink bottom-right bloom
+    // Intense electric hot-magenta & coral-pink bloom across bottom-left & behind dock
     blob(
-      Offset(size.width * 0.82, size.height * 0.96),
-      size.width * 0.62,
-      const [Color(0xC8E23D7E), Color(0x548E2A7E), Color(0x008E2A7E)],
-      const [0.0, 0.55, 1.0],
+      Offset(size.width * 0.24, size.height * 0.92),
+      size.width * 0.88,
+      const [Color(0xFFFF3688), Color(0xCEEB2872), Color(0x00EB2872)],
+      const [0.0, 0.50, 1.0],
+    );
+
+    // Warm luminous coral-peach transition on bottom-center / bottom-right
+    blob(
+      Offset(size.width * 0.78, size.height * 0.95),
+      size.width * 0.68,
+      const [Color(0xEBFF5A88), Color(0x78C82476), Color(0x00C82476)],
+      const [0.0, 0.54, 1.0],
+    );
+
+    // Subtle luminous light-catch along top edge curve of aurora card (Slides 2 & 3)
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, 28),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x22FFFFFF), Color(0x00FFFFFF)],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, 28)),
     );
   }
 

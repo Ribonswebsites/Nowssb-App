@@ -73,3 +73,22 @@ Future<void> loadRoboto() async {
   }
   await l.load();
 }
+
+/// Bundled Inter static weights (ExtraLight, Light, Regular, Medium).
+Future<void> loadInter() async {
+  final l = FontLoader('Inter');
+  var loaded = false;
+  for (final p in const [
+    'assets/fonts/Inter-ExtraLight.ttf',
+    'assets/fonts/Inter-Light.ttf',
+    'assets/fonts/Inter-Regular.ttf',
+    'assets/fonts/Inter-Medium.ttf',
+  ]) {
+    final f = File(p);
+    if (f.existsSync()) {
+      l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+      loaded = true;
+    }
+  }
+  if (loaded) await l.load();
+}

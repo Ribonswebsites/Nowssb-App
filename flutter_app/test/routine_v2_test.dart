@@ -10,6 +10,7 @@ import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/features/routine/routine_store.dart';
 import 'package:nowssb/screens/my_routine.dart';
+import 'package:nowssb/screens/routine_insights.dart';
 import 'package:nowssb/theme/theme.dart';
 
 import 'support/home_render.dart';
@@ -41,6 +42,7 @@ void main() {
     if (homeFontCache == null) await setUpOfflineGoogleFonts();
     await loadRoboto();
     await loadDmSans();
+    await loadInter();
     await loadMaterialIcons();
     final dir = sdkMaterialFonts;
     if (dir != null) {
@@ -210,6 +212,66 @@ void main() {
       await _settle(t, 8);
       expect(find.text('My routine'), findsOneWidget);
       expect(find.text('Morning Calm'), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Routine v2 Active Words opens Practice Insights and returns cleanly', (t) async {
+    SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    t.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+    addTearDown(t.view.reset);
+
+    await t.runAsync(() async {
+      await RoutineStore.instance.debugReset();
+      await RoutineStore.instance.start();
+      await RoutineStore.instance.save(const Routine(
+        id: 'r_ins',
+        name: 'Morning Calm',
+        items: [
+          RoutineItem(wordKey: 'ananda', word: 'Ananda', minutes: 2),
+          RoutineItem(wordKey: 'shakti', word: 'Shakti', minutes: 3),
+        ],
+        minuteOfDay: 18 * 60,
+        days: {1, 2, 3, 4, 5},
+        reminder: true,
+      ));
+    });
+
+    await t.pumpWidget(_app(const MyRoutineScreen()));
+    await _settle(t, 8);
+    await t.tap(find.byKey(const ValueKey('routine-insights-trigger')));
+    await _settle(t, 8);
+    expect(find.byType(RoutineInsightsScreen), findsOneWidget);
+    expect(find.text('Practice Insights'), findsOneWidget);
+    expect(find.text('Monthly Progress'), findsOneWidget);
+    expect(t.takeException(), isNull);
+
+    await t.tap(find.byKey(const ValueKey('insights-back')));
+    await _settle(t, 8);
+    expect(find.byType(RoutineInsightsScreen), findsNothing);
+    expect(find.byType(MyRoutineScreen), findsOneWidget);
+  });
+
+  for (final (w, h, sc) in [
+    (360.0, 780.0, 1.0),
+    (360.0, 780.0, 1.3),
+    (390.0, 844.0, 1.0),
+    (1024.0, 768.0, 1.0),
+  ]) {
+    testWidgets('Practice Insights zero overflow at ${w.toInt()}x${h.toInt()}@${sc}x', (t) async {
+      SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
+      t.view.physicalSize = Size(w, h);
+      t.view.devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = sc;
+      t.view.padding = const FakeViewPadding(top: 44, bottom: 28);
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await t.pumpWidget(_app(const RoutineInsightsScreen()));
+      await _settle(t, 6);
+      expect(find.text('Practice Insights'), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   }
