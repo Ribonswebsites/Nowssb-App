@@ -93,7 +93,7 @@ class _WordPrintScreenState extends State<WordPrintScreen> {
                     ),
                     if (badges.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      Text(badges.join('  ·  '), style: const TextStyle(color: NwsbColors.goldLight)),
+                      Text(badges.join('  ·  '), style: const TextStyle(color: Colors.white)),
                     ],
                     const SizedBox(height: 14),
                     if (!mine)

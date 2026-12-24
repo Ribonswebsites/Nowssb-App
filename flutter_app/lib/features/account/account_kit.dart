@@ -75,29 +75,23 @@ class AccountPage extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     final pad = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      backgroundColor: AccountColors.bg,
+      backgroundColor: const Color(0xFF06080D),
       resizeToAvoidBottomInset: true,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: AppBackdrop()),
-          const Positioned.fill(child: QuietFilmVeil()),
-          // Earn's pages (white circle badges) sit on the same deep black veil
-          // as the Earn page, so the background stays quiet behind the glass.
-          if (WhiteCircleBadges.of(context))
-            const Positioned.fill(
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x99000000), Color(0xC7000000), Color(0xE0000000)],
-                    ),
-                  ),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0.0, -0.85),
+                  radius: 1.25,
+                  colors: [Color(0xFF121622), Color(0xFF07090E), Color(0xFF050608)],
+                  stops: [0.0, 0.55, 1.0],
                 ),
               ),
             ),
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -185,10 +179,15 @@ class AccountBackButton extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
-          child: const IconlyIcon(Icons.arrow_back_rounded, size: 19, color: NwsbColors.ink),
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0x14FFFFFF),
+            border: Border.all(color: const Color(0x26FFFFFF)),
+          ),
+          alignment: Alignment.center,
+          child: const IconlyIcon(Icons.arrow_back_rounded, size: 19, color: Colors.white),
         ),
       ),
     );
@@ -209,7 +208,7 @@ class GlassCard extends StatelessWidget {
       child: Container(
         padding: padding,
         decoration: BoxDecoration(
-          color: const Color(0x8C14141C),
+          color: const Color(0xFF0D1017),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: AccountColors.hairline),
         ),

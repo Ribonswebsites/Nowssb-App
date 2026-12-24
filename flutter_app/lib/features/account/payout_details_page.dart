@@ -30,7 +30,8 @@ class PayoutDetailsPage extends StatefulWidget {
 class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
   Map<String, dynamic>? _summary;
   String? _loadError;
-  bool _editing = false;
+  bool _syncing = true;
+  bool _editing = true;
   bool _busy = false;
   bool _tried = false;
   String? _serverError;
@@ -48,6 +49,8 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
   @override
   void initState() {
     super.initState();
+    _country = countryByCode(FxBook.instance.region) ?? countryByCode('IN');
+    _pickDefaultMethod();
     _load();
   }
 
@@ -77,22 +80,38 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
   bool get _hasSaved => _acct['kyc'] == true || '${_acct['masked'] ?? ''}'.isNotEmpty || '${_acct['upi'] ?? ''}'.isNotEmpty;
 
   Future<void> _load() async {
-    setState(() => _loadError = null);
+    setState(() {
+      _loadError = null;
+      _syncing = true;
+    });
     try {
       final s = await EconomyApi.call('earnSummary');
       if (!mounted) return;
       setState(() {
+        _syncing = false;
         _summary = s;
         final saved = '${_acct['country'] ?? ''}';
-        _country ??= countryByCode(saved) ?? countryByCode(FxBook.instance.region) ?? countryByCode('IN');
+        final resolved = countryByCode(saved);
+        if (resolved != null) _country = resolved;
+        _country ??= countryByCode(FxBook.instance.region) ?? countryByCode('IN');
         _editing = !_hasSaved;
         _pickDefaultMethod(prefer: '${_acct['method'] ?? ''}');
         if (_holder.text.isEmpty) _holder.text = '${_acct['legalName'] ?? ''}';
       });
     } on EconomyException catch (e) {
-      if (mounted) setState(() => _loadError = e.message);
+      if (mounted) {
+        setState(() {
+          _syncing = false;
+          _loadError = e.message;
+        });
+      }
     } catch (_) {
-      if (mounted) setState(() => _loadError = 'Could not reach NowssB. Check your connection.');
+      if (mounted) {
+        setState(() {
+          _syncing = false;
+          _loadError = 'Could not reach NowssB. Check your connection.';
+        });
+      }
     }
   }
 
@@ -216,13 +235,12 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final loading = _summary == null && _loadError == null;
     return AccountPage(
       kicker: 'Earn',
       title: 'Bank / payout details',
       subtitle: 'Where NowssB Earn sends your money.',
       onBack: () => Navigator.maybePop(context),
-      bottom: _summary != null && _editing
+      bottom: _editing
           ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               PrimaryBar(key: const Key('payout-save'), label: 'Save payout details', busy: _busy, onTap: _method == null ? null : _save),
               if (_hasSaved)
@@ -240,47 +258,73 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
             ])
           : null,
       children: [
-        if (loading) ...[
-          const LoadingBlock(height: 200),
-          const SizedBox(height: 16),
-          const LoadingBlock(height: 260),
-        ] else if (_loadError != null)
-          GlassListCard( squareBadge: true,
-            icon: Icons.wifi_off_rounded,
-            overline: 'Not loaded',
-            title: 'Could not open your payout details',
-            subtitle: _loadError,
-            children: [
-              GlassTile(key: const Key('payout-retry'), icon: Icons.refresh_rounded, title: 'Try again', onTap: _load),
-            ],
-          )
-        else ...[
-          if (_savedNote != null && !_editing)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Row(children: [
-                const CurrentPill(),
-                const SizedBox(width: 10),
-                Expanded(child: Text(_savedNote!, key: const Key('payout-saved-note'), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))),
-              ]),
-            ),
-          if (_hasSaved && !_editing) _savedCard() else _form(),
-          _whenCard(),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(8, 0, 8, 4),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              IconlyIcon(Icons.shield_outlined, size: 15, color: kGlassMuted),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Your details go straight to NowssB’s server over an encrypted connection and are shown back only masked. '
-                  'NowssB will never ask for your password, PIN, OTP or card number.',
-                  style: TextStyle(color: kGlassMuted, fontSize: 12, height: 1.45),
-                ),
+        if (_syncing)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0x12FFFFFF),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0x1FFFFFFF)),
               ),
+              child: const Row(
+                children: [
+                  SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white70),
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Syncing your saved payout account…',
+                      style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 12.5, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else if (_loadError != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: GlassListCard(
+              squareBadge: true,
+              icon: Icons.wifi_off_rounded,
+              overline: 'Offline mode',
+              title: 'Could not sync saved payout details',
+              subtitle: _loadError,
+              children: [
+                GlassTile(key: const Key('payout-retry'), icon: Icons.refresh_rounded, title: 'Try again', onTap: _load),
+              ],
+            ),
+          ),
+        if (_savedNote != null && !_editing)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+            child: Row(children: [
+              const CurrentPill(),
+              const SizedBox(width: 10),
+              Expanded(child: Text(_savedNote!, key: const Key('payout-saved-note'), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))),
             ]),
           ),
-        ],
+        if (_hasSaved && !_editing) _savedCard() else _form(),
+        _whenCard(),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(8, 0, 8, 4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            IconlyIcon(Icons.shield_outlined, size: 15, color: kGlassMuted),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Your details go straight to NowssB’s server over an encrypted connection and are shown back only masked. '
+                'NowssB will never ask for your password, PIN, OTP or card number.',
+                style: TextStyle(color: kGlassMuted, fontSize: 12, height: 1.45),
+              ),
+            ),
+          ]),
+        ),
       ],
     );
   }
@@ -308,7 +352,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Text('NOWSSB EARN', style: TextStyle(fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: NwsbColors.goldLight)),
+          const Text('NOWSSB EARN', style: TextStyle(fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: Color(0xCCFFFFFF))),
           const Spacer(),
           _StatusChip(ready: ready && open, label: !ready ? 'Needs details' : (open ? 'Ready' : 'Not open yet')),
         ]),
@@ -662,7 +706,7 @@ class _CardChip extends StatelessWidget {
       height: 27,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(6),
-        gradient: const LinearGradient(colors: [Color(0xFFE8D5A3), Color(0xFFC8A96E)]),
+        gradient: const LinearGradient(colors: [Color(0xFFE5E7EB), Color(0xFF9CA3AF)]),
       ),
       child: CustomPaint(painter: _ChipLines()),
     );

@@ -53,44 +53,73 @@ class EconomyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 12, 6),
-              child: header ??
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.of(context).maybePop(),
-                        behavior: HitTestBehavior.opaque,
-                        child: GlassWrapper(
-                          radius: 999,
-                          padding: const EdgeInsets.all(10),
-                          blur: true,
-                          child: const IconlyIcon(Icons.arrow_back, size: 18, color: Colors.white),
+      backgroundColor: const Color(0xFF06080D),
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0.0, -0.85),
+            radius: 1.25,
+            colors: [Color(0xFF121622), Color(0xFF07090E), Color(0xFF050608)],
+            stops: [0.0, 0.55, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                child: header ??
+                    Row(
+                      children: [
+                        Semantics(
+                          button: true,
+                          label: 'Back',
+                          child: GestureDetector(
+                            onTap: () => Navigator.of(context).maybePop(),
+                            behavior: HitTestBehavior.opaque,
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: const Color(0x14FFFFFF),
+                                border: Border.all(color: const Color(0x26FFFFFF)),
+                              ),
+                              alignment: Alignment.center,
+                              child: const IconlyIcon(
+                                Icons.arrow_back_rounded,
+                                size: 19,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: EditableLabel(
-                          'economy_theme.EconomyPage',
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: EditableLabel(
+                            'economy_theme.EconomyPage',
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
                         ),
-                      ),
-                      if (action != null) action!,
-                      if (showBalance) const CoinBalancePill(),
-                    ],
-                  ),
-            ),
-            if (banner != null) banner!,
-            Expanded(child: child),
-            if (goodToKnow != null) _GoodToKnowBar(goodToKnow!, line: goodToKnowLine),
-          ],
+                        if (action != null) action!,
+                        if (showBalance) const CoinBalancePill(),
+                      ],
+                    ),
+              ),
+              const Divider(height: 1, thickness: 1, color: Color(0x12FFFFFF)),
+              if (banner != null) banner!,
+              Expanded(child: child),
+              if (goodToKnow != null) _GoodToKnowBar(goodToKnow!, line: goodToKnowLine),
+            ],
+          ),
         ),
       ),
     );
@@ -145,7 +174,7 @@ class _CoinBalancePillState extends State<CoinBalancePill> {
               border: Border.all(color: const Color(0x66E4C56A)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              EditableImage.asset(NwsbCoinFly.disc, width: 22, height: 22, fit: BoxFit.contain, slot: 'economy_theme.CoinBalancePill'),
+              const EditableImage.asset(NwsbCoinFly.disc, width: 22, height: 22, fit: BoxFit.contain, slot: 'economy_theme.CoinBalancePill'),
               const SizedBox(width: 6),
               Text(m.uid == null ? '\u2014' : '${m.coins}', style: const TextStyle(color: Color(0xFFE4C56A), fontWeight: FontWeight.w800, fontSize: 14)),
             ]),
@@ -372,7 +401,7 @@ class CoinCount extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        NwsbCoinDisc(size: 42),
+        const NwsbCoinDisc(size: 42),
         const SizedBox(width: 8),
         TweenAnimationBuilder<double>(
           tween: Tween(end: value.toDouble()),
@@ -380,7 +409,7 @@ class CoinCount extends StatelessWidget {
           curve: Curves.easeOutCubic,
           builder: (context, v, _) => Text(
             '${v.round()}',
-            style: style ?? const TextStyle(fontSize: 42, color: NwsbColors.goldLight, fontWeight: FontWeight.w700),
+            style: style ?? const TextStyle(fontSize: 42, color: Colors.white, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -399,7 +428,7 @@ class MoneyCount extends StatelessWidget {
       listenable: FxBook.instance,
       builder: (context, _) => Text(
         FxBook.instance.formatCents(cents),
-        style: style ?? const TextStyle(color: NwsbColors.goldLight, fontSize: 22, fontWeight: FontWeight.w700),
+        style: style ?? const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -424,18 +453,27 @@ class GoldButton extends StatelessWidget {
       child: TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(
-          backgroundColor: filled ? NwsbColors.gold : const Color(0xF0000000),
-          foregroundColor: filled ? NwsbColors.ink : Colors.white,
-          disabledForegroundColor: NwsbColors.mist.withOpacity(0.4),
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          backgroundColor: filled ? Colors.white : const Color(0x14FFFFFF),
+          foregroundColor: filled ? const Color(0xFF06080D) : Colors.white,
+          disabledForegroundColor: const Color(0x66FFFFFF),
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(999),
             side: BorderSide(
-              color: filled ? Colors.transparent : const Color(0x33FFFFFF),
+              color: filled ? Colors.transparent : const Color(0x2BFFFFFF),
             ),
           ),
         ),
-        child: EditableLabel('economy_theme.GoldButton', label, style: const TextStyle(fontWeight: FontWeight.w600)),
+        child: EditableLabel(
+          'economy_theme.GoldButton',
+          label,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 14.5,
+            letterSpacing: -0.1,
+            color: filled ? const Color(0xFF06080D) : Colors.white,
+          ),
+        ),
       ),
     );
   }
@@ -541,7 +579,7 @@ class _CoinCollectCardState extends State<CoinCollectCard> {
         ),
         child: Row(
           children: [
-            NwsbCoinDisc(size: 46),
+            const NwsbCoinDisc(size: 46),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
