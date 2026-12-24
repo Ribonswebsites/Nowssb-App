@@ -230,7 +230,10 @@ void main() {
     // The glossy orb sits centred under LISTENING at the idle orb's size
     // (112, Ribon Dec 3: smaller, no black disc), not a tiny copy beside the
     // word and not a mic in a blob.
-    expect(t.getRect(orb).top, greaterThan(label.bottom - 4));
+    // The new Player-look page puts the orb inside the tick dial, and the
+    // status line (LISTENING) sits under the dial.
+    expect(t.getRect(orb).bottom, lessThan(label.top + 4));
+    expect(find.byKey(const ValueKey('practice-tick-dial')), findsWidgets);
     expect(t.getSize(orb).shortestSide, greaterThanOrEqualTo(112));
     expect(t.getSize(orb).shortestSide, lessThan(140));
     expect(find.byIcon(Icons.mic_rounded), findsNothing);
@@ -303,7 +306,7 @@ void main() {
       await _tick(t);
     }
     expect(find.byType(PracticeLabSheet), findsOneWidget);
-    await t.drag(find.text('PRACTICE'), const Offset(0, 220));
+    await t.drag(find.byKey(const ValueKey('practice-screen')), const Offset(0, 220));
     for (var i = 0; i < 8; i++) {
       await t.pump(const Duration(milliseconds: 60));
     }

@@ -367,7 +367,14 @@ void main() {
         await t.binding.handlePopRoute();
       } else if (how == 'mid-take outside') {
         await until(t, () => current() == PracticeSheetPhase.listening);
-        await t.tapAt(const Offset(10, 10));
+        // Full-screen Player-look page: no outside, so the glass close
+        // button in the corner is what closes it.
+        final close = find.byKey(const ValueKey('practice-close'));
+        if (close.evaluate().isNotEmpty) {
+          await t.tap(close);
+        } else {
+          await t.tapAt(const Offset(10, 10));
+        }
       } else {
         await until(t, () => current() == PracticeSheetPhase.result, max: 600);
         scored++;
@@ -396,7 +403,7 @@ void main() {
             if (find.byKey(const ValueKey('practice-score-screen')).evaluate().isNotEmpty) {
               await t.drag(find.byKey(const ValueKey('practice-score-screen')), const Offset(0, 260));
             } else {
-              await t.drag(find.text('PRACTICE'), const Offset(0, 260));
+              await t.drag(find.byKey(const ValueKey('practice-screen')), const Offset(0, 260));
             }
         }
       }

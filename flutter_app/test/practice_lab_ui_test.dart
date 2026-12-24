@@ -26,7 +26,9 @@ void main() {
     expect(src, contains('assets/icons/microphone.svg'));
     expect(src, contains('NwsbVideo('));
     expect(src, contains('ClipPriority.feature'));
-    expect(src, contains('Alignment(0, 0.28)'));
+    // The Practice page is now the full-screen Player look with the tick dial.
+    expect(src, contains('_TickDial'));
+    expect(src, contains('practice-screen'));
     expect(src, contains('widget.word'));
     expect(src, isNot(contains('_RippleRingsPainter')));
     expect(src, isNot(contains("'Replace'")));

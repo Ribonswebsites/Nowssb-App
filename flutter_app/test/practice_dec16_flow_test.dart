@@ -286,7 +286,7 @@ void main() {
       await _shot(t, '${shot}6-idle-try-again');
 
       // 5. Close with X: back on the Player.
-      await t.tap(inSheet(find.byIcon(Icons.close)).last);
+      await t.tap(inSheet(find.byWidgetPredicate((w) => w is Icon && (w.icon == Icons.close || w.icon == Icons.close_rounded))).last);
       for (var k = 0; k < 20; k++) {
         await _tick(t, 30);
       }

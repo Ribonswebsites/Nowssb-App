@@ -203,16 +203,13 @@ void main() {
       if (name != null) await _shot(t, name);
       final cd = find.byKey(const ValueKey('practice-countdown'));
       if (cd.evaluate().isNotEmpty) {
-        final sz = t.getSize(cd.first);
-        expect(sz.width, sz.height, reason: 'the countdown ring is a circle');
+        final dial = find.byKey(const ValueKey('practice-tick-dial'));
+        expect(dial, findsWidgets, reason: 'the countdown sits in the fine tick dial');
+        final sz = t.getSize(dial.first);
+        expect(sz.width, sz.height, reason: 'the tick dial is a circle');
         // Ribon, Dec 16: just a plain white circle and the number. No
         // sweep, ripples, specks or glow painted in it.
-        expect(find.descendant(of: cd.first, matching: find.byType(CustomPaint)), findsNothing);
-        final box = t.widget<Container>(find.descendant(of: cd.first, matching: find.byType(Container)).first);
-        final deco = box.decoration! as BoxDecoration;
-        expect(deco.shape, BoxShape.circle);
-        expect(deco.border!.top.color, Colors.white);
-        expect(deco.boxShadow, isNull);
+        expect(find.descendant(of: cd.first, matching: find.byType(Text)), findsOneWidget);
         squareChecked = true;
         for (final n in [3, 2, 1]) {
           if (find.byKey(ValueKey('cd-$n')).evaluate().isNotEmpty && !cdShots.contains('cd-$n') && ms > 340) {
@@ -254,7 +251,9 @@ void main() {
       final cd = find.byKey(const ValueKey('practice-countdown'));
       if (cd.evaluate().isNotEmpty && !saw) {
         saw = true;
-        final sz = t.getSize(cd.first);
+        final dial = find.byKey(const ValueKey('practice-tick-dial'));
+        expect(dial, findsWidgets);
+        final sz = t.getSize(dial.first);
         expect(sz.width, sz.height);
         expect(find.byKey(const ValueKey('practice-drop-bar')), findsOneWidget, reason: 'bar shown at once');
         await _shot(t, 'still-mode-countdown');

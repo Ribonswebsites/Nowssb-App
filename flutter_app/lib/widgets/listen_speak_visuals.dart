@@ -36,6 +36,7 @@ class ListenSpeakVisualCard extends StatefulWidget {
     this.height = 132,
     this.active = true,
     this.animate = true,
+    this.framed = true,
   });
 
   final ListenSpeakMode mode;
@@ -44,6 +45,10 @@ class ListenSpeakVisualCard extends StatefulWidget {
   /// When false the motion settles to a calm idle.
   final bool active;
   final bool animate;
+
+  /// False shows the visual edge to edge on the page (no rounded card
+  /// border), for use as the full-screen Practice hero.
+  final bool framed;
 
   @override
   State<ListenSpeakVisualCard> createState() => _ListenSpeakVisualCardState();
@@ -94,8 +99,8 @@ class _ListenSpeakVisualCardState extends State<ListenSpeakVisualCard>
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: const Color(0xFF000000),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0x1FFFFFFF)),
+          borderRadius: BorderRadius.circular(widget.framed ? 24 : 0),
+          border: widget.framed ? Border.all(color: const Color(0x1FFFFFFF)) : null,
         ),
         child: Stack(
           fit: StackFit.expand,
