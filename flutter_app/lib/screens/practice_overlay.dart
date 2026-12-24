@@ -1845,10 +1845,9 @@ class _OrbFilm extends StatelessWidget {
         child: ClipOval(
           child: ColoredBox(
             color: Colors.black,
-            // The clip has a wide black margin round the sphere: scale up so
-            // the sphere fills the circle edge to edge, no black ring.
+            // The Sotto listening orb clip fills the square frame cleanly.
             child: Transform.scale(
-              scale: 1.72,
+              scale: 1.04,
               child: const NwsbVideo(
                 asset: _practiceOrbClip,
                 fit: BoxFit.cover,
