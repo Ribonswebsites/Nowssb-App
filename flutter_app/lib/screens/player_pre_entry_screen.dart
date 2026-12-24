@@ -11,6 +11,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../data/app_haptics.dart';
@@ -26,6 +27,7 @@ enum PlayerEntryFocus {
     id: 'stress',
     label: 'Stress',
     asset: 'assets/player_entry/orb_stress.png',
+    loopAsset: 'assets/player_entry/orb_stress_loop.mp4',
     glowColor: Color(0xFFE86C51),
     rimColor: Color(0xFFF6A08C),
   ),
@@ -33,6 +35,7 @@ enum PlayerEntryFocus {
     id: 'anxiety',
     label: 'Anxiety',
     asset: 'assets/player_entry/orb_anxiety.png',
+    loopAsset: 'assets/player_entry/orb_anxiety_loop.mp4',
     glowColor: Color(0xFF8C92EB),
     rimColor: Color(0xFFBFC4FA),
   ),
@@ -40,6 +43,7 @@ enum PlayerEntryFocus {
     id: 'sleep',
     label: 'Sleep',
     asset: 'assets/player_entry/orb_sleep.png',
+    loopAsset: 'assets/player_entry/orb_sleep_loop.mp4',
     glowColor: Color(0xFF42B5C4),
     rimColor: Color(0xFF8BE0EB),
   );
@@ -48,6 +52,7 @@ enum PlayerEntryFocus {
     required this.id,
     required this.label,
     required this.asset,
+    required this.loopAsset,
     required this.glowColor,
     required this.rimColor,
   });
@@ -55,6 +60,7 @@ enum PlayerEntryFocus {
   final String id;
   final String label;
   final String asset;
+  final String loopAsset;
   final Color glowColor;
   final Color rimColor;
 }
@@ -225,6 +231,29 @@ class _PlayerPreEntryScreenState extends State<PlayerPreEntryScreen>
           const Positioned.fill(
             child: RepaintBoundary(
               child: CustomPaint(painter: _OledDotGridPainter()),
+            ),
+          ),
+
+          // 1b. Atmospheric cobalt/amber light backdrop behind the Daily Goal
+          // liquid-glass plane, so the card's BackdropFilter visibly refracts
+          // real glowing contours (strongest around the card, fading at top).
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0x66000000), Color(0xFF000000)],
+                  stops: [0.16, 0.30, 0.46],
+                ).createShader(rect),
+                child: Image.asset(
+                  'assets/player_entry/pre_entry_glass_backdrop.jpg',
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0, 0.35),
+                  filterQuality: FilterQuality.high,
+                ),
+              ),
             ),
           ),
 
@@ -511,6 +540,9 @@ class _FrostedFocusOrbState extends State<_FrostedFocusOrb> {
                       fit: BoxFit.cover,
                       filterQuality: FilterQuality.high,
                     ),
+                    Positioned.fill(
+                      child: _LoopingOrbVideo(asset: f.loopAsset),
+                    ),
                     // Subtle inner frosted glass depth + bottom readability vignette
                     DecoratedBox(
                       decoration: BoxDecoration(
@@ -612,7 +644,7 @@ class _DailyGoalGlassCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: radius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
           child: CustomPaint(
             painter: const _CobaltGlassCardPainter(borderRadius: 38),
             child: Padding(
@@ -648,16 +680,52 @@ class _DailyGoalGlassCard extends StatelessWidget {
                           child: AnimatedBuilder(
                             animation: ambient,
                             builder: (context, _) {
+                              final w = dialSize * 1.98;
+                              final h = dialSize * 1.12;
+                              final r = dialSize / 2;
+                              final rightCx = w / 2 + r * 0.96;
+                              final coreR = r * 0.56;
+                              // The amber video's ring spans ~76% of its frame.
+                              final videoSide = coreR * 2 / 0.76;
                               return SizedBox(
-                                width: dialSize * 1.98,
-                                height: dialSize * 1.12,
-                                child: CustomPaint(
-                                  painter: _DailyGoalDualDialPainter(
-                                    done: done,
-                                    goal: goal,
-                                    phase: ambient.value,
-                                    dialDiameter: dialSize,
-                                  ),
+                                width: w,
+                                height: h,
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Positioned.fill(
+                                      child: CustomPaint(
+                                        painter: _DailyGoalDualDialPainter(
+                                          done: done,
+                                          goal: goal,
+                                          phase: ambient.value,
+                                          dialDiameter: dialSize,
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      left: rightCx - coreR,
+                                      top: h / 2 - coreR,
+                                      width: coreR * 2,
+                                      height: coreR * 2,
+                                      child: IgnorePointer(
+                                        child: ClipOval(
+                                          child: OverflowBox(
+                                            maxWidth: videoSide,
+                                            maxHeight: videoSide,
+                                            child: SizedBox(
+                                              width: videoSide,
+                                              height: videoSide,
+                                              child: const _LoopingOrbVideo(
+                                                asset:
+                                                    'assets/player_entry/orb_amber_core_loop.mp4',
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               );
                             },
@@ -933,9 +1001,9 @@ class _CobaltGlassCardPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0xEB0A1424),
-          Color(0xF2070C15),
-          Color(0xEB081222),
+          Color(0x5C0A1424),
+          Color(0x78070C15),
+          Color(0x5C081222),
         ],
         stops: [0.0, 0.52, 1.0],
       ).createShader(rect);
@@ -1316,4 +1384,87 @@ class _TimerClockIconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Muted, looping orb video layered over its crisp static texture.
+///
+/// Renders nothing until the platform decoder has a frame, so the static PNG /
+/// painted core underneath is always the instant zero-flash fallback (and the
+/// only thing shown in widget tests, where video never initialises).
+class _LoopingOrbVideo extends StatefulWidget {
+  const _LoopingOrbVideo({required this.asset});
+  final String asset;
+
+  @override
+  State<_LoopingOrbVideo> createState() => _LoopingOrbVideoState();
+}
+
+class _LoopingOrbVideoState extends State<_LoopingOrbVideo> {
+  VideoPlayerController? _controller;
+  var _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Widget tests run on the VM without a video platform; skip there.
+    final inTest = WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('TestWidgetsFlutterBinding');
+    if (!inTest) unawaited(_init());
+  }
+
+  Future<void> _init() async {
+    VideoPlayerController? c;
+    try {
+      c = VideoPlayerController.asset(
+        widget.asset,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+      await c.initialize();
+      await c.setVolume(0);
+      await c.setLooping(true);
+      await c.play();
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
+      setState(() {
+        _controller = c;
+        _ready = true;
+      });
+    } catch (_) {
+      try {
+        await c?.dispose();
+      } catch (_) {}
+    }
+  }
+
+  @override
+  void dispose() {
+    final c = _controller;
+    _controller = null;
+    if (c != null) unawaited(c.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _controller;
+    if (!_ready || c == null || !c.value.isInitialized) {
+      return const SizedBox.shrink();
+    }
+    return AnimatedOpacity(
+      opacity: 1,
+      duration: const Duration(milliseconds: 240),
+      child: FittedBox(
+        fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge,
+        child: SizedBox(
+          width: c.value.size.width,
+          height: c.value.size.height,
+          child: VideoPlayer(c),
+        ),
+      ),
+    );
+  }
 }
