@@ -876,24 +876,40 @@ class _GlowingEarnHeroCard extends StatelessWidget {
         ? 'Tap to send cleared commission\nto your saved payout account.'
         : 'Share your referral link to earn\ncommission & unlock promotion.';
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(34),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: const ValueKey('earn-v2-hero-card'),
-            onTap: onTap,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 266),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(34),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.45),
-                  width: 1.0,
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(34),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFF5A93B).withValues(alpha: 0.22),
+            blurRadius: 32,
+            offset: const Offset(0, 12),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(34),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: const ValueKey('earn-v2-hero-card'),
+              onTap: onTap,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 266),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(34),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.62),
+                    width: 1.25,
+                  ),
                 ),
-              ),
               child: CustomPaint(
                 painter: const _EarnMeshGradientPainter(),
                 child: Padding(
@@ -1041,6 +1057,7 @@ class _GlowingEarnHeroCard extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
@@ -1097,7 +1114,7 @@ class _EarnMeshGradientPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
 
-    // Pure vivid sunshine canary-yellow core base matching Slide 3
+    // True translucent liquid-glass base so blurred bento cards softly bleed through!
     canvas.drawRect(
       rect,
       Paint()
@@ -1105,12 +1122,12 @@ class _EarnMeshGradientPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xFFF4E4FA),
-            Color(0xFFFFEA17),
-            Color(0xFFFFE41E),
-            Color(0xFFF8A44B),
+            Color(0x94EFE2FA),
+            Color(0xBDFFEA1A),
+            Color(0xCCFFE126),
+            Color(0xD4F8A44B),
           ],
-          stops: [0.0, 0.34, 0.68, 1.0],
+          stops: [0.0, 0.38, 0.70, 1.0],
         ).createShader(rect),
     );
 
@@ -1126,33 +1143,47 @@ class _EarnMeshGradientPainter extends CustomPainter {
       );
     }
 
-    // Crisp icy lavender-white left/top-left mist (Slide 3 exact corner glow)
-    blob(const Alignment(-1.02, -0.55), 0.62, const [
-      Color(0xFFF2E6FA),
-      Color(0xE6EFE0F7),
-      Color(0x00EFE0F7),
+    // Translucent icy lavender-white left/top-left glass frost
+    blob(const Alignment(-1.02, -0.58), 0.64, const [
+      Color(0xB8F1E3FC),
+      Color(0x88EFE0F8),
+      Color(0x00EFE0F8),
     ]);
 
-    // Crisp icy lavender-pink top-right corner mist
-    blob(const Alignment(1.02, -0.62), 0.56, const [
-      Color(0xFFF0DDF9),
-      Color(0xD8F2E2F8),
+    // Translucent icy lavender-pink top-right glass frost
+    blob(const Alignment(1.02, -0.62), 0.58, const [
+      Color(0xB0EEDAF9),
+      Color(0x78F2E2F8),
       Color(0x00F2E2F8),
     ]);
 
-    // Pure luminous electric canary-yellow center burst
-    blob(const Alignment(-0.02, 0.04), 0.64, const [
-      Color(0xFFFFEC1A),
-      Color(0xEEFFE61F),
-      Color(0x00FFE61F),
+    // Luminous backlit canary-yellow center glow (translucent so glass feels deep!)
+    blob(const Alignment(-0.02, 0.06), 0.64, const [
+      Color(0xD6FFEC18),
+      Color(0x99FFE51F),
+      Color(0x00FFE51F),
     ]);
 
-    // Warm apricot-tangerine bottom edge glow
+    // Warm translucent apricot-tangerine bottom refraction
     blob(const Alignment(0.0, 1.24), 0.70, const [
-      Color(0xFFF79C3E),
-      Color(0xCCF8AE52),
+      Color(0xC8F79C3E),
+      Color(0x88F8AE52),
       Color(0x00F8AE52),
     ]);
+
+    // Top-edge liquid-glass specular sheen highlight
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment(0.0, -0.55),
+          colors: [
+            Color(0x52FFFFFF),
+            Color(0x00FFFFFF),
+          ],
+        ).createShader(rect),
+    );
   }
 
   @override

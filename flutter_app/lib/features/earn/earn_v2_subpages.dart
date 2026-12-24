@@ -1021,16 +1021,28 @@ class EarnTargetsDetailPage extends StatelessWidget {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(34),
                             gradient: const RadialGradient(
-                              center: Alignment(0.04, -0.08),
-                              radius: 0.90,
+                              center: Alignment(0.02, -0.10),
+                              radius: 0.98,
                               colors: [
-                                Color(0xFFFF8F24),
-                                Color(0xFFFF7836),
-                                Color(0xFFE7C8C8),
-                                Color(0xFFCDE0EE),
+                                Color(0xFFFCA23C),
+                                Color(0xFFFA8348),
+                                Color(0xFFE9CED3),
+                                Color(0xFFD5E4F0),
                               ],
-                              stops: [0.0, 0.36, 0.68, 1.0],
+                              stops: [0.0, 0.34, 0.66, 1.0],
                             ),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.65),
+                              width: 1.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFFA8B42)
+                                    .withValues(alpha: 0.16),
+                                blurRadius: 28,
+                                offset: const Offset(0, 12),
+                              ),
+                            ],
                           ),
                           padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
                           child: Column(
@@ -1194,6 +1206,7 @@ class EarnTargetsDetailPage extends StatelessWidget {
 
 class _OrbTierCard extends StatelessWidget {
   const _OrbTierCard({
+    super.key,
     required this.badge,
     required this.limeBadge,
     required this.asset,
@@ -1201,6 +1214,7 @@ class _OrbTierCard extends StatelessWidget {
     required this.value,
     required this.onTap,
     this.darkCard = false,
+    this.frostedWhite = false,
   });
 
   final String badge;
@@ -1210,100 +1224,166 @@ class _OrbTierCard extends StatelessWidget {
   final String value;
   final VoidCallback onTap;
   final bool darkCard;
+  final bool frostedWhite;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(30),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(
-          sigmaX: darkCard ? 16 : 0,
-          sigmaY: darkCard ? 16 : 0,
-        ),
-        child: Material(
-          color: darkCard
-              ? const Color(0xFF2E1D27).withValues(alpha: 0.72)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(30),
-          clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: limeBadge
-                        ? kEarnLime
-                        : (darkCard
-                            ? Colors.white.withValues(alpha: 0.14)
-                            : const Color(0xFFF0F0F0)),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Text(
-                    badge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: limeBadge
-                          ? kEarnInk
-                          : (darkCard ? Colors.white70 : kEarnMuted),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 108,
-                width: 108,
-                child: Image.asset(
-                  asset,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Icon(
-                    Icons.circle,
-                    size: 48,
-                    color: darkCard ? Colors.white24 : Colors.black12,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: darkCard
-                      ? Colors.white.withValues(alpha: 0.72)
-                      : kEarnMuted,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w300,
-                  letterSpacing: -0.5,
-                  color: darkCard ? Colors.white : kEarnInk,
-                ),
-              ),
-            ],
+    final bgColor = darkCard
+        ? const Color(0xFF280E1B).withValues(alpha: 0.42)
+        : frostedWhite
+            ? Colors.white.withValues(alpha: 0.80)
+            : Colors.white.withValues(alpha: 0.94);
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: darkCard ? 0.18 : 0.06),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
           ),
-        ),
+        ],
       ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(
+            sigmaX: darkCard ? 28 : (frostedWhite ? 22 : 12),
+            sigmaY: darkCard ? 28 : (frostedWhite ? 22 : 12),
+          ),
+          child: Material(
+            color: bgColor,
+            child: InkWell(
+              onTap: onTap,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(
+                    color: darkCard
+                        ? Colors.white.withValues(alpha: 0.28)
+                        : Colors.white.withValues(alpha: 0.85),
+                    width: 1.15,
+                  ),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: darkCard
+                        ? [
+                            Colors.white.withValues(alpha: 0.14),
+                            Colors.transparent,
+                            Colors.black.withValues(alpha: 0.16),
+                          ]
+                        : [
+                            Colors.white.withValues(alpha: 0.45),
+                            Colors.white.withValues(alpha: 0.0),
+                          ],
+                  ),
+                ),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: limeBadge
+                              ? kEarnLime
+                              : (darkCard
+                                  ? Colors.white.withValues(alpha: 0.16)
+                                  : const Color(0xFFF0F0F0)),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          badge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: limeBadge
+                                ? kEarnInk
+                                : (darkCard ? Colors.white70 : kEarnMuted),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 106,
+                      width: 106,
+                      child: darkCard
+                          ? ColorFiltered(
+                              colorFilter: const ColorFilter.mode(
+                                Colors.transparent,
+                                BlendMode.dst,
+                              ),
+                              child: ShaderMask(
+                                shaderCallback: (r) => const RadialGradient(
+                                  colors: [
+                                    Colors.white,
+                                    Colors.white,
+                                    Colors.transparent,
+                                  ],
+                                  stops: [0.0, 0.58, 0.96],
+                                ).createShader(r),
+                                blendMode: BlendMode.dstIn,
+                                child: Image.asset(
+                                  asset,
+                                  fit: BoxFit.contain,
+                                  colorBlendMode: BlendMode.screen,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.circle,
+                                    size: 48,
+                                    color: Colors.white24,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Image.asset(
+                              asset,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.circle,
+                                size: 48,
+                                color: Colors.black12,
+                              ),
+                            ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: darkCard
+                            ? Colors.white.withValues(alpha: 0.78)
+                            : kEarnMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w300,
+                        letterSpacing: -0.5,
+                        color: darkCard ? Colors.white : kEarnInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -1335,183 +1415,105 @@ class EarnReferralDetailPage extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFFE86A92).withValues(alpha: 0.16),
-                  Colors.black.withValues(alpha: 0.18),
+                  const Color(0xFFF0789E).withValues(alpha: 0.14),
+                  Colors.black.withValues(alpha: 0.12),
                 ],
               ),
             ),
           ),
           SafeArea(
             child: ListenableBuilder(
-              listenable: EconomyMirror.instance,
+              listenable: Listenable.merge([
+                EconomyMirror.instance,
+                EarnWallet.instance,
+              ]),
               builder: (context, _) {
                 final w = EconomyMirror.instance;
                 final code = w.code.trim();
                 final url = code.isEmpty
                     ? 'https://nowssb.com'
                     : 'https://nowssb.com/?ref=$code';
+                final rate = EarnWallet.instance.commissionPercent > 0
+                    ? EarnWallet.instance.commissionPercent
+                    : 10;
+
+                Future<void> copyLink() async {
+                  await Clipboard.setData(ClipboardData(text: url));
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        code.isEmpty
+                            ? 'NowssB link copied.'
+                            : 'Referral link copied ($code).',
+                      ),
+                    ),
+                  );
+                }
+
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 520),
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
+                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
                       children: [
                         const _SubPageBar(title: 'Referral Link', dark: true),
-                        const SizedBox(height: 18),
-                        const Text(
-                          'Share NowssB with friends\nand earn on every word sale.',
-                          style: TextStyle(
-                            fontSize: 22,
-                            height: 1.22,
-                            fontWeight: FontWeight.w400,
-                            letterSpacing: -0.5,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        // Slide 6 & 7 paired glossy orb perk cards
+                        const SizedBox(height: 54),
+                        // Exact Reference Slide 6 composition: 4 floating 2x2 liquid-glass orb cards over luminous rose silk!
                         Row(
                           children: [
                             Expanded(
                               child: _OrbTierCard(
-                                badge: 'Your Share',
+                                badge: 'Best Seller',
                                 limeBadge: true,
-                                darkCard: true,
-                                asset: 'assets/images/earn_orb_pearl.jpg',
-                                label: 'Direct Word Sales',
-                                value: '${EarnWallet.instance.commissionPercent > 0 ? EarnWallet.instance.commissionPercent : 10}%',
+                                asset: 'assets/images/earn_orb_green.jpg',
+                                label: 'Direct Word Share',
+                                value: '$rate%',
                                 onTap: () => shareEarnInvite(context),
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: _OrbTierCard(
-                                badge: 'Team',
+                                badge: 'Best Seller',
                                 limeBadge: true,
-                                asset: 'assets/images/earn_orb_green.jpg',
-                                label: 'Appointed Sellers',
+                                asset: 'assets/images/earn_orb_blue.jpg',
+                                label: 'Your Team Sellers',
                                 value: '${w.teamCount}',
                                 onTap: () => EarnTeamPage.open(context),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
-                        // Frosted glass personal referral link card
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(30),
-                          child: BackdropFilter(
-                            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                            child: Container(
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.92),
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  const Text(
-                                    'Your personal referral link',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
-                                      color: kEarnInk,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 12,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF3F3F3),
-                                      borderRadius: BorderRadius.circular(18),
-                                    ),
-                                    child: Text(
-                                      url,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 13.5,
-                                        color: kEarnInk,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: FilledButton.icon(
-                                          key: const ValueKey(
-                                            'earn-ref-copy-btn',
-                                          ),
-                                          style: FilledButton.styleFrom(
-                                            backgroundColor: kEarnInk,
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 14,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(22),
-                                            ),
-                                          ),
-                                          onPressed: () async {
-                                            await Clipboard.setData(
-                                              ClipboardData(text: url),
-                                            );
-                                            if (!context.mounted) return;
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  code.isEmpty
-                                                      ? 'NowssB link copied.'
-                                                      : 'Referral link copied ($code).',
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                          icon: const Icon(
-                                            Icons.copy_rounded,
-                                            size: 16,
-                                          ),
-                                          label: const Text('Copy link'),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: OutlinedButton.icon(
-                                          key: const ValueKey(
-                                            'earn-ref-share-btn',
-                                          ),
-                                          style: OutlinedButton.styleFrom(
-                                            foregroundColor: kEarnInk,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 14,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(22),
-                                            ),
-                                          ),
-                                          onPressed: () =>
-                                              shareEarnInvite(context),
-                                          icon: const Icon(
-                                            Icons.ios_share_rounded,
-                                            size: 16,
-                                          ),
-                                          label: const Text('Share'),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _OrbTierCard(
+                                key: const ValueKey('earn-ref-copy-btn'),
+                                badge: 'Tap to Copy',
+                                limeBadge: false,
+                                frostedWhite: true,
+                                asset: 'assets/images/earn_orb_amber.jpg',
+                                label: 'Referral Code',
+                                value: code.isNotEmpty ? code : 'Copy',
+                                onTap: copyLink,
                               ),
                             ),
-                          ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _OrbTierCard(
+                                key: const ValueKey('earn-ref-share-btn'),
+                                badge: 'Share Link',
+                                limeBadge: false,
+                                darkCard: true,
+                                asset: 'assets/images/earn_orb_pearl.jpg',
+                                label: 'Invite Friends',
+                                value: 'Share',
+                                onTap: () => shareEarnInvite(context),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -1558,8 +1560,8 @@ class EarnPayoutDetailPage extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFFFF9828).withValues(alpha: 0.12),
-                  Colors.black.withValues(alpha: 0.14),
+                  const Color(0xFFFF9A2A).withValues(alpha: 0.08),
+                  Colors.black.withValues(alpha: 0.08),
                 ],
               ),
             ),
@@ -1574,209 +1576,250 @@ class EarnPayoutDetailPage extends StatelessWidget {
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 520),
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
-                      children: [
-                        const _SubPageBar(title: 'Payout Account', dark: true),
-                        const SizedBox(height: 54),
-                        // Exact Slide 4 Dark Translucent Amber Frosted Card + White Oval Capsule
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(34),
-                          child: BackdropFilter(
-                            filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                            child: Container(
-                              key: const ValueKey('earn-payout-amber-card'),
-                              padding:
-                                  const EdgeInsets.fromLTRB(22, 20, 18, 22),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(34),
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    const Color(0xFFF9BD54)
-                                        .withValues(alpha: 0.76),
-                                    const Color(0xFF7D3B14)
-                                        .withValues(alpha: 0.64),
-                                    const Color(0xFF2F1406)
-                                        .withValues(alpha: 0.76),
+                    child: LayoutBuilder(
+                      builder: (context, box) => SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: math.max(0, box.maxHeight - 34),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const _SubPageBar(
+                                title: 'Payout Account',
+                                dark: true,
+                              ),
+                              const SizedBox(height: 28),
+                              // Exact Slide 4 ONE true translucent liquid-glass card where the backlit silhouette visibly blurs through!
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(34),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black
+                                          .withValues(alpha: 0.28),
+                                      blurRadius: 34,
+                                      offset: const Offset(0, 14),
+                                    ),
                                   ],
                                 ),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.25),
-                                  width: 1,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          hasCash
-                                              ? 'Available to withdraw'
-                                              : 'Your payout is clearing',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 17.5,
-                                            fontWeight: FontWeight.w400,
-                                            color: Colors.white,
-                                            letterSpacing: -0.3,
-                                          ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(34),
+                                  child: BackdropFilter(
+                                    filter: ui.ImageFilter.blur(
+                                      sigmaX: 26,
+                                      sigmaY: 26,
+                                    ),
+                                    child: Container(
+                                      key: const ValueKey(
+                                        'earn-payout-amber-card',
+                                      ),
+                                      padding: const EdgeInsets.fromLTRB(
+                                        24,
+                                        22,
+                                        18,
+                                        24,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(34),
+                                        gradient: LinearGradient(
+                                          begin: Alignment.centerLeft,
+                                          end: Alignment.centerRight,
+                                          colors: [
+                                            const Color(0xFFFFD07A)
+                                                .withValues(alpha: 0.48),
+                                            const Color(0xFF7B3B12)
+                                                .withValues(alpha: 0.30),
+                                            const Color(0xFF281004)
+                                                .withValues(alpha: 0.44),
+                                          ],
+                                          stops: const [0.0, 0.48, 1.0],
+                                        ),
+                                        border: Border.all(
+                                          color: const Color(0xFFFFEBC8)
+                                              .withValues(alpha: 0.45),
+                                          width: 1.2,
                                         ),
                                       ),
-                                      Material(
-                                        color: Colors.white,
-                                        shape: const CircleBorder(),
-                                        child: InkWell(
-                                          customBorder: const CircleBorder(),
-                                          onTap: () =>
-                                              Navigator.of(context).maybePop(),
-                                          child: const SizedBox(
-                                            width: 42,
-                                            height: 42,
-                                            child: Center(
-                                              child: Icon(
-                                                Icons.close_rounded,
-                                                size: 18,
-                                                color: kEarnInk,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Flexible(
-                                                  child: Text(
-                                                    hasCash
-                                                        ? FxBook.instance
-                                                            .formatCents(w.cash)
-                                                        : '30',
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: const TextStyle(
-                                                      fontSize: 34,
-                                                      fontWeight:
-                                                          FontWeight.w300,
-                                                      letterSpacing: -1.0,
-                                                      color: Colors.white,
-                                                    ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  hasCash
+                                                      ? 'Available to withdraw'
+                                                      : 'Your payout is clearing',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.w300,
+                                                    color: Colors.white,
+                                                    letterSpacing: -0.35,
                                                   ),
                                                 ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                    top: 4,
-                                                    left: 6,
-                                                  ),
-                                                  child: Text(
-                                                    hasCash ? 'Ready' : 'Days',
-                                                    style: TextStyle(
-                                                      fontSize: 11.5,
-                                                      color: Colors.white
-                                                          .withValues(
-                                                        alpha: 0.78,
+                                              ),
+                                              Material(
+                                                color: Colors.white,
+                                                shape: const CircleBorder(),
+                                                child: InkWell(
+                                                  customBorder:
+                                                      const CircleBorder(),
+                                                  onTap: () =>
+                                                      Navigator.of(context)
+                                                          .maybePop(),
+                                                  child: const SizedBox(
+                                                    width: 44,
+                                                    height: 44,
+                                                    child: Center(
+                                                      child: Icon(
+                                                        Icons.close_rounded,
+                                                        size: 18,
+                                                        color: kEarnInk,
                                                       ),
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            const SizedBox(height: 16),
-                                            SizedBox(
-                                              height: 18,
-                                              width: double.infinity,
-                                              child: CustomPaint(
-                                                painter: _WhiteTrackPainter(),
                                               ),
-                                            ),
-                                            const SizedBox(height: 22),
-                                            Text(
-                                              hasCash
-                                                  ? 'Send cleared commission\nto your saved bank or Wise.'
-                                                  : 'Cleared sales become ready\nafter the 30-day hold.',
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 11.5,
-                                                height: 1.35,
-                                                color: Colors.white
-                                                    .withValues(alpha: 0.78),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      ClipOval(
-                                        child: Container(
-                                          width: 124,
-                                          height: 152,
-                                          color: const Color(0xFFFBFBFB),
-                                          padding: const EdgeInsets.all(14),
-                                          child: Image.asset(
-                                            'assets/images/earn_hero_capsule.jpg',
-                                            fit: BoxFit.contain,
+                                            ],
                                           ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        // Real payout actions
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(28),
-                          child: BackdropFilter(
-                            filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                            child: Container(
-                              padding: const EdgeInsets.all(18),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.20),
-                                borderRadius: BorderRadius.circular(28),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.28),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  FilledButton(
-                                    key: const ValueKey('earn-payout-primary'),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: kEarnInk,
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 15,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(22),
+                                          const SizedBox(height: 12),
+                                          Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Row(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Flexible(
+                                                          child: Text(
+                                                            hasCash
+                                                                ? FxBook
+                                                                    .instance
+                                                                    .formatCents(
+                                                                    w.cash,
+                                                                  )
+                                                                : '30',
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 36,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w300,
+                                                              letterSpacing:
+                                                                  -1.0,
+                                                              color:
+                                                                  Colors.white,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                            top: 4,
+                                                            left: 6,
+                                                          ),
+                                                          child: Text(
+                                                            hasCash
+                                                                ? 'Ready'
+                                                                : 'Days',
+                                                            style: TextStyle(
+                                                              fontSize: 11.5,
+                                                              color: Colors
+                                                                  .white
+                                                                  .withValues(
+                                                                alpha: 0.82,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 18),
+                                                    SizedBox(
+                                                      height: 18,
+                                                      width: double.infinity,
+                                                      child: CustomPaint(
+                                                        painter:
+                                                            _WhiteTrackPainter(),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 24),
+                                                    Text(
+                                                      hasCash
+                                                          ? 'Send cleared commission\nto your saved bank or Wise.'
+                                                          : 'Cleared sales become ready\nafter the 30-day hold.',
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: 11.5,
+                                                        height: 1.35,
+                                                        color: Colors.white
+                                                            .withValues(
+                                                          alpha: 0.82,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              ClipOval(
+                                                child: Container(
+                                                  width: 126,
+                                                  height: 154,
+                                                  color:
+                                                      const Color(0xFFFBFBFB),
+                                                  padding:
+                                                      const EdgeInsets.all(14),
+                                                  child: Image.asset(
+                                                    'assets/images/earn_hero_capsule.jpg',
+                                                    fit: BoxFit.contain,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    onPressed: hasCash && hasRail
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 44),
+                              // Two sleek ultra-translucent floating glass pills near the bottom (letting the full backlit silhouette shine!)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _FrostedGlassPillButton(
+                                    key: const ValueKey('earn-payout-primary'),
+                                    label: hasCash && hasRail
+                                        ? 'Request payout (${FxBook.instance.formatCents(w.cash)})'
+                                        : (hasRail
+                                            ? 'Change payout account (${w.payoutRail.toUpperCase()})'
+                                            : 'Set up Wise or PayPal'),
+                                    onTap: hasCash && hasRail
                                         ? (onRequestPayout ??
                                             () => ScaffoldMessenger.of(context)
                                                 .showSnackBar(
@@ -1793,47 +1836,21 @@ class EarnPayoutDetailPage extends StatelessWidget {
                                                         const UltraPayoutAccountPage(),
                                                   ),
                                                 )),
-                                    child: Text(
-                                      hasCash && hasRail
-                                          ? 'Request payout (${FxBook.instance.formatCents(w.cash)})'
-                                          : (hasRail
-                                              ? 'Change payout account (${w.payoutRail.toUpperCase()})'
-                                              : 'Set up Wise or PayPal account'),
-                                    ),
                                   ),
                                   const SizedBox(height: 10),
-                                  OutlinedButton.icon(
+                                  _FrostedGlassPillButton(
                                     key: const ValueKey('earn-payout-bank'),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.white,
-                                      side: BorderSide(
-                                        color: Colors.white.withValues(
-                                          alpha: 0.45,
-                                        ),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 14,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(22),
-                                      ),
-                                    ),
-                                    onPressed: () =>
+                                    icon: Icons.account_balance_outlined,
+                                    label: 'Bank / UPI / IBAN details',
+                                    onTap: () =>
                                         PayoutDetailsPage.open(context),
-                                    icon: const Icon(
-                                      Icons.account_balance_outlined,
-                                      size: 17,
-                                    ),
-                                    label: const Text(
-                                      'Bank / UPI / IBAN details',
-                                    ),
                                   ),
                                 ],
                               ),
-                            ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 );
@@ -1841,6 +1858,66 @@ class EarnPayoutDetailPage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FrostedGlassPillButton extends StatelessWidget {
+  const _FrostedGlassPillButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(26),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.14),
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.34),
+                  width: 1.0,
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: Colors.white),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
