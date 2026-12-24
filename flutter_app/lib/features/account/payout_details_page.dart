@@ -264,22 +264,24 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0x12FFFFFF),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x1FFFFFFF)),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 4)),
+                ],
               ),
               child: const Row(
                 children: [
                   SizedBox(
                     width: 14,
                     height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 1.8, color: Colors.white70),
+                    child: CircularProgressIndicator(strokeWidth: 1.8, color: Color(0xFF111111)),
                   ),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Syncing your saved payout account…',
-                      style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 12.5, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: Color(0xFF55555E), fontSize: 12.5, fontWeight: FontWeight.w500),
                     ),
                   ),
                 ],
@@ -306,7 +308,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
             child: Row(children: [
               const CurrentPill(),
               const SizedBox(width: 10),
-              Expanded(child: Text(_savedNote!, key: const Key('payout-saved-note'), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))),
+              Expanded(child: Text(_savedNote!, key: const Key('payout-saved-note'), style: const TextStyle(color: Color(0xFF111111), fontSize: 13, fontWeight: FontWeight.w600))),
             ]),
           ),
         if (_hasSaved && !_editing) _savedCard() else _form(),
@@ -314,13 +316,13 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
         const Padding(
           padding: EdgeInsets.fromLTRB(8, 0, 8, 4),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            IconlyIcon(Icons.shield_outlined, size: 15, color: kGlassMuted),
+            IconlyIcon(Icons.shield_outlined, size: 15, color: Color(0xFF77777F)),
             SizedBox(width: 8),
             Expanded(
               child: Text(
                 'Your details go straight to NowssB’s server over an encrypted connection and are shown back only masked. '
                 'NowssB will never ask for your password, PIN, OTP or card number.',
-                style: TextStyle(color: kGlassMuted, fontSize: 12, height: 1.45),
+                style: TextStyle(color: Color(0xFF77777F), fontSize: 12, height: 1.45),
               ),
             ),
           ]),
@@ -379,7 +381,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('ACCOUNT HOLDER', style: TextStyle(color: kGlassMuted, fontSize: 9.5, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+              const Text('ACCOUNT HOLDER', style: TextStyle(color: Color(0xFF77777F), fontSize: 9.5, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
               const SizedBox(height: 3),
               Text('${a['legalName'] ?? ''}'.toUpperCase(),
                   maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -439,7 +441,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
-            child: Text('PAID BY', style: TextStyle(color: kGlassMuted, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
+            child: Text('PAID BY', style: TextStyle(color: Color(0xFF77777F), fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
           ),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final x in methods)
@@ -460,7 +462,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
           if (m != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
-              child: Text(m.sub, style: const TextStyle(color: kGlassMuted, fontSize: 12, height: 1.3)),
+              child: Text(m.sub, style: const TextStyle(color: Color(0xFF77777F), fontSize: 12, height: 1.3)),
             ),
         ],
       ),
@@ -484,7 +486,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
               const Padding(
                 padding: EdgeInsets.fromLTRB(4, 0, 4, 0),
                 child: Text('Indian tax rules need PAN on earnings payouts (TDS). Only the last 4 characters are kept to show you.',
-                    style: TextStyle(color: kGlassMuted, fontSize: 12, height: 1.35)),
+                    style: TextStyle(color: Color(0xFF77777F), fontSize: 12, height: 1.35)),
               ),
             ],
             if (_serverError != null) KeyedSubtree(key: const Key('payout-server-error'), child: FieldError(_serverError!)),
@@ -524,7 +526,7 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
             child: Row(children: [
-              const Text('ACCOUNT TYPE', style: TextStyle(color: kGlassMuted, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
+              const Text('ACCOUNT TYPE', style: TextStyle(color: Color(0xFF77777F), fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
               const Spacer(),
               GlassChoice(key: const Key('payout-type-checking'), label: 'Checking', selected: _accountType == 'checking', onTap: () => setState(() => _accountType = 'checking')),
               const SizedBox(width: 8),
@@ -649,24 +651,24 @@ class _Step extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-      decoration: BoxDecoration(color: kGlassTile, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: const Color(0xFFF5F5F7), borderRadius: BorderRadius.circular(18)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         TileBadge(icon: icon),
-        Container(width: 1, height: 28, margin: const EdgeInsets.fromLTRB(12, 5, 12, 0), color: const Color(0x26FFFFFF)),
+        Container(width: 1, height: 26, margin: const EdgeInsets.fromLTRB(10, 5, 10, 0), color: const Color(0xFFE4E4EA)),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const SizedBox(height: 2),
-            Text(title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(title, style: const TextStyle(color: Color(0xFF111111), fontSize: 14.5, fontWeight: FontWeight.w700)),
             const SizedBox(height: 3),
-            Text(body, style: const TextStyle(color: kGlassMuted, fontSize: 12, height: 1.35)),
+            Text(body, style: const TextStyle(color: Color(0xFF66666E), fontSize: 12, height: 1.35)),
           ]),
         ),
         if (value != null) ...[
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-            child: Text(value!, style: const TextStyle(color: Color(0xFF0B0B10), fontSize: 12.5, fontWeight: FontWeight.w800)),
+            decoration: BoxDecoration(color: const Color(0xFF111111), borderRadius: BorderRadius.circular(20)),
+            child: Text(value!, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
           ),
         ],
       ]),

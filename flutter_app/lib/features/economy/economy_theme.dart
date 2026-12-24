@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
 
 import '../../screens/nwsb_sign_in_sheet.dart';
+import '../../screens/ultra/ultra_kit.dart';
 import '../../widgets/app_thinking_loader.dart';
 import '../../widgets/glass_system.dart';
 import '../../widgets/glass_wrap.dart';
@@ -53,73 +54,68 @@ class EconomyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF06080D),
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0.0, -0.85),
-            radius: 1.25,
-            colors: [Color(0xFF121622), Color(0xFF07090E), Color(0xFF050608)],
-            stops: [0.0, 0.55, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                child: header ??
-                    Row(
-                      children: [
-                        Semantics(
-                          button: true,
-                          label: 'Back',
-                          child: GestureDetector(
-                            onTap: () => Navigator.of(context).maybePop(),
-                            behavior: HitTestBehavior.opaque,
-                            child: Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: const Color(0x14FFFFFF),
-                                border: Border.all(color: const Color(0x26FFFFFF)),
-                              ),
-                              alignment: Alignment.center,
-                              child: const IconlyIcon(
-                                Icons.arrow_back_rounded,
-                                size: 19,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: EditableLabel(
-                            'economy_theme.EconomyPage',
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+      backgroundColor: const Color(0xFFF7F7F7),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+              child: header ??
+                  Row(
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: 'Back',
+                        child: GestureDetector(
+                          onTap: () => Navigator.of(context).maybePop(),
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
                               color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.3,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Color(0x12000000),
+                                  blurRadius: 12,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: const IconlyIcon(
+                              Icons.arrow_back_rounded,
+                              size: 19,
+                              color: Color(0xFF111111),
                             ),
                           ),
                         ),
-                        if (action != null) action!,
-                        if (showBalance) const CoinBalancePill(),
-                      ],
-                    ),
-              ),
-              const Divider(height: 1, thickness: 1, color: Color(0x12FFFFFF)),
-              if (banner != null) banner!,
-              Expanded(child: child),
-              if (goodToKnow != null) _GoodToKnowBar(goodToKnow!, line: goodToKnowLine),
-            ],
-          ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: EditableLabel(
+                          'economy_theme.EconomyPage',
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: uText(
+                            20,
+                            FontWeight.w700,
+                            color: const Color(0xFF111111),
+                            spacing: -0.3,
+                          ),
+                        ),
+                      ),
+                      if (action != null) action!,
+                      if (showBalance) const CoinBalancePill(),
+                    ],
+                  ),
+            ),
+            if (banner != null) banner!,
+            Expanded(child: child),
+            if (goodToKnow != null) _GoodToKnowBar(goodToKnow!, line: goodToKnowLine),
+          ],
         ),
       ),
     );
@@ -409,7 +405,7 @@ class CoinCount extends StatelessWidget {
           curve: Curves.easeOutCubic,
           builder: (context, v, _) => Text(
             '${v.round()}',
-            style: style ?? const TextStyle(fontSize: 42, color: Colors.white, fontWeight: FontWeight.w700),
+            style: style ?? const TextStyle(fontSize: 42, color: Color(0xFF111111), fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -428,7 +424,7 @@ class MoneyCount extends StatelessWidget {
       listenable: FxBook.instance,
       builder: (context, _) => Text(
         FxBook.instance.formatCents(cents),
-        style: style ?? const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+        style: style ?? const TextStyle(color: Color(0xFF111111), fontSize: 22, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -453,25 +449,22 @@ class GoldButton extends StatelessWidget {
       child: TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(
-          backgroundColor: filled ? Colors.white : const Color(0x14FFFFFF),
-          foregroundColor: filled ? const Color(0xFF06080D) : Colors.white,
-          disabledForegroundColor: const Color(0x66FFFFFF),
-          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
+          backgroundColor: filled ? const Color(0xFF111111) : const Color(0xFFF2F2F4),
+          foregroundColor: filled ? Colors.white : const Color(0xFF111111),
+          disabledForegroundColor: const Color(0xFF9A9AA2),
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
-            side: BorderSide(
-              color: filled ? Colors.transparent : const Color(0x2BFFFFFF),
-            ),
           ),
         ),
         child: EditableLabel(
           'economy_theme.GoldButton',
           label,
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 14.5,
-            letterSpacing: -0.1,
-            color: filled ? const Color(0xFF06080D) : Colors.white,
+          style: uText(
+            14.5,
+            FontWeight.w700,
+            color: filled ? Colors.white : const Color(0xFF111111),
+            spacing: -0.1,
           ),
         ),
       ),
@@ -485,7 +478,7 @@ class EconomyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EditableLabel('economy_theme.EconomyNote', text, style: const TextStyle(color: NwsbColors.mist, fontSize: 13, height: 1.4));
+    return EditableLabel('economy_theme.EconomyNote', text, style: const TextStyle(color: Color(0xFF66666E), fontSize: 13, height: 1.4));
   }
 }
 

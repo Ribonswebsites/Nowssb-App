@@ -24,6 +24,7 @@ import 'package:flutter/services.dart';
 
 import '../../theme/tokens.dart';
 import '../../widgets/app_backdrop.dart';
+import '../../screens/ultra/ultra_kit.dart';
 import '../../widgets/glass_list_card.dart';
 import 'countries.dart';
 import 'country_select_sheet.dart';
@@ -32,15 +33,15 @@ export '../../widgets/glass_list_card.dart' show GlassListCard, GlassTile, kGlas
 
 class AccountColors {
   AccountColors._();
-  static const bg = NwsbColors.deep;
-  static const muted = kGlassMuted;
-  static const soft = Color(0xB3FFFFFF);
-  static const faint = Color(0x73FFFFFF);
-  static const hairline = Color(0x26FFFFFF);
+  static const bg = Color(0xFFF7F7F7);
+  static const muted = Color(0xFF77777F);
+  static const soft = Color(0xFF4A4A52);
+  static const faint = Color(0xFF8E8E96);
+  static const hairline = Color(0xFFE8E8EC);
 
-  /// The login screen's error ink.
-  static const error = Color(0xFFFFB4AB);
-  static const errorEdge = Color(0x99FFB4AB);
+  /// Clean editorial error ink on light surface.
+  static const error = Color(0xFFD92D20);
+  static const errorEdge = Color(0x66D92D20);
 }
 
 /// Full-screen page: film + veil, the Menu bar, a Store heading, then
@@ -74,92 +75,103 @@ class AccountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final pad = MediaQuery.paddingOf(context).bottom;
-    return Scaffold(
-      backgroundColor: const Color(0xFF06080D),
-      resizeToAvoidBottomInset: true,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0.0, -0.85),
-                  radius: 1.25,
-                  colors: [Color(0xFF121622), Color(0xFF07090E), Color(0xFF050608)],
-                  stops: [0.0, 0.55, 1.0],
-                ),
-              ),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                padding: EdgeInsets.fromLTRB(onBack == null ? 18 : 12, top + 10, 16, 14),
-                decoration: BoxDecoration(
-                  color: WhiteCircleBadges.of(context) ? const Color(0x99000000) : const Color(0x66060C18),
-                  border: const Border(bottom: BorderSide(color: Color(0x12FFFFFF))),
-                ),
-                child: Row(children: [
-                  if (onBack != null) ...[
-                    AccountBackButton(onTap: onBack!),
-                    const SizedBox(width: 12),
-                  ],
-                  if (header != null) Expanded(child: header!) else Expanded(
+    return SettingsNeutralScope(
+      child: Scaffold(
+        backgroundColor: AccountColors.bg,
+        resizeToAvoidBottomInset: true,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: EdgeInsets.fromLTRB(onBack == null ? 20 : 16, top + 10, 18, 12),
+              color: AccountColors.bg,
+              child: Row(children: [
+                if (onBack != null) ...[
+                  AccountBackButton(onTap: onBack!),
+                  const SizedBox(width: 12),
+                ],
+                if (header != null)
+                  Expanded(child: header!)
+                else
+                  Expanded(
                     child: Text.rich(
                       TextSpan(children: [
                         const TextSpan(
                           text: 'NOWSSB',
-                          style: TextStyle(fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: Color(0xB3FFFFFF)),
+                          style: TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 1.3,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF8E8E96),
+                          ),
                         ),
                         const TextSpan(text: '  '),
                         TextSpan(
                           text: kicker,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+                          style: uText(
+                            17,
+                            FontWeight.w700,
+                            color: const Color(0xFF111111),
+                            spacing: -0.2,
+                          ),
                         ),
                       ]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (trailing != null) trailing!,
-                ]),
-              ),
-              Expanded(
-                child: ListView(
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-                  children: [
+                if (trailing != null) trailing!,
+              ]),
+            ),
+            Expanded(
+              child: ListView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      title,
+                      style: uText(
+                        30,
+                        FontWeight.w700,
+                        color: const Color(0xFF111111),
+                        height: 1.06,
+                        spacing: -0.8,
+                      ),
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 6),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(title,
-                          style: const TextStyle(color: Colors.white, fontSize: 34, height: 1.0, fontWeight: FontWeight.w800, letterSpacing: -1.0)),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 8),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Text(subtitle!, style: const TextStyle(color: Color(0xAFFFFFFF), fontSize: 13, height: 1.3)),
+                      child: Text(
+                        subtitle!,
+                        style: uText(
+                          13.5,
+                          FontWeight.w400,
+                          color: const Color(0xFF77777F),
+                          height: 1.35,
+                        ),
                       ),
-                    ],
-                    const SizedBox(height: 18),
-                    ...children,
+                    ),
                   ],
-                ),
+                  const SizedBox(height: 18),
+                  ...children,
+                ],
               ),
-              if (bottom != null)
-                Container(
-                  padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + pad),
-                  decoration: BoxDecoration(
-                    color: WhiteCircleBadges.of(context) ? const Color(0x99000000) : const Color(0x66060C18),
-                    border: const Border(top: BorderSide(color: Color(0x12FFFFFF))),
-                  ),
-                  child: bottom!,
+            ),
+            if (bottom != null)
+              Container(
+                padding: EdgeInsets.fromLTRB(18, 12, 18, 12 + pad),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF7F7F7),
+                  border: Border(top: BorderSide(color: Color(0xFFEAEAEF))),
                 ),
-            ],
-          ),
-        ],
+                child: bottom!,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -181,13 +193,19 @@ class AccountBackButton extends StatelessWidget {
         child: Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0x14FFFFFF),
-            border: Border.all(color: const Color(0x26FFFFFF)),
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x12000000),
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              ),
+            ],
           ),
           alignment: Alignment.center,
-          child: const IconlyIcon(Icons.arrow_back_rounded, size: 19, color: Colors.white),
+          child: const IconlyIcon(Icons.arrow_back_rounded, size: 19, color: Color(0xFF111111)),
         ),
       ),
     );
@@ -203,24 +221,27 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: const Color(0xFF0D1017),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AccountColors.hairline),
-        ),
-        child: child,
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
+      child: child,
     );
   }
 }
 
 /// The circle a [GlassTile] opens with.
 class TileBadge extends StatelessWidget {
-  const TileBadge({super.key, this.icon, this.child, this.color = Colors.white});
+  const TileBadge({super.key, this.icon, this.child, this.color = const Color(0xFF111111)});
   final IconData? icon;
   final Widget? child;
   final Color color;
@@ -241,9 +262,8 @@ class TileBadge extends StatelessWidget {
       height: 38,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0x1AFFFFFF),
+        color: const Color(0xFFECECEF),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0x1FFFFFFF)),
       ),
       child: child ?? IconlyIcon(icon, size: 18, color: color),
     );
@@ -260,8 +280,8 @@ class WhiteCircleBadges extends InheritedWidget {
 }
 
 const _divider = SizedBox(
-  width: 25,
-  child: Center(child: SizedBox(width: 1, height: 28, child: ColoredBox(color: Color(0x26FFFFFF)))),
+  width: 21,
+  child: Center(child: SizedBox(width: 1, height: 26, child: ColoredBox(color: Color(0xFFE4E4EA)))),
 );
 
 /// One black [GlassTile]-shaped row. [label] is the small grey line, [body]
@@ -292,10 +312,10 @@ class TileRow extends StatelessWidget {
     final bad = error != null;
     final glass = WhiteCircleBadges.of(context);
     final row = Material(
-      color: glass ? Colors.transparent : kGlassTile,
+      color: const Color(0xFFF5F5F7),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: bad ? AccountColors.errorEdge : (glass ? const Color(0x2EFFFFFF) : Colors.transparent)),
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: bad ? AccountColors.errorEdge : Colors.transparent),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -314,7 +334,7 @@ class TileRow extends StatelessWidget {
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: kGlassMuted, fontSize: 11.5, fontWeight: FontWeight.w600, letterSpacing: 0.2),
+                  style: const TextStyle(color: Color(0xFF77777F), fontSize: 11.5, fontWeight: FontWeight.w600, letterSpacing: 0.1),
                 ),
                 const SizedBox(height: 2),
                 body,
@@ -368,7 +388,7 @@ class FieldError extends StatelessWidget {
 }
 
 /// The white text the Menu's search field types in, on a black row.
-const accountFieldStyle = TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700);
+const accountFieldStyle = TextStyle(color: Color(0xFF111111), fontSize: 15, fontWeight: FontWeight.w600);
 
 /// A text field inside a [TileRow]: no box, no outline, white type.
 class TileInput extends StatelessWidget {
@@ -400,7 +420,7 @@ class TileInput extends StatelessWidget {
     return TextField(
       controller: controller,
       style: accountFieldStyle.copyWith(letterSpacing: spacing),
-      cursorColor: Colors.white,
+      cursorColor: const Color(0xFF111111),
       keyboardType: keyboard,
       textCapitalization: caps,
       textInputAction: action ?? TextInputAction.next,
@@ -417,14 +437,14 @@ class TileInput extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(vertical: 1),
         hintText: hint,
         hintMaxLines: 2,
-        hintStyle: const TextStyle(color: Color(0x59FFFFFF), fontSize: 15, fontWeight: FontWeight.w500, letterSpacing: 0),
+        hintStyle: const TextStyle(color: Color(0xFF9A9AA2), fontSize: 15, fontWeight: FontWeight.w400, letterSpacing: 0),
       ),
     );
   }
 }
 
 /// The arrow a tappable [GlassTile] ends with.
-const tileArrow = IconlyIcon(Icons.arrow_forward_ios_rounded, size: 14, color: kGlassMuted);
+const tileArrow = IconlyIcon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFF8E8E96));
 
 /// The white pill that marks the current choice in a Settings sheet.
 class CurrentPill extends StatelessWidget {
@@ -433,8 +453,8 @@ class CurrentPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-      child: const IconlyIcon(Icons.check_rounded, size: 16, color: Color(0xFF0B0B10)),
+      decoration: BoxDecoration(color: const Color(0xFF111111), borderRadius: BorderRadius.circular(20)),
+      child: const IconlyIcon(Icons.check_rounded, size: 16, color: Colors.white),
     );
   }
 }
@@ -451,12 +471,11 @@ class PrimaryBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onTap != null && !busy;
     // Off stays readable: glass fill, hairline, 70% white type.
-    final ink = enabled || busy ? NwsbColors.ink : const Color(0xB3FFFFFF);
+    final ink = enabled || busy ? Colors.white : const Color(0xFF9A9AA2);
     final bar = Material(
-        color: enabled || busy ? Colors.white : const Color(0x1FFFFFFF),
+        color: enabled || busy ? const Color(0xFF111111) : const Color(0xFFEAEAEF),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: enabled || busy ? BorderSide.none : const BorderSide(color: Color(0x40FFFFFF)),
+          borderRadius: BorderRadius.circular(999),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -505,7 +524,7 @@ class QuietAction extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-        child: Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 13, fontWeight: FontWeight.w600)),
+        child: Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF55555E), fontSize: 13.5, fontWeight: FontWeight.w600)),
       ),
     );
   }
@@ -522,16 +541,15 @@ class GlassChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = selected ? const Color(0xFF0B0B10) : Colors.white;
+    final ink = selected ? Colors.white : const Color(0xFF111111);
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: selected ? Colors.white : const Color(0x1AFFFFFF),
-          border: Border.all(color: selected ? Colors.white : const Color(0x1FFFFFFF)),
+          borderRadius: BorderRadius.circular(999),
+          color: selected ? const Color(0xFF111111) : const Color(0xFFF2F2F4),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[IconlyIcon(icon, size: 16, color: ink), const SizedBox(width: 6)],
@@ -550,7 +568,7 @@ class FlagBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return TileBadge(
       child: country == null
-          ? IconlyIcon(Icons.public_rounded, size: 18, color: WhiteCircleBadges.of(context) ? NwsbColors.ink : Colors.white)
+          ? const IconlyIcon(Icons.public_rounded, size: 18, color: Color(0xFF111111))
           : Text(country!.flag, style: const TextStyle(fontSize: 18)),
     );
   }
@@ -580,7 +598,7 @@ class CountryField extends StatelessWidget {
       body: Text(c?.name ?? 'Choose your country',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: c == null ? const TextStyle(color: Color(0x59FFFFFF), fontSize: 15, fontWeight: FontWeight.w500) : accountFieldStyle),
+          style: c == null ? const TextStyle(color: Color(0xFF9A9AA2), fontSize: 15, fontWeight: FontWeight.w400) : accountFieldStyle),
       trailing: tileArrow,
     );
   }

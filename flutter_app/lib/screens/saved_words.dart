@@ -3,8 +3,6 @@
 /// These are words the listener saved. Nothing here is a download.
 library;
 
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +14,7 @@ import '../data/models.dart';
 import '../data/word_art.dart';
 import 'player_settings.dart';
 import 'practice_player.dart';
+import 'ultra/ultra_kit.dart';
 
 class SavedWordsScreen extends StatefulWidget {
   const SavedWordsScreen({super.key});
@@ -83,11 +82,10 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
     return Container(
       width: 52,
       height: 52,
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: const Color(0xFF050608),
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0x28FFFFFF)),
+        color: const Color(0xFF111111),
+        borderRadius: BorderRadius.circular(14),
       ),
       alignment: Alignment.center,
       child: FittedBox(
@@ -108,22 +106,19 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
   }
 
   Widget _thumb(Word word) {
-    final hasRealImg = (word.img.startsWith('assets/') || word.img.startsWith('http')) &&
-        !word.img.contains('nowssb-store-mark');
-    final asset = hasRealImg ? WordArt.instance.imageFor(word.word, word.img) : '';
+    final hasRealImg =
+        (word.img.startsWith('assets/') || word.img.startsWith('http')) &&
+            !word.img.contains('nowssb-store-mark');
+    final asset =
+        hasRealImg ? WordArt.instance.imageFor(word.word, word.img) : '';
     if (asset.isEmpty || asset.contains('nowssb-store-mark')) {
       return _stackedWordTile(word.word);
     }
     return ClipRRect(
-      borderRadius: BorderRadius.circular(13),
-      child: Container(
+      borderRadius: BorderRadius.circular(14),
+      child: SizedBox(
         width: 52,
         height: 52,
-        decoration: BoxDecoration(
-          color: const Color(0xFF050608),
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: const Color(0x24FFFFFF)),
-        ),
         child: EditableImage.asset(
           asset,
           fit: BoxFit.cover,
@@ -165,13 +160,19 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
           child: Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0x14FFFFFF),
-              border: Border.all(color: const Color(0x24FFFFFF)),
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x12000000),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ],
             ),
             alignment: Alignment.center,
-            child: IconlyIcon(icon, color: Colors.white, size: 19),
+            child: IconlyIcon(icon, color: const Color(0xFF111111), size: 19),
           ),
         ),
       ),
@@ -185,57 +186,58 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
     required int queueOffset,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 10),
             child: Text(
               sectionLabel,
-              style: const TextStyle(
-                color: Color(0x88FFFFFF),
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.5,
+              style: uText(
+                11,
+                FontWeight.w700,
+                color: const Color(0xFF77777F),
+                spacing: 1.4,
               ),
             ),
           ),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0C0F16),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0x1CFFFFFF)),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0A000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 8),
                 ),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < words.length; i++) ...[
-                      if (i > 0)
-                        const Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 76,
-                          endIndent: 16,
-                          color: Color(0x12FFFFFF),
-                        ),
-                      _wordRow(
-                        words[i],
-                        onTap: () {
-                          final idx = queueOffset + i;
-                          _open([
-                            ...playQueue.sublist(idx),
-                            ...playQueue.sublist(0, idx),
-                          ]);
-                        },
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+              ],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var i = 0; i < words.length; i++) ...[
+                  if (i > 0)
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      indent: 80,
+                      endIndent: 18,
+                      color: Color(0xFFF0F0F3),
+                    ),
+                  _wordRow(
+                    words[i],
+                    onTap: () {
+                      final idx = queueOffset + i;
+                      _open([
+                        ...playQueue.sublist(idx),
+                        ...playQueue.sublist(0, idx),
+                      ]);
+                    },
+                  ),
+                ],
+              ],
             ),
           ),
         ],
@@ -244,65 +246,65 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
   }
 
   Widget _wordRow(Word word, {required VoidCallback onTap}) {
-    final origin = word.origin.isEmpty
-        ? 'NATURAL ORIGIN'
-        : word.origin.toUpperCase();
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            _thumb(word),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    word.word,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
+    final origin =
+        word.origin.isEmpty ? 'NATURAL ORIGIN' : word.origin.toUpperCase();
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          child: Row(
+            children: [
+              _thumb(word),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      word.word,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(
+                        16,
+                        FontWeight.w700,
+                        color: const Color(0xFF111111),
+                        spacing: -0.2,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    origin,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0x88FFFFFF),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.1,
+                    const SizedBox(height: 3),
+                    Text(
+                      origin,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(
+                        11,
+                        FontWeight.w600,
+                        color: const Color(0xFF77777F),
+                        spacing: 1.0,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0x10FFFFFF),
-                border: Border.all(color: const Color(0x18FFFFFF)),
+              const SizedBox(width: 10),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color(0xFFF2F2F4),
+                ),
+                alignment: Alignment.center,
+                child: const IconlyIcon(
+                  Icons.play_arrow_rounded,
+                  color: Color(0xFF111111),
+                  size: 18,
+                ),
               ),
-              alignment: Alignment.center,
-              child: const IconlyIcon(
-                Icons.play_arrow_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -317,220 +319,222 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
         : 'Saved words';
 
     return Scaffold(
-      backgroundColor: const Color(0xFF06080D),
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0.0, -0.85),
-            radius: 1.25,
-            colors: [Color(0xFF121622), Color(0xFF07090E), Color(0xFF050608)],
-            stops: [0.0, 0.55, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                child: Row(
-                  children: [
-                    _circleAction(
-                      icon: Icons.arrow_back_rounded,
-                      tooltip: 'Back',
-                      onTap: () => Navigator.maybePop(context),
-                    ),
-                    const Spacer(),
-                    _circleAction(
-                      icon: Icons.schedule_rounded,
-                      tooltip: 'Back to the player',
-                      onTap: () => Navigator.maybePop(context),
-                    ),
-                    const SizedBox(width: 10),
-                    _circleAction(
-                      icon: Icons.settings_outlined,
-                      tooltip: 'Player settings',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const PlayerSettingsScreen(),
-                        ),
+      backgroundColor: const Color(0xFFF7F7F7),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+              child: Row(
+                children: [
+                  _circleAction(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: 'Back',
+                    onTap: () => Navigator.maybePop(context),
+                  ),
+                  const Spacer(),
+                  _circleAction(
+                    icon: Icons.schedule_rounded,
+                    tooltip: 'Back to the player',
+                    onTap: () => Navigator.maybePop(context),
+                  ),
+                  const SizedBox(width: 10),
+                  _circleAction(
+                    icon: Icons.settings_outlined,
+                    tooltip: 'Player settings',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PlayerSettingsScreen(),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 6, 22, 18),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: EditableLabel(
+                      'saved_words.SavedWordsScreen',
+                      'Library',
+                      style: uText(
+                        32,
+                        FontWeight.w700,
+                        color: const Color(0xFF111111),
+                        spacing: -0.9,
+                        height: 1.05,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECECEF),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      countLabel,
+                      style: uText(
+                        12,
+                        FontWeight.w600,
+                        color: const Color(0xFF4A4A52),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: PageBlock(
+                pageId: 'saved',
+                title: 'Saved words',
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 2, 18, 24),
                   children: [
-                    const Expanded(
-                      child: EditableLabel(
-                        'saved_words.SavedWordsScreen',
-                        'Library',
-                        style: TextStyle(
+                    if (_saved.isNotEmpty)
+                      _wordGroupCard(
+                        sectionLabel: 'SAVED',
+                        words: _saved,
+                        playQueue: rows,
+                        queueOffset: 0,
+                      ),
+                    if (suggested.isNotEmpty)
+                      _wordGroupCard(
+                        sectionLabel: 'SUGGESTED',
+                        words: suggested,
+                        playQueue: rows,
+                        queueOffset: _saved.length,
+                      ),
+                    if (rows.isEmpty && _ready)
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
                           color: Colors.white,
-                          fontSize: 32,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.9,
-                          height: 1.05,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x0A000000),
+                              blurRadius: 24,
+                              offset: Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          'Words you like in the player appear here.',
+                          textAlign: TextAlign.center,
+                          style: uText(
+                            14,
+                            FontWeight.w500,
+                            color: const Color(0xFF66666E),
+                          ),
                         ),
                       ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x14FFFFFF),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: const Color(0x20FFFFFF)),
-                      ),
-                      child: Text(
-                        countLabel,
-                        style: const TextStyle(
-                          color: Color(0xCCFFFFFF),
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
-              Expanded(
-                child: PageBlock(
-                  pageId: 'saved',
-                  title: 'Saved words',
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    children: [
-                      if (_saved.isNotEmpty)
-                        _wordGroupCard(
-                          sectionLabel: 'SAVED',
-                          words: _saved,
-                          playQueue: rows,
-                          queueOffset: 0,
-                        ),
-                      if (suggested.isNotEmpty)
-                        _wordGroupCard(
-                          sectionLabel: 'SUGGESTED',
-                          words: suggested,
-                          playQueue: rows,
-                          queueOffset: _saved.length,
-                        ),
-                      if (rows.isEmpty && _ready)
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0C0F16),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: const Color(0x1CFFFFFF)),
-                          ),
-                          child: const Text(
-                            'Words you like in the player appear here.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Color(0xAAFFFFFF),
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
+            ),
+            if (_saved.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 14),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 24,
+                        offset: Offset(0, 8),
+                      ),
                     ],
                   ),
-                ),
-              ),
-              if (_saved.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(22),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                      child: InkWell(
-                        onTap: () => _open(_saved),
-                        borderRadius: BorderRadius.circular(22),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 11,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xE610131C),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: const Color(0x26FFFFFF)),
-                          ),
-                          child: Row(
-                            children: [
-                              _thumb(_saved.first),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _saved.first.word,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => _open(_saved),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
+                        ),
+                        child: Row(
+                          children: [
+                            _thumb(_saved.first),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _saved.first.word,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: uText(
+                                      14.5,
+                                      FontWeight.w700,
+                                      color: const Color(0xFF111111),
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      _saved.first.origin.isEmpty
-                                          ? 'NATURAL ORIGIN'
-                                          : _saved.first.origin.toUpperCase(),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Color(0x88FFFFFF),
-                                        fontSize: 10.5,
-                                        letterSpacing: 1.0,
-                                      ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    _saved.first.origin.isEmpty
+                                        ? 'NATURAL ORIGIN'
+                                        : _saved.first.origin.toUpperCase(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: uText(
+                                      10.5,
+                                      FontWeight.w600,
+                                      color: const Color(0xFF77777F),
+                                      spacing: 1.0,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                              const IconlyIcon(
-                                Icons.skip_previous_rounded,
-                                color: Colors.white70,
-                                size: 24,
+                            ),
+                            const IconlyIcon(
+                              Icons.skip_previous_rounded,
+                              color: Color(0xFF4A4A52),
+                              size: 24,
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Color(0xFF111111),
                               ),
-                              const SizedBox(width: 6),
-                              Container(
-                                width: 38,
-                                height: 38,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white,
-                                ),
-                                alignment: Alignment.center,
-                                child: const IconlyIcon(
-                                  Icons.play_arrow_rounded,
-                                  color: Color(0xFF06080D),
-                                  size: 22,
-                                ),
+                              alignment: Alignment.center,
+                              child: const IconlyIcon(
+                                Icons.play_arrow_rounded,
+                                color: Colors.white,
+                                size: 22,
                               ),
-                              const SizedBox(width: 6),
-                              const IconlyIcon(
-                                Icons.skip_next_rounded,
-                                color: Colors.white70,
-                                size: 24,
-                              ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 6),
+                            const IconlyIcon(
+                              Icons.skip_next_rounded,
+                              color: Color(0xFF4A4A52),
+                              size: 24,
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
