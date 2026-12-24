@@ -65,7 +65,8 @@ class _FakeUpdateSource extends ChangeNotifier implements NwsbUpdateSource {
   bool get busy =>
       _phase == NwsbUpdatePhase.downloading ||
       _phase == NwsbUpdatePhase.retrying ||
-      _phase == NwsbUpdatePhase.verifying;
+      _phase == NwsbUpdatePhase.verifying ||
+      _phase == NwsbUpdatePhase.installing;
 
   set notes(String value) {
     _notes = value;
@@ -153,6 +154,7 @@ Future<void> _pumpScreen(
   _FakeUpdateSource source, {
   double width = 390,
   double height = 844,
+  double textScale = 1.0,
   bool? requiredUpdate,
   VoidCallback? onDismiss,
 }) async {
@@ -163,7 +165,13 @@ Future<void> _pumpScreen(
   await t.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (c, child) => RepaintBoundary(key: _capKey, child: child!),
+      builder: (c, child) => RepaintBoundary(
+        key: _capKey,
+        child: MediaQuery(
+          data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+      ),
       home: NowssBUpdateScreen(
         source: source,
         requiredUpdate: requiredUpdate,
@@ -175,6 +183,14 @@ Future<void> _pumpScreen(
     await t.pump(const Duration(milliseconds: 80));
   }
 }
+
+Future<void> _settle(WidgetTester t, [int n = 6]) async {
+  for (var i = 0; i < n; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+}
+
+const _sizes = [Size(360, 780), Size(390, 844), Size(1024, 768)];
 
 void main() {
   setUpAll(() async {
@@ -193,177 +209,202 @@ void main() {
         'DMSans_600',
         'DMSans_700',
       ]) {
-        await (FontLoader(fam)
-              ..addFont(Future.value(ByteData.sublistView(bytes))))
-            .load();
+        await (FontLoader(fam)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
       }
     }
     await loadTestFont('InstrumentSerif', ['assets/fonts/InstrumentSerif-Regular.ttf']);
     await setUpOfflineGoogleFonts();
   });
 
-  testWidgets('Idle state renders cleanly on phone (390x844), small phone (360x780), and tablet (1024x768)',
+  testWidgets('Available update renders the DYCp1ScDMvB layout on phone, small phone and tablet',
       (t) async {
-    final source = _FakeUpdateSource();
+    final source = _FakeUpdateSource()..notes = 'Smoother playback and new sound journeys.';
 
-    // Phone 390x844 + capture idle preview
     await _pumpScreen(t, source, width: 390, height: 844);
-    expect(find.text('Update'), findsOneWidget);
-    expect(find.text('Update progress'), findsOneWidget);
-    expect(find.text('Latest release found'), findsOneWidget);
-    expect(find.text('Build 1563'), findsWidgets);
-    expect(find.text('Update now'), findsOneWidget);
-    expect(find.text('Not now'), findsOneWidget);
+    expect(find.text('New Update'), findsOneWidget);
+    expect(find.text('NowssB 1563'), findsOneWidget);
+    expect(find.text('Sound'), findsOneWidget);
+    expect(find.text('Clarity'), findsOneWidget);
+    expect(find.text('Speed'), findsOneWidget);
+    expect(find.text('Ready to Update'), findsOneWidget);
+    expect(find.text('Smoother playback and new sound journeys.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('update-dual-dial')), findsOneWidget);
+    expect(find.text('Update Now'), findsOneWidget);
+    expect(find.byKey(const ValueKey('update-dismiss-button')), findsOneWidget);
+    expect(find.byKey(const ValueKey('update-close-button')), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _capture(t, 'built-gambarino-idle.png');
+    await _capture(t, 'built-update-screen.png');
 
-    // Small phone 360x780
-    await _pumpScreen(t, source, width: 360, height: 780);
-    expect(find.text('Update now'), findsOneWidget);
-    expect(t.takeException(), isNull);
-
-    // Tablet 1024x768
-    await _pumpScreen(t, source, width: 1024, height: 768);
-    expect(find.text('Update now'), findsOneWidget);
-    expect(t.takeException(), isNull);
+    for (final size in _sizes) {
+      await _pumpScreen(t, source, width: size.width, height: size.height);
+      expect(find.text('Update Now'), findsOneWidget);
+      expect(t.takeException(), isNull, reason: '$size');
+      await _capture(t, 'built-update-${size.width.toInt()}x${size.height.toInt()}.png');
+    }
+    await _pumpScreen(t, source, width: 360, height: 780, textScale: 1.3);
+    expect(find.text('Update Now'), findsOneWidget);
+    expect(t.takeException(), isNull, reason: '360x780 @1.3x');
   });
 
-  testWidgets('Tapping Update now transitions through Downloading (0% -> 48% -> 100%) to Installing',
-      (t) async {
+  testWidgets('Tapping Update Now downloads (0% -> 48% -> 100%) and moves to installing', (t) async {
     final source = _FakeUpdateSource();
     await _pumpScreen(t, source, width: 390, height: 844);
 
-    // Tap Update now -> Downloading 0%
     await t.tap(find.byKey(const ValueKey('update-cta-button')));
-    for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 90));
-    }
+    await _settle(t);
     expect(source.downloadCalls, 1);
-    expect(find.byKey(const ValueKey('update-bar-visualizer')), findsOneWidget);
-    expect(find.text('0%'), findsWidgets);
-    expect(find.text('Continue in background'), findsOneWidget);
+    expect(find.byKey(const ValueKey('update-dual-dial')), findsOneWidget);
+    expect(find.text('Downloading…'), findsOneWidget);
+    expect(find.bySemanticsLabel('0%'), findsOneWidget);
+    expect(find.text('Continue in Background'), findsOneWidget);
 
-    // Progress -> 48% + capture downloading preview
     source.setDownloading(
       progress: 0.48,
       receivedBytes: (23.0 * 1024 * 1024).round(),
       totalBytes: 48 * 1024 * 1024,
     );
-    for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('48%'), findsOneWidget);
-    expect(find.text('23.0 MB of 48.0 MB'), findsWidgets);
+    await _settle(t, 8);
+    expect(find.bySemanticsLabel('48%'), findsOneWidget);
+    expect(find.textContaining('23.0 MB of 48.0 MB'), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _capture(t, 'built-gambarino-downloading.png');
+    await _capture(t, 'built-update-downloading.png');
 
-    // Progress -> 100% then Installing + capture installing preview
     source.setDownloading(
       progress: 1.0,
       receivedBytes: 48 * 1024 * 1024,
       totalBytes: 48 * 1024 * 1024,
     );
-    await t.pump(const Duration(milliseconds: 120));
-    expect(find.text('100%'), findsWidgets);
+    await _settle(t, 8);
+    expect(find.bySemanticsLabel('100%'), findsOneWidget);
 
     source.setInstalling();
-    for (var i = 0; i < 8; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('Installing'), findsWidgets);
-    expect(find.text('Opening installer'), findsOneWidget);
-    expect(find.text('Downloaded & verified'), findsOneWidget);
-    expect(find.text('Open installer again'), findsOneWidget);
+    await _settle(t, 8);
+    expect(find.text('Installing…'), findsOneWidget);
+    expect(find.text('Open Installer Again'), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _capture(t, 'built-gambarino-installing.png');
+    await _capture(t, 'built-update-installing.png');
 
-    // Reopen installer fallback works
     await t.tap(find.byKey(const ValueKey('update-reopen-installer-button')));
     await t.pump(const Duration(milliseconds: 100));
     expect(source.installCalls, 1);
   });
 
-  testWidgets('Error/retry, ready state, and optional Not now dismissal work cleanly',
-      (t) async {
+  testWidgets('Optional update can be dismissed with Later and with the close button', (t) async {
+    var dismissed = 0;
     final source = _FakeUpdateSource();
-    var dismissed = false;
+    await _pumpScreen(t, source, onDismiss: () => dismissed++);
 
-    await _pumpScreen(
-      t,
-      source,
-      onDismiss: () => dismissed = true,
-    );
-
-    // Optional Not now dismissal
     await t.tap(find.byKey(const ValueKey('update-dismiss-button')));
     await t.pump(const Duration(milliseconds: 80));
-    expect(dismissed, isTrue);
+    expect(dismissed, 1);
 
-    // Failed state + Retry
-    source.setFailed('Download interrupted. Tap Try again.');
-    for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 90));
-    }
-    expect(find.text('Paused'), findsWidgets);
-    expect(find.text('Download interrupted. Tap Try again.'), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('update-close-button')));
+    await t.pump(const Duration(milliseconds: 80));
+    expect(dismissed, 2);
+  });
+
+  testWidgets('Optional download: Continue in Background dismisses without losing the download',
+      (t) async {
+    var dismissed = false;
+    final source = _FakeUpdateSource()
+      ..setDownloading(progress: 0.3, receivedBytes: 10, totalBytes: 100);
+    await _pumpScreen(t, source, onDismiss: () => dismissed = true);
+    await t.tap(find.byKey(const ValueKey('update-background-button')));
+    await t.pump(const Duration(milliseconds: 80));
+    expect(dismissed, isTrue);
+    expect(source.phase, NwsbUpdatePhase.downloading);
+  });
+
+  testWidgets('Paused download shows the reason and Try Again restarts it', (t) async {
+    final source = _FakeUpdateSource()..setFailed('Download interrupted. Tap Try Again.');
+    await _pumpScreen(t, source);
+    expect(find.text('Download Paused'), findsOneWidget);
+    expect(find.text('Download interrupted. Tap Try Again.'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
+    await _capture(t, 'built-update-paused.png');
 
     await t.tap(find.byKey(const ValueKey('update-retry-button')));
-    for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 90));
-    }
+    await _settle(t);
     expect(source.downloadCalls, 1);
-    expect(find.byKey(const ValueKey('update-bar-visualizer')), findsOneWidget);
 
-    // Ready state (user cancelled system installer) -> Install now
-    source.setReady();
-    for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 90));
-    }
-    expect(find.text('Install now'), findsOneWidget);
+    source.setFailed();
+    await _settle(t);
+    await t.tap(find.byKey(const ValueKey('update-side-retry-button')));
+    await _settle(t);
+    expect(source.downloadCalls, 2);
+  });
+
+  testWidgets('Ready state offers Install Now and starts the install', (t) async {
+    final source = _FakeUpdateSource()..setReady();
+    await _pumpScreen(t, source);
+    expect(find.text('Ready to Install'), findsOneWidget);
+    expect(find.text('Install Now'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('update-install-button')));
     await t.pump(const Duration(milliseconds: 90));
     expect(source.installCalls, 1);
   });
 
-  testWidgets('Required update hides Not now button', (t) async {
-    final source = _FakeUpdateSource()..requiredUpdate = true;
-    await _pumpScreen(t, source, requiredUpdate: true);
-    expect(find.text('Update now'), findsOneWidget);
-    expect(find.text('Not now'), findsNothing);
-  });
-
-  testWidgets('Downloading, installing, ready and failed render on small phone and tablet without overflow',
-      (t) async {
-    for (final size in const [Size(360, 780), Size(1024, 768), Size(390, 844)]) {
-      for (final setup in <void Function(_FakeUpdateSource)>[
-        (s) => s.setDownloading(
-            progress: 0.48,
-            receivedBytes: (23.0 * 1024 * 1024).round(),
-            totalBytes: 48 * 1024 * 1024),
-        (s) => s.setInstalling(),
-        (s) => s.setReady(),
-        (s) => s.setFailed(),
-      ]) {
-        final source = _FakeUpdateSource()..notes = 'Smoother playback and new sound journeys.';
-        setup(source);
-        await _pumpScreen(t, source, width: size.width, height: size.height);
-        expect(t.takeException(), isNull, reason: '$size');
-      }
-      final idle = _FakeUpdateSource()..notes = 'Smoother playback and new sound journeys.';
-      await _pumpScreen(t, idle, width: size.width, height: size.height);
-      expect(find.text("What's new"), findsOneWidget);
-      expect(t.takeException(), isNull, reason: '$size');
-    }
-  });
-
-  testWidgets('Required download cannot be dismissed and shows no background button', (t) async {
-    final source = _FakeUpdateSource()..requiredUpdate = true;
-    source.setDownloading(progress: 0.3, receivedBytes: 10, totalBytes: 100);
-    await _pumpScreen(t, source, requiredUpdate: true);
-    expect(find.text('Continue in background'), findsNothing);
-    expect(find.text('Not now'), findsNothing);
-    expect(find.text('Downloading…'), findsOneWidget);
+  testWidgets("What's new button opens the release notes and update steps", (t) async {
+    final source = _FakeUpdateSource()..notes = 'Smoother playback and new sound journeys.';
+    await _pumpScreen(t, source);
+    await t.tap(find.byKey(const ValueKey('update-details-button')));
+    await _settle(t, 8);
+    expect(find.byKey(const ValueKey('update-details-sheet')), findsOneWidget);
+    expect(find.text("What's new"), findsOneWidget);
+    expect(find.text('Update progress'), findsOneWidget);
+    expect(find.text('Latest release found'), findsOneWidget);
+    expect(find.byKey(const ValueKey('update-step-download')), findsOneWidget);
+    expect(find.byKey(const ValueKey('update-step-install')), findsOneWidget);
     expect(t.takeException(), isNull);
+    await _capture(t, 'built-update-details.png');
+  });
+
+  testWidgets('Required update hides every dismiss control', (t) async {
+    final source = _FakeUpdateSource()..requiredUpdate = true;
+    await _pumpScreen(t, source, requiredUpdate: true);
+    expect(find.text('Required Update'), findsOneWidget);
+    expect(find.text('Update Now'), findsOneWidget);
+    expect(find.byKey(const ValueKey('update-dismiss-button')), findsNothing);
+    expect(find.byKey(const ValueKey('update-close-button')), findsNothing);
+    await _capture(t, 'built-update-required.png');
+
+    source.setDownloading(progress: 0.3, receivedBytes: 10, totalBytes: 100);
+    await _settle(t);
+    expect(find.text('Continue in Background'), findsNothing);
+    expect(find.text('Downloading…'), findsWidgets);
+    expect(find.byKey(const ValueKey('update-dismiss-button')), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Every state renders without overflow on all sizes and large text', (t) async {
+    final setups = <void Function(_FakeUpdateSource)>[
+      (s) {},
+      (s) => s.setDownloading(
+          progress: 0.48,
+          receivedBytes: (23.0 * 1024 * 1024).round(),
+          totalBytes: 48 * 1024 * 1024),
+      (s) => s.setInstalling(),
+      (s) => s.setReady(),
+      (s) => s.setFailed(),
+    ];
+    for (final size in _sizes) {
+      for (final required in [false, true]) {
+        for (final setup in setups) {
+          final source = _FakeUpdateSource()
+            ..notes = 'Smoother playback, new sound journeys and a calmer listening screen.'
+            ..requiredUpdate = required;
+          setup(source);
+          await _pumpScreen(t, source, width: size.width, height: size.height, requiredUpdate: required);
+          expect(t.takeException(), isNull, reason: '$size required=$required ${source.phase}');
+        }
+      }
+    }
+    for (final setup in setups) {
+      final source = _FakeUpdateSource()
+        ..notes = 'Smoother playback, new sound journeys and a calmer listening screen.';
+      setup(source);
+      await _pumpScreen(t, source, width: 360, height: 780, textScale: 1.3);
+      expect(t.takeException(), isNull, reason: '360x780 @1.3x ${source.phase}');
+    }
   });
 }

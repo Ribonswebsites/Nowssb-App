@@ -165,6 +165,9 @@ flutter:
     - assets/images/earn_hero_capsule.jpg
     - assets/images/quotes_sunset_bg.jpg
     - assets/images/quotes_night_bg.jpg
+    - assets/images/update_orb_coral.png
+    - assets/images/update_orb_lavender.png
+    - assets/images/update_orb_teal.png
     - assets/player/
     - assets/earn_svgs/
     - assets/ui_svgs/
