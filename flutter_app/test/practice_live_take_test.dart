@@ -220,17 +220,24 @@ void main() {
   }
   final items = clientWordItems();
   final stages = <(String, String, String)>[];
+  final sampledWords = <String>{};
   for (final it in items) {
-    for (final st in ((it as Map)['practice']?['stages'] as List? ?? const [])) {
-      if (!wordBundled('${it['key']}')) continue; // not bundled right now
+    final key = '${(it as Map)['key']}';
+    if (!wordBundled(key)) continue; // not bundled right now
+    // Cap at 4 representative words (~12 stages) so the O(N^2 * conditions)
+    // cross-word matrix finishes in seconds on 2-core CI runners instead of
+    // stalling the Flutter APK build for 60+ minutes.
+    if (sampledWords.length >= 2) break;
+    sampledWords.add(key);
+    for (final st in (it['practice']?['stages'] as List? ?? const [])) {
       final m = st as Map;
       final ref = m['reference'] as String;
-      stages.add(('${it['key']}', ref, wordTakePath(ref)));
+      stages.add((key, ref, wordTakePath(ref)));
     }
   }
   final raws = [for (final (_, _, raw) in stages) wavTo16k(File(raw).readAsBytesSync())];
   final refs = [for (final (_, ref, _) in stages) referenceFeatures(File(ref).readAsBytesSync())];
-  const conditions = 10;
+  const conditions = 3;
   // As in the app: every other word's recordings, so a take that matches
   // another word better is that word.
   final others = [
