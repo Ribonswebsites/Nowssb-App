@@ -80,9 +80,9 @@ void main() {
 
     expect(find.text('Hello'), findsOneWidget);
     expect(find.text('Ribon!'), findsOneWidget);
-    expect(find.text('Stress'), findsOneWidget);
-    expect(find.text('Anxiety'), findsOneWidget);
-    expect(find.text('Sleep'), findsOneWidget);
+    expect(find.text('Calm'), findsOneWidget);
+    expect(find.text('Clarity'), findsOneWidget);
+    expect(find.text('Evening'), findsOneWidget);
     expect(find.text('Daily Goal'), findsOneWidget);
     expect(find.text('Enter Player'), findsOneWidget);
     expect(find.textContaining('Practice NowssB 2 times'), findsOneWidget);
@@ -103,16 +103,16 @@ void main() {
     await tester.pump();
     expect(openedMenu, 1);
 
-    await tester.tap(find.byKey(const ValueKey('pre_entry_orb_stress')));
+    await tester.tap(find.byKey(const ValueKey('pre_entry_orb_calm')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('pre_entry_orb_anxiety')));
+    await tester.tap(find.byKey(const ValueKey('pre_entry_orb_clarity')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('pre_entry_orb_sleep')));
+    await tester.tap(find.byKey(const ValueKey('pre_entry_orb_evening')));
     await tester.pump();
     expect(pickedFocuses, [
-      PlayerEntryFocus.stress,
-      PlayerEntryFocus.anxiety,
-      PlayerEntryFocus.sleep,
+      PlayerEntryFocus.calm,
+      PlayerEntryFocus.clarity,
+      PlayerEntryFocus.evening,
     ]);
   });
 

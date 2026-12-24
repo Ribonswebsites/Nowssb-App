@@ -23,6 +23,7 @@ import 'package:nowssb/pronunciation/shabda/match_score.dart';
 import 'package:nowssb/pronunciation/shabda/shabda_practice.dart';
 import 'package:nowssb/pronunciation/shabda/word_match.dart';
 import 'support/client_words_fixture.dart';
+import 'support/word_take_audio.dart';
 
 Uint8List _wav(Float64List x) {
   final n = x.length;
@@ -224,7 +225,7 @@ void main() {
       if (!wordBundled('${it['key']}')) continue; // not bundled right now
       final m = st as Map;
       final ref = m['reference'] as String;
-      stages.add(('${it['key']}', ref, ref.replaceFirst('_ref_clean.wav', '_ref.wav')));
+      stages.add(('${it['key']}', ref, wordTakePath(ref)));
     }
   }
   final raws = [for (final (_, _, raw) in stages) wavTo16k(File(raw).readAsBytesSync())];

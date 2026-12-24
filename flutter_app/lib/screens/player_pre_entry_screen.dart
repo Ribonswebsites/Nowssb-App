@@ -1,7 +1,7 @@
 /// NowssB Player Pre-Entry Screen.
 ///
 /// Shown before entering the Practice Player so the user can choose a focus
-/// orb (Stress, Anxiety, Sleep), review today's real Daily Goal progress, jump
+/// orb (Calm, Clarity, Evening), review today's real Daily Goal progress, jump
 /// directly to Routine, or enter the Player.
 library;
 
@@ -23,27 +23,27 @@ import 'my_routine.dart';
 
 /// Focus modes represented by the three luminous frosted glass orbs.
 enum PlayerEntryFocus {
-  stress(
-    id: 'stress',
-    label: 'Stress',
-    asset: 'assets/player_entry/orb_stress.png',
-    loopAsset: 'assets/player_entry/orb_stress_loop.mp4',
+  calm(
+    id: 'calm',
+    label: 'Calm',
+    asset: 'assets/player_entry/orb_calm.png',
+    loopAsset: 'assets/player_entry/orb_calm_loop.mp4',
     glowColor: Color(0xFFE86C51),
     rimColor: Color(0xFFF6A08C),
   ),
-  anxiety(
-    id: 'anxiety',
-    label: 'Anxiety',
-    asset: 'assets/player_entry/orb_anxiety.png',
-    loopAsset: 'assets/player_entry/orb_anxiety_loop.mp4',
+  clarity(
+    id: 'clarity',
+    label: 'Clarity',
+    asset: 'assets/player_entry/orb_clarity.png',
+    loopAsset: 'assets/player_entry/orb_clarity_loop.mp4',
     glowColor: Color(0xFF8C92EB),
     rimColor: Color(0xFFBFC4FA),
   ),
-  sleep(
-    id: 'sleep',
-    label: 'Sleep',
-    asset: 'assets/player_entry/orb_sleep.png',
-    loopAsset: 'assets/player_entry/orb_sleep_loop.mp4',
+  evening(
+    id: 'evening',
+    label: 'Evening',
+    asset: 'assets/player_entry/orb_evening.png',
+    loopAsset: 'assets/player_entry/orb_evening_loop.mp4',
     glowColor: Color(0xFF42B5C4),
     rimColor: Color(0xFF8BE0EB),
   );
@@ -91,7 +91,7 @@ class PlayerPreEntryScreen extends StatefulWidget {
   /// Opens the app hamburger menu drawer. Defaults to [showHomeMenuDrawer].
   final VoidCallback? onOpenMenu;
 
-  /// Called when the user taps one of the 3 focus orbs (Stress, Anxiety, Sleep).
+  /// Called when the user taps one of the 3 focus orbs (Calm, Clarity, Evening).
   final void Function(PlayerEntryFocus focus)? onSelectFocus;
 
   /// Optional back action.

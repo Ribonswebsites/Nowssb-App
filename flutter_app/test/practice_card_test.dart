@@ -32,6 +32,7 @@ import 'fake_video_platform.dart';
 import 'support/test_fonts.dart';
 import 'support/shot_dir.dart';
 import 'support/client_words_fixture.dart';
+import 'support/word_take_audio.dart';
 
 final _out = shotDir('practicecard');
 final _shotKey = GlobalKey();
@@ -148,7 +149,7 @@ void main() {
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
     final w = _lib(key);
-    final mic = _Mic(File('assets/words/$key/${key}_stage1_ref.wav').readAsBytesSync());
+    final mic = _Mic(readWordTake('assets/words/$key/${key}_stage1_ref.wav'));
     PracticeLabSheet.debugMic = () => mic;
     final pack = StagePack.forWord(w)!;
     final nav = GlobalKey<NavigatorState>();

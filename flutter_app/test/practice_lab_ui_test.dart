@@ -53,7 +53,8 @@ void main() {
     expect(src, contains('_kPlayerBoxFilm'));
     expect(src, contains('kPlayerBoxFilm'));
     expect(src, contains('kPlayerBoxWaveFilm'));
-    expect(src, contains('kPlayerBoxFilms'));
+    // The list of box films lives with the film constants in player_aura.dart.
+    expect(File('lib/theme/player_aura.dart').readAsStringSync(), contains('kPlayerBoxFilms'));
     expect(src, isNot(contains('grok-video-use-this.mp4')));
     expect(src, isNot(contains('player-liquid-splash.mp4')));
     expect(src, isNot(contains('grok_video_2026-09-05-15-32-08.mp4')));

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/pronunciation/shabda/audio_io.dart';
 import 'package:nowssb/pronunciation/shabda/shabda_practice.dart';
 import 'support/client_words_fixture.dart';
+import 'support/word_take_audio.dart';
 
 Uint8List _wav(Float64List x) {
   final n = x.length;
@@ -101,7 +102,7 @@ void main() {
       if (!wordBundled('${it['key']}')) continue; // not bundled right now
       final m = st as Map;
       final ref = m['reference'] as String;
-      stages.add((it['key'] as String, (m['stage'] as num).toInt(), ref, ref.replaceFirst('_ref_clean.wav', '_ref.wav')));
+      stages.add((it['key'] as String, (m['stage'] as num).toInt(), ref, wordTakePath(ref)));
     }
   }
 

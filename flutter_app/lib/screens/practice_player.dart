@@ -1485,13 +1485,13 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
           final key = focus.id;
           final idx = widget.words.indexWhere((w) {
             final hay = '${w.word} ${w.meaning} ${w.benefit} ${w.time} ${w.categories.join(' ')}'.toLowerCase();
-            if (key == 'sleep') {
-              return hay.contains('sleep') || hay.contains('night') || hay.contains('rest') || hay.contains('calm');
+            if (key == 'evening') {
+              return hay.contains('evening') || hay.contains('night') || hay.contains('rest') || hay.contains('calm');
             }
-            if (key == 'anxiety') {
-              return hay.contains('anxiety') || hay.contains('peace') || hay.contains('calm') || hay.contains('breath');
+            if (key == 'clarity') {
+              return hay.contains('clarity') || hay.contains('clear') || hay.contains('peace') || hay.contains('breath');
             }
-            return hay.contains('stress') || hay.contains('relax') || hay.contains('calm') || hay.contains('balance');
+            return hay.contains('calm') || hay.contains('relax') || hay.contains('quiet') || hay.contains('balance');
           });
           unawaited(_markIntroSeen());
           _cachedGuideSeen = true;

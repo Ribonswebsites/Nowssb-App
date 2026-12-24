@@ -154,6 +154,9 @@ flutter:
     - assets/images/quotes_dusk_bg.jpg
     - assets/player/
     - assets/player_entry/
+    # DM Sans, Outfit and Lora served to google_fonts from the bundle, so
+    # text never waits on (or falls back without) a fonts.gstatic.com download.
+    - assets/google_fonts/
     - assets/earn_svgs/
     - assets/ui_svgs/
     - assets/top_picks_3d/

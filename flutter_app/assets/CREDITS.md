@@ -499,3 +499,32 @@ One photograph per Store word / meaning page, chosen so it shows what the word m
 | `word_photos/abu_dhabi.webp` | Sheikh Zayed Mosque Silhouette (Sheikh Zayed Grand Mosque, Abu Dhabi, at sunset), by PotatoWitch (Wikimedia Commons) | CC BY-SA 4.0 |
 
 All cropped to 4:5 and re-encoded as 720 px WebP. Authors and licences are listed in `../ATTRIBUTIONS.md`.
+
+## Player pre-entry screen — `assets/player_entry/` (Dec 24, 2026)
+
+| Asset | Source | Notes |
+|---|---|---|
+| `player_entry/orb_calm.png` | Original orb art made for NowssB for the Player pre-entry screen (`e8409dd5`), matching Ribon's DYCp1ScDMvB slide 9 reference; no third-party source | Coral frosted glass focus orb ("Calm") |
+| `player_entry/orb_clarity.png` | Original orb art made for NowssB for the Player pre-entry screen (`e8409dd5`), matching Ribon's DYCp1ScDMvB slide 9 reference; no third-party source | Lavender frosted glass focus orb ("Clarity") |
+| `player_entry/orb_evening.png` | Original orb art made for NowssB for the Player pre-entry screen (`e8409dd5`), matching Ribon's DYCp1ScDMvB slide 9 reference; no third-party source | Teal and gold frosted glass focus orb ("Evening") |
+| `player_entry/orb_calm_loop.mp4` | Looping animation of `player_entry/orb_calm.png` made for NowssB (`ce992067`); no third-party source | Slow living-glass motion inside the Calm orb |
+| `player_entry/orb_clarity_loop.mp4` | Looping animation of `player_entry/orb_clarity.png` made for NowssB (`ce992067`); no third-party source | Slow living-glass motion inside the Clarity orb |
+| `player_entry/orb_evening_loop.mp4` | Looping animation of `player_entry/orb_evening.png` made for NowssB (`ce992067`); no third-party source | Slow living-glass motion inside the Evening orb |
+| `player_entry/orb_amber_core_loop.mp4` | Original looping orb animation made for NowssB (`ce992067`); no third-party source | Amber core loop on the Player pre-entry screen |
+| `player_entry/pre_entry_glass_backdrop.jpg` | Original atmospheric backdrop made for NowssB (`ce992067`); no third-party source | Backdrop behind the Daily Goal liquid glass |
+
+## NowssB icon — `assets/icons/nowssb-mark-v2.png` (Dec 24, 2026)
+
+| Asset | Source | Notes |
+|---|---|---|
+| `icons/nowssb-mark-v2.png` | Ribon Patil's (NowssB owner) current NowssB icon, logo v4 (`9fa45780`): headphones "o" sound wordmark | Real NowssB logo in the glass sidebar menu; copied from the repo root `assets/icons/` by `tools/flutter-assets.mjs` |
+
+## Bundled Google Fonts — `assets/google_fonts/` (Dec 24, 2026)
+
+| Asset | Source | Licence |
+|---|---|---|
+| `google_fonts/DMSans-Light.ttf`, `DMSans-Regular.ttf`, `DMSans-Medium.ttf`, `DMSans-SemiBold.ttf`, `DMSans-Bold.ttf`, `DMSans-ExtraBold.ttf` | DM Sans by Colophon Foundry, Jonny Pinhorn and Indian Type Foundry, Google Fonts (`google/fonts` repo, `ofl/dmsans`), static instances of the variable font at optical size 14 (`fonts.google.com/specimen/DM+Sans`) | SIL Open Font License 1.1 (`google_fonts/OFL-DMSans.txt`) |
+| `google_fonts/Outfit-Regular.ttf`, `Outfit-Medium.ttf`, `Outfit-SemiBold.ttf`, `Outfit-Bold.ttf` | Outfit by Rodrigo Fuenzalida and The Outfit Project Authors, Google Fonts (`ofl/outfit`), static instances of the variable font | SIL Open Font License 1.1 (`google_fonts/OFL-Outfit.txt`) |
+| `google_fonts/Lora-Regular.ttf`, `Lora-Medium.ttf`, `Lora-SemiBold.ttf`, `Lora-Bold.ttf` | Lora by Cyreal, Google Fonts (`ofl/lora`), static instances of the variable font | SIL Open Font License 1.1 (`google_fonts/OFL-Lora.txt`) |
+
+Served to `google_fonts` from the bundle so app text never depends on a fonts.gstatic.com download.

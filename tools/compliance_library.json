@@ -1,0 +1,563 @@
+{
+ "items": [
+  {
+   "key": "aarogya",
+   "word": "AAROGYA",
+   "deva": "",
+   "translit": "",
+   "phonetic": "aa · ro · gyaa",
+   "parts": [
+    {
+     "roman": "aa",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "ro",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "gyaa",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "aa",
+    "ro",
+    "gyaa"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Long vowels",
+   "origin": "Natural Origin",
+   "benefit": "Three open syllables to practise slowly and clearly",
+   "meaning": "A Sanskrit word, spoken in three open syllables",
+   "mouthPos": "Open jaw, tongue flat, steady voice",
+   "resonance": "Let the 'aa' ring before moving to 'ro'",
+   "mistake": "Don't rush the final syllable — hold it 1 second",
+   "tip": "Say it 3 times, slowly, holding each syllable",
+   "categories": [
+    "Daily Words",
+    "Language Origins"
+   ],
+   "gender": "both",
+   "time": "morning",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "prana",
+   "word": "PRANA",
+   "deva": "",
+   "translit": "",
+   "phonetic": "praa · naa",
+   "parts": [
+    {
+     "roman": "praa",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "naa",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "praa",
+    "naa"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Blended consonants",
+   "origin": "Natural Origin",
+   "benefit": "Practise the smooth 'pr' blend and the long 'aa'",
+   "meaning": "Breath — an ancient Sanskrit word",
+   "mouthPos": "Lips parted, tongue on upper palate for 'pr'",
+   "resonance": "Keep the 'aa' vowel long and open",
+   "mistake": "Don't separate P from R — one continuous flow",
+   "tip": "Say the word in one smooth, unbroken flow",
+   "categories": [
+    "Daily Words",
+    "Voice Practice",
+    "Origin Collection"
+   ],
+   "gender": "both",
+   "time": "morning",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "shakti",
+   "word": "SHAKTI",
+   "deva": "",
+   "translit": "",
+   "phonetic": "shak · ti",
+   "parts": [
+    {
+     "roman": "shak",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "ti",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "shak",
+    "ti"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Soft sibilants",
+   "origin": "Natural Origin",
+   "benefit": "Practise the soft 'sh' and the crisp 'kti' ending",
+   "meaning": "Power — a Sanskrit word for creative force",
+   "mouthPos": "Lips firm, steady and clear voice",
+   "resonance": "Keep the 'sh' soft and the 'ti' light",
+   "mistake": "The 'sh' is soft, not harsh — say it gently",
+   "tip": "Say it clearly at a steady pace",
+   "categories": [
+    "Voice Practice",
+    "Sound Collection",
+    "Origin Collection"
+   ],
+   "gender": "both",
+   "time": "morning",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "ananda",
+   "word": "ANANDA",
+   "deva": "",
+   "translit": "",
+   "phonetic": "aa · nan · da",
+   "parts": [
+    {
+     "roman": "aa",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "nan",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "da",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "aa",
+    "nan",
+    "da"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Nasal sounds",
+   "origin": "Natural Origin",
+   "benefit": "Practise the flowing 'n' sounds and the soft ending",
+   "meaning": "Joy, happiness — a Sanskrit word",
+   "mouthPos": "Soft open mouth, tongue loose",
+   "resonance": "Let the 'n' sounds hum gently",
+   "mistake": "Don't clip the final 'da' — let it trail softly",
+   "tip": "Say it slowly and let the last syllable fade",
+   "categories": [
+    "Listening Set",
+    "Language Origins"
+   ],
+   "gender": "both",
+   "time": "evening",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "soma",
+   "word": "SOMA",
+   "deva": "",
+   "translit": "",
+   "phonetic": "so · ma",
+   "parts": [
+    {
+     "roman": "so",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "ma",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "so",
+    "ma"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Rounded vowels",
+   "origin": "Natural Origin",
+   "benefit": "Practise the long rounded 'o' and the open 'ma'",
+   "meaning": "An ancient Sanskrit word linked to the moon",
+   "mouthPos": "Round lips for 'so', open wide for 'ma'",
+   "resonance": "Hold the long 'o' evenly",
+   "mistake": "The 'o' is long — don't rush it",
+   "tip": "Say it slowly, like a moon rising",
+   "categories": [
+    "Listening Set",
+    "Night Words"
+   ],
+   "gender": "both",
+   "time": "any",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "tejas",
+   "word": "TEJAS",
+   "deva": "",
+   "translit": "",
+   "phonetic": "te · jas",
+   "parts": [
+    {
+     "roman": "te",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "jas",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "te",
+    "jas"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Soft consonants",
+   "origin": "Natural Origin",
+   "benefit": "Practise the soft 'j' and the clean 's' ending",
+   "meaning": "Luminous fire, brilliance",
+   "mouthPos": "Tongue touches upper teeth for 'te'",
+   "resonance": "Keep the 'te' bright and short",
+   "mistake": "The 'j' is a soft 'dj' not hard",
+   "tip": "Picture a flame as you say the word",
+   "categories": [
+    "Sound Collection",
+    "Daily Words"
+   ],
+   "gender": "F",
+   "time": "morning",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "ojas",
+   "word": "OJAS",
+   "deva": "",
+   "translit": "",
+   "phonetic": "o · jas",
+   "parts": [
+    {
+     "roman": "o",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "jas",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "o",
+    "jas"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Open vowels",
+   "origin": "Natural Origin",
+   "benefit": "Practise a full, rounded 'o' sound",
+   "meaning": "A Sanskrit word for essence",
+   "mouthPos": "Open throat, let the O resonate fully",
+   "resonance": "Let the 'O' ring fully",
+   "mistake": "Do not shorten the O — full resonance is the key",
+   "tip": "Practise at dawn with a clear voice",
+   "categories": [
+    "Daily Words",
+    "Voice Practice"
+   ],
+   "gender": "both",
+   "time": "morning",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "vata",
+   "word": "VATA",
+   "deva": "",
+   "translit": "",
+   "phonetic": "vaa · ta",
+   "parts": [
+    {
+     "roman": "vaa",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "ta",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "vaa",
+    "ta"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Long vowels",
+   "origin": "Natural Origin",
+   "benefit": "Practise the long open 'a' sounds",
+   "meaning": "Wind, movement — the force of motion",
+   "mouthPos": "Long open A, let breath carry the word",
+   "resonance": "Let the word flow evenly",
+   "mistake": "Do not clip the A — it must be long",
+   "tip": "Say it slowly, like a gentle wind",
+   "categories": [
+    "Listening Set",
+    "Voice Practice"
+   ],
+   "gender": "both",
+   "time": "evening",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "pitta",
+   "word": "PITTA",
+   "deva": "",
+   "translit": "",
+   "phonetic": "pit · ta",
+   "parts": [
+    {
+     "roman": "pit",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "ta",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "pit",
+    "ta"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Double consonants",
+   "origin": "Natural Origin",
+   "benefit": "Practise the soft doubled 't' sound",
+   "meaning": "Fire, transformation — a Sanskrit word",
+   "mouthPos": "Short sharp P, then open for TA",
+   "resonance": "Keep both 't' sounds light",
+   "mistake": "Both T sounds are soft, not explosive",
+   "tip": "Say it at an even rhythm",
+   "categories": [
+    "Language Origins",
+    "Sound Collection"
+   ],
+   "gender": "both",
+   "time": "any",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "kapha",
+   "word": "KAPHA",
+   "deva": "",
+   "translit": "",
+   "phonetic": "kaa · pha",
+   "parts": [
+    {
+     "roman": "kaa",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "pha",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "kaa",
+    "pha"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Aspirated sounds",
+   "origin": "Natural Origin",
+   "benefit": "Practise the aspirated 'ph' sound",
+   "meaning": "Water and earth — a Sanskrit word for stability",
+   "mouthPos": "Long K, then PH as in phone not p+h",
+   "resonance": "Let the 'ph' carry a soft puff of air",
+   "mistake": "PH is aspirated — breathe through it",
+   "tip": "Say it slowly and evenly",
+   "categories": [
+    "Voice Practice",
+    "Origin Collection"
+   ],
+   "gender": "both",
+   "time": "night",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "surya",
+   "word": "SURYA",
+   "deva": "",
+   "translit": "",
+   "phonetic": "sur · ya",
+   "parts": [
+    {
+     "roman": "sur",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "ya",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "sur",
+    "ya"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Rolled sounds",
+   "origin": "Natural Origin",
+   "benefit": "Practise the gently rolled 'r' and the open 'ya'",
+   "meaning": "The sun — source of light",
+   "mouthPos": "R is rolled gently, YA is open",
+   "resonance": "Keep the vowels warm and open",
+   "mistake": "Do not harden the R — it is gentle",
+   "tip": "Say this word in the morning light",
+   "categories": [
+    "Daily Words",
+    "Sound Collection"
+   ],
+   "gender": "both",
+   "time": "morning",
+   "price": 0,
+   "img": ""
+  },
+  {
+   "key": "chandra",
+   "word": "CHANDRA",
+   "deva": "",
+   "translit": "",
+   "phonetic": "chan · dra",
+   "parts": [
+    {
+     "roman": "chan",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    },
+    {
+     "roman": "dra",
+     "deva": "",
+     "hold": 1.5,
+     "say": "",
+     "audio": ""
+    }
+   ],
+   "syllables": [
+    "chan",
+    "dra"
+   ],
+   "audioMale": "",
+   "audioFemale": "",
+   "organ": "Blended consonants",
+   "origin": "Natural Origin",
+   "benefit": "Practise the soft 'ch' and the flowing 'dra'",
+   "meaning": "The moon",
+   "mouthPos": "CH is soft like church, DRA flows together",
+   "resonance": "Keep the 'dra' smooth and light",
+   "mistake": "Do not separate D from R in DRA",
+   "tip": "Say this word in the evening",
+   "categories": [
+    "Night Words",
+    "Listening Set",
+    "Language Origins"
+   ],
+   "gender": "F",
+   "time": "night",
+   "price": 0,
+   "img": ""
+  }
+ ]
+}

@@ -10,8 +10,17 @@ import 'dart:io';
 /// 2026 removal). Tests load it so words that are not bundled right now can
 /// still be tested as data; tests that need a word's audio files skip when
 /// that word is not bundled ([wordBundled]).
-List<dynamic> clientWordItems() =>
-    (jsonDecode(File('test/fixtures/client_words_fixture.json').readAsStringSync()) as Map)['items'] as List<dynamic>;
+List<dynamic> clientWordItems() {
+  // The shipped teacher words win whenever the app ships any, so the stage
+  // tests practise exactly the stages and recordings in the app.
+  final shipped = File('assets/content/client_words.json');
+  if (shipped.existsSync()) {
+    final items =
+        (jsonDecode(shipped.readAsStringSync()) as Map)['items'] as List<dynamic>;
+    if (items.isNotEmpty) return items;
+  }
+  return (jsonDecode(File('test/fixtures/client_words_fixture.json').readAsStringSync()) as Map)['items'] as List<dynamic>;
+}
 
 /// True while the app bundles any teacher recordings (`assets/words/`).
 bool get shippedRecordings => Directory('assets/words').existsSync();

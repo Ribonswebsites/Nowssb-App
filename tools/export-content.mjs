@@ -112,14 +112,66 @@ const library = arrayFrom('app/js/part004.js', 'const MASTER_WORD_LIBRARY')
 const books = arrayFrom('app/js/part017.js', 'var EB_BOOKS')
   .filter((b) => b && typeof b.key === 'string' && typeof b.title === 'string' && b.key && b.title);
 
+/* App Store / Play Store compliance (see
+   flutter_app/test/no_health_claims_compliance_test.dart). The web list in
+   app/js still carries the older health / benefit wording, so the Flutter
+   bundle ships the neutral word, pronunciation and listening copy from
+   tools/compliance_library.json and tools/compliance_books.json instead.
+   Matched by word / book key; entries with no neutral copy keep their text
+   only when it carries no claim, otherwise the claim fields are cleared. */
+const CLAIM = /heart\s*health|\bheal(s|ed|ing|er|ers|th|thy)?\b|\bhealth|muscle|fitness|wellness|well-being|wellbeing|therap|\bcure(s|d)?\b|medical|medicin|benefit|immun|anxiety|stress relief|blood pressure|energy boost|mental clarity|depress|detox|vitality|hormon|testosterone|nervous system|doctor|clinical|symptom|disease|diagnos|treatment|first aid|reiki|\borgans?\b|digest|metabol|reproductive|\bbrain\b|\blungs?\b|\bliver\b|solar plexus|\bpain relief|weight loss|insomnia|your body|the body|human body|mind and body|body and mind|\bprescription|sleep better|deep sleep|better sleep|boost(s)? your|activates? (your|every|cellular)|calm(s)? (your|the) mind/i;
+const CLAIM_FIELDS = ['organ', 'benefit', 'meaning', 'mouthPos', 'resonance', 'mistake', 'tip'];
+
+function neutralBy(file, idOf) {
+  const doc = JSON.parse(readFileSync(join(root, 'tools', file), 'utf8'));
+  return new Map((doc.items || []).map((it) => [idOf(it), it]));
+}
+
+function hasClaim(v) {
+  if (typeof v === 'string') return CLAIM.test(v);
+  if (Array.isArray(v)) return v.some(hasClaim);
+  return false;
+}
+
+function neutralizeLibrary(items) {
+  const neutral = neutralBy('compliance_library.json', (it) => String(it.key || it.word).toLowerCase());
+  return items.map((w) => {
+    const n = neutral.get(String(w.key || w.word).toLowerCase());
+    const out = { ...w };
+    for (const f of CLAIM_FIELDS) {
+      if (n && typeof n[f] === 'string') out[f] = n[f];
+      else if (hasClaim(out[f])) out[f] = '';
+    }
+    if (n && Array.isArray(n.categories)) out.categories = n.categories;
+    else if (Array.isArray(out.categories)) out.categories = out.categories.filter((c) => !hasClaim(c));
+    return out;
+  });
+}
+
+function neutralizeBooks(items) {
+  const neutral = neutralBy('compliance_books.json', (it) => String(it.key));
+  return items.map((b) => {
+    const n = neutral.get(String(b.key));
+    if (n) {
+      const out = { ...b };
+      for (const f of ['title', 'sub', 'about', 'contents']) if (n[f] !== undefined) out[f] = n[f];
+      return out;
+    }
+    const out = { ...b };
+    for (const f of ['title', 'sub', 'about']) if (hasClaim(out[f])) out[f] = '';
+    if (Array.isArray(out.contents)) out.contents = out.contents.filter((c) => !hasClaim(c));
+    return out;
+  });
+}
+
 function write(name, items) {
   writeFileSync(join(out, name), JSON.stringify({ items }, null, 1) + '\n');
   console.log(`  ${name.padEnd(16)} ${String(items.length).padStart(4)} items`);
 }
 
 console.log('flutter_app/assets/content/');
-write('library.json', library);
-write('books.json', books);
+write('library.json', neutralizeLibrary(library));
+write('books.json', neutralizeBooks(books));
 // The shelves and the Meaning Store catalogue are studio-authored from the
 // start — nothing is hardcoded for them on the web either — so what ships
 // is empty and Firestore fills it. Written anyway: ContentStore reads four

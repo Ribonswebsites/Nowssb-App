@@ -37,6 +37,7 @@ import 'fake_video_platform.dart';
 import 'support/test_fonts.dart';
 import 'support/shot_dir.dart';
 import 'support/client_words_fixture.dart';
+import 'support/word_take_audio.dart';
 
 List<double> _levels(Uint8List wav) {
   final d = ByteData.sublistView(wav);
@@ -192,7 +193,7 @@ void main() {
   }
   final it = clientWordItems().firstWhere((e) => (e as Map)['key'] == key) as Map;
   final lastAkshara = ((((it['practice'] as Map)['stages'] as List).first as Map)['akshara'] as List).length - 1;
-  final take = File('assets/words/$key/${key}_stage1_ref.wav').readAsBytesSync();
+  final take = readWordTake('assets/words/$key/${key}_stage1_ref.wav');
   late Directory tmp;
 
   setUpAll(() async {
@@ -600,7 +601,7 @@ void main() {
 
   testWidgets('shots at 360 px and 1.3x: each phase with only its own buttons', (t) async {
     // The teacher saying the word again (his other take) on Stage 1.
-    final again = File('assets/words/$key/${key}_stage2_ref.wav').readAsBytesSync();
+    final again = readWordTake('assets/words/$key/${key}_stage2_ref.wav');
     final phone = PhoneMic();
     final mic = RecordStageMic(recorder: () => FakeRecorder(phone, again, startDelay: const Duration(milliseconds: 300)));
     PracticeLabSheet.debugMic = () => mic;

@@ -92,7 +92,8 @@ void main() {
     await _app(t, const Size(390, 844));
     expect(find.byType(TabletSidebar), findsNothing);
     expect(find.byType(TabletRail), findsNothing);
-    expect(find.byKey(const ValueKey('nav-glass')), findsOneWidget);
+    // Phones use the Ultra Simple bottom bar (Ribon locked Ultra Simple as the only look).
+    expect(find.byKey(const ValueKey('ultra-nav')), findsOneWidget);
     await _end(t);
   });
 
@@ -269,7 +270,7 @@ void main() {
     await _app(t, const Size(412, 1600));
     expect(find.byKey(const ValueKey('tablet-side-glass')), findsNothing);
     expect(find.byKey(const ValueKey('tablet-right-glass')), findsNothing);
-    expect(find.byKey(const ValueKey('nav-glass')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ultra-nav')), findsOneWidget);
     final search = find.byKey(const ValueKey('nm-search'));
     final hero = find.byKey(const ValueKey('nm-dashboard'));
     final started = find.byKey(const ValueKey('nm-getStarted'));

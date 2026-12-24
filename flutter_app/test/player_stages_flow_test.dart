@@ -37,6 +37,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
 import 'support/client_words_fixture.dart';
+import 'support/word_take_audio.dart';
 
 /// Mic level (dBFS) every 50 ms of a 16-bit mono WAV, as the phone reports it.
 List<double> wavLevels(Uint8List wav) {
@@ -96,12 +97,14 @@ List<dynamic> _clientItems() =>
 Word _lib(String key) => ContentStore.instance.library.firstWhere((w) => w.key == key);
 
 /// The teacher's Ram Ram stage 3 take (ळामन्ळाम): a different word from America.
-Uint8List _ramRam3() => File('assets/words/ramram/ramram_stage3_ref.wav').readAsBytesSync();
+Uint8List _ramRam3() => readWordTake('assets/words/ramram/ramram_stage3_ref.wav');
 
+// The recorded stages each teacher word ships with today
+// (assets/content/client_words.json). Arigatou's Stage 2 is "Coming soon".
 const _expected = {
-  'america': [1, 2], 'ramram': [1, 2, 3], 'washington': [1, 2],
-  'konnichiwa': [1, 2, 3], 'namaskar': [1, 2, 3], 'ohayo': [1, 2, 3], 'kudasai': [1, 2, 3], 'arigatou': [1, 2, 3],
-  'ragazzo': [1, 2, 3], 'abu_dhabi': [1, 2],
+  'america': [1, 2, 3], 'ramram': [1, 2, 3], 'washington': [1, 2, 3],
+  'konnichiwa': [1, 2, 3], 'namaskar': [1, 2, 3], 'ohayo': [1, 2, 3], 'kudasai': [1, 2, 3], 'arigatou': [1, 3],
+  'ragazzo': [1, 2, 3], 'abu_dhabi': [1, 2, 3, 4],
 };
 
 void main() {
@@ -145,7 +148,8 @@ void main() {
       expect(File(wordPhotoFor(e.key)!).existsSync(), isTrue, reason: e.key);
       expect(File('pubspec.yaml').readAsStringSync(), isNot(contains('- assets/words/${e.key}/')));
     }
-    if (wordBundled('america')) expect(StagePack.forWord(_lib('america'))!.comingSoon, [3]);
+    // America ships all three recorded stages now.
+    if (wordBundled('america')) expect(StagePack.forWord(_lib('america'))!.comingSoon, isEmpty);
     if (wordBundled('ramram')) expect(StagePack.forWord(_lib('ramram'))!.stages.last.deva, 'ळामन्ळाम');
   }, skip: !shippedRecordings);
 
@@ -157,32 +161,40 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('Stages list: Stage 1/2, locked Stage 3 · Coming soon, Request more; nothing else', (t) async {
+  testWidgets('Stages list: one open row per recorded stage, Request more; nothing else', (t) async {
     final picked = <int>[];
+    final pack = StagePack.forWord(_lib('america'))!;
     await pumpList(t, _lib('america'), onStage: picked.add);
     expect(find.text('America'), findsOneWidget);
     expect(find.byKey(const ValueKey('stages-headline-deva')), findsOneWidget);
     expect((t.widget(find.byKey(const ValueKey('stages-headline-deva'))) as Text).data, 'ळमेरिका');
-    expect(find.text('STAGE 1'), findsOneWidget);
-    expect((t.widget(find.byKey(const ValueKey('stages-deva-1'))) as Text).data, 'ळमेरिका');
-    expect(find.text('STAGE 2'), findsOneWidget);
+    for (final st in pack.stages) {
+      expect(find.text('STAGE ${st.number}'), findsOneWidget);
+      expect((t.widget(find.byKey(ValueKey('stages-deva-${st.number}'))) as Text).data, st.deva);
+    }
+    expect(pack.stages.map((s) => s.number), [1, 2, 3]);
     expect(find.textContaining('Pass Stage'), findsNothing, reason: 'every recorded stage is open');
-    expect(find.text('STAGE 3 · LOCKED'), findsOneWidget);
+    for (final n in pack.comingSoon) {
+      expect(find.text('STAGE $n · LOCKED'), findsOneWidget);
+      await t.tap(find.byKey(ValueKey('stages-row-$n')));
+      await t.pump();
+      expect(picked, isEmpty, reason: 'a Coming soon stage does not open');
+    }
     expect(find.textContaining('Buy'), findsNothing);
     expect(find.byKey(const ValueKey('stages-expand')), findsNothing);
     expect(find.textContaining('streak', findRichText: true), findsNothing);
-    // Both recorded stages open straight away; only Stage 3 (not recorded) is locked.
+    // Every recorded stage opens straight away.
     await t.tap(find.byKey(const ValueKey('stages-row-2')));
     await t.pump();
     expect(picked, [2]);
     await t.tap(find.byKey(const ValueKey('stages-row-3')));
     await t.pump();
-    expect(picked, [2]);
+    expect(picked, [2, 3]);
     await t.tap(find.byKey(const ValueKey('stages-row-1')));
     await t.pump();
     await t.tap(find.byKey(const ValueKey('stages-row-2')));
     await t.pump();
-    expect(picked, [2, 1, 2], reason: 'switching back and forth');
+    expect(picked, [2, 3, 1, 2], reason: 'switching back and forth');
     // Request more stages.
     await t.runAsync(() async {
       await t.tap(find.byKey(const ValueKey('stages-request')));
@@ -318,7 +330,7 @@ void main() {
     for (final n in e.value) {
       testWidgets('${e.key} stage $n: record, score against that recording, sub-scores, pointer, tips, progress', (t) async {
         // No earlier stage passed: every recorded stage is open anyway.
-        final ref = File('assets/words/${e.key}/${e.key}_stage${n}_ref.wav').readAsBytesSync();
+        final ref = readWordTake('assets/words/${e.key}/${e.key}_stage${n}_ref.wav');
         final mic = FakeMic(ref);
         final went = <int>[];
         await pumpSheet(t, _lib(e.key), n, mic, onStage: went.add);
@@ -434,8 +446,8 @@ void main() {
     expect(find.text('Allow the microphone in phone settings to practise.'), findsOneWidget);
   });
 
-  testWidgets('Cancel during the countdown stops it; Start runs it again', (t) async {
-    final mic = FakeMic(File('assets/words/america/america_stage1_ref.wav').readAsBytesSync());
+  testWidgets('Cancel during the countdown stops it; Try again runs it again', (t) async {
+    final mic = FakeMic(readWordTake('assets/words/america/america_stage1_ref.wav'));
     await pumpSheet(t, _lib('america'), 1, mic);
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('practice-countdown')), findsOneWidget);
@@ -446,8 +458,10 @@ void main() {
     await t.tap(find.byKey(const ValueKey('practice-cancel')));
     await t.pump(const Duration(seconds: 3));
     expect(mic.starts, 0, reason: 'cancelled before recording');
-    expect(find.text('Start'), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('practice-start')));
+    // After Cancel the stage sheet offers Replay and Try again.
+    expect(find.byKey(const ValueKey('practice-try-again')), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('practice-try-again')));
     await takeAndScore(t);
     expect(mic.starts, 1);
     expect(find.byKey(const ValueKey('stage-result')), findsOneWidget);

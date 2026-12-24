@@ -6,7 +6,7 @@ import 'package:nowssb/data/word_origin.dart';
 import 'package:nowssb/data/word_posters.dart';
 
 void main() {
-  test('all 56 shipped words in client_words.json have valid stages and bundled audio files', () {
+  test('all 56 shipped words in client_words.json have valid stages and audio files kept out of the APK', () {
     final doc = jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map<String, dynamic>;
     final items = (doc['items'] as List).cast<Map<String, dynamic>>();
     expect(items.length, 56);
@@ -24,7 +24,7 @@ void main() {
 
       final firstClean = pStages.first['audio'] as String;
       final dir = firstClean.substring(0, firstClean.lastIndexOf('/') + 1);
-      expect(pubspec, contains('- $dir'), reason: 'pubspec missing - $dir');
+      expect(pubspec, isNot(contains('- $dir')), reason: '$dir must stay out of the APK; word audio streams from Cloudflare R2');
 
       for (var i = 0; i < pStages.length; i++) {
         final st = pStages[i];
