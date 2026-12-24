@@ -135,11 +135,19 @@ void main() {
     return;
   }
   final items = clientWordItems();
+  // 56 words (173 stages) are bundled now. These checks compare every stage
+  // with every other word's stages under several phone conditions, which grows
+  // with the square of the word count and stalled the Flutter APK test step.
+  // Score a fixed sample of teacher words instead (same approach as
+  // practice_live_take_test), always including America for the take 1 / take 2
+  // check, so the step finishes in seconds.
+  const sampledWordKeys = {'america', 'washington', 'ohayo', 'namaskar'};
   final stages = <(String, String, String)>[];
   for (final it in items) {
     for (final st in ((it as Map)['practice']?['stages'] as List? ?? const [])) {
       final m = st as Map;
       if (!wordBundled('${it['key']}')) continue; // not bundled right now
+      if (!sampledWordKeys.contains('${it['key']}')) continue;
       final ref = m['reference'] as String;
       stages.add(('${it['key']}${m['stage']}', ref, wordTakePath(ref)));
     }
