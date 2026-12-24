@@ -153,6 +153,7 @@ flutter:
     - assets/tv/home-words-tv.mp4
     - assets/flutter_video/
     - assets/home/
+    - assets/images/streak_hero.jpg
     - assets/player/
     - assets/earn_svgs/
     - assets/ui_svgs/

@@ -33,6 +33,7 @@ import '../../features/earn/earnings_screen.dart';
 import 'ultra_art.dart';
 import 'ultra_kit.dart';
 import '../../widgets/nowssb_logo.dart';
+import 'ultra_streak.dart';
 import 'ultra_tabs.dart';
 
 const _slotTitle = {
@@ -225,6 +226,8 @@ class _UltraHomeState extends State<UltraHome> {
                   onStart: () => _practise(session, sessionTitle),
                   onOpen: () => _go(1),
                 ),
+                USectionHead('Your streak', onSeeAll: () => _push(const UltraStreakPage())),
+                UltraStreakCard(onTap: () => _push(const UltraStreakPage())),
                 USectionHead('Featured', onSeeAll: () => _go(2)),
                 SizedBox(
                   key: const ValueKey('ultra-featured'),
