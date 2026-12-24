@@ -62,7 +62,12 @@ void main() {
   testWidgets('Home root: first back warns, second back exits', (t) async {
     final errs = <String>[];
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) => errs.add(d.exceptionAsString());
+    FlutterError.onError = (d) {
+      errs.add(d.exceptionAsString());
+      // Let the test framework see the error too, otherwise a failure
+      // here leaves the test hanging instead of finishing as failed.
+      prev?.call(d);
+    };
     addTearDown(() => FlutterError.onError = prev);
     await shell(t);
     await t.binding.handlePopRoute();
@@ -78,7 +83,7 @@ void main() {
   for (final tab in [1, 2, 3, 4]) {
     testWidgets('tab $tab: back returns to Home, app stays open', (t) async {
       final prev = FlutterError.onError;
-      FlutterError.onError = (_) {};
+      FlutterError.onError = (d) => prev?.call(d);
       addTearDown(() => FlutterError.onError = prev);
       final nav = await shell(t);
       NavScope.goTo(nav.currentContext!, tab);
@@ -97,7 +102,7 @@ void main() {
 
   testWidgets('sheet and dialog over the shell close with back', (t) async {
     final prev = FlutterError.onError;
-    FlutterError.onError = (_) {};
+    FlutterError.onError = (d) => prev?.call(d);
     addTearDown(() => FlutterError.onError = prev);
     final nav = await shell(t);
     showModalBottomSheet<void>(context: nav.currentContext!, builder: (_) => const Text('a sheet'));
@@ -126,7 +131,7 @@ void main() {
     if (const {'PlayerSettingsScreen', 'SavedWordsScreen'}.contains(e.key)) continue;
     testWidgets('back on sub-page ${e.key} returns to the page under it', (t) async {
       final prev = FlutterError.onError;
-      FlutterError.onError = (_) {};
+      FlutterError.onError = (d) => prev?.call(d);
       addTearDown(() => FlutterError.onError = prev);
       t.view.physicalSize = const Size(460, 1024);
       t.view.devicePixelRatio = 1;

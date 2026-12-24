@@ -58,7 +58,9 @@ Future<GlobalKey<NavigatorState>> _app(WidgetTester t, Size size) async {
 /// the handler back when the test ends.
 void _quiet() {
   final prev = FlutterError.onError;
-  FlutterError.onError = (_) {};
+  // Forward to the framework handler: swallowing the error makes a
+  // failing expect hang the whole run instead of finishing as failed.
+  FlutterError.onError = (d) => prev?.call(d);
   addTearDown(() => FlutterError.onError = prev);
 }
 
@@ -139,7 +141,10 @@ void main() {
   testWidgets('1280 wide: the home switch keeps the NowssB home, in the frame', (t) async {
     final errs = <String>[];
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) => errs.add(d.exceptionAsString().split('\n').first);
+    FlutterError.onError = (d) {
+      errs.add(d.exceptionAsString().split('\n').first);
+      prev?.call(d);
+    };
     addTearDown(() => FlutterError.onError = prev);
     await Settings.instance.setFashionHome(false);
     await _app(t, const Size(1280, 800));

@@ -1,0 +1,2 @@
+# Keep any single test from stalling the CI `flutter test` step.
+timeout: 30s
