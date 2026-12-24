@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../../data/content.dart';
+import '../../data/word_audio_resolver.dart';
 import '../../pronunciation/shabda/shabda_features.dart';
 import '../../pronunciation/shabda/shabda_practice.dart';
 import 'stage_pack.dart';
@@ -57,8 +57,8 @@ class OtherWordRecordings {
       if (pack == null) continue;
       for (final s in pack.stages) {
         try {
-          final b = (await rootBundle.load(s.reference)).buffer.asUint8List();
-          (wavs[key] ??= []).add(b);
+          final b = await WordAudioResolver.instance.loadBytesIfLocal(s.reference);
+          if (b != null) (wavs[key] ??= []).add(b);
         } catch (_) {}
       }
     }

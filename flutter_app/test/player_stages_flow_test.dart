@@ -143,7 +143,7 @@ void main() {
         }
       }
       expect(File(wordPhotoFor(e.key)!).existsSync(), isTrue, reason: e.key);
-      expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/words/${e.key}/'));
+      expect(File('pubspec.yaml').readAsStringSync(), isNot(contains('- assets/words/${e.key}/')));
     }
     if (wordBundled('america')) expect(StagePack.forWord(_lib('america'))!.comingSoon, [3]);
     if (wordBundled('ramram')) expect(StagePack.forWord(_lib('ramram'))!.stages.last.deva, 'ळामन्ळाम');

@@ -61,6 +61,7 @@ import 'practice_overlay.dart';
 import '../widgets/pronunciation_survey.dart';
 import '../data/settings.dart';
 import '../data/playback_session.dart';
+import '../data/word_audio_resolver.dart';
 import '../data/word_voice.dart';
 import '../shell/nav_shell.dart';
 import 'store/request_words.dart';
@@ -348,6 +349,8 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     if (widget.words.isNotEmpty) {
       final w0 = _word;
       unawaited(WordVoice.prefetch(w0));
+      final stage0 = _stageAsset;
+      if (stage0 != null) unawaited(WordAudioResolver.instance.prefetch(stage0));
       if (w0.price > 0 && Entitlements.instance.canOpenWord(w0)) {
         unawaited(WordPrivateStore.instance.prefetch(w0));
       }

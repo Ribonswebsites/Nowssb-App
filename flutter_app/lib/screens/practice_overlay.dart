@@ -29,6 +29,7 @@ import '../data/entitlements.dart';
 import '../features/stage_practice/stage_mic.dart';
 import '../features/stage_practice/akshara_karaoke.dart';
 import '../features/stage_practice/stage_vad.dart';
+import '../data/word_audio_resolver.dart';
 import '../data/word_voice.dart';
 import '../features/stage_practice/other_words.dart';
 import '../features/stage_practice/stage_pack.dart';
@@ -37,7 +38,6 @@ import '../features/stage_practice/stage_scoring.dart';
 import '../features/stage_practice/stage_take_panel.dart';
 import 'sotto/sotto_kit.dart';
 import 'sotto/sotto_live_practice.dart' show SottoBottomBlueGlow;
-import 'package:flutter/services.dart' show rootBundle;
 import '../pronunciation/reference.dart';
 import '../pronunciation/scorer.dart';
 import '../pronunciation/shabda/shabda_practice.dart' show AttemptResult, AttemptStatus;
@@ -260,7 +260,12 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     // Prepare the mic while the sheet is opening so the first take does
     // not sit on "Recording starts in a moment" while the recorder is
     // created and permission is checked.
-    if (_staged) unawaited(_prewarmMic());
+    if (_staged) {
+      unawaited(_prewarmMic());
+      if (widget.stage != null) {
+        unawaited(WordAudioResolver.instance.prefetch(widget.stage!.reference));
+      }
+    }
     _entry.forward();
     _spin.forward();
     if (!_staged) unawaited(_loadRefs());
@@ -580,11 +585,21 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       // was said (the level meter can miss a soft or very quick start).
       final bytes = await _stageMic.stop();
       if (bytes == null) throw StateError('no take');
-      final ref = (await rootBundle.load(stage.reference)).buffer.asUint8List();
+      final ref = await WordAudioResolver.instance.loadBytes(stage.reference);
       final others = OtherWordRecordings.instance.readyFor(pack.wordKey);
       take = await scoreStageTakeWithContour(ref, bytes,
           stage: stage.number, passMark: pack.passMark, otherWords: others);
       if (take.result.status == AttemptStatus.silent) take = StageTake(unheard, take.refTimes, take.refEnergyDb);
+    } on WordAudioUnavailableException catch (e) {
+      take = StageTake(
+        AttemptResult(
+          status: AttemptStatus.silent,
+          headline: 'Connection needed once',
+          message: e.message,
+        ),
+        const [],
+        const [],
+      );
     } catch (_) {
       take = StageTake(unheard, const [], const []);
     }

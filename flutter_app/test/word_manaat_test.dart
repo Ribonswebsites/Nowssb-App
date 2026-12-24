@@ -53,7 +53,7 @@ void main() {
   });
 
   test('every MANAAT recording (clean, ref and all six music beds) is a real file', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/words/manaat/'));
+    expect(File('pubspec.yaml').readAsStringSync(), isNot(contains('- assets/words/manaat/')));
     for (var n = 1; n <= 3; n++) {
       for (final s in ['clean.m4a', 'ref.wav', 'ref_clean.wav', 'music.m4a', 'music2.m4a', 'music3.m4a', 'music4.m4a', 'music5.m4a', 'music6.m4a']) {
         final f = File('assets/words/manaat/manaat_stage${n}_$s');

@@ -49,5 +49,28 @@ const entries = await readdir(root, { withFileTypes: true });
 let copied = 0;
 for (const entry of entries) copied += await copyTree(entry.name);
 
-console.log(`Cloudflare Pages output ready: ${copied} files copied to ${path.relative(root, out)}`);
+// Also publish teacher-recorded word audio (.m4a/.wav) to /assets/words/
+// so the app has a zero-downtime Pages fallback alongside Cloudflare R2.
+const wordsSrc = path.join(root, 'flutter_app', 'assets', 'words');
+const wordsDst = path.join(out, 'assets', 'words');
+let wordsCopied = 0;
+async function copyWordsTree(src, dst) {
+  const list = await readdir(src, { withFileTypes: true }).catch(() => null);
+  if (!list) return;
+  await mkdir(dst, { recursive: true });
+  for (const e of list) {
+    const s = path.join(src, e.name);
+    const d = path.join(dst, e.name);
+    if (e.isDirectory()) {
+      await copyWordsTree(s, d);
+    } else if (/\.(m4a|wav|mp3)$/i.test(e.name)) {
+      await cp(s, d, { force: true });
+      wordsCopied++;
+    }
+  }
+}
+await copyWordsTree(wordsSrc, wordsDst);
+copied += wordsCopied;
+
+console.log(`Cloudflare Pages output ready: ${copied} files copied to ${path.relative(root, out)} (${wordsCopied} word audio files)`);
 console.log(`Omitted oversized R2-served videos: ${omitted.size}`);

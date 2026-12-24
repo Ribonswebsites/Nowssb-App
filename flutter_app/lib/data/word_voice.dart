@@ -17,6 +17,7 @@ import 'package:just_audio/just_audio.dart';
 import 'models.dart';
 import 'settings.dart';
 import 'secure_downloads.dart';
+import 'word_audio_resolver.dart';
 
 class WordVoice {
   WordVoice._();
@@ -47,6 +48,10 @@ class WordVoice {
 
   /// Download ahead of time so the first play is instant. Never throws.
   static Future<void> prefetch(Word w) async {
+    if (isBundled(w) && WordAudioResolver.isWordAudioAsset(assetPath(w))) {
+      await WordAudioResolver.instance.prefetch(assetPath(w));
+      return;
+    }
     if (!isRemote(w)) return;
     try {
       await cache.getSingleFile(w.voice);
@@ -125,7 +130,10 @@ class WordVoice {
     try {
       AudioSource? offline;
       File? file;
-      if (bundled == null) {
+      final isStreamedWordAsset = bundled != null && WordAudioResolver.isWordAudioAsset(bundled);
+      if (isStreamedWordAsset) {
+        file = await WordAudioResolver.instance.resolveFile(bundled);
+      } else if (bundled == null) {
         // A downloaded word plays from its encrypted copy, decrypted in memory.
         offline = await SecureDownloads.instance.audioSource(downloadId(w));
         file = offline == null ? await cache.getSingleFile(w.voice).timeout(const Duration(seconds: 15)) : null;
@@ -151,7 +159,9 @@ class WordVoice {
             : AudioPlayer(audioPipeline: AudioPipeline(androidAudioEffects: [enhancer]));
         _player = p;
         _enhancer = enhancer;
-        if (bundled != null) {
+        if (isStreamedWordAsset) {
+          length = await p.setFilePath(file!.path);
+        } else if (bundled != null) {
           length = await p.setAsset(bundled);
         } else if (offline != null) {
           length = await p.setAudioSource(offline);
