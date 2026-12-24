@@ -1913,6 +1913,43 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                         onOpenPlayer: () => _selectSuiteTab(0),
                         onOpenLive: () => _selectSuiteTab(2),
                         onOpenSettings: () => _selectSuiteTab(3),
+                        currentWord: _word,
+                        playing: _playing,
+                        stageNumber: _packStage?.number,
+                        stages: [...?_pack?.stages.map((st) => st.number)],
+                        shuffle: _shuffle,
+                        loop: _loop,
+                        liked: _liked,
+                        volume: _volume,
+                        learnedPercent: widget.words.isEmpty
+                            ? 78
+                            : ((_index + (_completed ? 1 : 0)) * 100 /
+                                    widget.words.length)
+                                .round()
+                                .clamp(0, 100),
+                        onTogglePlay: () => unawaited(_togglePlay()),
+                        onPrev: () => unawaited(_skipPrev()),
+                        onNext: () => unawaited(_move(1)),
+                        onRestart: () => unawaited(_restart()),
+                        onToggleShuffle: _toggleShuffle,
+                        onToggleLoop: () => setState(() {
+                          _loop = !_loop;
+                          PlaybackSession.instance.setLoop(_loop);
+                        }),
+                        onToggleLike: () => unawaited(_toggleLike()),
+                        onCopyWord: () => unawaited(_copyWord()),
+                        onSelectStage: (n) => unawaited(_selectStage(n)),
+                        onOpenStages: _openLevel,
+                        onOpenMusicPicker:
+                            _pack == null ? null : _openMusicPicker,
+                        onVolumeChanged: _setVolumeLive,
+                        onOpenMeaning: _openNotes,
+                        onOpenQueue: () =>
+                            unawaited(_openQueueSheet(context)),
+                        onOpenRoutine: _openRoutine,
+                        onOpenSoundLibrary: () => _openSoundLibrary(context),
+                        onOpenStore: _goStore,
+                        onMinimize: () => unawaited(_minimizeToPill()),
                       ),
                     2 => SottoLivePracticeScreen(
                         wordTitle: _prettyTitle(_word.word),
