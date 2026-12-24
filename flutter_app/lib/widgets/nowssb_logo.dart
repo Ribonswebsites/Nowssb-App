@@ -1,12 +1,13 @@
-/// Bold animated NowssB wordmark for the Simple home header.
+/// Bold animated NowssB wordmark — sound-meditation headphones 'o' character.
 ///
-/// v3 (Ribon shared the Instagram wordmark-craft carousel DhU3qiFHzQd and asked
-/// for a moving thing): the bold rounded letters stay. The `o` stays a solid
-/// sound-meditation orb, and a bold comma-shaped sound swirl is cut cleanly out
-/// of it; the swirl turns slowly and continuously around the centre of the orb,
-/// like a tone circling inside a singing bowl. Under the wordmark a bold sound
-/// wave flows steadily from left to right, so the motion is obvious at a glance
-/// even at header size. Both motions share one seamless loop.
+/// v4: Clean, bold rounded `NowssB` wordmark with ZERO underline and ZERO swirl.
+/// The `o` wears minimal headphones and has two expressive eyes:
+///   1. Looks left (0.60s – 2.28s)
+///   2. Looks right and returns to center (2.28s – 4.20s)
+///   3. Closes eyes peacefully into serene meditating arcs `◡ ◡` with gentle
+///      breathing motion (4.20s – 9.36s)
+///   4. Wakes up wide-eyed with a lively vertical jump and playful headphone
+///      bob, then lands softly and repeats seamlessly (9.36s – 12.00s).
 library;
 
 import 'dart:math' as math;
@@ -19,21 +20,29 @@ class NowssBLogo extends StatefulWidget {
     this.height = 26,
     this.color = const Color(0xFF17171C),
     this.animate = true,
+    this.progress,
   });
 
   /// Logical height of the wordmark (aspect ratio is [aspectRatio]).
   final double height;
 
-  /// Ink colour for the bold letters and the solid sound orb.
+  /// Ink colour for the bold letters and the headphone-`o` character.
   final Color color;
 
-  /// Whether the orb swirl turns and the sound wave flows (paused when the system asks for
-  /// reduced motion via `MediaQuery.disableAnimationsOf`).
+  /// Whether the character animates (paused when the system asks for reduced
+  /// motion via `MediaQuery.disableAnimationsOf`, or when [progress] is fixed).
   final bool animate;
 
-  static const double designWidth = 182.308;
-  static const double designHeight = 48.0;
+  /// Optional deterministic animation phase in `[0.0, 1.0]` for tests and
+  /// video frame rendering. When non-null, the internal loop does not run.
+  final double? progress;
+
+  static const double designWidth = 192.0;
+  static const double designHeight = 50.0;
   static const double aspectRatio = designWidth / designHeight;
+
+  /// Full seamless choreography loop duration.
+  static const Duration loopDuration = Duration(milliseconds: 12000);
 
   @override
   State<NowssBLogo> createState() => _NowssBLogoState();
@@ -41,15 +50,15 @@ class NowssBLogo extends StatefulWidget {
 
 class _NowssBLogoState extends State<NowssBLogo>
     with SingleTickerProviderStateMixin {
-  /// One full turn of the orb swirl (the sound wave flows twice per loop).
-  static const Duration _kLoop = Duration(milliseconds: 3600);
-
   late final AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: _kLoop);
+    _controller = AnimationController(
+      vsync: this,
+      duration: NowssBLogo.loopDuration,
+    );
   }
 
   @override
@@ -61,16 +70,24 @@ class _NowssBLogoState extends State<NowssBLogo>
   @override
   void didUpdateWidget(covariant NowssBLogo oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.animate != widget.animate) _sync();
+    if (oldWidget.animate != widget.animate ||
+        oldWidget.progress != widget.progress) {
+      _sync();
+    }
   }
 
   void _sync() {
+    if (widget.progress != null) {
+      if (_controller.isAnimating) _controller.stop();
+      _controller.value = widget.progress!.clamp(0.0, 1.0);
+      return;
+    }
     final run = widget.animate && !MediaQuery.disableAnimationsOf(context);
     if (run && !_controller.isAnimating) {
       _controller.repeat();
     } else if (!run) {
       if (_controller.isAnimating) _controller.stop();
-      _controller.value = 0.0; // resting pose
+      _controller.value = 0.0; // calm open-eyed neutral pose
     }
   }
 
@@ -94,7 +111,10 @@ class _NowssBLogoState extends State<NowssBLogo>
           animation: _controller,
           builder: (context, _) => CustomPaint(
             size: Size(width, widget.height),
-            painter: NowssBLogoPainter(color: widget.color, t: _controller.value),
+            painter: NowssBLogoPainter(
+              color: widget.color,
+              t: widget.progress?.clamp(0.0, 1.0) ?? _controller.value,
+            ),
           ),
         ),
       ),
@@ -102,32 +122,195 @@ class _NowssBLogoState extends State<NowssBLogo>
   }
 }
 
-/// Draws the bold NowssB wordmark at animation phase [t] (0..1).
+/// Evaluated character pose at phase [t] in `[0, 1)`.
+class NowssBLogoPose {
+  const NowssBLogoPose({
+    required this.gazeX,
+    required this.eyeOpen,
+    required this.eyeScale,
+    required this.jumpY,
+    required this.headScaleX,
+    required this.headScaleY,
+    required this.headphoneLagY,
+    required this.breath,
+  });
+
+  /// Horizontal eye gaze offset in design units (`-3.2` left .. `+3.2` right).
+  final double gazeX;
+
+  /// `1.0` = fully open eyes, `0.0` = peacefully closed meditating arcs `◡ ◡`.
+  final double eyeOpen;
+
+  /// Eye size multiplier (`> 1.0` on wake-up pop).
+  final double eyeScale;
+
+  /// Vertical character offset in design units (negative = jumping upward).
+  final double jumpY;
+
+  /// Subtle squash-and-stretch horizontal scale on jump/breath.
+  final double headScaleX;
+
+  /// Subtle squash-and-stretch vertical scale on jump/breath.
+  final double headScaleY;
+
+  /// Secondary vertical offset of the headphones relative to the head during jump.
+  final double headphoneLagY;
+
+  /// `0..1` calm breathing pulse during closed-eye meditation.
+  final double breath;
+}
+
+/// Draws the bold NowssB wordmark with the headphone-`o` character at phase [t].
 class NowssBLogoPainter extends CustomPainter {
   const NowssBLogoPainter({required this.color, required this.t});
 
   final Color color;
   final double t;
 
-  // Sound-meditation orb (the `o`).
-  static const double _orbCx = 47.252;
-  static const double _orbCy = 18.516;
-  static const double _orbR = 12.944;
+  // Vertical offset so cap height (N) and x-height sit cleanly with generous
+  // top headroom for headphones + wake-up jump.
+  static const double _letterDy = 16.0;
 
-  // Comma-shaped sound swirl cut out of the orb.
-  static const double _swirlIn = 3.0;
-  static const double _swirlOut = 10.4;
-  static const double _swirlSweep = 250 * math.pi / 180;
-  static const double _swirlHole = 2.6;
+  // Horizontal shift applied to `w`, `s`, `s`, `B` to give the headphone
+  // ear-cups crisp breathing room between `N` and `w`.
+  static const double _rightDx = 9.0;
 
-  // Flowing sound wave under the wordmark.
-  static const double _waveY = 39.0;
-  static const double _waveAmp = 3.4;
-  static const double _waveThick = 4.6;
-  static const double _waveLen = 44.0;
-  static const double _waveX0 = 4.0;
-  static const double _waveX1 = 178.0;
-  static const double _waveCycles = 2.0;
+  // Resting geometry of the headphone-`o` character (in design coordinates).
+  static const double _headCx = 51.8;
+  static const double _headCy = 34.8;
+  static const double _headR = 11.4;
+
+  static double _smoothstep(double a, double b, double x) {
+    final u = ((x - a) / (b - a)).clamp(0.0, 1.0);
+    return u * u * (3.0 - 2.0 * u);
+  }
+
+  static double _easeOutCubic(double u) {
+    final c = 1.0 - u.clamp(0.0, 1.0);
+    return 1.0 - c * c * c;
+  }
+
+  static double _easeInCubic(double u) {
+    final c = u.clamp(0.0, 1.0);
+    return c * c * c;
+  }
+
+  /// Evaluates the full 12-second choreography at normalized phase [t] in `[0, 1)`.
+  static NowssBLogoPose poseAt(double rawT) {
+    final t = rawT % 1.0;
+
+    // 1. Horizontal gaze:
+    //    0.05..0.10 glide left (-3.2), hold 0.10..0.18
+    //    0.18..0.24 glide right (+3.2), hold 0.24..0.32
+    //    0.32..0.36 return to center (0.0)
+    double gazeX = 0.0;
+    if (t >= 0.05 && t < 0.18) {
+      gazeX = -3.2 * _smoothstep(0.05, 0.10, t);
+    } else if (t >= 0.18 && t < 0.24) {
+      final u = _smoothstep(0.18, 0.24, t);
+      gazeX = -3.2 + 6.4 * u;
+    } else if (t >= 0.24 && t < 0.32) {
+      gazeX = 3.2;
+    } else if (t >= 0.32 && t < 0.36) {
+      gazeX = 3.2 * (1.0 - _smoothstep(0.32, 0.36, t));
+    }
+
+    // 2. Eyelids:
+    //    0.37..0.42 smoothly close into peaceful meditating arcs
+    //    0.42..0.78 stay peacefully closed (~4.32s)
+    //    0.78..0.805 pop wide open on wake-up
+    double eyeOpen = 1.0;
+    if (t >= 0.37 && t < 0.42) {
+      eyeOpen = 1.0 - _smoothstep(0.37, 0.42, t);
+    } else if (t >= 0.42 && t < 0.78) {
+      eyeOpen = 0.0;
+    } else if (t >= 0.78 && t < 0.805) {
+      eyeOpen = _smoothstep(0.78, 0.805, t);
+    }
+
+    // 3. Calm breathing during closed-eye meditation (2 gentle breath cycles).
+    double breath = 0.0;
+    double breathY = 0.0;
+    double breathScale = 1.0;
+    if (t >= 0.42 && t < 0.78) {
+      final u = (t - 0.42) / 0.36; // 0..1 across meditation rest
+      final env = math.sin(math.pi * u).clamp(0.0, 1.0);
+      final wave = 0.5 - 0.5 * math.cos(2.0 * math.pi * 2.0 * u); // 2 breaths
+      breath = env * wave;
+      breathY = -1.1 * breath;
+      breathScale = 1.0 + 0.025 * breath;
+    }
+
+    // 4. Wake-up & jump (0.78..0.94):
+    //    0.78..0.81  anticipation squash + wide-eyed pop
+    //    0.81..0.855 energetic leap upward to peak (-11.6 units)
+    //    0.855..0.895 fall back down to baseline
+    //    0.895..0.92  soft landing squash
+    //    0.92..0.945  tiny happy settle bounce back to 0
+    double jumpY = breathY;
+    double scaleX = breathScale;
+    double scaleY = breathScale;
+    double headphoneLagY = 0.0;
+    double eyeScale = 1.0;
+
+    if (t >= 0.78 && t < 0.81) {
+      // Anticipation squash
+      final u = _smoothstep(0.78, 0.81, t);
+      jumpY = 1.5 * u;
+      scaleX = 1.0 + 0.09 * u;
+      scaleY = 1.0 - 0.11 * u;
+      headphoneLagY = 0.4 * u;
+      eyeScale = 1.0 + 0.16 * u;
+    } else if (t >= 0.81 && t < 0.855) {
+      // Takeoff -> apex
+      final u = (t - 0.81) / 0.045;
+      final lift = _easeOutCubic(u);
+      jumpY = 1.5 * (1.0 - lift) - 11.6 * lift;
+      final stretch = math.sin(math.pi * u);
+      scaleX = 1.0 - 0.06 * stretch;
+      scaleY = 1.0 + 0.08 * stretch;
+      // Headphones lag slightly on takeoff, then float lightly at the apex
+      headphoneLagY = (0.8 * (1.0 - u)) - 1.6 * math.pow(u, 1.5);
+      eyeScale = 1.16 - 0.04 * u;
+    } else if (t >= 0.855 && t < 0.895) {
+      // Apex -> landing
+      final u = (t - 0.855) / 0.040;
+      final drop = _easeInCubic(u);
+      jumpY = -11.6 * (1.0 - drop);
+      final stretch = math.sin(math.pi * u) * 0.7;
+      scaleX = 1.0 - 0.04 * stretch;
+      scaleY = 1.0 + 0.05 * stretch;
+      // Headphones trail upward slightly while falling
+      headphoneLagY = -1.6 * (1.0 - u) - 0.6 * math.sin(math.pi * u);
+      eyeScale = 1.12 - 0.10 * u;
+    } else if (t >= 0.895 && t < 0.925) {
+      // Landing squash -> rebound
+      final u = (t - 0.895) / 0.030;
+      final squash = math.sin(math.pi * u);
+      jumpY = 1.4 * squash;
+      scaleX = 1.0 + 0.08 * squash;
+      scaleY = 1.0 - 0.09 * squash;
+      headphoneLagY = 0.7 * squash;
+      eyeScale = 1.02 - 0.02 * u;
+    } else if (t >= 0.925 && t < 0.955) {
+      // Soft little happy settle hop
+      final u = (t - 0.925) / 0.030;
+      final hop = math.sin(math.pi * u);
+      jumpY = -1.8 * hop;
+      headphoneLagY = -0.5 * hop;
+    }
+
+    return NowssBLogoPose(
+      gazeX: gazeX,
+      eyeOpen: eyeOpen,
+      eyeScale: eyeScale,
+      jumpY: jumpY,
+      headScaleX: scaleX,
+      headScaleY: scaleY,
+      headphoneLagY: headphoneLagY,
+      breath: breath,
+    );
+  }
 
   // N
   static final Path _letterN = Path()
@@ -329,69 +512,151 @@ class NowssBLogoPainter extends CustomPainter {
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
+    // 1. Bold rounded letters `N`, `w`, `s`, `s`, `B` (NO underline).
+    canvas.save();
+    canvas.translate(0, _letterDy);
     canvas.drawPath(_letterN, fill);
+    canvas.translate(_rightDx, 0);
     canvas.drawPath(_w, fill);
     canvas.drawPath(_s1, fill);
     canvas.drawPath(_s2, fill);
     canvas.drawPath(_letterB, fill);
-
-    // Solid sound orb with a rotating negative-space sound swirl.
-    final swirlAngle = 2 * math.pi * t - math.pi / 2;
-    const orbC = Offset(_orbCx, _orbCy);
-    final orbRect = Rect.fromCircle(center: orbC, radius: _orbR + 1);
-    canvas.saveLayer(orbRect, Paint());
-    canvas.drawCircle(orbC, _orbR, fill);
-    final cut = Paint()
-      ..blendMode = BlendMode.clear
-      ..isAntiAlias = true
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = _swirlOut - _swirlIn
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(
-      Rect.fromCircle(center: orbC, radius: (_swirlIn + _swirlOut) / 2),
-      swirlAngle,
-      _swirlSweep,
-      false,
-      cut,
-    );
-    canvas.drawCircle(
-        orbC, _swirlHole, Paint()..blendMode = BlendMode.clear..isAntiAlias = true);
     canvas.restore();
 
-    // Bold sound wave flowing under the wordmark.
-    canvas.drawPath(_wavePath(t), fill);
+    // 2. Sound-meditation `o` character wearing headphones with expressive eyes.
+    final pose = poseAt(t);
+    _drawHeadphoneCharacter(canvas, fill, pose);
 
     canvas.restore();
   }
 
-  /// Thick sine ribbon with softly tapered ends; travels to the right.
-  static Path _wavePath(double t) {
-    const n = 160;
-    final top = <Offset>[];
-    final bot = <Offset>[];
-    for (var i = 0; i <= n; i++) {
-      final u = i / n;
-      final x = _waveX0 + (_waveX1 - _waveX0) * u;
-      final env = math.pow(math.sin(math.pi * u), 0.6).toDouble();
-      final y = _waveY +
-          _waveAmp *
-              env *
-              math.sin(2 * math.pi * ((x - _waveX0) / _waveLen - _waveCycles * t));
-      // Taper thickness at the very ends for rounded, finished tips.
-      final tip = math.min(1.0, math.min(u, 1 - u) / 0.035);
-      final half = _waveThick / 2 * (0.35 + 0.65 * tip);
-      top.add(Offset(x, y - half));
-      bot.add(Offset(x, y + half));
+  void _drawHeadphoneCharacter(
+    Canvas canvas,
+    Paint fill,
+    NowssBLogoPose pose,
+  ) {
+    const cx = _headCx;
+    final cy = _headCy + pose.jumpY;
+
+    // Head circle + negative-space expressive eyes (squash/stretch around head center).
+    canvas.save();
+    canvas.translate(cx, cy);
+    canvas.scale(pose.headScaleX, pose.headScaleY);
+
+    final layerBounds = Rect.fromCircle(
+      center: Offset.zero,
+      radius: _headR + 2.0,
+    );
+    canvas.saveLayer(layerBounds, Paint());
+    canvas.drawCircle(Offset.zero, _headR, fill);
+
+    // Cut crisp expressive eyes out of the solid `o` orb.
+    _drawEyes(canvas, pose);
+
+    canvas.restore(); // end saveLayer
+    canvas.restore(); // end head transform
+
+    // Headphones (headband + left & right ear-cups) with subtle secondary bounce.
+    final hpCy = cy + pose.headphoneLagY + 0.5;
+    final hpScaleX = 1.0 + (pose.headScaleX - 1.0) * 0.55;
+    final hpScaleY = 1.0 + (pose.headScaleY - 1.0) * 0.45;
+
+    canvas.save();
+    canvas.translate(cx, hpCy);
+    canvas.scale(hpScaleX, hpScaleY);
+
+    // Smooth bold headband arcing snugly over the top of the `o`.
+    const double bandR = 14.35;
+    final bandPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.85
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset.zero, radius: bandR),
+      math.pi * 1.04,
+      math.pi * 0.92,
+      false,
+      bandPaint,
+    );
+
+    // Left & right rounded ear-cups hugging the sides of the `o`.
+    const double cupW = 4.1;
+    const double cupH = 10.6;
+    const double cupOuterX = 16.3;
+    final leftCup = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(-cupOuterX, -cupH / 2 + 0.4, cupW, cupH),
+      const Radius.circular(2.05),
+    );
+    final rightCup = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(cupOuterX - cupW, -cupH / 2 + 0.4, cupW, cupH),
+      const Radius.circular(2.05),
+    );
+    canvas.drawRRect(leftCup, fill);
+    canvas.drawRRect(rightCup, fill);
+
+    canvas.restore();
+  }
+
+  static void _drawEyes(Canvas canvas, NowssBLogoPose pose) {
+    final clearFill = Paint()
+      ..blendMode = BlendMode.clear
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    const double baseHalfSpan = 3.85;
+    const double baseEyeY = -0.3;
+    final double gx = pose.gazeX;
+    final double open = pose.eyeOpen.clamp(0.0, 1.0);
+    final double es = pose.eyeScale;
+
+    // Subtle 3D foreshortening when glancing left or right.
+    final gazeNorm = (gx / 3.2).clamp(-1.0, 1.0);
+    final leftWScale = 1.0 - 0.14 * math.max(0.0, -gazeNorm) + 0.05 * math.max(0.0, gazeNorm);
+    final rightWScale = 1.0 - 0.14 * math.max(0.0, gazeNorm) + 0.05 * math.max(0.0, -gazeNorm);
+
+    if (open > 0.22) {
+      // Open / blinking rounded oval eyes.
+      final hFactor = ((open - 0.22) / 0.78).clamp(0.0, 1.0);
+      final eyeH = (1.1 + 3.6 * hFactor) * es;
+      final baseW = 3.15 * es;
+
+      for (final side in const [-1, 1]) {
+        final wScale = side < 0 ? leftWScale : rightWScale;
+        final ex = side * baseHalfSpan + gx;
+        final ew = baseW * wScale;
+        final rrect = RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset(ex, baseEyeY),
+            width: ew,
+            height: eyeH,
+          ),
+          Radius.circular(math.min(ew, eyeH) / 2),
+        );
+        canvas.drawRRect(rrect, clearFill);
+      }
+    } else {
+      // Peacefully closed meditating eyes `◡ ◡`.
+      final calm = 1.0 - (open / 0.22).clamp(0.0, 1.0);
+      final arcDepth = 0.6 + 1.85 * calm;
+      final clearStroke = Paint()
+        ..blendMode = BlendMode.clear
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.75
+        ..strokeCap = StrokeCap.round
+        ..isAntiAlias = true;
+
+      for (final side in const [-1, 1]) {
+        final ex = side * baseHalfSpan + gx * 0.5;
+        const halfW = 2.15;
+        const y0 = baseEyeY - 0.35;
+        final p = Path()
+          ..moveTo(ex - halfW, y0)
+          ..quadraticBezierTo(ex, y0 + arcDepth * 1.45, ex + halfW, y0);
+        canvas.drawPath(p, clearStroke);
+      }
     }
-    final p = Path()..moveTo(top.first.dx, top.first.dy);
-    for (final o in top.skip(1)) {
-      p.lineTo(o.dx, o.dy);
-    }
-    for (final o in bot.reversed) {
-      p.lineTo(o.dx, o.dy);
-    }
-    p.close();
-    return p;
   }
 
   @override

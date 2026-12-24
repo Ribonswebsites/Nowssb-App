@@ -128,4 +128,32 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     expect(t.takeException(), isNull);
   });
+
+  test('NowssBLogoPainter choreography: look left -> look right -> meditate -> wake-up jump -> loop', () {
+    final start = NowssBLogoPainter.poseAt(0.0);
+    expect(start.gazeX, closeTo(0.0, 0.01));
+    expect(start.eyeOpen, closeTo(1.0, 0.01));
+    expect(start.jumpY, closeTo(0.0, 0.01));
+
+    final left = NowssBLogoPainter.poseAt(0.14);
+    expect(left.gazeX, lessThan(-2.5));
+    expect(left.eyeOpen, closeTo(1.0, 0.01));
+
+    final right = NowssBLogoPainter.poseAt(0.28);
+    expect(right.gazeX, greaterThan(2.5));
+    expect(right.eyeOpen, closeTo(1.0, 0.01));
+
+    final meditate = NowssBLogoPainter.poseAt(0.58);
+    expect(meditate.eyeOpen, closeTo(0.0, 0.01));
+    expect(meditate.gazeX, closeTo(0.0, 0.01));
+
+    final jumpPeak = NowssBLogoPainter.poseAt(0.855);
+    expect(jumpPeak.eyeOpen, closeTo(1.0, 0.01));
+    expect(jumpPeak.jumpY, lessThan(-9.0));
+
+    final end = NowssBLogoPainter.poseAt(0.99);
+    expect(end.gazeX, closeTo(0.0, 0.01));
+    expect(end.eyeOpen, closeTo(1.0, 0.01));
+    expect(end.jumpY, closeTo(0.0, 0.01));
+  });
 }
