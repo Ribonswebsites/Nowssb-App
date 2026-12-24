@@ -103,6 +103,7 @@ void main() {
   testWidgets('Store: Library single card and Meaning Store Today are gone; the rest stays', (t) async {
     final old = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { old?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) old?.call(d);
     };
     addTearDown(() => FlutterError.onError = old);
@@ -143,6 +144,7 @@ void main() {
   testWidgets('dark home: no Zen Plus banner', (t) async {
     final old = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { old?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) old?.call(d);
     };
     addTearDown(() => FlutterError.onError = old);
@@ -222,6 +224,7 @@ void main() {
     if (_out.isEmpty) return;
     final old = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { old?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) old?.call(d);
     };
     addTearDown(() => FlutterError.onError = old);

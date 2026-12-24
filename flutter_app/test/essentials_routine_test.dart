@@ -171,6 +171,7 @@ void main() {
     // The full player and word pages log asset misses / transient overflows
     // inside the test harness; this test is about the essentials section.
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       final s = d.toString();
       if (!s.contains('overflowed') &&
           !s.contains('Unable to load asset') &&

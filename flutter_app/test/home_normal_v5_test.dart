@@ -112,9 +112,11 @@ void main() {
       final errors = <String>[];
       final old = FlutterError.onError;
       FlutterError.onError = (d) {
+        if (d.exception is TestFailure) { old?.call(d); return; }
         errors.add(d.exceptionAsString());
         FlutterError.dumpErrorToConsole(d);
       };
+      addTearDown(() => FlutterError.onError = old);
       await _pump(t, Column(children: _all([])), w: w, ts: ts);
       await _pump(t, Column(children: [
         NEdition(onJoin: (_) {}, prices: const {'resonance': '₹99', 'frequency': '₹199', 'frequencyX': '₹499'}, playAvailable: true),

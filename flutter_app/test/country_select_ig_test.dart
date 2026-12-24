@@ -201,7 +201,11 @@ void main() {
     testWidgets('fits at ${w.toInt()}px × 1.3 text', (t) async {
       final errors = <FlutterErrorDetails>[];
       final old = FlutterError.onError;
-      FlutterError.onError = errors.add;
+      FlutterError.onError = (d) {
+        if (d.exception is TestFailure) { old?.call(d); return; }
+        errors.add(d);
+      };
+      addTearDown(() => FlutterError.onError = old);
       await _mount(t, w: w, h: 740, scale: 1.3, selected: 'CD');
       FlutterError.onError = old;
       expect(errors, isEmpty, reason: errors.map((e) => e.exceptionAsString()).join('\n'));

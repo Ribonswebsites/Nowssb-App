@@ -90,6 +90,7 @@ void main() {
         final errors = <String>[];
         final prev = FlutterError.onError;
         FlutterError.onError = (d) {
+          if (d.exception is TestFailure) { prev?.call(d); return; }
           final s = d.exceptionAsString();
           if (s.contains('overflowed')) errors.add(s.split('\n').first);
           if (s.contains('overflowed')) return;

@@ -235,6 +235,7 @@ void main() {
     addTearDown(t.view.reset);
     final old = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { old?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) old?.call(d);
     };
     addTearDown(() => FlutterError.onError = old);
@@ -417,8 +418,10 @@ void main() {
     if (_out.isEmpty) return;
     final warm = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { warm?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) warm?.call(d);
     };
+    addTearDown(() => FlutterError.onError = warm);
     await _mount(t, _zen);
     await _shot(t, '00_warm');
     FlutterError.onError = warm;

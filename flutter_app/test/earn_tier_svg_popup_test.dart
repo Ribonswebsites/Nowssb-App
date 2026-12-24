@@ -220,7 +220,10 @@ void main() {
 
     final errors = <String>[];
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) => errors.add(d.exceptionAsString());
+    FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
+      errors.add(d.exceptionAsString());
+    };
     addTearDown(() => FlutterError.onError = prev);
 
     await t.pumpWidget(MaterialApp(

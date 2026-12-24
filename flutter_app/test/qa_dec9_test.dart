@@ -77,6 +77,7 @@ void main() {
     VideoPool.debugDeadlines = false;
     final prev = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       final s = d.exceptionAsString();
       if (s.contains('HttpException') || s.contains('statusCode')) return;
       prev?.call(d);

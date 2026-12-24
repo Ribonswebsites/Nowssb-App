@@ -356,7 +356,11 @@ void main() {
       // here; collect layout errors and fail only on ones from the glass code.
       final errs = <FlutterErrorDetails>[];
       final prev = FlutterError.onError;
-      FlutterError.onError = errs.add;
+      FlutterError.onError = (d) {
+        if (d.exception is TestFailure) { prev?.call(d); return; }
+        errs.add(d);
+      };
+      addTearDown(() => FlutterError.onError = prev);
       try {
         await t.pumpWidget(
             const MaterialApp(home: SoundLibraryScreen(embedded: true)));

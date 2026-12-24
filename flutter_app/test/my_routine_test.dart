@@ -85,6 +85,7 @@ Future<void> _center(WidgetTester t, Finder f) async {
 void _playerFontSlack() {
   final onError = FlutterError.onError;
   FlutterError.onError = (d) {
+    if (d.exception is TestFailure) { onError?.call(d); return; }
     final s = d.toString();
     if (!(s.contains('overflowed by 0.') && s.contains('pixels'))) onError?.call(d);
   };

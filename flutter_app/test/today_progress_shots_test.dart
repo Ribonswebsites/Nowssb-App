@@ -120,8 +120,10 @@ void main() {
     // Warm-up: renders in the square test font until google_fonts registers.
     final warm = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { warm?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) warm?.call(d);
     };
+    addTearDown(() => FlutterError.onError = warm);
     await _app(t, greet, h: 400, dark: false);
     await _shot(t, '01_normal_greeting_button');
     await t.pumpWidget(const SizedBox());
@@ -179,8 +181,10 @@ void main() {
     // (Its own cards are another worker's restyle; a test-font overflow there is not ours.)
     final prev = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) prev?.call(d);
     };
+    addTearDown(() => FlutterError.onError = prev);
     await _app(t, const PracticeScreen());
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
     await _settle(t, 6);

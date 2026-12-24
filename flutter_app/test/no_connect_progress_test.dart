@@ -132,6 +132,7 @@ void main() {
         final prev = FlutterError.onError;
         final overflows = <String>[];
         FlutterError.onError = (d) {
+          if (d.exception is TestFailure) { prev?.call(d); return; }
           if (d.exceptionAsString().contains('overflowed')) {
             overflows.add(d.exceptionAsString());
             // ignore: avoid_print
@@ -139,6 +140,7 @@ void main() {
             prev?.call(d);
           }
         };
+        addTearDown(() => FlutterError.onError = prev);
         try {
           await t.runAsync(() => Settings.instance.setFashionHome(zen));
           await boot(t, Size(w, 844), scale);
@@ -165,7 +167,8 @@ void main() {
 
   testWidgets('Store has no NowssB Connect', (t) async {
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) {};
+    FlutterError.onError = (d) => prev?.call(d);
+    addTearDown(() => FlutterError.onError = prev);
     try {
       t.view.physicalSize = const Size(390, 844);
       t.view.devicePixelRatio = 1;

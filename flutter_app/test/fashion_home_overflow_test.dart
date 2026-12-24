@@ -37,6 +37,7 @@ void main() {
       addTearDown(() => FlutterError.onError = old);
       // Collect overflows; ignore offline font loads (google_fonts Oswald).
       FlutterError.onError = (d) {
+        if (d.exception is TestFailure) { old?.call(d); return; }
         final s = d.exceptionAsString();
         if (s.contains('overflow')) hits.add(s.split('\n').first);
       };

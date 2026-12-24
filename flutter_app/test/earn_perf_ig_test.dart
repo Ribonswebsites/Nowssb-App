@@ -208,6 +208,7 @@ void main() {
     EconomyMirror.instance.wordsSold = 72;
     final prev = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) prev?.call(d);
     };
     addTearDown(() => FlutterError.onError = prev);

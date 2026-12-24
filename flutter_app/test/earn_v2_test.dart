@@ -104,7 +104,10 @@ void main() {
 
     final errors = <FlutterErrorDetails>[];
     final prev = FlutterError.onError;
-    FlutterError.onError = errors.add;
+    FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
+      errors.add(d);
+    };
     addTearDown(() => FlutterError.onError = prev);
 
     // 1. Main Earn Hub (Slide 3 with overlapping glowing hero card)
@@ -154,7 +157,11 @@ void main() {
       for (final (pName, page) in pages) {
         final errors = <FlutterErrorDetails>[];
         final prev = FlutterError.onError;
-        FlutterError.onError = errors.add;
+        FlutterError.onError = (d) {
+          if (d.exception is TestFailure) { prev?.call(d); return; }
+          errors.add(d);
+        };
+        addTearDown(() => FlutterError.onError = prev);
 
         await t.pumpWidget(
           MaterialApp(

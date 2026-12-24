@@ -176,7 +176,10 @@ void tabletShots(List<String> sizes) {
       addTearDown(t.view.reset);
       final prev = FlutterError.onError;
       final errs = _errors.putIfAbsent('$tag $name', () => <String>{});
-      FlutterError.onError = (d) => errs.add(d.exceptionAsString().split('\n').first);
+      FlutterError.onError = (d) {
+        if (d.exception is TestFailure) { prev?.call(d); return; }
+        errs.add(d.exceptionAsString().split('\n').first);
+      };
       addTearDown(() => FlutterError.onError = prev);
       final nav = await _app(t, size);
       await body(nav);

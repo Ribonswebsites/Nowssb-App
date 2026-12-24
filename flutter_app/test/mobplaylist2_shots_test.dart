@@ -61,6 +61,7 @@ Future<List<String>> _overflowsDuring(Future<void> Function() body) async {
   final errs = <String>[];
   final prev = FlutterError.onError;
   FlutterError.onError = (d) {
+    if (d.exception is TestFailure) { prev?.call(d); return; }
     final s = d.exceptionAsString();
     if (s.contains('overflowed') || s.contains('OVERFLOWED')) {
       errs.add(s.split('\n').first);
@@ -68,6 +69,7 @@ Future<List<String>> _overflowsDuring(Future<void> Function() body) async {
       prev?.call(d);
     }
   };
+  addTearDown(() => FlutterError.onError = prev);
   try {
     await body();
   } finally {

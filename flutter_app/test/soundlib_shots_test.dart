@@ -41,7 +41,7 @@ void main() {
     addTearDown(t.view.reset);
     // The box has no real fonts, so older sections overflow in the test font.
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) {};
+    FlutterError.onError = (d) => prev?.call(d);
     addTearDown(() => FlutterError.onError = prev);
     await t.runAsync(() async {
       await ContentStore.instance

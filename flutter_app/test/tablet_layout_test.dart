@@ -60,7 +60,10 @@ void _quiet() {
   final prev = FlutterError.onError;
   // Forward to the framework handler: swallowing the error makes a
   // failing expect hang the whole run instead of finishing as failed.
-  FlutterError.onError = (d) => prev?.call(d);
+  FlutterError.onError = (d) {
+    if (d.exception is TestFailure) { prev?.call(d); return; }
+    prev?.call(d);
+  };
   addTearDown(() => FlutterError.onError = prev);
 }
 
@@ -142,6 +145,7 @@ void main() {
     final errs = <String>[];
     final prev = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       errs.add(d.exceptionAsString().split('\n').first);
       prev?.call(d);
     };

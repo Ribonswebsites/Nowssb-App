@@ -275,7 +275,10 @@ void main() {
         final prev = FlutterError.onError;
         final errs = <String>[];
         var page = '';
-        FlutterError.onError = (d) => errs.add('$page: ${d.exceptionAsString().split('\n').first}');
+        FlutterError.onError = (d) {
+          if (d.exception is TestFailure) { prev?.call(d); return; }
+          errs.add('$page: ${d.exceptionAsString().split('\n').first}');
+        };
         addTearDown(() => FlutterError.onError = prev);
         // The first page shot registers the google_fonts faces; without a
         // throwaway first shot the first real page renders in the test font.

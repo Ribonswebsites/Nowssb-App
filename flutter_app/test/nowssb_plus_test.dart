@@ -92,11 +92,14 @@ void main() {
   });
 
   testWidgets('intro builds at a narrow phone without overflowing', (t) async {
+    final prevOnError = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prevOnError?.call(d); return; }
       if (d.toString().contains('overflowed')) {
         fail(d.toString());
       }
     };
+    addTearDown(() => FlutterError.onError = prevOnError);
     await pump(t, size: const Size(320, 640));
     expect(t.takeException(), isNull);
     expect(find.text('Enter NowssB Plus'), findsOneWidget);

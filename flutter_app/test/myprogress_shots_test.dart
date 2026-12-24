@@ -149,8 +149,10 @@ void main() {
 
     final warm = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { warm?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) warm?.call(d);
     };
+    addTearDown(() => FlutterError.onError = warm);
     ProfilePhoto.debugUrl = '';
     ProfilePhoto.debugPath = '';
     await _app(t);

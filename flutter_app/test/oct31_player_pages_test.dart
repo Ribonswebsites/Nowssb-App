@@ -37,9 +37,11 @@ void main() {
         final errors = <String>[];
         final prev = FlutterError.onError;
         FlutterError.onError = (d) {
+          if (d.exception is TestFailure) { prev?.call(d); return; }
           final s = d.toString();
           if (s.contains('overflowed')) errors.add(s.split('\n').where((l) => l.contains('overflowed') || l.contains('lib/')).take(3).join(' '));
         };
+        addTearDown(() => FlutterError.onError = prev);
         await t.pumpWidget(MediaQuery(
           data: MediaQueryData(size: Size(w, 844), textScaler: TextScaler.linear(sc)),
           child: MaterialApp(home: c.$2()),

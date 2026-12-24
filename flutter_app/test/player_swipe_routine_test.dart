@@ -190,6 +190,7 @@ void main() {
     final errs = <String>[];
     final prev = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       errs.add(d.toString());
       prev?.call(d);
     };

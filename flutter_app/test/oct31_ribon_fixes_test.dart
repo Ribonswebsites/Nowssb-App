@@ -72,6 +72,7 @@ void main() {
     // The player's own collapse animation logs a transient overflow; this
     // test is about gestures only.
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       if (!d.toString().contains('overflowed')) prev!(d);
     };
     addTearDown(() => FlutterError.onError = prev);

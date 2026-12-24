@@ -129,7 +129,10 @@ void main() {
 
       final errors = <FlutterErrorDetails>[];
       final prev = FlutterError.onError;
-      FlutterError.onError = errors.add;
+      FlutterError.onError = (d) {
+        if (d.exception is TestFailure) { prev?.call(d); return; }
+        errors.add(d);
+      };
       addTearDown(() => FlutterError.onError = prev);
 
       await tester.pumpWidget(

@@ -252,8 +252,10 @@ void main() {
     debugDisableShadows = false;
     final warm = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { warm?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) warm?.call(d);
     };
+    addTearDown(() => FlutterError.onError = warm);
     await _mount(t, _zen());
     await _shot(t, '00_warm');
     FlutterError.onError = warm;

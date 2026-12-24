@@ -148,7 +148,10 @@ void main() {
         final prev = FlutterError.onError;
         final errs = <String>[];
         var page = '';
-        FlutterError.onError = (d) => errs.add('$page: ${d.exceptionAsString().split('\n').first}');
+        FlutterError.onError = (d) {
+          if (d.exception is TestFailure) { prev?.call(d); return; }
+          errs.add('$page: ${d.exceptionAsString().split('\n').first}');
+        };
         addTearDown(() => FlutterError.onError = prev);
         for (final e in _pages().entries) {
           if (only.isNotEmpty && !only.split(',').contains(e.key)) continue;

@@ -33,6 +33,7 @@ void main() {
       // overflow by a line here and not on a phone.
       final onError = FlutterError.onError;
       FlutterError.onError = (d) {
+        if (d.exception is TestFailure) { onError?.call(d); return; }
         if (!d.toString().contains('overflowed by')) onError?.call(d);
       };
       addTearDown(() => FlutterError.onError = onError);

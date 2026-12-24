@@ -107,10 +107,12 @@ Future<List<String>> _errorsDuring(Future<void> Function() body) async {
   final errs = <String>[];
   final prev = FlutterError.onError;
   FlutterError.onError = (d) {
+    if (d.exception is TestFailure) { prev?.call(d); return; }
     final s = d.exceptionAsString().split('\n').first;
     if (s.contains('HttpException') || s.contains('NetworkImage') || s.contains('Unable to load asset')) return;
     errs.add(s);
   };
+  addTearDown(() => FlutterError.onError = prev);
   try {
     await body();
   } finally {

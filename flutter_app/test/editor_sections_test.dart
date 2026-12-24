@@ -41,6 +41,7 @@ Future<void> _settle(WidgetTester tester, [int frames = 8]) async {
 void _ignoreOverflow() {
   final onError = FlutterError.onError;
   FlutterError.onError = (d) {
+    if (d.exception is TestFailure) { onError?.call(d); return; }
     if (!d.toString().contains('overflowed by')) onError?.call(d);
   };
   addTearDown(() => FlutterError.onError = onError);

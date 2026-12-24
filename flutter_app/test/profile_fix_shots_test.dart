@@ -81,7 +81,10 @@ void main() {
     addTearDown(t.view.reset);
     final prev = FlutterError.onError;
     final errs = <String>[];
-    FlutterError.onError = (d) => errs.add(d.exceptionAsString().split('\n').first);
+    FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
+      errs.add(d.exceptionAsString().split('\n').first);
+    };
     addTearDown(() => FlutterError.onError = prev);
     await t.pumpWidget(MaterialApp(
         theme: NwsbTheme.light,

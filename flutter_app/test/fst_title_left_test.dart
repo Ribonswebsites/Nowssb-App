@@ -65,6 +65,7 @@ void main() {
     final overflows = <String>[];
     final old = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { old?.call(d); return; }
       final s = d.exceptionAsString();
       if (s.contains('overflowed') || s.contains('overflow')) {
         overflows.add(s.split('\n').first);

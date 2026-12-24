@@ -95,7 +95,8 @@ void main() {
   testWidgets('both homes: black bar inside a glass wrapper',
       (t) async {
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) {};
+    FlutterError.onError = (d) => prev?.call(d);
+    addTearDown(() => FlutterError.onError = prev);
     try {
       await t.runAsync(() => Settings.instance.setFashionHome(false));
       await boot(t);

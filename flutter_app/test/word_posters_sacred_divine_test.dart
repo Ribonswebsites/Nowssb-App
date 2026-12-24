@@ -153,7 +153,7 @@ void main() {
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) {};
+    FlutterError.onError = (d) => prev?.call(d);
     addTearDown(() => FlutterError.onError = prev);
     await t.runAsync(() async {
       await ContentStore.instance.start().timeout(const Duration(seconds: 5), onTimeout: () {});
@@ -206,7 +206,7 @@ void main() {
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) {};
+    FlutterError.onError = (d) => prev?.call(d);
     addTearDown(() => FlutterError.onError = prev);
     await t.runAsync(() async {
       await ContentStore.instance.start().timeout(const Duration(seconds: 5), onTimeout: () {});

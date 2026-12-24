@@ -180,6 +180,7 @@ void main() {
     // Network avatars 400 in tests; don't fail the shot run over them.
     final prev = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       final s = d.exceptionAsString();
       if (s.contains('HttpException') ||
           s.contains('statusCode') ||

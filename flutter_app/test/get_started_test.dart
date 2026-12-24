@@ -180,6 +180,7 @@ void main() {
     // Full pages (player, Sound Library) log transient overflows/asset misses
     // in the test harness; this test is about where each card goes.
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       final s = d.toString();
       if (!s.contains('overflowed') &&
           !s.contains('Unable to load asset') &&

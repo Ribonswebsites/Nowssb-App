@@ -50,6 +50,7 @@ void main() {
     // The shared EconomyPage header can overflow with the test font; that is not this page's doing.
     final prev = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { prev?.call(d); return; }
       if (!d.exceptionAsString().contains('overflowed')) prev?.call(d);
     };
     addTearDown(() => FlutterError.onError = prev);

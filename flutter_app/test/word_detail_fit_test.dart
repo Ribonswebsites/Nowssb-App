@@ -59,9 +59,11 @@ void main() {
         final errors = <String>[];
         final prev = FlutterError.onError;
         FlutterError.onError = (d) {
+          if (d.exception is TestFailure) { prev?.call(d); return; }
           errors.add(d.exceptionAsString());
           prev?.call(d);
         };
+        addTearDown(() => FlutterError.onError = prev);
         await t.pumpWidget(MaterialApp(
           home: MediaQuery(
             data: MediaQueryData(

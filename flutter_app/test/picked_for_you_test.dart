@@ -186,6 +186,7 @@ void main() {
       final old = FlutterError.onError;
       addTearDown(() => FlutterError.onError = old);
       FlutterError.onError = (d) {
+        if (d.exception is TestFailure) { old?.call(d); return; }
         old?.call(d);
         final msg = d.toString();
         if (msg.contains('overflow') || msg.contains('OVERFLOW')) {

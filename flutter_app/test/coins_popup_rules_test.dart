@@ -146,7 +146,8 @@ void main() {
 
   testWidgets('first launch of the day: +5 Daily check-in once; Later; 5 pages open with no pop-up and no coins', (t) async {
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) {};
+    FlutterError.onError = (d) => prev?.call(d);
+    addTearDown(() => FlutterError.onError = prev);
     try {
       // The Zen home (the 'Afternoon Session' page the pop-up was seen on).
       await t.runAsync(() => Settings.instance.setFashionHome(true));

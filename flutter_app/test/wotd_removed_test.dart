@@ -103,6 +103,7 @@ void main() {
       (t) async {
     final old = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { old?.call(d); return; }
       final s = d.exceptionAsString();
       if (s.contains('overflowed') ||
           s.contains('HttpException') ||
@@ -135,6 +136,7 @@ void main() {
   testWidgets('normal home never shows the hourly word card', (t) async {
     final old = FlutterError.onError;
     FlutterError.onError = (d) {
+      if (d.exception is TestFailure) { old?.call(d); return; }
       final s = d.exceptionAsString();
       if (s.contains('overflowed') ||
           s.contains('HttpException') ||

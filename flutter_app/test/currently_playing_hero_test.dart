@@ -258,7 +258,8 @@ void main() {
       (t) async {
     phone(t);
     final prev = FlutterError.onError;
-    FlutterError.onError = (d) {};
+    FlutterError.onError = (d) => prev?.call(d);
+    addTearDown(() => FlutterError.onError = prev);
     try {
       await t.pumpWidget(
           const MaterialApp(home: SoundLibraryScreen(embedded: true)));
