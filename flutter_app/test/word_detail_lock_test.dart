@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nowssb/data/entitlements.dart';
 import 'package:nowssb/data/models.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/word_detail.dart';
@@ -45,12 +46,25 @@ void main() {
   tearDown(VideoPool.instance.debugDropAll);
 
   testWidgets('a paid word is locked for a free account', (t) async {
+    debugPreviewUnlockAllWords = false;
+    addTearDown(() => debugPreviewUnlockAllWords = null);
     await t.pumpWidget(MaterialApp(home: WordDetail(word: _w(price: 99))));
     await t.pump();
     expect(find.text('Unlock this word'), findsOneWidget);
     expect(find.text('The first sound'), findsNothing, reason: 'meaning stays hidden');
     expect(find.byIcon(Icons.play_arrow_rounded), findsNothing, reason: 'no free play button');
     expect(find.byIcon(Icons.lock_outline), findsWidgets);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('preview unlock opens a paid word for a free account', (t) async {
+    debugPreviewUnlockAllWords = true;
+    addTearDown(() => debugPreviewUnlockAllWords = null);
+    await t.pumpWidget(MaterialApp(home: WordDetail(word: _w(price: 99))));
+    await t.pump();
+    expect(find.text('Unlock this word'), findsNothing);
+    expect(find.text('The first sound'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
   });

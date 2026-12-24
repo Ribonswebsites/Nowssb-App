@@ -28,6 +28,23 @@ import 'billing_config.dart';
 import 'play_subscriptions.dart';
 import 'firebase.dart';
 import 'models.dart';
+import 'preview_test_env_stub.dart'
+    if (dart.library.io) 'preview_test_env_io.dart';
+
+/// Preview switch: while true, EVERY word (library, store, Signature) is open
+/// on every screen and theme, with no lock icon or paywall. Flip to false to
+/// bring the normal purchase / plan locks back before a public release.
+const bool kPreviewUnlockAllWords = true;
+
+/// Test hook: lets lock tests check the real gate while the preview is on.
+@visibleForTesting
+bool? debugPreviewUnlockAllWords;
+
+/// Widget tests run with the preview off, so the existing lock and store
+/// tests keep checking the real gates; a test can turn it on explicitly.
+bool get previewUnlockAllWords =>
+    debugPreviewUnlockAllWords ??
+    (kPreviewUnlockAllWords && !runningInFlutterTest);
 
 /// Why something is locked, for the lock UI.
 enum LockReason { none, signIn, purchase }
@@ -187,6 +204,7 @@ class Entitlements extends ChangeNotifier {
 
   /// A word in the library / player.
   bool canOpenWord(Word w) {
+    if (previewUnlockAllWords) return true;
     if (w.price <= 0) return true;
     if (isAdmin || hasTier('resonance')) return true;
     return ownsItem(wordItemId(w.word)) || ownsItem(wordItemId(w.word, signature: true));
@@ -194,6 +212,7 @@ class Entitlements extends ChangeNotifier {
 
   /// A Word Atelier / Signature store word by name.
   bool canOpenStoreWord(String name, {bool signature = false, num price = 1}) {
+    if (previewUnlockAllWords) return true;
     if (price <= 0 || isAdmin) return true;
     if (signature) return hasTier('frequencyX') || ownsItem(wordItemId(name, signature: true));
     return hasTier('resonance') || ownsItem(wordItemId(name));
