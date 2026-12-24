@@ -48,6 +48,7 @@ import '../screens/ultra/ultra_kit.dart' show ultraSimpleOn;
 import '../widgets/hero_glass.dart';
 import 'nav_shell.dart';
 import 'tablet.dart';
+import 'tablet_shell_chrome.dart';
 
 export 'tablet.dart';
 
@@ -292,147 +293,13 @@ class _TabletFrameState extends State<TabletFrame> {
     if (!framed) {
       return TabletScope(width: kind, framed: false, child: host);
     }
-    final w = mq.size.width;
-    // Ribon's reference: sidebar about a fifth of the screen, then one big
-    // rounded panel holding the page and (homes, Library, player) a right
-    // column about a quarter wide.
-    final side = tabletMenuWidth(mq.size)!;
-    final panelW = (w * 0.25).clamp(TabletBp.panelWidth - 20, 340.0);
-    const gap = 12.0;
-    var panel = _panelFor();
-    // Room for a right column: the page keeps at least 460 (a 1024 landscape
-    // tablet gets one, like the reference).
-    if (kind != TabletWidth.wide || w - side - gap * 2 - panelW < 460)
-      panel = _Panel.none;
-    final hasPanel = panel != _Panel.none;
-    final top = mq.padding.top + gap;
-    final bottom = mq.padding.bottom + gap;
-    // side | gap | page | [gap | right column] | trailing inset.
-    // Each column is its own glass wrapper (Ribon, Dec 2).
-    final centreW =
-        w - side - gap - mq.padding.right - (hasPanel ? gap + panelW : 0);
-    // Pages without a right column keep a reading width in the middle.
-    // The swipe-up view lays out its own Up next and now-playing card side by
-    // side, so it gets the whole panel.
-    final pl = TabletShellGate.player.value;
-    final upWide = pl != null &&
-        pl.upOpen &&
-        pl.route == TabletShellGate.observer.top.value;
-    // Every page keeps a readable column, even beside a right panel, so a
-    // big landscape screen never blows a phone-sized picture or clip up to
-    // fill a 1900-wide pane. The player lays itself out for the full width.
-    final playerTop =
-        pl != null && pl.route == TabletShellGate.observer.top.value;
-    // Every page fills the panel beside the menu (Ribon, Dec 1: no narrow
-    // column with empty bars). Pages lay themselves out for the width with
-    // grids and side-by-side panes instead of a stretched phone column.
-    final pageW = centreW;
-    assert(upWide || playerTop || pageW == centreW);
-    final lightHome = !Settings.instance.fashionHome &&
-        TabletShellGate.observer.top.value == TabletShellGate.shellRoute &&
-        TabletShellGate.tab.value == 0;
-    final inner = mq.copyWith(
-      size: Size(pageW, mq.size.height - top - bottom),
-      padding: EdgeInsets.zero,
-      viewPadding: EdgeInsets.zero,
-      viewInsets: mq.viewInsets.copyWith(
-          bottom: (mq.viewInsets.bottom - bottom).clamp(0.0, double.infinity)),
-    );
     return TabletScope(
       width: kind,
       framed: true,
-      child: _FrameBackdrop(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          textDirection: TextDirection.ltr,
-          children: [
-            SizedBox(
-              width: side,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                    kind == TabletWidth.wide ? 10 : 6, top, 0, bottom),
-                child: ultraSimpleOn
-                    ? KeyedSubtree(
-                        key: const ValueKey('tablet-side-glass'),
-                        child: GlassOverlayHost(
-                            child: _ultraSidebar(kind, showPlayer: !hasPanel)),
-                      )
-                    : _FrameGlass(
-                  key: const ValueKey('tablet-side-glass'),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: kind == TabletWidth.wide
-                        ? TabletSidebar(
-                            navigatorKey: widget.navigatorKey,
-                            fillToday: !hasPanel,
-                          )
-                        : TabletRail(
-                            navigatorKey: widget.navigatorKey,
-                            fillToday: !hasPanel,
-                          ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: gap),
-            SizedBox(
-              width: centreW,
-              child: Padding(
-                padding: EdgeInsets.only(top: top, bottom: bottom),
-                // The page's glass wrapper is unchanged (Ribon: do not
-                // change the page glassmorphism backdrop).
-                child: _FrameGlass(
-                  key: const ValueKey('tablet-panel'),
-                  light: lightHome,
-                  child: Center(
-                    child: SizedBox(
-                      key: const ValueKey('tablet-centre'),
-                      width: pageW,
-                      child: MediaQuery(data: inner, child: host),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (hasPanel) ...[
-              const SizedBox(width: gap),
-              SizedBox(
-                width: panelW,
-                child: Padding(
-                  padding: EdgeInsets.only(top: top, bottom: bottom),
-                  child: ultraSimpleOn
-                      // Ultra Simple: the same frosted glass as the left
-                      // sidebar (and its Night mode), no duplicate player
-                      // or shortcut row.
-                      ? KeyedSubtree(
-                          key: const ValueKey('tablet-right-glass'),
-                          child: GlassPanel(
-                            child: Material(
-                              type: MaterialType.transparency,
-                              child: panel == _Panel.player
-                                  ? TabletPlayerPanel(
-                                      state: TabletShellGate.player.value!)
-                                  : TabletRightPanel(
-                                      navigatorKey: widget.navigatorKey),
-                            ),
-                          ),
-                        )
-                      : _FrameGlass(
-                    key: const ValueKey('tablet-right-glass'),
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: panel == _Panel.player
-                          ? TabletPlayerPanel(
-                              state: TabletShellGate.player.value!)
-                          : TabletRightPanel(
-                              navigatorKey: widget.navigatorKey),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
+      child: TabletDbLiqShell(
+        navigatorKey: widget.navigatorKey,
+        activeTab: TabletShellGate.tab.value,
+        child: host,
       ),
     );
   }

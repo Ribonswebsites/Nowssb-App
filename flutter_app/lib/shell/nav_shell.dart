@@ -18,6 +18,7 @@ import '../theme/tokens.dart';
 import 'shell_back.dart';
 import 'open_profile.dart';
 import 'tablet_frame.dart';
+import 'tablet_dashboard.dart';
 import '../data/settings.dart';
 import '../data/content.dart';
 import '../data/home_widget_sync.dart';
@@ -522,7 +523,7 @@ class _NavShellState extends State<NavShell> {
         // chin on Normal home, and never a white line on dark tabs.
         // A tablet's home sits on the frame's glass panel.
         backgroundColor: framed && _i == 0 && !_fashion
-            ? NwsbColors.surface
+            ? Colors.transparent
             : lightHome
                 ? NwsbColors.surface
                 : NwsbColors.deep,
@@ -549,7 +550,7 @@ class _NavShellState extends State<NavShell> {
                             ? const TrendHueScope(
                                 hue: TrendHue.ember, child: HomeFashion())
                         : ultraSimpleOn
-                            ? const UltraHome()
+                            ? (isTablet(context) ? const TabletDashboardScreen() : const UltraHome())
                             : const HomeNormal()),
                 _tabAlive(
                     1,
