@@ -38,6 +38,92 @@ const _kObsidian = Color(0xFF050507);
 const _kWhite = Colors.white;
 const _kFont = 'Inter';
 
+// Ultra Simple light editorial palette for the Quotes pages.
+const _lqCanvas = Color(0xFFF7F7F7);
+const _lqInk = Color(0xFF111111);
+const _lqMuted = Color(0xFF6E6E73);
+const _lqSoft = Color(0xFFF2F2F5);
+
+List<BoxShadow> _lqShadow([double alpha = 0.05]) => [
+      BoxShadow(color: Colors.black.withValues(alpha: alpha), blurRadius: 20, offset: const Offset(0, 6)),
+    ];
+
+/// Pure-white rounded editorial card.
+class _LightCard extends StatelessWidget {
+  const _LightCard({required this.child, this.radius = 28, this.padding = EdgeInsets.zero});
+  final Widget child;
+  final double radius;
+  final EdgeInsets padding;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: _lqShadow(),
+        ),
+        child: child,
+      );
+}
+
+/// White circular top-bar button with a soft shadow.
+class _LightCircleButton extends StatelessWidget {
+  const _LightCircleButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.size = 44,
+    this.active = false,
+    this.dim = false,
+  });
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final double size;
+  final bool active;
+  final bool dim;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: tooltip,
+        child: Tooltip(
+          message: tooltip,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: active ? _lqInk : Colors.white,
+                boxShadow: _lqShadow(0.07),
+              ),
+              child: Icon(
+                icon,
+                size: size * 0.46,
+                color: active ? Colors.white : _lqInk.withValues(alpha: dim ? 0.28 : 1),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Small soft category pill (e.g. Sound).
+class _CategoryPill extends StatelessWidget {
+  const _CategoryPill(this.label);
+  final String label;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(color: _lqSoft, borderRadius: BorderRadius.circular(999)),
+        child: Text(label, style: _qFont(12, weight: FontWeight.w500, color: _lqMuted)),
+      );
+}
+
 TextStyle _qFont(
   double size, {
   FontWeight weight = FontWeight.w300,
@@ -214,20 +300,22 @@ class _ReadingLightBackdrop extends StatelessWidget {
 
 /// Ultra-fine multi-row micro-dot acoustic waveform matching Slide 1.
 class _MicroDotWave extends StatelessWidget {
-  const _MicroDotWave({this.width = 236, this.height = 42, this.seed = 3});
+  const _MicroDotWave({this.width = 236, this.height = 42, this.seed = 3, this.color = Colors.white});
   final double width;
   final double height;
   final int seed;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
         size: Size(width, height),
-        painter: _MicroDotWavePainter(seed),
+        painter: _MicroDotWavePainter(seed, color),
       );
 }
 
 class _MicroDotWavePainter extends CustomPainter {
-  _MicroDotWavePainter(this.seed);
+  _MicroDotWavePainter(this.seed, [this.color = Colors.white]);
+  final Color color;
   final int seed;
 
   @override
@@ -253,7 +341,7 @@ class _MicroDotWavePainter extends CustomPainter {
         if (dist <= half + 0.02) {
           final vFade = (1.0 - (dist / (mid + 0.4)) * 0.68).clamp(0.18, 1.0);
           final alpha = (0.78 * vFade * (0.55 + 0.45 * edgeFade)).clamp(0.14, 0.85);
-          p.color = Colors.white.withValues(alpha: alpha);
+          p.color = color.withValues(alpha: alpha);
           canvas.drawCircle(Offset(c * dx, r * dy), 0.78, p);
         }
       }
@@ -975,7 +1063,7 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
 
     return Scaffold(
       key: const ValueKey('ultra-quotes-page'),
-      backgroundColor: _kObsidian,
+      backgroundColor: _lqCanvas,
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(builder: (context, c) {
@@ -990,11 +1078,10 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                     padding: EdgeInsets.fromLTRB(18 + side, 10, 18 + side, 8),
                     child: Row(
                       children: [
-                        _GlassCircle(
+                        _LightCircleButton(
                           key: const ValueKey('quotes-back-btn'),
                           icon: Icons.chevron_left_rounded,
                           tooltip: 'Back',
-                          dark: true,
                           onTap: () => Navigator.of(context).maybePop(),
                         ),
                         Expanded(
@@ -1003,15 +1090,14 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                               'Quotes',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: _qFont(16, weight: FontWeight.w400, spacing: -0.2),
+                              style: _qFont(19, weight: FontWeight.w700, spacing: -0.3, color: _lqInk),
                             ),
                           ),
                         ),
-                        _GlassCircle(
+                        _LightCircleButton(
                           key: const ValueKey('quotes-open-search-btn'),
                           icon: Icons.search_rounded,
                           tooltip: 'Search quotes',
-                          dark: true,
                           onTap: () => _openSearchPage(context),
                         ),
                       ],
@@ -1026,48 +1112,15 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Column(
                             children: [
-                              // Back deck cards peeking above (Slide 1)
-                              Container(
-                                height: 10,
-                                margin: const EdgeInsets.symmetric(horizontal: 30),
-                                decoration: BoxDecoration(
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                  color: const Color(0xFF1A1D24),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                                ),
-                              ),
-                              Container(
-                                height: 10,
-                                margin: const EdgeInsets.symmetric(horizontal: 16),
-                                decoration: BoxDecoration(
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                                  color: const Color(0xFF232833),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                                ),
-                              ),
                               GestureDetector(
                                 key: const ValueKey('quotes-featured'),
                                 behavior: HitTestBehavior.opaque,
                                 onTap: () => _openFocus(kNowssbQuotes, featured),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(42),
+                                child: _LightCard(
                                   child: Stack(
                                     children: [
-                                      const Positioned.fill(child: _SunsetCardBackdrop()),
-                                      Positioned.fill(
-                                        child: IgnorePointer(
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(42),
-                                              border: Border.all(
-                                                color: Colors.white.withValues(alpha: 0.32),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
                                       Padding(
-                                        padding: const EdgeInsets.fromLTRB(26, 24, 22, 18),
+                                        padding: const EdgeInsets.fromLTRB(24, 22, 22, 20),
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
@@ -1082,20 +1135,13 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                                     overflow: TextOverflow.ellipsis,
                                                     style: _qFont(
                                                       13,
-                                                      weight: FontWeight.w300,
-                                                      color: Colors.white.withValues(alpha: 0.72),
+                                                      weight: FontWeight.w600,
+                                                      color: _lqMuted,
                                                     ),
                                                   ),
                                                 ),
                                                 const SizedBox(width: 8),
-                                                Text(
-                                                  featured.theme.label,
-                                                  style: _qFont(
-                                                    12.5,
-                                                    weight: FontWeight.w300,
-                                                    color: Colors.white.withValues(alpha: 0.70),
-                                                  ),
-                                                ),
+                                                _CategoryPill(featured.theme.label),
                                               ],
                                             ),
                                             const SizedBox(height: 14),
@@ -1108,9 +1154,10 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                                   key: ValueKey('featured-${featured.id}'),
                                                   style: _qFont(
                                                     28,
-                                                    weight: FontWeight.w300,
-                                                    height: 1.15,
-                                                    spacing: -0.75,
+                                                    weight: FontWeight.w500,
+                                                    height: 1.18,
+                                                    spacing: -0.6,
+                                                    color: _lqInk,
                                                   ),
                                                 ),
                                               ),
@@ -1122,8 +1169,8 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                               overflow: TextOverflow.ellipsis,
                                               style: _qFont(
                                                 12,
-                                                weight: FontWeight.w300,
-                                                color: Colors.white.withValues(alpha: 0.65),
+                                                weight: FontWeight.w400,
+                                                color: _lqMuted,
                                               ),
                                             ),
                                             const SizedBox(height: 22),
@@ -1132,12 +1179,13 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                                 width: 230,
                                                 height: 40,
                                                 seed: featured.id.length,
+                                                color: _lqInk,
                                               ),
                                             ),
                                             const SizedBox(height: 16),
                                             Row(
                                               children: [
-                                                _GlassCircle(
+                                                _LightCircleButton(
                                                   key: const ValueKey('quotes-featured-save'),
                                                   icon: featuredSaved
                                                       ? Icons.bookmark_rounded
@@ -1151,7 +1199,7 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                                       SavedQuotes.instance.toggle(featured.id),
                                                 ),
                                                 const SizedBox(width: 8),
-                                                _GlassCircle(
+                                                _LightCircleButton(
                                                   key: const ValueKey('quotes-featured-copy'),
                                                   icon: Icons.content_copy_rounded,
                                                   tooltip: 'Copy quote',
@@ -1164,12 +1212,35 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                                   child: FittedBox(
                                                     fit: BoxFit.scaleDown,
                                                     alignment: Alignment.centerRight,
-                                                    child: _GlassPill(
+                                                    child: GestureDetector(
                                                       key: const ValueKey('quotes-next-reflection'),
-                                                      label: 'Next reflection',
-                                                      leading: Icons.play_arrow_outlined,
-                                                      onTap: () =>
-                                                          setState(() => _featuredOffset++),
+                                                      behavior: HitTestBehavior.opaque,
+                                                      onTap: () => setState(() => _featuredOffset++),
+                                                      child: Container(
+                                                        padding: const EdgeInsets.symmetric(
+                                                            horizontal: 18, vertical: 12),
+                                                        decoration: BoxDecoration(
+                                                          color: _lqInk,
+                                                          borderRadius: BorderRadius.circular(30),
+                                                        ),
+                                                        child: Row(
+                                                          mainAxisSize: MainAxisSize.min,
+                                                          children: [
+                                                            const Icon(Icons.play_arrow_outlined,
+                                                                size: 15, color: Colors.white),
+                                                            const SizedBox(width: 7),
+                                                            Text(
+                                                              'Next reflection',
+                                                              maxLines: 1,
+                                                              overflow: TextOverflow.ellipsis,
+                                                              style: _qFont(13.5,
+                                                                  weight: FontWeight.w600,
+                                                                  spacing: -0.1,
+                                                                  color: Colors.white),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
                                                 ),
@@ -1346,20 +1417,16 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                   alignment: Alignment.center,
                                   padding: const EdgeInsets.symmetric(horizontal: 18),
                                   decoration: BoxDecoration(
-                                    color: on
-                                        ? Colors.white.withValues(alpha: 0.94)
-                                        : Colors.white.withValues(alpha: 0.08),
+                                    color: on ? _lqInk : Colors.white,
                                     borderRadius: BorderRadius.circular(22),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(alpha: on ? 0.94 : 0.22),
-                                    ),
+                                    boxShadow: on ? null : _lqShadow(0.04),
                                   ),
                                   child: Text(
                                     f,
                                     style: _qFont(
                                       13,
-                                      weight: on ? FontWeight.w500 : FontWeight.w300,
-                                      color: on ? const Color(0xFF141418) : _kWhite,
+                                      weight: FontWeight.w600,
+                                      color: on ? Colors.white : _lqInk,
                                     ),
                                   ),
                                 ),
@@ -1378,15 +1445,15 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                       : _filter == 'Saved'
                                           ? 'Saved Reflections'
                                           : _filter,
-                                  style: _qFont(19, weight: FontWeight.w300, spacing: -0.2),
+                                  style: _qFont(19, weight: FontWeight.w700, spacing: -0.3, color: _lqInk),
                                 ),
                               ),
                               Text(
                                 '${list.length}',
                                 style: _qFont(
                                   14,
-                                  weight: FontWeight.w300,
-                                  color: Colors.white.withValues(alpha: 0.56),
+                                  weight: FontWeight.w500,
+                                  color: _lqMuted,
                                 ),
                               ),
                             ],
@@ -1396,21 +1463,25 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                     Padding(
                       key: const ValueKey('quotes-saved-empty'),
                       padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
-                      child: _RoseFrostedGlass(
-                        radius: 26,
+                      child: _LightCard(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 34),
                           child: Column(
                             children: [
-                              const Icon(
-                                Icons.bookmark_border_rounded,
-                                color: Colors.white,
-                                size: 30,
+                              Container(
+                                width: 56,
+                                height: 56,
+                                decoration: const BoxDecoration(color: _lqSoft, shape: BoxShape.circle),
+                                child: const Icon(
+                                  Icons.bookmark_border_rounded,
+                                  color: _lqInk,
+                                  size: 26,
+                                ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 14),
                               Text(
                                 'No saved reflections yet',
-                                style: _qFont(18, weight: FontWeight.w300),
+                                style: _qFont(18, weight: FontWeight.w700, color: _lqInk),
                               ),
                               const SizedBox(height: 6),
                               Text(
@@ -1418,8 +1489,8 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                 textAlign: TextAlign.center,
                                 style: _qFont(
                                   13.5,
-                                  weight: FontWeight.w300,
-                                  color: Colors.white.withValues(alpha: 0.72),
+                                  weight: FontWeight.w400,
+                                  color: _lqMuted,
                                   height: 1.45,
                                 ),
                               ),
@@ -1468,16 +1539,16 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(32),
-                              color: const Color(0xFF1F222C).withValues(alpha: 0.72),
+                              color: Colors.white.withValues(alpha: 0.92),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.24),
+                                color: Colors.white,
                                 width: 0.9,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.45),
+                                  color: Colors.black.withValues(alpha: 0.10),
                                   blurRadius: 24,
-                                  offset: const Offset(0, 10),
+                                  offset: const Offset(0, 8),
                                 ),
                               ],
                             ),
@@ -1523,10 +1594,10 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                           height: 58,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.94),
+                            color: _lqInk,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.42),
+                                color: Colors.black.withValues(alpha: 0.18),
                                 blurRadius: 20,
                                 offset: const Offset(0, 8),
                               ),
@@ -1534,7 +1605,7 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                           ),
                           child: const Icon(
                             Icons.add_rounded,
-                            color: Color(0xFF141418),
+                            color: Colors.white,
                             size: 26,
                           ),
                         ),
@@ -1557,7 +1628,7 @@ Widget _pageDot(bool active) => AnimatedContainer(
       width: active ? 22 : 6,
       height: 5,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: active ? 0.88 : 0.28),
+        color: _lqInk.withValues(alpha: active ? 0.9 : 0.18),
         borderRadius: BorderRadius.circular(3),
       ),
     );
@@ -1583,18 +1654,23 @@ class _DockIcon extends StatelessWidget {
       child: Semantics(
         label: label,
         button: true,
-        child: Container(
-          width: 48,
-          height: 44,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            color: selected ? Colors.white.withValues(alpha: 0.16) : Colors.transparent,
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            icon,
-            color: selected ? Colors.white : Colors.white.withValues(alpha: 0.62),
-            size: 21,
+        selected: selected,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: selected ? _lqInk : Colors.transparent,
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              icon,
+              color: selected ? Colors.white : _lqMuted,
+              size: 22,
+            ),
           ),
         ),
       ),
@@ -1602,7 +1678,6 @@ class _DockIcon extends StatelessWidget {
   }
 }
 
-/// Slide 9 & 10 left oval: magenta-orchid vertical luminous gradient ("Saved Quotes").
 class _SavedTodayOvalCard extends StatelessWidget {
   final int count;
   final bool selected;
@@ -1616,146 +1691,62 @@ class _SavedTodayOvalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = selected ? Colors.white : _lqInk;
+    final muted = selected ? Colors.white.withValues(alpha: 0.72) : _lqMuted;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        height: 162,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: 150,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(38),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF9C168E).withValues(alpha: 0.24),
-              blurRadius: 28,
-              offset: const Offset(0, 12),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.55),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: selected ? _lqInk : Colors.white,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: _lqShadow(),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(38),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: Stack(
-              fit: StackFit.expand,
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.42, 1.0],
-                      colors: [
-                        const Color(0xFF0A0A0E).withValues(alpha: 0.84),
-                        const Color(0xFF140D16).withValues(alpha: 0.68),
-                        const Color(0xFF0E0910).withValues(alpha: 0.78),
-                      ],
-                    ),
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0.0, 0.58),
-                      radius: 0.96,
-                      stops: const [0.0, 0.38, 0.72, 1.0],
-                      colors: [
-                        const Color(0xFFF3B8EB).withValues(alpha: 0.72),
-                        const Color(0xFFC849BA).withValues(alpha: 0.56),
-                        const Color(0xFF6B1468).withValues(alpha: 0.24),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.28, 1.0],
-                      colors: [
-                        Colors.white.withValues(alpha: 0.14),
-                        Colors.transparent,
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-                IgnorePointer(
-                  child: CustomPaint(
-                    painter: _SpecularGlassRimPainter(
-                      radius: 38,
-                      topColor: Colors.white.withValues(alpha: selected ? 0.88 : 0.56),
-                      sideColor: Colors.white.withValues(alpha: selected ? 0.32 : 0.10),
-                      bottomColor: const Color(0xFFFFC8F4).withValues(alpha: 0.44),
-                      strokeWidth: selected ? 1.45 : 1.15,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Saved Quotes',
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: _qFont(
-                          14.5,
-                          weight: FontWeight.w300,
-                          height: 1.18,
-                          color: Colors.white.withValues(alpha: 0.86),
-                        ),
-                      ),
-                      const Spacer(),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          '$count',
-                          style: _qFont(
-                            44,
-                            weight: FontWeight.w200,
-                            height: 0.95,
-                            color: Colors.white,
-                            shadows: [
-                              Shadow(
-                                color: Colors.white.withValues(alpha: 0.78),
-                                blurRadius: 20,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '$count saved',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _qFont(
-                          11.5,
-                          weight: FontWeight.w300,
-                          color: Colors.white.withValues(alpha: 0.76),
-                        ),
-                      ),
-                    ],
+                Icon(selected ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    size: 16, color: ink),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Saved Quotes',
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _qFont(14, weight: FontWeight.w600, height: 1.18, color: ink),
                   ),
                 ),
               ],
             ),
-          ),
+            const Spacer(),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$count',
+                style: _qFont(44, weight: FontWeight.w600, height: 0.95, spacing: -1, color: ink),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '$count saved',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _qFont(12, weight: FontWeight.w400, color: muted),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Slide 9 & 10 right oval: terracotta-to-peach-gold vertical luminous gradient ("Themes").
+/// Right card: themes, opens search.
 class _ThemesOvalCard extends StatelessWidget {
   final VoidCallback onTap;
   const _ThemesOvalCard({
@@ -1768,132 +1759,47 @@ class _ThemesOvalCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 162,
+        height: 150,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(38),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFC25B28).withValues(alpha: 0.24),
-              blurRadius: 28,
-              offset: const Offset(0, 12),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.55),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: _lqShadow(),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(38),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-            child: Stack(
-              fit: StackFit.expand,
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              'Themes',
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _qFont(14, weight: FontWeight.w600, height: 1.18, color: _lqInk),
+            ),
+            const Spacer(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.42, 1.0],
-                      colors: [
-                        const Color(0xFF0A0A0E).withValues(alpha: 0.84),
-                        const Color(0xFF17100D).withValues(alpha: 0.68),
-                        const Color(0xFF100B09).withValues(alpha: 0.78),
-                      ],
-                    ),
+                for (final ic in const [Icons.spa_outlined, Icons.graphic_eq_rounded, Icons.air_rounded]) ...[
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: const BoxDecoration(color: _lqSoft, shape: BoxShape.circle),
+                    child: Icon(ic, color: _lqInk, size: 18),
                   ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0.0, 0.58),
-                      radius: 0.96,
-                      stops: const [0.0, 0.38, 0.72, 1.0],
-                      colors: [
-                        const Color(0xFFFFDAC2).withValues(alpha: 0.72),
-                        const Color(0xFFE07D4B).withValues(alpha: 0.56),
-                        const Color(0xFF7D3416).withValues(alpha: 0.24),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.28, 1.0],
-                      colors: [
-                        Colors.white.withValues(alpha: 0.14),
-                        Colors.transparent,
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-                const IgnorePointer(
-                  child: CustomPaint(
-                    painter: _SpecularGlassRimPainter(
-                      radius: 38,
-                      topColor: Color(0x90FFFFFF),
-                      sideColor: Color(0x1AFFFFFF),
-                      bottomColor: Color(0x70FFD4B8),
-                      strokeWidth: 1.15,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Themes',
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _qFont(
-                          14.5,
-                          weight: FontWeight.w300,
-                          height: 1.18,
-                          color: Colors.white.withValues(alpha: 0.86),
-                        ),
-                      ),
-                      const Spacer(),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.spa_outlined,
-                              color: Colors.white.withValues(alpha: 0.96), size: 22),
-                          const SizedBox(width: 8),
-                          Icon(Icons.graphic_eq_rounded,
-                              color: Colors.white.withValues(alpha: 0.96), size: 22),
-                          const SizedBox(width: 8),
-                          Icon(Icons.air_rounded,
-                              color: Colors.white.withValues(alpha: 0.96), size: 22),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        '${kNowssbQuotes.length} reflections',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _qFont(
-                          11.5,
-                          weight: FontWeight.w300,
-                          color: Colors.white.withValues(alpha: 0.82),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                    ],
-                  ),
-                ),
+                  if (ic != Icons.air_rounded) const SizedBox(width: 6),
+                ],
               ],
             ),
-          ),
+            const Spacer(),
+            Text(
+              '${kNowssbQuotes.length} reflections',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _qFont(12, weight: FontWeight.w400, color: _lqMuted),
+            ),
+            const SizedBox(height: 3),
+          ],
         ),
       ),
     );
@@ -1915,126 +1821,61 @@ class _ActionCapsuleBand extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Container(
-        height: 102,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              const Color(0xFF14151B).withValues(alpha: 0.92),
-              const Color(0xFF1E1E28).withValues(alpha: 0.72),
-              const Color(0xFF121318).withValues(alpha: 0.94),
-            ],
-          ),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.14),
-            width: 0.85,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
+      child: _LightCard(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
           children: [
-            const CustomPaint(painter: _StippledBandPainter()),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+            Expanded(
+              child: GestureDetector(
+                key: const ValueKey('quotes-capsule-search'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onSearch,
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(26),
+                    color: _lqSoft,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.search_rounded, color: _lqInk, size: 18),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Search reflections',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _qFont(13.5, weight: FontWeight.w500, color: _lqInk),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            GestureDetector(
+              key: const ValueKey('quotes-capsule-shuffle'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onShuffle,
+              onLongPress: onRead,
+              child: Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(26),
+                  color: _lqInk,
+                ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: GestureDetector(
-                        key: const ValueKey('quotes-capsule-search'),
-                        onTap: onSearch,
-                        child: Container(
-                          height: 48,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(26),
-                            gradient: const LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color(0xFFF6F5F3),
-                                Color(0xFFE3DFE0),
-                                Color(0xFFD5CED0),
-                              ],
-                            ),
-                            border: Border.all(color: Colors.white, width: 1.0),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.35),
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.search_rounded, color: Color(0xFF1B1A1F), size: 17),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  'Search reflections',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: _qFont(
-                                    13.5,
-                                    weight: FontWeight.w400,
-                                    color: const Color(0xFF1B1A1F),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    GestureDetector(
-                      key: const ValueKey('quotes-capsule-shuffle'),
-                      onTap: onShuffle,
-                      onLongPress: onRead,
-                      child: Container(
-                        height: 48,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(26),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFFFF7A30),
-                              Color(0xFFF04A14),
-                            ],
-                          ),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.42),
-                            width: 0.9,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFF04A14).withValues(alpha: 0.48),
-                              blurRadius: 20,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.shuffle_rounded, color: Colors.white, size: 16),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Next',
-                              style: _qFont(13.5, weight: FontWeight.w400, color: Colors.white),
-                            ),
-                          ],
-                        ),
-                      ),
+                    const Icon(Icons.shuffle_rounded, color: Colors.white, size: 16),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Next',
+                      style: _qFont(13.5, weight: FontWeight.w600, color: Colors.white),
                     ),
                   ],
                 ),
@@ -2067,56 +1908,58 @@ class _DustyRoseFeedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: _RoseFrostedGlass(
-        radius: 26,
+      child: _LightCard(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+          padding: const EdgeInsets.fromLTRB(20, 14, 12, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Text(
-                    quote.theme.label,
-                    style: _qFont(
-                      12.5,
-                      weight: FontWeight.w300,
-                      color: Colors.white.withValues(alpha: 0.62),
-                    ),
-                  ),
+                  _CategoryPill(quote.theme.label),
                   const Spacer(),
-                  GestureDetector(
-                    key: ValueKey('quote-save-${quote.id}'),
-                    onTap: onToggleSave,
-                    behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Icon(
-                        saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                        color: saved ? Colors.white : Colors.white.withValues(alpha: 0.78),
-                        size: 19,
+                  Semantics(
+                    button: true,
+                    label: saved ? 'Remove from saved' : 'Save quote',
+                    child: GestureDetector(
+                      key: ValueKey('quote-save-${quote.id}'),
+                      onTap: onToggleSave,
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Icon(
+                          saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                          color: _lqInk,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 2),
-                  GestureDetector(
-                    onTap: onCopy,
-                    behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Icon(
-                        Icons.copy_rounded,
-                        color: Colors.white.withValues(alpha: 0.74),
-                        size: 17,
+                  Semantics(
+                    button: true,
+                    label: 'Copy quote',
+                    child: GestureDetector(
+                      onTap: onCopy,
+                      behavior: HitTestBehavior.opaque,
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(
+                          Icons.copy_rounded,
+                          color: _lqMuted,
+                          size: 18,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              Text(
-                quote.text,
-                style: _qFont(17.5, weight: FontWeight.w300, height: 1.46, spacing: -0.15),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Text(
+                  quote.text,
+                  style: _qFont(17.5, weight: FontWeight.w500, height: 1.46, spacing: -0.15, color: _lqInk),
+                ),
               ),
             ],
           ),
@@ -2126,7 +1969,6 @@ class _DustyRoseFeedCard extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------------------
 // 3. Dedicated Search Mode screen (Slide 7 & Slide 9)
 // ---------------------------------------------------------------------------
 class UltraQuotesSearchPage extends StatefulWidget {
@@ -2187,32 +2029,10 @@ class _UltraQuotesSearchPageState extends State<UltraQuotesSearchPage> with _Sav
     final results = _matches(saved);
     return Scaffold(
       key: const ValueKey('ultra-quotes-search-page'),
-      backgroundColor: _kObsidian,
+      backgroundColor: _lqCanvas,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF0A0B0F),
-                  Color(0xFF14151B),
-                  Color(0xFF0C0D11),
-                ],
-              ),
-            ),
-          ),
-          const Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 360,
-            child: IgnorePointer(
-              child: CustomPaint(painter: _RadialDotFieldPainter()),
-            ),
-          ),
           SafeArea(
             child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
@@ -2224,20 +2044,20 @@ class _UltraQuotesSearchPageState extends State<UltraQuotesSearchPage> with _Sav
                       children: [
                         Row(
                           children: [
-                            _GlassCircle(
+                            _LightCircleButton(
                               key: const ValueKey('quotes-search-back'),
                               icon: Icons.chevron_left_rounded,
                               tooltip: 'Back',
-                              dark: true,
                               onTap: () => Navigator.of(context).maybePop(),
                             ),
                             const Spacer(),
                             Text(
                               'Search Mode',
                               style: _qFont(
-                                16,
-                                weight: FontWeight.w300,
-                                color: Colors.white.withValues(alpha: 0.78),
+                                19,
+                                weight: FontWeight.w700,
+                                spacing: -0.3,
+                                color: _lqInk,
                               ),
                             ),
                             const Spacer(),
@@ -2245,29 +2065,9 @@ class _UltraQuotesSearchPageState extends State<UltraQuotesSearchPage> with _Sav
                           ],
                         ),
                         const SizedBox(height: 18),
-                        Container(
-                          width: 78,
-                          height: 78,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              colors: [
-                                const Color(0xFFFF8844).withValues(alpha: 0.28),
-                                Colors.transparent,
-                              ],
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.north_east_rounded,
-                            color: Colors.white,
-                            size: 42,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
                         Text(
                           '${results.length} ${results.length == 1 ? 'quote' : 'quotes'}',
-                          style: _qFont(28, weight: FontWeight.w200, spacing: -0.4),
+                          style: _qFont(30, weight: FontWeight.w700, spacing: -0.6, color: _lqInk),
                         ),
                         const SizedBox(height: 20),
                         ClipRRect(
@@ -2278,18 +2078,15 @@ class _UltraQuotesSearchPageState extends State<UltraQuotesSearchPage> with _Sav
                               height: 54,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(28),
-                                color: Colors.white.withValues(alpha: 0.09),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.26),
-                                  width: 0.9,
-                                ),
+                                color: Colors.white,
+                                boxShadow: _lqShadow(),
                               ),
                               padding: const EdgeInsets.symmetric(horizontal: 18),
                               child: Row(
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.search_rounded,
-                                    color: Colors.white.withValues(alpha: 0.72),
+                                    color: _lqMuted,
                                     size: 20,
                                   ),
                                   const SizedBox(width: 12),
@@ -2298,15 +2095,15 @@ class _UltraQuotesSearchPageState extends State<UltraQuotesSearchPage> with _Sav
                                       key: const ValueKey('quotes-search-input'),
                                       controller: _ctrl,
                                       onChanged: (v) => setState(() => _query = v),
-                                      style: _qFont(15, weight: FontWeight.w300),
-                                      cursorColor: Colors.white,
+                                      style: _qFont(15, weight: FontWeight.w500, color: _lqInk),
+                                      cursorColor: _lqInk,
                                       decoration: InputDecoration(
                                         border: InputBorder.none,
                                         hintText: 'Search stillness, breath, sound...',
                                         hintStyle: _qFont(
                                           15,
                                           weight: FontWeight.w300,
-                                          color: Colors.white.withValues(alpha: 0.56),
+                                          color: const Color(0xFF8E8E93),
                                         ),
                                         isDense: true,
                                       ),
@@ -2318,9 +2115,9 @@ class _UltraQuotesSearchPageState extends State<UltraQuotesSearchPage> with _Sav
                                         _ctrl.clear();
                                         setState(() => _query = '');
                                       },
-                                      child: Icon(
+                                      child: const Icon(
                                         Icons.close_rounded,
-                                        color: Colors.white.withValues(alpha: 0.7),
+                                        color: _lqMuted,
                                         size: 18,
                                       ),
                                     ),
@@ -2347,19 +2144,15 @@ class _UltraQuotesSearchPageState extends State<UltraQuotesSearchPage> with _Sav
                                   padding: const EdgeInsets.symmetric(horizontal: 16),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
-                                    color: on
-                                        ? Colors.white.withValues(alpha: 0.94)
-                                        : Colors.white.withValues(alpha: 0.08),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(alpha: on ? 0.94 : 0.22),
-                                    ),
+                                    color: on ? _lqInk : Colors.white,
+                                    boxShadow: on ? null : _lqShadow(0.04),
                                   ),
                                   child: Text(
                                     f,
                                     style: _qFont(
                                       12.5,
-                                      weight: on ? FontWeight.w500 : FontWeight.w300,
-                                      color: on ? const Color(0xFF141418) : _kWhite,
+                                      weight: FontWeight.w600,
+                                      color: on ? Colors.white : _lqInk,
                                     ),
                                   ),
                                 ),
@@ -2376,7 +2169,7 @@ class _UltraQuotesSearchPageState extends State<UltraQuotesSearchPage> with _Sav
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(22, 16, 22, 40),
-                      child: _RoseFrostedGlass(
+                      child: _LightCard(
                         radius: 26,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 34),
@@ -2384,13 +2177,13 @@ class _UltraQuotesSearchPageState extends State<UltraQuotesSearchPage> with _Sav
                             children: [
                               const Icon(
                                 Icons.search_off_rounded,
-                                color: Colors.white,
+                                color: _lqInk,
                                 size: 28,
                               ),
                               const SizedBox(height: 10),
                               Text(
                                 'No matching reflections',
-                                style: _qFont(17, weight: FontWeight.w300),
+                                style: _qFont(17, weight: FontWeight.w600, color: _lqInk),
                               ),
                             ],
                           ),
@@ -2467,11 +2260,10 @@ class _UltraQuoteFocusPageState extends State<UltraQuoteFocusPage> with _SavedLi
     final isSaved = SavedQuotes.instance.isSaved(current.id);
     return Scaffold(
       key: const ValueKey('ultra-quote-focus-page'),
-      backgroundColor: _kObsidian,
+      backgroundColor: _lqCanvas,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const _ReadingLightBackdrop(),
           SafeArea(
             child: Column(
               children: [
@@ -2479,11 +2271,10 @@ class _UltraQuoteFocusPageState extends State<UltraQuoteFocusPage> with _SavedLi
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
                   child: Row(
                     children: [
-                      _GlassCircle(
+                      _LightCircleButton(
                         key: const ValueKey('quote-focus-close'),
                         icon: Icons.close_rounded,
                         tooltip: 'Close',
-                        dark: true,
                         onTap: () => Navigator.of(context).maybePop(),
                       ),
                       const Spacer(),
@@ -2491,8 +2282,8 @@ class _UltraQuoteFocusPageState extends State<UltraQuoteFocusPage> with _SavedLi
                         '${_index + 1} of ${widget.quotes.length}',
                         style: _qFont(
                           14,
-                          weight: FontWeight.w300,
-                          color: Colors.white.withValues(alpha: 0.78),
+                          weight: FontWeight.w600,
+                          color: _lqMuted,
                         ),
                       ),
                       const Spacer(),
@@ -2511,32 +2302,24 @@ class _UltraQuoteFocusPageState extends State<UltraQuoteFocusPage> with _SavedLi
                       return Center(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 18),
-                          child: _RoseFrostedGlass(
-                            radius: 34,
-                            luminous: true,
+                          child: _LightCard(
+                            radius: 28,
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(26, 26, 26, 28),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    q.theme.label,
-                                    style: _qFont(
-                                      15.5,
-                                      weight: FontWeight.w300,
-                                      color: Colors.white.withValues(alpha: 0.72),
-                                    ),
-                                  ),
+                                  _CategoryPill(q.theme.label),
                                   const SizedBox(height: 16),
                                   Text(
                                     q.text,
                                     style: _qFont(
                                       23,
-                                      weight: FontWeight.w300,
+                                      weight: FontWeight.w500,
                                       height: 1.44,
                                       spacing: -0.25,
-                                      color: Colors.white.withValues(alpha: 0.96),
+                                      color: _lqInk,
                                     ),
                                   ),
                                 ],
@@ -2555,11 +2338,10 @@ class _UltraQuoteFocusPageState extends State<UltraQuoteFocusPage> with _SavedLi
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _GlassCircle(
+                        _LightCircleButton(
                           key: const ValueKey('quote-focus-prev'),
                           icon: Icons.chevron_left_rounded,
                           tooltip: 'Previous reflection',
-                          dark: true,
                           dim: _index == 0,
                           onTap: () {
                             if (_index > 0) {
@@ -2571,28 +2353,64 @@ class _UltraQuoteFocusPageState extends State<UltraQuoteFocusPage> with _SavedLi
                           },
                         ),
                         const SizedBox(width: 10),
-                        _GlassPill(
+                        GestureDetector(
                           key: const ValueKey('quote-focus-save'),
-                          label: isSaved ? 'Saved' : 'Save',
-                          leading:
-                              isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                          dark: true,
+                          behavior: HitTestBehavior.opaque,
                           onTap: () => SavedQuotes.instance.toggle(current.id),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                            decoration: BoxDecoration(
+                              color: isSaved ? _lqInk : Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: _lqShadow(0.07),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                                  size: 16,
+                                  color: isSaved ? Colors.white : _lqInk,
+                                ),
+                                const SizedBox(width: 7),
+                                Text(
+                                  isSaved ? 'Saved' : 'Save',
+                                  style: _qFont(13.5,
+                                      weight: FontWeight.w600,
+                                      color: isSaved ? Colors.white : _lqInk),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 10),
-                        _GlassPill(
+                        GestureDetector(
                           key: const ValueKey('quote-focus-copy'),
-                          label: 'Copy',
-                          leading: Icons.copy_rounded,
-                          dark: true,
+                          behavior: HitTestBehavior.opaque,
                           onTap: () => copyQuote(context, current),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: _lqShadow(0.07),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.copy_rounded, size: 16, color: _lqInk),
+                                const SizedBox(width: 7),
+                                Text('Copy', style: _qFont(13.5, weight: FontWeight.w600, color: _lqInk)),
+                              ],
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 10),
-                        _GlassCircle(
+                        _LightCircleButton(
                           key: const ValueKey('quote-focus-next'),
                           icon: Icons.chevron_right_rounded,
                           tooltip: 'Next reflection',
-                          dark: true,
                           dim: _index >= widget.quotes.length - 1,
                           onTap: () {
                             if (_index < widget.quotes.length - 1) {

@@ -2020,18 +2020,24 @@ Future<bool?> confirmDeleteRoutine(BuildContext context, Routine r) => showModal
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: NestedDarkWrap(
-            radius: 24,
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8)),
+              ],
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Delete ${r.name}?',
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(color: _edInk, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
                 const SizedBox(height: 6),
                 const Text('Its words stay in your library. Only this routine and its reminder are removed.',
-                    style: TextStyle(color: Color(0x99FFFFFF), fontSize: 13, height: 1.4)),
+                    style: TextStyle(color: _edMuted, fontSize: 13.5, height: 1.4)),
                 const SizedBox(height: 18),
                 Row(
                   children: [
@@ -2124,10 +2130,16 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       context: context,
       initialTime: TimeOfDay(hour: _minute ~/ 60, minute: _minute % 60),
       builder: (ctx, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-              primary: Colors.white, onPrimary: Colors.black, surface: Color(0xFF111114), onSurface: Colors.white),
-          timePickerTheme: const TimePickerThemeData(backgroundColor: Color(0xFF0B0B0D)),
+        data: ThemeData.light().copyWith(
+          colorScheme: const ColorScheme.light(
+              primary: _edInk, onPrimary: Colors.white, surface: Colors.white, onSurface: _edInk),
+          timePickerTheme: TimePickerThemeData(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+            dialBackgroundColor: _edSoft,
+            hourMinuteColor: _edSoft,
+            dayPeriodColor: _edSoft,
+          ),
         ),
         child: child!,
       ),
@@ -2182,184 +2194,219 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final pool = routineWords();
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            RoutinePageHeader(title: _editing ? 'Edit routine' : 'New routine'),
-            Expanded(
-              child: ListView(
-                key: const ValueKey('routine-editor-list'),
-                padding: EdgeInsets.fromLTRB(16, 4, 16, 28 + bottom),
-                children: [
-                  NestedDarkWrap(
-                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-                    child: TextField(
-                      key: const ValueKey('routine-name'),
-                      controller: _name,
-                      maxLength: 40,
-                      textCapitalization: TextCapitalization.words,
-                      cursorColor: Colors.white,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        counterText: '',
-                        hintText: 'Name your routine, e.g. Morning calm',
-                        hintStyle: TextStyle(color: Color(0x66FFFFFF), fontWeight: FontWeight.w500),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: _edCanvas,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: _edCanvas,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _EditorTopBar(
+                title: _editing ? 'Edit routine' : 'New routine',
+                onDelete: _editing ? _delete : null,
+                onSave: _save,
+              ),
+              Expanded(
+                child: ListView(
+                  key: const ValueKey('routine-editor-list'),
+                  padding: EdgeInsets.fromLTRB(20, 8, 20, 32 + bottom),
+                  children: [
+                    _EditorCard(
+                      radius: 20,
+                      padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
+                      child: TextField(
+                        key: const ValueKey('routine-name'),
+                        controller: _name,
+                        maxLength: 40,
+                        textCapitalization: TextCapitalization.words,
+                        cursorColor: _edInk,
+                        style: const TextStyle(color: _edInk, fontSize: 16, fontWeight: FontWeight.w600),
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          counterText: '',
+                          hintText: 'Name your routine, e.g. Morning calm',
+                          hintStyle: TextStyle(color: Color(0xFF8E8E93), fontWeight: FontWeight.w500),
+                        ),
                       ),
                     ),
-                  ),
-                  const _Heading('Words in order'),
-                  HeavyGlassPanel(
-                    child: _items.isEmpty
-                        ? const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-                            child: Text('Tap words in your library below to add them. Drag to change the order.',
-                                style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, height: 1.45)),
-                          )
-                        : ReorderableListView.builder(
-                            key: const ValueKey('routine-order'),
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            buildDefaultDragHandles: false,
-                            itemCount: _items.length,
-                            proxyDecorator: (child, _, __) => Material(type: MaterialType.transparency, child: child),
-                            onReorderItem: (from, to) {
-                              AppHaptics.selection();
-                              setState(() {
-                                final it = _items.removeAt(from);
-                                _items.insert(to, it);
-                              });
-                            },
-                            itemBuilder: (_, i) => _OrderRow(
-                              key: ValueKey('item-${_items[i].wordKey}'),
-                              index: i,
-                              item: _items[i],
-                              onLess: () => _step(i, -1),
-                              onMore: () => _step(i, 1),
-                              onRemove: () => setState(() => _items.removeAt(i)),
+                    const _Heading('Words in order'),
+                    _EditorCard(
+                      child: _items.isEmpty
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                              child: Text('Tap words in your library below to add them. Drag to change the order.',
+                                  style: TextStyle(color: _edMuted, fontSize: 14, height: 1.45)),
+                            )
+                          : ReorderableListView.builder(
+                              key: const ValueKey('routine-order'),
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              buildDefaultDragHandles: false,
+                              itemCount: _items.length,
+                              proxyDecorator: (child, _, __) => Material(
+                                color: Colors.white,
+                                elevation: 6,
+                                shadowColor: Colors.black.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(18),
+                                child: child,
+                              ),
+                              onReorderItem: (from, to) {
+                                AppHaptics.selection();
+                                setState(() {
+                                  final it = _items.removeAt(from);
+                                  _items.insert(to, it);
+                                });
+                              },
+                              itemBuilder: (_, i) => _OrderRow(
+                                key: ValueKey('item-${_items[i].wordKey}'),
+                                index: i,
+                                item: _items[i],
+                                last: i == _items.length - 1,
+                                onLess: () => _step(i, -1),
+                                onMore: () => _step(i, 1),
+                                onRemove: () => setState(() => _items.removeAt(i)),
+                              ),
+                            ),
+                    ),
+                    const _Heading('When'),
+                    _EditorCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: _pickTime,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                child: RoutineActionRow(
+                                  mark: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.6 1.8"/>',
+                                  title: Routine.formatMinute(_minute),
+                                  sub: 'Time of day',
+                                ),
+                              ),
                             ),
                           ),
-                  ),
-                  const _Heading('When'),
-                  HeavyGlassPanel(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        NestedDarkWrap(
-                          onTap: _pickTime,
-                          child: RoutineActionRow(
-                            mark: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.6 1.8"/>',
-                            title: Routine.formatMinute(_minute),
-                            sub: 'Time of day',
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(0, 14, 0, 14),
+                            child: Row(
+                              children: [
+                                for (var d = 1; d <= 7; d++) ...[
+                                  if (d > 1) const SizedBox(width: 6),
+                                  Expanded(
+                                    child: RoutineChip(
+                                      label: Routine.dayShort[d - 1],
+                                      selected: _days.contains(d),
+                                      compact: true,
+                                      onTap: () =>
+                                          setState(() => _days.contains(d) ? _days.remove(d) : _days.add(d)),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(2, 2, 2, 12),
-                          child: Wrap(
-                            spacing: 6,
-                            runSpacing: 8,
-                            children: [
-                              for (var d = 1; d <= 7; d++)
-                                RoutineChip(
-                                  label: Routine.dayShort[d - 1],
-                                  selected: _days.contains(d),
-                                  onTap: () => setState(() => _days.contains(d) ? _days.remove(d) : _days.add(d)),
+                          Container(
+                            padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+                            decoration: BoxDecoration(
+                              color: _edCanvas,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Row(
+                              children: [
+                                const RoutineIconBox(mark: NwsbMarks.bell),
+                                const SizedBox(width: 12),
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Reminder',
+                                          style: TextStyle(
+                                              color: _edInk, fontSize: 14.5, fontWeight: FontWeight.w700)),
+                                      SizedBox(height: 2),
+                                      Text('A notification at this time on these days',
+                                          style: TextStyle(color: _edMuted, fontSize: 12, height: 1.35)),
+                                    ],
+                                  ),
                                 ),
-                            ],
-                          ),
-                        ),
-                        NestedDarkWrap(
-                          margin: EdgeInsets.zero,
-                          padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
-                          child: Row(
-                            children: [
-                              const RoutineIconBox(mark: NwsbMarks.bell),
-                              const SizedBox(width: 12),
-                              const Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Reminder',
-                                        style: TextStyle(
-                                            color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700)),
-                                    SizedBox(height: 2),
-                                    Text('A notification at this time on these days',
-                                        style: TextStyle(color: Color(0x73FFFFFF), fontSize: 11, height: 1.35)),
-                                  ],
+                                Switch.adaptive(
+                                  key: const ValueKey('routine-reminder'),
+                                  value: _reminder,
+                                  activeThumbColor: Colors.white,
+                                  activeTrackColor: _edInk,
+                                  inactiveThumbColor: Colors.white,
+                                  inactiveTrackColor: const Color(0xFFD9D9DE),
+                                  trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+                                  onChanged: (v) => setState(() => _reminder = v),
                                 ),
-                              ),
-                              Switch(
-                                key: const ValueKey('routine-reminder'),
-                                value: _reminder,
-                                activeThumbColor: Colors.black,
-                                activeTrackColor: Colors.white,
-                                inactiveThumbColor: const Color(0xB8FFFFFF),
-                                inactiveTrackColor: const Color(0x22FFFFFF),
-                                onChanged: (v) => setState(() => _reminder = v),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const _Heading('Your library'),
-                  HeavyGlassPanel(
-                    child: pool.isEmpty
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Padding(
-                                padding: EdgeInsets.fromLTRB(6, 6, 6, 12),
-                                child: Text(
-                                    'There are no words in your library yet. Get words in the Store and they appear here.',
-                                    style: TextStyle(color: Color(0x99FFFFFF), fontSize: 12.5, height: 1.45)),
-                              ),
-                              RoutinePill(
-                                label: 'Open the Store',
-                                outline: true,
-                                onTap: () => Navigator.of(context)
-                                    .push(MaterialPageRoute<void>(builder: (_) => const WordAtelierScreen())),
-                              ),
-                            ],
-                          )
-                        : Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final w in pool)
-                                RoutineChip(
-                                  key: ValueKey('pick-${w.key}'),
-                                  label: w.word,
-                                  selected: _has(w),
-                                  onTap: () => _toggle(w),
+                    const _Heading('Your library'),
+                    _EditorCard(
+                      child: pool.isEmpty
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Padding(
+                                  padding: EdgeInsets.fromLTRB(4, 4, 4, 14),
+                                  child: Text(
+                                      'There are no words in your library yet. Get words in the Store and they appear here.',
+                                      style: TextStyle(color: _edMuted, fontSize: 14, height: 1.45)),
                                 ),
-                            ],
-                          ),
-                  ),
-                  const SizedBox(height: 18),
-                  RoutinePill(
-                    key: const ValueKey('routine-save'),
-                    label: _editing ? 'Save changes' : 'Save routine',
-                    big: true,
-                    onTap: _save,
-                  ),
-                  if (_editing) ...[
-                    const SizedBox(height: 10),
-                    RoutinePill(label: 'Delete routine', outline: true, big: true, onTap: _delete),
+                                RoutinePill(
+                                  label: 'Open the Store',
+                                  outline: true,
+                                  onTap: () => Navigator.of(context)
+                                      .push(MaterialPageRoute<void>(builder: (_) => const WordAtelierScreen())),
+                                ),
+                              ],
+                            )
+                          : Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final w in pool)
+                                  RoutineChip(
+                                    key: ValueKey('pick-${w.key}'),
+                                    label: w.word,
+                                    selected: _has(w),
+                                    onTap: () => _toggle(w),
+                                  ),
+                              ],
+                            ),
+                    ),
+                    const SizedBox(height: 22),
+                    RoutinePill(
+                      key: const ValueKey('routine-save'),
+                      label: _editing ? 'Save changes' : 'Save routine',
+                      big: true,
+                      onTap: _save,
+                    ),
+                    if (_editing) ...[
+                      const SizedBox(height: 10),
+                      RoutinePill(label: 'Delete routine', outline: true, big: true, onTap: _delete),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
 
 class _OrderRow extends StatelessWidget {
   const _OrderRow({
@@ -2369,51 +2416,62 @@ class _OrderRow extends StatelessWidget {
     required this.onLess,
     required this.onMore,
     required this.onRemove,
+    this.last = false,
   });
   final int index;
   final RoutineItem item;
   final VoidCallback onLess;
   final VoidCallback onMore;
   final VoidCallback onRemove;
+  final bool last;
 
   @override
-  Widget build(BuildContext context) => NestedDarkWrap(
-        padding: const EdgeInsets.fromLTRB(6, 8, 8, 8),
-        child: Row(
-          children: [
-            ReorderableDragStartListener(
-              index: index,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                child: IconlyIcon(Icons.drag_indicator_rounded, color: Color(0x99FFFFFF), size: 20),
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: last ? 0 : 8),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(2, 8, 6, 8),
+          decoration: BoxDecoration(
+            color: _edCanvas,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            children: [
+              ReorderableDragStartListener(
+                index: index,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                  child: IconlyIcon(Icons.drag_indicator_rounded, color: Color(0xFFAEAEB2), size: 20),
+                ),
               ),
-            ),
-            SizedBox(
-              width: 22,
-              child: Text('${index + 1}',
-                  style: const TextStyle(color: Color(0x73FFFFFF), fontSize: 12, fontWeight: FontWeight.w800)),
-            ),
-            Expanded(
-              child: Text(item.word,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
-            ),
-            RoutineRoundButton(icon: Icons.remove_rounded, size: 30, onTap: onLess),
-            SizedBox(
-              width: 50,
-              child: Text('${item.minutes} min',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-            ),
-            RoutineRoundButton(icon: Icons.add_rounded, size: 30, onTap: onMore),
-            const SizedBox(width: 6),
-            Semantics(
-              button: true,
-              label: 'Remove ${item.word}',
-              child: RoutineRoundButton(icon: Icons.close_rounded, size: 30, onTap: onRemove),
-            ),
-          ],
+              SizedBox(
+                width: 18,
+                child: Text('${index + 1}',
+                    style: const TextStyle(color: _edMuted, fontSize: 12.5, fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(item.word,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: _edInk, fontSize: 14.5, fontWeight: FontWeight.w700, letterSpacing: 0.2)),
+              ),
+              RoutineRoundButton(icon: Icons.remove_rounded, size: 30, onTap: onLess),
+              SizedBox(
+                width: 48,
+                child: Text('${item.minutes} min',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: _edInk, fontSize: 12.5, fontWeight: FontWeight.w700)),
+              ),
+              RoutineRoundButton(icon: Icons.add_rounded, size: 30, onTap: onMore),
+              const SizedBox(width: 6),
+              Semantics(
+                button: true,
+                label: 'Remove ${item.word}',
+                child: RoutineRoundButton(icon: Icons.close_rounded, size: 30, subtle: true, onTap: onRemove),
+              ),
+            ],
+          ),
         ),
       );
 }
@@ -2423,14 +2481,138 @@ class _Heading extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
+        padding: const EdgeInsets.fromLTRB(4, 24, 4, 12),
         child: Text(text,
-            style:
-                const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+            style: const TextStyle(color: _edInk, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
       );
 }
 
-// ─── Shared pieces (same shapes as the Player's pages) ──────────────────────
+// ─── Editor light editorial pieces ─────────────────────────────────────────
+
+const _edCanvas = Color(0xFFF7F7F7);
+const _edInk = Color(0xFF111111);
+const _edMuted = Color(0xFF6E6E73);
+const _edSoft = Color(0xFFF2F2F5);
+
+List<BoxShadow> get _edCardShadow => [
+      BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, 6)),
+    ];
+
+/// Pure-white rounded card with a soft diffused shadow.
+class _EditorCard extends StatelessWidget {
+  const _EditorCard({required this.child, this.radius = 28, this.padding = const EdgeInsets.all(14)});
+  final Widget child;
+  final double radius;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: _edCardShadow,
+        ),
+        child: child,
+      );
+}
+
+class _EditorCircleButton extends StatelessWidget {
+  const _EditorCircleButton({super.key, required this.icon, required this.tooltip, required this.onTap});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: tooltip,
+        child: Tooltip(
+          message: tooltip,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 12, offset: const Offset(0, 4)),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onTap,
+                child: Center(child: IconlyIcon(icon, size: 20, color: _edInk)),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _EditorTopBar extends StatelessWidget {
+  const _EditorTopBar({required this.title, required this.onSave, this.onDelete});
+  final String title;
+  final VoidCallback onSave;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+        child: Row(
+          children: [
+            _EditorCircleButton(
+              icon: Icons.chevron_left_rounded,
+              tooltip: 'Back',
+              onTap: () => Navigator.of(context).maybePop(),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      color: _edInk, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+            ),
+            if (onDelete != null) ...[
+              _EditorCircleButton(
+                key: const ValueKey('routine-editor-delete'),
+                icon: Icons.delete_outline_rounded,
+                tooltip: 'Delete routine',
+                onTap: onDelete!,
+              ),
+              const SizedBox(width: 8),
+            ],
+            Material(
+              color: _edInk,
+              shape: const StadiumBorder(),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: () {
+                  AppHaptics.selection();
+                  onSave();
+                },
+                child: const SizedBox(
+                  height: 40,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 18),
+                    child: Center(
+                      child: Text('Save',
+                          style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+// ─── Shared pieces ──────────────────────────────────────────────────────────
 
 class RoutinePageHeader extends StatelessWidget {
   const RoutinePageHeader({super.key, required this.title, this.trailing});
@@ -2479,15 +2661,17 @@ class RoutineIconBox extends StatelessWidget {
   final String mark;
   @override
   Widget build(BuildContext context) => Container(
-        width: 38,
-        height: 38,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
-          color: const Color(0xFF0A0A12),
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0x38FFFFFF)),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(13),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8, offset: const Offset(0, 2)),
+          ],
         ),
         alignment: Alignment.center,
-        child: NwsbIcon(mark, size: 18, color: Colors.white),
+        child: NwsbIcon(mark, size: 18, color: _edInk),
       );
 }
 
@@ -2500,39 +2684,42 @@ class RoutineActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          RoutineIconBox(mark: mark),
           Container(
-              width: 1, height: 34, margin: const EdgeInsets.symmetric(horizontal: 12), color: const Color(0x33FFFFFF)),
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(color: _edSoft, shape: BoxShape.circle),
+            alignment: Alignment.center,
+            child: NwsbIcon(mark, size: 19, color: _edInk),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                Text(title, style: const TextStyle(color: _edInk, fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(sub, style: const TextStyle(color: Color(0x73FFFFFF), fontSize: 11, height: 1.35)),
+                Text(sub, style: const TextStyle(color: _edMuted, fontSize: 12, height: 1.35)),
               ],
             ),
           ),
           Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0x33FFFFFF)),
-              color: const Color(0x14FFFFFF),
-            ),
+            width: 32,
+            height: 32,
+            decoration: const BoxDecoration(shape: BoxShape.circle, color: _edSoft),
             alignment: Alignment.center,
-            child: const IconlyIcon(Icons.chevron_right_rounded, size: 18, color: Colors.white70),
+            child: const IconlyIcon(Icons.chevron_right_rounded, size: 18, color: _edInk),
           ),
         ],
       );
 }
 
 class RoutineChip extends StatelessWidget {
-  const RoutineChip({super.key, required this.label, required this.selected, required this.onTap});
+  const RoutineChip(
+      {super.key, required this.label, required this.selected, required this.onTap, this.compact = false});
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -2542,18 +2729,22 @@ class RoutineChip extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            alignment: compact ? Alignment.center : null,
+            padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 15, vertical: compact ? 11 : 10),
             decoration: BoxDecoration(
-              color: selected ? Colors.white : const Color(0x1AFFFFFF),
+              color: selected ? _edInk : _edSoft,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: selected ? Colors.white : const Color(0x33FFFFFF)),
             ),
-            child: Text(label,
-                style: TextStyle(
-                  color: selected ? const Color(0xFF0A0A12) : Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                )),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: selected ? Colors.white : _edInk,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  )),
+            ),
           ),
         ),
       );
@@ -2570,33 +2761,41 @@ class RoutinePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = outline ? Colors.white : const Color(0xFF0A0A12);
-    return Material(
-      color: outline ? Colors.transparent : Colors.white,
-      shape: StadiumBorder(side: BorderSide(color: outline ? const Color(0x55FFFFFF) : Colors.white)),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: () {
-          AppHaptics.selection();
-          onTap();
-        },
-        child: SizedBox(
-          height: big ? 52 : 40,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null) ...[IconlyIcon(icon, size: 20, color: fg), const SizedBox(width: 4)],
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: fg, fontSize: big ? 15 : 13, fontWeight: FontWeight.w800)),
+    final fg = outline ? _edInk : Colors.white;
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: outline
+            ? null
+            : [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 6))],
+      ),
+      child: Material(
+        color: outline ? Colors.white : _edInk,
+        shape: StadiumBorder(side: BorderSide(color: outline ? const Color(0xFFE3E3E8) : _edInk)),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () {
+            AppHaptics.selection();
+            onTap();
+          },
+          child: SizedBox(
+            height: big ? 54 : 42,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[IconlyIcon(icon, size: 20, color: fg), const SizedBox(width: 4)],
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: fg, fontSize: big ? 15.5 : 13.5, fontWeight: FontWeight.w700)),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -2605,19 +2804,24 @@ class RoutinePill extends StatelessWidget {
 }
 
 class RoutineRoundButton extends StatelessWidget {
-  const RoutineRoundButton({super.key, required this.icon, required this.onTap, this.size = 40});
+  const RoutineRoundButton({super.key, required this.icon, required this.onTap, this.size = 40, this.subtle = false});
   final IconData icon;
   final VoidCallback onTap;
   final double size;
+  final bool subtle;
 
   @override
   Widget build(BuildContext context) => Material(
-        color: const Color(0x14FFFFFF),
-        shape: const CircleBorder(side: BorderSide(color: Color(0x33FFFFFF))),
+        color: subtle ? Colors.transparent : Colors.white,
+        shape: CircleBorder(side: BorderSide(color: subtle ? Colors.transparent : const Color(0xFFE6E6EA))),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: SizedBox(width: size, height: size, child: IconlyIcon(icon, color: Colors.white, size: size * .5)),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: IconlyIcon(icon, color: subtle ? _edMuted : _edInk, size: size * .52),
+          ),
         ),
       );
 }
