@@ -477,7 +477,7 @@ class NotesStore extends ChangeNotifier {
           mood: NoteMood.forest,
           favorite: true,
           images: const [
-            'assets/notes/notes_dusk_horizon.jpg',
+            'assets/notes/notes_sepia_walk.jpg',
             'assets/notes/notes_mist_glass.jpg',
             'assets/notes/notes_prism_glow.jpg',
           ],

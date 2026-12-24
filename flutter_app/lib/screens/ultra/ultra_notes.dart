@@ -372,11 +372,11 @@ class _LensHeart extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: const SweepGradient(
                 colors: [
-                  Color(0xCCFFFFFF),
-                  Color(0x55FFFFFF),
-                  Color(0xAAE8D9C4),
-                  Color(0x66FFFFFF),
-                  Color(0xCCFFFFFF),
+                  Color(0xB3FFFFFF),
+                  Color(0x40FFFFFF),
+                  Color(0x80E8D9C4),
+                  Color(0x4DFFFFFF),
+                  Color(0xB3FFFFFF),
                 ],
               ),
               boxShadow: [
@@ -386,7 +386,7 @@ class _LensHeart extends StatelessWidget {
                     offset: const Offset(0, 3)),
               ],
             ),
-            padding: EdgeInsets.all(size * 0.075),
+            padding: EdgeInsets.all(size * 0.045),
             child: Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -397,14 +397,12 @@ class _LensHeart extends StatelessWidget {
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
                   child: Container(
-                    color: Colors.white.withValues(alpha: 0.10),
+                    color: Colors.white.withValues(alpha: 0.04),
                     alignment: Alignment.center,
                     child: Icon(
-                      favorite
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      size: size * 0.38,
-                      color: Colors.white,
+                      Icons.favorite_border_rounded,
+                      size: size * 0.40,
+                      color: Colors.white.withValues(alpha: 0.95),
                     ),
                   ),
                 ),
@@ -529,6 +527,37 @@ class _OpenRingPainter extends CustomPainter {
       oldDelegate.color != color;
 }
 
+/// Thin outline paper-plane used on the white quick-capture pill.
+class _PlanePainter extends CustomPainter {
+  const _PlanePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    final path = Path()
+      ..moveTo(w * 0.06, h * 0.50)
+      ..lineTo(w * 0.94, h * 0.10)
+      ..lineTo(w * 0.66, h * 0.90)
+      ..lineTo(w * 0.50, h * 0.60)
+      ..close()
+      ..moveTo(w * 0.50, h * 0.60)
+      ..lineTo(w * 0.94, h * 0.10);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlanePainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
 /// Title with the second word medium-weighted and the rest on the next line
 /// ("New **plan**" / "schedule"), like the reference cards.
 class _AccentTitle extends StatelessWidget {
@@ -641,8 +670,8 @@ class _GlassFolderGraphic extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            const Color(0xFFD9E6CF).withValues(alpha: 0.46),
-                            const Color(0xFFB9CFAE).withValues(alpha: 0.28),
+                            const Color(0xFFE3EDDA).withValues(alpha: 0.34),
+                            const Color(0xFFC6D9BB).withValues(alpha: 0.18),
                           ],
                         ),
                         border: Border.all(
@@ -746,13 +775,9 @@ class _QuickCaptureBar extends StatelessWidget {
                 width: compact ? 36 : 42,
                 height: compact ? 36 : 42,
                 child: Center(
-                  child: Transform.rotate(
-                    angle: -0.35,
-                    child: Icon(
-                      Icons.send_outlined,
-                      size: compact ? 22 : 27,
-                      color: const Color(0xFF1F5A55),
-                    ),
+                  child: CustomPaint(
+                    size: Size.square(compact ? 22 : 27),
+                    painter: const _PlanePainter(Color(0xFF2C6272)),
                   ),
                 ),
               ),
@@ -908,7 +933,13 @@ class _BentoImageCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              _NotePhoto(cover, alignment: const Alignment(0, 0.55)),
+              cover == _kImgSepiaWalk
+                  ? Transform.scale(
+                      scale: 1.9,
+                      alignment: const Alignment(-0.55, 0.30),
+                      child: _NotePhoto(cover),
+                    )
+                  : _NotePhoto(cover, alignment: const Alignment(0, 0.55)),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -1085,7 +1116,7 @@ class _WideAtmosphericNoteCard extends StatelessWidget {
         key: ValueKey('wide-note-${note.id}'),
         onTap: onTap,
         child: Container(
-          constraints: BoxConstraints(minHeight: minHeight),
+          height: minHeight,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(40),
             border: Border.all(
@@ -1101,73 +1132,72 @@ class _WideAtmosphericNoteCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(39),
             child: Stack(
               children: [
+                // Luminous icy sky-blue atmosphere: deep steel blue at the
+                // left, pale icy blue-white toward the right.
                 const Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFF5E8DA8),
-                          Color(0xFF7BA3BC),
-                          Color(0xFFA9C6D8)
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: Opacity(
-                    opacity: 0.55,
-                    child: ImageFiltered(
-                      imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                      child: const _NotePhoto(_kImgMist),
-                    ),
-                  ),
-                ),
-                Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
                         colors: [
-                          const Color(0xFF4F84A4).withValues(alpha: 0.55),
-                          const Color(0xFFB9D3E4).withValues(alpha: 0.25),
+                          Color(0xFF3D6E8C),
+                          Color(0xFF6C95BA),
+                          Color(0xFFA9C7DE),
+                          Color(0xFFB8D2E8),
                         ],
+                        stops: [0.0, 0.35, 0.75, 1.0],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: 0.30,
+                    child: ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: const _NotePhoto(_kImgMist),
+                    ),
+                  ),
+                ),
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x1AFFFFFF), Color(0x00FFFFFF)],
                       ),
                     ),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 22, 16, 20),
-                  child: Column(
+                  padding: const EdgeInsets.fromLTRB(24, 20, 16, 20),
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                              child: _AccentTitle(note.title,
-                                  size: 28, maxLines: 2)),
-                          const SizedBox(width: 8),
-                          _ThinHeartCircle(
-                            favorite: note.favorite,
-                            onTap: onToggleFavorite,
-                            size: 52,
-                            fill: 0.14,
-                          ),
-                        ],
+                      Expanded(
+                          child:
+                              _AccentTitle(note.title, size: 28, maxLines: 2)),
+                      const SizedBox(width: 8),
+                      _ThinHeartCircle(
+                        favorite: note.favorite,
+                        onTap: onToggleFavorite,
+                        size: 52,
+                        fill: 0.14,
                       ),
-                      if (overlay != null) ...[
-                        const SizedBox(height: 6),
-                        overlay!,
-                      ] else
-                        const SizedBox(height: 10),
                     ],
                   ),
                 ),
+                // Floating + and mic sit directly ON the card, overlapping
+                // the right end of the title, like the reference.
+                if (overlay != null)
+                  Positioned.fill(
+                    child: Align(
+                      alignment: const Alignment(-0.02, 0.30),
+                      child: overlay!,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -2784,16 +2814,43 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
                                         child: Stack(
                                           fit: StackFit.expand,
                                           children: [
-                                            _NotePhoto(rightImg),
+                                            ColorFiltered(
+                                              colorFilter:
+                                                  const ColorFilter.matrix([
+                                                1.25, 0, 0, 0, 28, //
+                                                0, 1.25, 0, 0, 28, //
+                                                0, 0, 1.25, 0, 34, //
+                                                0, 0, 0, 1, 0,
+                                              ]),
+                                              child: _NotePhoto(rightImg),
+                                            ),
+                                            // Lift the dark prism photo into
+                                            // the reference's luminous
+                                            // holographic blue / pink look.
+                                            const DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  begin: Alignment.topRight,
+                                                  end: Alignment.bottomLeft,
+                                                  colors: [
+                                                    Color(0x8C7FA8F0),
+                                                    Color(0x59C9B8FF),
+                                                    Color(0x40FF9AD5),
+                                                    Color(0x1AFFFFFF),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
                                             const DecoratedBox(
                                               decoration: BoxDecoration(
                                                 gradient: LinearGradient(
                                                   begin: Alignment.topCenter,
                                                   end: Alignment.bottomCenter,
-                                                  stops: [0.55, 1.0],
+                                                  stops: [0.42, 0.78, 1.0],
                                                   colors: [
                                                     Colors.transparent,
-                                                    Color(0xD9FFFFFF)
+                                                    Color(0x99F4F6FB),
+                                                    Color(0xF2FFFFFF)
                                                   ],
                                                 ),
                                               ),
@@ -3013,6 +3070,7 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
   late int _alignIdx;
   late int _weightIdx;
   late String _wordTag;
+  final FocusNode _titleFocus = FocusNode();
 
   static const _fontSizes = [14.0, 16.0, 18.0, 20.0];
 
@@ -3034,6 +3092,7 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
   void dispose() {
     _titleCtrl.dispose();
     _bodyCtrl.dispose();
+    _titleFocus.dispose();
     super.dispose();
   }
 
@@ -3175,9 +3234,9 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
                             ? null
                             : ImageFiltered(
                                 imageFilter:
-                                    ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+                                    ImageFilter.blur(sigmaX: 9, sigmaY: 9),
                                 child: Opacity(
-                                  opacity: 0.28,
+                                  opacity: 0.42,
                                   child: Text(
                                     ghost,
                                     maxLines: 2,
@@ -3212,19 +3271,38 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      TextField(
-                        key: const ValueKey('editor-title-input'),
-                        controller: _titleCtrl,
-                        style: _outfit(24,
-                            weight: FontWeight.w300,
-                            color: Colors.white.withValues(alpha: 0.92)),
-                        decoration: InputDecoration(
-                          hintText: 'Note title...',
-                          hintStyle: _outfit(24,
+                      // Title reads as a soft blurred line until tapped, like
+                      // the reference; it sharpens while being edited.
+                      ListenableBuilder(
+                        listenable: _titleFocus,
+                        builder: (context, child) => GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _titleFocus.requestFocus(),
+                          child: ImageFiltered(
+                            enabled: !_titleFocus.hasFocus,
+                            imageFilter:
+                                ImageFilter.blur(sigmaX: 3.2, sigmaY: 3.2),
+                            child: Opacity(
+                              opacity: _titleFocus.hasFocus ? 1 : 0.55,
+                              child: child,
+                            ),
+                          ),
+                        ),
+                        child: TextField(
+                          key: const ValueKey('editor-title-input'),
+                          controller: _titleCtrl,
+                          focusNode: _titleFocus,
+                          style: _outfit(24,
                               weight: FontWeight.w300,
-                              color: Colors.white.withValues(alpha: 0.30)),
-                          border: InputBorder.none,
-                          isDense: true,
+                              color: Colors.white.withValues(alpha: 0.92)),
+                          decoration: InputDecoration(
+                            hintText: 'Note title...',
+                            hintStyle: _outfit(24,
+                                weight: FontWeight.w300,
+                                color: Colors.white.withValues(alpha: 0.30)),
+                            border: InputBorder.none,
+                            isDense: true,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -3330,15 +3408,15 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
                                   height: 18,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Colors.white,
-                                    border:
-                                        Border.all(color: _mood.mid, width: 0),
+                                    border: Border.all(
+                                        color: Colors.white, width: 2.4),
                                   ),
-                                  padding: const EdgeInsets.all(3),
+                                  padding: const EdgeInsets.all(2.6),
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: _mood.mid),
+                                        color:
+                                            _mood.mid.withValues(alpha: 0.55)),
                                   ),
                                 ),
                               ),
