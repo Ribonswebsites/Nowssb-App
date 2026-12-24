@@ -33,6 +33,7 @@ import '../../features/earn/earnings_screen.dart';
 import 'ultra_art.dart';
 import 'ultra_kit.dart';
 import '../../widgets/nowssb_logo.dart';
+import 'ultra_quotes.dart';
 import 'ultra_streak.dart';
 import 'ultra_tabs.dart';
 
@@ -228,6 +229,8 @@ class _UltraHomeState extends State<UltraHome> {
                 ),
                 USectionHead('Your streak', onSeeAll: () => _push(const UltraStreakPage())),
                 UltraStreakCard(onTap: () => _push(const UltraStreakPage())),
+                USectionHead('Quotes', seeAll: 'See all', onSeeAll: () => _push(const UltraQuotesPage())),
+                const UltraQuotesCard(),
                 USectionHead('Featured', onSeeAll: () => _go(2)),
                 SizedBox(
                   key: const ValueKey('ultra-featured'),
