@@ -1,10 +1,9 @@
 /// My Notes — Home section + full Notes page, Note detail canvas, and
-/// Focused editor for NowssB, built to match the atmospheric liquid-glass
-/// design of DZklZy7jMqF for both iOS and Android.
+/// Focused editor for NowssB, matched to the atmospheric liquid-glass
+/// design of DZklZy7jMqF (slide 4, three phones) for both iOS and Android.
 library;
 
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -32,10 +31,9 @@ TextStyle _outfit(
       letterSpacing: spacing,
     );
 
-const _kObsidian = Color(0xFF060606);
+const _kObsidian = Color(0xFF050705);
 const _kSageAccent = Color(0xFF6B8F5F);
-const _kSkyAccent = Color(0xFF608AD4);
-
+const _kHeaderInk = Color(0xFFD3E1E6);
 const _kNowssbWordTags = <String>[
   'Ananda',
   'Prana',
@@ -48,32 +46,139 @@ const _kNowssbWordTags = <String>[
   'Ojas',
 ];
 
+const _kImgSepiaWalk = 'assets/notes/notes_sepia_walk.jpg';
+const _kImgCreamPortrait = 'assets/notes/notes_cream_portrait.jpg';
+const _kImgWarmLean = 'assets/notes/notes_warm_lean.jpg';
+const _kImgMist = 'assets/notes/notes_mist_glass.jpg';
+const _kImgPrism = 'assets/notes/notes_prism_glow.jpg';
+
 // ── Shared Visual Primitives ────────────────────────────────────────────────
 
 /// Renders either a bundled asset image or a user-picked local file image.
 class _NotePhoto extends StatelessWidget {
-  const _NotePhoto(this.path, {this.fit = BoxFit.cover});
+  const _NotePhoto(this.path,
+      {this.fit = BoxFit.cover,
+      this.blur = 0,
+      this.alignment = Alignment.center});
   final String path;
   final BoxFit fit;
+  final double blur;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
-    if (path.startsWith('assets/')) {
-      return Image.asset(
-        path,
-        fit: fit,
-        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A2A1E)),
+    Widget err(BuildContext _, Object __, StackTrace? ___) =>
+        const ColoredBox(color: Color(0xFF1A2A1E));
+    Widget img = path.startsWith('assets/')
+        ? Image.asset(path, fit: fit, alignment: alignment, errorBuilder: err)
+        : Image.file(File(path),
+            fit: fit, alignment: alignment, errorBuilder: err);
+    if (blur > 0) {
+      img = ImageFiltered(
+        imageFilter: ImageFilter.blur(
+            sigmaX: blur, sigmaY: blur, tileMode: TileMode.clamp),
+        child: img,
       );
     }
-    return Image.file(
-      File(path),
-      fit: fit,
-      errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A2A1E)),
-    );
+    return img;
   }
 }
 
-/// Real frosted liquid-glass surface with backdrop blur and specular rim.
+/// Atmospheric backdrop: vertical colour wash + soft dreamy bokeh light blobs.
+class _Atmosphere extends StatelessWidget {
+  const _Atmosphere(
+      {required this.stops, required this.colors, this.bokeh = const []});
+  final List<double> stops;
+  final List<Color> colors;
+  final List<_Bokeh> bokeh;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: stops,
+                colors: colors,
+              ),
+            ),
+          ),
+          CustomPaint(painter: _BokehPainter(bokeh)),
+        ],
+      );
+}
+
+class _Bokeh {
+  const _Bokeh(this.x, this.y, this.r, this.color, [this.aspect = 1]);
+  final double x;
+  final double y;
+  final double r;
+  final Color color;
+  final double aspect;
+}
+
+class _BokehPainter extends CustomPainter {
+  const _BokehPainter(this.blobs);
+  final List<_Bokeh> blobs;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final b in blobs) {
+      final c = Offset(size.width * b.x, size.height * b.y);
+      final radius = size.width * b.r;
+      final rect = Rect.fromCenter(
+          center: c, width: radius * 2 * b.aspect, height: radius * 2);
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [b.color, b.color.withValues(alpha: 0)],
+        ).createShader(rect)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
+      canvas.drawOval(rect, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BokehPainter oldDelegate) =>
+      oldDelegate.blobs != blobs;
+}
+
+const _kHubStops = [
+  0.0,
+  0.12,
+  0.24,
+  0.34,
+  0.46,
+  0.60,
+  0.72,
+  0.80,
+  0.88,
+  0.95,
+  1.0
+];
+const _kHubColors = [
+  Color(0xFF5F808F),
+  Color(0xFF5C7D8A),
+  Color(0xFF597E80),
+  Color(0xFF557A6A),
+  Color(0xFF567A50),
+  Color(0xFF527646),
+  Color(0xFF4A6C3E),
+  Color(0xFF34532C),
+  Color(0xFF1C331A),
+  Color(0xFF0E1C0E),
+  Color(0xFF0A110C),
+];
+const _kHubBokeh = [
+  _Bokeh(0.22, 0.06, 0.42, Color(0x26DDF1F5), 1.5),
+  _Bokeh(0.88, 0.26, 0.36, Color(0x1FE9F4CF), 1.1),
+  _Bokeh(0.08, 0.55, 0.34, Color(0x1FE4F2B4), 1.0),
+  _Bokeh(0.86, 0.76, 0.36, Color(0x26D2EE9C), 1.2),
+];
+
+/// Frosted liquid-glass surface with backdrop blur and a soft rim.
 class _GlassBox extends StatelessWidget {
   const _GlassBox({
     required this.child,
@@ -82,6 +187,7 @@ class _GlassBox extends StatelessWidget {
     this.tint = const Color(0x28FFFFFF),
     this.borderColor = const Color(0x38FFFFFF),
     this.blur = 18,
+    this.gradient,
   });
 
   final Widget child;
@@ -90,6 +196,7 @@ class _GlassBox extends StatelessWidget {
   final Color tint;
   final Color borderColor;
   final double blur;
+  final Gradient? gradient;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -99,18 +206,10 @@ class _GlassBox extends StatelessWidget {
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              color: tint,
+              color: gradient == null ? tint : null,
+              gradient: gradient,
               borderRadius: BorderRadius.circular(radius),
               border: Border.all(color: borderColor, width: 1),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  tint.withValues(alpha: (tint.a + 0.08).clamp(0.0, 1.0)),
-                  tint,
-                  tint.withValues(alpha: (tint.a * 0.65).clamp(0.0, 1.0)),
-                ],
-              ),
             ),
             child: child,
           ),
@@ -118,7 +217,7 @@ class _GlassBox extends StatelessWidget {
       );
 }
 
-/// Frosted circular icon button (back, grid, heart, mic).
+/// Frosted circular icon button.
 class _GlassCircleButton extends StatelessWidget {
   const _GlassCircleButton({
     super.key,
@@ -129,6 +228,8 @@ class _GlassCircleButton extends StatelessWidget {
     this.filledWhite = false,
     this.iconColor,
     this.tooltip,
+    this.tint = const Color(0x24FFFFFF),
+    this.borderColor = const Color(0x33FFFFFF),
   });
 
   final IconData icon;
@@ -138,6 +239,8 @@ class _GlassCircleButton extends StatelessWidget {
   final bool filledWhite;
   final Color? iconColor;
   final String? tooltip;
+  final Color tint;
+  final Color borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -156,46 +259,101 @@ class _GlassCircleButton extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.22),
-                    blurRadius: 16,
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 18,
                     offset: const Offset(0, 6),
                   ),
                 ],
               ),
               alignment: Alignment.center,
-              child: Icon(icon, size: iconSize, color: iconColor ?? const Color(0xFF10201A)),
+              child: Icon(icon,
+                  size: iconSize, color: iconColor ?? const Color(0xFF1D3A3A)),
             )
-          : _GlassBox(
-              radius: size / 2,
-              blur: 16,
-              tint: const Color(0x28FFFFFF),
-              borderColor: const Color(0x40FFFFFF),
-              child: SizedBox(
-                width: size,
-                height: size,
-                child: Icon(icon, size: iconSize, color: iconColor ?? Colors.white),
+          : ClipOval(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: tint,
+                    border: Border.all(color: borderColor, width: 1),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(icon,
+                      size: iconSize,
+                      color: iconColor ?? Colors.white.withValues(alpha: 0.92)),
+                ),
               ),
             ),
     );
     if (tooltip == null) return child;
-    return Semantics(button: true, label: tooltip, child: Tooltip(message: tooltip!, child: child));
+    return Semantics(
+        button: true,
+        label: tooltip,
+        child: Tooltip(message: tooltip!, child: child));
   }
 }
 
-/// Signature liquid-glass refractive lens heart button from Phone 1's photo cards.
-class _LiquidGlassHeartLens extends StatelessWidget {
-  const _LiquidGlassHeartLens({
-    super.key,
-    required this.favorite,
-    required this.onTap,
-    this.size = 44,
-    this.refractive = true,
-  });
-
+/// Thin outlined heart circle (plan card, folder card, blue card).
+class _ThinHeartCircle extends StatelessWidget {
+  const _ThinHeartCircle(
+      {required this.favorite,
+      required this.onTap,
+      this.size = 50,
+      this.fill = 0.10});
   final bool favorite;
   final VoidCallback onTap;
   final double size;
-  final bool refractive;
+  final double fill;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Semantics(
+          button: true,
+          label: favorite ? 'Remove from favorites' : 'Add to favorites',
+          child: ClipOval(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: fill),
+                  border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.34), width: 1),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  favorite
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  size: size * 0.40,
+                  color: favorite
+                      ? const Color(0xFFFFF1F3)
+                      : Colors.white.withValues(alpha: 0.92),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Double-ring refractive glass heart lens on the Image Notes photo card.
+class _LensHeart extends StatelessWidget {
+  const _LensHeart(
+      {required this.favorite, required this.onTap, this.size = 52});
+  final bool favorite;
+  final VoidCallback onTap;
+  final double size;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -212,51 +370,42 @@ class _LiquidGlassHeartLens extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: refractive
-                  ? const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0x99FFFFFF),
-                        Color(0x26FFFFFF),
-                        Color(0x66D7E5DE),
-                      ],
-                    )
-                  : null,
-              color: refractive ? null : const Color(0x2EFFFFFF),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: refractive ? 0.55 : 0.30),
-                width: refractive ? 1.4 : 1.0,
+              gradient: const SweepGradient(
+                colors: [
+                  Color(0xCCFFFFFF),
+                  Color(0x55FFFFFF),
+                  Color(0xAAE8D9C4),
+                  Color(0x66FFFFFF),
+                  Color(0xCCFFFFFF),
+                ],
               ),
-              boxShadow: refractive
-                  ? [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.22),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3)),
+              ],
             ),
-            child: ClipOval(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                child: Container(
-                  margin: EdgeInsets.all(refractive ? 3.5 : 0),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: refractive
-                        ? Colors.black.withValues(alpha: 0.14)
-                        : Colors.transparent,
-                    border: refractive
-                        ? Border.all(color: Colors.white.withValues(alpha: 0.35), width: 0.8)
-                        : null,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                    size: size * 0.42,
-                    color: favorite ? const Color(0xFFFF6B81) : Colors.white,
+            padding: EdgeInsets.all(size * 0.075),
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.55), width: 0.8),
+              ),
+              child: ClipOval(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                  child: Container(
+                    color: Colors.white.withValues(alpha: 0.10),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      favorite
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      size: size * 0.38,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -266,114 +415,158 @@ class _LiquidGlassHeartLens extends StatelessWidget {
       );
 }
 
-/// Interactive frosted checklist pill matching "Buy-food / GYM / Invest" on Phone 1.
+/// Frosted checklist pill ("Buy-food / GYM / Invest") with a thin ring.
 class _ChecklistGlassPill extends StatelessWidget {
   const _ChecklistGlassPill({
     super.key,
     required this.item,
     required this.onToggle,
     this.compact = false,
+    this.height,
   });
 
   final NoteChecklistItem item;
   final VoidCallback onToggle;
   final bool compact;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onToggle();
-        },
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 10 : 12,
-            vertical: compact ? 8 : 10,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            color: item.done
-                ? Colors.white.withValues(alpha: 0.22)
-                : Colors.white.withValues(alpha: 0.10),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: item.done ? 0.38 : 0.22),
-              width: 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: compact ? 16 : 18,
-                height: compact ? 16 : 18,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: item.done ? Colors.white : Colors.transparent,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: item.done ? 1 : 0.45),
-                    width: 1.4,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: item.done
-                    ? const Icon(Icons.check_rounded, size: 11, color: Color(0xFF1A2E1A))
-                    : null,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  item.text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _outfit(
-                    compact ? 12 : 13,
-                    weight: FontWeight.w400,
-                    color: Colors.white.withValues(alpha: item.done ? 0.65 : 0.94),
-                  ).copyWith(
-                    decoration: item.done ? TextDecoration.lineThrough : null,
-                    decorationColor: Colors.white70,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-}
-
-/// Renders a note title with the second word bolded (just like "New **plan** / schedule").
-class _AccentTitle extends StatelessWidget {
-  const _AccentTitle(this.title, {this.size = 21, this.maxLines = 2});
-  final String title;
-  final double size;
-  final int maxLines;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
+    final ring = compact ? 15.0 : 19.0;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onToggle();
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            height: height ?? (compact ? 36 : 44),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withValues(alpha: item.done ? 0.22 : 0.15),
+                  Colors.white.withValues(alpha: item.done ? 0.14 : 0.07),
+                ],
+              ),
+              border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.20), width: 1),
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: ring,
+                  height: ring,
+                  child: item.done
+                      ? Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(Icons.check_rounded,
+                              size: ring * 0.68,
+                              color: const Color(0xFF2E4A2C)),
+                        )
+                      : CustomPaint(
+                          painter: _OpenRingPainter(
+                              Colors.white.withValues(alpha: 0.70))),
+                ),
+                SizedBox(width: compact ? 8 : 11),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      item.text,
+                      maxLines: 1,
+                      style: _outfit(
+                        compact ? 12 : 15,
+                        weight: FontWeight.w400,
+                        color: Colors.white
+                            .withValues(alpha: item.done ? 0.62 : 0.92),
+                      ).copyWith(
+                        decoration:
+                            item.done ? TextDecoration.lineThrough : null,
+                        decorationColor: Colors.white70,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OpenRingPainter extends CustomPainter {
+  const _OpenRingPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3
+      ..strokeCap = StrokeCap.round;
+    final rect = Rect.fromLTWH(0.8, 0.8, size.width - 1.6, size.height - 1.6);
+    canvas.drawArc(rect, -1.05, 5.1, false, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _OpenRingPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+/// Title with the second word medium-weighted and the rest on the next line
+/// ("New **plan**" / "schedule"), like the reference cards.
+class _AccentTitle extends StatelessWidget {
+  const _AccentTitle(this.title,
+      {this.size = 26, this.maxLines = 2, this.color});
+  final String title;
+  final double size;
+  final int maxLines;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? Colors.white.withValues(alpha: 0.95);
     final parts = title.trim().split(RegExp(r'\s+'));
     if (parts.length < 2) {
       return Text(
         title,
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
-        style: _outfit(size, weight: FontWeight.w500, height: 1.15),
+        style: _outfit(size, weight: FontWeight.w400, height: 1.12, color: c),
       );
     }
     return Text.rich(
       TextSpan(
         children: [
           TextSpan(
-            text: '${parts[0]} ',
-            style: _outfit(size, weight: FontWeight.w300, height: 1.14),
-          ),
+              text: '${parts[0]} ',
+              style: _outfit(size,
+                  weight: FontWeight.w300, height: 1.12, color: c)),
           TextSpan(
-            text: parts[1],
-            style: _outfit(size, weight: FontWeight.w600, height: 1.14),
-          ),
+              text: parts[1],
+              style: _outfit(size,
+                  weight: FontWeight.w500, height: 1.12, color: c)),
           if (parts.length > 2)
             TextSpan(
               text: '\n${parts.skip(2).join(' ')}',
-              style: _outfit(size, weight: FontWeight.w300, height: 1.14),
+              style: _outfit(size,
+                  weight: FontWeight.w300, height: 1.12, color: c),
             ),
         ],
       ),
@@ -383,95 +576,116 @@ class _AccentTitle extends StatelessWidget {
   }
 }
 
-/// 3D frosted glass folder graphic with peeking photo cards (Phone 1 bottom-right).
+/// Fanned photo prints in a frosted glass folder pocket (reference bottom-right card).
 class _GlassFolderGraphic extends StatelessWidget {
-  const _GlassFolderGraphic({required this.images, this.height = 76});
+  const _GlassFolderGraphic({required this.images, this.height = 96});
   final List<String> images;
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    final imgA = images.isNotEmpty ? images.first : kNotesCuratedImages[1];
-    final imgB = images.length > 1 ? images[1] : kNotesCuratedImages[0];
+    final back = images.length > 1 ? images[1] : _kImgWarmLean;
+    final front = images.isNotEmpty ? images.first : _kImgCreamPortrait;
+    Widget print_(String path, double w, double h) => Container(
+          width: w,
+          height: h,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3EEE4),
+            borderRadius: BorderRadius.circular(7),
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3)),
+            ],
+          ),
+          child: ClipRRect(
+              borderRadius: BorderRadius.circular(5), child: _NotePhoto(path)),
+        );
     return SizedBox(
       height: height,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        clipBehavior: Clip.none,
-        children: [
-          // Back peeking photo (tilted left)
-          Positioned(
-            top: 2,
-            left: 10,
-            child: Transform.rotate(
-              angle: -0.14,
-              child: Container(
-                width: height * 0.68,
-                height: height * 0.72,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.75), width: 1.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.25),
-                      blurRadius: 8,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final w = c.maxWidth;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: w * 0.06,
+                top: height * 0.10,
+                child: Transform.rotate(
+                    angle: -0.20,
+                    child: print_(back, height * 0.78, height * 0.70)),
+              ),
+              Positioned(
+                left: w * 0.30,
+                top: 0,
+                child: Transform.rotate(
+                    angle: 0.10,
+                    child: print_(front, height * 0.80, height * 0.74)),
+              ),
+              // Frosted pocket with a softly curved top lip.
+              Positioned(
+                left: 0,
+                right: 0,
+                top: height * 0.40,
+                bottom: 0,
+                child: ClipPath(
+                  clipper: _PocketClipper(),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            const Color(0xFFD9E6CF).withValues(alpha: 0.46),
+                            const Color(0xFFB9CFAE).withValues(alpha: 0.28),
+                          ],
+                        ),
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.30),
+                            width: 1),
+                      ),
                     ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10.5),
-                  child: _NotePhoto(imgB),
+                  ),
                 ),
               ),
-            ),
-          ),
-          // Front peeking photo (tilted slightly right)
-          Positioned(
-            top: 0,
-            right: 12,
-            child: Transform.rotate(
-              angle: 0.08,
-              child: Container(
-                width: height * 0.74,
-                height: height * 0.76,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.6),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.25),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10.5),
-                  child: _NotePhoto(imgA),
-                ),
-              ),
-            ),
-          ),
-          // Frosted front folder pocket
-          Positioned(
-            left: 4,
-            right: 4,
-            bottom: 0,
-            height: height * 0.54,
-            child: const _GlassBox(
-              radius: 14,
-              blur: 14,
-              tint: Color(0x45DCE6D8),
-              borderColor: Color(0x55FFFFFF),
-              child: SizedBox.expand(),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-/// White quick-capture pill ("What would you like to record?" + send button).
+class _PocketClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size s) {
+    final r = s.height * 0.30;
+    return Path()
+      ..moveTo(0, r)
+      ..quadraticBezierTo(0, 0, r, 0)
+      ..lineTo(s.width * 0.55, 0)
+      ..quadraticBezierTo(s.width * 0.72, 0, s.width * 0.80, s.height * 0.16)
+      ..quadraticBezierTo(
+          s.width * 0.88, s.height * 0.30, s.width - r, s.height * 0.30)
+      ..quadraticBezierTo(
+          s.width, s.height * 0.30, s.width, s.height * 0.30 + r)
+      ..lineTo(s.width, s.height - r)
+      ..quadraticBezierTo(s.width, s.height, s.width - r, s.height)
+      ..lineTo(r, s.height)
+      ..quadraticBezierTo(0, s.height, 0, s.height - r)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+/// White quick-capture pill ("What would you like to record?" + paper-plane).
 class _QuickCaptureBar extends StatelessWidget {
   const _QuickCaptureBar({
     super.key,
@@ -486,14 +700,16 @@ class _QuickCaptureBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.fromLTRB(compact ? 16 : 20, compact ? 5 : 6, compact ? 6 : 7, compact ? 5 : 6),
+        height: compact ? 58 : 74,
+        padding:
+            EdgeInsets.fromLTRB(compact ? 20 : 28, 4, compact ? 14 : 22, 4),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(999),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.16),
-              blurRadius: 20,
+              color: const Color(0xFF0B2410).withValues(alpha: 0.14),
+              blurRadius: 22,
               offset: const Offset(0, 8),
             ),
           ],
@@ -506,13 +722,15 @@ class _QuickCaptureBar extends StatelessWidget {
                 controller: controller,
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => onSubmit(),
-                style: _outfit(compact ? 13.5 : 14.5, color: const Color(0xFF10201A)),
+                style: _outfit(compact ? 14 : 16.5,
+                    color: const Color(0xFF1B2A26)),
                 decoration: InputDecoration(
                   hintText: 'What would you like to record?',
-                  hintStyle: _outfit(compact ? 13.5 : 14.5, color: const Color(0xFF7B8782)),
+                  hintStyle: _outfit(compact ? 14 : 16,
+                      color: const Color(0xFF8A9692)),
                   border: InputBorder.none,
                   isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
                 ),
               ),
             ),
@@ -524,22 +742,435 @@ class _QuickCaptureBar extends StatelessWidget {
                 HapticFeedback.selectionClick();
                 onSubmit();
               },
-              child: Container(
-                width: compact ? 38 : 42,
-                height: compact ? 38 : 42,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF1F5F4),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.send_rounded,
-                  size: 18,
-                  color: Color(0xFF1C4740),
+              child: SizedBox(
+                width: compact ? 36 : 42,
+                height: compact ? 36 : 42,
+                child: Center(
+                  child: Transform.rotate(
+                    angle: -0.35,
+                    child: Icon(
+                      Icons.send_outlined,
+                      size: compact ? 22 : 27,
+                      color: const Color(0xFF1F5A55),
+                    ),
+                  ),
                 ),
               ),
             ),
           ],
+        ),
+      );
+}
+
+/// Four small dots (the reference's top-right layout button).
+class _FourDots extends StatelessWidget {
+  const _FourDots({this.color = Colors.white});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 11,
+        height: 11,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var r = 0; r < 2; r++)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (var k = 0; k < 2; k++)
+                    Container(
+                        width: 3.6,
+                        height: 3.6,
+                        decoration: BoxDecoration(
+                            color: color, shape: BoxShape.circle)),
+                ],
+              ),
+          ],
+        ),
+      );
+}
+
+// ── Bento Cards (shared by Home section and Full Notes Page) ────────────────
+
+class _BentoPlanCard extends StatelessWidget {
+  const _BentoPlanCard({
+    required this.note,
+    required this.onTap,
+    required this.onToggleFavorite,
+    required this.onToggleItem,
+    this.compact = false,
+  });
+
+  final NowssbNote note;
+  final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
+  final ValueChanged<String> onToggleItem;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = note.checklist.take(3).toList();
+    return GestureDetector(
+      key: ValueKey('bento-plan-${note.id}'),
+      onTap: onTap,
+      child: _GlassBox(
+        radius: compact ? 30 : 40,
+        blur: 22,
+        borderColor: Colors.white.withValues(alpha: 0.22),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFFDDE9DA).withValues(alpha: 0.30),
+            const Color(0xFFD3E2CC).withValues(alpha: 0.22),
+            const Color(0xFFCBDDBF).withValues(alpha: 0.17),
+          ],
+        ),
+        padding: EdgeInsets.fromLTRB(compact ? 14 : 18, compact ? 12 : 16,
+            compact ? 12 : 16, compact ? 16 : 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Align(
+              alignment: Alignment.topRight,
+              child: _ThinHeartCircle(
+                favorite: note.favorite,
+                onTap: onToggleFavorite,
+                size: compact ? 40 : 52,
+              ),
+            ),
+            SizedBox(height: compact ? 22 : 26),
+            Padding(
+              padding: EdgeInsets.only(left: compact ? 0 : 2),
+              child: _AccentTitle(note.title,
+                  size: compact ? 20 : 28, maxLines: 2),
+            ),
+            SizedBox(height: compact ? 20 : 24),
+            if (items.isNotEmpty)
+              for (var i = 0; i < items.length; i++) ...[
+                _ChecklistGlassPill(
+                  key: ValueKey('chk-pill-${items[i].id}'),
+                  item: items[i],
+                  compact: compact,
+                  onToggle: () => onToggleItem(items[i].id),
+                ),
+                if (i != items.length - 1) SizedBox(height: compact ? 8 : 10),
+              ]
+            else
+              Text(
+                note.body,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: _outfit(compact ? 12.5 : 14.5,
+                    color: Colors.white.withValues(alpha: 0.82), height: 1.4),
+              ),
+            if (!compact) const SizedBox(height: 4),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BentoImageCard extends StatelessWidget {
+  const _BentoImageCard({
+    required this.note,
+    required this.onTap,
+    required this.onToggleFavorite,
+    this.compact = false,
+  });
+
+  final NowssbNote note;
+  final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final cover = note.images.isNotEmpty ? note.images.first : _kImgSepiaWalk;
+    return GestureDetector(
+      key: ValueKey('bento-image-${note.id}'),
+      onTap: onTap,
+      child: Container(
+        constraints: BoxConstraints(minHeight: compact ? 130 : 170),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(compact ? 28 : 36),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withValues(alpha: 0.10),
+                blurRadius: 18,
+                offset: const Offset(0, 8)),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(compact ? 28 : 36),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _NotePhoto(cover, alignment: const Alignment(0, 0.55)),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.45, 1.0],
+                    colors: [Colors.transparent, Color(0xB33A332A)],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: compact ? 10 : 12,
+                right: compact ? 10 : 12,
+                child: _LensHeart(
+                  favorite: note.favorite,
+                  onTap: onToggleFavorite,
+                  size: compact ? 40 : 52,
+                ),
+              ),
+              Positioned(
+                left: compact ? 12 : 18,
+                right: compact ? 10 : 14,
+                bottom: compact ? 12 : 18,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      note.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          _outfit(compact ? 15 : 18, weight: FontWeight.w400),
+                    ),
+                    Text(
+                      formatNoteUpdated(note.updatedAt)
+                          .replaceFirst('Updated', 'Update'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _outfit(compact ? 10.5 : 12.5,
+                          color: Colors.white.withValues(alpha: 0.80)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BentoFolderCard extends StatelessWidget {
+  const _BentoFolderCard({
+    required this.note,
+    required this.onTap,
+    required this.onToggleFavorite,
+    this.compact = false,
+  });
+
+  final NowssbNote note;
+  final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        key: ValueKey('bento-folder-${note.id}'),
+        onTap: onTap,
+        child: Container(
+          constraints: BoxConstraints(minHeight: compact ? 130 : 170),
+          child: _GlassBox(
+            radius: compact ? 28 : 36,
+            blur: 20,
+            borderColor: Colors.white.withValues(alpha: 0.24),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                const Color(0xFFD5E4C8).withValues(alpha: 0.34),
+                const Color(0xFFBFD6B0).withValues(alpha: 0.26),
+                const Color(0xFFA9C79C).withValues(alpha: 0.22),
+              ],
+            ),
+            padding: EdgeInsets.fromLTRB(compact ? 10 : 12, compact ? 12 : 16,
+                compact ? 10 : 12, compact ? 10 : 14),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(right: compact ? 10 : 16),
+                        child: _GlassFolderGraphic(
+                          images: note.images,
+                          height: compact ? 70 : 92,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: compact ? 6 : 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                                left: compact ? 2 : 4, bottom: 2),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                note.title,
+                                maxLines: 1,
+                                style: _outfit(compact ? 14.5 : 18,
+                                    weight: FontWeight.w400),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Container(
+                          width: compact ? 18 : 22,
+                          height: compact ? 18 : 22,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color:
+                                const Color(0xFF6F8A63).withValues(alpha: 0.55),
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(Icons.north_east_rounded,
+                              size: compact ? 11 : 13, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Positioned(
+                  top: compact ? -4 : -6,
+                  right: compact ? -2 : -2,
+                  child: _LensHeart(
+                    favorite: note.favorite,
+                    onTap: onToggleFavorite,
+                    size: compact ? 40 : 52,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// Icy sky-blue atmospheric glass card under the quick-capture bar. The
+/// reference floats the white + and frosted mic on top of this card.
+class _WideAtmosphericNoteCard extends StatelessWidget {
+  const _WideAtmosphericNoteCard({
+    required this.note,
+    required this.onTap,
+    required this.onToggleFavorite,
+    this.overlay,
+    this.minHeight = 150,
+  });
+
+  final NowssbNote note;
+  final VoidCallback onTap;
+  final VoidCallback onToggleFavorite;
+  final Widget? overlay;
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        key: ValueKey('wide-note-${note.id}'),
+        onTap: onTap,
+        child: Container(
+          constraints: BoxConstraints(minHeight: minHeight),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(40),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.22), width: 1),
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.10),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(39),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFF5E8DA8),
+                          Color(0xFF7BA3BC),
+                          Color(0xFFA9C6D8)
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: 0.55,
+                    child: ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                      child: const _NotePhoto(_kImgMist),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          const Color(0xFF4F84A4).withValues(alpha: 0.55),
+                          const Color(0xFFB9D3E4).withValues(alpha: 0.25),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 22, 16, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                              child: _AccentTitle(note.title,
+                                  size: 28, maxLines: 2)),
+                          const SizedBox(width: 8),
+                          _ThinHeartCircle(
+                            favorite: note.favorite,
+                            onTap: onToggleFavorite,
+                            size: 52,
+                            fill: 0.14,
+                          ),
+                        ],
+                      ),
+                      if (overlay != null) ...[
+                        const SizedBox(height: 6),
+                        overlay!,
+                      ] else
+                        const SizedBox(height: 10),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       );
 }
@@ -581,7 +1212,8 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Note saved', style: _outfit(13.5, weight: FontWeight.w500)),
+        content:
+            Text('Note saved', style: _outfit(13.5, weight: FontWeight.w500)),
         backgroundColor: const Color(0xFF1A2E1A),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
@@ -591,13 +1223,15 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
 
   void _openDetail(NowssbNote note) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => UltraNoteDetailPage(noteId: note.id)),
+      MaterialPageRoute<void>(
+          builder: (_) => UltraNoteDetailPage(noteId: note.id)),
     );
   }
 
   Future<void> _openNewEditor() async {
     final created = await Navigator.of(context).push<NowssbNote>(
-      MaterialPageRoute<NowssbNote>(builder: (_) => const UltraNoteEditorPage()),
+      MaterialPageRoute<NowssbNote>(
+          builder: (_) => const UltraNoteEditorPage()),
     );
     if (created != null && mounted) {
       _openDetail(created);
@@ -611,29 +1245,33 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
       listenable: NotesStore.instance,
       builder: (context, _) {
         final all = NotesStore.instance.notes;
-        final planNote = all.where((n) => n.kind == NoteKind.plan || n.checklist.isNotEmpty).firstOrNull ??
+        final planNote = all
+                .where((n) => n.kind == NoteKind.plan || n.checklist.isNotEmpty)
+                .firstOrNull ??
             all.firstOrNull;
-        final imageNote = all.where((n) => n.kind == NoteKind.image || n.images.isNotEmpty).firstOrNull;
-        final lectureNote = all.where((n) => n.kind == NoteKind.lecture && n.id != imageNote?.id).firstOrNull ??
-            all.where((n) => n.id != planNote?.id && n.id != imageNote?.id).firstOrNull;
+        final imageNote = all
+                .where(
+                    (n) => n.id != planNote?.id && (n.kind == NoteKind.image))
+                .firstOrNull ??
+            all
+                .where((n) => n.id != planNote?.id && n.images.isNotEmpty)
+                .firstOrNull;
+        final lectureNote = all
+                .where((n) =>
+                    n.kind == NoteKind.lecture &&
+                    n.id != imageNote?.id &&
+                    n.id != planNote?.id)
+                .firstOrNull ??
+            all
+                .where((n) => n.id != planNote?.id && n.id != imageNote?.id)
+                .firstOrNull;
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Container(
             key: const ValueKey('ultra-notes-section'),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0.0, 0.34, 0.72, 1.0],
-                colors: [
-                  Color(0xFF476A78),
-                  Color(0xFF4E7261),
-                  Color(0xFF5D8147),
-                  Color(0xFF172712),
-                ],
-              ),
+              borderRadius: BorderRadius.circular(32),
               boxShadow: [
                 BoxShadow(
                   color: const Color(0xFF1A2E1A).withValues(alpha: 0.22),
@@ -643,469 +1281,170 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(30),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Mini top bar: "All N" pill + date + "+" button
-                    Row(
+              borderRadius: BorderRadius.circular(32),
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: _Atmosphere(
+                        stops: _kHubStops,
+                        colors: _kHubColors,
+                        bokeh: _kHubBokeh),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        Row(
+                          children: [
+                            GestureDetector(
+                              onTap: widget.onOpenPage,
+                              child: _GlassBox(
+                                radius: 999,
+                                blur: 14,
+                                tint: const Color(0x1FFFFFFF),
+                                borderColor: const Color(0x2EFFFFFF),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 8),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text('All',
+                                        style: _outfit(13,
+                                            weight: FontWeight.w500)),
+                                    const SizedBox(width: 6),
+                                    Text('${all.length}',
+                                        style: _outfit(12.5,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.62))),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const Spacer(),
+                            GestureDetector(
+                              onTap: widget.onOpenPage,
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '$dayStr ',
+                                      style: _outfit(12.5,
+                                          weight: FontWeight.w600,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.86)),
+                                    ),
+                                    TextSpan(
+                                      text: monthStr,
+                                      style: _outfit(12.5,
+                                          weight: FontWeight.w300,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.72)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            _GlassCircleButton(
+                              key: const ValueKey('home-notes-add'),
+                              icon: Icons.add_rounded,
+                              size: 36,
+                              iconSize: 20,
+                              filledWhite: true,
+                              tooltip: 'New note',
+                              onTap: _openNewEditor,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
                         GestureDetector(
                           onTap: widget.onOpenPage,
-                          child: _GlassBox(
-                            radius: 999,
-                            blur: 14,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                          child: Center(
+                            child: Text(
+                              'My Notes',
+                              style: _outfit(38,
+                                  weight: FontWeight.w300,
+                                  color: _kHeaderInk,
+                                  height: 1.05),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        if (planNote != null)
+                          IntrinsicHeight(
                             child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text('All', style: _outfit(13, weight: FontWeight.w500)),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '${all.length}',
-                                  style: _outfit(12.5, color: Colors.white.withValues(alpha: 0.62)),
+                                Expanded(
+                                  flex: 11,
+                                  child: _BentoPlanCard(
+                                    note: planNote,
+                                    compact: true,
+                                    onTap: () => _openDetail(planNote),
+                                    onToggleFavorite: () => NotesStore.instance
+                                        .toggleFavorite(planNote.id),
+                                    onToggleItem: (itemId) =>
+                                        NotesStore.instance.toggleChecklistItem(
+                                            planNote.id, itemId),
+                                  ),
                                 ),
+                                if (imageNote != null || lectureNote != null)
+                                  const SizedBox(width: 10),
+                                if (imageNote != null || lectureNote != null)
+                                  Expanded(
+                                    flex: 10,
+                                    child: Column(
+                                      children: [
+                                        if (imageNote != null)
+                                          Expanded(
+                                            child: _BentoImageCard(
+                                              note: imageNote,
+                                              compact: true,
+                                              onTap: () =>
+                                                  _openDetail(imageNote),
+                                              onToggleFavorite: () => NotesStore
+                                                  .instance
+                                                  .toggleFavorite(imageNote.id),
+                                            ),
+                                          ),
+                                        if (imageNote != null &&
+                                            lectureNote != null)
+                                          const SizedBox(height: 10),
+                                        if (lectureNote != null)
+                                          Expanded(
+                                            child: _BentoFolderCard(
+                                              note: lectureNote,
+                                              compact: true,
+                                              onTap: () =>
+                                                  _openDetail(lectureNote),
+                                              onToggleFavorite: () => NotesStore
+                                                  .instance
+                                                  .toggleFavorite(
+                                                      lectureNote.id),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
-                        ),
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: widget.onOpenPage,
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: '$dayStr ',
-                                  style: _outfit(12.5, weight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.86)),
-                                ),
-                                TextSpan(
-                                  text: monthStr,
-                                  style: _outfit(12.5, weight: FontWeight.w300, color: Colors.white.withValues(alpha: 0.72)),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        _GlassCircleButton(
-                          key: const ValueKey('home-notes-add'),
-                          icon: Icons.add_rounded,
-                          size: 36,
-                          iconSize: 20,
-                          filledWhite: true,
-                          tooltip: 'New note',
-                          onTap: _openNewEditor,
+                        const SizedBox(height: 12),
+                        _QuickCaptureBar(
+                          controller: _quickCtrl,
+                          onSubmit: _submitQuick,
+                          compact: true,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    // 2-column Bento preview matching Phone 1
-                    IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (planNote != null)
-                            Expanded(
-                              flex: 11,
-                              child: _BentoPlanCard(
-                                note: planNote,
-                                compact: true,
-                                onTap: () => _openDetail(planNote),
-                                onToggleFavorite: () => NotesStore.instance.toggleFavorite(planNote.id),
-                                onToggleItem: (itemId) =>
-                                    NotesStore.instance.toggleChecklistItem(planNote.id, itemId),
-                              ),
-                            ),
-                          if (planNote != null && (imageNote != null || lectureNote != null))
-                            const SizedBox(width: 10),
-                          if (imageNote != null || lectureNote != null)
-                            Expanded(
-                              flex: 10,
-                              child: Column(
-                                children: [
-                                  if (imageNote != null)
-                                    Expanded(
-                                      child: _BentoImageCard(
-                                        note: imageNote,
-                                        compact: true,
-                                        onTap: () => _openDetail(imageNote),
-                                        onToggleFavorite: () =>
-                                            NotesStore.instance.toggleFavorite(imageNote.id),
-                                      ),
-                                    ),
-                                  if (imageNote != null && lectureNote != null)
-                                    const SizedBox(height: 10),
-                                  if (lectureNote != null)
-                                    Expanded(
-                                      child: _BentoFolderCard(
-                                        note: lectureNote,
-                                        compact: true,
-                                        onTap: () => _openDetail(lectureNote),
-                                        onToggleFavorite: () =>
-                                            NotesStore.instance.toggleFavorite(lectureNote.id),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _QuickCaptureBar(
-                      controller: _quickCtrl,
-                      onSubmit: _submitQuick,
-                      compact: true,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
         );
       },
-    );
-  }
-}
-
-// ── Bento Cards (shared by Home section and Full Notes Page) ────────────────
-
-class _BentoPlanCard extends StatelessWidget {
-  const _BentoPlanCard({
-    required this.note,
-    required this.onTap,
-    required this.onToggleFavorite,
-    required this.onToggleItem,
-    this.compact = false,
-  });
-
-  final NowssbNote note;
-  final VoidCallback onTap;
-  final VoidCallback onToggleFavorite;
-  final ValueChanged<String> onToggleItem;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final items = note.checklist.take(3).toList();
-    return GestureDetector(
-      key: ValueKey('bento-plan-${note.id}'),
-      onTap: onTap,
-      child: _GlassBox(
-        radius: compact ? 24 : 28,
-        blur: 18,
-        tint: const Color(0x2BFFFFFF),
-        borderColor: const Color(0x38FFFFFF),
-        padding: EdgeInsets.all(compact ? 12 : 15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: _LiquidGlassHeartLens(
-                favorite: note.favorite,
-                onTap: onToggleFavorite,
-                size: compact ? 36 : 42,
-                refractive: false,
-              ),
-            ),
-            SizedBox(height: compact ? 4 : 8),
-            _AccentTitle(note.title, size: compact ? 18 : 22, maxLines: 2),
-            SizedBox(height: compact ? 12 : 16),
-            if (items.isNotEmpty)
-              for (var i = 0; i < items.length; i++) ...[
-                _ChecklistGlassPill(
-                  key: ValueKey('chk-pill-${items[i].id}'),
-                  item: items[i],
-                  compact: compact,
-                  onToggle: () => onToggleItem(items[i].id),
-                ),
-                if (i != items.length - 1) SizedBox(height: compact ? 7 : 9),
-              ]
-            else
-              Text(
-                note.body,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: _outfit(compact ? 12.5 : 13.5, color: Colors.white.withValues(alpha: 0.8), height: 1.4),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BentoImageCard extends StatelessWidget {
-  const _BentoImageCard({
-    required this.note,
-    required this.onTap,
-    required this.onToggleFavorite,
-    this.compact = false,
-  });
-
-  final NowssbNote note;
-  final VoidCallback onTap;
-  final VoidCallback onToggleFavorite;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final cover = note.images.isNotEmpty ? note.images.first : kNotesCuratedImages.first;
-    return GestureDetector(
-      key: ValueKey('bento-image-${note.id}'),
-      onTap: onTap,
-      child: Container(
-        constraints: BoxConstraints(minHeight: compact ? 124 : 156),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(compact ? 24 : 28),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(compact ? 23 : 27),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              _NotePhoto(cover),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.35, 1.0],
-                    colors: [Colors.transparent, Color(0xCC12100E)],
-                  ),
-                ),
-              ),
-              Positioned(
-                top: compact ? 8 : 10,
-                right: compact ? 8 : 10,
-                child: _LiquidGlassHeartLens(
-                  favorite: note.favorite,
-                  onTap: onToggleFavorite,
-                  size: compact ? 38 : 44,
-                ),
-              ),
-              Positioned(
-                left: compact ? 12 : 14,
-                right: compact ? 12 : 14,
-                bottom: compact ? 10 : 12,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      note.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _outfit(compact ? 14.5 : 16, weight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 1),
-                    Text(
-                      formatNoteUpdated(note.updatedAt),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _outfit(compact ? 10.5 : 11, color: Colors.white.withValues(alpha: 0.72)),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BentoFolderCard extends StatelessWidget {
-  const _BentoFolderCard({
-    required this.note,
-    required this.onTap,
-    required this.onToggleFavorite,
-    this.compact = false,
-  });
-
-  final NowssbNote note;
-  final VoidCallback onTap;
-  final VoidCallback onToggleFavorite;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        key: ValueKey('bento-folder-${note.id}'),
-        onTap: onTap,
-        child: Container(
-          constraints: BoxConstraints(minHeight: compact ? 124 : 150),
-          child: _GlassBox(
-            radius: compact ? 24 : 28,
-            blur: 18,
-            tint: const Color(0x30A9C797),
-            borderColor: const Color(0x40FFFFFF),
-            padding: EdgeInsets.all(compact ? 10 : 12),
-            child: Stack(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(right: compact ? 14 : 18, top: 2),
-                      child: _GlassFolderGraphic(
-                        images: note.images,
-                        height: compact ? 64 : 78,
-                      ),
-                    ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            note.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _outfit(compact ? 14 : 15.5, weight: FontWeight.w500),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Container(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.18),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.north_east_rounded,
-                            size: 12,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: _LiquidGlassHeartLens(
-                    favorite: note.favorite,
-                    onTap: onToggleFavorite,
-                    size: compact ? 38 : 44,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-}
-
-/// Wide atmospheric glass card below the quick-capture bar (like the sky-blue
-/// card peeking at the bottom of Phone 1).
-class _WideAtmosphericNoteCard extends StatelessWidget {
-  const _WideAtmosphericNoteCard({
-    required this.note,
-    required this.onTap,
-    required this.onToggleFavorite,
-  });
-
-  final NowssbNote note;
-  final VoidCallback onTap;
-  final VoidCallback onToggleFavorite;
-
-  @override
-  Widget build(BuildContext context) {
-    final bgImage = note.images.isNotEmpty ? note.images.first : kNotesCuratedImages[3];
-    return GestureDetector(
-      key: ValueKey('wide-note-${note.id}'),
-      onTap: onTap,
-      child: Container(
-        height: 124,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.28), width: 1),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [note.mood.top, note.mood.mid],
-          ),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(27),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Opacity(opacity: 0.62, child: _NotePhoto(bgImage)),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      note.mood.top.withValues(alpha: 0.72),
-                      note.mood.mid.withValues(alpha: 0.35),
-                    ],
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _AccentTitle(note.title, size: 20, maxLines: 2),
-                          const Spacer(),
-                          Row(
-                            children: [
-                              if (note.wordTag.isNotEmpty) ...[
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.18),
-                                    borderRadius: BorderRadius.circular(999),
-                                  ),
-                                  child: Text(
-                                    note.wordTag,
-                                    style: _outfit(11, weight: FontWeight.w500),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                              ],
-                              Flexible(
-                                child: Text(
-                                  formatNoteUpdated(note.updatedAt),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: _outfit(11.5, color: Colors.white.withValues(alpha: 0.78)),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    _LiquidGlassHeartLens(
-                      favorite: note.favorite,
-                      onTap: onToggleFavorite,
-                      size: 42,
-                      refractive: false,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1128,7 +1467,13 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
   String _search = '';
   bool _listMode = false;
 
-  static const _filters = ['All', 'Favorites', 'Plans', 'Images', 'Reflections'];
+  static const _filters = [
+    'All',
+    'Favorites',
+    'Plans',
+    'Images',
+    'Reflections'
+  ];
 
   @override
   void initState() {
@@ -1153,13 +1498,15 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
 
   void _openDetail(NowssbNote note) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => UltraNoteDetailPage(noteId: note.id)),
+      MaterialPageRoute<void>(
+          builder: (_) => UltraNoteDetailPage(noteId: note.id)),
     );
   }
 
   Future<void> _openCreateEditor() async {
     final created = await Navigator.of(context).push<NowssbNote>(
-      MaterialPageRoute<NowssbNote>(builder: (_) => const UltraNoteEditorPage()),
+      MaterialPageRoute<NowssbNote>(
+          builder: (_) => const UltraNoteEditorPage()),
     );
     if (created != null && mounted) {
       _openDetail(created);
@@ -1196,14 +1543,16 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Filter & Search Notes', style: _outfit(18, weight: FontWeight.w500)),
+                Text('Filter & Search Notes',
+                    style: _outfit(18, weight: FontWeight.w500)),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.18)),
                   ),
                   child: TextField(
                     key: const ValueKey('notes-search-input'),
@@ -1214,9 +1563,12 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                       setSheet(() {});
                     },
                     decoration: InputDecoration(
-                      icon: Icon(Icons.search_rounded, size: 19, color: Colors.white.withValues(alpha: 0.65)),
+                      icon: Icon(Icons.search_rounded,
+                          size: 19,
+                          color: Colors.white.withValues(alpha: 0.65)),
                       hintText: 'Search titles, thoughts, words...',
-                      hintStyle: _outfit(14, color: Colors.white.withValues(alpha: 0.45)),
+                      hintStyle: _outfit(14,
+                          color: Colors.white.withValues(alpha: 0.45)),
                       border: InputBorder.none,
                     ),
                   ),
@@ -1235,11 +1587,15 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                           Navigator.of(ctx).pop();
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 9),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
-                            color: _filter == f ? Colors.white : Colors.white.withValues(alpha: 0.10),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                            color: _filter == f
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.10),
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.22)),
                           ),
                           child: Text(
                             f,
@@ -1300,20 +1656,24 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: _kSageAccent.withValues(alpha: 0.32),
-                        border: Border.all(color: _kSageAccent.withValues(alpha: 0.7)),
+                        border: Border.all(
+                            color: _kSageAccent.withValues(alpha: 0.7)),
                       ),
                       alignment: Alignment.center,
-                      child: const Icon(Icons.mic_none_rounded, size: 20, color: Colors.white),
+                      child: const Icon(Icons.mic_none_rounded,
+                          size: 20, color: Colors.white),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Quick Reflection', style: _outfit(17, weight: FontWeight.w500)),
+                          Text('Quick Reflection',
+                              style: _outfit(17, weight: FontWeight.w500)),
                           Text(
                             'Capture a thought right after practice',
-                            style: _outfit(12.5, color: Colors.white.withValues(alpha: 0.62)),
+                            style: _outfit(12.5,
+                                color: Colors.white.withValues(alpha: 0.62)),
                           ),
                         ],
                       ),
@@ -1322,11 +1682,13 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                 ),
                 const SizedBox(height: 14),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.16)),
                   ),
                   child: TextField(
                     key: const ValueKey('notes-voice-input'),
@@ -1336,7 +1698,8 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                     style: _outfit(15, height: 1.4),
                     decoration: InputDecoration(
                       hintText: 'Write or dictate your reflection...',
-                      hintStyle: _outfit(14.5, color: Colors.white.withValues(alpha: 0.42)),
+                      hintStyle: _outfit(14.5,
+                          color: Colors.white.withValues(alpha: 0.42)),
                       border: InputBorder.none,
                     ),
                   ),
@@ -1354,10 +1717,13 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                       return GestureDetector(
                         onTap: () => setSheet(() => pickedTag = w),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 13, vertical: 6),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(999),
-                            color: active ? Colors.white : Colors.white.withValues(alpha: 0.10),
+                            color: active
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.10),
                           ),
                           child: Text(
                             w,
@@ -1380,7 +1746,9 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                     if (txt.isEmpty) return;
                     final firstLine = txt.split('\n').first.trim();
                     await NotesStore.instance.addNote(
-                      title: firstLine.length > 32 ? '${firstLine.substring(0, 32)}...' : firstLine,
+                      title: firstLine.length > 32
+                          ? '${firstLine.substring(0, 32)}...'
+                          : firstLine,
                       body: txt,
                       kind: NoteKind.reflection,
                       mood: NoteMood.forest,
@@ -1397,7 +1765,8 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                     alignment: Alignment.center,
                     child: Text(
                       'Save Reflection',
-                      style: _outfit(15, weight: FontWeight.w600, color: _kObsidian),
+                      style: _outfit(15,
+                          weight: FontWeight.w600, color: _kObsidian),
                     ),
                   ),
                 ),
@@ -1412,19 +1781,30 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
   @override
   Widget build(BuildContext context) {
     final (dayStr, monthStr) = formatNotesHeaderDate(widget.now);
+    final canPop = Navigator.of(context).canPop();
     return Scaffold(
       key: const ValueKey('ultra-notes-page'),
       backgroundColor: _kObsidian,
       body: ListenableBuilder(
         listenable: NotesStore.instance,
         builder: (context, _) {
-          final visible = NotesStore.instance.filtered(filter: _filter, query: _search);
+          final visible =
+              NotesStore.instance.filtered(filter: _filter, query: _search);
           final planNote = !_listMode && visible.isNotEmpty
-              ? (visible.where((n) => n.kind == NoteKind.plan || n.checklist.isNotEmpty).firstOrNull ??
+              ? (visible
+                      .where((n) =>
+                          n.kind == NoteKind.plan || n.checklist.isNotEmpty)
+                      .firstOrNull ??
                   visible.first)
               : null;
           final imageNote = !_listMode && visible.length > 1
-              ? visible.where((n) => n.id != planNote?.id && (n.kind == NoteKind.image || n.images.isNotEmpty)).firstOrNull
+              ? visible
+                      .where((n) =>
+                          n.id != planNote?.id && n.kind == NoteKind.image)
+                      .firstOrNull ??
+                  visible
+                      .where((n) => n.id != planNote?.id && n.images.isNotEmpty)
+                      .firstOrNull
               : null;
           final lectureNote = !_listMode && visible.length > 2
               ? visible
@@ -1436,43 +1816,57 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
             if (imageNote != null) imageNote.id,
             if (lectureNote != null) lectureNote.id,
           };
-          final rest = visible.where((n) => !bentoIds.contains(n.id)).toList();
+          final rest = _listMode
+              ? visible
+              : visible.where((n) => !bentoIds.contains(n.id)).toList();
+          final bottomPad = MediaQuery.of(context).padding.bottom;
+
+          final fabPair = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _GlassCircleButton(
+                key: const ValueKey('notes-fab-add'),
+                icon: Icons.add_rounded,
+                size: 60,
+                iconSize: 28,
+                filledWhite: true,
+                tooltip: 'New note',
+                onTap: _openCreateEditor,
+              ),
+              const SizedBox(width: 14),
+              _GlassCircleButton(
+                key: const ValueKey('notes-fab-mic'),
+                icon: Icons.mic_none_rounded,
+                size: 60,
+                iconSize: 26,
+                tint: const Color(0x2EFFFFFF),
+                borderColor: const Color(0x66FFFFFF),
+                tooltip: 'Quick reflection',
+                onTap: _openQuickVoiceSheet,
+              ),
+            ],
+          );
 
           return Stack(
             children: [
-              // Atmospheric gradient background matching Phone 1 dot-for-dot
               const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: [0.0, 0.24, 0.56, 0.78, 1.0],
-                      colors: [
-                        Color(0xFF3E6170),
-                        Color(0xFF537682),
-                        Color(0xFF4F7356),
-                        Color(0xFF5E8444),
-                        Color(0xFF0A1408),
-                      ],
-                    ),
-                  ),
-                ),
+                child: _Atmosphere(
+                    stops: _kHubStops, colors: _kHubColors, bokeh: _kHubBokeh),
               ),
               SafeArea(
                 bottom: false,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 112),
+                  padding: EdgeInsets.fromLTRB(18, 8, 18, 28 + bottomPad),
                   children: [
-                    // Top bar: Back + "All N" filter pill on left, 4-dot grid button on right
+                    // Top bar: "All N" frosted capsule left, 4-dot frosted circle right.
                     Row(
                       children: [
-                        if (Navigator.of(context).canPop()) ...[
+                        if (canPop) ...[
                           _GlassCircleButton(
                             key: const ValueKey('notes-back'),
                             icon: Icons.chevron_left_rounded,
-                            size: 42,
-                            iconSize: 22,
+                            size: 44,
+                            iconSize: 24,
                             tooltip: 'Back',
                             onTap: () => Navigator.of(context).pop(),
                           ),
@@ -1484,63 +1878,98 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                           child: _GlassBox(
                             radius: 999,
                             blur: 16,
-                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                            tint: const Color(0x1FFFFFFF),
+                            borderColor: const Color(0x2BFFFFFF),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 12),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(_filter, style: _outfit(15, weight: FontWeight.w500)),
+                                Text(_filter,
+                                    style:
+                                        _outfit(16, weight: FontWeight.w500)),
                                 const SizedBox(width: 8),
                                 Text(
                                   '${visible.length}',
-                                  style: _outfit(14, color: Colors.white.withValues(alpha: 0.58)),
+                                  style: _outfit(15,
+                                      color:
+                                          Colors.white.withValues(alpha: 0.55)),
                                 ),
                               ],
                             ),
                           ),
                         ),
                         const Spacer(),
-                        _GlassCircleButton(
+                        GestureDetector(
                           key: const ValueKey('notes-layout-toggle'),
-                          icon: _listMode ? Icons.grid_view_rounded : Icons.apps_rounded,
-                          size: 44,
-                          iconSize: 20,
-                          tooltip: _listMode ? 'Bento grid' : 'List view',
-                          onTap: () => setState(() => _listMode = !_listMode),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _listMode = !_listMode);
+                          },
+                          child: Semantics(
+                            button: true,
+                            label: _listMode ? 'Bento grid' : 'List view',
+                            child: ClipOval(
+                              child: BackdropFilter(
+                                filter:
+                                    ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                                child: Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: const Color(0x1FFFFFFF),
+                                    border: Border.all(
+                                        color: const Color(0x2BFFFFFF)),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: _listMode
+                                      ? const Icon(Icons.grid_view_rounded,
+                                          size: 18, color: Colors.white)
+                                      : const _FourDots(),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
-                    // Giant centered "My Notes" editorial header + right-aligned date
+                    const SizedBox(height: 26),
                     Center(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
                           'My Notes',
-                          style: _outfit(
-                            52,
-                            weight: FontWeight.w300,
-                            color: Colors.white.withValues(alpha: 0.86),
-                            height: 1.05,
-                            spacing: -0.8,
-                          ),
+                          style: _outfit(64,
+                              weight: FontWeight.w300,
+                              color: _kHeaderInk,
+                              height: 1.02,
+                              spacing: -0.5),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Align(
                       alignment: Alignment.centerRight,
                       child: Padding(
-                        padding: const EdgeInsets.only(right: 12),
+                        padding: const EdgeInsets.only(right: 14),
                         child: Text.rich(
                           TextSpan(
                             children: [
                               TextSpan(
                                 text: '$dayStr ',
-                                style: _outfit(13, weight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.82)),
+                                style: _outfit(14,
+                                    weight: FontWeight.w600,
+                                    color:
+                                        Colors.white.withValues(alpha: 0.78)),
                               ),
                               TextSpan(
                                 text: monthStr,
-                                style: _outfit(13, weight: FontWeight.w300, color: Colors.white.withValues(alpha: 0.65)),
+                                style: _outfit(14,
+                                    weight: FontWeight.w300,
+                                    color:
+                                        Colors.white.withValues(alpha: 0.62)),
                               ),
                             ],
                           ),
@@ -1553,15 +1982,18 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                         children: [
                           _GlassBox(
                             radius: 999,
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 6),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text('Search: "$_search"', style: _outfit(12.5)),
+                                Text('Search: "$_search"',
+                                    style: _outfit(12.5)),
                                 const SizedBox(width: 6),
                                 GestureDetector(
                                   onTap: () => setState(() => _search = ''),
-                                  child: const Icon(Icons.close_rounded, size: 15, color: Colors.white),
+                                  child: const Icon(Icons.close_rounded,
+                                      size: 15, color: Colors.white),
                                 ),
                               ],
                             ),
@@ -1569,30 +2001,33 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                         ],
                       ),
                     ],
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
 
-                    // Empty state
-                    if (visible.isEmpty)
+                    if (visible.isEmpty) ...[
                       _GlassBox(
-                        radius: 28,
+                        radius: 32,
                         padding: const EdgeInsets.all(28),
                         child: Column(
                           children: [
-                            Icon(Icons.note_alt_outlined, size: 36, color: Colors.white.withValues(alpha: 0.7)),
+                            Icon(Icons.note_alt_outlined,
+                                size: 36,
+                                color: Colors.white.withValues(alpha: 0.7)),
                             const SizedBox(height: 10),
-                            Text('No notes here yet', style: _outfit(18, weight: FontWeight.w500)),
+                            Text('No notes here yet',
+                                style: _outfit(18, weight: FontWeight.w500)),
                             const SizedBox(height: 4),
                             Text(
                               'Record a quick thought below or tap + to write.',
                               textAlign: TextAlign.center,
-                              style: _outfit(13.5, color: Colors.white.withValues(alpha: 0.72)),
+                              style: _outfit(13.5,
+                                  color: Colors.white.withValues(alpha: 0.72)),
                             ),
                           ],
                         ),
-                      )
-                    else if (!_listMode && planNote != null) ...[
-                      // Signature 2-Column Bento Grid from Phone 1
-                      IntrinsicHeight(
+                      ),
+                    ] else if (!_listMode && planNote != null) ...[
+                      SizedBox(
+                        height: 384,
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -1601,35 +2036,41 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                               child: _BentoPlanCard(
                                 note: planNote,
                                 onTap: () => _openDetail(planNote),
-                                onToggleFavorite: () => NotesStore.instance.toggleFavorite(planNote.id),
-                                onToggleItem: (itemId) =>
-                                    NotesStore.instance.toggleChecklistItem(planNote.id, itemId),
+                                onToggleFavorite: () => NotesStore.instance
+                                    .toggleFavorite(planNote.id),
+                                onToggleItem: (itemId) => NotesStore.instance
+                                    .toggleChecklistItem(planNote.id, itemId),
                               ),
                             ),
                             if (imageNote != null || lectureNote != null) ...[
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 14),
                               Expanded(
                                 flex: 10,
                                 child: Column(
                                   children: [
                                     if (imageNote != null)
                                       Expanded(
+                                        flex: 11,
                                         child: _BentoImageCard(
                                           note: imageNote,
                                           onTap: () => _openDetail(imageNote),
-                                          onToggleFavorite: () =>
-                                              NotesStore.instance.toggleFavorite(imageNote.id),
+                                          onToggleFavorite: () => NotesStore
+                                              .instance
+                                              .toggleFavorite(imageNote.id),
                                         ),
                                       ),
-                                    if (imageNote != null && lectureNote != null)
-                                      const SizedBox(height: 12),
+                                    if (imageNote != null &&
+                                        lectureNote != null)
+                                      const SizedBox(height: 14),
                                     if (lectureNote != null)
                                       Expanded(
+                                        flex: 10,
                                         child: _BentoFolderCard(
                                           note: lectureNote,
                                           onTap: () => _openDetail(lectureNote),
-                                          onToggleFavorite: () =>
-                                              NotesStore.instance.toggleFavorite(lectureNote.id),
+                                          onToggleFavorite: () => NotesStore
+                                              .instance
+                                              .toggleFavorite(lectureNote.id),
                                         ),
                                       ),
                                   ],
@@ -1641,55 +2082,36 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                       ),
                     ],
 
-                    const SizedBox(height: 14),
-                    // Crisp pure-white quick-capture pill bar
+                    const SizedBox(height: 16),
                     _QuickCaptureBar(
                       controller: _quickCtrl,
                       onSubmit: _submitQuick,
                     ),
 
-                    // Remaining notes (including the sky-blue atmospheric card at bottom)
                     if (rest.isNotEmpty) ...[
                       const SizedBox(height: 14),
-                      for (var i = 0; i < rest.length; i++) ...[
+                      _WideAtmosphericNoteCard(
+                        note: rest.first,
+                        minHeight: 176,
+                        onTap: () => _openDetail(rest.first),
+                        onToggleFavorite: () =>
+                            NotesStore.instance.toggleFavorite(rest.first.id),
+                        overlay: Center(child: fabPair),
+                      ),
+                      for (var i = 1; i < rest.length; i++) ...[
+                        const SizedBox(height: 12),
                         _WideAtmosphericNoteCard(
                           note: rest[i],
+                          minHeight: 130,
                           onTap: () => _openDetail(rest[i]),
-                          onToggleFavorite: () => NotesStore.instance.toggleFavorite(rest[i].id),
+                          onToggleFavorite: () =>
+                              NotesStore.instance.toggleFavorite(rest[i].id),
                         ),
-                        if (i != rest.length - 1) const SizedBox(height: 12),
                       ],
+                    ] else ...[
+                      const SizedBox(height: 22),
+                      Center(child: fabPair),
                     ],
-                  ],
-                ),
-              ),
-
-              // Floating bottom action pair: white "+" circle + frosted mic circle
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: math.max(20, MediaQuery.of(context).padding.bottom + 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _GlassCircleButton(
-                      key: const ValueKey('notes-fab-add'),
-                      icon: Icons.add_rounded,
-                      size: 56,
-                      iconSize: 26,
-                      filledWhite: true,
-                      tooltip: 'New note',
-                      onTap: _openCreateEditor,
-                    ),
-                    const SizedBox(width: 12),
-                    _GlassCircleButton(
-                      key: const ValueKey('notes-fab-mic'),
-                      icon: Icons.mic_none_rounded,
-                      size: 56,
-                      iconSize: 24,
-                      tooltip: 'Quick reflection',
-                      onTap: _openQuickVoiceSheet,
-                    ),
                   ],
                 ),
               ),
@@ -1714,7 +2136,8 @@ class UltraNoteDetailPage extends StatefulWidget {
 class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
   Future<void> _openEditor(NowssbNote note) async {
     await Navigator.of(context).push<NowssbNote>(
-      MaterialPageRoute<NowssbNote>(builder: (_) => UltraNoteEditorPage(existing: note)),
+      MaterialPageRoute<NowssbNote>(
+          builder: (_) => UltraNoteEditorPage(existing: note)),
     );
   }
 
@@ -1736,14 +2159,16 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Add Checklist Step', style: _outfit(17, weight: FontWeight.w500)),
+              Text('Add Checklist Step',
+                  style: _outfit(17, weight: FontWeight.w500)),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.18)),
                 ),
                 child: TextField(
                   key: const ValueKey('notes-checklist-input'),
@@ -1753,7 +2178,8 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
                   onSubmitted: (v) => Navigator.of(ctx).pop(v),
                   decoration: InputDecoration(
                     hintText: 'e.g. 10 min morning breath',
-                    hintStyle: _outfit(14, color: Colors.white.withValues(alpha: 0.45)),
+                    hintStyle: _outfit(14,
+                        color: Colors.white.withValues(alpha: 0.45)),
                     border: InputBorder.none,
                   ),
                 ),
@@ -1769,7 +2195,9 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   alignment: Alignment.center,
-                  child: Text('Add Step', style: _outfit(14.5, weight: FontWeight.w600, color: _kObsidian)),
+                  child: Text('Add Step',
+                      style: _outfit(14.5,
+                          weight: FontWeight.w600, color: _kObsidian)),
                 ),
               ),
             ],
@@ -1807,7 +2235,8 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
               ),
             ),
             const SizedBox(height: 14),
-            Text('Add Image to Note', style: _outfit(17, weight: FontWeight.w500)),
+            Text('Add Image to Note',
+                style: _outfit(17, weight: FontWeight.w500)),
             const SizedBox(height: 12),
             SizedBox(
               height: 92,
@@ -1840,9 +2269,11 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
               onTap: () async {
                 Navigator.of(ctx).pop();
                 try {
-                  final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+                  final picked = await ImagePicker()
+                      .pickImage(source: ImageSource.gallery, imageQuality: 85);
                   if (picked != null) {
-                    await NotesStore.instance.addImageToNote(note.id, picked.path);
+                    await NotesStore.instance
+                        .addImageToNote(note.id, picked.path);
                   }
                 } catch (_) {
                   // Gallery unavailable in headless/test environments.
@@ -1853,15 +2284,18 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.24)),
                 ),
                 alignment: Alignment.center,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.photo_library_outlined, size: 18, color: Colors.white),
+                    const Icon(Icons.photo_library_outlined,
+                        size: 18, color: Colors.white),
                     const SizedBox(width: 8),
-                    Text('Choose from Photo Library', style: _outfit(14, weight: FontWeight.w500)),
+                    Text('Choose from Photo Library',
+                        style: _outfit(14, weight: FontWeight.w500)),
                   ],
                 ),
               ),
@@ -1919,6 +2353,78 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
     }
   }
 
+  Future<void> _openActions(NowssbNote note) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => _GlassBox(
+        radius: 30,
+        blur: 24,
+        tint: const Color(0xE60B140E),
+        borderColor: const Color(0x38FFFFFF),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _ActionRow(
+              key: const ValueKey('detail-share'),
+              icon: Icons.ios_share_rounded,
+              label: 'Share note',
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _shareNote(note);
+              },
+            ),
+            const SizedBox(height: 8),
+            _ActionRow(
+              key: const ValueKey('detail-favorite'),
+              icon: note.favorite
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+              label:
+                  note.favorite ? 'Remove from favorites' : 'Add to favorites',
+              onTap: () {
+                Navigator.of(ctx).pop();
+                NotesStore.instance.toggleFavorite(note.id);
+              },
+            ),
+            const SizedBox(height: 8),
+            _ActionRow(
+              icon: Icons.edit_outlined,
+              label: 'Edit note',
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _openEditor(note);
+              },
+            ),
+            const SizedBox(height: 8),
+            _ActionRow(
+              key: const ValueKey('detail-delete'),
+              icon: Icons.delete_outline_rounded,
+              label: 'Delete note',
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _deleteNote(note);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -1929,164 +2435,158 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
           return Scaffold(
             backgroundColor: _kObsidian,
             body: Center(
-              child: Text('Note removed', style: _outfit(16, color: Colors.white70)),
+              child: Text('Note removed',
+                  style: _outfit(16, color: Colors.white70)),
             ),
           );
         }
-        final leftImg = note.images.isNotEmpty ? note.images.first : kNotesCuratedImages[3];
-        final rightImg = note.images.length > 1
-            ? note.images.last
-            : kNotesCuratedImages[2];
+        final leftImg = note.images.length > 1 ? note.images[1] : _kImgMist;
+        final rightImg = note.images.length > 2 ? note.images[2] : _kImgPrism;
+        final glow = note.mood == NoteMood.forest
+            ? const Color(0xFF5C8450)
+            : note.mood.mid;
+        final glowTop = note.mood == NoteMood.forest
+            ? const Color(0xFF6E9A64)
+            : note.mood.top;
 
         return Scaffold(
           key: const ValueKey('ultra-note-detail-page'),
           backgroundColor: _kObsidian,
           body: Stack(
             children: [
-              // Mood-shifting top luminous glow -> deep obsidian bottom (Phone 2)
               Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0.0, 0.28, 0.56, 1.0],
-                      colors: [
-                        note.mood.mid,
-                        Color.lerp(note.mood.mid, _kObsidian, 0.55)!,
-                        Color.lerp(note.mood.bottom, _kObsidian, 0.8)!,
-                        _kObsidian,
-                      ],
-                    ),
-                  ),
+                child: _Atmosphere(
+                  stops: const [0.0, 0.10, 0.22, 0.36, 0.52, 0.70, 1.0],
+                  colors: [
+                    glowTop,
+                    glow,
+                    Color.lerp(glow, _kObsidian, 0.45)!,
+                    Color.lerp(glow, _kObsidian, 0.75)!,
+                    Color.lerp(glow, _kObsidian, 0.92)!,
+                    _kObsidian,
+                    _kObsidian,
+                  ],
+                  bokeh: [
+                    _Bokeh(
+                        0.55, 0.02, 0.55, glowTop.withValues(alpha: 0.55), 1.6),
+                    const _Bokeh(0.9, 0.2, 0.4, Color(0x223E6A38), 1.0),
+                  ],
                 ),
               ),
               SafeArea(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
+                  padding: const EdgeInsets.fromLTRB(22, 10, 22, 40),
                   children: [
-                    // Top bar: Back circle + right glass action pill (mood, favorite, share, delete)
+                    // Top bar: frosted < circle left; portrait mood orb + frosted share circle right.
                     Row(
                       children: [
                         _GlassCircleButton(
                           key: const ValueKey('detail-back'),
                           icon: Icons.chevron_left_rounded,
-                          size: 44,
-                          iconSize: 22,
+                          size: 46,
+                          iconSize: 24,
+                          tint: const Color(0x1AFFFFFF),
+                          borderColor: const Color(0x26FFFFFF),
                           tooltip: 'Back',
                           onTap: () => Navigator.of(context).pop(),
                         ),
                         const Spacer(),
-                        _GlassBox(
-                          radius: 999,
-                          blur: 18,
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Mood gradient shifter orb
-                              GestureDetector(
-                                key: const ValueKey('detail-mood-shift'),
-                                onTap: () {
-                                  HapticFeedback.selectionClick();
-                                  NotesStore.instance.updateNote(note.copyWith(mood: note.mood.next));
-                                },
-                                child: Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [note.mood.top, note.mood.mid],
-                                    ),
-                                    border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 1.4),
-                                  ),
+                        GestureDetector(
+                          key: const ValueKey('detail-mood-shift'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            NotesStore.instance.updateNote(
+                                note.copyWith(mood: note.mood.next));
+                          },
+                          child: Semantics(
+                            button: true,
+                            label: 'Change background mood',
+                            child: Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.28),
+                                    width: 1),
+                              ),
+                              child: ClipOval(
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    const _NotePhoto(
+                                        'assets/notes/notes_sunlit_reflection.jpg',
+                                        alignment: Alignment(0, -0.4)),
+                                    if (note.mood != NoteMood.forest)
+                                      ColoredBox(
+                                          color: note.mood.mid
+                                              .withValues(alpha: 0.45)),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(width: 6),
-                              GestureDetector(
-                                key: const ValueKey('detail-favorite'),
-                                onTap: () {
-                                  HapticFeedback.selectionClick();
-                                  NotesStore.instance.toggleFavorite(note.id);
-                                },
-                                child: SizedBox(
-                                  width: 34,
-                                  height: 34,
-                                  child: Icon(
-                                    note.favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                    size: 19,
-                                    color: note.favorite ? const Color(0xFFFF6B81) : Colors.white,
-                                  ),
-                                ),
-                              ),
-                              GestureDetector(
-                                key: const ValueKey('detail-share'),
-                                onTap: () => _shareNote(note),
-                                child: const SizedBox(
-                                  width: 34,
-                                  height: 34,
-                                  child: Icon(Icons.ios_share_rounded, size: 18, color: Colors.white),
-                                ),
-                              ),
-                              GestureDetector(
-                                key: const ValueKey('detail-delete'),
-                                onTap: () => _deleteNote(note),
-                                child: SizedBox(
-                                  width: 34,
-                                  height: 34,
-                                  child: Icon(
-                                    Icons.delete_outline_rounded,
-                                    size: 19,
-                                    color: Colors.white.withValues(alpha: 0.85),
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
+                        ),
+                        const SizedBox(width: 10),
+                        _GlassCircleButton(
+                          key: const ValueKey('detail-actions'),
+                          icon: Icons.ios_share_rounded,
+                          size: 46,
+                          iconSize: 20,
+                          tint: const Color(0x1AFFFFFF),
+                          borderColor: const Color(0x26FFFFFF),
+                          tooltip: 'Share and more',
+                          onTap: () => _openActions(note),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 30),
 
-                    // Big editorial note title
-                    GestureDetector(
-                      onTap: () => _openEditor(note),
-                      child: Text(
-                        note.title,
-                        style: _outfit(
-                          38,
-                          weight: FontWeight.w300,
-                          color: Colors.white.withValues(alpha: 0.90),
-                          height: 1.08,
-                          spacing: -0.6,
-                        ),
-                      ),
-                    ),
-                    if (note.wordTag.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Row(
+                    // Giant thin editorial title with the compact toolbar floating over its lower half.
+                    SizedBox(
+                      height: 124,
+                      child: Stack(
+                        clipBehavior: Clip.none,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            top: 0,
+                            child: GestureDetector(
+                              onTap: () => _openEditor(note),
+                              child: Text(
+                                note.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: _outfit(
+                                  46,
+                                  weight: FontWeight.w300,
+                                  color: const Color(0xFFA9C2B0)
+                                      .withValues(alpha: 0.92),
+                                  height: 1.04,
+                                  spacing: -0.6,
+                                ),
+                              ),
                             ),
-                            child: Text(
-                              'Word: ${note.wordTag} · ${note.mood.label}',
-                              style: _outfit(12, color: Colors.white.withValues(alpha: 0.82)),
+                          ),
+                          Positioned(
+                            left: 0,
+                            bottom: 0,
+                            child: _EditorToolbarPill(
+                              onAdd: () => _addChecklistDialog(note),
+                              onMiddle: () => _pickImageSheet(note),
+                              middleIcon: Icons.checklist_rounded,
+                              middleLabel: 'Add checklist step',
+                              onEdit: () => _openEditor(note),
+                              addKey: const ValueKey('detail-title-add'),
                             ),
                           ),
                         ],
                       ),
-                    ],
-                    const SizedBox(height: 20),
+                    ),
+                    const SizedBox(height: 22),
 
-                    // Body text in user's chosen fontSize / fontWeight / textAlign
                     if (note.body.isNotEmpty)
                       GestureDetector(
                         onTap: () => _openEditor(note),
@@ -2094,163 +2594,242 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
                           note.body,
                           textAlign: note.textAlign,
                           style: _outfit(
-                            note.fontSize,
+                            note.fontSize < 15 ? 15 : note.fontSize,
                             weight: note.fontWeight,
-                            color: Colors.white.withValues(alpha: 0.92),
-                            height: 1.48,
+                            color: Colors.white.withValues(alpha: 0.94),
+                            height: 1.42,
                           ),
                         ),
                       ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 22),
 
-                    // "| Tap here to continue..." prompt -> Focused Editor (Phone 3)
                     GestureDetector(
                       key: const ValueKey('detail-tap-continue'),
+                      behavior: HitTestBehavior.opaque,
                       onTap: () => _openEditor(note),
                       child: Row(
                         children: [
                           Container(
-                            width: 2,
-                            height: 20,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                                color: Colors.white, shape: BoxShape.circle),
                           ),
-                          const SizedBox(width: 8),
+                          Container(
+                              width: 1.6,
+                              height: 22,
+                              color: Colors.white.withValues(alpha: 0.9)),
+                          const SizedBox(width: 6),
                           Text(
                             'Tap here to continue...',
-                            style: _outfit(15, color: Colors.white.withValues(alpha: 0.45)),
+                            style: _outfit(16,
+                                color: Colors.white.withValues(alpha: 0.42)),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 18),
 
-                    // Floating glass toolbar pill (+, camera, edit pencil) — Phone 2
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: _GlassBox(
-                        radius: 999,
-                        blur: 18,
-                        tint: const Color(0x18FFFFFF),
-                        borderColor: const Color(0x28FFFFFF),
-                        padding: const EdgeInsets.all(5),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _GlassCircleButton(
-                              key: const ValueKey('detail-add-step'),
-                              icon: Icons.add_rounded,
-                              size: 40,
-                              iconSize: 21,
-                              filledWhite: true,
-                              tooltip: 'Add checklist step',
-                              onTap: () => _addChecklistDialog(note),
-                            ),
-                            const SizedBox(width: 8),
-                            GestureDetector(
-                              key: const ValueKey('detail-add-image'),
-                              onTap: () => _pickImageSheet(note),
-                              child: const SizedBox(
-                                width: 40,
-                                height: 40,
-                                child: Icon(Icons.camera_alt_outlined, size: 20, color: Colors.white),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            GestureDetector(
-                              key: const ValueKey('detail-edit-pencil'),
-                              onTap: () => _openEditor(note),
-                              child: const SizedBox(
-                                width: 40,
-                                height: 40,
-                                child: Icon(Icons.edit_outlined, size: 20, color: Colors.white),
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: _EditorToolbarPill(
+                        onAdd: () => _addChecklistDialog(note),
+                        onMiddle: () => _pickImageSheet(note),
+                        middleIcon: Icons.camera_alt_outlined,
+                        middleLabel: 'Add image',
+                        onEdit: () => _openEditor(note),
+                        addKey: const ValueKey('detail-add-step'),
+                        middleKey: const ValueKey('detail-add-image'),
+                        editKey: const ValueKey('detail-edit-pencil'),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: 26),
 
-                    // Signature 3-card atmospheric media strip from Phone 2
-                    SizedBox(
-                      height: 182,
-                      child: Row(
-                        children: [
-                          // Left frosted atmospheric image card
-                          Expanded(
-                            flex: 10,
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(26),
-                              child: SizedBox.expand(child: _NotePhoto(leftImg)),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          // Middle "+ Add Image" frosted glass card
-                          Expanded(
-                            flex: 9,
-                            child: GestureDetector(
-                              key: const ValueKey('detail-add-image-card'),
-                              onTap: () => _pickImageSheet(note),
-                              child: _GlassBox(
-                                radius: 26,
-                                blur: 16,
-                                tint: const Color(0x1EFFFFFF),
-                                borderColor: const Color(0x30FFFFFF),
-                                child: Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(Icons.add_rounded, size: 22, color: Colors.white.withValues(alpha: 0.78)),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        'Add Image',
-                                        textAlign: TextAlign.center,
-                                        style: _outfit(12.5, color: Colors.white.withValues(alpha: 0.75)),
+                    // 3-card overlapping media strip.
+                    LayoutBuilder(
+                      builder: (context, c) {
+                        final w = c.maxWidth;
+                        final unit = w / 350;
+                        return SizedBox(
+                          height: 232 * unit,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              // Left: soft blurred icy pale-blue glass card.
+                              Positioned(
+                                left: 0,
+                                top: 34 * unit,
+                                width: 104 * unit,
+                                height: 138 * unit,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(24),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFF8FC4E6)
+                                            .withValues(alpha: 0.18),
+                                        blurRadius: 24,
                                       ),
                                     ],
                                   ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          // Right angled luminous prism card with ambient glow
-                          Expanded(
-                            flex: 12,
-                            child: Transform.rotate(
-                              angle: 0.055,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(26),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: _kSkyAccent.withValues(alpha: 0.30),
-                                      blurRadius: 22,
-                                      offset: const Offset(0, 8),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(24),
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        _NotePhoto(leftImg, blur: 7),
+                                        DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [
+                                                const Color(0xFF6FA8CC)
+                                                    .withValues(alpha: 0.55),
+                                                const Color(0xFFB9D8EA)
+                                                    .withValues(alpha: 0.35),
+                                                const Color(0xFFEAF4FA)
+                                                    .withValues(alpha: 0.55),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(26),
-                                  child: SizedBox.expand(child: _NotePhoto(rightImg)),
+                                  ),
                                 ),
                               ),
-                            ),
+                              // Middle: dark translucent "+ Add Image" tucked behind the right card.
+                              Positioned(
+                                left: 116 * unit,
+                                top: 30 * unit,
+                                width: 104 * unit,
+                                height: 142 * unit,
+                                child: GestureDetector(
+                                  key: const ValueKey('detail-add-image-card'),
+                                  onTap: () => _pickImageSheet(note),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(24),
+                                    child: BackdropFilter(
+                                      filter: ImageFilter.blur(
+                                          sigmaX: 14, sigmaY: 14),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(24),
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                            colors: [
+                                              Colors.white
+                                                  .withValues(alpha: 0.10),
+                                              Colors.white
+                                                  .withValues(alpha: 0.03),
+                                            ],
+                                          ),
+                                          border: Border.all(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.10)),
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(Icons.add_rounded,
+                                                size: 18,
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.55)),
+                                            const SizedBox(height: 6),
+                                            Text('Add Image',
+                                                style: _outfit(13,
+                                                    color: Colors.white
+                                                        .withValues(
+                                                            alpha: 0.55))),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              // Right: larger tilted holographic prism card overlapping the middle card.
+                              Positioned(
+                                left: 186 * unit,
+                                top: 4 * unit,
+                                width: 172 * unit,
+                                height: 200 * unit,
+                                child: Transform.rotate(
+                                  angle: 0.12,
+                                  child: GestureDetector(
+                                    onTap: () => _pickImageSheet(note),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(28),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.22),
+                                            blurRadius: 26,
+                                          ),
+                                          BoxShadow(
+                                            color: const Color(0xFFFF7BC8)
+                                                .withValues(alpha: 0.22),
+                                            blurRadius: 34,
+                                            offset: const Offset(-6, 6),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(28),
+                                        child: Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            _NotePhoto(rightImg),
+                                            const DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  begin: Alignment.topCenter,
+                                                  end: Alignment.bottomCenter,
+                                                  stops: [0.55, 1.0],
+                                                  colors: [
+                                                    Colors.transparent,
+                                                    Color(0xD9FFFFFF)
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                            DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(28),
+                                                border: Border.all(
+                                                    color: Colors.white
+                                                        .withValues(
+                                                            alpha: 0.55),
+                                                    width: 1.2),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
 
-                    // Practice Steps / Checklist section
+                    const SizedBox(height: 8),
+                    Text(
+                      'Practice Steps',
+                      style: _outfit(22,
+                          weight: FontWeight.w400,
+                          color: Colors.white.withValues(alpha: 0.62)),
+                    ),
                     if (note.checklist.isNotEmpty) ...[
-                      const SizedBox(height: 26),
-                      Text(
-                        'Practice Steps',
-                        style: _outfit(20, weight: FontWeight.w400, color: Colors.white.withValues(alpha: 0.78)),
-                      ),
                       const SizedBox(height: 12),
                       for (final item in note.checklist) ...[
                         Row(
@@ -2258,16 +2837,22 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
                             Expanded(
                               child: _ChecklistGlassPill(
                                 item: item,
-                                onToggle: () => NotesStore.instance.toggleChecklistItem(note.id, item.id),
+                                onToggle: () => NotesStore.instance
+                                    .toggleChecklistItem(note.id, item.id),
                               ),
                             ),
                             const SizedBox(width: 6),
                             GestureDetector(
-                              onTap: () => NotesStore.instance.removeChecklistItem(note.id, item.id),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => NotesStore.instance
+                                  .removeChecklistItem(note.id, item.id),
                               child: SizedBox(
                                 width: 32,
                                 height: 32,
-                                child: Icon(Icons.close_rounded, size: 16, color: Colors.white.withValues(alpha: 0.45)),
+                                child: Icon(Icons.close_rounded,
+                                    size: 16,
+                                    color:
+                                        Colors.white.withValues(alpha: 0.45)),
                               ),
                             ),
                           ],
@@ -2284,6 +2869,129 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
       },
     );
   }
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow(
+      {super.key,
+      required this.icon,
+      required this.label,
+      required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 19, color: Colors.white),
+              const SizedBox(width: 12),
+              Text(label, style: _outfit(15, weight: FontWeight.w500)),
+            ],
+          ),
+        ),
+      );
+}
+
+/// Compact frosted toolbar pill: [white + circle] [middle icon] [pencil].
+class _EditorToolbarPill extends StatelessWidget {
+  const _EditorToolbarPill({
+    required this.onAdd,
+    required this.onMiddle,
+    required this.middleIcon,
+    required this.middleLabel,
+    required this.onEdit,
+    this.addKey,
+    this.middleKey,
+    this.editKey,
+  });
+
+  final VoidCallback onAdd;
+  final VoidCallback onMiddle;
+  final IconData middleIcon;
+  final String middleLabel;
+  final VoidCallback onEdit;
+  final Key? addKey;
+  final Key? middleKey;
+  final Key? editKey;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              color: Colors.white.withValues(alpha: 0.06),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _GlassCircleButton(
+                  key: addKey,
+                  icon: Icons.add_rounded,
+                  size: 46,
+                  iconSize: 24,
+                  filledWhite: true,
+                  iconColor: const Color(0xFF1E4A4A),
+                  tooltip: 'Add',
+                  onTap: onAdd,
+                ),
+                const SizedBox(width: 6),
+                GestureDetector(
+                  key: middleKey,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onMiddle,
+                  child: Semantics(
+                    button: true,
+                    label: middleLabel,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(middleIcon,
+                          size: 22,
+                          color: Colors.white.withValues(alpha: 0.92)),
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  key: editKey,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onEdit,
+                  child: Semantics(
+                    button: true,
+                    label: 'Edit note',
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(Icons.edit_outlined,
+                          size: 22,
+                          color: Colors.white.withValues(alpha: 0.92)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 // ── Focused Text Editor Page (Phone 3 — Dot-for-Dot) ────────────────────────
@@ -2384,39 +3092,46 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final ghost = widget.existing?.title ?? '';
+    final keyboard = MediaQuery.of(context).viewInsets.bottom;
+    final sizes = <double>[_fontSize - 1, _fontSize, _fontSize + 1];
     return Scaffold(
       key: const ValueKey('ultra-note-editor-page'),
-      backgroundColor: _kObsidian,
+      backgroundColor: const Color(0xFF070808),
+      resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
-          // Deep obsidian with subtle atmospheric glow behind text (Phone 3)
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, 0.15),
-                  radius: 1.05,
-                  colors: [
-                    _mood.top.withValues(alpha: 0.34),
-                    _kObsidian,
-                  ],
-                ),
-              ),
+          const Positioned.fill(
+            child: _Atmosphere(
+              stops: [0.0, 0.36, 0.48, 0.58, 0.68, 1.0],
+              colors: [
+                Color(0xFF070707),
+                Color(0xFF080909),
+                Color(0xFF0C1518),
+                Color(0xFF122227),
+                Color(0xFF0B100D),
+                Color(0xFF090C0A),
+              ],
+              bokeh: [
+                _Bokeh(0.02, 0.53, 0.42, Color(0x66355F6B), 1.0),
+                _Bokeh(0.30, 0.50, 0.30, Color(0x333E6470), 1.2),
+              ],
             ),
           ),
           SafeArea(
             child: Column(
               children: [
-                // Top bar: Back circle + frosted "Save" pill
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                   child: Row(
                     children: [
                       _GlassCircleButton(
                         key: const ValueKey('editor-back'),
                         icon: Icons.chevron_left_rounded,
-                        size: 44,
-                        iconSize: 22,
+                        size: 52,
+                        iconSize: 26,
+                        tint: const Color(0x14FFFFFF),
+                        borderColor: const Color(0x14FFFFFF),
                         tooltip: 'Cancel',
                         onTap: () => Navigator.of(context).pop(),
                       ),
@@ -2424,254 +3139,267 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
                       GestureDetector(
                         key: const ValueKey('editor-save'),
                         onTap: _save,
-                        child: _GlassBox(
-                          radius: 999,
-                          blur: 18,
-                          tint: const Color(0x34FFFFFF),
-                          borderColor: const Color(0x48FFFFFF),
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
-                          child: Text('Save', style: _outfit(15, weight: FontWeight.w500)),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                            child: Container(
+                              height: 52,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 26),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(999),
+                                color: Colors.white.withValues(alpha: 0.12),
+                                border: Border.all(
+                                    color:
+                                        Colors.white.withValues(alpha: 0.08)),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text('Save',
+                                  style: _outfit(17, weight: FontWeight.w400)),
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-
-                // Scrollable focused editor area
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(22, 10, 22, 16),
                     children: [
+                      // Soft blurred title ghost at the top, like the reference.
+                      SizedBox(
+                        height: 64,
+                        child: ghost.isEmpty
+                            ? null
+                            : ImageFiltered(
+                                imageFilter:
+                                    ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+                                child: Opacity(
+                                  opacity: 0.28,
+                                  child: Text(
+                                    ghost,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.clip,
+                                    style: _outfit(40,
+                                        weight: FontWeight.w300, height: 1.05),
+                                  ),
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: 18),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: _EditorToolbarPill(
+                          onAdd: () {
+                            final cur = _bodyCtrl.text;
+                            final prefix = cur.isEmpty || cur.endsWith('\n')
+                                ? '• '
+                                : '\n• ';
+                            _bodyCtrl.text = '$cur$prefix';
+                            _bodyCtrl.selection = TextSelection.collapsed(
+                                offset: _bodyCtrl.text.length);
+                          },
+                          onMiddle: () => setState(() => _kind =
+                              _kind == NoteKind.plan
+                                  ? NoteKind.reflection
+                                  : NoteKind.plan),
+                          middleIcon: Icons.checklist_rounded,
+                          middleLabel: 'Checklist note',
+                          onEdit: () =>
+                              FocusScope.of(context).requestFocus(FocusNode()),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       TextField(
                         key: const ValueKey('editor-title-input'),
                         controller: _titleCtrl,
-                        style: _outfit(
-                          32,
-                          weight: FontWeight.w300,
-                          color: Colors.white.withValues(alpha: 0.92),
-                          height: 1.12,
-                        ),
+                        style: _outfit(24,
+                            weight: FontWeight.w300,
+                            color: Colors.white.withValues(alpha: 0.92)),
                         decoration: InputDecoration(
                           hintText: 'Note title...',
-                          hintStyle: _outfit(32, weight: FontWeight.w300, color: Colors.white.withValues(alpha: 0.30)),
+                          hintStyle: _outfit(24,
+                              weight: FontWeight.w300,
+                              color: Colors.white.withValues(alpha: 0.30)),
                           border: InputBorder.none,
+                          isDense: true,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      // Toolbar pill (+, checklist bullet, mood gradient)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: _GlassBox(
-                          radius: 999,
-                          blur: 18,
-                          tint: const Color(0x1EFFFFFF),
-                          borderColor: const Color(0x30FFFFFF),
-                          padding: const EdgeInsets.all(5),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _GlassCircleButton(
-                                icon: Icons.add_rounded,
-                                size: 40,
-                                iconSize: 20,
-                                filledWhite: true,
-                                tooltip: 'Insert bullet',
-                                onTap: () {
-                                  final cur = _bodyCtrl.text;
-                                  final prefix = cur.isEmpty || cur.endsWith('\n') ? '• ' : '\n• ';
-                                  _bodyCtrl.text = '$cur$prefix';
-                                  _bodyCtrl.selection = TextSelection.collapsed(offset: _bodyCtrl.text.length);
-                                },
+                      const SizedBox(height: 6),
+                      // Luminous translucent highlighted text block with selection handles.
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFB9C6CC)
+                                  .withValues(alpha: 0.16),
+                            ),
+                            child: TextField(
+                              key: const ValueKey('editor-body-input'),
+                              controller: _bodyCtrl,
+                              maxLines: null,
+                              minLines: 4,
+                              textAlign: _textAlign,
+                              cursorColor: Colors.white,
+                              style: _outfit(_fontSize + 1,
+                                  weight: _fontWeight, height: 1.38),
+                              decoration: const InputDecoration(
+                                hintText: '',
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
                               ),
-                              const SizedBox(width: 8),
-                              GestureDetector(
-                                onTap: () => setState(() => _kind =
-                                    _kind == NoteKind.plan ? NoteKind.reflection : NoteKind.plan),
-                                child: SizedBox(
-                                  width: 40,
-                                  height: 40,
-                                  child: Icon(
-                                    Icons.checklist_rounded,
-                                    size: 20,
-                                    color: _kind == NoteKind.plan ? _kSageAccent : Colors.white,
-                                  ),
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: () => setState(() => _mood = _mood.next),
-                                child: const SizedBox(
-                                  width: 40,
-                                  height: 40,
-                                  child: Icon(Icons.auto_awesome_outlined, size: 19, color: Colors.white),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      // Highlighted active body field (matching Phone 3's frosted focus frame)
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-                        ),
-                        child: TextField(
-                          key: const ValueKey('editor-body-input'),
-                          controller: _bodyCtrl,
-                          maxLines: null,
-                          minLines: 5,
-                          textAlign: _textAlign,
-                          style: _outfit(_fontSize, weight: _fontWeight, height: 1.48),
-                          decoration: InputDecoration(
-                            hintText: 'Tap here to continue...',
-                            hintStyle: _outfit(_fontSize, color: Colors.white.withValues(alpha: 0.40)),
-                            border: InputBorder.none,
-                            isDense: true,
+                          Positioned(
+                            left: -4,
+                            top: -5,
+                            child: Container(
+                              width: 9,
+                              height: 9,
+                              decoration: const BoxDecoration(
+                                  color: Colors.white, shape: BoxShape.circle),
+                            ),
                           ),
-                        ),
+                          Positioned(
+                            right: -4,
+                            bottom: -5,
+                            child: Container(
+                              width: 9,
+                              height: 9,
+                              decoration: const BoxDecoration(
+                                  color: Colors.white, shape: BoxShape.circle),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 14),
-                      // Optional NowssB word tag selector
-                      SizedBox(
-                        height: 34,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: _kNowssbWordTags.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (_, i) {
-                            final w = _kNowssbWordTags[i];
-                            final active = _wordTag == w;
-                            return GestureDetector(
-                              onTap: () => setState(() => _wordTag = active ? '' : w),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(999),
-                                  color: active ? Colors.white : Colors.white.withValues(alpha: 0.09),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-                                ),
-                                child: Text(
-                                  w,
-                                  style: _outfit(
-                                    12.5,
-                                    weight: FontWeight.w500,
-                                    color: active ? _kObsidian : Colors.white.withValues(alpha: 0.85),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                      const SizedBox(height: 18),
+                      Text(
+                        'Tap here to continue...',
+                        style: _outfit(17,
+                            color: Colors.white.withValues(alpha: 0.40)),
                       ),
                     ],
                   ),
                 ),
 
-                // Bottom dark frosted formatting bar matching Phone 3's exact controls
+                // Dark frosted formatting bar: Aa | mood dot | align | 15 16 17
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
-                  child: _GlassBox(
-                    radius: 24,
-                    blur: 20,
-                    tint: const Color(0xCC121914),
-                    borderColor: const Color(0x28FFFFFF),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                    child: Row(
-                      children: [
-                        // Aa weight pill
-                        Expanded(
-                          child: GestureDetector(
-                            key: const ValueKey('editor-fmt-weight'),
-                            onTap: () => setState(() => _weightIdx = (_weightIdx + 1) % 3),
-                            child: Container(
-                              height: 38,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                color: Colors.white.withValues(alpha: 0.09),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text('Aa', style: _outfit(14, weight: _fontWeight)),
-                            ),
-                          ),
+                  padding: EdgeInsets.fromLTRB(8, 4, 8, keyboard > 0 ? 8 : 14),
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(34), bottom: Radius.circular(28)),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                        decoration: BoxDecoration(
+                          color:
+                              const Color(0xFF0E1410).withValues(alpha: 0.78),
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(34),
+                              bottom: Radius.circular(28)),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.08)),
                         ),
-                        const SizedBox(width: 8),
-                        // Mood dot pill
-                        Expanded(
-                          child: GestureDetector(
-                            key: const ValueKey('editor-fmt-mood'),
-                            onTap: () => setState(() => _mood = _mood.next),
-                            child: Container(
-                              height: 38,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                color: Colors.white.withValues(alpha: 0.09),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 10,
+                              child: _FormatCell(
+                                key: const ValueKey('editor-fmt-weight'),
+                                onTap: () => setState(
+                                    () => _weightIdx = (_weightIdx + 1) % 3),
+                                child: Text('Aa',
+                                    style: _outfit(16, weight: _fontWeight)),
                               ),
-                              alignment: Alignment.center,
-                              child: Container(
-                                width: 16,
-                                height: 16,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: _mood.mid,
-                                  border: Border.all(color: Colors.white, width: 2),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 10,
+                              child: _FormatCell(
+                                key: const ValueKey('editor-fmt-mood'),
+                                onTap: () => setState(() => _mood = _mood.next),
+                                child: Container(
+                                  width: 18,
+                                  height: 18,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.white,
+                                    border:
+                                        Border.all(color: _mood.mid, width: 0),
+                                  ),
+                                  padding: const EdgeInsets.all(3),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: _mood.mid),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // Alignment pill
-                        Expanded(
-                          child: GestureDetector(
-                            key: const ValueKey('editor-fmt-align'),
-                            onTap: () => setState(() => _alignIdx = (_alignIdx + 1) % 3),
-                            child: Container(
-                              height: 38,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                color: Colors.white.withValues(alpha: 0.09),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-                              ),
-                              alignment: Alignment.center,
-                              child: Icon(
-                                switch (_alignIdx) {
-                                  1 => Icons.format_align_center_rounded,
-                                  2 => Icons.format_align_right_rounded,
-                                  _ => Icons.format_align_left_rounded,
-                                },
-                                size: 18,
-                                color: Colors.white,
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 10,
+                              child: _FormatCell(
+                                key: const ValueKey('editor-fmt-align'),
+                                onTap: () => setState(
+                                    () => _alignIdx = (_alignIdx + 1) % 3),
+                                child: Icon(
+                                  switch (_alignIdx) {
+                                    1 => Icons.format_align_center_rounded,
+                                    2 => Icons.format_align_right_rounded,
+                                    _ => Icons.format_align_left_rounded,
+                                  },
+                                  size: 20,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // Font size stepper pill (14 / 16 / 18 / 20)
-                        Expanded(
-                          child: GestureDetector(
-                            key: const ValueKey('editor-fmt-size'),
-                            onTap: _cycleFontSize,
-                            child: Container(
-                              height: 38,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                color: Colors.white.withValues(alpha: 0.09),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                '${_fontSize.toInt()}',
-                                style: _outfit(14, weight: FontWeight.w500),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 13,
+                              child: GestureDetector(
+                                key: const ValueKey('editor-fmt-size'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: _cycleFontSize,
+                                child: Container(
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.16)),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      for (var i = 0; i < sizes.length; i++)
+                                        Text(
+                                          '${sizes[i].toInt()}',
+                                          style: _outfit(
+                                            i == 1 ? 16 : 13,
+                                            weight: i == 1
+                                                ? FontWeight.w500
+                                                : FontWeight.w400,
+                                            color: Colors.white.withValues(
+                                                alpha: i == 1 ? 1 : 0.32),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -2682,4 +3410,28 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
       ),
     );
   }
+}
+
+class _FormatCell extends StatelessWidget {
+  const _FormatCell({super.key, required this.onTap, required this.child});
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Container(
+          height: 44,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          ),
+          alignment: Alignment.center,
+          child: child,
+        ),
+      );
 }

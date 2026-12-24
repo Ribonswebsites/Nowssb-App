@@ -77,6 +77,21 @@ Future<void> _pumpPage(
   await _settle(t);
 }
 
+/// Serve the real Outfit face (the reference typeface) to google_fonts.
+Future<void> useRealOutfit() async {
+  const src = '/usr/share/fonts/truetype/sand-box/google/Outfit/Outfit-VariableFont_wght.ttf';
+  if (!File(src).existsSync()) return;
+  final bytes = File(src).readAsBytesSync();
+  // The offline helper points path_provider at its own temp dir; find it by
+  // asking the mocked channel.
+  final dir = await const MethodChannel('plugins.flutter.io/path_provider')
+      .invokeMethod<String>('getApplicationSupportDirectory');
+  if (dir == null) return;
+  for (final f in Directory(dir).listSync().whereType<File>()) {
+    if (f.path.split('/').last.startsWith('Outfit_')) f.writeAsBytesSync(bytes);
+  }
+}
+
 void main() {
   final fixedDay = DateTime(2026, 12, 24, 18, 30);
 
@@ -96,6 +111,7 @@ void main() {
       }
     }
     await setUpOfflineGoogleFonts();
+    await useRealOutfit();
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
     SharedPreferences.setMockInitialValues({});
@@ -144,6 +160,7 @@ void main() {
     expect(find.text('My Notes'), findsOneWidget);
     expect(find.text('Image Notes'), findsOneWidget);
     expect(find.text('My Reflections'), findsOneWidget);
+    await _capture(t, 'built-notes-page.png');
     expect(t.takeException(), isNull);
 
     await _capture(t, 'built-notes-page.png');
@@ -153,6 +170,16 @@ void main() {
     await _settle(t);
     expect(find.byKey(const ValueKey('ultra-note-detail-page')), findsOneWidget);
     await _capture(t, 'built-note-detail.png');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Focused editor renders and captures preview PNG', (t) async {
+    await _pumpPage(
+      t,
+      UltraNoteEditorPage(existing: NotesStore.instance.byId('seed_image_notes')),
+    );
+    expect(find.byKey(const ValueKey('ultra-note-editor-page')), findsOneWidget);
+    await _capture(t, 'built-note-editor.png');
     expect(t.takeException(), isNull);
   });
 
@@ -199,7 +226,9 @@ void main() {
     await NotesStore.instance.load(now: fixedDay);
     expect(NotesStore.instance.notes.any((n) => n.title == 'Deep Stillness Edited'), isTrue);
 
-    // 5. Delete and Undo
+    // 5. Delete and Undo (Delete lives in the share / more sheet)
+    await t.tap(find.byKey(const ValueKey('detail-actions')));
+    await _settle(t);
     await t.tap(find.byKey(const ValueKey('detail-delete')));
     await _settle(t);
     expect(NotesStore.instance.notes.any((n) => n.title == 'Deep Stillness Edited'), isFalse);

@@ -48,10 +48,13 @@ enum NoteKind {
 
 /// Curated offline atmospheric images bundled in assets/notes/.
 const kNotesCuratedImages = <String>[
+  'assets/notes/notes_sepia_walk.jpg',
+  'assets/notes/notes_cream_portrait.jpg',
+  'assets/notes/notes_warm_lean.jpg',
+  'assets/notes/notes_mist_glass.jpg',
+  'assets/notes/notes_prism_glow.jpg',
   'assets/notes/notes_dusk_horizon.jpg',
   'assets/notes/notes_sunlit_reflection.jpg',
-  'assets/notes/notes_prism_glow.jpg',
-  'assets/notes/notes_mist_glass.jpg',
 ];
 
 /// A single checkable item inside a note's checklist.
@@ -471,7 +474,7 @@ class NotesStore extends ChangeNotifier {
           body:
               'Quiet dusk light after evening sound practice. Letting every lingering thought settle like mist over the horizon.',
           kind: NoteKind.image,
-          mood: NoteMood.dusk,
+          mood: NoteMood.forest,
           favorite: true,
           images: const [
             'assets/notes/notes_dusk_horizon.jpg',
@@ -491,8 +494,8 @@ class NotesStore extends ChangeNotifier {
           mood: NoteMood.forest,
           favorite: false,
           images: const [
-            'assets/notes/notes_sunlit_reflection.jpg',
-            'assets/notes/notes_dusk_horizon.jpg',
+            'assets/notes/notes_cream_portrait.jpg',
+            'assets/notes/notes_warm_lean.jpg',
           ],
           wordTag: 'Ananda',
           createdAt: now.subtract(const Duration(days: 1)),
