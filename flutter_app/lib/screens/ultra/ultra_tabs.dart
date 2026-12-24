@@ -5,6 +5,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../widgets/top_picks_3d_pages.dart';
+
 import '../../data/cart_bag.dart';
 import '../../data/content.dart';
 import '../../data/day_part.dart';
@@ -604,6 +606,7 @@ class _UltraStoreState extends State<UltraStore> {
                     ),
                   ),
                 ],
+                const TopPicks3dEntryCard(),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
                   child: Row(

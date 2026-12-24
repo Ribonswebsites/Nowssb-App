@@ -191,6 +191,7 @@ flutter:
     - assets/player_entry/
     - assets/earn_svgs/
     - assets/ui_svgs/
+    - assets/top_picks_3d/
     - assets/video/hero-ebooks.mp4
     - assets/video/hero-meaning-store.mp4
     - assets/video/hero-word-store.mp4
@@ -295,3 +296,16 @@ flutter:
     - assets/words/washington/
     - assets/words/xie_xie/
     # Doors art (text-free 3:4): Access features, Start art Meanings/eBooks, Fashion Plus Store + TV.
+    - assets/flip_brand/
+    # Word Store liquid glass box backgrounds (text-free, moody 3:4).
+    - assets/store_bg/
+    # Atmospheric imagery for My Notes section & pages.
+    - assets/notes/
+    # Admin thinking-orb Lottie gallery (CS-2). Gold-only; AE-flagged skipped.
+    - assets/anim/orb_gallery.json
+    - assets/anim/thinking/
+    - assets/anim/loaders/
+flutter_launcher_icons:
+  android: false
+  ios: true
+  image_path: ../assets/icons/app-icon-512.png
