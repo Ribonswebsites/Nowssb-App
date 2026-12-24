@@ -105,32 +105,48 @@ class _SunsetCardBackdrop extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: [0.0, 0.42, 0.78, 1.0],
+                  stops: [0.0, 0.38, 0.72, 1.0],
                   colors: [
-                    Color(0xFF3E4C6F),
-                    Color(0xFF8F87A1),
-                    Color(0xFFE7AD8E),
-                    Color(0xFFF37F46),
+                    Color(0xFF1B2436),
+                    Color(0xFF5D6682),
+                    Color(0xFFD69A82),
+                    Color(0xFF1B0C08),
                   ],
                 ),
               ),
             ),
           ),
+          // Deep moody obsidian-slate top & bottom edge framing (Slide 1)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.0, 0.30, 0.64, 0.88, 1.0],
+                colors: [
+                  const Color(0xFF0E1526).withValues(alpha: 0.56),
+                  const Color(0xFF1D2740).withValues(alpha: 0.16),
+                  Colors.transparent,
+                  const Color(0xFF140906).withValues(alpha: 0.34),
+                  const Color(0xFF0B0606).withValues(alpha: 0.76),
+                ],
+              ),
+            ),
+          ),
+          // Seamless fiery coral-amber horizon bloom behind the glass pill
           if (showFloorGlow)
-            Positioned(
-              left: -24,
-              right: -24,
-              bottom: -22,
-              height: 112,
+            Positioned.fill(
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
-                      center: const Alignment(0.0, 0.65),
-                      radius: 0.95,
+                      center: const Alignment(0.0, 0.98),
+                      radius: 0.78,
+                      stops: const [0.0, 0.36, 0.70, 1.0],
                       colors: [
-                        const Color(0xFFFF6E24).withValues(alpha: 0.78),
-                        const Color(0xFFF28A52).withValues(alpha: 0.34),
+                        const Color(0xFFFF7A2E).withValues(alpha: 0.92),
+                        const Color(0xFFEB571C).withValues(alpha: 0.52),
+                        const Color(0xFF8C351B).withValues(alpha: 0.16),
                         Colors.transparent,
                       ],
                     ),
@@ -138,6 +154,20 @@ class _SunsetCardBackdrop extends StatelessWidget {
                 ),
               ),
             ),
+          // Soft dark smoked-glass inner edge vignette
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment.center,
+                radius: 1.05,
+                stops: const [0.58, 1.0],
+                colors: [
+                  Colors.transparent,
+                  const Color(0xFF090B12).withValues(alpha: 0.46),
+                ],
+              ),
+            ),
+          ),
         ],
       );
 }
@@ -478,12 +508,78 @@ class _OvalFloorShadowPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Luminous translucent dusty-rose frosted glass surface from Slides 6–8.
+/// Refractive liquid-glass specular rim painter: bright highlight along top
+/// and opposing corners, fading smoothly into dark smoked glass on the sides.
+class _SpecularGlassRimPainter extends CustomPainter {
+  const _SpecularGlassRimPainter({
+    required this.radius,
+    this.topColor = const Color(0x99FFFFFF),
+    this.sideColor = const Color(0x14FFFFFF),
+    this.bottomColor = const Color(0x52FFFFFF),
+    this.strokeWidth = 1.15,
+  });
+
+  final double radius;
+  final Color topColor;
+  final Color sideColor;
+  final Color bottomColor;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(strokeWidth / 2),
+      Radius.circular(radius),
+    );
+    final rimPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: const [0.0, 0.24, 0.52, 0.78, 1.0],
+        colors: [
+          topColor,
+          sideColor,
+          sideColor.withValues(alpha: sideColor.a * 0.6),
+          sideColor,
+          bottomColor,
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, rimPaint);
+
+    final topArc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: const [0.0, 0.28, 1.0],
+        colors: [
+          topColor.withValues(alpha: (topColor.a * 0.85).clamp(0.0, 1.0)),
+          Colors.transparent,
+          Colors.transparent,
+        ],
+      ).createShader(rect);
+    canvas.drawRRect(rrect.deflate(0.8), topArc);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpecularGlassRimPainter oldDelegate) =>
+      oldDelegate.radius != radius ||
+      oldDelegate.topColor != topColor ||
+      oldDelegate.sideColor != sideColor ||
+      oldDelegate.bottomColor != bottomColor ||
+      oldDelegate.strokeWidth != strokeWidth;
+}
+
+/// True smoky translucent liquid-glass surface from Slides 6–8.
 class _RoseFrostedGlass extends StatelessWidget {
   const _RoseFrostedGlass({
     super.key,
     required this.child,
-    this.radius = 36,
+    this.radius = 34,
     this.luminous = false,
   });
 
@@ -492,36 +588,104 @@ class _RoseFrostedGlass extends StatelessWidget {
   final bool luminous;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0.0, 0.28, 0.76, 1.0],
-                colors: luminous
-                    ? [
-                        const Color(0xFF1D1E24).withValues(alpha: 0.36),
-                        const Color(0xFFC99789).withValues(alpha: 0.62),
-                        const Color(0xFFD6A495).withValues(alpha: 0.66),
-                        const Color(0xFF2B2428).withValues(alpha: 0.42),
-                      ]
-                    : [
-                        const Color(0xFF231A19).withValues(alpha: 0.56),
-                        const Color(0xFFAF7E73).withValues(alpha: 0.56),
-                        const Color(0xFFC89B8F).withValues(alpha: 0.54),
-                        const Color(0xFF3A2926).withValues(alpha: 0.52),
-                      ],
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: luminous ? 0.36 : 0.20),
-              ),
+  Widget build(BuildContext context) => Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: luminous ? 0.36 : 0.52),
+              blurRadius: luminous ? 32 : 24,
+              offset: const Offset(0, 12),
             ),
-            child: child,
+            if (luminous)
+              BoxShadow(
+                color: const Color(0xFFD9A69A).withValues(alpha: 0.18),
+                blurRadius: 26,
+                spreadRadius: -2,
+              ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(
+              sigmaX: luminous ? 26 : 24,
+              sigmaY: luminous ? 26 : 24,
+            ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(radius),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: const [0.0, 0.45, 1.0],
+                        colors: luminous
+                            ? [
+                                const Color(0xFF0B111B).withValues(alpha: 0.28),
+                                const Color(0xFF1A161A).withValues(alpha: 0.12),
+                                const Color(0xFF070A10).withValues(alpha: 0.34),
+                              ]
+                            : [
+                                const Color(0xFF191314).withValues(alpha: 0.62),
+                                const Color(0xFF100C0D).withValues(alpha: 0.72),
+                                const Color(0xFF070709).withValues(alpha: 0.88),
+                              ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(radius),
+                      gradient: RadialGradient(
+                        center: luminous
+                            ? const Alignment(0.0, 0.26)
+                            : const Alignment(0.0, -0.32),
+                        radius: luminous ? 0.96 : 1.08,
+                        stops: const [0.0, 0.46, 0.82, 1.0],
+                        colors: luminous
+                            ? [
+                                const Color(0xFFF2B4A0).withValues(alpha: 0.54),
+                                const Color(0xFFC88B7E).withValues(alpha: 0.30),
+                                const Color(0xFF6B5358).withValues(alpha: 0.10),
+                                Colors.transparent,
+                              ]
+                            : [
+                                const Color(0xFFDDA18E).withValues(alpha: 0.36),
+                                const Color(0xFF9F6A5E).withValues(alpha: 0.18),
+                                const Color(0xFF472C28).withValues(alpha: 0.08),
+                                Colors.transparent,
+                              ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _SpecularGlassRimPainter(
+                        radius: radius,
+                        topColor: luminous
+                            ? const Color(0xB8E6F4FF)
+                            : const Color(0x94FFE0D0),
+                        sideColor: luminous
+                            ? const Color(0x1EFFFFFF)
+                            : const Color(0x12FFFFFF),
+                        bottomColor: luminous
+                            ? const Color(0x70D8ECFF)
+                            : const Color(0x1CFFE0D0),
+                        strokeWidth: luminous ? 1.25 : 1.05,
+                      ),
+                    ),
+                  ),
+                ),
+                child,
+              ],
+            ),
           ),
         ),
       );
@@ -660,12 +824,15 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
             child: Stack(
               children: [
                 const Positioned.fill(child: _SunsetCardBackdrop()),
-                Positioned.fill(
+                const Positioned.fill(
                   child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(42),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.34)),
+                    child: CustomPaint(
+                      painter: _SpecularGlassRimPainter(
+                        radius: 42,
+                        topColor: Color(0x9EFFFFFF),
+                        sideColor: Color(0x1CFFFFFF),
+                        bottomColor: Color(0x66FFC49E),
+                        strokeWidth: 1.2,
                       ),
                     ),
                   ),
@@ -1452,75 +1619,136 @@ class _SavedTodayOvalCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 158,
+        height: 162,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(36),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF9C168E),
-              Color(0xFFB84EB0),
-              Color(0xFFD5A9CE),
-              Color(0xFFCFBAC4),
-            ],
-            stops: [0.0, 0.34, 0.72, 1.0],
-          ),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: selected ? 0.85 : 0.32),
-            width: selected ? 1.4 : 0.9,
-          ),
+          borderRadius: BorderRadius.circular(38),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF9C168E).withValues(alpha: 0.28),
-              blurRadius: 24,
+              color: const Color(0xFF9C168E).withValues(alpha: 0.24),
+              blurRadius: 28,
               offset: const Offset(0, 12),
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.55),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              'Saved Quotes',
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: _qFont(
-                15,
-                weight: FontWeight.w300,
-                height: 1.18,
-                color: Colors.white.withValues(alpha: 0.95),
-              ),
-            ),
-            const Spacer(),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-              '$count',
-              style: _qFont(
-                42,
-                weight: FontWeight.w200,
-                height: 0.95,
-                color: Colors.white,
-                shadows: [
-                  Shadow(
-                    color: Colors.white.withValues(alpha: 0.65),
-                    blurRadius: 18,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(38),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.42, 1.0],
+                      colors: [
+                        const Color(0xFF0A0A0E).withValues(alpha: 0.84),
+                        const Color(0xFF140D16).withValues(alpha: 0.68),
+                        const Color(0xFF0E0910).withValues(alpha: 0.78),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0.0, 0.58),
+                      radius: 0.96,
+                      stops: const [0.0, 0.38, 0.72, 1.0],
+                      colors: [
+                        const Color(0xFFF3B8EB).withValues(alpha: 0.72),
+                        const Color(0xFFC849BA).withValues(alpha: 0.56),
+                        const Color(0xFF6B1468).withValues(alpha: 0.24),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.28, 1.0],
+                      colors: [
+                        Colors.white.withValues(alpha: 0.14),
+                        Colors.transparent,
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+                IgnorePointer(
+                  child: CustomPaint(
+                    painter: _SpecularGlassRimPainter(
+                      radius: 38,
+                      topColor: Colors.white.withValues(alpha: selected ? 0.88 : 0.56),
+                      sideColor: Colors.white.withValues(alpha: selected ? 0.32 : 0.10),
+                      bottomColor: const Color(0xFFFFC8F4).withValues(alpha: 0.44),
+                      strokeWidth: selected ? 1.45 : 1.15,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Saved Quotes',
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: _qFont(
+                          14.5,
+                          weight: FontWeight.w300,
+                          height: 1.18,
+                          color: Colors.white.withValues(alpha: 0.86),
+                        ),
+                      ),
+                      const Spacer(),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '$count',
+                          style: _qFont(
+                            44,
+                            weight: FontWeight.w200,
+                            height: 0.95,
+                            color: Colors.white,
+                            shadows: [
+                              Shadow(
+                                color: Colors.white.withValues(alpha: 0.78),
+                                blurRadius: 20,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '$count saved',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _qFont(
+                          11.5,
+                          weight: FontWeight.w300,
+                          color: Colors.white.withValues(alpha: 0.76),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '$count saved',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _qFont(11.5, weight: FontWeight.w300, color: Colors.white.withValues(alpha: 0.78)),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -1540,72 +1768,132 @@ class _ThemesOvalCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 158,
+        height: 162,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(36),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFC25B28),
-              Color(0xFFDF8C58),
-              Color(0xFFEFBE98),
-              Color(0xFFCCB6A6),
-            ],
-            stops: [0.0, 0.34, 0.72, 1.0],
-          ),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.32),
-            width: 0.9,
-          ),
+          borderRadius: BorderRadius.circular(38),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFC25B28).withValues(alpha: 0.28),
-              blurRadius: 24,
+              color: const Color(0xFFC25B28).withValues(alpha: 0.24),
+              blurRadius: 28,
               offset: const Offset(0, 12),
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.55),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              'Themes',
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _qFont(
-                15,
-                weight: FontWeight.w300,
-                height: 1.18,
-                color: Colors.white.withValues(alpha: 0.95),
-              ),
-            ),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(38),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+            child: Stack(
+              fit: StackFit.expand,
               children: [
-                Icon(Icons.spa_outlined, color: Colors.white.withValues(alpha: 0.96), size: 22),
-                const SizedBox(width: 8),
-                Icon(Icons.graphic_eq_rounded, color: Colors.white.withValues(alpha: 0.96), size: 22),
-                const SizedBox(width: 8),
-                Icon(Icons.air_rounded, color: Colors.white.withValues(alpha: 0.96), size: 22),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.42, 1.0],
+                      colors: [
+                        const Color(0xFF0A0A0E).withValues(alpha: 0.84),
+                        const Color(0xFF17100D).withValues(alpha: 0.68),
+                        const Color(0xFF100B09).withValues(alpha: 0.78),
+                      ],
+                    ),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0.0, 0.58),
+                      radius: 0.96,
+                      stops: const [0.0, 0.38, 0.72, 1.0],
+                      colors: [
+                        const Color(0xFFFFDAC2).withValues(alpha: 0.72),
+                        const Color(0xFFE07D4B).withValues(alpha: 0.56),
+                        const Color(0xFF7D3416).withValues(alpha: 0.24),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.28, 1.0],
+                      colors: [
+                        Colors.white.withValues(alpha: 0.14),
+                        Colors.transparent,
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+                const IgnorePointer(
+                  child: CustomPaint(
+                    painter: _SpecularGlassRimPainter(
+                      radius: 38,
+                      topColor: Color(0x90FFFFFF),
+                      sideColor: Color(0x1AFFFFFF),
+                      bottomColor: Color(0x70FFD4B8),
+                      strokeWidth: 1.15,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Themes',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _qFont(
+                          14.5,
+                          weight: FontWeight.w300,
+                          height: 1.18,
+                          color: Colors.white.withValues(alpha: 0.86),
+                        ),
+                      ),
+                      const Spacer(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.spa_outlined,
+                              color: Colors.white.withValues(alpha: 0.96), size: 22),
+                          const SizedBox(width: 8),
+                          Icon(Icons.graphic_eq_rounded,
+                              color: Colors.white.withValues(alpha: 0.96), size: 22),
+                          const SizedBox(width: 8),
+                          Icon(Icons.air_rounded,
+                              color: Colors.white.withValues(alpha: 0.96), size: 22),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        '${kNowssbQuotes.length} reflections',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _qFont(
+                          11.5,
+                          weight: FontWeight.w300,
+                          color: Colors.white.withValues(alpha: 0.82),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                    ],
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              '${kNowssbQuotes.length} reflections',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _qFont(
-                12.5,
-                weight: FontWeight.w300,
-                color: Colors.white.withValues(alpha: 0.88),
-              ),
-            ),
-            const SizedBox(height: 4),
-          ],
+          ),
         ),
       ),
     );
@@ -2222,11 +2510,12 @@ class _UltraQuoteFocusPageState extends State<UltraQuoteFocusPage> with _SavedLi
                       final q = widget.quotes[i];
                       return Center(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+                          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 18),
                           child: _RoseFrostedGlass(
-                            radius: 28,
+                            radius: 34,
+                            luminous: true,
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(28, 30, 28, 30),
+                              padding: const EdgeInsets.fromLTRB(26, 26, 26, 28),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
