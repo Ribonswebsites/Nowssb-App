@@ -7,6 +7,7 @@
 /// a real Store photograph and no two cards share one (ultra_art.dart).
 library;
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -19,9 +20,6 @@ import '../../data/practice_progress.dart';
 import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_origin.dart';
-import '../../widgets/liquid_glass_store_word_box.dart'
-    show kStoreBoxBackgrounds;
-import '../../widgets/word_poster_art.dart';
 import '../../shell/nav_shell.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
@@ -449,121 +447,132 @@ class _TodayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = words.length;
     final mins = (n * 2).clamp(2, 30);
-    final moodWord = words.isEmpty ? title : words.first.word;
-    final mood = storeMoodIndexFor(moodWord);
-    const radius = 28.0;
+    const radius = 32.0;
+    final rr = BorderRadius.circular(radius);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GestureDetector(
         key: const ValueKey('ultra-today'),
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
-        child: DecoratedBox(
+        child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
+            borderRadius: rr,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.16),
-                blurRadius: 22,
+                color: const Color(0xFF1F6AC2).withValues(alpha: 0.34),
+                blurRadius: 34,
+                spreadRadius: -6,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.28),
+                blurRadius: 18,
                 offset: const Offset(0, 10),
               ),
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(radius),
+            borderRadius: rr,
             child: Stack(
               children: [
-                // Full-bleed warm atmospheric photograph, softly blurred.
+                // Pure-black OLED base.
+                const Positioned.fill(child: ColoredBox(color: Color(0xFF000000))),
+                // The Player's own rainbow-prism aura artwork (My Player).
                 Positioned.fill(
-                  child: ImageFiltered(
-                    imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                    child: Transform.scale(
-                      scale: 1.08,
+                  child: Image.asset(
+                    'assets/images/player_home_aura.jpg',
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0.1, 0.05),
+                    filterQuality: FilterQuality.high,
+                    errorBuilder: (_, __, ___) =>
+                        const ColoredBox(color: Color(0xFF000000)),
+                  ),
+                ),
+                // Cobalt light waves from the Daily Goal screen, low on the card.
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: 0.55,
+                    child: ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (rect) => const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0xFF000000)],
+                        stops: [0.35, 1.0],
+                      ).createShader(rect),
                       child: Image.asset(
-                        kStoreBoxBackgrounds[mood],
+                        'assets/player_entry/pre_entry_glass_backdrop.jpg',
                         fit: BoxFit.cover,
-                        filterQuality: FilterQuality.medium,
-                        errorBuilder: (_, __, ___) =>
-                            const ColoredBox(color: Color(0xFF3A2418)),
+                        alignment: const Alignment(0, 0.6),
                       ),
                     ),
                   ),
                 ),
-                // Dark scrim for crisp white text.
+                // Dark scrim so the crisp Player type stays readable.
                 const Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color(0x8C0A0706),
-                          Color(0x590A0706),
-                          Color(0x99070504),
-                        ],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [Color(0xB3000000), Color(0x66000000), Color(0x33000000)],
                       ),
                     ),
                   ),
                 ),
+                // Daily Goal liquid-glass plane.
+                Positioned.fill(
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
                 Padding(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 16, 18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text("TODAY'S PRACTICE",
-                                    style: uText(11, FontWeight.w700,
-                                        color: const Color(0xD9FFFFFF),
-                                        spacing: 1.4)),
-                                const SizedBox(height: 6),
+                                    style: uText(11, FontWeight.w600,
+                                        color: const Color(0xFF9CCBFF),
+                                        spacing: 1.6)),
+                                const SizedBox(height: 8),
                                 Text(title,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: uText(23, FontWeight.w800,
-                                        color: Colors.white,
+                                    style: uText(24, FontWeight.w700,
+                                        color: const Color(0xFFF3F6FB),
                                         spacing: -0.4,
                                         height: 1.1)),
                                 const SizedBox(height: 6),
                                 Text(
-                                  '${n} ${n == 1 ? 'word' : 'words'} ready · about ${mins} min'
-                                  '${streak > 0 ? ' · ${streak}-day streak' : ''}',
+                                  '$n ${n == 1 ? 'word' : 'words'} ready · about $mins min'
+                                  '${streak > 0 ? ' · $streak-day streak' : ''}',
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: uText(13, FontWeight.w500,
-                                      color: const Color(0xCCFFFFFF),
+                                  style: uText(13, FontWeight.w400,
+                                      color: const Color(0xBFD9DFE9),
                                       height: 1.3),
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          // Store word-card artwork thumbnail.
-                          Container(
-                            width: 80,
-                            height: 80,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                  color: const Color(0x8CFFFFFF), width: 1),
-                              boxShadow: const [
-                                BoxShadow(
-                                    color: Color(0x4D000000),
-                                    blurRadius: 12,
-                                    offset: Offset(0, 4)),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(19),
-                              child: StoreWordCardArt(
-                                word: moodWord,
-                                moodIndex: (mood + 5) % kStoreBoxBackgrounds.length,
-                              ),
+                          const SizedBox(width: 8),
+                          // My Player radial tick ring + glowing orb.
+                          const SizedBox(
+                            width: 104,
+                            height: 104,
+                            child: CustomPaint(
+                              painter: _PlayerTickRingPainter(),
+                              child: Center(child: _PlayerOrbEmblem(size: 50)),
                             ),
                           ),
                         ],
@@ -579,8 +588,7 @@ class _TodayCard extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: 16),
-                      // Crisp white pill CTA with dark text, like the Store
-                      // cards' white Play pill.
+                      // The Daily Goal screen's luminous cobalt "Enter Player" pill.
                       Semantics(
                         button: true,
                         child: GestureDetector(
@@ -588,28 +596,64 @@ class _TodayCard extends StatelessWidget {
                           behavior: HitTestBehavior.opaque,
                           onTap: onStart,
                           child: Container(
-                            height: 50,
+                            height: 52,
                             width: double.infinity,
-                            alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(25),
-                              boxShadow: const [
+                              borderRadius: BorderRadius.circular(24),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xFF2B6BB0),
+                                  Color(0xFF1F538C),
+                                  Color(0xFF163D6A),
+                                ],
+                                stops: [0.0, 0.55, 1.0],
+                              ),
+                              border: Border.all(
+                                color: const Color(0x886AB3FA),
+                                width: 1.15,
+                              ),
+                              boxShadow: [
                                 BoxShadow(
-                                    color: Color(0x33000000),
-                                    blurRadius: 14,
-                                    offset: Offset(0, 6)),
+                                  color: const Color(0xFF2574CC)
+                                      .withValues(alpha: 0.44),
+                                  blurRadius: 22,
+                                  spreadRadius: -2,
+                                  offset: const Offset(0, 6),
+                                ),
                               ],
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                            child: Stack(
+                              fit: StackFit.expand,
                               children: [
-                                Text('Start practice',
-                                    style: uText(15.5, FontWeight.w700,
-                                        color: const Color(0xFF111111))),
-                                const SizedBox(width: 6),
-                                const Icon(Icons.play_arrow_rounded,
-                                    size: 22, color: Color(0xFF111111)),
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(24),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.center,
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.22),
+                                        Colors.transparent,
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Center(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('Start practice',
+                                          style: uText(15.5, FontWeight.w600,
+                                              color: const Color(0xFFF6F9FF),
+                                              spacing: 0.1)),
+                                      const SizedBox(width: 6),
+                                      const Icon(Icons.play_arrow_rounded,
+                                          size: 22, color: Color(0xFFF6F9FF)),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -618,15 +662,11 @@ class _TodayCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Luminous specular rim.
+                // Luminous cobalt inner-bevel glass rim of the Daily Goal card.
                 Positioned.fill(
                   child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(radius),
-                        border: Border.all(
-                            color: const Color(0x73FFFFFF), width: 1),
-                      ),
+                    child: CustomPaint(
+                      painter: const _PlayerCobaltRimPainter(radius: radius),
                     ),
                   ),
                 ),
@@ -639,7 +679,153 @@ class _TodayCard extends StatelessWidget {
   }
 }
 
-/// Translucent frosted-glass word chip with a thin luminous white rim.
+/// Glowing centre orb from My Player (prism orb + white sound-wave glyph).
+class _PlayerOrbEmblem extends StatelessWidget {
+  const _PlayerOrbEmblem({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0x99FFB27A), width: 1.2),
+        boxShadow: const [
+          BoxShadow(color: Color(0x66FF9B52), blurRadius: 18, spreadRadius: 1),
+          BoxShadow(color: Color(0x554B9CF2), blurRadius: 26, spreadRadius: 2),
+        ],
+      ),
+      child: ClipOval(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/player_home_orb.png',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) =>
+                  const ColoredBox(color: Color(0xFF10131C)),
+            ),
+            Center(
+              child: Icon(
+                Icons.graphic_eq_rounded,
+                color: Colors.white,
+                size: size * 0.44,
+                shadows: const [Shadow(color: Color(0x99000000), blurRadius: 6)],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Precision radial tick ring around the orb, like the My Player dial.
+class _PlayerTickRingPainter extends CustomPainter {
+  const _PlayerTickRingPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final outer = size.shortestSide / 2 - 1;
+    const ticks = 72;
+    for (var i = 0; i < ticks; i++) {
+      final a = i * 2 * math.pi / ticks - math.pi / 2;
+      final major = i % 6 == 0;
+      final len = major ? 8.0 : 4.5;
+      final p1 = c + Offset(math.cos(a), math.sin(a)) * (outer - len);
+      final p2 = c + Offset(math.cos(a), math.sin(a)) * outer;
+      final t = (math.sin(a) + 1) / 2;
+      final col = Color.lerp(
+          const Color(0xCCBFE0FF), const Color(0xCCFFC58F), t)!;
+      canvas.drawLine(
+        p1,
+        p2,
+        Paint()
+          ..color = major ? col : col.withValues(alpha: 0.45)
+          ..strokeWidth = major ? 1.4 : 0.9
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+    canvas.drawCircle(
+      c,
+      outer - 13,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = const Color(0x55BFE0FF),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlayerTickRingPainter oldDelegate) => false;
+}
+
+/// The Daily Goal card's luminous cobalt-blue inner-bevel glass rim.
+class _PlayerCobaltRimPainter extends CustomPainter {
+  const _PlayerCobaltRimPainter({required this.radius});
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+
+    final bgPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x3D0A1424), Color(0x52070C15), Color(0x3D081222)],
+        stops: [0.0, 0.52, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, bgPaint);
+
+    canvas.save();
+    canvas.clipRRect(rrect);
+    final innerGlowPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 22
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18)
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xCC4B9CF2), Color(0x882468B8), Color(0xAA2973C7)],
+        stops: [0.0, 0.52, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(rrect.deflate(2), innerGlowPaint);
+
+    final topArcPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xBB7BC2FF), Color(0x001E5EA8)],
+        stops: [0.0, 0.35],
+      ).createShader(rect);
+    canvas.drawRRect(rrect.deflate(1), topArcPaint);
+    canvas.restore();
+
+    final strokePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xCC6BB5FA), Color(0x662768B2), Color(0x88357EC9)],
+      ).createShader(rect);
+    canvas.drawRRect(rrect.deflate(0.7), strokePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlayerCobaltRimPainter oldDelegate) =>
+      oldDelegate.radius != radius;
+}
+
+/// Frosted dark-cobalt word pill with a luminous 1px ice-blue rim.
 class _GlassChip extends StatelessWidget {
   const _GlassChip(this.label);
   final String label;
@@ -654,18 +840,16 @@ class _GlassChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.30),
-                Colors.white.withValues(alpha: 0.14),
-              ],
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x8C14335C), Color(0x8C0A1C36)],
             ),
-            border: Border.all(color: const Color(0xA6FFFFFF), width: 1),
+            border: Border.all(color: const Color(0x996AB3FA), width: 1),
           ),
           child: Text(label,
-              style: uText(12.5, FontWeight.w700, color: Colors.white)),
+              style: uText(12.5, FontWeight.w600,
+                  color: const Color(0xFFF3F6FB), spacing: 0.4)),
         ),
       ),
     );
