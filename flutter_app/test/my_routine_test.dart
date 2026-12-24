@@ -3,7 +3,6 @@
 // Start (plays the words in order in the Player, each for its minutes, then
 // says it is complete) — plus the reminder plan. With
 // --dart-define=PAGE_SHOTS=<dir> it also writes the screenshots.
-import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -288,17 +287,17 @@ void main() {
     expect(saved.reminder, isTrue);
     expect(RoutineStore.instance.reminders.single.id, saved.id);
     expect(find.text('Morning calm'), findsOneWidget);
-    expect(find.text('Word 1 of 3'), findsOneWidget);
-    expect(find.text('1 min · 7:00 AM · Weekdays'), findsOneWidget);
-    expect(find.text('Next ${w[0].word}', findRichText: true), findsOneWidget);
+    expect(find.text('7:00 AM'), findsOneWidget);
+    expect(find.byKey(const ValueKey('routine-seg-0')), findsOneWidget);
     await _shot(t, '06_saved_routine');
 
-    // ── the session controls: minutes and time steppers, next word, reminder ──
+    // ── the session controls (via Quick Controls sheet): minutes, time, reminder ──
     Routine one() => RoutineStore.instance.routines.single;
+    await t.tap(find.byKey(const ValueKey('routine-summary-pill')));
+    await _settle(t, 6);
     await t.tap(find.bySemanticsLabel('More Minutes'));
     await _settle(t, 4);
     expect(one().items.first.minutes, 2);
-    expect(find.text('2 min · 7:00 AM · Weekdays'), findsOneWidget);
     await t.tap(find.bySemanticsLabel('Less Minutes'));
     await _settle(t, 4);
     expect(one().items.first.minutes, 1);
@@ -308,15 +307,6 @@ void main() {
     await t.tap(find.bySemanticsLabel('Less Time'));
     await _settle(t, 4);
     expect(one().minuteOfDay, 7 * 60);
-    await t.tap(find.byKey(const ValueKey('routine-next')));
-    await _settle(t, 4);
-    expect(find.text('Word 2 of 3'), findsOneWidget);
-    expect(find.text('2 min · 7:00 AM · Weekdays'), findsOneWidget);
-    expect(find.text('Next ${w[1].word}', findRichText: true), findsOneWidget);
-    await _shot(t, '06b_next_word');
-    await t.tap(find.byKey(const ValueKey('routine-seg-0')));
-    await _settle(t, 4);
-    expect(find.text('Word 1 of 3'), findsOneWidget);
     await t.tap(find.text('Turn off'));
     await _settle(t, 4);
     expect(one().reminder, isFalse);
@@ -324,6 +314,13 @@ void main() {
     await t.tap(find.text('Remind me'));
     await _settle(t, 4);
     expect(one().reminder, isTrue);
+    Navigator.of(t.element(find.text('Start session'))).pop();
+    await _settle(t, 6);
+    await t.tap(find.byKey(const ValueKey('routine-next')));
+    await _settle(t, 4);
+    await _shot(t, '06b_next_word');
+    await t.tap(find.byKey(const ValueKey('routine-seg-0')));
+    await _settle(t, 4);
     await t.pump(const Duration(seconds: 5));
     await _settle(t, 6);
 
@@ -336,9 +333,7 @@ void main() {
     await t.runAsync(() => RoutineStore.instance.start());
     await _settle(t);
     expect(find.text('Morning calm'), findsOneWidget);
-    expect(find.text('Word 1 of 3'), findsOneWidget);
     expect(find.byKey(const ValueKey('routine-seg-2')), findsOneWidget);
-    expect(find.text('Next ${w[0].word}', findRichText: true), findsOneWidget);
 
     // ── edit: rename and drop the last word ──
     await t.tap(find.byKey(const ValueKey('routine-edit')));
@@ -471,10 +466,10 @@ void main() {
       await _settle(t);
       expect(t.takeException(), isNull);
       expect(find.text('Lower body power'), findsNothing);
-      expect(find.text('Word 1 of 4'), findsOneWidget);
-      expect(find.text('Next Prakash', findRichText: true), findsOneWidget);
-      expect(find.text('3 min · 7:30 AM · Weekdays'), findsOneWidget);
-      expect(find.text('5 to go'), findsOneWidget);
+      expect(find.byKey(const ValueKey('routine-seg-0')), findsOneWidget);
+      expect(find.text('Morning calm'), findsOneWidget);
+      expect(find.text('7:30 AM'), findsOneWidget);
+      expect(find.byKey(const ValueKey('routine-seg-3')), findsOneWidget);
       final start = t.getRect(find.byKey(const ValueKey('routine-start')));
       expect(start.right, lessThanOrEqualTo(w - 16));
       expect(start.bottom, lessThanOrEqualTo(844));

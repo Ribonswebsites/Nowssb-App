@@ -15,6 +15,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/app_haptics.dart';
 import '../data/content.dart';
@@ -92,32 +93,47 @@ class MyRoutineScreen extends StatefulWidget {
   State<MyRoutineScreen> createState() => _MyRoutineScreenState();
 }
 
-// ─── My routine: one routine as a live session card ─────────────────────────
+// ─── My routine: fluted-glass hero + frosted summary + aurora timeline ───────
 //
-// Light page in the shape of the reference session screen: round back
-// button, routine title with "Word 1 of N" and a time pill; a segmented word
-// bar ("Next …"); a segmented gradient ring with the minutes; the word name;
-// a stats pill; and a bottom sheet with a tip pill, two steppers (minutes of
-// this word, time of day) and edit / Start / next word.
+// Dot-for-dot match to the reference routine screen:
+//  1. Atmospheric monochrome fluted-glass hero with "My routine" + live date,
+//     frosted "Routines [mark] >" switcher pill, and ultra-light active count.
+//  2. Floating frosted summary capsule ([mark] routine name + solid white count
+//     badge) beside a compact frosted time tile.
+//  3. Dark midnight-navy to electric-cyan & magenta-rose aurora timeline card
+//     with day header, tick ruler, frosted active window pane, white triangle +
+//     vertical dashed "now" indicator, staggered frosted / diagonal-hatched /
+//     rose / solid electric-violet word pills, and a 5-button frosted bottom
+//     glass dock.
 
 const _ink = Color(0xFF111114);
 const _muted = Color(0xFF8A8A93);
 const _soft = Color(0xFFF2F2F5);
-const _go = Color(0xFF2FA36B);
-const _ringColors = [Color(0xFFF2C94C), Color(0xFFB6DA62), Color(0xFF5ECB7E), Color(0xFF33BFA7)];
+const _auroraBg = Color(0xFF0A0D1C);
+const _electricViolet = Color(0xFF7D4CFF);
 
-String _clock24(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+const _kWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const _kMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+String _todayHeaderDate(DateTime d) => '${_kWeekdays[d.weekday - 1]} · ${d.day} ${_kMonths[d.month - 1]}';
+String _shortMonthDay(DateTime d) => '${_kMonths[d.month - 1]} ${d.day}';
+String _dayKey(DateTime d) =>
+    'nwsb_routine_done_${d.year}_${d.month.toString().padLeft(2, '0')}_${d.day.toString().padLeft(2, '0')}';
 
 class _MyRoutineScreenState extends State<MyRoutineScreen> {
   final _store = RoutineStore.instance;
+  final _timelineScroll = ScrollController();
   String? _routineId;
   int _index = 0;
+  int _dayOffset = 0;
+  Set<String> _doneToday = <String>{};
 
   @override
   void initState() {
     super.initState();
     unawaited(_store.start());
     unawaited(ContentStore.instance.start());
+    unawaited(_loadDoneToday());
     _store.addListener(_changed);
     ContentStore.instance.addListener(_changed);
     PracticeProgress.instance.addListener(_changed);
@@ -125,6 +141,7 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
 
   @override
   void dispose() {
+    _timelineScroll.dispose();
     _store.removeListener(_changed);
     ContentStore.instance.removeListener(_changed);
     PracticeProgress.instance.removeListener(_changed);
@@ -135,11 +152,36 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _loadDoneToday() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_dayKey(DateTime.now())) ?? const <String>[];
+      if (!mounted) return;
+      setState(() => _doneToday = saved.toSet());
+    } catch (_) {}
+  }
+
+  Future<void> _toggleDone(Routine r, RoutineItem item) async {
+    AppHaptics.selection();
+    final key = '${r.id}::${item.wordKey}';
+    final next = Set<String>.from(_doneToday);
+    if (!next.add(key)) next.remove(key);
+    setState(() => _doneToday = next);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_dayKey(DateTime.now()), next.toList());
+    } catch (_) {}
+  }
+
+  bool _isDone(Routine r, RoutineItem item) => _doneToday.contains('${r.id}::${item.wordKey}');
+
   Routine? get _routine {
     final list = _store.routines;
     if (list.isEmpty) return null;
     return (_routineId == null ? null : _store.byId(_routineId!)) ?? list.first;
   }
+
+  int get _totalActiveWords => _store.routines.fold<int>(0, (s, r) => s + r.items.length);
 
   Future<void> _create() async {
     AppHaptics.selection();
@@ -192,6 +234,7 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
   }
 
   Future<void> _pickTime(Routine r) async {
+    AppHaptics.selection();
     final t = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: r.minuteOfDay ~/ 60, minute: r.minuteOfDay % 60),
@@ -257,365 +300,643 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
     );
   }
 
+  Future<void> _openQuickAdjust(Routine initial) async {
+    AppHaptics.selection();
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => AnimatedBuilder(
+          animation: _store,
+          builder: (ctx, _) {
+            final r = _store.byId(initial.id) ?? _routine;
+            if (r == null) return const SizedBox.shrink();
+            final items = r.items;
+            final idx = items.isEmpty ? 0 : _index.clamp(0, items.length - 1);
+            final item = items.isEmpty ? null : items[idx];
+            final done = item != null && _isDone(r, item);
+            return _RoutineQuickControlsSheet(
+              routine: r,
+              item: item,
+              wordIndex: idx,
+              wordCount: items.length,
+              doneToday: done,
+              onStepMinutes: (d) => _stepMinutes(r, idx, d),
+              onStepTime: (d) => _stepTime(r, d),
+              onToggleReminder: () => _toggleReminder(r),
+              onToggleDone: item == null
+                  ? null
+                  : () {
+                      unawaited(_toggleDone(r, item));
+                      setModalState(() {});
+                    },
+              onNextWord: items.length < 2
+                  ? null
+                  : () {
+                      _next(r);
+                      setModalState(() {});
+                    },
+            onEdit: () {
+              Navigator.of(ctx).pop();
+              unawaited(_edit(r));
+            },
+              onStart: () {
+                Navigator.of(ctx).pop();
+                unawaited(startRoutine(context, r));
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final now = DateTime.now();
+    final viewedDay = now.add(Duration(days: _dayOffset));
+    final nextDay = viewedDay.add(const Duration(days: 1));
     final r = _routine;
     final items = r?.items ?? const <RoutineItem>[];
     final idx = items.isEmpty ? 0 : _index.clamp(0, items.length - 1);
-    final item = items.isEmpty ? null : items[idx];
-    final total = r?.totalMinutes ?? 0;
-    var through = 0;
-    for (var i = 0; i <= idx && i < items.length; i++) {
-      through += items[i].minutes;
-    }
-    final progress = total == 0 ? 0.0 : through / total;
+    final selectedItem = items.isEmpty ? null : items[idx];
+    final activeWords = _totalActiveWords;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F5F7),
-        // The control sheet is the bottom bar, so snack bars float above it
-        // and never cover Start; the page runs on under its round corners.
-        extendBody: true,
-        bottomNavigationBar: r == null
-            ? _ControlSheet(
-                bottom: bottom,
-                children: [
-                  _TipPill(
-                    text: 'Your words, in your order, at your time.',
-                    action: 'Store',
-                    onAction: () => _push(const WordAtelierScreen()),
-                  ),
-                  const SizedBox(height: 16),
-                  _ActionRow(
-                    leftIcon: Icons.graphic_eq_rounded,
-                    leftLabel: 'Sound Library',
-                    onLeft: () => _push(const SoundLibraryScreen()),
-                    mainKey: const ValueKey('routine-create'),
-                    mainIcon: Icons.add_rounded,
-                    mainLabel: 'Create your routine',
-                    onMain: _create,
-                    rightIcon: Icons.shopping_bag_outlined,
-                    rightLabel: 'Get more words',
-                    onRight: () => _push(const WordAtelierScreen()),
-                  ),
-                ],
-              )
-            : _ControlSheet(
-                bottom: bottom,
-                children: [
-                  _TipPill(
-                    key: const ValueKey('routine-reminder-tip'),
-                    text: r.reminder
-                        ? 'Reminder on · ${r.timeLabel}'
-                        : 'Practise at ${r.timeLabel}?',
-                    action: r.reminder ? 'Turn off' : 'Remind me',
-                    onAction: () => _toggleReminder(r),
-                  ),
-                  const SizedBox(height: 15),
-                  Row(
+        backgroundColor: _auroraBg,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final isTablet = constraints.maxWidth >= 600;
+            final pad = MediaQuery.paddingOf(context);
+            final totalH = constraints.maxHeight;
+            final heroH = (totalH * 0.44).clamp(260.0, 410.0);
+
+            Widget content = Stack(
+              fit: StackFit.expand,
+              children: [
+                // Full-bleed fluted-glass monochrome hero backdrop
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: heroH + 96,
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Expanded(
-                        child: _Stepper(
-                          key: const ValueKey('routine-minutes'),
-                          value: '${item?.minutes ?? 0}',
-                          label: 'Minutes',
-                          onLess: () => _stepMinutes(r, idx, -1),
-                          onMore: () => _stepMinutes(r, idx, 1),
-                        ),
+                      Image.asset(
+                        'assets/home/routine_hero_bg.jpg',
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0.18, -0.25),
+                        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF474E52)),
                       ),
-                      const SizedBox(width: 7),
-                      Expanded(
-                        child: _Stepper(
-                          key: const ValueKey('routine-time-step'),
-                          value: r.timeLabel.split(' ').first,
-                          unit: r.timeLabel.split(' ').last,
-                          label: 'Time',
-                          onLess: () => _stepTime(r, -1),
-                          onMore: () => _stepTime(r, 1),
+                      // Subtle top scrim for crisp white header + bottom fade into aurora card
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            stops: [0.0, 0.35, 0.78, 1.0],
+                            colors: [
+                              Color(0x52101518),
+                              Color(0x0A101518),
+                              Color(0x450A0D1C),
+                              Color(0xFF0A0D1C),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  _ActionRow(
-                    leftKey: const ValueKey('routine-edit'),
-                    leftIcon: Icons.edit_outlined,
-                    leftLabel: 'Edit routine',
-                    onLeft: () => _edit(r),
-                    mainKey: const ValueKey('routine-start'),
-                    mainIcon: Icons.check_rounded,
-                    mainLabel: 'Start routine',
-                    onMain: () => startRoutine(context, r),
-                    rightKey: const ValueKey('routine-next'),
-                    rightIcon: Icons.skip_next_outlined,
-                    rightLabel: 'Next word',
-                    onRight: items.length < 2 ? null : () => _next(r),
-                  ),
-                ],
-              ),
-        body: _AmbientCanvas(
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _SessionHeader(
-                  title: r?.name ?? 'My routine',
-                  sub: r == null
-                      ? 'No routine yet'
-                      : items.isEmpty
-                          ? 'No words yet'
-                          : 'Word ${idx + 1} of ${items.length}',
-                  time: _clock24(r?.minuteOfDay ?? 7 * 60),
-                  onTitle: r == null ? null : _openPicker,
-                  onTime: r == null ? null : () => _pickTime(r),
                 ),
-                if (items.isNotEmpty)
-                  _WordBar(
-                    items: items,
-                    index: idx,
-                    onSelect: (i) {
-                      AppHaptics.selection();
-                      setState(() => _index = i);
-                    },
-                  ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    key: const ValueKey('my-routine-list'),
-                    padding: EdgeInsets.fromLTRB(20, 14, 20, 20 + MediaQuery.paddingOf(context).bottom),
-                    child: Column(
-                      children: [
-                        _MinutesRing(
-                          progress: progress,
-                          segments: total == 0 ? 12 : total,
-                          value: item?.minutes ?? 0,
-                          total: total,
-                          toGo: total - through,
+
+                // Main vertical layout
+                Column(
+                  children: [
+                    // 1. Fluted-glass hero content (header + big active count)
+                    SizedBox(
+                      height: heroH - 42,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(20, pad.top + 10, 16, 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Top header row: My routine + date | frosted Routines pill
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Text(
+                                        'My routine',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 23,
+                                          fontWeight: FontWeight.w400,
+                                          letterSpacing: -0.4,
+                                          height: 1.12,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        _todayHeaderDate(viewedDay),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.74),
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w400,
+                                          letterSpacing: -0.1,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                _FrostedSwitcherPill(
+                                  key: const ValueKey('routine-picker'),
+                                  label: 'Routines',
+                                  onTap: _openPicker,
+                                ),
+                              ],
+                            ),
+
+                            const Spacer(),
+
+                            // Lower-left ultra-light metric ("24 Active Tasks" -> "<N> Active Words")
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  '$activeWords',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 56,
+                                    fontWeight: FontWeight.w200,
+                                    height: 0.92,
+                                    letterSpacing: -2.2,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'Active\nWords',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.86),
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w300,
+                                    height: 1.24,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          item?.word ?? (r == null ? 'Create your routine' : 'Add your words'),
-                          key: const ValueKey('routine-word'),
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: _ink,
-                              fontSize: 31,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: -0.7,
-                              height: 1.15),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          r == null
-                              ? 'Pick words, set the order, the time and the days'
-                              : '${item == null ? '' : '${item.minutes} min · '}${r.timeLabel} · ${r.daysLabel}',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: _muted, fontSize: 14.5, height: 1.35, letterSpacing: 0.1),
-                        ),
-                        const SizedBox(height: 18),
-                        _StatsPill(
-                          words: items.length,
-                          streak: PracticeProgress.instance.streak,
-                          minutes: total,
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+
+                    // 2. Floating frosted summary pill row ("Nike co. | 12 | $9.234")
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: _FloatingSummaryRow(
+                        routine: r,
+                        selectedWordCount: items.length,
+                        onTapSummary: r == null ? _create : () => _openQuickAdjust(r),
+                        onTapBadge: r == null ? _create : () => _next(r),
+                        onTapTime: r == null ? _create : () => _pickTime(r),
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // 3. Dark aurora glass timeline card + floating frosted bottom dock
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(8, 0, 8, math.max(8.0, pad.bottom * 0.35 + 6)),
+                        child: _AuroraTimelineCard(
+                          routine: r,
+                          allRoutines: _store.routines,
+                          selectedIndex: idx,
+                          selectedItem: selectedItem,
+                          viewedDay: viewedDay,
+                          nextDay: nextDay,
+                          scrollController: _timelineScroll,
+                          isDone: r == null ? (_) => false : (it) => _isDone(r, it),
+                          onNextDay: () {
+                            AppHaptics.selection();
+                            setState(() => _dayOffset = (_dayOffset + 1) % 7);
+                          },
+                          onSelectWord: (i) {
+                            AppHaptics.selection();
+                            setState(() => _index = i);
+                          },
+                          onToggleDone: r == null ? null : (it) => unawaited(_toggleDone(r, it)),
+                          onBack: () => Navigator.of(context).maybePop(),
+                          onPrimary: r == null ? _create : () => unawaited(startRoutine(context, r)),
+                          onAdjust: r == null ? _create : () => _openQuickAdjust(r),
+                          onEdit: r == null ? () => _push(const SoundLibraryScreen()) : () => _edit(r),
+                          onCreate: _create,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ),
+            );
+
+            if (isTablet) {
+              content = Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Soft full-bleed ambient backdrop behind the centered card on tablet
+                  Image.asset(
+                    'assets/home/routine_hero_bg.jpg',
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const ColoredBox(color: _auroraBg),
+                  ),
+                  BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                    child: Container(color: const Color(0x990A0D1C)),
+                  ),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 460),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(36),
+                        child: content,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }
+
+            return content;
+          },
         ),
       ),
     );
   }
 }
 
-class _SessionHeader extends StatelessWidget {
-  const _SessionHeader({required this.title, required this.sub, required this.time, this.onTitle, this.onTime});
-  final String title;
-  final String sub;
-  final String time;
-  final VoidCallback? onTitle;
-  final VoidCallback? onTime;
+/// Top-right frosted "Routines [mark] >" capsule matching "Brands [swoosh] >".
+class _FrostedSwitcherPill extends StatelessWidget {
+  const _FrostedSwitcherPill({super.key, required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.1,
-        child: SizedBox(
-          height: 74,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned(
-                left: 16,
-                child: Semantics(
-                  button: true,
-                  label: 'Back',
-                  child: _Glass(
-                    radius: BorderRadius.circular(24),
-                    fill: const Color(0xD9FFFFFF),
-                    child: _RoundButton(
-                      size: 48,
-                      color: Colors.transparent,
-                      onTap: () => Navigator.of(context).maybePop(),
-                      child: const IconlyIcon(Icons.chevron_left_rounded, color: _ink, size: 24),
-                    ),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          onTap: onTap,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0x5A889094), Color(0x424E545A)],
                   ),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.22), width: 0.9),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 104),
-                child: Semantics(
-                  button: onTitle != null,
-                  label: onTitle == null ? null : 'Switch routine',
-                  child: GestureDetector(
-                    key: const ValueKey('routine-picker'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onTitle,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: _ink, fontSize: 19.5, fontWeight: FontWeight.w500, letterSpacing: -0.35)),
-                            ),
-                            if (onTitle != null) const IconlyIcon(Icons.keyboard_arrow_down_rounded, size: 18, color: _muted),
-                          ],
-                        ),
-                        const SizedBox(height: 1),
-                        Text(sub,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: _muted, fontSize: 13.5)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 16,
-                child: Semantics(
-                  button: onTime != null,
-                  label: 'Routine time $time',
-                  child: GestureDetector(
-                    key: const ValueKey('routine-time'),
-                    onTap: onTime,
-                    child: _Glass(
-                      radius: BorderRadius.circular(20),
-                      fill: const Color(0xD1FFFFFF),
-                      height: 40,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const IconlyIcon(Icons.schedule_rounded, size: 15, color: _ink),
-                          const SizedBox(width: 6),
-                          Text(time,
-                              textScaler: TextScaler.noScaling,
-                              style: const TextStyle(
-                                  color: _ink, fontSize: 14.5, fontWeight: FontWeight.w600, letterSpacing: 0.2)),
-                        ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.72),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 9),
+                    const _NowssbMiniGlyph(size: 16, color: Colors.white),
+                    const SizedBox(width: 7),
+                    Icon(Icons.chevron_right_rounded, size: 18, color: Colors.white.withValues(alpha: 0.9)),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       );
 }
 
-class _WordBar extends StatelessWidget {
-  const _WordBar({required this.items, required this.index, required this.onSelect});
-  final List<RoutineItem> items;
-  final int index;
-  final ValueChanged<int> onSelect;
+/// Floating frosted summary row: left capsule ([mark] name + solid white count circle)
+/// + right rounded-square time tile. Exact match to slides #1, #2, #3, #12.
+class _FloatingSummaryRow extends StatelessWidget {
+  const _FloatingSummaryRow({
+    required this.routine,
+    required this.selectedWordCount,
+    required this.onTapSummary,
+    required this.onTapBadge,
+    required this.onTapTime,
+  });
+
+  final Routine? routine;
+  final int selectedWordCount;
+  final VoidCallback onTapSummary;
+  final VoidCallback onTapBadge;
+  final VoidCallback onTapTime;
 
   @override
   Widget build(BuildContext context) {
-    final next = index + 1 < items.length ? items[index + 1].word : null;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
-      child: Column(
+    final r = routine;
+    final title = r?.name ?? 'Create your routine';
+    final rightLabel = r == null ? '+ Add' : r.timeLabel;
+
+    return SizedBox(
+      height: 76,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(items[index].word,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: _ink, fontSize: 12, fontWeight: FontWeight.w500)),
-              ),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: next == null ? 'Last word' : 'Next ', style: const TextStyle(color: _muted)),
-                    if (next != null)
-                      TextSpan(text: next, style: const TextStyle(color: _ink, fontWeight: FontWeight.w600)),
-                  ]),
-                  key: const ValueKey('routine-next-label'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12),
+          // Left frosted capsule
+          Expanded(
+            child: GestureDetector(
+              key: const ValueKey('routine-summary-pill'),
+              onTap: onTapSummary,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                  child: Container(
+                    height: 76,
+                    padding: const EdgeInsets.symmetric(horizontal: 13),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0x9480858A), Color(0x765C6168)],
+                      ),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.24), width: 0.95),
+                    ),
+                    child: Row(
+                      children: [
+                        // Left frosted icon circle
+                        Container(
+                          width: 46,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.12),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 0.8),
+                          ),
+                          child: const Center(child: _NowssbMiniGlyph(size: 19, color: Colors.white)),
+                        ),
+                        const SizedBox(width: 14),
+                        // Routine name
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w400,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        // Solid pure white circle badge with dark numeral
+                        GestureDetector(
+                          key: const ValueKey('routine-next'),
+                          onTap: onTapBadge,
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                              boxShadow: [
+                                BoxShadow(color: Color(0x28000000), blurRadius: 10, offset: Offset(0, 3)),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                '$selectedWordCount',
+                                style: const TextStyle(
+                                  color: _ink,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) const SizedBox(width: 5),
-                Expanded(
-                  child: GestureDetector(
-                    key: ValueKey('routine-seg-$i'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => onSelect(i),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Container(
-                        height: 3,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(1.5),
-                          color: i < index ? _ink : (i > index ? const Color(0xFFE2E2E8) : null),
-                          gradient: i == index
-                              ? const LinearGradient(colors: [
-                                  Color(0xFFF08DB5),
-                                  Color(0xFFF2C94C),
-                                  Color(0xFF5ECB7E),
-                                  Color(0xFF33BFA7),
-                                  _ink,
-                                  _ink,
-                                  Color(0xFFE2E2E8),
-                                  Color(0xFFE2E2E8),
-                                ], stops: [
-                                  0,
-                                  0.22,
-                                  0.4,
-                                  0.52,
-                                  0.54,
-                                  0.66,
-                                  0.67,
-                                  1
-                                ])
-                              : null,
+
+          const SizedBox(width: 8),
+
+          // Right compact frosted time tile
+          GestureDetector(
+            key: const ValueKey('routine-time-tile'),
+            onTap: onTapTime,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                child: Container(
+                  width: 88,
+                  height: 76,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(24),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0x9480858A), Color(0x765C6168)],
+                    ),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.24), width: 0.95),
+                  ),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        rightLabel,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
                   ),
                 ),
-              ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bottom dark aurora glass timeline card with day header, tick ruler,
+/// frosted active-window pane, white triangle + vertical dashed "now" line,
+/// staggered word pills (frosted / diagonal-hatched / rose / electric-violet),
+/// and the 5-button frosted bottom glass dock.
+class _AuroraTimelineCard extends StatelessWidget {
+  const _AuroraTimelineCard({
+    required this.routine,
+    required this.allRoutines,
+    required this.selectedIndex,
+    required this.selectedItem,
+    required this.viewedDay,
+    required this.nextDay,
+    required this.scrollController,
+    required this.isDone,
+    required this.onNextDay,
+    required this.onSelectWord,
+    required this.onToggleDone,
+    required this.onBack,
+    required this.onPrimary,
+    required this.onAdjust,
+    required this.onEdit,
+    required this.onCreate,
+  });
+
+  final Routine? routine;
+  final List<Routine> allRoutines;
+  final int selectedIndex;
+  final RoutineItem? selectedItem;
+  final DateTime viewedDay;
+  final DateTime nextDay;
+  final ScrollController scrollController;
+  final bool Function(RoutineItem) isDone;
+  final VoidCallback onNextDay;
+  final ValueChanged<int> onSelectWord;
+  final ValueChanged<RoutineItem>? onToggleDone;
+  final VoidCallback onBack;
+  final VoidCallback onPrimary;
+  final VoidCallback onAdjust;
+  final VoidCallback onEdit;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = routine;
+    final items = r?.items ?? const <RoutineItem>[];
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(34),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Deep-navy -> cyan -> magenta-rose aurora mesh backdrop
+          const Positioned.fill(child: CustomPaint(painter: _AuroraTimelinePainter())),
+
+          // Subtle glass rim border
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(34),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.16), width: 0.9),
+                ),
+              ),
+            ),
+          ),
+
+          // Card content: Date row + interactive timeline + floating bottom dock
+          Column(
+            children: [
+              // Date header ("Jun 26" ... "Jun")
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 18, 18, 6),
+                child: Row(
+                  children: [
+                    Text(
+                      _shortMonthDay(viewedDay),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17.5,
+                        fontWeight: FontWeight.w300,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: onNextDay,
+                      child: Text(
+                        _shortMonthDay(nextDay),
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.62),
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w300,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Interactive horizontal timeline canvas
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (ctx, box) {
+                    final canvasW = math.max(box.maxWidth, 380.0);
+                    final canvasH = box.maxHeight;
+                    return SingleChildScrollView(
+                      controller: scrollController,
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: SizedBox(
+                        width: canvasW,
+                        height: canvasH,
+                        child: _TimelineCanvas(
+                          routine: r,
+                          items: items,
+                          selectedIndex: selectedIndex,
+                          isDone: isDone,
+                          onSelectWord: onSelectWord,
+                          onToggleDone: onToggleDone,
+                          onEmptyTap: onCreate,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              // Floating 5-button frosted bottom glass dock
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                child: _BottomGlassDock(
+                  hasRoutine: r != null,
+                  onBack: onBack,
+                  onPrimary: onPrimary,
+                  onAdjust: onAdjust,
+                  onEdit: onEdit,
+                  onCreate: onCreate,
+                ),
+              ),
             ],
           ),
         ],
@@ -624,592 +945,850 @@ class _WordBar extends StatelessWidget {
   }
 }
 
-class _MinutesRing extends StatelessWidget {
-  const _MinutesRing(
-      {required this.progress, required this.segments, required this.value, required this.total, required this.toGo});
-  final double progress;
-  final int segments;
-  final int value;
-  final int total;
-  final int toGo;
+class _TimelineCanvas extends StatelessWidget {
+  const _TimelineCanvas({
+    required this.routine,
+    required this.items,
+    required this.selectedIndex,
+    required this.isDone,
+    required this.onSelectWord,
+    required this.onToggleDone,
+    required this.onEmptyTap,
+  });
+
+  final Routine? routine;
+  final List<RoutineItem> items;
+  final int selectedIndex;
+  final bool Function(RoutineItem) isDone;
+  final ValueChanged<int> onSelectWord;
+  final ValueChanged<RoutineItem>? onToggleDone;
+  final VoidCallback onEmptyTap;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, c) {
-          final size = math.min(c.maxWidth - 40, 238.0);
-          final inner = size - 70;
-          return SizedBox(
-            width: size,
-            height: size,
-            child: CustomPaint(
-              painter: _RingPainter(progress: progress, segments: segments),
-              child: Stack(
-               alignment: Alignment.center,
-               children: [
-                // The inner disc is frosted glass over the soft canvas glow.
-                ClipOval(
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                    child: Container(
-                      width: inner,
-                      height: inner,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0x80FFFFFF), Color(0x40FFFFFF)],
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = box.maxWidth;
+        final h = box.maxHeight;
+        // Frosted active window pane starts near 49% width (just before 6pm in ref)
+        final paneLeft = w * 0.48;
+        final nowX = w * 0.72;
+        final laneTop0 = (h * 0.34).clamp(44.0, 96.0);
+        final laneGap = ((h - laneTop0 - 44) / 2.25).clamp(34.0, 52.0);
+
+        final pillWidgets = <Widget>[];
+        if (items.isEmpty) {
+          // Clean empty-state timeline pills matching the exact staggered rhythm
+          pillWidgets.addAll([
+            Positioned(
+              left: 16,
+              top: laneTop0,
+              child: _TimelinePill(
+                label: 'Morning breath',
+                style: _PillStyle.frostedDark,
+                onTap: onEmptyTap,
+              ),
+            ),
+            Positioned(
+              left: w * 0.25,
+              top: laneTop0 + laneGap,
+              child: _TimelinePill(
+                label: 'Your daily flow',
+                style: _PillStyle.frostedLight,
+                onTap: onEmptyTap,
+              ),
+            ),
+            Positioned(
+              left: w * 0.56,
+              top: laneTop0,
+              child: _TimelinePill(
+                label: 'Evening stillness',
+                style: _PillStyle.hatched,
+                onTap: onEmptyTap,
+              ),
+            ),
+            Positioned(
+              left: w * 0.48,
+              top: laneTop0 + laneGap * 1.95,
+              child: _TimelinePill(
+                label: 'Tap + to create routine',
+                style: _PillStyle.electricViolet,
+                onTap: onEmptyTap,
+              ),
+            ),
+          ]);
+        } else {
+          // Stagger real routine words across the 3 lanes so the active selected
+          // word shines in electric violet right across the vertical dashed line!
+          final placements = <(double leftFrac, int lane, _PillStyle baseStyle)>[
+            (0.03, 0, _PillStyle.frostedDark),
+            (0.24, 1, _PillStyle.frostedLight),
+            (0.58, 0, _PillStyle.hatched),
+            (0.09, 2, _PillStyle.frostedRose),
+            (0.49, 2, _PillStyle.electricViolet),
+          ];
+
+          for (var i = 0; i < items.length; i++) {
+            final item = items[i];
+            final isSelected = i == selectedIndex;
+            final done = isDone(item);
+
+            // Place the selected word on the iconic bottom-right violet slot
+            // if there are <= 5 words, or keep natural staggered slot with violet style.
+            final slot = isSelected && items.length <= 5
+                ? placements[4]
+                : placements[i % 4];
+            final style = isSelected ? _PillStyle.electricViolet : slot.$3;
+            final top = (laneTop0 + laneGap * slot.$2 * 0.96).clamp(40.0, math.max(40.0, h - 42.0)).toDouble();
+            final left = (w * slot.$1).clamp(8.0, math.max(8.0, w - 140.0)).toDouble();
+
+            pillWidgets.add(
+              Positioned(
+                left: left,
+                top: top,
+                child: _TimelinePill(
+                  key: ValueKey('routine-seg-$i'),
+                  label: '${item.word} · ${item.minutes}m',
+                  style: style,
+                  done: done,
+                  onTap: () => onSelectWord(i),
+                  onDoubleTap: onToggleDone == null ? null : () => onToggleDone!(item),
+                ),
+              ),
+            );
+          }
+        }
+
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            // Frosted active-window overlay pane (exact match to 6pm glass pane in slides #1, #2, #3, #12)
+            Positioned(
+              left: paneLeft,
+              top: 4,
+              right: 12,
+              bottom: 4,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.085),
+                      Colors.white.withValues(alpha: 0.03),
+                    ],
+                  ),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.85),
+                ),
+              ),
+            ),
+
+            // Tick ruler + time labels + vertical white triangle & dashed "now" line
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _TimelineRulerPainter(
+                  nowX: nowX,
+                  labels: const [(0.11, '10 am'), (0.35, '2pm'), (0.57, '6pm'), (0.86, '9pm')],
+                  fontFamily: DefaultTextStyle.of(context).style.fontFamily,
+                ),
+              ),
+            ),
+
+            // Staggered routine word pills
+            ...pillWidgets,
+          ],
+        );
+      },
+    );
+  }
+}
+
+enum _PillStyle { frostedDark, frostedLight, hatched, frostedRose, electricViolet }
+
+class _TimelinePill extends StatelessWidget {
+  const _TimelinePill({
+    super.key,
+    required this.label,
+    required this.style,
+    this.done = false,
+    this.onTap,
+    this.onDoubleTap,
+  });
+
+  final String label;
+  final _PillStyle style;
+  final bool done;
+  final VoidCallback? onTap;
+  final VoidCallback? onDoubleTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = switch (style) {
+      _PillStyle.frostedDark => Colors.white.withValues(alpha: 0.11),
+      _PillStyle.frostedLight => Colors.white.withValues(alpha: 0.23),
+      _PillStyle.hatched => Colors.white.withValues(alpha: 0.08),
+      _PillStyle.frostedRose => const Color(0x78E64A83),
+      _PillStyle.electricViolet => _electricViolet,
+    };
+    final border = switch (style) {
+      _PillStyle.electricViolet => Colors.white.withValues(alpha: 0.18),
+      _PillStyle.frostedRose => Colors.white.withValues(alpha: 0.16),
+      _ => Colors.white.withValues(alpha: 0.14),
+    };
+
+    return GestureDetector(
+      onTap: onTap,
+      onDoubleTap: onDoubleTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: CustomPaint(
+          painter: style == _PillStyle.hatched ? const _DiagonalHatchPainter() : null,
+          child: Container(
+            height: 35,
+            constraints: const BoxConstraints(maxWidth: 156),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: border, width: 0.8),
+              boxShadow: style == _PillStyle.electricViolet
+                  ? const [BoxShadow(color: Color(0x557D4CFF), blurRadius: 16, offset: Offset(0, 4))]
+                  : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (done) ...[
+                  const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: style == _PillStyle.electricViolet ? 0.98 : 0.9),
+                    fontSize: 12.5,
+                    fontWeight: style == _PillStyle.electricViolet ? FontWeight.w500 : FontWeight.w400,
+                    letterSpacing: -0.1,
+                  ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 5-button frosted bottom glass dock matching slides #2 & #3 dot-for-dot:
+/// [dark charcoal ←] [solid white ▶/+] [tune] [edit] [add]
+class _BottomGlassDock extends StatelessWidget {
+  const _BottomGlassDock({
+    required this.hasRoutine,
+    required this.onBack,
+    required this.onPrimary,
+    required this.onAdjust,
+    required this.onEdit,
+    required this.onCreate,
+  });
+
+  final bool hasRoutine;
+  final VoidCallback onBack;
+  final VoidCallback onPrimary;
+  final VoidCallback onAdjust;
+  final VoidCallback onEdit;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(34),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Container(
+          height: 64,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(34),
+            color: Colors.white.withValues(alpha: 0.16),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22), width: 0.9),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // 1. Dark charcoal back circle
+              _DockButton(
+                key: const ValueKey('routine-back'),
+                tooltip: 'Back',
+                size: 48,
+                fill: const Color(0xC91C1624),
+                icon: Icons.arrow_back_rounded,
+                iconColor: Colors.white,
+                iconSize: 19,
+                onTap: onBack,
+              ),
+              // 2. Solid pure white primary action circle (Start routine / Create routine)
+              _DockButton(
+                key: ValueKey(hasRoutine ? 'routine-start' : 'routine-create'),
+                tooltip: hasRoutine ? 'Start routine' : 'Create your routine',
+                size: 52,
+                fill: Colors.white,
+                icon: hasRoutine ? Icons.play_arrow_rounded : Icons.add_rounded,
+                iconColor: _ink,
+                iconSize: 24,
+                shadow: true,
+                onTap: onPrimary,
+              ),
+              // 3. Quick controls (minutes, time, reminder, mark done)
+              _DockButton(
+                key: const ValueKey('routine-adjust'),
+                tooltip: 'Session controls',
+                size: 46,
+                fill: Colors.transparent,
+                icon: Icons.tune_rounded,
+                iconColor: Colors.white.withValues(alpha: 0.88),
+                iconSize: 20,
+                onTap: onAdjust,
+              ),
+              // 4. Edit routine (or Sound Library when empty)
+              _DockButton(
+                key: const ValueKey('routine-edit'),
+                tooltip: hasRoutine ? 'Edit routine' : 'Sound Library',
+                size: 46,
+                fill: Colors.transparent,
+                icon: hasRoutine ? Icons.edit_outlined : Icons.graphic_eq_rounded,
+                iconColor: Colors.white.withValues(alpha: 0.88),
+                iconSize: 20,
+                onTap: onEdit,
+              ),
+              // 5. Add new routine
+              _DockButton(
+                key: const ValueKey('routine-add'),
+                tooltip: 'New routine',
+                size: 46,
+                fill: Colors.transparent,
+                icon: Icons.add_circle_outline_rounded,
+                iconColor: Colors.white.withValues(alpha: 0.88),
+                iconSize: 21,
+                onTap: onCreate,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DockButton extends StatelessWidget {
+  const _DockButton({
+    super.key,
+    required this.tooltip,
+    required this.size,
+    required this.fill,
+    required this.icon,
+    required this.iconColor,
+    required this.iconSize,
+    required this.onTap,
+    this.shadow = false,
+  });
+
+  final String tooltip;
+  final double size;
+  final Color fill;
+  final IconData icon;
+  final Color iconColor;
+  final double iconSize;
+  final VoidCallback onTap;
+  final bool shadow;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: tooltip,
+        child: Tooltip(
+          message: tooltip,
+          child: GestureDetector(
+            onTap: onTap,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: fill,
+                boxShadow: shadow
+                    ? const [BoxShadow(color: Color(0x30000000), blurRadius: 12, offset: Offset(0, 4))]
+                    : null,
+              ),
+              child: Center(child: Icon(icon, size: iconSize, color: iconColor)),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Dark frosted Quick Session Controls sheet for adjusting word minutes,
+/// routine time, reminder on/off, marking today's word done, or starting.
+class _RoutineQuickControlsSheet extends StatelessWidget {
+  const _RoutineQuickControlsSheet({
+    required this.routine,
+    required this.item,
+    required this.wordIndex,
+    required this.wordCount,
+    required this.doneToday,
+    required this.onStepMinutes,
+    required this.onStepTime,
+    required this.onToggleReminder,
+    required this.onToggleDone,
+    required this.onNextWord,
+    required this.onEdit,
+    required this.onStart,
+  });
+
+  final Routine routine;
+  final RoutineItem? item;
+  final int wordIndex;
+  final int wordCount;
+  final bool doneToday;
+  final ValueChanged<int> onStepMinutes;
+  final ValueChanged<int> onStepTime;
+  final VoidCallback onToggleReminder;
+  final VoidCallback? onToggleDone;
+  final VoidCallback? onNextWord;
+  final VoidCallback onEdit;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final timeParts = routine.timeLabel.split(' ');
+    return Container(
+      margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, bottom + 18),
+      decoration: BoxDecoration(
+        color: const Color(0xF5111526),
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.24),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      routine.name,
+                      style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item == null
+                          ? 'No words yet'
+                          : 'Word ${wordIndex + 1} of $wordCount · ${item!.word} · ${routine.daysLabel}',
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.68), fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+              if (onToggleDone != null)
+                GestureDetector(
+                  key: const ValueKey('routine-toggle-done'),
+                  onTap: onToggleDone,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: doneToday ? _electricViolet : Colors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(doneToday ? Icons.check_rounded : Icons.circle_outlined, size: 15, color: Colors.white),
+                        const SizedBox(width: 5),
+                        Text(
+                          doneToday ? 'Done today' : 'Mark done',
+                          style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w500),
                         ),
-                        border: Border.all(color: const Color(0x14000000), width: 1),
-                      ),
+                      ],
                     ),
                   ),
                 ),
-                Padding(
-                padding: EdgeInsets.all(size * 0.19),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('MINUTES',
-                          style:
-                              TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 2.6)),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text('$value',
-                              key: const ValueKey('routine-ring-value'),
-                              style: const TextStyle(
-                                  color: _ink,
-                                  fontSize: 98,
-                                  fontWeight: FontWeight.w200,
-                                  height: 1.02,
-                                  letterSpacing: -3)),
-                          const SizedBox(width: 3),
-                          Text('/$total', style: const TextStyle(color: _muted, fontSize: 21, fontWeight: FontWeight.w300)),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(total == 0 ? 'No words yet' : (toGo == 0 ? 'Last word' : '$toGo to go'),
-                          style: const TextStyle(color: _go, fontSize: 13.5, fontWeight: FontWeight.w600)),
-                    ],
+            ],
+          ),
+          const SizedBox(height: 16),
+          // Reminder toggle pill
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.notifications_none_rounded, size: 18, color: Colors.white.withValues(alpha: 0.8)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    routine.reminder ? 'Reminder on · ${routine.timeLabel}' : 'Practise at ${routine.timeLabel}?',
+                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
                   ),
                 ),
-              ),
-               ],
-              ),
-            ),
-          );
-        },
-      );
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter({required this.progress, required this.segments});
-  final double progress;
-  final int segments;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.shortestSide / 2;
-    // Outer hairline halo.
-    canvas.drawCircle(
-        c,
-        r - 1,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = const Color(0x12000000));
-    final ringR = r - 17;
-    final rect = Rect.fromCircle(center: c, radius: ringR);
-    final n = segments.clamp(8, 24);
-    final seg = 2 * math.pi / n;
-    final gap = math.min(0.23, seg * 0.4);
-    final p = progress.clamp(0.0, 1.0);
-    var done = (p * n).round();
-    if (p > 0 && done == 0) done = 1;
-    final doneSweep = math.max(done * seg, 0.6);
-    final shader = SweepGradient(
-      endAngle: doneSweep,
-      colors: _ringColors,
-      transform: const GradientRotation(-math.pi / 2),
-    ).createShader(rect);
-    // What is left runs from a deeper grey next to the marker to a pale grey.
-    final rest = SweepGradient(
-      startAngle: done * seg,
-      endAngle: 2 * math.pi,
-      colors: const [Color(0xFFB3B3BA), Color(0xFFD4D4DA), Color(0xFFE4E4E9)],
-      stops: const [0, 0.35, 1],
-      transform: const GradientRotation(-math.pi / 2),
-    ).createShader(rect);
-    for (var i = 0; i < n; i++) {
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 8.5
-        ..strokeCap = StrokeCap.round
-        ..shader = i < done ? shader : rest;
-      canvas.drawArc(rect, -math.pi / 2 + i * seg + gap / 2, seg - gap, false, paint);
-    }
-    if (done > 0 && done < n) {
-      final a = -math.pi / 2 + done * seg;
-      final dot = c + Offset(math.cos(a), math.sin(a)) * ringR;
-      canvas.drawCircle(dot, 6.5, Paint()..color = Colors.white);
-      canvas.drawCircle(dot, 5, Paint()..color = _ink);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter oldDelegate) => oldDelegate.progress != progress || oldDelegate.segments != segments;
-}
-
-class _StatsPill extends StatelessWidget {
-  const _StatsPill({required this.words, required this.streak, required this.minutes});
-  final int words;
-  final int streak;
-  final int minutes;
-
-  @override
-  Widget build(BuildContext context) => _Glass(
-        radius: BorderRadius.circular(34),
-        fill: const Color(0xC7FFFFFF),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              Expanded(
-                  child: _Stat(
-                      icon: Icons.favorite_border_rounded,
-                      tint: const Color(0xFFE0559B),
-                      value: '$words',
-                      label: words == 1 ? 'word' : 'words')),
-              const VerticalDivider(width: 1, thickness: 1, indent: 4, endIndent: 4, color: Color(0x14000000)),
-              Expanded(
-                  child: _Stat(
-                      icon: Icons.local_fire_department_outlined,
-                      tint: const Color(0xFFE59A1A),
-                      value: '$streak',
-                      label: 'day streak')),
-              const VerticalDivider(width: 1, thickness: 1, indent: 4, endIndent: 4, color: Color(0x14000000)),
-              Expanded(
-                  child: _Stat(
-                      icon: Icons.timer_outlined,
-                      tint: const Color(0xFF3D7BE0),
-                      value: '$minutes:00',
-                      label: 'routine time')),
-            ],
-          ),
-        ),
-      );
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.icon, required this.tint, required this.value, required this.label});
-  final IconData icon;
-  final Color tint;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconlyIcon(icon, color: tint, size: 22),
-              const SizedBox(width: 8),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(value,
-                      style: const TextStyle(
-                          color: _ink, fontSize: 18.5, fontWeight: FontWeight.w600, height: 1.1, letterSpacing: -0.2)),
-                  const SizedBox(height: 1),
-                  Text(label, style: const TextStyle(color: _muted, fontSize: 12)),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-}
-
-class _ControlSheet extends StatelessWidget {
-  const _ControlSheet({required this.bottom, required this.children});
-  final double bottom;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => _Glass(
-        radius: const BorderRadius.vertical(top: Radius.circular(30)),
-        fill: const Color(0xDBFFFFFF),
-        shadow: const [BoxShadow(color: Color(0x0A000000), blurRadius: 24, offset: Offset(0, -2))],
-        padding: EdgeInsets.fromLTRB(22, 12, 22, math.max(14.0, bottom - 12)),
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(color: const Color(0xFFD9D9DF), borderRadius: BorderRadius.circular(2)),
-              ),
-              const SizedBox(height: 17),
-              ...children,
-            ],
-          ),
-        ),
-      );
-}
-
-class _TipPill extends StatelessWidget {
-  const _TipPill({super.key, required this.text, required this.action, required this.onAction});
-  final String text;
-  final String action;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) => _Glass(
-        radius: BorderRadius.circular(26),
-        fill: Colors.transparent,
-        border: null,
-        shadow: const [BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 2))],
-        child: Container(
-        padding: const EdgeInsets.all(2.2),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: const LinearGradient(
-            colors: [Color(0xE6FBE2D6), Color(0xE6F4D6E2), Color(0xE6C9D4F0), Color(0xFF8FDECB)],
-            stops: [0, 0.4, 0.78, 1],
-          ),
-        ),
-        child: Container(
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(
-              colors: [Color(0xD9FDE6DA), Color(0xD9F8DAE6), Color(0xD9D8D6F1), Color(0xD9B8E4E4)],
-              stops: [0, 0.38, 0.75, 1],
+                GestureDetector(
+                  onTap: onToggleReminder,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      routine.reminder ? 'Turn off' : 'Remind me',
+                      style: const TextStyle(color: _ink, fontSize: 12.5, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          child: Row(
+          const SizedBox(height: 12),
+          // Minutes & Time steppers
+          Row(
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: const BoxDecoration(color: Color(0xF2FFFFFF), shape: BoxShape.circle),
-                child: const IconlyIcon(Icons.auto_awesome_outlined, size: 16, color: _ink),
+              Expanded(
+                child: _DarkStepper(
+                  label: 'Minutes',
+                  value: '${item?.minutes ?? 0}',
+                  unit: 'min',
+                  onLess: () => onStepMinutes(-1),
+                  onMore: () => onStepMinutes(1),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(text,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: _ink, fontSize: 14, fontWeight: FontWeight.w400, height: 1.25)),
-              ),
-              const SizedBox(width: 8),
-              Material(
-                color: _ink,
-                shape: const StadiumBorder(),
-                child: InkWell(
-                  customBorder: const StadiumBorder(),
-                  onTap: onAction,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                    child: Text(action,
-                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500)),
-                  ),
+                child: _DarkStepper(
+                  label: 'Time',
+                  value: timeParts.first,
+                  unit: timeParts.length > 1 ? timeParts.last : '',
+                  onLess: () => onStepTime(-1),
+                  onMore: () => onStepTime(1),
                 ),
               ),
             ],
           ),
-        ),
-        ),
-      );
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onEdit,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  ),
+                  child: const Text('Edit routine'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton(
+                  onPressed: onStart,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _electricViolet,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  ),
+                  child: const Text('Start session'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _Stepper extends StatelessWidget {
-  const _Stepper(
-      {super.key, required this.value, this.unit, required this.label, required this.onLess, required this.onMore});
-  final String value;
-  final String? unit;
+class _DarkStepper extends StatelessWidget {
+  const _DarkStepper({
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.onLess,
+    required this.onMore,
+  });
+
   final String label;
+  final String value;
+  final String unit;
   final VoidCallback onLess;
   final VoidCallback onMore;
 
   @override
-  Widget build(BuildContext context) => _Glass(
-        radius: BorderRadius.circular(22),
-        fill: const Color(0xB8EFEFF3),
-        shadow: const [],
-        height: 63,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
           children: [
-            Semantics(
-              button: true,
-              label: 'Less $label',
-              child: _RoundButton(
-                size: 40,
-                color: Colors.white,
-                onTap: onLess,
-                child: const IconlyIcon(Icons.remove_rounded, size: 18, color: _ink),
-              ),
-            ),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(value,
-                            style:
-                                const TextStyle(color: _ink, fontSize: 21, fontWeight: FontWeight.w700, height: 1.1)),
-                        if (unit != null) ...[
-                          const SizedBox(width: 2),
-                          Text(unit!, style: const TextStyle(color: _muted, fontSize: 11)),
-                        ],
-                      ],
+            Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12)),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Semantics(
+                  button: true,
+                  label: 'Less $label',
+                  child: GestureDetector(
+                    onTap: onLess,
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.14)),
+                      child: const Icon(Icons.remove_rounded, size: 16, color: Colors.white),
                     ),
-                    Text(label, style: const TextStyle(color: _muted, fontSize: 12)),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            Semantics(
-              button: true,
-              label: 'More $label',
-              child: _RoundButton(
-                size: 40,
-                color: _ink,
-                onTap: onMore,
-                child: const IconlyIcon(Icons.add_rounded, size: 18, color: Colors.white),
-              ),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      unit.isEmpty ? value : '$value $unit',
+                      style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                Semantics(
+                  button: true,
+                  label: 'More $label',
+                  child: GestureDetector(
+                    onTap: onMore,
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.14)),
+                      child: const Icon(Icons.add_rounded, size: 16, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
       );
 }
 
-class _ActionRow extends StatelessWidget {
-  const _ActionRow({
-    this.leftKey,
-    required this.leftIcon,
-    required this.leftLabel,
-    required this.onLeft,
-    required this.mainKey,
-    required this.mainIcon,
-    required this.mainLabel,
-    required this.onMain,
-    this.rightKey,
-    required this.rightIcon,
-    required this.rightLabel,
-    required this.onRight,
-  });
-  final Key? leftKey;
-  final IconData leftIcon;
-  final String leftLabel;
-  final VoidCallback? onLeft;
-  final Key mainKey;
-  final IconData mainIcon;
-  final String mainLabel;
-  final VoidCallback onMain;
-  final Key? rightKey;
-  final IconData rightIcon;
-  final String rightLabel;
-  final VoidCallback? onRight;
+/// Crisp minimal NowssB sound-swirl glyph used in the frosted pill & summary badge.
+class _NowssbMiniGlyph extends StatelessWidget {
+  const _NowssbMiniGlyph({required this.size, required this.color});
+  final double size;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          Semantics(
-            button: true,
-            label: leftLabel,
-            child: _RoundButton(
-              key: leftKey,
-              size: 54,
-              color: const Color(0xD9EFEFF3),
-              onTap: onLeft,
-              child: IconlyIcon(leftIcon, size: 21, color: _ink),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Material(
-              key: mainKey,
-              color: _ink,
-              shape: const StadiumBorder(),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: onMain,
-                child: SizedBox(
-                  height: 54,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconlyIcon(mainIcon, size: 20, color: Colors.white),
-                          const SizedBox(width: 10),
-                          Text(mainLabel,
-                              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Semantics(
-            button: true,
-            label: rightLabel,
-            child: Opacity(
-              opacity: onRight == null ? 0.4 : 1,
-              child: _RoundButton(
-                key: rightKey,
-                size: 54,
-                color: const Color(0xD9EFEFF3),
-                onTap: onRight,
-                child: IconlyIcon(rightIcon, size: 23, color: _ink),
-              ),
-            ),
-          ),
-        ],
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(painter: _NowssbGlyphPainter(color)),
       );
 }
 
-/// Frosted glass: a soft blur of what is behind, a translucent fill, a crisp
-/// white hairline and a light shadow.
-class _Glass extends StatelessWidget {
-  const _Glass({
-    required this.radius,
-    required this.child,
-    this.fill = const Color(0xC7FFFFFF),
-    this.border = const Color(0xE6FFFFFF),
-    this.shadow = const [BoxShadow(color: Color(0x0A000000), blurRadius: 16, offset: Offset(0, 2))],
-    this.padding,
-    this.height,
-  });
-  final BorderRadius radius;
-  final Widget child;
-  final Color fill;
-  final Color? border;
-  final List<BoxShadow> shadow;
-  final EdgeInsetsGeometry? padding;
-  final double? height;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(borderRadius: radius, boxShadow: shadow),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Container(
-              height: height,
-              padding: padding,
-              decoration: BoxDecoration(
-                color: fill,
-                borderRadius: radius,
-                border: border == null ? null : Border.all(color: border!, width: 1),
-              ),
-              child: child,
-            ),
-          ),
-        ),
-      );
-}
-
-/// The page canvas: a pale mist with soft warm, lilac and mint glows behind
-/// the ring and the sheet, so the glass surfaces read as frosted glass.
-class _AmbientCanvas extends StatelessWidget {
-  const _AmbientCanvas({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFF5EBF1), Color(0xFFF6F4F8), Color(0xFFF5F6F8)],
-            stops: [0, 0.42, 1],
-          ),
-        ),
-        child: CustomPaint(painter: const _GlowPainter(), child: child),
-      );
-}
-
-class _GlowPainter extends CustomPainter {
-  const _GlowPainter();
+class _NowssbGlyphPainter extends CustomPainter {
+  const _NowssbGlyphPainter(this.color);
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    void glow(double x, double y, double r, Color color) {
-      final c = Offset(size.width * x, size.height * y);
-      final rad = size.width * r;
-      canvas.drawCircle(
-        c,
-        rad,
-        Paint()
-          ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
-              .createShader(Rect.fromCircle(center: c, radius: rad)),
-      );
-    }
-
-    glow(0.92, 0.0, 0.8, const Color(0xB3F6D6E4)); // warm blush, top right
-    glow(0.04, 0.1, 0.6, const Color(0x80E7E2F7)); // lilac, top left
-    glow(0.12, 0.47, 0.55, const Color(0x59D3F1E6)); // mint, behind the ring
-    glow(0.95, 0.5, 0.5, const Color(0x59FBE3D3)); // peach, right of the ring
-    glow(0.3, 0.88, 0.75, const Color(0x80DDEFF0)); // mist mint, behind the sheet
-    glow(0.9, 0.95, 0.6, const Color(0x73E6E0F6)); // lilac, behind the sheet
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.12
+      ..strokeCap = StrokeCap.round;
+    final path = Path()
+      ..moveTo(size.width * 0.12, size.height * 0.55)
+      ..cubicTo(
+        size.width * 0.30,
+        size.height * 0.18,
+        size.width * 0.48,
+        size.height * 0.88,
+        size.width * 0.68,
+        size.height * 0.42,
+      )
+      ..quadraticBezierTo(size.width * 0.80, size.height * 0.18, size.width * 0.90, size.height * 0.50);
+    canvas.drawPath(path, p);
   }
 
   @override
-  bool shouldRepaint(_GlowPainter oldDelegate) => false;
+  bool shouldRepaint(_NowssbGlyphPainter old) => old.color != color;
 }
 
-class _RoundButton extends StatelessWidget {
-  const _RoundButton(
-      {super.key, required this.size, required this.color, required this.child, this.onTap, this.shadow = false});
-  final double size;
-  final Color color;
-  final Widget child;
-  final VoidCallback? onTap;
-  final bool shadow;
+/// Multi-blob aurora mesh gradient matching slides #1, #2, #3, #12:
+/// deep midnight-navy top -> electric cyan/teal mid-right -> vibrant coral-magenta bottom.
+class _AuroraTimelinePainter extends CustomPainter {
+  const _AuroraTimelinePainter();
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: shadow ? const [BoxShadow(color: Color(0x12000000), blurRadius: 12, offset: Offset(0, 3))] : null,
-        ),
-        child: Material(
-          color: color,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox(width: size, height: size, child: Center(child: child)),
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    // Deep midnight navy base
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF0A0D20), Color(0xFF141838), Color(0xFF24163A)],
+        ).createShader(rect),
+    );
+
+    void blob(Offset center, double radius, List<Color> colors, List<double> stops) {
+      final r = Rect.fromCircle(center: center, radius: radius);
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = RadialGradient(colors: colors, stops: stops).createShader(r)
+          ..blendMode = BlendMode.screen,
+      );
+    }
+
+    // Electric cyan-teal mid-right bloom (behind 6pm / hatched pill & violet pill)
+    blob(
+      Offset(size.width * 0.70, size.height * 0.62),
+      size.width * 0.72,
+      const [Color(0xB83EC4DC), Color(0x5A1C7EA8), Color(0x001C7EA8)],
+      const [0.0, 0.48, 1.0],
+    );
+
+    // Secondary soft teal bloom on mid-left (behind TikTok Trend pill)
+    blob(
+      Offset(size.width * 0.30, size.height * 0.55),
+      size.width * 0.52,
+      const [Color(0x662B8EB0), Color(0x002B8EB0)],
+      const [0.0, 1.0],
+    );
+
+    // Luminous coral-magenta bottom-left & bottom-dock bloom
+    blob(
+      Offset(size.width * 0.24, size.height * 0.94),
+      size.width * 0.85,
+      const [Color(0xE8F04682), Color(0x98D62E72), Color(0x00D62E72)],
+      const [0.0, 0.52, 1.0],
+    );
+
+    // Warm rose-pink bottom-right bloom
+    blob(
+      Offset(size.width * 0.82, size.height * 0.96),
+      size.width * 0.62,
+      const [Color(0xC8E23D7E), Color(0x548E2A7E), Color(0x008E2A7E)],
+      const [0.0, 0.55, 1.0],
+    );
+  }
+
+  @override
+  bool shouldRepaint(_AuroraTimelinePainter old) => false;
+}
+
+/// Top tick marks, hour labels, white downward triangle, and vertical dashed "now" line.
+class _TimelineRulerPainter extends CustomPainter {
+  const _TimelineRulerPainter({required this.nowX, required this.labels, this.fontFamily});
+  final double nowX;
+  final List<(double, String)> labels;
+  final String? fontFamily;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final tickPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.34)
+      ..strokeWidth = 1.0;
+
+    const tickCount = 13;
+    for (var i = 0; i < tickCount; i++) {
+      final x = 18.0 + (size.width - 36.0) * (i / (tickCount - 1));
+      canvas.drawLine(Offset(x, 12), Offset(x, 17), tickPaint);
+    }
+
+    // Hour labels
+    for (final (frac, text) in labels) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            fontFamily: fontFamily,
+            color: Colors.white.withValues(alpha: 0.72),
+            fontSize: 12,
+            fontWeight: FontWeight.w300,
           ),
         ),
-      );
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(size.width * frac - tp.width / 2, 24));
+    }
+
+    // Crisp white downward triangle at nowX
+    final tri = Path()
+      ..moveTo(nowX - 4.5, 12)
+      ..lineTo(nowX + 4.5, 12)
+      ..lineTo(nowX, 20)
+      ..close();
+    canvas.drawPath(tri, Paint()..color = Colors.white);
+
+    // Vertical dashed white line from triangle down to bottom of timeline
+    final dashPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.86)
+      ..strokeWidth = 1.35
+      ..strokeCap = StrokeCap.round;
+    var y = 24.0;
+    while (y < size.height - 2) {
+      final nextY = math.min(y + 3.5, size.height - 2);
+      canvas.drawLine(Offset(nowX, y), Offset(nowX, nextY), dashPaint);
+      y += 8.5;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TimelineRulerPainter old) => old.nowX != nowX;
+}
+
+/// Subtle 45-degree diagonal hatch stripes inside the scheduled pill (slide #2).
+class _DiagonalHatchPainter extends CustomPainter {
+  const _DiagonalHatchPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = Colors.white.withValues(alpha: 0.085)
+      ..strokeWidth = 4.0;
+    for (var x = -size.height; x < size.width + size.height; x += 11) {
+      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DiagonalHatchPainter old) => false;
 }
 
 class _RoutinePickerSheet extends StatelessWidget {
