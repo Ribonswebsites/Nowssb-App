@@ -154,6 +154,8 @@ flutter:
     - assets/images/earn_orb_amber.jpg
     - assets/images/earn_orb_pearl.jpg
     - assets/images/quotes_dusk_bg.jpg
+    - assets/images/breath_portrait.jpg
+    - assets/images/breath_room.jpg
     - assets/player/
     - assets/player_entry/
     # DM Sans, Outfit and Lora served to google_fonts from the bundle, so
