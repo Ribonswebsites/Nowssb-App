@@ -7,10 +7,13 @@
 /// a real Store photograph and no two cards share one (ultra_art.dart).
 library;
 
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../../data/cart_bag.dart';
 import '../../data/content.dart';
+import '../../data/day_part.dart';
 import '../../data/models.dart';
 import '../../data/notifications.dart';
 import '../../data/practice_progress.dart';
@@ -153,7 +156,7 @@ class _UltraHomeState extends State<UltraHome> {
 
     // One photo per card, never twice on this page.
     final pics = UltraPics();
-    final heroPic = pics.next();
+    pics.next();
     final featuredPics = [for (final w in featured) pics.forWord(w.word)];
     final dailyPic = daily == null ? '' : pics.forWord(daily.word);
     final trendPic = store.isEmpty ? '' : pics.forWord(store.first.word);
@@ -220,11 +223,8 @@ class _UltraHomeState extends State<UltraHome> {
                 }),
               ] else ...[
                 const SizedBox(height: 18),
-                _ReelPlayerSection(
-                  prompt: session.isEmpty
-                      ? 'A calm practice, spoken slowly, one word at a time.'
-                      : session.take(4).map((w) => w.word).join(', '),
-                  art: heroPic,
+                _MiniMeditation(
+                  when: dayPartFor(DayClock.now()).label,
                   onStart: () => _practise(session, sessionTitle),
                 ),
                 USectionHead('Your streak', onSeeAll: () => _push(const UltraStreakPage())),
@@ -423,68 +423,32 @@ BoxDecoration _cardBox({bool dark = false}) => BoxDecoration(
       border: Border.all(color: dark ? const Color(0xFF131622) : _kCardBorder),
     );
 
-class _ReelPlayerSection extends StatefulWidget {
-  const _ReelPlayerSection({
-    required this.prompt,
-    required this.art,
-    required this.onStart,
-  });
+class _MiniMeditation extends StatelessWidget {
+  const _MiniMeditation({required this.when, required this.onStart});
 
-  final String prompt;
-  final String art;
+  final String when;
   final VoidCallback onStart;
-
-  @override
-  State<_ReelPlayerSection> createState() => _ReelPlayerSectionState();
-}
-
-class _ReelPlayerSectionState extends State<_ReelPlayerSection> {
-  static const _orbs = <(String, String)>[
-    ('Calm', 'assets/player_entry/orb_calm.png'),
-    ('Clarity', 'assets/player_entry/orb_clarity.png'),
-    ('Evening', 'assets/player_entry/orb_evening.png'),
-  ];
-  static const _durations = ['5s', '8s', '12s'];
-  static const _styles = ['Cinematic', 'Anime', 'Realistic'];
-
-  int _orb = 0;
-  int _duration = 1;
-  int _style = 0;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       key: const ValueKey('ultra-today'),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Hello', style: uText(34, FontWeight.w300, spacing: -0.8, height: 1)),
           const SizedBox(height: 16),
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              for (var i = 0; i < _orbs.length; i++)
-                _FocusOrb(
-                  label: _orbs[i].$1,
-                  asset: _orbs[i].$2,
-                  selected: _orb == i,
-                  onTap: () => setState(() => _orb = i),
-                ),
+              _FocusOrb(label: 'Calm', asset: 'assets/player_entry/orb_calm.png'),
+              _FocusOrb(label: 'Clarity', asset: 'assets/player_entry/orb_clarity.png'),
+              _FocusOrb(label: 'Evening', asset: 'assets/player_entry/orb_evening.png'),
             ],
           ),
-          const SizedBox(height: 16),
-          _CompactReel(
-            prompt: widget.prompt,
-            art: widget.art,
-            durations: _durations,
-            styles: _styles,
-            duration: _duration,
-            styleIndex: _style,
-            onDuration: (i) => setState(() => _duration = i),
-            onStyle: (i) => setState(() => _style = i),
-            onStart: widget.onStart,
-          ),
+          const SizedBox(height: 18),
+          _MilkyPlayer(when: when, onStart: onStart),
         ],
       ),
     );
@@ -492,264 +456,142 @@ class _ReelPlayerSectionState extends State<_ReelPlayerSection> {
 }
 
 class _FocusOrb extends StatelessWidget {
-  const _FocusOrb({
-    required this.label,
-    required this.asset,
-    required this.selected,
-    required this.onTap,
-  });
+  const _FocusOrb({required this.label, required this.asset});
 
   final String label;
   final String asset;
-  final bool selected;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        children: [
-          Container(
-            width: 78,
-            height: 78,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: selected ? 0.28 : 0.16),
-                  blurRadius: selected ? 18 : 10,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-              border: Border.all(
-                color: selected ? Colors.white : const Color(0x33FFFFFF),
-                width: selected ? 2 : 1,
+    return Column(
+      children: [
+        Container(
+          width: 78,
+          height: 78,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.16),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
               ),
-            ),
-            child: ClipOval(
-              child: Image.asset(
-                asset,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1A1C24)),
-              ),
+            ],
+          ),
+          child: ClipOval(
+            child: Image.asset(
+              asset,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE8E8EE)),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(label, style: uText(12, FontWeight.w500, color: const Color(0xFF3A3A42))),
-        ],
-      ),
+        ),
+        const SizedBox(height: 6),
+        Text(label, style: uText(12, FontWeight.w500, color: const Color(0xFF3A3A42))),
+      ],
     );
   }
 }
 
-class _CompactReel extends StatelessWidget {
-  const _CompactReel({
-    required this.prompt,
-    required this.art,
-    required this.durations,
-    required this.styles,
-    required this.duration,
-    required this.styleIndex,
-    required this.onDuration,
-    required this.onStyle,
-    required this.onStart,
-  });
+class _MilkyPlayer extends StatelessWidget {
+  const _MilkyPlayer({required this.when, required this.onStart});
 
-  final String prompt;
-  final String art;
-  final List<String> durations;
-  final List<String> styles;
-  final int duration;
-  final int styleIndex;
-  final ValueChanged<int> onDuration;
-  final ValueChanged<int> onStyle;
+  final String when;
   final VoidCallback onStart;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF12141C),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Prompt', style: uText(16, FontWeight.w700, color: Colors.white, spacing: -0.2)),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Review and adjust your practice',
-                      style: uText(12, FontWeight.w400, color: const Color(0xFF8E93A3)),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.tune_rounded, color: Color(0xFFB7BCCB), size: 20),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: GestureDetector(
+          key: const ValueKey('ultra-start-practice'),
+          onTap: onStart,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
             decoration: BoxDecoration(
-              color: const Color(0xFF1C1F2A),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              prompt,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: uText(13, FontWeight.w400, color: const Color(0xFFE6E8F0), height: 1.35),
-            ),
-          ),
-          const SizedBox(height: 10),
-          _ChipLine(
-            label: 'Duration',
-            values: durations,
-            selected: duration,
-            onPick: onDuration,
-          ),
-          const SizedBox(height: 8),
-          _ChipLine(
-            label: 'Style',
-            values: styles,
-            selected: styleIndex,
-            onPick: onStyle,
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: SizedBox(
-              height: 112,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (art.isEmpty)
-                    Image.asset(
-                      'assets/images/player_home_aura.jpg',
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          const ColoredBox(color: Color(0xFF0B0D14)),
-                    )
-                  else
-                    UImage(art),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x22000000), Color(0x66000000)],
-                      ),
-                    ),
-                  ),
-                  Center(
-                    child: GestureDetector(
-                      onTap: onStart,
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.play_arrow_rounded, color: Color(0xFF12141C), size: 28),
-                      ),
-                    ),
-                  ),
+              borderRadius: BorderRadius.circular(28),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.82),
+                  Colors.white.withValues(alpha: 0.58),
                 ],
               ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95), width: 1.2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 12),
-          GestureDetector(
-            key: const ValueKey('ultra-start-practice'),
-            onTap: onStart,
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              height: 46,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: const Color(0xFF3B6DFF),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Text('Continue', style: uText(15, FontWeight.w700, color: Colors.white)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ChipLine extends StatelessWidget {
-  const _ChipLine({
-    required this.label,
-    required this.values,
-    required this.selected,
-    required this.onPick,
-  });
-
-  final String label;
-  final List<String> values;
-  final int selected;
-  final ValueChanged<int> onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 68,
-          child: Text(label, style: uText(12.5, FontWeight.w500, color: const Color(0xFFC5C9D6))),
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (var i = 0; i < values.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  GestureDetector(
-                    onTap: () => onPick(i),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: selected == i ? Colors.white : const Color(0xFF1C1F2A),
-                        borderRadius: BorderRadius.circular(20),
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF7AA0FF).withValues(alpha: 0.35),
+                        blurRadius: 18,
                       ),
-                      child: Text(
-                        values[i],
-                        style: uText(
-                          12,
-                          FontWeight.w600,
-                          color: selected == i ? const Color(0xFF12141C) : const Color(0xFF9AA0B2),
-                        ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/player/sotto_listening_orb_still.jpg',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        'assets/images/player_home_orb.png',
+                        fit: BoxFit.cover,
                       ),
                     ),
                   ),
-                ],
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(when, style: uText(13, FontWeight.w600, color: const Color(0xFF6A6A74), spacing: 0.2)),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Start your meditation',
+                        maxLines: 2,
+                        style: uText(18, FontWeight.w600, color: const Color(0xFF17171C), spacing: -0.3, height: 1.15),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF17171C),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.16),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
+                ),
               ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
