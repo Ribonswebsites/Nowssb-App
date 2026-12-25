@@ -14,6 +14,8 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../app_update.dart';
+import 'nowssb_logo.dart';
+import 'nwsb_icon.dart';
 
 const Color kUpdateCanvas = Color(0xFFF3F1EC);
 const Color _kInk = Color(0xFF1C1C1C);
@@ -365,8 +367,6 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final build = source.build;
     final phase = source.phase;
-    final eyebrow = requiredUpdate && phase == NwsbUpdatePhase.idle ? 'Required Update' : 'New Update';
-    final title = build == null ? 'NowssB' : 'NowssB $build';
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -375,17 +375,24 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                eyebrow,
+                requiredUpdate && phase == NwsbUpdatePhase.idle ? 'Required Update' : 'New Update',
                 style: _sans(compact ? 24 : 29, color: _kMuted, weight: FontWeight.w300, height: 1.05),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 6),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  style: _sans(compact ? 34 : 40, weight: FontWeight.w700, height: 1.08, letterSpacing: -0.6),
+                child: Row(
+                  children: [
+                    NowssBLogo(height: compact ? 28 : 34, color: _kInk),
+                    if (build != null) ...[
+                      const SizedBox(width: 10),
+                      Text(
+                        '$build',
+                        style: _sans(compact ? 22 : 26, color: _kMuted, weight: FontWeight.w600),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
@@ -447,17 +454,32 @@ class _OrbRow extends StatelessWidget {
           Positioned(
             left: -d * 0.08,
             top: d * 0.00 + math.sin(phase) * 2.0,
-            child: _Orb(asset: 'assets/images/update_orb_coral.png', label: 'Sound', size: d * 0.98),
+            child: _Orb(
+              asset: 'assets/images/update_orb_coral.png',
+              label: 'Sound',
+              mark: NwsbMarks.sound,
+              size: d * 0.98,
+            ),
           ),
           Positioned(
             left: d * 0.86,
             top: d * 0.07 + math.sin(phase + 2.1) * 2.0,
-            child: _Orb(asset: 'assets/images/update_orb_lavender.png', label: 'Clarity', size: d * 1.0),
+            child: _Orb(
+              asset: 'assets/images/update_orb_lavender.png',
+              label: 'Clarity',
+              mark: NwsbMarks.word,
+              size: d * 1.0,
+            ),
           ),
           Positioned(
             left: d * 1.86,
             top: d * 0.12 + math.sin(phase + 4.2) * 2.0,
-            child: _Orb(asset: 'assets/images/update_orb_teal.png', label: 'Speed', size: d * 1.06),
+            child: _Orb(
+              asset: 'assets/images/update_orb_teal.png',
+              label: 'Speed',
+              mark: NwsbMarks.update,
+              size: d * 1.06,
+            ),
           ),
         ],
       ),
@@ -466,10 +488,11 @@ class _OrbRow extends StatelessWidget {
 }
 
 class _Orb extends StatelessWidget {
-  const _Orb({required this.asset, required this.label, required this.size});
+  const _Orb({required this.asset, required this.label, required this.mark, required this.size});
 
   final String asset;
   final String label;
+  final String mark;
   final double size;
 
   @override
@@ -481,6 +504,10 @@ class _Orb extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(asset, fit: BoxFit.contain, filterQuality: FilterQuality.high),
+          Align(
+            alignment: const Alignment(0, -0.08),
+            child: NwsbIcon(mark, size: size * 0.28, color: Colors.white),
+          ),
           Align(
             alignment: const Alignment(0, 0.40),
             child: Text(
@@ -1307,12 +1334,21 @@ class _PillSheenPainter extends CustomPainter {
 enum _StepState { pending, active, done, paused }
 
 class _SheetOrb extends StatelessWidget {
-  const _SheetOrb(this.asset);
+  const _SheetOrb(this.asset, this.mark);
   final String asset;
+  final String mark;
   @override
   Widget build(BuildContext context) {
-    return ClipOval(
-      child: Image.asset(asset, width: 54, height: 54, fit: BoxFit.cover),
+    return SizedBox(
+      width: 54,
+      height: 54,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ClipOval(child: Image.asset(asset, width: 54, height: 54, fit: BoxFit.cover)),
+          NwsbIcon(mark, size: 22, color: Colors.white),
+        ],
+      ),
     );
   }
 }
@@ -1407,14 +1443,14 @@ class _DetailsSheet extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _SheetOrb('assets/player_entry/orb_calm.png'),
+                        children: const [
+                          _SheetOrb('assets/player_entry/orb_calm.png', NwsbMarks.sound),
                           SizedBox(width: 14),
-                          _SheetOrb('assets/player_entry/orb_clarity.png'),
+                          _SheetOrb('assets/player_entry/orb_clarity.png', NwsbMarks.word),
                           SizedBox(width: 14),
-                          _SheetOrb('assets/player_entry/orb_evening.png'),
+                          _SheetOrb('assets/player_entry/orb_evening.png', NwsbMarks.update),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -1431,6 +1467,7 @@ class _DetailsSheet extends StatelessWidget {
                       const SizedBox(height: 10),
                       _StepRow(
                         key: const ValueKey('update-step-release'),
+                        mark: NwsbMarks.verified,
                         title: 'Latest release found',
                         subtitle: versionBits.isEmpty ? 'Ready for you' : versionBits.join(' · '),
                         state: _StepState.done,
@@ -1438,6 +1475,7 @@ class _DetailsSheet extends StatelessWidget {
                       const SizedBox(height: 8),
                       _StepRow(
                         key: const ValueKey('update-step-download'),
+                        mark: NwsbMarks.update,
                         title: downloaded ? 'Download complete' : 'Download update',
                         subtitle: dlSub,
                         state: dlState,
@@ -1445,6 +1483,7 @@ class _DetailsSheet extends StatelessWidget {
                       const SizedBox(height: 8),
                       _StepRow(
                         key: const ValueKey('update-step-install'),
+                        mark: NwsbMarks.play,
                         title: 'Install NowssB',
                         subtitle: inSub,
                         state: inState,
@@ -1462,8 +1501,15 @@ class _DetailsSheet extends StatelessWidget {
 }
 
 class _StepRow extends StatelessWidget {
-  const _StepRow({super.key, required this.title, required this.subtitle, required this.state});
+  const _StepRow({
+    super.key,
+    required this.mark,
+    required this.title,
+    required this.subtitle,
+    required this.state,
+  });
 
+  final String mark;
   final String title;
   final String subtitle;
   final _StepState state;
@@ -1506,6 +1552,8 @@ class _StepRow extends StatelessWidget {
       ),
       child: Row(
         children: [
+          MarkOrb(mark: mark, seed: title, size: 36),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
