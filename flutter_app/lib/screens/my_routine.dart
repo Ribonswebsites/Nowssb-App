@@ -3048,8 +3048,7 @@ class _ReminderBanner extends StatelessWidget {
       );
 }
 
-/// My Reflections glass, one card per word. A store photo sits in the glass,
-/// each card has its own colour behind the blur, and an orb rests on top.
+/// Vibrant blurred-photo word chip for the library, echoing the Store cards.
 class _GlassWordTile extends StatelessWidget {
   const _GlassWordTile({
     super.key,
@@ -3063,28 +3062,17 @@ class _GlassWordTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  static const _washes = <List<Color>>[
-    [Color(0xFFD7E6CC), Color(0xFF8FB48A)],
-    [Color(0xFFC5D9EC), Color(0xFF6E97BC)],
-    [Color(0xFFF6D7C8), Color(0xFFE09A86)],
-    [Color(0xFFE6D4F2), Color(0xFFB992D4)],
-    [Color(0xFFF8E4B4), Color(0xFFE2BE6A)],
-    [Color(0xFFCDE8E3), Color(0xFF6AADA4)],
-  ];
-
-  static const _marks = [
-    NwsbMarks.word,
-    NwsbMarks.meaning,
-    NwsbMarks.sound,
-    NwsbMarks.book,
-    NwsbMarks.quote,
-    NwsbMarks.thought,
+  static const _washes = [
+    [Color(0x66FFFFFF), Color(0xB3FF8AAB)],
+    [Color(0xE6FF4E7A), Color(0xF2FF2F62)],
+    [Color(0x80FFFFFF), Color(0xC2FF7A9C)],
+    [Color(0xE6FF6B93), Color(0xF2E4346C)],
+    [Color(0x70FFE4EC), Color(0xC2FF5C86)],
   ];
 
   @override
   Widget build(BuildContext context) {
     final wash = _washes[index % _washes.length];
-    final mark = _marks[index % _marks.length];
     return Semantics(
       button: true,
       selected: selected,
@@ -3097,90 +3085,84 @@ class _GlassWordTile extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    wash[0].withValues(alpha: 0.55),
-                    wash[1].withValues(alpha: 0.42),
-                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: wash,
                 ),
                 borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.38)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
               ),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
-                child: Stack(
+                padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
                       children: [
                         Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 18, bottom: 4),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Image.asset(
-                                    'assets/store/nowssb-store-mark.png',
-                                    fit: BoxFit.cover,
-                                  ),
-                                  DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          Colors.transparent,
-                                          wash[1].withValues(alpha: 0.28),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          child: Text(
+                            word,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              height: 1.15,
+                              shadows: [Shadow(color: Color(0x33000000), blurRadius: 8)],
                             ),
                           ),
                         ),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                word,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1.1,
-                                  shadows: [Shadow(color: Color(0x40000000), blurRadius: 6)],
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: 22,
-                              height: 22,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.white.withValues(alpha: 0.28),
-                              ),
-                              child: Icon(
-                                selected ? Icons.check_rounded : Icons.north_east_rounded,
-                                size: 13,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
+                        Container(
+                          width: 28,
+                          height: 28,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            selected ? Icons.check_rounded : Icons.add_rounded,
+                            size: 16,
+                            color: const Color(0xFF2A2A2E),
+                          ),
                         ),
                       ],
                     ),
-                    Positioned(
-                      top: 0,
-                      right: 0,
-                      child: MarkOrb(mark: mark, seed: word, size: 34),
+                    const Spacer(),
+                    Center(
+                      child: index.isEven
+                          ? MarkOrb(mark: NwsbMarks.word, seed: word, size: 54)
+                          : const _TileRings(),
+                    ),
+                    const Spacer(),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            selected ? 'In routine' : 'Add word',
+                            style: const TextStyle(
+                              color: Color(0xFF1C1C1E),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            selected ? 'Tap to remove' : '1 word',
+                            style: const TextStyle(
+                              color: Color(0xFF8A8A90),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -3188,6 +3170,37 @@ class _GlassWordTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _TileRings extends StatelessWidget {
+  const _TileRings();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 64,
+      height: 64,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          for (final s in [64.0, 44.0, 26.0])
+            Container(
+              width: s,
+              height: s,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.4),
+              ),
+            ),
+          Container(
+            width: 10,
+            height: 10,
+            decoration: const BoxDecoration(color: Color(0xFFFFD15C), shape: BoxShape.circle),
+          ),
+        ],
       ),
     );
   }

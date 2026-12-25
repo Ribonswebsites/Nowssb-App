@@ -666,7 +666,7 @@ class UFeatureCard extends StatelessWidget {
             if (stats.isNotEmpty)
               Positioned(
                 left: 10,
-                right: mark == null && title != null ? 50 : 10,
+                right: 10,
                 top: 10,
                 child: Row(
                   children: [
@@ -697,12 +697,6 @@ class UFeatureCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-            if (mark == null && title != null)
-              Positioned(
-                right: 10,
-                top: 10,
-                child: MarkOrb(mark: NwsbMarks.word, seed: title!, size: 34),
               ),
             if (primaryLabel != null || secondaryLabel != null)
               Positioned(

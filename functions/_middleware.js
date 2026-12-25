@@ -37,11 +37,6 @@ export async function onRequest(context) {
       return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
     const range = request.headers.get('Range');
-    const cacheKey = new Request('https://nowssb.com/download/flutter.apk', { method: 'GET' });
-    if (request.method === 'GET' && !range) {
-      const hit = await caches.default.match(cacheKey);
-      if (hit) return hit;
-    }
     const upstream = await fetchApkUpstream(FLUTTER_APK_UPSTREAM, request);
     if (!upstream.ok && upstream.status !== 206) {
       return new Response('Flutter APK is temporarily unavailable', {
@@ -49,14 +44,10 @@ export async function onRequest(context) {
         headers: { 'Cache-Control': 'no-store' },
       });
     }
-    const response = new Response(request.method === 'HEAD' ? null : upstream.body, {
+    return new Response(request.method === 'HEAD' ? null : upstream.body, {
       status: upstream.status,
       headers: apkDownloadHeaders(upstream, { hasRange: Boolean(range) }),
     });
-    if (request.method === 'GET' && !range && upstream.ok) {
-      context.waitUntil(caches.default.put(cacheKey, response.clone()));
-    }
-    return response;
   }
 
   if (url.pathname.startsWith('/__/')) {

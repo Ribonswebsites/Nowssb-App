@@ -1,9 +1,12 @@
 // Streams the Flutter Android APK for /download/flutter.apk.
 //
-// The file lives on the nowssb-flutter-android GitHub release. The phone
-// must not wait on GitHub: the edge keeps the file for a week, so a 5G
-// download in India hits Cloudflare instead of a US release server.
-// Range is forwarded on a cache miss so a dropped download can resume.
+// The file lives on the nowssb-flutter-android GitHub release (~650 MB).
+// fetch({ redirect: 'follow' }) drops the Range header on GitHub's
+// cross-origin hop to the signed asset URL, so a dropped phone download
+// would start again from 0 and never finish. Redirects are followed
+// by hand so Range is sent to every hop. The body is passed through
+// untouched — it is larger than the Worker's memory and the 512 MB
+// CDN cache, so it must not be buffered or cached at the edge.
 
 export const FLUTTER_APK_UPSTREAM =
   'https://github.com/Ribonswebsites/Nowssb-App/releases/download/nowssb-flutter-android/NowssB-Flutter-Android.apk';
@@ -38,8 +41,7 @@ export function apkDownloadHeaders(upstream, { hasRange = false } = {}) {
   headers.set('Content-Type', 'application/vnd.android.package-archive');
   headers.set('Content-Disposition', 'attachment; filename="NowssB-Flutter-Android.apk"');
   headers.set('Accept-Ranges', 'bytes');
-  headers.set('Cache-Control', 'public, max-age=86400');
-  headers.set('CDN-Cache-Control', 'public, max-age=604800');
+  headers.set('Cache-Control', hasRange ? 'no-store' : 'public, max-age=300, s-maxage=300');
   headers.delete('content-encoding');
   return headers;
 }

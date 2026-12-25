@@ -260,8 +260,6 @@ class _UltraHomeState extends State<UltraHome> {
                               width: 214,
                               child: UFeatureCard(
                                 image: featuredPics[i],
-                                word: w.word,
-                                mark: i.isEven ? NwsbMarks.word : null,
                                 title: w.word,
                                 subtitle: w.meaning,
                                 stats: [
@@ -302,8 +300,6 @@ class _UltraHomeState extends State<UltraHome> {
                         final origin = wordOriginFor(e.word, e.root);
                         return UFeatureCard(
                           image: trendPic,
-                          word: e.word,
-                          mark: NwsbMarks.word,
                           title: e.word,
                           subtitle: [
                             if (origin.country.isNotEmpty) origin.country,
@@ -354,15 +350,6 @@ class _UltraHomeState extends State<UltraHome> {
                           label: label,
                           sub: sub,
                           art: collectionPics[i],
-                          orb: i.isEven,
-                          mark: const [
-                            NwsbMarks.word,
-                            NwsbMarks.meaning,
-                            NwsbMarks.word,
-                            NwsbMarks.earn,
-                            NwsbMarks.meaning,
-                            NwsbMarks.book,
-                          ][i],
                           onTap: open,
                         ),
                       ],
@@ -387,7 +374,6 @@ class _UltraHomeState extends State<UltraHome> {
                       itemBuilder: (_, i) => _ShelfCard(
                         entry: shelf[i],
                         art: shelfPics[i],
-                        orb: i.isEven,
                         onOpen: () => _openStoreWord(shelf[i], shelfPics[i]),
                         onCart: () => _push(const CartPage()),
                       ),
@@ -404,7 +390,6 @@ class _UltraHomeState extends State<UltraHome> {
                         Expanded(
                           child: _InfoCard(
                             key: const ValueKey('ultra-plans'),
-                            mark: NwsbMarks.book,
                             icon: Icons.workspace_premium_outlined,
                             title: 'All-Access Plans',
                             sub: 'Every word, meaning and eBook',
@@ -417,7 +402,6 @@ class _UltraHomeState extends State<UltraHome> {
                         Expanded(
                           child: _InfoCard(
                             key: const ValueKey('ultra-earn'),
-                            mark: NwsbMarks.piggy,
                             icon: Icons.savings_outlined,
                             title: 'NowssB Earn',
                             sub: 'Coins, referrals and rewards',
@@ -750,26 +734,8 @@ class _DailyCard extends StatelessWidget {
               Row(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(46),
-                    child: SizedBox(
-                      width: 92,
-                      height: 92,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          MarkOrb(mark: NwsbMarks.word, seed: word.word, size: 92),
-                          Center(
-                            child: ClipOval(
-                              child: SizedBox(
-                                width: 52,
-                                height: 52,
-                                child: UImage(art, word: word.word),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    child: SizedBox(width: 92, height: 92, child: UImage(art)),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -851,15 +817,11 @@ class _CollectionTile extends StatelessWidget {
     required this.sub,
     required this.art,
     required this.onTap,
-    this.orb = false,
-    this.mark = NwsbMarks.word,
   });
   final String label;
   final String sub;
   final String art;
   final VoidCallback onTap;
-  final bool orb;
-  final String mark;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -873,18 +835,7 @@ class _CollectionTile extends StatelessWidget {
               Expanded(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: orb
-                      ? Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            Image.asset(
-                              MarkOrb.orbs[label.hashCode.abs() % MarkOrb.orbs.length],
-                              fit: BoxFit.cover,
-                            ),
-                            Center(child: NwsbIcon(mark, size: 34, color: Colors.white)),
-                          ],
-                        )
-                      : SizedBox(width: 124, child: UImage(art)),
+                  child: SizedBox(width: 124, child: UImage(art)),
                 ),
               ),
               const SizedBox(height: 7),
@@ -952,19 +903,16 @@ class _RoutineCard extends StatelessWidget {
                         Container(
                           width: 30,
                           height: 30,
-                          alignment: Alignment.center,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              MarkOrb(
-                                mark: i.isEven ? NwsbMarks.word : NwsbMarks.sound,
-                                seed: 'streak-$i',
-                                size: 30,
-                              ),
-                              if (i < days.length && days[i].done)
-                                const Icon(Icons.check_rounded, size: 15, color: Colors.white),
-                            ],
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i < days.length && days[i].done ? U.chipInk : U.chip,
+                            border: i < days.length && days[i].isToday
+                                ? Border.all(color: U.chipInk, width: 1.5)
+                                : null,
                           ),
+                          child: i < days.length && days[i].done
+                              ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                              : null,
                         ),
                         const SizedBox(height: 4),
                         Text(names[i], style: uText(11, FontWeight.w600, color: U.muted)),
@@ -1007,13 +955,11 @@ class _ShelfCard extends StatelessWidget {
     required this.art,
     required this.onOpen,
     required this.onCart,
-    this.orb = false,
   });
   final RmWordEntry entry;
   final String art;
   final VoidCallback onOpen;
   final VoidCallback onCart;
-  final bool orb;
 
   @override
   Widget build(BuildContext context) {
@@ -1032,20 +978,7 @@ class _ShelfCard extends StatelessWidget {
             Expanded(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: orb
-                    ? Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset(
-                            MarkOrb.orbs[entry.word.hashCode.abs() % MarkOrb.orbs.length],
-                            fit: BoxFit.cover,
-                          ),
-                          Center(
-                            child: NwsbIcon(NwsbMarks.word, size: 40, color: Colors.white),
-                          ),
-                        ],
-                      )
-                    : SizedBox(width: 156, child: UImage(art)),
+                child: SizedBox(width: 156, child: UImage(art)),
               ),
             ),
             const SizedBox(height: 8),
@@ -1112,10 +1045,8 @@ class _InfoCard extends StatelessWidget {
     required this.cta,
     required this.onTap,
     this.dark = false,
-    this.mark,
   });
   final IconData icon;
-  final String? mark;
   final String title;
   final String sub;
   final String cta;
@@ -1135,18 +1066,15 @@ class _InfoCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (mark != null)
-              MarkOrb(mark: mark!, seed: title, size: 42)
-            else
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: dark ? const Color(0xFF262A3A) : U.chip,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, size: 20, color: ink),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: dark ? const Color(0xFF262A3A) : U.chip,
+                borderRadius: BorderRadius.circular(12),
               ),
+              child: Icon(icon, size: 20, color: ink),
+            ),
             const SizedBox(height: 12),
             Text(title, maxLines: 2, style: uText(15, FontWeight.w700, color: ink, height: 1.15)),
             const SizedBox(height: 4),

@@ -6,7 +6,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/app_update.dart';
-import 'package:nowssb/widgets/nowssb_logo.dart';
 import 'package:nowssb/widgets/nowssb_update_screen.dart';
 
 import 'support/fonts_settle.dart';
@@ -223,11 +222,10 @@ void main() {
 
     await _pumpScreen(t, source, width: 390, height: 844);
     expect(find.text('New Update'), findsOneWidget);
-    expect(find.byType(NowssBLogo), findsOneWidget);
-    expect(find.text('1563'), findsOneWidget);
+    expect(find.text('NowssB 1563'), findsOneWidget);
     expect(find.text('Sound'), findsOneWidget);
-    expect(find.text('Speak'), findsOneWidget);
-    expect(find.text('Meditate'), findsOneWidget);
+    expect(find.text('Clarity'), findsOneWidget);
+    expect(find.text('Speed'), findsOneWidget);
     expect(find.text('Ready to Update'), findsOneWidget);
     expect(find.text('Smoother playback and new sound journeys.'), findsOneWidget);
     expect(find.byKey(const ValueKey('update-dual-dial')), findsOneWidget);
