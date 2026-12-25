@@ -2236,9 +2236,9 @@ class _DarkGlassSheet extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
         padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
         decoration: BoxDecoration(
-          color: const Color(0xF50C0C10),
+          color: const Color(0xF2F7F4EE),
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: const Color(0x26FFFFFF), width: 0.8),
+          border: Border.all(color: Colors.white, width: 1.2),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -2249,7 +2249,7 @@ class _DarkGlassSheet extends StatelessWidget {
                 width: 36,
                 height: 3.5,
                 decoration: BoxDecoration(
-                  color: const Color(0x40FFFFFF),
+                  color: const Color(0x331C1C1C),
                   borderRadius: BorderRadius.circular(99),
                 ),
               ),
@@ -2258,7 +2258,7 @@ class _DarkGlassSheet extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                color: kSottoWhite,
+                color: Color(0xFF1C1C1C),
                 fontSize: 16.5,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
@@ -2295,13 +2295,26 @@ class _SheetActionTile extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFF16161C),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0x16FFFFFF), width: 0.7),
+            border: Border.all(color: const Color(0x141C1C1C), width: 0.7),
           ),
           child: Row(
             children: [
-              Icon(icon, color: kSottoWhite, size: 19),
+              ClipOval(
+                child: SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset('assets/player_entry/orb_evening.png', fit: BoxFit.cover),
+                      Icon(icon, color: Colors.white, size: 16),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -2312,7 +2325,7 @@ class _SheetActionTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: kSottoWhite,
+                        color: Color(0xFF1C1C1C),
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -2323,7 +2336,7 @@ class _SheetActionTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: kSottoMuted,
+                        color: Color(0xFF6E6A64),
                         fontSize: 12,
                       ),
                     ),

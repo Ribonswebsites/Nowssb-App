@@ -158,7 +158,7 @@ class _SheetHead extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0x1AFFFFFF))),
+        border: Border(bottom: BorderSide(color: Color(0x141C1C1C))),
       ),
       child: Row(
         children: [
@@ -167,14 +167,14 @@ class _SheetHead extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('INBOX',
-                    style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 10.5, letterSpacing: 2.4, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: Color(0xFF6E6A64), fontSize: 10.5, letterSpacing: 2.4, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 const EditableLabel('notifications_sheet.SheetHead',
                   'Notifications',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: Color(0xFF1C1C1C),
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -186,7 +186,7 @@ class _SheetHead extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w400,
-                    color: Color(0x8CFFFFFF),
+                    color: Color(0xFF6E6A64),
                   ),
                 ),
               ],
@@ -220,16 +220,16 @@ class _SheetFoot extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0x24FFFFFF),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: const Color(0x40FFFFFF)),
+                  border: Border.all(color: const Color(0x221C1C1C)),
                 ),
                 child: const EditableLabel('notifications_sheet.SheetFoot',
                   'Clear all',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: Color(0xFF1C1C1C),
                   ),
                 ),
               ),
@@ -243,7 +243,7 @@ class _SheetFoot extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFF1C1C1C),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: const EditableLabel('notifications_sheet.SheetFoot',
@@ -251,7 +251,7 @@ class _SheetFoot extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF0B0B10),
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -287,7 +287,7 @@ class _EmptyState extends StatelessWidget {
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: Colors.white,
+              color: Color(0xFF1C1C1C),
             ),
           ),
           const SizedBox(height: 8),
@@ -299,7 +299,7 @@ class _EmptyState extends StatelessWidget {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: Color(0x8CFFFFFF),
+              color: Color(0xFF6E6A64),
               height: 1.45,
             ),
           ),
@@ -327,9 +327,9 @@ class _SheetItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xF2050507),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0x1AFFFFFF)),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0x141C1C1C)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,7 +359,7 @@ class _SheetItem extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: item.read ? FontWeight.w600 : FontWeight.w700,
-                            color: item.read ? const Color(0xB3FFFFFF) : Colors.white,
+                            color: item.read ? const Color(0xFF6E6A64) : const Color(0xFF1C1C1C),
                           ),
                         ),
                       ),
@@ -372,7 +372,7 @@ class _SheetItem extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w400,
-                        color: Color(0x8CFFFFFF),
+                        color: Color(0xFF6E6A64),
                         height: 1.45,
                       ),
                     ),
@@ -384,7 +384,7 @@ class _SheetItem extends StatelessWidget {
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.2,
-                      color: Color(0x8CFFFFFF),
+                      color: Color(0xFF6E6A64),
                     ),
                   ),
                 ],
@@ -406,16 +406,21 @@ class _KindIcon extends StatelessWidget {
     final child = type == 'coins'
         ? const NwsbCoinDisc(size: 22)
         : NwsbIcon(_markFor(type), size: 18, color: Colors.white);
-    return Container(
-      width: 38,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0x1AFFFFFF)),
+    return ClipOval(
+      child: SizedBox(
+        width: 38,
+        height: 38,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              type == 'coins' ? 'assets/images/update_orb_coral.png' : 'assets/player_entry/orb_evening.png',
+              fit: BoxFit.cover,
+            ),
+            Center(child: child),
+          ],
+        ),
       ),
-      child: child,
     );
   }
 
