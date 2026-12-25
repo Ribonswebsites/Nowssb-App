@@ -29,6 +29,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/nowssb_quotes.dart';
+import '../../widgets/nwsb_icon.dart';
 
 const String kQuotesSunsetAsset = 'assets/images/quotes_sunset_bg.jpg';
 const String kQuotesNightAsset = 'assets/images/quotes_night_bg.jpg';
@@ -469,6 +470,16 @@ class _RadialDotFieldPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+/// The quote mark. Same orb and SVG wherever a quote shows.
+class _QuoteMark extends StatelessWidget {
+  const _QuoteMark({this.size = 28});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      MarkOrb(mark: NwsbMarks.quote, seed: 'quote', size: size);
+}
+
 /// Frosted liquid-glass circle button.
 class _GlassCircle extends StatelessWidget {
   const _GlassCircle({
@@ -480,6 +491,7 @@ class _GlassCircle extends StatelessWidget {
     this.active = false,
     this.dim = false,
     this.dark = false,
+    this.orb = false,
   });
 
   final IconData icon;
@@ -489,6 +501,7 @@ class _GlassCircle extends StatelessWidget {
   final bool active;
   final bool dim;
   final bool dark;
+  final bool orb;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -508,11 +521,19 @@ class _GlassCircle extends StatelessWidget {
                   height: size,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: active
-                        ? Colors.white.withValues(alpha: 0.94)
-                        : dark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.white.withValues(alpha: 0.14),
+                    color: orb
+                        ? Colors.transparent
+                        : active
+                            ? Colors.white.withValues(alpha: 0.94)
+                            : dark
+                                ? Colors.white.withValues(alpha: 0.08)
+                                : Colors.white.withValues(alpha: 0.14),
+                    image: orb
+                        ? const DecorationImage(
+                            image: AssetImage('assets/player_entry/orb_evening.png'),
+                            fit: BoxFit.cover,
+                          )
+                        : null,
                     border: Border.all(
                       color: Colors.white.withValues(alpha: active ? 0.94 : 0.28),
                     ),
@@ -520,9 +541,11 @@ class _GlassCircle extends StatelessWidget {
                   child: Icon(
                     icon,
                     size: size * 0.46,
-                    color: active
-                        ? const Color(0xFF1A1A1E)
-                        : Colors.white.withValues(alpha: dim ? 0.32 : 0.92),
+                    color: orb
+                        ? Colors.white
+                        : active
+                            ? const Color(0xFF1A1A1E)
+                            : Colors.white.withValues(alpha: dim ? 0.32 : 0.92),
                   ),
                 ),
               ),
@@ -955,7 +978,6 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
             child: Stack(
               children: [
                 const Positioned.fill(child: _SunsetCardBackdrop(moving: true)),
-                const Positioned.fill(child: IgnorePointer(child: _QuoteCardOrbs())),
                 const Positioned.fill(
                   child: IgnorePointer(
                     child: CustomPaint(
@@ -977,6 +999,8 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
                     children: [
                       Row(
                         children: [
+                          const _QuoteMark(size: 30),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               'Quote of the day',
@@ -997,6 +1021,7 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
                             tooltip: saved ? 'Remove from saved' : 'Save quote',
                             active: saved,
                             size: 36,
+                            orb: true,
                             onTap: () => SavedQuotes.instance.toggle(q.id),
                           ),
                         ],
@@ -1205,6 +1230,8 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                           children: [
                                             Row(
                                               children: [
+                                                const _QuoteMark(size: 28),
+                                                const SizedBox(width: 10),
                                                 Expanded(
                                                   child: Text(
                                                     _featuredOffset == 0
@@ -1279,6 +1306,7 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                                                       : 'Save quote',
                                                   active: featuredSaved,
                                                   size: 40,
+                                                  orb: true,
                                                   onTap: () =>
                                                       SavedQuotes.instance.toggle(featured.id),
                                                 ),
@@ -2208,6 +2236,8 @@ class _DustyRoseFeedCard extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  const _QuoteMark(size: 26),
+                  const SizedBox(width: 8),
                   Text(
                     quote.theme.label,
                     style: _qFont(
@@ -2652,13 +2682,21 @@ class _UltraQuoteFocusPageState extends State<UltraQuoteFocusPage> with _SavedLi
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    q.theme.label,
-                                    style: _qFont(
-                                      15.5,
-                                      weight: FontWeight.w300,
-                                      color: Colors.white.withValues(alpha: 0.72),
-                                    ),
+                                  Row(
+                                    children: [
+                                      const _QuoteMark(size: 28),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          q.theme.label,
+                                          style: _qFont(
+                                            15.5,
+                                            weight: FontWeight.w300,
+                                            color: Colors.white.withValues(alpha: 0.72),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                   const SizedBox(height: 16),
                                   Text(
