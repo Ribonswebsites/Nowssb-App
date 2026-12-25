@@ -227,8 +227,9 @@ class USearch extends StatelessWidget {
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: U.field,
+          color: Colors.white.withValues(alpha: 0.78),
           borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: Colors.white),
         ),
         child: Row(
           children: [
@@ -279,8 +280,9 @@ class UChip extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? U.chipInk : U.chip,
+          color: selected ? U.chipInk : Colors.white.withValues(alpha: 0.78),
           borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: selected ? U.chipInk : Colors.white),
         ),
         child: Text(
           label,

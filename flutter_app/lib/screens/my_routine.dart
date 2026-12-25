@@ -3050,10 +3050,12 @@ class _EditorCircleButton extends StatelessWidget {
       {super.key,
       required this.icon,
       required this.tooltip,
-      required this.onTap});
+      required this.onTap,
+      this.orb = 'assets/player_entry/orb_clarity.png'});
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
+  final String orb;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -3066,31 +3068,29 @@ class _EditorCircleButton extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                    color: Color(0x18000000),
+                    color: Color(0x24000000),
                     blurRadius: 16,
                     offset: Offset(0, 6)),
               ],
             ),
             child: ClipOval(
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: const Color(0xE6FFFFFF),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0x80FFFFFF)),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onTap,
-                      child: Center(
-                          child: IconlyIcon(icon,
-                              size: 20, color: const Color(0xFF1C1C1E))),
+              child: Material(
+                color: Colors.transparent,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onTap,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(orb, fit: BoxFit.cover),
+                        Center(
+                          child: IconlyIcon(icon, size: 20, color: Colors.white),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -3119,6 +3119,7 @@ class _EditorTopBar extends StatelessWidget {
                 _EditorCircleButton(
                   icon: Icons.chevron_left_rounded,
                   tooltip: 'Back',
+                  orb: 'assets/player_entry/orb_calm.png',
                   onTap: () => Navigator.of(context).maybePop(),
                 ),
                 const Spacer(),
@@ -3127,6 +3128,7 @@ class _EditorTopBar extends StatelessWidget {
                     key: const ValueKey('routine-editor-delete'),
                     icon: Icons.delete_outline_rounded,
                     tooltip: 'Delete routine',
+                    orb: 'assets/player_entry/orb_evening.png',
                     onTap: onDelete!,
                   ),
                   const SizedBox(width: 8),
@@ -3238,16 +3240,20 @@ class RoutineIconBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(
-          color: const Color(0xF2FFFFFF),
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: const Color(0x66FFFFFF)),
-          boxShadow: const [
-            BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4)),
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(color: Color(0x24000000), blurRadius: 10, offset: Offset(0, 4)),
           ],
         ),
-        alignment: Alignment.center,
-        child: NwsbIcon(mark, size: 18, color: _edInk),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset('assets/player_entry/orb_evening.png', fit: BoxFit.cover),
+            Center(child: NwsbIcon(mark, size: 16, color: Colors.white)),
+          ],
+        ),
       );
 }
 
@@ -3264,16 +3270,20 @@ class RoutineActionRow extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(
-              color: const Color(0xF2FFFFFF),
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0x66FFFFFF)),
-              boxShadow: const [
-                BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4)),
+              boxShadow: [
+                BoxShadow(color: Color(0x24000000), blurRadius: 10, offset: Offset(0, 4)),
               ],
             ),
-            alignment: Alignment.center,
-            child: NwsbIcon(mark, size: 19, color: _edInk),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
+                Center(child: NwsbIcon(mark, size: 18, color: Colors.white)),
+              ],
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(

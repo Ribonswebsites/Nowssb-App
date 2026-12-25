@@ -27,6 +27,7 @@ import '../practice.dart' show nwsbSlot;
 import '../practice_player.dart';
 import '../word_detail.dart';
 import 'ultra_kit.dart';
+import 'ultra_nav.dart';
 import 'ultra_tabs.dart' show UltraLibrary;
 
 /// Monochrome palette: white, black, neutral greys. Glass comes from
@@ -134,6 +135,25 @@ TextStyle igText(double size, FontWeight weight,
         letterSpacing: spacing);
 
 const _slots = ['morning', 'afternoon', 'evening', 'night'];
+
+(String, String) _orbFor(String slot) => switch (slot) {
+      'afternoon' => (
+          'assets/player_entry/orb_clarity.png',
+          'assets/player_entry/orb_clarity_loop.mp4',
+        ),
+      'evening' => (
+          'assets/player_entry/orb_evening.png',
+          'assets/player_entry/orb_evening_loop.mp4',
+        ),
+      'night' => (
+          'assets/images/earn_orb_amber.jpg',
+          'assets/player_entry/orb_amber_core_loop.mp4',
+        ),
+      _ => (
+          'assets/player_entry/orb_calm.png',
+          'assets/player_entry/orb_calm_loop.mp4',
+        ),
+    };
 
 const _slotTitle = {
   'morning': 'Morning Ritual',
@@ -348,46 +368,90 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                     style: igText(38, FontWeight.w400, height: 1.08, spacing: -0.8)),
               ),
               const SizedBox(height: 18),
-              SizedBox(
-                height: 40,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  children: [
-                    Semantics(
-                      button: true,
-                      label: 'Show every session',
-                      child: GestureDetector(
-                        key: const ValueKey('ig-filter-all'),
-                        onTap: () => setState(() => _picked
-                          ..clear()
-                          ..addAll(_slots)),
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: const BoxDecoration(
-                              color: Colors.white, shape: BoxShape.circle),
-                          child: const IconlyIcon(Icons.filter_list_rounded,
-                              size: 19, color: IG.ink),
-                        ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        color: Colors.white.withValues(alpha: 0.62),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+                      ),
+                      child: Row(
+                        children: [
+                          Semantics(
+                            button: true,
+                            label: 'Show every session',
+                            child: GestureDetector(
+                              key: const ValueKey('ig-filter-all'),
+                              onTap: () => setState(() => _picked
+                                ..clear()
+                                ..addAll(_slots)),
+                              child: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.85),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white),
+                                ),
+                                child: const IconlyIcon(Icons.filter_list_rounded, size: 18, color: IG.ink),
+                              ),
+                            ),
+                          ),
+                          for (final s in _slots)
+                            Expanded(
+                              child: GestureDetector(
+                                key: ValueKey('ig-chip-$s'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => setState(() {
+                                  if (_picked.contains(s)) {
+                                    if (_picked.length > 1) _picked.remove(s);
+                                  } else {
+                                    _picked.add(s);
+                                  }
+                                }),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      width: 52,
+                                      height: 52,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: _picked.contains(s) ? Colors.white : Colors.white.withValues(alpha: 0.4),
+                                          width: _picked.contains(s) ? 2 : 1,
+                                        ),
+                                      ),
+                                      child: ClipOval(
+                                        child: Stack(
+                                          fit: StackFit.expand,
+                                          children: [
+                                            Image.asset(_orbFor(s).$1, fit: BoxFit.cover),
+                                            OrbLoopVideo(asset: _orbFor(s).$2),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      _slotChip[s]!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: igText(10, FontWeight.w500, color: IG.ink),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    for (final s in _slots) ...[
-                      const SizedBox(width: 8),
-                      _TopicChip(
-                        key: ValueKey('ig-chip-$s'),
-                        label: _slotChip[s]!,
-                        on: _picked.contains(s),
-                        onTap: () => setState(() {
-                          if (_picked.contains(s)) {
-                            if (_picked.length > 1) _picked.remove(s);
-                          } else {
-                            _picked.add(s);
-                          }
-                        }),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
@@ -398,6 +462,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                   about: _slotAbout[focus]!,
                   words: focusWords,
                   done: PracticeProgress.instance.completedTodayFor(focusWords),
+                  orb: _orbFor(focus).$1,
                   onOpen: () => _openSession(focus),
                   onMore: _openLibrary,
                 ),
@@ -497,6 +562,7 @@ class _CourseCard extends StatelessWidget {
     required this.about,
     required this.words,
     required this.done,
+    required this.orb,
     required this.onOpen,
     required this.onMore,
   });
@@ -504,6 +570,7 @@ class _CourseCard extends StatelessWidget {
   final String about;
   final List<Word> words;
   final int done;
+  final String orb;
   final VoidCallback onOpen;
   final VoidCallback onMore;
 
@@ -597,8 +664,7 @@ class _CourseCard extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        const IGStoreImage(
-                            padding: EdgeInsets.fromLTRB(6, 14, 6, 18)),
+                        Image.asset(orb, fit: BoxFit.cover),
                         Positioned(
                           right: 10,
                           bottom: 10,
@@ -1144,11 +1210,13 @@ class _TimelineSlot extends StatelessWidget {
                                   label: 'Words', value: '${words.length}')),
                           Expanded(child: _Stat(label: 'Done', value: '$done')),
                           if (words.isNotEmpty)
-                            const SizedBox(
-                                width: 34,
-                                height: 34,
-                                child: IGStoreImage(
-                                    circle: true, padding: EdgeInsets.all(3))),
+                            SizedBox(
+                              width: 34,
+                              height: 34,
+                              child: ClipOval(
+                                child: Image.asset(_orbFor(slot).$1, fit: BoxFit.cover),
+                              ),
+                            ),
                         ],
                       ),
                     ),
