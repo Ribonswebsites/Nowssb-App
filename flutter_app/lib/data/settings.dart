@@ -20,6 +20,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'quotes_remote.dart';
 
+/// The name saved on Profile (`nowssb_name`). Home reads this for "Hello, name!".
+final ValueNotifier<String> nowssbDisplayName = ValueNotifier<String>('');
+
 class Settings extends ChangeNotifier {
   Settings._();
   static final Settings instance = Settings._();

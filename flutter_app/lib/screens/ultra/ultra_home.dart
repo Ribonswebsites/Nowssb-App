@@ -10,6 +10,7 @@ library;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/cart_bag.dart';
 import '../../data/content.dart';
@@ -17,6 +18,7 @@ import '../../data/day_part.dart';
 import '../../data/models.dart';
 import '../../data/notifications.dart';
 import '../../data/practice_progress.dart';
+import '../../data/settings.dart';
 import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_origin.dart';
@@ -429,6 +431,51 @@ BoxDecoration _cardBox({bool dark = false}) => BoxDecoration(
       border: Border.all(color: dark ? const Color(0xFF131622) : _kCardBorder),
     );
 
+class _HelloLine extends StatefulWidget {
+  const _HelloLine();
+
+  @override
+  State<_HelloLine> createState() => _HelloLineState();
+}
+
+class _HelloLineState extends State<_HelloLine> {
+  @override
+  void initState() {
+    super.initState();
+    nowssbDisplayName.addListener(_onName);
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('nowssb_name')?.trim() ?? '';
+    if (saved.isNotEmpty) nowssbDisplayName.value = saved;
+    if (mounted) setState(() {});
+  }
+
+  void _onName() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    nowssbDisplayName.removeListener(_onName);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = nowssbDisplayName.value.trim();
+    final hello = name.isEmpty ? 'Hello' : 'Hello, $name!';
+    return Text(
+      hello,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: uText(34, FontWeight.w300, spacing: -0.8, height: 1),
+    );
+  }
+}
+
 class _MiniMeditation extends StatelessWidget {
   const _MiniMeditation({
     required this.when,
@@ -452,7 +499,7 @@ class _MiniMeditation extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Hello', style: uText(34, FontWeight.w300, spacing: -0.8, height: 1)),
+          const _HelloLine(),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,

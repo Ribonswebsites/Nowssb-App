@@ -130,6 +130,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _nameController.text = savedName?.trim().isNotEmpty == true
         ? savedName!
         : (accountName?.isNotEmpty == true ? accountName! : 'Practitioner');
+    nowssbDisplayName.value = _nameController.text.trim();
     _soundOn = _prefs.getString('nowssb_sound') != 'off';
     _duration =
         math.max(0, _durationSteps.indexOf(Settings.instance.sleepTimer)) * 15;
@@ -329,6 +330,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (result == null || !mounted) return;
     final value = result.trim().isEmpty ? 'Practitioner' : result.trim();
     _nameController.text = value;
+    nowssbDisplayName.value = value;
     await _prefs.setString('nowssb_name', value);
     if (!mounted) return;
     setState(() {});
