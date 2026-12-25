@@ -28,6 +28,7 @@ import '../store/store_actions.dart';
 import '../word_detail.dart';
 import 'ultra_art.dart';
 import '../../widgets/liquid_glass_store_word_box.dart';
+import '../../widgets/nwsb_icon.dart';
 import 'ultra_kit.dart';
 
 
@@ -439,6 +440,8 @@ class _UltraLibraryState extends State<UltraLibrary> {
                       Expanded(
                         child: UFeatureCard(
                           image: pic,
+                          word: w.word,
+                          mark: NwsbMarks.word,
                           radius: 22,
                           primaryLabel: 'Practise',
                           onPrimary: () => _push(context,
@@ -1005,6 +1008,7 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
                           title: m.word,
                           subtitle: '${m.root} · ${_priceLabel(id)}',
                           image: m.img,
+                          mark: NwsbMarks.meaning,
                           onTap: () => openMeaningDetail(context, m),
                           trailing: owned
                               ? null
@@ -1080,6 +1084,7 @@ class UltraEbooksStore extends StatelessWidget {
                           title: b.title,
                           subtitle: '${b.sub} · ${_priceLabel(id)}',
                           image: b.cover,
+                          mark: NwsbMarks.book,
                           onTap: () => openEbookDetail(context, b),
                           trailing: owned
                               ? null

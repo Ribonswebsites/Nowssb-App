@@ -546,6 +546,7 @@ class UFeatureCard extends StatelessWidget {
     required this.image,
     required this.onTap,
     this.word,
+    this.mark,
     this.stats = const [],
     this.primaryLabel,
     this.onPrimary,
@@ -560,6 +561,10 @@ class UFeatureCard extends StatelessWidget {
 
   final String image;
   final String? word;
+
+  /// Drawn SVG that replaces the store photograph. Words and meanings
+  /// pass different marks.
+  final String? mark;
 
   /// Optional big white title (and one line under it) set on the picture —
   /// the Ultra Simple artwork carries no word of its own.
@@ -584,7 +589,19 @@ class UFeatureCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            UImage(image, word: word),
+            if (mark != null)
+              Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    MarkOrb.orbs[(word ?? title ?? image).hashCode.abs() % MarkOrb.orbs.length],
+                    fit: BoxFit.cover,
+                  ),
+                  Center(child: NwsbIcon(mark!, size: 64, color: Colors.white)),
+                ],
+              )
+            else
+              UImage(image, word: word),
             Positioned(
               left: 0,
               right: 0,
@@ -719,17 +736,6 @@ class UFeatureCard extends StatelessWidget {
 
 /// Plain list row on the light page: small rounded picture, title, subtitle,
 /// trailing text or widget.
-const _rowOrbs = [
-  'assets/player_entry/orb_calm.png',
-  'assets/player_entry/orb_clarity.png',
-  'assets/player_entry/orb_evening.png',
-  'assets/images/update_orb_coral.png',
-  'assets/images/update_orb_lavender.png',
-  'assets/images/update_orb_teal.png',
-];
-
-String _orbFor(String key) => _rowOrbs[key.hashCode.abs() % _rowOrbs.length];
-
 class URow extends StatelessWidget {
   const URow({
     super.key,
@@ -737,6 +743,7 @@ class URow extends StatelessWidget {
     this.subtitle,
     this.image,
     this.word,
+    this.mark,
     this.icon,
     this.trailing,
     this.onTap,
@@ -747,6 +754,7 @@ class URow extends StatelessWidget {
   final String? subtitle;
   final String? image;
   final String? word;
+  final String? mark;
   final IconData? icon;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -764,13 +772,7 @@ class URow extends StatelessWidget {
         child: Row(
           children: [
             if (image != null)
-              ClipOval(
-                child: SizedBox(
-                  width: 54,
-                  height: 54,
-                  child: Image.asset(_orbFor(title), fit: BoxFit.cover),
-                ),
-              )
+              MarkOrb(mark: mark ?? NwsbMarks.word, seed: title, size: 54)
             else if (icon != null)
               Container(
                 width: 44,

@@ -2,6 +2,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import 'package:nowssb/widgets/nwsb_icon.dart';
+
 import 'word_poster_art.dart';
 
 /// One row in the Store search suggestion panel.
@@ -153,21 +155,7 @@ class _SuggestionRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Row(
             children: [
-              ClipOval(
-                child: Image.asset(
-                  const [
-                    'assets/player_entry/orb_calm.png',
-                    'assets/player_entry/orb_clarity.png',
-                    'assets/player_entry/orb_evening.png',
-                    'assets/images/update_orb_coral.png',
-                    'assets/images/update_orb_lavender.png',
-                    'assets/images/update_orb_teal.png',
-                  ][item.word.hashCode.abs() % 6],
-                  width: 46,
-                  height: 46,
-                  fit: BoxFit.cover,
-                ),
-              ),
+              MarkOrb(mark: NwsbMarks.word, seed: item.word, size: 46),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

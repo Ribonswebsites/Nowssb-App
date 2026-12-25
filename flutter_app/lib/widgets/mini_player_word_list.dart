@@ -7,6 +7,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:nowssb/widgets/nwsb_icon.dart';
 
 import '../data/models.dart';
 import '../data/playback_session.dart';
@@ -459,21 +460,7 @@ class _WordRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              ClipOval(
-                child: Image.asset(
-                  const [
-                    'assets/player_entry/orb_calm.png',
-                    'assets/player_entry/orb_clarity.png',
-                    'assets/player_entry/orb_evening.png',
-                    'assets/images/update_orb_coral.png',
-                    'assets/images/update_orb_lavender.png',
-                    'assets/images/update_orb_teal.png',
-                  ][index % 6],
-                  width: 42,
-                  height: 42,
-                  fit: BoxFit.cover,
-                ),
-              ),
+              MarkOrb(mark: NwsbMarks.word, seed: word.word, size: 42),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

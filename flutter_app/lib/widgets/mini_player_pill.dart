@@ -2,6 +2,7 @@
 /// minimized. Black rounded rectangle inside a glass wrapper — not a pill.
 library;
 
+import 'package:nowssb/widgets/nwsb_icon.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' show ImageFilter;
 
@@ -66,21 +67,7 @@ class MiniPlayerPill extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        ClipOval(
-                          child: Image.asset(
-                            const [
-                              'assets/player_entry/orb_calm.png',
-                              'assets/player_entry/orb_clarity.png',
-                              'assets/player_entry/orb_evening.png',
-                              'assets/images/update_orb_coral.png',
-                              'assets/images/update_orb_lavender.png',
-                              'assets/images/update_orb_teal.png',
-                            ][title.hashCode.abs() % 6],
-                            width: 46,
-                            height: 46,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
+                        MarkOrb(mark: NwsbMarks.word, seed: title, size: 46),
                         const SizedBox(width: 12),
                         Container(
                           width: 1,

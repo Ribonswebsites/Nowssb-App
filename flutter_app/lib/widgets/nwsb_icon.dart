@@ -80,6 +80,42 @@ class NwsbIcon extends StatelessWidget {
   }
 }
 
+/// Liquid-glass orb with one of the app's own SVGs drawn in the middle.
+/// Words use [NwsbMarks.word]. Meanings use [NwsbMarks.meaning].
+class MarkOrb extends StatelessWidget {
+  const MarkOrb({super.key, required this.mark, this.size = 54, this.seed = ''});
+
+  final String mark;
+  final double size;
+  final String seed;
+
+  static const orbs = [
+    'assets/player_entry/orb_calm.png',
+    'assets/player_entry/orb_clarity.png',
+    'assets/player_entry/orb_evening.png',
+    'assets/images/update_orb_coral.png',
+    'assets/images/update_orb_lavender.png',
+    'assets/images/update_orb_teal.png',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipOval(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(orbs[seed.hashCode.abs() % orbs.length], fit: BoxFit.cover),
+            Center(child: NwsbIcon(mark, size: size * 0.46, color: Colors.white)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The marks themselves. Grouped by where they live, and every one carries
 /// the file and line it was copied from.
 class NwsbMarks {
