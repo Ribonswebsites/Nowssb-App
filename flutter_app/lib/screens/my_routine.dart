@@ -2202,7 +2202,7 @@ Future<bool?> confirmDeleteRoutine(BuildContext context, Routine r) =>
               child: Container(
                 padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
                 decoration: BoxDecoration(
-                  color: const Color(0xD92B3A36),
+                  color: const Color(0xEFFFFFFF),
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: const Color(0x59FFFFFF)),
                   boxShadow: [
@@ -2327,19 +2327,19 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       context: context,
       initialTime: TimeOfDay(hour: _minute ~/ 60, minute: _minute % 60),
       builder: (ctx, child) => Theme(
-        data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-              primary: Colors.white,
-              onPrimary: _edOnWhite,
-              surface: Color(0xFF2B3A36),
-              onSurface: Colors.white),
+        data: ThemeData.light().copyWith(
+          colorScheme: const ColorScheme.light(
+              primary: Color(0xFF1C1C1E),
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: Color(0xFF1C1C1E)),
           timePickerTheme: TimePickerThemeData(
-            backgroundColor: const Color(0xFF2B3A36),
+            backgroundColor: Colors.white,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-            dialBackgroundColor: const Color(0x24FFFFFF),
-            hourMinuteColor: const Color(0x24FFFFFF),
-            dayPeriodColor: const Color(0x24FFFFFF),
+            dialBackgroundColor: const Color(0xFFF3F1F6),
+            hourMinuteColor: const Color(0xFFF3F1F6),
+            dayPeriodColor: const Color(0xFFF3F1F6),
           ),
         ),
         child: child!,
@@ -2398,10 +2398,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final pool = routineWords();
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: _edCanvas,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: _edCanvas,
@@ -2562,11 +2562,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                                     Switch.adaptive(
                                       key: const ValueKey('routine-reminder'),
                                       value: _reminder,
-                                      activeThumbColor: _edOnWhite,
-                                      activeTrackColor: const Color(0xF2FFFFFF),
+                                      activeThumbColor: Colors.white,
+                                      activeTrackColor: const Color(0xFF1C1C1E),
                                       inactiveThumbColor: Colors.white,
-                                      inactiveTrackColor:
-                                          const Color(0x40FFFFFF),
+                                      inactiveTrackColor: const Color(0x33000000),
                                       trackOutlineColor:
                                           const WidgetStatePropertyAll(
                                               Colors.transparent),
@@ -2685,99 +2684,71 @@ class _OrderRow extends StatelessWidget {
         padding: EdgeInsets.only(bottom: last ? 0 : 8),
         child: DecoratedBox(
           decoration: BoxDecoration(
+            color: const Color(0xF2FFFFFF),
             borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0x66FFFFFF)),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.24),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6)),
+                  color: const Color(0x14000000),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8)),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: CustomPaint(
-              foregroundPainter:
-                  const _GlassRimPainter(radius: 22, top: 0.6, bottom: 0.2),
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                      child: Image.asset(_wordMood(index), fit: BoxFit.cover)),
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.22),
-                            Colors.black.withValues(alpha: 0.40)
-                          ],
-                        ),
-                      ),
-                    ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 9, 8, 9),
+            child: Row(
+              children: [
+                ReorderableDragStartListener(
+                  index: index,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                    child: IconlyIcon(Icons.drag_indicator_rounded,
+                        color: Color(0xFF8A8A93), size: 20),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(4, 9, 8, 9),
-                    child: Row(
-                      children: [
-                        ReorderableDragStartListener(
-                          index: index,
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 4, vertical: 8),
-                            child: IconlyIcon(Icons.drag_indicator_rounded,
-                                color: Color(0xB3FFFFFF), size: 20),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 18,
-                          child: Text('${index + 1}',
-                              style: const TextStyle(
-                                  color: _edMuted,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700)),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(item.word,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  color: _edInk,
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.2)),
-                        ),
-                        RoutineRoundButton(
-                            icon: Icons.remove_rounded,
-                            size: 30,
-                            onTap: onLess),
-                        SizedBox(
-                          width: 48,
-                          child: Text('${item.minutes} min',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  color: _edInk,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700)),
-                        ),
-                        RoutineRoundButton(
-                            icon: Icons.add_rounded, size: 30, onTap: onMore),
-                        const SizedBox(width: 6),
-                        Semantics(
-                          button: true,
-                          label: 'Remove ${item.word}',
-                          child: RoutineRoundButton(
-                              icon: Icons.close_rounded,
-                              size: 30,
-                              subtle: true,
-                              onTap: onRemove),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                SizedBox(
+                  width: 18,
+                  child: Text('${index + 1}',
+                      style: const TextStyle(
+                          color: _edMuted,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(item.word,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: _edInk,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2)),
+                ),
+                RoutineRoundButton(
+                    icon: Icons.remove_rounded, size: 30, onTap: onLess),
+                SizedBox(
+                  width: 48,
+                  child: Text('${item.minutes} min',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: _edInk,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700)),
+                ),
+                RoutineRoundButton(
+                    icon: Icons.add_rounded, size: 30, onTap: onMore),
+                const SizedBox(width: 6),
+                Semantics(
+                  button: true,
+                  label: 'Remove ${item.word}',
+                  child: RoutineRoundButton(
+                      icon: Icons.close_rounded,
+                      size: 30,
+                      subtle: true,
+                      onTap: onRemove),
+                ),
+              ],
             ),
           ),
         ),
@@ -2793,30 +2764,29 @@ class _Heading extends StatelessWidget {
         child: Text(text,
             style: const TextStyle(
                 color: _edInk,
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4)),
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.5)),
       );
 }
 
 // ─── Editor atmospheric liquid-glass pieces ─────────────────────────────────
 
-const _edCanvas = Color(0xFF1E2A26);
-const _edInk = Colors.white;
-const _edMuted = Color(0xC7FFFFFF);
-const _edSoft = Color(0x1FFFFFFF);
-const _edOnWhite = Color(0xFF16241F);
+const _edCanvas = Color(0xFFE7EEF6);
+const _edInk = Color(0xFF1C1C1E);
+const _edMuted = Color(0xFF6E6E76);
+const _edSoft = Color(0xB3FFFFFF);
+const _edOnWhite = Color(0xFF1C1C1E);
 
 List<BoxShadow> get _edCardShadow => [
       BoxShadow(
-          color: Colors.black.withValues(alpha: 0.16),
-          blurRadius: 26,
-          offset: const Offset(0, 10)),
+          color: const Color(0x14000000),
+          blurRadius: 28,
+          offset: const Offset(0, 12)),
     ];
 
-/// Full-bleed vibrant atmosphere: luminous sky blue at the top flowing into
-/// lush sage and deep emerald, lit by bright cyan, warm amber and fresh green
-/// aurora glows so the frosted glass cards blur rich colour and light.
+/// Soft pastel wash from the reference: cream and blush into lavender,
+/// sky and mint, so every glass control sits on light colour.
 class _EditorAtmosphere extends StatelessWidget {
   const _EditorAtmosphere();
 
@@ -2829,64 +2799,50 @@ class _EditorAtmosphere extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: [0.0, 0.22, 0.46, 0.70, 1.0],
+                stops: [0.0, 0.28, 0.55, 0.78, 1.0],
                 colors: [
-                  Color(0xFF4F8FB5),
-                  Color(0xFF3F8C9A),
-                  Color(0xFF3E8A63),
-                  Color(0xFF2F7044),
-                  Color(0xFF14301F),
+                  Color(0xFFF6E7DC),
+                  Color(0xFFF3D6DE),
+                  Color(0xFFE4D4F2),
+                  Color(0xFFD5E4F6),
+                  Color(0xFFD7EBDF),
                 ],
               ),
             ),
           ),
-          // Bright sky / cyan light, top left.
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: Alignment(-0.7, -0.95),
-                radius: 0.95,
-                colors: [
-                  Color(0xA8BFEFFF),
-                  Color(0x4D8FD8F0),
-                  Color(0x008FD8F0)
-                ],
-                stops: [0.0, 0.45, 1.0],
-              ),
-            ),
-          ),
-          // Warm sunset-amber glow, upper right.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(1.0, -0.45),
-                radius: 0.8,
-                colors: [
-                  Color(0x99FFC27A),
-                  Color(0x40F2A45E),
-                  Color(0x00F2A45E)
-                ],
-                stops: [0.0, 0.5, 1.0],
-              ),
-            ),
-          ),
-          // Fresh luminous green, middle left.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(-1.0, 0.35),
+                center: Alignment(-0.8, -0.9),
                 radius: 0.9,
-                colors: [Color(0x807ED68A), Color(0x007ED68A)],
+                colors: [Color(0xCCFFF6EE), Color(0x00FFF6EE)],
               ),
             ),
           ),
-          // Cobalt aurora, lower right.
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: Alignment(0.95, 0.75),
+                center: Alignment(0.9, -0.2),
+                radius: 0.75,
+                colors: [Color(0x99F7C9D4), Color(0x00F7C9D4)],
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(-0.6, 0.45),
+                radius: 0.8,
+                colors: [Color(0x66E7D4FA), Color(0x00E7D4FA)],
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(0.8, 0.85),
                 radius: 0.85,
-                colors: [Color(0x733C7BE0), Color(0x003C7BE0)],
+                colors: [Color(0x88C9E4F8), Color(0x00C9E4F8)],
               ),
             ),
           ),
@@ -2958,76 +2914,22 @@ class _EditorCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: br,
-        boxShadow: [
-          ..._edCardShadow,
-          if (glow) ...[
-            BoxShadow(
-                color: const Color(0xFF8FD3FF).withValues(alpha: 0.34),
-                blurRadius: 34,
-                spreadRadius: 1),
-            BoxShadow(
-                color: const Color(0xFFB8F0C8).withValues(alpha: 0.22),
-                blurRadius: 48,
-                spreadRadius: 2),
-          ],
-        ],
+        boxShadow: _edCardShadow,
       ),
       child: ClipRRect(
         borderRadius: br,
         child: BackdropFilter(
           filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
           child: CustomPaint(
-            foregroundPainter: _GlassRimPainter(
-                radius: radius,
-                top: glow ? 0.78 : 0.42,
-                bottom: glow ? 0.26 : 0.14),
+            foregroundPainter:
+                _GlassRimPainter(radius: radius, top: 0.95, bottom: 0.35),
             child: Container(
               padding: padding,
               decoration: BoxDecoration(
                 borderRadius: br,
-                gradient: glow
-                    ? const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0x5CFFFFFF),
-                          Color(0x2EFFFFFF),
-                          Color(0x3DFFFFFF)
-                        ],
-                      )
-                    : const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0x3DFFFFFF), Color(0x24FFFFFF)],
-                      ),
-                border: glow
-                    ? Border.all(color: const Color(0x40FFFFFF), width: 1.2)
-                    : null,
+                color: glow ? const Color(0xF5FFFFFF) : const Color(0xC7FFFFFF),
               ),
-              child: glow
-                  ? Stack(
-                      children: [
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: br,
-                                gradient: const RadialGradient(
-                                  center: Alignment(0, -1.1),
-                                  radius: 1.2,
-                                  colors: [
-                                    Color(0x59D6F1FF),
-                                    Color(0x00D6F1FF)
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        child,
-                      ],
-                    )
-                  : child,
+              child: child,
             ),
           ),
         ),
@@ -3049,37 +2951,16 @@ class _WhitePillField extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withValues(alpha: 0.16),
-                blurRadius: 22,
+                color: const Color(0x12000000),
+                blurRadius: 18,
                 offset: const Offset(0, 8)),
-            BoxShadow(
-                color: Colors.white.withValues(alpha: 0.30), blurRadius: 18),
           ],
         ),
         child: child,
       );
 }
 
-/// The twelve Store mood photographs, reused for per-word colour cards.
-const _kWordMoods = <String>[
-  'assets/store_bg/store-mood-01.jpg',
-  'assets/store_bg/store-mood-02.jpg',
-  'assets/store_bg/store-mood-03.jpg',
-  'assets/store_bg/store-mood-04.jpg',
-  'assets/store_bg/store-mood-05.jpg',
-  'assets/store_bg/store-mood-06.jpg',
-  'assets/store_bg/store-mood-07.jpg',
-  'assets/store_bg/store-mood-08.jpg',
-  'assets/store_bg/store-mood-09.jpg',
-  'assets/store_bg/store-mood-10.jpg',
-  'assets/store_bg/store-mood-11.jpg',
-  'assets/store_bg/store-mood-12.jpg',
-];
-
-String _wordMood(int i) => _kWordMoods[i % _kWordMoods.length];
-
-/// Rich 3D reminder banner: saturated emerald-to-teal gradient with a warm
-/// glow, specular rim and soft depth shadow.
+/// Soft frosted reminder row inside the When card.
 class _ReminderBanner extends StatelessWidget {
   const _ReminderBanner({required this.child});
   final Widget child;
@@ -3088,22 +2969,14 @@ class _ReminderBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
         decoration: BoxDecoration(
+          color: const Color(0xE6FFFFFF),
           borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xE63E9A6A), Color(0xE62C7C6E), Color(0xE61F5E62)],
-          ),
-          border: Border.all(color: const Color(0x73FFFFFF)),
+          border: Border.all(color: const Color(0x66FFFFFF)),
           boxShadow: [
             BoxShadow(
-                color: const Color(0xFF1E6B4A).withValues(alpha: 0.40),
-                blurRadius: 20,
-                offset: const Offset(0, 8)),
-            BoxShadow(
-                color: Colors.white.withValues(alpha: 0.10),
-                blurRadius: 10,
-                offset: const Offset(0, -2)),
+                color: const Color(0x10000000),
+                blurRadius: 16,
+                offset: const Offset(0, 6)),
           ],
         ),
         child: child,
@@ -3120,6 +2993,8 @@ class _PhotoWordChip extends StatelessWidget {
     required this.onTap,
   });
   final String label;
+  // Word index, kept so each chip stays tied to its library word.
+  // ignore: unused_field
   final int mood;
   final bool selected;
   final VoidCallback onTap;
@@ -3133,75 +3008,36 @@ class _PhotoWordChip extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             decoration: BoxDecoration(
+              color: selected ? Colors.white : const Color(0xB8FFFFFF),
               borderRadius: BorderRadius.circular(999),
               boxShadow: [
                 BoxShadow(
-                  color: selected
-                      ? Colors.white.withValues(alpha: 0.45)
-                      : Colors.black.withValues(alpha: 0.22),
+                  color: const Color(0x14000000),
                   blurRadius: selected ? 16 : 10,
-                  offset: const Offset(0, 4),
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: CustomPaint(
-                foregroundPainter: _GlassRimPainter(
-                    radius: 999,
-                    top: selected ? 1.0 : 0.55,
-                    bottom: selected ? 0.85 : 0.2),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Image.asset(_wordMood(mood), fit: BoxFit.cover),
-                    ),
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: selected
-                                ? [
-                                    Colors.white.withValues(alpha: 0.10),
-                                    Colors.black.withValues(alpha: 0.18)
-                                  ]
-                                : [
-                                    Colors.black.withValues(alpha: 0.10),
-                                    Colors.black.withValues(alpha: 0.38)
-                                  ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 11, 16, 11),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (selected) ...[
-                            const Icon(Icons.check_rounded,
-                                size: 16, color: Colors.white),
-                            const SizedBox(width: 6),
-                          ],
-                          Text(
-                            label,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
-                              shadows: [
-                                Shadow(color: Color(0x80000000), blurRadius: 6)
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 11, 16, 11),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (selected) ...[
+                    const Icon(Icons.check_rounded,
+                        size: 16, color: _edInk),
+                    const SizedBox(width: 6),
                   ],
-                ),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: _edInk,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -3225,16 +3061,27 @@ class _EditorCircleButton extends StatelessWidget {
         label: tooltip,
         child: Tooltip(
           message: tooltip,
-          child: ClipOval(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: CustomPaint(
-                foregroundPainter: const _GlassRimPainter(
-                    radius: 22, circle: true, top: 0.46, bottom: 0.18),
+          child: Container(
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                    color: Color(0x18000000),
+                    blurRadius: 16,
+                    offset: Offset(0, 6)),
+              ],
+            ),
+            child: ClipOval(
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                 child: Container(
                   width: 44,
                   height: 44,
-                  color: const Color(0x29FFFFFF),
+                  decoration: BoxDecoration(
+                    color: const Color(0xE6FFFFFF),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0x80FFFFFF)),
+                  ),
                   child: Material(
                     color: Colors.transparent,
                     shape: const CircleBorder(),
@@ -3242,8 +3089,8 @@ class _EditorCircleButton extends StatelessWidget {
                       customBorder: const CircleBorder(),
                       onTap: onTap,
                       child: Center(
-                          child:
-                              IconlyIcon(icon, size: 20, color: Colors.white)),
+                          child: IconlyIcon(icon,
+                              size: 20, color: const Color(0xFF1C1C1E))),
                     ),
                   ),
                 ),
@@ -3326,14 +3173,11 @@ class _EditorTopBar extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 44,
+                    color: _edInk,
+                    fontSize: 40,
                     fontWeight: FontWeight.w300,
                     letterSpacing: -0.8,
-                    height: 1.05,
-                    shadows: [
-                      Shadow(color: Color(0x33000000), blurRadius: 12)
-                    ])),
+                    height: 1.05)),
             const SizedBox(height: 6),
           ],
         ),
@@ -3395,12 +3239,15 @@ class RoutineIconBox extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: const Color(0x2EFFFFFF),
+          color: const Color(0xF2FFFFFF),
           borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: const Color(0x47FFFFFF)),
+          border: Border.all(color: const Color(0x66FFFFFF)),
+          boxShadow: const [
+            BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4)),
+          ],
         ),
         alignment: Alignment.center,
-        child: NwsbIcon(mark, size: 18, color: Colors.white),
+        child: NwsbIcon(mark, size: 18, color: _edInk),
       );
 }
 
@@ -3418,12 +3265,15 @@ class RoutineActionRow extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0x2EFFFFFF),
+              color: const Color(0xF2FFFFFF),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0x47FFFFFF)),
+              border: Border.all(color: const Color(0x66FFFFFF)),
+              boxShadow: const [
+                BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4)),
+              ],
             ),
             alignment: Alignment.center,
-            child: NwsbIcon(mark, size: 19, color: Colors.white),
+            child: NwsbIcon(mark, size: 19, color: _edInk),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -3447,12 +3297,12 @@ class RoutineActionRow extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0x2EFFFFFF),
-              border: Border.all(color: const Color(0x47FFFFFF)),
+              color: const Color(0xF2FFFFFF),
+              border: Border.all(color: const Color(0x66FFFFFF)),
             ),
             alignment: Alignment.center,
             child: const IconlyIcon(Icons.chevron_right_rounded,
-                size: 18, color: Colors.white),
+                size: 18, color: _edInk),
           ),
         ],
       );
@@ -3482,25 +3332,21 @@ class RoutineChip extends StatelessWidget {
             padding: EdgeInsets.symmetric(
                 horizontal: compact ? 2 : 15, vertical: compact ? 11 : 10),
             decoration: BoxDecoration(
-              color: selected ? Colors.white : const Color(0x24FFFFFF),
+              color: selected ? Colors.white : const Color(0xB8FFFFFF),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                  color: selected ? Colors.white : const Color(0x4DFFFFFF)),
-              boxShadow: selected
-                  ? [
-                      BoxShadow(
-                          color: Colors.white.withValues(alpha: 0.28),
-                          blurRadius: 14,
-                          offset: const Offset(0, 2))
-                    ]
-                  : null,
+              boxShadow: [
+                BoxShadow(
+                    color: const Color(0x14000000),
+                    blurRadius: selected ? 14 : 8,
+                    offset: const Offset(0, 4)),
+              ],
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(label,
                   maxLines: 1,
-                  style: TextStyle(
-                    color: selected ? _edOnWhite : Colors.white,
+                  style: const TextStyle(
+                    color: _edInk,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   )),
@@ -3526,21 +3372,19 @@ class RoutinePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = outline ? Colors.white : _edOnWhite;
+    final fg = _edInk;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-              color: outline
-                  ? Colors.black.withValues(alpha: 0.10)
-                  : Colors.white.withValues(alpha: 0.16),
+              color: Color(0x14000000),
               blurRadius: 16,
-              offset: const Offset(0, 6)),
+              offset: Offset(0, 6)),
         ],
       ),
       child: Material(
-        color: outline ? const Color(0x26FFFFFF) : Colors.white,
+        color: outline ? const Color(0xB8FFFFFF) : Colors.white,
         shape: StadiumBorder(
             side: BorderSide(
                 color: outline ? const Color(0x66FFFFFF) : Colors.white)),
@@ -3595,7 +3439,7 @@ class RoutineRoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: subtle ? const Color(0x14FFFFFF) : const Color(0x33FFFFFF),
+        color: subtle ? const Color(0xCCFFFFFF) : Colors.white,
         shape: CircleBorder(
             side: BorderSide(
                 color: subtle
@@ -3607,7 +3451,7 @@ class RoutineRoundButton extends StatelessWidget {
           child: SizedBox(
             width: size,
             height: size,
-            child: IconlyIcon(icon, color: Colors.white, size: size * .52),
+            child: IconlyIcon(icon, color: _edInk, size: size * .52),
           ),
         ),
       );
