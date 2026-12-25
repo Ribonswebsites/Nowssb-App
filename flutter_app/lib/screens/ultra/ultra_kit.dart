@@ -13,6 +13,7 @@
 library;
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
+import 'package:nowssb/widgets/nwsb_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
