@@ -1,9 +1,9 @@
 /// NowssB login, in the same language as the rest of the app.
 ///
-/// A warm paper canvas, three coloured orbs (one of them moving), and the
-/// form in milky liquid glass. Inputs and callbacks are unchanged, so email,
-/// phone code, Google, Apple, create account, forgot password, remember me
-/// and guest all keep working.
+/// A warm paper canvas, several moving orbs, and the form in milky liquid
+/// glass. The wordmark is the same animated NowssB as the home header.
+/// Inputs and callbacks are unchanged, so email, phone code, Google, Apple,
+/// create account, forgot password, remember me and guest all keep working.
 library;
 
 import 'dart:async';
@@ -16,6 +16,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
+import 'package:nowssb/widgets/nowssb_logo.dart';
 
 const _paper = Color(0xFFF3F1EC);
 const _ink = Color(0xFF1C1C1C);
@@ -484,41 +485,86 @@ class LoginStage extends StatelessWidget {
   }
 }
 
-class _Wash extends StatelessWidget {
+class _Wash extends StatefulWidget {
   const _Wash({this.grand = false});
   final bool grand;
 
   @override
+  State<_Wash> createState() => _WashState();
+}
+
+class _WashState extends State<_Wash> with SingleTickerProviderStateMixin {
+  late final AnimationController _drift;
+
+  @override
+  void initState() {
+    super.initState();
+    _drift = AnimationController(vsync: this, duration: const Duration(seconds: 16))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _drift.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final g = widget.grand;
     return IgnorePointer(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const ColoredBox(color: _paper),
-          Positioned(left: grand ? -40 : -70, top: grand ? 40 : -30, child: _StillOrb('assets/player_entry/orb_calm.png', grand ? 280 : 220)),
-          Positioned(right: grand ? -20 : -80, top: grand ? 120 : 80, child: _StillOrb('assets/player_entry/orb_clarity.png', grand ? 200 : 150)),
-          Positioned(left: grand ? 80 : -20, bottom: grand ? -40 : -60, child: _StillOrb('assets/images/earn_orb_amber.jpg', grand ? 240 : 180)),
-        ],
+      child: AnimatedBuilder(
+        animation: _drift,
+        builder: (context, _) {
+          final t = _drift.value * math.pi * 2;
+          Widget orb(double phase, double? left, double? right, double? top, double? bottom, double size, String still, String loop) {
+            final dx = math.sin(t + phase) * (g ? 16 : 12);
+            final dy = math.cos(t * 0.85 + phase) * (g ? 12 : 9);
+            return Positioned(
+              left: left == null ? null : left + dx,
+              right: right == null ? null : right - dx,
+              top: top == null ? null : top + dy,
+              bottom: bottom == null ? null : bottom - dy,
+              child: _MovingOrb(still: still, loop: loop, size: size),
+            );
+          }
+
+          return Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              const ColoredBox(color: _paper),
+              orb(0, g ? -50 : -80, null, g ? 20 : -40, null, g ? 300 : 240, 'assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
+              orb(1.6, null, g ? -30 : -90, g ? 90 : 60, null, g ? 210 : 168, 'assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
+              orb(3.1, g ? 40 : -30, null, null, g ? -50 : -70, g ? 250 : 190, 'assets/images/earn_orb_amber.jpg', 'assets/player_entry/orb_amber_core_loop.mp4'),
+              orb(4.4, null, g ? 80 : 36, null, g ? 80 : 40, g ? 120 : 92, 'assets/player_entry/orb_evening.png', 'assets/player/sotto_listening_orb_loop.mp4'),
+              orb(5.2, g ? 160 : 108, null, g ? 150 : 118, null, g ? 78 : 64, 'assets/images/update_orb_lavender.png', 'assets/player_entry/orb_evening_loop.mp4'),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _StillOrb extends StatelessWidget {
-  const _StillOrb(this.asset, this.size);
-  final String asset;
+class _MovingOrb extends StatelessWidget {
+  const _MovingOrb({required this.still, required this.loop, required this.size});
+  final String still;
+  final String loop;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: 0.55,
-      child: Image.asset(
-        asset,
+    return ClipOval(
+      child: SizedBox(
         width: size,
         height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(still, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE7E2DA))),
+            _OrbFilm(asset: loop),
+          ],
+        ),
       ),
     );
   }
@@ -536,11 +582,8 @@ class _Brand extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _HeroOrb(size: orb),
-        SizedBox(height: orb * 0.1),
-        Text(
-          'NowssB',
-          style: GoogleFonts.outfit(color: _ink, fontSize: word, fontWeight: FontWeight.w300, letterSpacing: -1, height: 1),
-        ),
+        SizedBox(height: orb * 0.08),
+        NowssBLogo(height: word * 0.95, color: _ink),
         if (tagline) ...[
           const SizedBox(height: 10),
           Text(
