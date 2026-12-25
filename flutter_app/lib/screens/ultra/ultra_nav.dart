@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:nowssb/widgets/nwsb_icon.dart';
