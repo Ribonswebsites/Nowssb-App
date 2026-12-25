@@ -183,7 +183,7 @@ class _UltraHomeState extends State<UltraHome> {
             padding: EdgeInsets.zero,
             children: [
               UTopBar(
-                titleWidget: const NowssBLogo(height: 44, color: U.ink),
+                titleWidget: const NowssBLogo(height: 27, color: U.ink),
                 actions: [
                   URoundIcon(
                     icon: Icons.notifications_none_rounded,

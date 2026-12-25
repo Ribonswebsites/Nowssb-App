@@ -80,7 +80,7 @@ class HomeHeader extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: NowssBLogo(height: 44, color: Colors.white),
+                      child: NowssBLogo(height: 26, color: Colors.white),
                     ),
                   ),
                 ),

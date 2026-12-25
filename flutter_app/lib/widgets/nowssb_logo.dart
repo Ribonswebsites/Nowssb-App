@@ -37,7 +37,7 @@ class NowssBLogo extends StatefulWidget {
   /// video frame rendering. When non-null, the internal loop does not run.
   final double? progress;
 
-  static const double designWidth = 192.0;
+  static const double designWidth = 208.0;
   static const double designHeight = 50.0;
   static const double aspectRatio = designWidth / designHeight;
 
@@ -171,13 +171,15 @@ class NowssBLogoPainter extends CustomPainter {
   // top headroom for headphones + wake-up jump.
   static const double _letterDy = 16.0;
 
-  // Horizontal shift applied to `w`, `s`, `s`, `B` to give the headphone
-  // ear-cups crisp breathing room between `N` and `w`.
-  static const double _rightDx = 9.0;
+  // Horizontal shift applied to `w`, `s`, `s`, `B` so the larger headphone
+  // face sits between `N` and `w` without touching either letter.
+  static const double _rightDx = 22.5;
 
-  // Resting geometry of the headphone-`o` character (in design coordinates).
-  static const double _headCx = 51.8;
-  static const double _headCy = 34.8;
+  // Resting geometry of the headphone-`o`. The face is drawn 1.48× the
+  // original letter-sized `o`; the letters themselves stay the same size.
+  static const double _faceScale = 1.48;
+  static const double _headCx = 58.2;
+  static const double _headCy = 32.6;
   static const double _headR = 11.4;
 
   static double _smoothstep(double a, double b, double x) {
@@ -536,12 +538,13 @@ class NowssBLogoPainter extends CustomPainter {
     NowssBLogoPose pose,
   ) {
     const cx = _headCx;
-    final cy = _headCy + pose.jumpY;
+    // Shorter hop so the larger face stays inside the wordmark while jumping.
+    final cy = _headCy + pose.jumpY * 0.48;
 
     // Head circle + negative-space expressive eyes (squash/stretch around head center).
     canvas.save();
     canvas.translate(cx, cy);
-    canvas.scale(pose.headScaleX, pose.headScaleY);
+    canvas.scale(pose.headScaleX * _faceScale, pose.headScaleY * _faceScale);
 
     final layerBounds = Rect.fromCircle(
       center: Offset.zero,
@@ -557,9 +560,9 @@ class NowssBLogoPainter extends CustomPainter {
     canvas.restore(); // end head transform
 
     // Headphones (headband + left & right ear-cups) with subtle secondary bounce.
-    final hpCy = cy + pose.headphoneLagY + 0.5;
-    final hpScaleX = 1.0 + (pose.headScaleX - 1.0) * 0.55;
-    final hpScaleY = 1.0 + (pose.headScaleY - 1.0) * 0.45;
+    final hpCy = cy + pose.headphoneLagY * 0.48 + 0.5;
+    final hpScaleX = (1.0 + (pose.headScaleX - 1.0) * 0.55) * _faceScale;
+    final hpScaleY = (1.0 + (pose.headScaleY - 1.0) * 0.45) * _faceScale;
 
     canvas.save();
     canvas.translate(cx, hpCy);
