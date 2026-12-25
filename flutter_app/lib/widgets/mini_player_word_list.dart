@@ -305,9 +305,9 @@ class _WordListPanel extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: 0.20),
-                  const Color(0xFF141A2E).withValues(alpha: 0.34),
-                  const Color(0xFF0A0D18).withValues(alpha: 0.42),
+                  const Color(0xF7FFFFFF),
+                  const Color(0xF2F7F4EE),
+                  const Color(0xEEFFFFFF),
                 ],
               ),
               boxShadow: [
@@ -341,7 +341,7 @@ class _WordListPanel extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: Colors.white,
+                                    color: Color(0xFF1C1C1C),
                                     fontSize: 18,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: -0.3,
@@ -351,7 +351,7 @@ class _WordListPanel extends StatelessWidget {
                                 Text(
                                   words.length == 1 ? '1 word' : '${words.length} words',
                                   style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.66),
+                                    color: Color(0xFF6E6A64),
                                     fontSize: 12,
                                   ),
                                 ),
@@ -374,17 +374,15 @@ class _WordListPanel extends StatelessWidget {
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: Colors.white.withValues(alpha: 0.16),
-                                      border: Border.all(
-                                        color: Colors.white.withValues(alpha: 0.45),
-                                      ),
+                                      color: const Color(0xFFF3F1EC),
+                                      border: Border.all(color: const Color(0x221C1C1C)),
                                     ),
                                     child: SvgPicture.asset(
                                       'assets/ui_svgs/close.svg',
                                       width: 16,
                                       height: 16,
                                       colorFilter: const ColorFilter.mode(
-                                        Colors.white,
+                                        Color(0xFF1C1C1C),
                                         BlendMode.srcIn,
                                       ),
                                     ),
@@ -396,7 +394,7 @@ class _WordListPanel extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Container(height: 1, color: Colors.white.withValues(alpha: 0.12)),
+                    Container(height: 1, color: const Color(0x141C1C1C)),
                     Flexible(
                       child: ListView.separated(
                         key: const ValueKey('mini-player-word-list'),
@@ -454,27 +452,26 @@ class _WordRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            color: current ? Colors.white.withValues(alpha: 0.16) : Colors.transparent,
+            color: current ? const Color(0xFFF7F4EE) : Colors.transparent,
             border: Border.all(
-              color: current ? Colors.white.withValues(alpha: 0.30) : Colors.transparent,
+              color: current ? const Color(0x221C1C1C) : Colors.transparent,
             ),
           ),
           child: Row(
             children: [
               ClipOval(
-                child: SizedBox(
+                child: Image.asset(
+                  const [
+                    'assets/player_entry/orb_calm.png',
+                    'assets/player_entry/orb_clarity.png',
+                    'assets/player_entry/orb_evening.png',
+                    'assets/images/update_orb_coral.png',
+                    'assets/images/update_orb_lavender.png',
+                    'assets/images/update_orb_teal.png',
+                  ][index % 6],
                   width: 42,
                   height: 42,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const Image(
-                        image: AssetImage(kMiniPlayerGlassBackdrop),
-                        fit: BoxFit.cover,
-                      ),
-                      Opacity(opacity: 0.45, child: _WordThumb(word: word.word)),
-                    ],
-                  ),
+                  fit: BoxFit.cover,
                 ),
               ),
               const SizedBox(width: 12),
@@ -487,7 +484,7 @@ class _WordRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: Colors.white,
+                        color: Color(0xFF1C1C1C),
                         fontSize: 15,
                         fontWeight: current ? FontWeight.w700 : FontWeight.w500,
                         letterSpacing: 0.2,
@@ -500,7 +497,7 @@ class _WordRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.68),
+                          color: Color(0xFF6E6A64),
                           fontSize: 12.5,
                           fontFamilyFallback: _devaFallback,
                         ),
@@ -518,13 +515,13 @@ class _WordRow extends StatelessWidget {
                       playing ? 'assets/ui_svgs/equalizer.svg' : 'assets/ui_svgs/pause_bold.svg',
                       width: 18,
                       height: 18,
-                      colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                      colorFilter: const ColorFilter.mode(Color(0xFF1C1C1C), BlendMode.srcIn),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       playing ? 'Playing' : 'Paused',
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: Color(0xFF1C1C1C),
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -537,7 +534,7 @@ class _WordRow extends StatelessWidget {
                   width: 22,
                   height: 22,
                   colorFilter: ColorFilter.mode(
-                    Colors.white.withValues(alpha: 0.75),
+                    const Color(0xFF1C1C1C).withValues(alpha: 0.7),
                     BlendMode.srcIn,
                   ),
                 ),

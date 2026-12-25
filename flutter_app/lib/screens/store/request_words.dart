@@ -84,8 +84,9 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
       eyebrow: '',
       title: 'NowssB Store',
       subtitle: 'Request Words',
-      film: 'assets/video/subscription-bg.mp4',
-      usePageFilm: true,
+      film: '',
+      usePageFilm: false,
+      light: true,
       onBack: () => Navigator.of(context).pop(),
       slivers: [
         SliverPadding(
@@ -98,18 +99,48 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
               6: ('promo', 'Split promo banner'),
               8: ('recent', 'Your recent requests'),
             }, noCopy: const {'form'}, [
-              StoreNotifBanner(
-                heading: 'BUY REQUEST',
-                svgBody: NwsbMarks.word,
-                artAsset: kStoreProductArt,
-                accent: const Color(0xFFE8D5A3),
-                sub: 'Tell us the word you need — we fulfill from the atelier.',
-                pillLabel: 'REQUEST',
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                decoration: BoxDecoration(
+                  color: const Color(0xF4FFFFFF),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: const Color(0x221C1C1C)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('BUY REQUEST', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.6, color: Color(0xFF8A7350))),
+                          const SizedBox(height: 6),
+                          const Text('Tell us the word you need — we fulfill from the atelier.', style: TextStyle(fontSize: 13, height: 1.35, color: Color(0xFF6E6A64))),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                            decoration: BoxDecoration(color: const Color(0xFF1C1C1C), borderRadius: BorderRadius.circular(999)),
+                            child: const Text('REQUEST', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ClipOval(
+                      child: Image.asset('assets/player_entry/orb_evening.png', width: 72, height: 72, fit: BoxFit.cover),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               const SizedBox.shrink(),
               const SizedBox(height: 18),
-              StoreGlassPanel(
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xF4FFFFFF),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: const Color(0x221C1C1C)),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -120,29 +151,29 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.4,
-                        color: Color(0x99FFFFFF),
+                        color: Color(0xFF6E6A64),
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _word,
-                      style: const TextStyle(color: Colors.white, fontSize: 16),
+                      style: const TextStyle(color: Color(0xFF1C1C1C), fontSize: 16),
                       cursorColor: NwsbColors.goldLight,
                       textCapitalization: TextCapitalization.words,
                       decoration: InputDecoration(
                         hintText: 'e.g. Serenity, Courage, Dharma…',
-                        hintStyle: const TextStyle(color: Color(0x55FFFFFF)),
+                        hintStyle: const TextStyle(color: Color(0xFF9A958C)),
                         filled: true,
-                        fillColor: const Color(0x22000000),
+                        fillColor: const Color(0xFFF7F4EE),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide:
-                              const BorderSide(color: Color(0x33FFFFFF)),
+                              const BorderSide(color: Color(0x221C1C1C)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide:
-                              const BorderSide(color: Color(0x33FFFFFF)),
+                              const BorderSide(color: Color(0x221C1C1C)),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -159,29 +190,29 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.4,
-                        color: Color(0x99FFFFFF),
+                        color: Color(0xFF6E6A64),
                       ),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _notes,
                       maxLines: 3,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: const TextStyle(color: Color(0xFF1C1C1C), fontSize: 14),
                       cursorColor: NwsbColors.goldLight,
                       decoration: InputDecoration(
                         hintText: 'Language, meaning, why you need it…',
-                        hintStyle: const TextStyle(color: Color(0x55FFFFFF)),
+                        hintStyle: const TextStyle(color: Color(0xFF9A958C)),
                         filled: true,
-                        fillColor: const Color(0x22000000),
+                        fillColor: const Color(0xFFF7F4EE),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide:
-                              const BorderSide(color: Color(0x33FFFFFF)),
+                              const BorderSide(color: Color(0x221C1C1C)),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide:
-                              const BorderSide(color: Color(0x33FFFFFF)),
+                              const BorderSide(color: Color(0x221C1C1C)),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -203,10 +234,8 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                         height: 48,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
+                          color: const Color(0xFF1C1C1C),
                           borderRadius: BorderRadius.circular(24),
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFE8D5A3), Color(0xFFC8A96E)],
-                          ),
                         ),
                         child: _busy
                             ? const AppThinkingLoader(
@@ -219,7 +248,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF060C18),
+                                  color: Colors.white,
                                 ),
                               ),
                       ),
@@ -239,7 +268,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                 style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white),
+                    color: Color(0xFF1C1C1C)),
               ),
               const SizedBox(height: 10),
               AnimatedBuilder(
@@ -250,7 +279,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                     return const EditableLabel(
                       'request_words.RequestWordsScreen',
                       'No requests yet — submit one above.',
-                      style: TextStyle(color: Color(0x66FFFFFF), fontSize: 13),
+                      style: TextStyle(color: Color(0xFF6E6A64), fontSize: 13),
                     );
                   }
                   return Column(
@@ -261,9 +290,9 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0x14FFFFFF),
+                            color: const Color(0xFFF7F4EE),
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0x22FFFFFF)),
+                            border: Border.all(color: const Color(0x221C1C1C)),
                           ),
                           child: Row(
                             children: [
@@ -276,7 +305,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                                       style: const TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w700,
-                                        color: Colors.white,
+                                        color: Color(0xFF1C1C1C),
                                       ),
                                     ),
                                     if (r.notes.isNotEmpty)
@@ -286,7 +315,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                             fontSize: 11,
-                                            color: Color(0x77FFFFFF)),
+                                            color: Color(0xFF6E6A64)),
                                       ),
                                   ],
                                 ),
