@@ -425,9 +425,13 @@ class _NavShellState extends State<NavShell> {
     final on = _i == index;
     final pill = PlaybackSession.instance.showPill;
     // Tablet frame: no bottom nav or mini player row to clear.
-    final clearance = TabletScope.framedOf(context)
+    final framed = TabletScope.framedOf(context);
+    final ultra = ultraSimpleOn && !framed;
+    final clearance = framed
         ? 16 + MediaQuery.viewPaddingOf(context).bottom
-        : (pill ? NavClearance.navAndPill : NavClearance.navOnly) +
+        : (pill
+                ? NavClearance.navAndPill
+                : (ultra ? 112.0 : NavClearance.navOnly)) +
             MediaQuery.viewPaddingOf(context).bottom;
     return TickerMode(
       enabled: on,

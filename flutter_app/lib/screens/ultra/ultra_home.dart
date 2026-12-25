@@ -38,6 +38,7 @@ import 'ultra_art.dart';
 import 'ultra_kit.dart';
 import '../../widgets/nwsb_icon.dart';
 import '../../widgets/nowssb_logo.dart';
+import 'ultra_nav.dart';
 import 'ultra_notes.dart';
 import 'ultra_quotes.dart';
 import 'ultra_streak.dart';
@@ -459,18 +460,21 @@ class _MiniMeditation extends StatelessWidget {
               _FocusOrb(
                 label: 'Store',
                 asset: 'assets/player_entry/orb_calm.png',
+                loop: 'assets/player_entry/orb_calm_loop.mp4',
                 mark: NwsbMarks.bag,
                 onTap: onStore,
               ),
               _FocusOrb(
                 label: 'Request',
                 asset: 'assets/player_entry/orb_clarity.png',
+                loop: 'assets/player_entry/orb_clarity_loop.mp4',
                 mark: NwsbMarks.word,
                 onTap: onRequest,
               ),
               _FocusOrb(
                 label: 'Earn',
                 asset: 'assets/player_entry/orb_evening.png',
+                loop: 'assets/player_entry/orb_evening_loop.mp4',
                 mark: NwsbMarks.earn,
                 onTap: onEarn,
               ),
@@ -488,12 +492,14 @@ class _FocusOrb extends StatelessWidget {
   const _FocusOrb({
     required this.label,
     required this.asset,
+    required this.loop,
     required this.mark,
     required this.onTap,
   });
 
   final String label;
   final String asset;
+  final String loop;
   final String mark;
   final VoidCallback onTap;
 
@@ -527,6 +533,7 @@ class _FocusOrb extends StatelessWidget {
                     errorBuilder: (_, __, ___) =>
                         const ColoredBox(color: Color(0xFFE8E8EE)),
                   ),
+                  OrbLoopVideo(asset: loop),
                   Center(
                     child: NwsbIcon(mark, size: 26, color: Colors.white, strokeWidth: 1.7),
                   ),
