@@ -257,7 +257,7 @@ class _NwsbSignInPageState extends State<NwsbSignInPage> {
 
   Widget _scaffold(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFFF3F1EC),
       resizeToAvoidBottomInset: true,
       body: LoginStage(
         id: _email,

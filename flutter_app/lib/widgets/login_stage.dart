@@ -1,31 +1,25 @@
-/// NowssB login, in the Player's own styling.
+/// NowssB login, in the same language as the rest of the app.
 ///
-/// Pure-black OLED canvas with the Player's prism-light portrait
-/// (assets/images/player_home_aura.jpg), sweeping cobalt light waves and a
-/// fine radial tick halo. The form sits in a frosted cobalt liquid-glass
-/// card like the Daily Goal card, with a luminous cobalt pill for the main
-/// action like Enter Player.
-///
-/// Phone: hero (tick-ring orb + NowssB) at the top, glass card below.
-/// Tablet landscape: brand canvas on the left half, glass card on the right.
-/// Tablet portrait: brand canvas on top, glass card underneath.
-///
-/// The widget's inputs and callbacks are unchanged, so every sign-in flow
-/// (email, phone code, Google, Apple, create account, forgot password,
-/// remember me, guest) keeps working exactly as before.
+/// A warm paper canvas, three coloured orbs (one of them moving), and the
+/// form in milky liquid glass. Inputs and callbacks are unchanged, so email,
+/// phone code, Google, Apple, create account, forgot password, remember me
+/// and guest all keep working.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:video_player/video_player.dart';
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
 
-const _oled = Color(0xFF02040A);
-const _ice = Color(0xFF8CC4FF);
+const _paper = Color(0xFFF3F1EC);
+const _ink = Color(0xFF1C1C1C);
+const _muted = Color(0xFF6E6A64);
 
 class LoginStage extends StatelessWidget {
   const LoginStage({
@@ -87,76 +81,62 @@ class LoginStage extends StatelessWidget {
     return _phone(context);
   }
 
-  // ---------------------------------------------------------------- phone
-
   Widget _phone(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final compact = size.height < 740;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const Positioned.fill(
-          child: RepaintBoundary(
-            child: _LoginCanvas(focus: Alignment(0, -0.62)),
-          ),
-        ),
-        SafeArea(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              return SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(18, 8, 18, compact ? 16 : 24),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight:
-                        math.max(0, box.maxHeight - 8 - (compact ? 16 : 24)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SizedBox(
-                        height: 44,
-                        child: onClose == null
-                            ? null
-                            : Align(
-                                alignment: Alignment.centerLeft,
-                                child: _CloseDisc(
-                                  onTap: busy ? null : onClose,
+    return ColoredBox(
+      color: _paper,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const _Wash(),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                return SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(18, 8, 18, compact ? 16 : 24),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: math.max(0, box.maxHeight - 8 - (compact ? 16 : 24)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          height: 44,
+                          child: onClose == null
+                              ? null
+                              : Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: _CloseDisc(onTap: busy ? null : onClose),
                                 ),
-                              ),
-                      ),
-                      SizedBox(height: compact ? 4 : 14),
-                      _BrandHero(
-                        orbSize: compact ? 96 : 124,
-                        wordSize: compact ? 30 : 36,
-                      ),
-                      SizedBox(height: compact ? 18 : 30),
-                      Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 460),
-                          child: _card(context, compact: compact),
                         ),
-                      ),
-                    ],
+                        SizedBox(height: compact ? 8 : 18),
+                        _Brand(orb: compact ? 108 : 132, word: compact ? 32 : 40),
+                        SizedBox(height: compact ? 18 : 28),
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 460),
+                            child: _card(compact: compact),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  // --------------------------------------------------------------- tablet
-
   Widget _tablet(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    return size.width > size.height
-        ? _tabletLandscape(context)
-        : _tabletPortrait(context);
+    return size.width > size.height ? _tabletLandscape(context) : _tabletPortrait(context);
   }
 
   Widget _tabletLandscape(BuildContext context) {
@@ -165,7 +145,7 @@ class LoginStage extends StatelessWidget {
     final half = size.width / 2;
     return ColoredBox(
       key: const ValueKey('login-tablet'),
-      color: _oled,
+      color: _paper,
       child: Row(
         children: [
           SizedBox(
@@ -175,31 +155,13 @@ class LoginStage extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const RepaintBoundary(
-                  child: _LoginCanvas(focus: Alignment(0, -0.05), grand: true),
-                ),
-                // Soft seam so the two halves meet without a hard edge.
-                const Positioned(
-                  top: 0,
-                  bottom: 0,
-                  right: 0,
-                  width: 120,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Color(0x0002040A), Color(0x9902040A)],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                const _Wash(grand: true),
                 Center(
                   child: Padding(
                     padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-                    child: _BrandHero(
-                      orbSize: math.min(260, size.height * 0.34),
-                      wordSize: 56,
+                    child: _Brand(
+                      orb: math.min(240, size.height * 0.32),
+                      word: 56,
                       tagline: true,
                     ),
                   ),
@@ -211,50 +173,31 @@ class LoginStage extends StatelessWidget {
             key: const ValueKey('login-tablet-form'),
             width: half,
             height: size.height,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                const RepaintBoundary(
-                  child: _LoginCanvas(
-                    focus: Alignment(0.6, 0.9),
-                    dim: 0.55,
-                    wavesOnly: true,
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    32,
-                    pad.top + 24,
-                    pad.right + 32,
-                    pad.bottom + 24,
-                  ),
-                  child: Center(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (onClose != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: _CloseDisc(
-                                  onTap: busy ? null : onClose,
-                                ),
-                              ),
-                            ),
-                          SizedBox(
-                            width: math.min(480, half - 64),
-                            child: _card(context, compact: size.height < 720),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(32, pad.top + 24, pad.right + 32, pad.bottom + 24),
+              child: Center(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (onClose != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: _CloseDisc(onTap: busy ? null : onClose),
                           ),
-                        ],
+                        ),
+                      SizedBox(
+                        width: math.min(480, half - 64),
+                        child: _card(compact: size.height < 720),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ],
@@ -268,15 +211,11 @@ class LoginStage extends StatelessWidget {
     final formW = math.min(520.0, size.width - 64);
     return ColoredBox(
       key: const ValueKey('login-tablet'),
-      color: _oled,
+      color: _paper,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(
-            child: RepaintBoundary(
-              child: _LoginCanvas(focus: Alignment(0, -0.28), grand: true),
-            ),
-          ),
+          const _Wash(grand: true),
           Column(
             children: [
               Expanded(
@@ -291,9 +230,9 @@ class LoginStage extends StatelessWidget {
                           child: LayoutBuilder(
                             builder: (context, box) {
                               final orb = math.min(200.0, box.maxHeight * 0.42);
-                              return _BrandHero(
-                                orbSize: math.max(72, orb),
-                                wordSize: 46,
+                              return _Brand(
+                                orb: math.max(72, orb),
+                                word: 46,
                                 tagline: box.maxHeight > 300,
                               );
                             },
@@ -313,23 +252,11 @@ class LoginStage extends StatelessWidget {
               SizedBox(
                 key: const ValueKey('login-tablet-form'),
                 width: size.width,
-                child: Stack(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        32,
-                        8,
-                        32,
-                        math.max(24.0, pad.bottom + 16),
-                      ),
-                      child: Center(
-                        child: SizedBox(
-                          width: formW,
-                          child: _card(context, compact: false),
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(32, 8, 32, math.max(24, pad.bottom + 16)),
+                  child: Center(
+                    child: SizedBox(width: formW, child: _card(compact: false)),
+                  ),
                 ),
               ),
             ],
@@ -339,317 +266,217 @@ class LoginStage extends StatelessWidget {
     );
   }
 
-  // ----------------------------------------------------------------- card
-
-  Widget _card(BuildContext context, {required bool compact}) {
-    final radius = BorderRadius.circular(28);
+  Widget _card({required bool compact}) {
     final gap = compact ? 10.0 : 12.0;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2F6FD6).withValues(alpha: 0.22),
-            blurRadius: 48,
-            spreadRadius: -6,
-            offset: const Offset(0, 10),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(32),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(compact ? 18 : 22, compact ? 18 : 24, compact ? 18 : 22, compact ? 16 : 20),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.66),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.88)),
           ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.50),
-            blurRadius: 36,
-            spreadRadius: -8,
-            offset: const Offset(0, 18),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-          child: CustomPaint(
-            painter: const _GlassFillPainter(radius: 28),
-            foregroundPainter: const _GlassRimPainter(radius: 28),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                compact ? 18 : 22,
-                compact ? 20 : 26,
-                compact ? 18 : 22,
-                compact ? 18 : 22,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!codeSent) ...[
+                _ModeToggle(createAccount: createAccount, onTap: busy ? null : onToggleCreate),
+                SizedBox(height: compact ? 16 : 20),
+              ],
+              Text(
+                _headline,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(color: _ink, fontSize: compact ? 24 : 28, fontWeight: FontWeight.w300, letterSpacing: -0.6, height: 1.1),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
+              const SizedBox(height: 6),
+              Text(
+                _subtitle,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(color: _muted, fontSize: 13.5, height: 1.35),
+              ),
+              SizedBox(height: compact ? 16 : 20),
+              _Field(
+                controller: id,
+                hint: 'Email or phone number',
+                icon: Icons.mail_outline,
+                keyboard: TextInputType.emailAddress,
+              ),
+              SizedBox(height: gap),
+              _Field(
+                controller: secret,
+                hint: codeSent ? 'SMS code' : 'Password',
+                onSubmitted: busy ? null : onSubmit,
+                icon: codeSent ? Icons.sms_outlined : Icons.lock_outline,
+                obscure: codeSent ? false : obscure,
+                keyboard: codeSent ? TextInputType.number : TextInputType.visiblePassword,
+                suffix: codeSent
+                    ? null
+                    : IconButton(
+                        tooltip: obscure ? 'Show password' : 'Hide password',
+                        onPressed: onToggleObscure,
+                        icon: IconlyIcon(
+                          obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                          color: _muted,
+                          size: 20,
+                        ),
+                      ),
+              ),
+              SizedBox(height: compact ? 10 : 14),
+              Row(
                 children: [
-                  if (!codeSent) ...[
-                    _ModeToggle(
-                      createAccount: createAccount,
-                      onTap: busy ? null : onToggleCreate,
-                    ),
-                    SizedBox(height: compact ? 16 : 20),
-                  ],
-                  Text(
-                    _headline,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.dmSans(
-                      color: const Color(0xFFF4F7FC),
-                      fontSize: compact ? 22 : 25,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.2,
-                      height: 1.15,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _subtitle,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.dmSans(
-                      color: const Color(0xB3D6E2F5),
-                      fontSize: 13.5,
-                      height: 1.35,
-                    ),
-                  ),
-                  SizedBox(height: compact ? 16 : 22),
-                  _GlassField(
-                    controller: id,
-                    hint: 'Email or phone number',
-                    icon: Icons.mail_outline,
-                    keyboard: TextInputType.emailAddress,
-                  ),
-                  SizedBox(height: gap),
-                  _GlassField(
-                    controller: secret,
-                    hint: codeSent ? 'SMS code' : 'Password',
-                    onSubmitted: busy ? null : onSubmit,
-                    icon: codeSent ? Icons.sms_outlined : Icons.lock_outline,
-                    obscure: codeSent ? false : obscure,
-                    keyboard: codeSent
-                        ? TextInputType.number
-                        : TextInputType.visiblePassword,
-                    suffix: codeSent
-                        ? null
-                        : IconButton(
-                            tooltip:
-                                obscure ? 'Show password' : 'Hide password',
-                            onPressed: onToggleObscure,
-                            icon: IconlyIcon(
-                              obscure
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: const Color(0xCCD6E2F5),
-                              size: 20,
-                            ),
-                          ),
-                  ),
-                  SizedBox(height: compact ? 10 : 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: GestureDetector(
-                          onTap: busy ? null : onToggleRemember,
-                          behavior: HitTestBehavior.opaque,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _RememberMark(on: remember),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  'Remember me',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.dmSans(
-                                    color: const Color(0xE0E3EBF8),
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: GestureDetector(
-                          onTap: busy ? null : onForgot,
-                          behavior: HitTestBehavior.opaque,
-                          child: Text(
-                            'Forgot password?',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.right,
-                            style: GoogleFonts.dmSans(
-                              color: const Color(0xFFB9D8FF),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: compact ? 14 : 18),
-                  _CobaltPill(
-                    onTap: busy ? null : onSubmit,
-                    child: busy
-                        ? Text(
-                            'Loading please wait',
-                            key: const ValueKey('login-busy-label'),
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.dmSans(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          )
-                        : Text(
-                            codeSent
-                                ? 'Verify'
-                                : (createAccount ? 'Sign Up' : 'Log In'),
-                            style: GoogleFonts.dmSans(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                  ),
-                  if (error != null) ...[
-                    const SizedBox(height: 12),
-                    _MessageBanner(text: error!, tone: _BannerTone.error),
-                  ],
-                  if (notice != null) ...[
-                    const SizedBox(height: 12),
-                    _MessageBanner(text: notice!, tone: _BannerTone.notice),
-                  ],
-                  SizedBox(height: compact ? 16 : 20),
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Divider(color: Color(0x33B9D8FF), height: 1),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
-                          'or continue with',
-                          style: GoogleFonts.dmSans(
-                            color: const Color(0xA8D6E2F5),
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                      const Expanded(
-                        child: Divider(color: Color(0x33B9D8FF), height: 1),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: gap),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _GlassPillButton(
-                          onTap: busy ? null : onGoogle,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const _GoogleMark(),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    'Continue with Google',
-                                    maxLines: 1,
-                                    style: GoogleFonts.dmSans(
-                                      color: Colors.white,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _GlassPillButton(
-                          onTap: busy ? null : onApple,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const IconlyIcon(Icons.apple,
-                                  color: Colors.white, size: 18),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    'Continue with Apple',
-                                    maxLines: 1,
-                                    style: GoogleFonts.dmSans(
-                                      color: Colors.white,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: compact ? 14 : 18),
-                  GestureDetector(
-                    onTap: busy ? null : onToggleCreate,
-                    behavior: HitTestBehavior.opaque,
-                    child: Text.rich(
-                      TextSpan(
-                        style: GoogleFonts.dmSans(
-                          color: const Color(0xB3D6E2F5),
-                          fontSize: 13,
-                        ),
+                  Flexible(
+                    child: GestureDetector(
+                      onTap: busy ? null : onToggleRemember,
+                      behavior: HitTestBehavior.opaque,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          TextSpan(
-                            text: createAccount
-                                ? 'Already have an account?  '
-                                : "Don't have an account?  ",
-                          ),
-                          TextSpan(
-                            text: createAccount ? 'Log In' : 'Sign Up',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
+                          _RememberMark(on: remember),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              'Remember me',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(color: _ink, fontSize: 13),
                             ),
                           ),
                         ],
                       ),
-                      textAlign: TextAlign.center,
                     ),
                   ),
-                  if (onExplore != null) ...[
-                    const SizedBox(height: 10),
-                    GestureDetector(
-                      onTap: busy ? null : onExplore,
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: GestureDetector(
+                      onTap: busy ? null : onForgot,
                       behavior: HitTestBehavior.opaque,
                       child: Text(
-                        'Explore without account',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.dmSans(
-                          color: const Color(0x99D6E2F5),
-                          fontSize: 12.5,
-                          decoration: TextDecoration.underline,
-                          decorationColor: const Color(0x55D6E2F5),
-                        ),
+                        'Forgot password?',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.right,
+                        style: GoogleFonts.outfit(color: _ink, fontSize: 13, fontWeight: FontWeight.w500),
                       ),
                     ),
-                  ],
+                  ),
                 ],
               ),
-            ),
+              SizedBox(height: compact ? 14 : 18),
+              _BlackPill(
+                onTap: busy ? null : onSubmit,
+                child: busy
+                    ? Text(
+                        'Loading please wait',
+                        key: const ValueKey('login-busy-label'),
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500),
+                      )
+                    : Text(
+                        codeSent ? 'Verify' : (createAccount ? 'Sign Up' : 'Log In'),
+                        style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+                      ),
+              ),
+              if (error != null) ...[
+                const SizedBox(height: 12),
+                _MessageBanner(text: error!, error: true),
+              ],
+              if (notice != null) ...[
+                const SizedBox(height: 12),
+                _MessageBanner(text: notice!, error: false),
+              ],
+              SizedBox(height: compact ? 16 : 18),
+              Row(
+                children: [
+                  const Expanded(child: Divider(color: Color(0x22000000), height: 1)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text('or continue with', style: GoogleFonts.outfit(color: _muted, fontSize: 12)),
+                  ),
+                  const Expanded(child: Divider(color: Color(0x22000000), height: 1)),
+                ],
+              ),
+              SizedBox(height: gap),
+              Row(
+                children: [
+                  Expanded(
+                    child: _GhostPill(
+                      onTap: busy ? null : onGoogle,
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _GoogleMark(),
+                          SizedBox(width: 8),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Continue with Google', maxLines: 1, style: TextStyle(color: _ink, fontSize: 12.5, fontWeight: FontWeight.w500)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _GhostPill(
+                      onTap: busy ? null : onApple,
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconlyIcon(Icons.apple, color: _ink, size: 18),
+                          SizedBox(width: 6),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('Continue with Apple', maxLines: 1, style: TextStyle(color: _ink, fontSize: 12.5, fontWeight: FontWeight.w500)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: compact ? 14 : 16),
+              GestureDetector(
+                onTap: busy ? null : onToggleCreate,
+                behavior: HitTestBehavior.opaque,
+                child: Text.rich(
+                  TextSpan(
+                    style: GoogleFonts.outfit(color: _muted, fontSize: 13),
+                    children: [
+                      TextSpan(text: createAccount ? 'Already have an account?  ' : "Don't have an account?  "),
+                      TextSpan(
+                        text: createAccount ? 'Log In' : 'Sign Up',
+                        style: const TextStyle(color: _ink, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              if (onExplore != null) ...[
+                const SizedBox(height: 10),
+                GestureDetector(
+                  onTap: busy ? null : onExplore,
+                  behavior: HitTestBehavior.opaque,
+                  child: Text(
+                    'Explore without account',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                      color: _muted,
+                      fontSize: 12.5,
+                      decoration: TextDecoration.underline,
+                      decorationColor: const Color(0x556E6A64),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -657,17 +484,50 @@ class LoginStage extends StatelessWidget {
   }
 }
 
-// ------------------------------------------------------------------- hero
+class _Wash extends StatelessWidget {
+  const _Wash({this.grand = false});
+  final bool grand;
 
-class _BrandHero extends StatelessWidget {
-  const _BrandHero({
-    required this.orbSize,
-    required this.wordSize,
-    this.tagline = false,
-  });
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ColoredBox(color: _paper),
+          Positioned(left: grand ? -40 : -70, top: grand ? 40 : -30, child: _StillOrb('assets/player_entry/orb_calm.png', grand ? 280 : 220)),
+          Positioned(right: grand ? -20 : -80, top: grand ? 120 : 80, child: _StillOrb('assets/player_entry/orb_clarity.png', grand ? 200 : 150)),
+          Positioned(left: grand ? 80 : -20, bottom: grand ? -40 : -60, child: _StillOrb('assets/images/earn_orb_amber.jpg', grand ? 240 : 180)),
+        ],
+      ),
+    );
+  }
+}
 
-  final double orbSize;
-  final double wordSize;
+class _StillOrb extends StatelessWidget {
+  const _StillOrb(this.asset, this.size);
+  final String asset;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: 0.55,
+      child: Image.asset(
+        asset,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      ),
+    );
+  }
+}
+
+class _Brand extends StatelessWidget {
+  const _Brand({required this.orb, required this.word, this.tagline = false});
+  final double orb;
+  final double word;
   final bool tagline;
 
   @override
@@ -675,28 +535,17 @@ class _BrandHero extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _TickRingOrb(size: orbSize),
-        SizedBox(height: orbSize * 0.12),
+        _HeroOrb(size: orb),
+        SizedBox(height: orb * 0.1),
         Text(
           'NowssB',
-          style: GoogleFonts.dmSans(
-            color: const Color(0xFFF6F8FC),
-            fontSize: wordSize,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.4,
-            height: 1.0,
-          ),
+          style: GoogleFonts.outfit(color: _ink, fontSize: word, fontWeight: FontWeight.w300, letterSpacing: -1, height: 1),
         ),
         if (tagline) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
-            'Listen  ·  Repeat  ·  Remember',
-            style: GoogleFonts.dmSans(
-              color: const Color(0xB3D6E2F5),
-              fontSize: 14,
-              letterSpacing: 2.2,
-              fontWeight: FontWeight.w500,
-            ),
+            'LISTEN   ·   REPEAT   ·   AWAKEN',
+            style: GoogleFonts.outfit(color: _muted, fontSize: 12, letterSpacing: 1.6, fontWeight: FontWeight.w500),
           ),
         ],
       ],
@@ -704,114 +553,99 @@ class _BrandHero extends StatelessWidget {
   }
 }
 
-/// The Player's glowing orb inside a fine radial tick ring.
-class _TickRingOrb extends StatelessWidget {
-  const _TickRingOrb({required this.size});
+class _HeroOrb extends StatelessWidget {
+  const _HeroOrb({required this.size});
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final orb = size * 0.56;
-    return SizedBox(
+    return Container(
       width: size,
       height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            size: Size.square(size),
-            painter: const _TickRingPainter(),
-          ),
-          Container(
-            width: orb,
-            height: orb,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFFF9A4A).withValues(alpha: 0.28),
-                  blurRadius: orb * 0.35,
-                ),
-                BoxShadow(
-                  color: const Color(0xFF4C8DFF).withValues(alpha: 0.30),
-                  blurRadius: orb * 0.55,
-                ),
-              ],
-            ),
-            child: ClipOval(
-              // The still has black margins around the glass sphere; zoom in
-              // so the sphere fills the disc edge to edge.
-              child: Transform.scale(
-                scale: 1.95,
-                child: Image.asset(
-                  'assets/player/player_orb_still.jpg',
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.high,
-                ),
-              ),
-            ),
-          ),
-          // Thin glass rim on the orb.
-          Container(
-            width: orb,
-            height: orb,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.28),
-                width: 1,
-              ),
-            ),
-          ),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 28, offset: const Offset(0, 12)),
         ],
+      ),
+      child: ClipOval(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/player_entry/orb_evening.png',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE7E2DA)),
+            ),
+            const _OrbFilm(asset: 'assets/player_entry/orb_evening_loop.mp4'),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _TickRingPainter extends CustomPainter {
-  const _TickRingPainter();
+/// Still frame stays until a loop frame exists. Tests never start a decoder.
+class _OrbFilm extends StatefulWidget {
+  const _OrbFilm({required this.asset});
+  final String asset;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final rOuter = size.shortestSide / 2;
-    const ticks = 72;
-    for (var i = 0; i < ticks; i++) {
-      final a = -math.pi / 2 + i * 2 * math.pi / ticks;
-      final major = i % 6 == 0;
-      final len = major ? rOuter * 0.11 : rOuter * 0.06;
-      final dir = Offset(math.cos(a), math.sin(a));
-      final p = Paint()
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = major ? 1.6 : 1.0
-        ..color = Colors.white.withValues(alpha: major ? 0.62 : 0.30);
-      canvas.drawLine(c + dir * (rOuter - len), c + dir * rOuter, p);
+  State<_OrbFilm> createState() => _OrbFilmState();
+}
+
+class _OrbFilmState extends State<_OrbFilm> {
+  VideoPlayerController? _controller;
+  var _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final inTest = WidgetsBinding.instance.runtimeType.toString().contains('TestWidgetsFlutterBinding');
+    if (!inTest) unawaited(_init());
+  }
+
+  Future<void> _init() async {
+    VideoPlayerController? c;
+    try {
+      c = VideoPlayerController.asset(widget.asset, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      await c.initialize();
+      await c.setVolume(0);
+      await c.setLooping(true);
+      await c.play();
+      if (!mounted) {
+        await c.dispose();
+        return;
+      }
+      setState(() {
+        _controller = c;
+        _ready = true;
+      });
+    } catch (_) {
+      try {
+        await c?.dispose();
+      } catch (_) {}
     }
-    // Inner hairline circle, like the Player's dial.
-    canvas.drawCircle(
-      c,
-      rOuter * 0.70,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.16),
-    );
-    // A warm accent tick at the bottom, echoing the Player.
-    final accent = Paint()
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 2.2
-      ..color = const Color(0xFFFFD27A).withValues(alpha: 0.9);
-    const down = Offset(0, 1);
-    canvas.drawLine(
-      c + down * (rOuter - rOuter * 0.13),
-      c + down * rOuter,
-      accent,
-    );
   }
 
   @override
-  bool shouldRepaint(covariant _TickRingPainter oldDelegate) => false;
+  void dispose() {
+    final c = _controller;
+    _controller = null;
+    if (c != null) unawaited(c.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _controller;
+    if (!_ready || c == null || !c.value.isInitialized) return const SizedBox.shrink();
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c)),
+    );
+  }
 }
 
 class _CloseDisc extends StatelessWidget {
@@ -825,325 +659,23 @@ class _CloseDisc extends StatelessWidget {
       label: 'Close',
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
+        child: ClipOval(
+          child: SizedBox(
+            width: 42,
+            height: 42,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset('assets/player_entry/orb_calm.png', fit: BoxFit.cover),
+                const Center(child: Icon(Icons.close_rounded, size: 18, color: Colors.white)),
+              ],
+            ),
           ),
-          child:
-              const IconlyIcon(Icons.close, color: Color(0xFF0A0A0C), size: 20),
         ),
       ),
     );
   }
 }
-
-// ----------------------------------------------------------------- canvas
-
-/// OLED base + prism portrait + cobalt light waves + tick halo.
-class _LoginCanvas extends StatelessWidget {
-  const _LoginCanvas({
-    required this.focus,
-    this.grand = false,
-    this.dim = 1.0,
-    this.wavesOnly = false,
-  });
-
-  /// Where the prism portrait and halo sit.
-  final Alignment focus;
-  final bool grand;
-  final double dim;
-  final bool wavesOnly;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const ColoredBox(color: _oled),
-        if (!wavesOnly)
-          Opacity(
-            opacity: (grand ? 0.78 : 0.70) * dim,
-            child: Image.asset(
-              'assets/images/player_home_aura.jpg',
-              fit: BoxFit.cover,
-              alignment: focus,
-              filterQuality: FilterQuality.high,
-            ),
-          ),
-        Positioned.fill(
-          child: CustomPaint(
-            painter:
-                _CobaltWavesPainter(dim: dim, haloAt: focus, halo: !wavesOnly),
-          ),
-        ),
-        // Keep edges deep black so text and glass stay crisp.
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0, -0.1),
-                radius: 1.15,
-                colors: [Color(0x0002040A), Color(0x6602040A)],
-                stops: [0.55, 1],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _CobaltWavesPainter extends CustomPainter {
-  const _CobaltWavesPainter({
-    required this.dim,
-    required this.haloAt,
-    required this.halo,
-  });
-
-  final double dim;
-  final Alignment haloAt;
-  final bool halo;
-
-  void _wave(
-    Canvas canvas,
-    Size s, {
-    required double y,
-    required double amp,
-    required double width,
-    required List<Color> colors,
-    required double blur,
-    double tilt = 0,
-  }) {
-    final w = s.width;
-    final h = s.height;
-    final path = Path()
-      ..moveTo(-w * 0.1, h * (y + tilt))
-      ..cubicTo(
-        w * 0.25,
-        h * (y - amp),
-        w * 0.55,
-        h * (y + amp * 1.2),
-        w * 1.1,
-        h * (y - tilt - amp * 0.4),
-      );
-    final rect = Offset.zero & s;
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..strokeCap = StrokeCap.round
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur)
-        ..shader = LinearGradient(colors: colors).createShader(rect),
-    );
-  }
-
-  @override
-  void paint(Canvas canvas, Size s) {
-    // Broad ambient cobalt glow.
-    canvas.drawRect(
-      Offset.zero & s,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(-0.9, 0.35),
-          radius: 1.0,
-          colors: [
-            const Color(0xFF1E5FD0).withValues(alpha: 0.30 * dim),
-            const Color(0xFF1E5FD0).withValues(alpha: 0.0),
-          ],
-        ).createShader(Offset.zero & s),
-    );
-    canvas.drawRect(
-      Offset.zero & s,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(1.0, -0.2),
-          radius: 0.9,
-          colors: [
-            const Color(0xFF2A6FE0).withValues(alpha: 0.22 * dim),
-            const Color(0xFF2A6FE0).withValues(alpha: 0.0),
-          ],
-        ).createShader(Offset.zero & s),
-    );
-
-    // Sweeping light ribbons.
-    _wave(canvas, s,
-        y: 0.30,
-        amp: 0.10,
-        tilt: 0.08,
-        width: s.shortestSide * 0.16,
-        blur: 34,
-        colors: [
-          const Color(0xFF1550C8).withValues(alpha: 0.0),
-          const Color(0xFF2D74F0).withValues(alpha: 0.42 * dim),
-          const Color(0xFF6FB0FF).withValues(alpha: 0.30 * dim),
-        ]);
-    _wave(canvas, s,
-        y: 0.62,
-        amp: 0.12,
-        tilt: -0.10,
-        width: s.shortestSide * 0.12,
-        blur: 30,
-        colors: [
-          const Color(0xFF7FB8FF).withValues(alpha: 0.26 * dim),
-          const Color(0xFF2563E0).withValues(alpha: 0.40 * dim),
-          const Color(0xFF1550C8).withValues(alpha: 0.0),
-        ]);
-    _wave(canvas, s,
-        y: 0.86,
-        amp: 0.06,
-        tilt: 0.05,
-        width: s.shortestSide * 0.05,
-        blur: 18,
-        colors: [
-          const Color(0xFFBFD9FF).withValues(alpha: 0.0),
-          const Color(0xFF9CC6FF).withValues(alpha: 0.30 * dim),
-          const Color(0xFF3D7BE8).withValues(alpha: 0.10 * dim),
-        ]);
-    // Fine bright cores inside the ribbons.
-    _wave(canvas, s,
-        y: 0.30,
-        amp: 0.10,
-        tilt: 0.08,
-        width: 2.2,
-        blur: 3,
-        colors: [
-          Colors.white.withValues(alpha: 0.0),
-          const Color(0xFFD6E8FF).withValues(alpha: 0.55 * dim),
-          Colors.white.withValues(alpha: 0.15 * dim),
-        ]);
-    _wave(canvas, s,
-        y: 0.62,
-        amp: 0.12,
-        tilt: -0.10,
-        width: 1.8,
-        blur: 3,
-        colors: [
-          Colors.white.withValues(alpha: 0.10 * dim),
-          const Color(0xFFD6E8FF).withValues(alpha: 0.45 * dim),
-          Colors.white.withValues(alpha: 0.0),
-        ]);
-
-    if (halo) {
-      final c = haloAt.alongSize(s);
-      final r = s.shortestSide * 0.46;
-      const ticks = 96;
-      for (var i = 0; i < ticks; i++) {
-        final a = i * 2 * math.pi / ticks;
-        final major = i % 8 == 0;
-        final len = major ? 9.0 : 5.0;
-        final dir = Offset(math.cos(a), math.sin(a));
-        canvas.drawLine(
-          c + dir * r,
-          c + dir * (r + len),
-          Paint()
-            ..strokeWidth = major ? 1.3 : 0.9
-            ..strokeCap = StrokeCap.round
-            ..color =
-                Colors.white.withValues(alpha: (major ? 0.26 : 0.13) * dim),
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _CobaltWavesPainter old) =>
-      old.dim != dim || old.haloAt != haloAt || old.halo != halo;
-}
-
-// ------------------------------------------------------------------ glass
-
-class _GlassFillPainter extends CustomPainter {
-  const _GlassFillPainter({required this.radius});
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0x6B1B3E78), // #1B3E78 @ 42%
-            Color(0x9E0B1A34), // #0B1A34 @ 62%
-          ],
-        ).createShader(rect),
-    );
-    // Gentle top sheen.
-    canvas.save();
-    canvas.clipRRect(rrect);
-    final top = Rect.fromLTWH(0, 0, size.width, size.height * 0.30);
-    canvas.drawRect(
-      top,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.08),
-            Colors.white.withValues(alpha: 0.0),
-          ],
-        ).createShader(top),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _GlassFillPainter oldDelegate) =>
-      oldDelegate.radius != radius;
-}
-
-/// Luminous ice-blue/white specular rim, brightest along the top edge.
-class _GlassRimPainter extends CustomPainter {
-  const _GlassRimPainter({required this.radius});
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(
-      rect.deflate(0.6),
-      Radius.circular(radius - 0.6),
-    );
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.55),
-            _ice.withValues(alpha: 0.42),
-            _ice.withValues(alpha: 0.22),
-          ],
-          stops: const [0.0, 0.35, 1.0],
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _GlassRimPainter oldDelegate) =>
-      oldDelegate.radius != radius;
-}
-
-// --------------------------------------------------------------- controls
 
 class _ModeToggle extends StatelessWidget {
   const _ModeToggle({required this.createAccount, required this.onTap});
@@ -1156,43 +688,21 @@ class _ModeToggle extends StatelessWidget {
       return Expanded(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap:
-              onTap == null || active == false && wantsCreate == createAccount
-                  ? null
-                  : (active ? null : onTap),
+          onTap: onTap == null || active == false && wantsCreate == createAccount ? null : (active ? null : onTap),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
+            duration: const Duration(milliseconds: 180),
             height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
+              color: active ? _ink : Colors.transparent,
               borderRadius: BorderRadius.circular(19),
-              gradient: active
-                  ? const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xCC3F7FE0), Color(0xCC1F4FA8)],
-                    )
-                  : null,
-              border: active
-                  ? Border.all(color: _ice.withValues(alpha: 0.55), width: 1)
-                  : null,
-              boxShadow: active
-                  ? [
-                      BoxShadow(
-                        color: const Color(0xFF3F7FE0).withValues(alpha: 0.35),
-                        blurRadius: 16,
-                        spreadRadius: -4,
-                      ),
-                    ]
-                  : null,
             ),
             child: Text(
               label,
-              style: GoogleFonts.dmSans(
-                color: active ? Colors.white : const Color(0xB3D6E2F5),
+              style: GoogleFonts.outfit(
+                color: active ? Colors.white : _muted,
                 fontSize: 13.5,
-                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                fontWeight: active ? FontWeight.w500 : FontWeight.w400,
               ),
             ),
           ),
@@ -1203,9 +713,9 @@ class _ModeToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(23),
-        color: const Color(0x40020A1A),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
       ),
       child: Row(
         children: [
@@ -1229,27 +739,16 @@ class _RememberMark extends StatelessWidget {
       height: 18,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: on
-            ? const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF4C8DFF), Color(0xFF2257B8)],
-              )
-            : null,
-        color: on ? null : const Color(0x33020A1A),
-        border: Border.all(
-          color: on ? _ice.withValues(alpha: 0.8) : const Color(0x99D6E2F5),
-        ),
+        color: on ? _ink : Colors.white.withValues(alpha: 0.4),
+        border: Border.all(color: on ? _ink : const Color(0xFFB7B2AA)),
       ),
-      child: on
-          ? const IconlyIcon(Icons.check, size: 12, color: Colors.white)
-          : null,
+      child: on ? const Icon(Icons.check, size: 12, color: Colors.white) : null,
     );
   }
 }
 
-class _GlassField extends StatefulWidget {
-  const _GlassField({
+class _Field extends StatefulWidget {
+  const _Field({
     required this.controller,
     required this.hint,
     required this.icon,
@@ -1268,25 +767,22 @@ class _GlassField extends StatefulWidget {
   final VoidCallback? onSubmitted;
 
   @override
-  State<_GlassField> createState() => _GlassFieldState();
+  State<_Field> createState() => _FieldState();
 }
 
-class _GlassFieldState extends State<_GlassField> {
+class _FieldState extends State<_Field> {
   final _focus = FocusNode();
 
   @override
   void initState() {
     super.initState();
-    _focus.addListener(_changed);
-  }
-
-  void _changed() {
-    if (mounted) setState(() {});
+    _focus.addListener(() {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
   void dispose() {
-    _focus.removeListener(_changed);
     _focus.dispose();
     super.dispose();
   }
@@ -1294,246 +790,106 @@ class _GlassFieldState extends State<_GlassField> {
   @override
   Widget build(BuildContext context) {
     final on = _focus.hasFocus;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: on
-            ? [
-                BoxShadow(
-                  color: _ice.withValues(alpha: 0.22),
-                  blurRadius: 18,
-                  spreadRadius: -2,
-                ),
-              ]
-            : null,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: TextField(
-            controller: widget.controller,
-            focusNode: _focus,
-            obscureText: widget.obscure,
-            keyboardType: widget.keyboard,
-            textInputAction: widget.onSubmitted != null
-                ? TextInputAction.go
-                : TextInputAction.next,
-            onSubmitted: widget.onSubmitted == null
-                ? null
-                : (_) => widget.onSubmitted!(),
-            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-            autocorrect: false,
-            enableSuggestions: !widget.obscure,
-            cursorColor: _ice,
-            style: GoogleFonts.dmSans(color: Colors.white, fontSize: 14.5),
-            decoration: InputDecoration(
-              hintText: widget.hint,
-              hintStyle: GoogleFonts.dmSans(
-                color: const Color(0x99D6E2F5),
-                fontSize: 14.5,
-              ),
-              filled: true,
-              fillColor: on ? const Color(0x59061630) : const Color(0x40030C1E),
-              prefixIcon: IconlyIcon(
-                widget.icon,
-                color: on ? _ice : const Color(0xCCD6E2F5),
-                size: 18,
-              ),
-              suffixIcon: widget.suffix,
-              contentPadding: const EdgeInsets.symmetric(vertical: 17),
-              border: _edge,
-              enabledBorder: _edge,
-              focusedBorder: _edgeOn,
-            ),
-          ),
-        ),
+    final edge = OutlineInputBorder(
+      borderRadius: const BorderRadius.all(Radius.circular(18)),
+      borderSide: BorderSide(color: on ? _ink.withValues(alpha: 0.55) : const Color(0xFFE4E0D8)),
+    );
+    return TextField(
+      controller: widget.controller,
+      focusNode: _focus,
+      obscureText: widget.obscure,
+      keyboardType: widget.keyboard,
+      textInputAction: widget.onSubmitted != null ? TextInputAction.go : TextInputAction.next,
+      onSubmitted: widget.onSubmitted == null ? null : (_) => widget.onSubmitted!(),
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      autocorrect: false,
+      enableSuggestions: !widget.obscure,
+      cursorColor: _ink,
+      style: GoogleFonts.outfit(color: _ink, fontSize: 15),
+      decoration: InputDecoration(
+        hintText: widget.hint,
+        hintStyle: GoogleFonts.outfit(color: const Color(0xFF9A958C), fontSize: 15),
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: on ? 0.92 : 0.72),
+        prefixIcon: IconlyIcon(widget.icon, color: on ? _ink : _muted, size: 18),
+        suffixIcon: widget.suffix,
+        contentPadding: const EdgeInsets.symmetric(vertical: 16),
+        border: edge,
+        enabledBorder: edge,
+        focusedBorder: edge,
       ),
     );
   }
-
-  static final _edge = OutlineInputBorder(
-    borderRadius: const BorderRadius.all(Radius.circular(18)),
-    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
-  );
-  static final _edgeOn = OutlineInputBorder(
-    borderRadius: const BorderRadius.all(Radius.circular(18)),
-    borderSide: BorderSide(color: _ice.withValues(alpha: 0.75), width: 1.2),
-  );
 }
 
-/// Luminous cobalt liquid-glass primary pill, like Enter Player.
-class _CobaltPill extends StatelessWidget {
-  const _CobaltPill({required this.child, required this.onTap});
+class _BlackPill extends StatelessWidget {
+  const _BlackPill({required this.child, required this.onTap});
   final Widget child;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
+    return Material(
+      color: _ink,
+      borderRadius: BorderRadius.circular(28),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF3D7BE8).withValues(alpha: 0.45),
-            blurRadius: 26,
-            spreadRadius: -6,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              child: Ink(
-                height: 56,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xE66FA6F5),
-                      Color(0xE63C78DC),
-                      Color(0xF0224F9E),
-                    ],
-                    stops: [0, 0.45, 1],
-                  ),
-                  border: Border.all(
-                    color: const Color(0xB3CFE4FF),
-                    width: 1,
-                  ),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Top glass sheen.
-                    Align(
-                      alignment: Alignment.topCenter,
-                      child: FractionallySizedBox(
-                        heightFactor: 0.5,
-                        widthFactor: 1,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(28),
-                            ),
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.white.withValues(alpha: 0.22),
-                                Colors.white.withValues(alpha: 0.0),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        child: child,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        child: SizedBox(height: 54, child: Center(child: child)),
       ),
     );
   }
 }
 
-class _GlassPillButton extends StatelessWidget {
-  const _GlassPillButton({required this.child, required this.onTap});
+class _GhostPill extends StatelessWidget {
+  const _GhostPill({required this.child, required this.onTap});
   final Widget child;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(25),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Material(
-          color: const Color(0x40030C1E),
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              height: 50,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: child,
-            ),
+    return Material(
+      color: Colors.white.withValues(alpha: 0.72),
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          height: 48,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white),
           ),
+          child: child,
         ),
       ),
     );
   }
 }
-
-enum _BannerTone { error, notice }
 
 class _MessageBanner extends StatelessWidget {
-  const _MessageBanner({required this.text, required this.tone});
+  const _MessageBanner({required this.text, required this.error});
   final String text;
-  final _BannerTone tone;
+  final bool error;
 
   @override
   Widget build(BuildContext context) {
-    final error = tone == _BannerTone.error;
-    final accent = error ? const Color(0xFFFFC2B8) : const Color(0xFFB9D8FF);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: error ? const Color(0x33A8443A) : const Color(0x332A6FE0),
-            border: Border.all(color: accent.withValues(alpha: 0.35)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: IconlyIcon(
-                  error ? Icons.error_outline : Icons.check_circle_outline,
-                  size: 16,
-                  color: accent,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  text,
-                  style: GoogleFonts.dmSans(
-                    color: error
-                        ? const Color(0xFFFFD9D2)
-                        : const Color(0xFFE3EEFF),
-                    fontSize: 12.5,
-                    height: 1.35,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+    final accent = error ? const Color(0xFF9A3B32) : const Color(0xFF2C5A34);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: error ? const Color(0xFFFFF1EE) : const Color(0xFFEFF6EF),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(error ? Icons.error_outline : Icons.check_circle_outline, size: 16, color: accent),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: GoogleFonts.outfit(color: accent, fontSize: 13, height: 1.35))),
+        ],
       ),
     );
   }
@@ -1551,7 +907,5 @@ class _GoogleMark extends StatelessWidget {
       '</svg>';
 
   @override
-  Widget build(BuildContext context) {
-    return SvgPicture.string(_svg, width: 16, height: 16);
-  }
+  Widget build(BuildContext context) => SvgPicture.string(_svg, width: 16, height: 16);
 }
