@@ -156,6 +156,7 @@ flutter:
     - assets/images/quotes_dusk_bg.jpg
     - assets/images/breath_portrait.jpg
     - assets/images/breath_room.jpg
+    - assets/images/routine_time_bg.jpg
     - assets/player/
     - assets/player_entry/
     # DM Sans, Outfit and Lora served to google_fonts from the bundle, so

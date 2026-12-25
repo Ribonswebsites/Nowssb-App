@@ -47,22 +47,35 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
   Widget build(BuildContext context) {
     final hour = _minute ~/ 60;
     return Scaffold(
-      backgroundColor: const Color(0xFF8E1224),
+      backgroundColor: const Color(0xFF3A0610),
       body: Stack(
         fit: StackFit.expand,
         children: [
+          Image.asset(
+            'assets/images/routine_time_bg.jpg',
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+          ),
+          const BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: ColoredBox(color: Color(0x00000000)),
+          ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: Alignment(0, -0.15),
+                center: Alignment(0.05, 0.05),
                 radius: 1.05,
-                colors: [Color(0xFFE23A45), Color(0xFF9B1524), Color(0xFF4A0610)],
+                colors: [
+                  Color(0xB3120608),
+                  Color(0x6618060A),
+                  Color(0x33100608),
+                ],
               ),
             ),
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
+              padding: const EdgeInsets.fromLTRB(22, 6, 22, 16),
               child: Column(
                 children: [
                   Row(
@@ -70,6 +83,7 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                       _GlassDot(
                         icon: Icons.chevron_left_rounded,
                         onTap: () => Navigator.of(context).pop(),
+                        size: 36,
                       ),
                       const Expanded(
                         child: Text(
@@ -77,7 +91,7 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 17,
+                            fontSize: 16,
                             fontWeight: FontWeight.w500,
                             letterSpacing: -0.2,
                           ),
@@ -86,119 +100,146 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                       _GlassDot(
                         icon: Icons.close_rounded,
                         onTap: () => Navigator.of(context).pop(),
+                        size: 36,
                       ),
                     ],
                   ),
-                  const Spacer(),
+                  const SizedBox(height: 36),
                   Text(
                     _clock,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 76,
+                      fontSize: 72,
                       fontWeight: FontWeight.w300,
-                      letterSpacing: -2,
+                      letterSpacing: -2.4,
                       height: 1,
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(
-                    'Set the time your routine starts.\nIt stays on these minutes.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.55),
-                      fontSize: 13,
-                      height: 1.35,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  Row(
-                    children: [
-                      Expanded(child: _MinPill(label: '-1 min', onTap: () => _shift(-1))),
-                      const SizedBox(width: 14),
-                      Expanded(child: _MinPill(label: '+1 min', onTap: () => _shift(1))),
-                    ],
-                  ),
-                  const SizedBox(height: 28),
-                  Text(
-                    'Hour',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.72),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '$hour',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 42,
-                      fontWeight: FontWeight.w400,
-                      height: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
                   SizedBox(
-                    height: 168,
-                    child: Stack(
-                      alignment: Alignment.center,
+                    width: 230,
+                    child: Text(
+                      'Set the time your routine starts.\nIt stays on these minutes.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.62),
+                        fontSize: 13,
+                        height: 1.35,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Row(
                       children: [
-                        Positioned.fill(
-                          child: _MinuteDial(
-                            minute: _minute % 60,
-                            onMinute: (m) => setState(() => _minute = hour * 60 + m),
-                          ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _GlassDot(
-                              icon: Icons.keyboard_double_arrow_left_rounded,
-                              onTap: () => _shift(-60),
-                              size: 42,
-                            ),
-                            const SizedBox(width: 36),
-                            _GlassDot(
-                              icon: Icons.keyboard_double_arrow_right_rounded,
-                              onTap: () => _shift(60),
-                              size: 42,
-                            ),
-                          ],
-                        ),
+                        Expanded(child: _MinPill(label: '-1 min', onTap: () => _shift(-1))),
+                        const SizedBox(width: 14),
+                        Expanded(child: _MinPill(label: '+1 min', onTap: () => _shift(1))),
                       ],
                     ),
                   ),
-                  const Spacer(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _GlassDot(
-                        icon: Icons.music_note_rounded,
-                        onTap: () => _shift(-5),
-                        size: 58,
-                      ),
-                      _GlassDot(
-                        icon: Icons.play_arrow_rounded,
-                        onTap: () => Navigator.of(context).pop(_minute),
-                        size: 68,
-                        filled: true,
-                      ),
-                      _GlassDot(
-                        icon: Icons.radio_button_checked_rounded,
-                        onTap: () => _shift(5),
-                        size: 58,
-                      ),
-                    ],
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        return Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Positioned.fill(
+                              child: _MinuteDial(
+                                minute: _minute % 60,
+                                onMinute: (m) => setState(() => _minute = hour * 60 + m),
+                              ),
+                            ),
+                            Positioned(
+                              top: 8,
+                              left: 0,
+                              right: 0,
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'Hour',
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.78),
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    '$hour',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 40,
+                                      fontWeight: FontWeight.w400,
+                                      height: 1,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    width: 4,
+                                    height: 4,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.9),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Positioned(
+                              top: box.maxHeight * 0.46,
+                              left: 0,
+                              right: 0,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _GlassDot(
+                                    icon: Icons.keyboard_double_arrow_left_rounded,
+                                    onTap: () => _shift(-60),
+                                    size: 44,
+                                  ),
+                                  const SizedBox(width: 28),
+                                  _GlassDot(
+                                    icon: Icons.keyboard_double_arrow_right_rounded,
+                                    onTap: () => _shift(60),
+                                    size: 44,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  _GlassDot(
+                                    icon: Icons.music_note_rounded,
+                                    onTap: () => _shift(-5),
+                                    size: 54,
+                                  ),
+                                  _GlassDot(
+                                    icon: Icons.play_arrow_rounded,
+                                    onTap: () => Navigator.of(context).pop(_minute),
+                                    size: 64,
+                                    filled: true,
+                                  ),
+                                  _GlassDot(
+                                    icon: Icons.photo_camera_outlined,
+                                    onTap: () => _shift(5),
+                                    size: 54,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
@@ -220,16 +261,16 @@ class _MinPill extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: Container(
-            height: 64,
+            height: 72,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.28),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              color: Colors.black.withValues(alpha: 0.38),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
             ),
             child: Text(
               label,
@@ -272,9 +313,9 @@ class _GlassDot extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: filled
-                  ? Colors.white.withValues(alpha: 0.16)
-                  : Colors.black.withValues(alpha: 0.28),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                  ? Colors.white.withValues(alpha: 0.22)
+                  : Colors.black.withValues(alpha: 0.32),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
             ),
             child: Icon(icon, color: Colors.white, size: size * 0.42),
           ),
@@ -290,7 +331,7 @@ class _MinuteDial extends StatelessWidget {
   final ValueChanged<int> onMinute;
 
   void _hit(Offset local, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.92);
+    final c = Offset(size.width / 2, size.height * 0.86);
     final v = local - c;
     var a = math.atan2(v.dy, v.dx);
     // Arc runs from pi (left) to 0 (right), across the top.
@@ -321,18 +362,22 @@ class _DialPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.92);
-    final r = size.width * 0.46;
+    final c = Offset(size.width / 2, size.height * 0.86);
+    final r = math.min(size.width * 0.46, size.height * 0.42);
+    final line = Paint()
+      ..color = Colors.white.withValues(alpha: 0.55)
+      ..strokeWidth = 1;
+    canvas.drawLine(Offset(c.dx, size.height * 0.28), Offset(c.dx, c.dy - 6), line);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    for (var i = 0; i <= 48; i++) {
-      final a = math.pi - (i / 48) * math.pi;
-      final inner = r - (i % 4 == 0 ? 16 : 10);
-      final on = i / 48 <= t + 0.01;
+    for (var i = 0; i <= 56; i++) {
+      final a = math.pi - (i / 56) * math.pi;
+      final inner = r - (i % 4 == 0 ? 14 : 8);
+      final on = i / 56 <= t + 0.01;
       paint
-        ..strokeWidth = i % 4 == 0 ? 2.2 : 1.2
-        ..color = on ? const Color(0xFFF2F2F2) : const Color(0x66FFFFFF);
+        ..strokeWidth = i % 4 == 0 ? 1.8 : 1.1
+        ..color = on ? const Color(0xFFF4F4F4) : const Color(0x55FFFFFF);
       canvas.drawLine(
         c + Offset(math.cos(a), -math.sin(a)) * inner,
         c + Offset(math.cos(a), -math.sin(a)) * r,
