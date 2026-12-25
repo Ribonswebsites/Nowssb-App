@@ -827,9 +827,12 @@ class _Glass extends StatelessWidget {
           curve: Curves.easeOut,
           decoration: BoxDecoration(
             color: (night ? GS.glassDark : GS.glassLight)
-                .withValues(alpha: night ? 0.9 : 0.74),
+                .withValues(alpha: night ? 0.82 : 0.58),
             borderRadius: r,
             border: Border.all(color: Colors.white.withValues(alpha: 0.92)),
+            boxShadow: const [
+              BoxShadow(color: Color(0x14000000), blurRadius: 28, offset: Offset(0, 10)),
+            ],
           ),
           child: Stack(
             fit: StackFit.expand,
@@ -1249,27 +1252,38 @@ class _Tile extends StatelessWidget {
   final int index;
   final double size;
 
+  static const _orbs = <String>[
+    'assets/images/update_orb_coral.png',
+    'assets/images/update_orb_lavender.png',
+    'assets/images/update_orb_teal.png',
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final i = index % _tileFills.length;
+    final i = index % _orbs.length;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.28),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: _tileFills[i],
-        ),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.2),
         boxShadow: [
           BoxShadow(
-              color: _tileFills[i].last.withValues(alpha: 0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 3)),
+            color: _tileFills[i].last.withValues(alpha: 0.28),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
         ],
       ),
-      child: IconlyIcon(_tileIcons[i], color: Colors.white, size: size * 0.5),
+      child: ClipOval(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(_orbs[i], fit: BoxFit.cover),
+            Center(child: IconlyIcon(_tileIcons[i], color: Colors.white, size: size * 0.42)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1361,33 +1375,27 @@ class _Vinyl extends StatelessWidget {
   final String art;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [Color(0xFF2A2A2E), Color(0xFF0B0B0D), Color(0xFF1E1E22), Color(0xFF0B0B0D)],
-            stops: [0.2, 0.55, 0.8, 1],
-          ),
-          boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3))],
-        ),
-        alignment: Alignment.center,
-        child: ClipOval(
-          child: SizedBox(
-            width: size * 0.42,
-            height: size * 0.42,
-            child: art.isEmpty
-                ? const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        colors: [Color(0xFF1B1B1F), Color(0xFFF59E0B), Color(0xFFF97316)],
-                        stops: [0.18, 0.22, 1],
+  Widget build(BuildContext context) => ClipOval(
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: art.isEmpty
+              ? Image.asset('assets/images/update_orb_coral.png', fit: BoxFit.cover)
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset('assets/images/update_orb_lavender.png', fit: BoxFit.cover),
+                    Center(
+                      child: ClipOval(
+                        child: SizedBox(
+                          width: size * 0.46,
+                          height: size * 0.46,
+                          child: TabletArt(art),
+                        ),
                       ),
                     ),
-                  )
-                : TabletArt(art),
-          ),
+                  ],
+                ),
         ),
       );
 }
