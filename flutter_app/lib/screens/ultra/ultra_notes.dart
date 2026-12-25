@@ -13,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/nowssb_notes.dart';
+import '../../widgets/nwsb_icon.dart';
 
 // ── Typography & Palette ────────────────────────────────────────────────────
 
@@ -302,11 +303,13 @@ class _ThinHeartCircle extends StatelessWidget {
       {required this.favorite,
       required this.onTap,
       this.size = 50,
-      this.fill = 0.10});
+      this.fill = 0.10,
+      this.orb = false});
   final bool favorite;
   final VoidCallback onTap;
   final double size;
   final double fill;
+  final bool orb;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -326,7 +329,13 @@ class _ThinHeartCircle extends StatelessWidget {
                 height: size,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: fill),
+                  color: orb ? null : Colors.white.withValues(alpha: fill),
+                  image: orb
+                      ? const DecorationImage(
+                          image: AssetImage('assets/player_entry/orb_clarity.png'),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
                   border: Border.all(
                       color: Colors.white.withValues(alpha: 0.34), width: 1),
                 ),
@@ -835,7 +844,7 @@ class _BentoPlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = note.checklist.take(3).toList();
+    final items = note.checklist.take(compact ? 2 : 3).toList();
     return GestureDetector(
       key: ValueKey('bento-plan-${note.id}'),
       onTap: onTap,
@@ -862,16 +871,17 @@ class _BentoPlanCard extends StatelessWidget {
               child: _ThinHeartCircle(
                 favorite: note.favorite,
                 onTap: onToggleFavorite,
-                size: compact ? 40 : 52,
+                size: compact ? 28 : 52,
+                orb: compact,
               ),
             ),
-            SizedBox(height: compact ? 22 : 26),
+            SizedBox(height: compact ? 4 : 26),
             Padding(
               padding: EdgeInsets.only(left: compact ? 0 : 2),
               child: _AccentTitle(note.title,
-                  size: compact ? 20 : 28, maxLines: 2),
+                  size: compact ? 16 : 28, maxLines: compact ? 1 : 2),
             ),
-            SizedBox(height: compact ? 20 : 24),
+            SizedBox(height: compact ? 6 : 24),
             if (items.isNotEmpty)
               for (var i = 0; i < items.length; i++) ...[
                 _ChecklistGlassPill(
@@ -880,7 +890,7 @@ class _BentoPlanCard extends StatelessWidget {
                   compact: compact,
                   onToggle: () => onToggleItem(items[i].id),
                 ),
-                if (i != items.length - 1) SizedBox(height: compact ? 8 : 10),
+                if (i != items.length - 1) SizedBox(height: compact ? 4 : 10),
               ]
             else
               Text(
@@ -918,7 +928,7 @@ class _BentoImageCard extends StatelessWidget {
       key: ValueKey('bento-image-${note.id}'),
       onTap: onTap,
       child: Container(
-        constraints: BoxConstraints(minHeight: compact ? 130 : 170),
+        constraints: BoxConstraints(minHeight: compact ? 0 : 170),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(compact ? 28 : 36),
           boxShadow: [
@@ -953,11 +963,18 @@ class _BentoImageCard extends StatelessWidget {
               Positioned(
                 top: compact ? 10 : 12,
                 right: compact ? 10 : 12,
-                child: _LensHeart(
-                  favorite: note.favorite,
-                  onTap: onToggleFavorite,
-                  size: compact ? 40 : 52,
-                ),
+                child: compact
+                    ? _ThinHeartCircle(
+                        favorite: note.favorite,
+                        onTap: onToggleFavorite,
+                        size: 28,
+                        orb: true,
+                      )
+                    : _LensHeart(
+                        favorite: note.favorite,
+                        onTap: onToggleFavorite,
+                        size: 52,
+                      ),
               ),
               Positioned(
                 left: compact ? 12 : 18,
@@ -1011,7 +1028,7 @@ class _BentoFolderCard extends StatelessWidget {
         key: ValueKey('bento-folder-${note.id}'),
         onTap: onTap,
         child: Container(
-          constraints: BoxConstraints(minHeight: compact ? 130 : 170),
+          constraints: BoxConstraints(minHeight: compact ? 0 : 170),
           child: _GlassBox(
             radius: compact ? 28 : 36,
             blur: 20,
@@ -1038,7 +1055,7 @@ class _BentoFolderCard extends StatelessWidget {
                         padding: EdgeInsets.only(right: compact ? 10 : 16),
                         child: _GlassFolderGraphic(
                           images: note.images,
-                          height: compact ? 70 : 92,
+                          height: compact ? 36 : 92,
                         ),
                       ),
                     ),
@@ -1081,11 +1098,18 @@ class _BentoFolderCard extends StatelessWidget {
                 Positioned(
                   top: compact ? -4 : -6,
                   right: compact ? -2 : -2,
-                  child: _LensHeart(
-                    favorite: note.favorite,
-                    onTap: onToggleFavorite,
-                    size: compact ? 40 : 52,
-                  ),
+                  child: compact
+                      ? _ThinHeartCircle(
+                          favorite: note.favorite,
+                          onTap: onToggleFavorite,
+                          size: 28,
+                          orb: true,
+                        )
+                      : _LensHeart(
+                          favorite: note.favorite,
+                          onTap: onToggleFavorite,
+                          size: 52,
+                        ),
                 ),
               ],
             ),
@@ -1320,6 +1344,28 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                         colors: _kHubColors,
                         bokeh: _kHubBokeh),
                   ),
+                  const Positioned(
+                    left: -22,
+                    bottom: 28,
+                    child: IgnorePointer(
+                      child: MarkOrb(
+                        mark: NwsbMarks.thought,
+                        seed: 'notes-left',
+                        size: 64,
+                      ),
+                    ),
+                  ),
+                  const Positioned(
+                    right: -16,
+                    top: 54,
+                    child: IgnorePointer(
+                      child: MarkOrb(
+                        mark: NwsbMarks.book,
+                        seed: 'notes-right',
+                        size: 48,
+                      ),
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
                     child: Column(
@@ -1376,33 +1422,55 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                               ),
                             ),
                             const SizedBox(width: 10),
-                            _GlassCircleButton(
+                            GestureDetector(
                               key: const ValueKey('home-notes-add'),
-                              icon: Icons.add_rounded,
-                              size: 36,
-                              iconSize: 20,
-                              filledWhite: true,
-                              tooltip: 'New note',
                               onTap: _openNewEditor,
+                              child: const SizedBox(
+                                width: 36,
+                                height: 36,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    MarkOrb(
+                                      mark: NwsbMarks.thought,
+                                      seed: 'notes-add',
+                                      size: 36,
+                                    ),
+                                    Icon(Icons.add_rounded,
+                                        color: Colors.white, size: 18),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 2),
                         GestureDetector(
                           onTap: widget.onOpenPage,
-                          child: Center(
-                            child: Text(
-                              'My Notes',
-                              style: _outfit(38,
-                                  weight: FontWeight.w300,
-                                  color: _kHeaderInk,
-                                  height: 1.05),
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const MarkOrb(
+                                mark: NwsbMarks.thought,
+                                seed: 'notes',
+                                size: 28,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'My Notes',
+                                style: _outfit(22,
+                                    weight: FontWeight.w300,
+                                    color: _kHeaderInk,
+                                    height: 1.05),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 8),
                         if (planNote != null)
-                          IntrinsicHeight(
+                          ClipRect(
+                            child: SizedBox(
+                            height: 156,
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
@@ -1440,7 +1508,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                                           ),
                                         if (imageNote != null &&
                                             lectureNote != null)
-                                          const SizedBox(height: 10),
+                                          const SizedBox(height: 6),
                                         if (lectureNote != null)
                                           Expanded(
                                             child: _BentoFolderCard(
@@ -1460,7 +1528,8 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                               ],
                             ),
                           ),
-                        const SizedBox(height: 12),
+                          ),
+                        const SizedBox(height: 8),
                         _QuickCaptureBar(
                           controller: _quickCtrl,
                           onSubmit: _submitQuick,
