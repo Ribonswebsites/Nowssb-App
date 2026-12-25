@@ -56,7 +56,7 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
-          const BackdropFilter(
+          BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: ColoredBox(color: Color(0x00000000)),
           ),
