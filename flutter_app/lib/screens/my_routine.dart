@@ -28,6 +28,7 @@ import '../widgets/black_glass_banner.dart';
 import '../widgets/nwsb_icon.dart';
 import 'practice_player.dart';
 import 'routine_insights.dart';
+import 'routine_time_page.dart';
 import 'sound_library.dart';
 import 'store/word_atelier.dart';
 
@@ -47,6 +48,14 @@ List<Word> routineWords() {
     ...open.where(WordVoice.hasVoice),
     ...open.where((w) => !WordVoice.hasVoice(w)),
   ];
+}
+
+/// Ten words for today. The window moves one step every day.
+List<Word> _dailyTen(List<Word> pool) {
+  if (pool.length <= 10) return pool;
+  final n = DateTime.now();
+  final shift = (n.year * 372 + n.month * 31 + n.day) % pool.length;
+  return [for (var i = 0; i < 10; i++) pool[(shift + i) % pool.length]];
 }
 
 /// Opens the Player on [r]: its words in order, each for its minutes.
@@ -261,13 +270,9 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
 
   Future<void> _pickTime(Routine r) async {
     AppHaptics.selection();
-    final t = await showTimePicker(
-      context: context,
-      initialTime:
-          TimeOfDay(hour: r.minuteOfDay ~/ 60, minute: r.minuteOfDay % 60),
-    );
-    if (t == null || !mounted) return;
-    unawaited(_store.save(r.copyWith(minuteOfDay: t.hour * 60 + t.minute)));
+    final picked = await openRoutineTimePage(context, r.minuteOfDay);
+    if (picked == null || !mounted) return;
+    unawaited(_store.save(r.copyWith(minuteOfDay: picked)));
   }
 
   void _toggleReminder(Routine r) {
@@ -2326,29 +2331,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   }
 
   Future<void> _pickTime() async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: _minute ~/ 60, minute: _minute % 60),
-      builder: (ctx, child) => Theme(
-        data: ThemeData.light().copyWith(
-          colorScheme: const ColorScheme.light(
-              primary: Color(0xFF1C1C1E),
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: Color(0xFF1C1C1E)),
-          timePickerTheme: TimePickerThemeData(
-            backgroundColor: Colors.white,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-            dialBackgroundColor: const Color(0xFFF3F1F6),
-            hourMinuteColor: const Color(0xFFF3F1F6),
-            dayPeriodColor: const Color(0xFFF3F1F6),
-          ),
-        ),
-        child: child!,
-      ),
-    );
-    if (t != null && mounted) setState(() => _minute = t.hour * 60 + t.minute);
+    final picked = await openRoutineTimePage(context, _minute);
+    if (picked != null && mounted) setState(() => _minute = picked);
   }
 
   void _say(String msg) => ScaffoldMessenger.of(context).showSnackBar(
@@ -2405,7 +2389,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       for (final w in pool)
         if (q.isEmpty || w.word.toLowerCase().contains(q)) w,
     ];
-    final shown = _libraryOpen ? filtered : filtered.take(10).toList();
+    final shown = _libraryOpen
+        ? filtered
+        : (q.isEmpty ? _dailyTen(pool) : filtered.take(10).toList());
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
@@ -2677,19 +2663,27 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                                               height: 1.45)),
                                     )
                                   else
-                                    Wrap(
-                                      spacing: 10,
-                                      runSpacing: 10,
-                                      children: [
-                                        for (final (i, w) in shown.indexed)
-                                          _PhotoWordChip(
-                                            key: ValueKey('pick-${w.key}'),
-                                            label: w.word,
-                                            mood: i,
-                                            selected: _has(w),
-                                            onTap: () => _toggle(w),
-                                          ),
-                                      ],
+                                    GridView.builder(
+                                      shrinkWrap: true,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemCount: shown.length,
+                                      gridDelegate:
+                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        mainAxisSpacing: 12,
+                                        crossAxisSpacing: 12,
+                                        childAspectRatio: 0.82,
+                                      ),
+                                      itemBuilder: (_, i) {
+                                        final w = shown[i];
+                                        return _GlassWordTile(
+                                          key: ValueKey('pick-${w.key}'),
+                                          word: w.word,
+                                          index: i,
+                                          selected: _has(w),
+                                          onTap: () => _toggle(w),
+                                        );
+                                      },
                                     ),
                                   if (filtered.length > 10) ...[
                                     const SizedBox(height: 12),
@@ -3055,6 +3049,163 @@ class _ReminderBanner extends StatelessWidget {
 }
 
 /// Vibrant blurred-photo word chip for the library, echoing the Store cards.
+class _GlassWordTile extends StatelessWidget {
+  const _GlassWordTile({
+    super.key,
+    required this.word,
+    required this.index,
+    required this.selected,
+    required this.onTap,
+  });
+  final String word;
+  final int index;
+  final bool selected;
+  final VoidCallback onTap;
+
+  static const _washes = [
+    [Color(0x66FFFFFF), Color(0xB3FF8AAB)],
+    [Color(0xE6FF4E7A), Color(0xF2FF2F62)],
+    [Color(0x80FFFFFF), Color(0xC2FF7A9C)],
+    [Color(0xE6FF6B93), Color(0xF2E4346C)],
+    [Color(0x70FFE4EC), Color(0xC2FF5C86)],
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final wash = _washes[index % _washes.length];
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: wash,
+                ),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            word,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              height: 1.15,
+                              shadows: [Shadow(color: Color(0x33000000), blurRadius: 8)],
+                            ),
+                          ),
+                        ),
+                        Container(
+                          width: 28,
+                          height: 28,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            selected ? Icons.check_rounded : Icons.add_rounded,
+                            size: 16,
+                            color: const Color(0xFF2A2A2E),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Center(
+                      child: index.isEven
+                          ? MarkOrb(mark: NwsbMarks.word, seed: word, size: 54)
+                          : const _TileRings(),
+                    ),
+                    const Spacer(),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            selected ? 'In routine' : 'Add word',
+                            style: const TextStyle(
+                              color: Color(0xFF1C1C1E),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            selected ? 'Tap to remove' : '1 word',
+                            style: const TextStyle(
+                              color: Color(0xFF8A8A90),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TileRings extends StatelessWidget {
+  const _TileRings();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 64,
+      height: 64,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          for (final s in [64.0, 44.0, 26.0])
+            Container(
+              width: s,
+              height: s,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.4),
+              ),
+            ),
+          Container(
+            width: 10,
+            height: 10,
+            decoration: const BoxDecoration(color: Color(0xFFFFD15C), shape: BoxShape.circle),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _PhotoWordChip extends StatelessWidget {
   const _PhotoWordChip({
     super.key,

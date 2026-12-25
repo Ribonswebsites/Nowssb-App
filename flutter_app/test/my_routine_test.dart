@@ -226,6 +226,12 @@ void main() {
     await _settle(t, 6);
     expect(find.text('New routine'), findsOneWidget);
     await t.enterText(find.byKey(const ValueKey('routine-name')), 'Morning calm');
+    final expand = find.byKey(const ValueKey('routine-library-expand'));
+    if (expand.evaluate().isNotEmpty) {
+      await _scrollTo(t, expand);
+      await t.tap(expand);
+      await _settle(t, 4);
+    }
     for (final x in w) {
       await _scrollTo(t, find.byKey(ValueKey('pick-${x.key}')));
       await t.tap(find.byKey(ValueKey('pick-${x.key}')));
