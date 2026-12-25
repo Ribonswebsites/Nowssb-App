@@ -1999,6 +1999,21 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
           fit: StackFit.expand,
           children: [
             const QuoteFilmBand(),
+            const Positioned(
+              left: -18,
+              bottom: -24,
+              child: IgnorePointer(child: _QuoteOrb('assets/player_entry/orb_calm.png', 92)),
+            ),
+            const Positioned(
+              left: 58,
+              top: -20,
+              child: IgnorePointer(child: _QuoteOrb('assets/player_entry/orb_clarity.png', 70)),
+            ),
+            const Positioned(
+              right: 78,
+              bottom: -28,
+              child: IgnorePointer(child: _QuoteOrb('assets/player_entry/orb_evening.png', 84)),
+            ),
             Positioned(
               top: 10,
               right: 10,
@@ -2519,4 +2534,12 @@ class _PopPill extends StatelessWidget {
       ),
     );
   }
+}
+
+class _QuoteOrb extends StatelessWidget {
+  const _QuoteOrb(this.asset, this.size);
+  final String asset;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Image.asset(asset, width: size, height: size, fit: BoxFit.cover);
 }

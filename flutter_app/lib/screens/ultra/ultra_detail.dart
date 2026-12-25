@@ -576,30 +576,27 @@ class _GlassChip extends StatelessWidget {
             borderRadius: BorderRadius.circular(30),
             gradient: LinearGradient(
               colors: [
-                const Color(0xFF3A3A40).withValues(alpha: 0.56),
-                const Color(0xFF8A8A92).withValues(alpha: 0.26),
+                const Color(0xF2FFFFFF),
+                const Color(0xE6F7F4EE),
               ],
             ),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.36),
-              width: 1,
-            ),
+            border: Border.all(color: Colors.white, width: 1.1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: const IconlyIcon(
-                  Icons.graphic_eq_rounded,
-                  size: 20,
-                  color: U.ink,
+              ClipOval(
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    fit: StackFit.expand,
+                    children: [
+                      Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
+                      const IconlyIcon(Icons.graphic_eq_rounded, size: 18, color: Colors.white),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -612,7 +609,7 @@ class _GlassChip extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: uText(14, FontWeight.w600, color: Colors.white),
+                      style: uText(14, FontWeight.w600, color: const Color(0xFF1C1C1C)),
                     ),
                     Text(
                       sub,
@@ -621,7 +618,7 @@ class _GlassChip extends StatelessWidget {
                       style: uText(
                         12,
                         FontWeight.w400,
-                        color: Colors.white.withValues(alpha: 0.72),
+                        color: const Color(0xFF6E6A64),
                       ),
                     ),
                   ],
@@ -660,9 +657,9 @@ class _DialTile extends StatelessWidget {
         key: const ValueKey('ultra-word-tile'),
         padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
         decoration: BoxDecoration(
-          color: _W.tile,
+          color: const Color(0xFFF7F4EE),
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: _W.tileLine),
+          border: Border.all(color: const Color(0x141C1C1C)),
         ),
         child: Column(
           children: [
@@ -673,12 +670,12 @@ class _DialTile extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: value,
-                      style: uText(26, FontWeight.w400, color: Colors.white),
+                      style: uText(26, FontWeight.w500, color: const Color(0xFF1C1C1C)),
                     ),
                     if (suffix.isNotEmpty)
                       TextSpan(
                         text: suffix,
-                        style: uText(15, FontWeight.w400, color: Colors.white),
+                        style: uText(15, FontWeight.w400, color: const Color(0xFF1C1C1C)),
                       ),
                   ],
                 ),
@@ -705,7 +702,7 @@ class _DialTile extends StatelessWidget {
               style: uText(
                 13.5,
                 FontWeight.w400,
-                color: Colors.white.withValues(alpha: 0.82),
+                color: const Color(0xFF6E6A64),
               ),
             ),
           ],
@@ -730,7 +727,7 @@ class _DialPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2;
     final tick = Paint()
-      ..color = const Color(0xFF6A6A72)
+      ..color = const Color(0xFFC8C3BB)
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
     for (var i = 0; i < 12; i++) {
@@ -739,9 +736,8 @@ class _DialPainter extends CustomPainter {
       canvas.drawLine(c + d * (r - 1), c + d * (r - 6), tick);
     }
     final inner = r - 11;
-    canvas.drawCircle(c, inner, Paint()..color = _W.dial);
-    // Fine dot texture like the reference dial.
-    final dot = Paint()..color = const Color(0xFF3B3B42);
+    canvas.drawCircle(c, inner, Paint()..color = const Color(0xFFF3F1EC));
+    final dot = Paint()..color = const Color(0xFFD5D0C8);
     for (double y = -inner; y <= inner; y += 4) {
       for (double x = -inner; x <= inner; x += 4) {
         if (x * x + y * y < (inner - 2) * (inner - 2)) {
@@ -760,7 +756,7 @@ class _DialPainter extends CustomPainter {
     }
     if (segments > 1) {
       final sep = Paint()
-        ..color = _W.tile
+        ..color = const Color(0xFFF7F4EE)
         ..strokeWidth = 2;
       for (var i = 1; i < segments; i++) {
         final a = -math.pi / 2 + i * 2 * math.pi / segments;
@@ -768,11 +764,11 @@ class _DialPainter extends CustomPainter {
       }
     }
     final hand = Paint()
-      ..color = Colors.white
+      ..color = const Color(0xFF1C1C1C)
       ..strokeWidth = 1.6
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(c, c + Offset(0, -(inner + 9)), hand);
-    canvas.drawCircle(c, 3, Paint()..color = Colors.white);
+    canvas.drawCircle(c, 3, Paint()..color = const Color(0xFF1C1C1C));
   }
 
   @override
@@ -832,33 +828,30 @@ class _BlackCard extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Colors.white.withValues(alpha: 0.30),
-                  const Color(0xFF8E8E96).withValues(alpha: 0.26),
-                  const Color(0xFF2A2A30).withValues(alpha: 0.34),
+                  const Color(0xF7FFFFFF),
+                  const Color(0xF2F7F4EE),
+                  const Color(0xEEFFFFFF),
                 ],
-                stops: const [0.0, 0.45, 1.0],
               ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.45),
-                width: 1,
-              ),
+              border: Border.all(color: Colors.white, width: 1.2),
             ),
             child: Column(
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.55),
-                          width: 1.2,
+                    ClipOval(
+                      child: SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset('assets/player_entry/orb_evening.png', fit: BoxFit.cover),
+                            IconlyIcon(icon, size: 18, color: Colors.white),
+                          ],
                         ),
                       ),
-                      alignment: Alignment.center,
-                      child: IconlyIcon(icon, size: 20, color: Colors.white),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -866,7 +859,7 @@ class _BlackCard extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: uText(17, FontWeight.w500, color: Colors.white),
+                        style: uText(17, FontWeight.w600, color: const Color(0xFF1C1C1C)),
                       ),
                     ),
                     _Circle(

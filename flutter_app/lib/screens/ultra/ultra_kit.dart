@@ -719,6 +719,17 @@ class UFeatureCard extends StatelessWidget {
 
 /// Plain list row on the light page: small rounded picture, title, subtitle,
 /// trailing text or widget.
+const _rowOrbs = [
+  'assets/player_entry/orb_calm.png',
+  'assets/player_entry/orb_clarity.png',
+  'assets/player_entry/orb_evening.png',
+  'assets/images/update_orb_coral.png',
+  'assets/images/update_orb_lavender.png',
+  'assets/images/update_orb_teal.png',
+];
+
+String _orbFor(String key) => _rowOrbs[key.hashCode.abs() % _rowOrbs.length];
+
 class URow extends StatelessWidget {
   const URow({
     super.key,
@@ -753,9 +764,12 @@ class URow extends StatelessWidget {
         child: Row(
           children: [
             if (image != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: SizedBox(width: 54, height: 54, child: UImage(image!, word: word)),
+              ClipOval(
+                child: SizedBox(
+                  width: 54,
+                  height: 54,
+                  child: Image.asset(_orbFor(title), fit: BoxFit.cover),
+                ),
               )
             else if (icon != null)
               Container(

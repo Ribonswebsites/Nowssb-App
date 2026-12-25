@@ -153,12 +153,19 @@ class _SuggestionRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
+              ClipOval(
+                child: Image.asset(
+                  const [
+                    'assets/player_entry/orb_calm.png',
+                    'assets/player_entry/orb_clarity.png',
+                    'assets/player_entry/orb_evening.png',
+                    'assets/images/update_orb_coral.png',
+                    'assets/images/update_orb_lavender.png',
+                    'assets/images/update_orb_teal.png',
+                  ][item.word.hashCode.abs() % 6],
                   width: 46,
                   height: 46,
-                  child: StoreWordArtwork(word: item.word),
+                  fit: BoxFit.cover,
                 ),
               ),
               const SizedBox(width: 12),
