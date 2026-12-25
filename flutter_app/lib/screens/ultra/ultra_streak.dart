@@ -623,79 +623,34 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                       ),
                     ),
                   ),
-                  // Top-left frosted glass Streak badge & metric preview pills
-                  Positioned(
-                    top: 14,
-                    left: 14,
-                    right: 14,
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                color: const Color(0xFF231C22)
-                                    .withValues(alpha: 0.58),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.42),
-                                  width: 1.0,
-                                ),
+                  if (metrics.isNotEmpty)
+                    Positioned(
+                      top: 14,
+                      right: 14,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              color: Colors.white.withValues(alpha: 0.24),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.52),
+                                width: 1.0,
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 7,
-                                    height: 7,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFFEF6FB1),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 7),
-                                  Text(
-                                    'Streak',
-                                    style: uText(12.5, FontWeight.w500,
-                                        color: Colors.white),
-                                  ),
-                                ],
-                              ),
+                            ),
+                            child: Text(
+                              '${metrics.length} of 3 logged',
+                              style: uText(11.5, FontWeight.w500,
+                                  color: Colors.white),
                             ),
                           ),
                         ),
-                        const Spacer(),
-                        if (metrics.isNotEmpty)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 5),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  color: Colors.white.withValues(alpha: 0.24),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.52),
-                                    width: 1.0,
-                                  ),
-                                ),
-                                child: Text(
-                                  '${metrics.length} of 3 logged',
-                                  style: uText(11.5, FontWeight.w500,
-                                      color: Colors.white),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
+                      ),
                     ),
-                  ),
                   // Overlapping pure-white bottom sheet matching phone-left.png
                   Positioned(
                     left: 0,
