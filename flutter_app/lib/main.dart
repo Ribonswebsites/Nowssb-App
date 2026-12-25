@@ -28,6 +28,7 @@ import 'admin/edit_fab.dart';
 import 'admin/layout/ui_layouts.dart';
 import 'admin/template/ui_overrides.dart';
 import 'app_update.dart';
+import 'update_notify.dart';
 import 'data/app_control.dart';
 import 'data/app_haptics.dart';
 import 'data/content.dart';
@@ -153,6 +154,7 @@ Future<void> main() async {
   unawaited(VideoPool.instance.warm());
 
   unawaited(SecureDownloads.instance.load());
+  unawaited(registerUpdateWatch());
   runApp(const NowssbApp());
 }
 

@@ -41,6 +41,8 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'update_notify.dart';
+
 /// One downloadable APK named by the manifest.
 class NwsbUpdateApk {
   const NwsbUpdateApk({required this.abi, required this.url, this.size = 0, this.sha256 = ''});
@@ -277,6 +279,7 @@ class NwsbUpdater extends ChangeNotifier {
     }
     _syncFlags();
     notifyListeners();
+    unawaited(notifyUpdateAvailable(found.build));
     if (!busy) {
       // A file finished and verified on an earlier launch is simply offered.
       await _adoptFinishedFile(found);

@@ -1,0 +1,92 @@
+/// Phone notification when a newer Flutter build is published.
+///
+/// The in-app popup only exists while the app is open. This posts one
+/// Android notification per build, and a background check repeats the
+/// look-up about once an hour so the phone tells you without opening NowssB.
+library;
+
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workmanager/workmanager.dart';
+
+import 'app_update.dart';
+
+const _task = 'nwsbFlutterUpdate';
+const _unique = 'nwsb-flutter-update';
+const _pref = 'nwsb_update_notified_build';
+const _channel = 'nwsb_app_update';
+const _nid = 91021;
+
+@pragma('vm:entry-point')
+void nwsbUpdateDispatcher() {
+  Workmanager().executeTask((task, _) async {
+    try {
+      WidgetsFlutterBinding.ensureInitialized();
+      if (task == _task) {
+        final newer = await NwsbAppUpdate.findNewer();
+        if (newer != null) await notifyUpdateAvailable(newer.build);
+      }
+    } catch (_) {}
+    return true;
+  });
+}
+
+/// Arms the hourly check. No-op off Android. Safe to call on every launch.
+Future<void> registerUpdateWatch() async {
+  if (kIsWeb || !Platform.isAndroid) return;
+  try {
+    await Workmanager().initialize(nwsbUpdateDispatcher);
+    await Workmanager().registerPeriodicTask(
+      _unique,
+      _task,
+      frequency: const Duration(hours: 1),
+      initialDelay: const Duration(minutes: 15),
+      constraints: Constraints(networkType: NetworkType.connected),
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+    );
+  } catch (e) {
+    debugPrint('NowssB update watch: $e');
+  }
+}
+
+/// One notification for [build]. A later build notifies again. The same
+/// build does not.
+Future<void> notifyUpdateAvailable(int build) async {
+  if (kIsWeb || !Platform.isAndroid) return;
+  if (build <= NwsbAppUpdate.currentBuild) return;
+  final prefs = await SharedPreferences.getInstance();
+  if ((prefs.getInt(_pref) ?? 0) >= build) return;
+  final plugin = FlutterLocalNotificationsPlugin();
+  const androidInit = AndroidInitializationSettings('@drawable/ic_stat_nowssb');
+  await plugin.initialize(const InitializationSettings(android: androidInit));
+  final android = plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  const channel = AndroidNotificationChannel(
+    _channel,
+    'App updates',
+    description: 'When a new NowssB version is ready to install',
+    importance: Importance.high,
+  );
+  await android?.createNotificationChannel(channel);
+  final granted = await android?.requestNotificationsPermission();
+  if (granted == false) return;
+  await plugin.show(
+    _nid,
+    'NowssB update',
+    'A new version is ready. Open the app to install it.',
+    const NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channel,
+        'App updates',
+        channelDescription: 'When a new NowssB version is ready to install',
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: '@drawable/ic_stat_nowssb',
+      ),
+    ),
+  );
+  await prefs.setInt(_pref, build);
+}
