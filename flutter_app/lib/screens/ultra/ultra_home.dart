@@ -475,7 +475,7 @@ class _MiniMeditation extends StatelessWidget {
                 label: 'Earn',
                 asset: 'assets/player_entry/orb_evening.png',
                 loop: 'assets/player_entry/orb_evening_loop.mp4',
-                mark: NwsbMarks.earn,
+                mark: NwsbMarks.piggy,
                 onTap: onEarn,
               ),
             ],
