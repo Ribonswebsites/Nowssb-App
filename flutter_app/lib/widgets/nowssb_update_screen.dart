@@ -296,8 +296,8 @@ class _Stage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final side = compact ? 20.0 : 24.0;
-    final orbD = (width * 0.335).clamp(96.0, 150.0);
-    final headerTop = topInset + (compact ? 14.0 : 26.0);
+    final orbD = (width * 0.24).clamp(68.0, 92.0);
+    final headerTop = topInset + (compact ? 10.0 : 18.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -315,8 +315,8 @@ class _Stage extends StatelessWidget {
         SizedBox(height: compact ? 14 : 22),
         Expanded(
           child: LayoutBuilder(builder: (context, c) {
-            // Orb band visible above the card.
-            final orbBand = orbD * (compact ? 0.84 : 0.90);
+            // The orbs sit fully above the card. They used to run under it.
+            final orbBand = orbD * 1.18;
             return Stack(
               clipBehavior: Clip.none,
               children: [
@@ -447,41 +447,46 @@ class _OrbRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final phase = t * 2 * math.pi;
     final d = diameter;
-    return ClipRect(
-      child: Stack(
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        width: d * 3.0,
+        height: d * 1.2,
+        child: Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned(
-            left: -d * 0.08,
-            top: d * 0.00 + math.sin(phase) * 2.0,
+            left: 0,
+            top: math.sin(phase) * 1.5,
             child: _Orb(
               asset: 'assets/images/update_orb_coral.png',
               label: 'Sound',
               mark: NwsbMarks.sound,
-              size: d * 0.98,
+              size: d * 0.92,
             ),
           ),
           Positioned(
-            left: d * 0.86,
-            top: d * 0.07 + math.sin(phase + 2.1) * 2.0,
+            left: d * 0.98,
+            top: math.sin(phase + 2.1) * 1.5,
             child: _Orb(
               asset: 'assets/images/update_orb_lavender.png',
-              label: 'Clarity',
+              label: 'Speak',
               mark: NwsbMarks.word,
-              size: d * 1.0,
+              size: d * 0.92,
             ),
           ),
           Positioned(
-            left: d * 1.86,
-            top: d * 0.12 + math.sin(phase + 4.2) * 2.0,
+            left: d * 1.96,
+            top: math.sin(phase + 4.2) * 1.5,
             child: _Orb(
               asset: 'assets/images/update_orb_teal.png',
-              label: 'Speed',
-              mark: NwsbMarks.update,
-              size: d * 1.06,
+              label: 'Meditate',
+              mark: NwsbMarks.thought,
+              size: d * 0.92,
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -510,10 +515,17 @@ class _Orb extends StatelessWidget {
           ),
           Align(
             alignment: const Alignment(0, 0.40),
-            child: Text(
-              label,
-              style: _sans(size * 0.098, color: Colors.white.withValues(alpha: 0.92), weight: FontWeight.w500)
-                  .copyWith(shadows: [Shadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 6)]),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: _sans(size * 0.11, color: Colors.white.withValues(alpha: 0.92), weight: FontWeight.w500)
+                      .copyWith(shadows: [Shadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 6)]),
+                ),
+              ),
             ),
           ),
         ],
@@ -774,16 +786,13 @@ class _CardContent extends StatelessWidget {
                   SizedBox(height: compact ? 14 : 26),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 240),
-                      child: Text(
-                        _subtitle(),
-                        key: ValueKey(_subtitle()),
-                        textAlign: TextAlign.center,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: _sans(compact ? 13 : 14.5, color: _kMuted, weight: FontWeight.w400, height: 1.4),
-                      ),
+                    child: Text(
+                      _subtitle(),
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: _sans(compact ? 13 : 14.5, color: _kMuted, weight: FontWeight.w400, height: 1.4)
+                          .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                     ),
                   ),
                 ],
@@ -1060,7 +1069,12 @@ class _DualDialPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: core,
-        style: _sans(coreR * (core.length > 3 ? 0.50 : 0.64), weight: FontWeight.w300, letterSpacing: 0.2),
+        style: _sans(
+          coreR * (core.length > 3 ? 0.50 : 0.64),
+          color: Colors.white,
+          weight: FontWeight.w500,
+          letterSpacing: 0.2,
+        ).copyWith(shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 6)]),
       ),
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: coreR * 1.8);
