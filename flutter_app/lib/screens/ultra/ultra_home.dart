@@ -29,12 +29,14 @@ import '../practice.dart' show nwsbSlot;
 import '../practice_player.dart';
 import '../store/cart_pages.dart';
 import '../store/product_detail.dart';
+import '../store/request_words.dart';
 import '../store/store_actions.dart';
 import '../subscription.dart';
 import '../word_detail.dart';
 import '../../features/earn/earnings_screen.dart';
 import 'ultra_art.dart';
 import 'ultra_kit.dart';
+import '../../widgets/nwsb_icon.dart';
 import '../../widgets/nowssb_logo.dart';
 import 'ultra_notes.dart';
 import 'ultra_quotes.dart';
@@ -226,6 +228,9 @@ class _UltraHomeState extends State<UltraHome> {
                 _MiniMeditation(
                   when: dayPartFor(DayClock.now()).label,
                   onStart: () => _practise(session, sessionTitle),
+                  onStore: () => _go(3),
+                  onRequest: () => _push(const RequestWordsScreen()),
+                  onEarn: () => _push(const EarningsScreen()),
                 ),
                 USectionHead('Your streak', onSeeAll: () => _push(const UltraStreakPage())),
                 UltraStreakCard(onTap: () => _push(const UltraStreakPage())),
@@ -424,10 +429,19 @@ BoxDecoration _cardBox({bool dark = false}) => BoxDecoration(
     );
 
 class _MiniMeditation extends StatelessWidget {
-  const _MiniMeditation({required this.when, required this.onStart});
+  const _MiniMeditation({
+    required this.when,
+    required this.onStart,
+    required this.onStore,
+    required this.onRequest,
+    required this.onEarn,
+  });
 
   final String when;
   final VoidCallback onStart;
+  final VoidCallback onStore;
+  final VoidCallback onRequest;
+  final VoidCallback onEarn;
 
   @override
   Widget build(BuildContext context) {
@@ -439,12 +453,27 @@ class _MiniMeditation extends StatelessWidget {
         children: [
           Text('Hello', style: uText(34, FontWeight.w300, spacing: -0.8, height: 1)),
           const SizedBox(height: 16),
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _FocusOrb(label: 'Calm', asset: 'assets/player_entry/orb_calm.png'),
-              _FocusOrb(label: 'Clarity', asset: 'assets/player_entry/orb_clarity.png'),
-              _FocusOrb(label: 'Evening', asset: 'assets/player_entry/orb_evening.png'),
+              _FocusOrb(
+                label: 'Store',
+                asset: 'assets/player_entry/orb_calm.png',
+                mark: NwsbMarks.bag,
+                onTap: onStore,
+              ),
+              _FocusOrb(
+                label: 'Request',
+                asset: 'assets/player_entry/orb_clarity.png',
+                mark: NwsbMarks.word,
+                onTap: onRequest,
+              ),
+              _FocusOrb(
+                label: 'Earn',
+                asset: 'assets/player_entry/orb_evening.png',
+                mark: NwsbMarks.earn,
+                onTap: onEarn,
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -456,39 +485,59 @@ class _MiniMeditation extends StatelessWidget {
 }
 
 class _FocusOrb extends StatelessWidget {
-  const _FocusOrb({required this.label, required this.asset});
+  const _FocusOrb({
+    required this.label,
+    required this.asset,
+    required this.mark,
+    required this.onTap,
+  });
 
   final String label;
   final String asset;
+  final String mark;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 78,
-          height: 78,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.16),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        children: [
+          Container(
+            width: 78,
+            height: 78,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.16),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: ClipOval(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    asset,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) =>
+                        const ColoredBox(color: Color(0xFFE8E8EE)),
+                  ),
+                  Center(
+                    child: NwsbIcon(mark, size: 26, color: Colors.white, strokeWidth: 1.7),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: ClipOval(
-            child: Image.asset(
-              asset,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE8E8EE)),
             ),
           ),
-        ),
-        const SizedBox(height: 6),
-        Text(label, style: uText(12, FontWeight.w500, color: const Color(0xFF3A3A42))),
-      ],
+          const SizedBox(height: 6),
+          Text(label, style: uText(12, FontWeight.w500, color: const Color(0xFF3A3A42))),
+        ],
+      ),
     );
   }
 }
