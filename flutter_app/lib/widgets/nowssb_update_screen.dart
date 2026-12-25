@@ -15,14 +15,14 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../app_update.dart';
 
-const Color kUpdateCanvas = Color(0xFF0B0B0C);
-const Color _kInk = Color(0xFFF4F5F7);
-const Color _kMuted = Color(0xFF9A9DA6);
-const Color _kFaint = Color(0xFF6E727C);
-const Color _kCobaltRim = Color(0xFF3D86D6);
-const Color _kCobaltDeep = Color(0xFF143A6B);
-const Color _kPillTop = Color(0xFF1E4E7E);
-const Color _kPillBottom = Color(0xFF1B4A78);
+const Color kUpdateCanvas = Color(0xFFF3F1EC);
+const Color _kInk = Color(0xFF1C1C1C);
+const Color _kMuted = Color(0xFF6E6A64);
+const Color _kFaint = Color(0xFF9A958C);
+const Color _kCobaltRim = Color(0xFFFFFFFF);
+const Color _kCobaltDeep = Color(0xFFE7E2DA);
+const Color _kPillTop = Color(0xFFFFFFFF);
+const Color _kPillBottom = Color(0xFFF6F3EE);
 
 TextStyle _sans(
   double size, {
@@ -184,10 +184,10 @@ class _NowssBUpdateScreenState extends State<NowssBUpdateScreen> with SingleTick
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: kUpdateCanvas,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: PopScope(
         canPop: !_isRequired,
@@ -250,7 +250,7 @@ class _DotGridPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = kUpdateCanvas);
     const step = 13.0;
-    final dot = Paint()..color = Colors.white.withValues(alpha: 0.055);
+    final dot = Paint()..color = Colors.black.withValues(alpha: 0.06);
     for (var y = step / 2; y < size.height; y += step) {
       for (var x = step / 2; x < size.width; x += step) {
         canvas.drawCircle(Offset(x, y), 0.7, dot);
@@ -376,7 +376,7 @@ class _Header extends StatelessWidget {
             children: [
               Text(
                 eyebrow,
-                style: _sans(compact ? 24 : 29, color: const Color(0xFFB9BCC4), weight: FontWeight.w300, height: 1.05),
+                style: _sans(compact ? 24 : 29, color: _kMuted, weight: FontWeight.w300, height: 1.05),
               ),
               const SizedBox(height: 2),
               FittedBox(
@@ -410,10 +410,10 @@ class _Header extends StatelessWidget {
                       height: 36,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.06),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                        color: Colors.black.withValues(alpha: 0.05),
+                        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
                       ),
-                      child: const Icon(Icons.close_rounded, size: 18, color: Color(0xFFE6E8EC)),
+                      child: const Icon(Icons.close_rounded, size: 18, color: _kInk),
                     ),
                   ),
                 ),
@@ -544,10 +544,10 @@ class _GlassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1E5AA8).withValues(alpha: 0.16),
-            blurRadius: 26,
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 28,
             spreadRadius: -8,
-            offset: const Offset(0, -2),
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -560,13 +560,13 @@ class _GlassCard extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(radius),
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xFF070A10),
-                    Color(0xFF060A10),
-                    Color(0xFF06090E),
+                    Colors.white.withValues(alpha: 0.78),
+                    const Color(0xFFF7F4EE).withValues(alpha: 0.86),
+                    Colors.white.withValues(alpha: 0.72),
                   ],
                 ),
               ),
@@ -606,7 +606,7 @@ class _CardRimPainter extends CustomPainter {
     canvas.drawPath(
       ring,
       Paint()
-        ..color = const Color(0xFF1E5AA8).withValues(alpha: alpha)
+        ..color = Colors.white.withValues(alpha: alpha)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
     );
     canvas.restore();
@@ -630,7 +630,7 @@ class _CardRimPainter extends CustomPainter {
         ..shader = ui.Gradient.radial(
           Offset(radius * 0.6, radius * 0.4),
           radius * 2.2,
-          [const Color(0xFF2A6EB8).withValues(alpha: 0.34), const Color(0x002A6EB8)],
+          [Colors.white.withValues(alpha: 0.55), const Color(0x00FFFFFF)],
         ),
     );
     canvas.restore();
@@ -641,7 +641,7 @@ class _CardRimPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.5
-        ..color = const Color(0xFF2A6EB8).withValues(alpha: 0.42)
+        ..color = Colors.white.withValues(alpha: 0.7)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
     );
 
@@ -655,10 +655,10 @@ class _CardRimPainter extends CustomPainter {
           rect.topLeft,
           rect.bottomRight,
           [
-            const Color(0xFF5C9BE0).withValues(alpha: 0.95),
-            const Color(0xFF2A6EB8).withValues(alpha: 0.85),
-            const Color(0xFF1E4F8C).withValues(alpha: 0.75),
-            const Color(0xFF2F6FB0).withValues(alpha: 0.85),
+            Colors.white.withValues(alpha: 0.95),
+            Colors.white.withValues(alpha: 0.7),
+            const Color(0xFFE7E2DA).withValues(alpha: 0.9),
+            Colors.white.withValues(alpha: 0.8),
           ],
           const [0, 0.35, 0.7, 1],
         ),
@@ -926,11 +926,11 @@ class _DualDialPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.10),
+        ..color = Colors.black.withValues(alpha: 0.18),
     );
 
     // Crisp white square ticks at 9 and 3 o'clock, straddling the rim.
-    final tick = Paint()..color = const Color(0xFFF2F2F2);
+    final tick = Paint()..color = const Color(0xFF1C1C1C);
     final ts = r * 0.11;
     for (final dx in [-r, r]) {
       canvas.drawRect(Rect.fromCenter(center: c + Offset(dx, 0), width: ts * 1.25, height: ts), tick);
@@ -943,7 +943,7 @@ class _DualDialPainter extends CustomPainter {
 
     // Dotted orbit ring.
     const dots = 72;
-    final dotPaint = Paint()..color = Colors.white.withValues(alpha: 0.55);
+    final dotPaint = Paint()..color = Colors.black.withValues(alpha: 0.28);
     for (var i = 0; i < dots; i++) {
       final a = i / dots * 2 * math.pi;
       canvas.drawCircle(c + Offset(math.cos(a) * orbitR, math.sin(a) * orbitR), 0.9, dotPaint);
@@ -956,7 +956,7 @@ class _DualDialPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.07),
+        ..color = Colors.black.withValues(alpha: 0.08),
     );
 
     // Dark glass core.
@@ -1026,7 +1026,7 @@ class _DualDialPainter extends CustomPainter {
     final ts = r * 0.11;
     canvas.drawRect(
       Rect.fromCenter(center: c + Offset(orbitR, 0), width: ts * 1.25, height: ts),
-      Paint()..color = const Color(0xFFF2F2F2),
+      Paint()..color = const Color(0xFF1C1C1C),
     );
 
     // Core label.
@@ -1177,11 +1177,11 @@ class _GlassIconButton extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF141A24), Color(0xFF0E131B)],
+              colors: [Color(0xFFFFFFFF), Color(0xFFF4F1EA)],
             ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
           ),
-          child: Icon(icon, size: 23, color: const Color(0xFFE3E5EA)),
+          child: Icon(icon, size: 23, color: _kInk),
         ),
       ),
     );
@@ -1209,7 +1209,7 @@ class _PillButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF2A6EB8).withValues(alpha: busy ? 0.10 : 0.34),
+                color: Colors.black.withValues(alpha: busy ? 0.08 : 0.16),
                 blurRadius: 26,
                 spreadRadius: -4,
                 offset: const Offset(0, 8),
@@ -1226,8 +1226,8 @@ class _PillButton extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: busy
-                        ? [const Color(0xFF1B3D66), const Color(0xFF122A48)]
-                        : const [_kPillTop, Color(0xFF1C4C7B), _kPillBottom],
+                        ? [const Color(0xFF3A3834), const Color(0xFF1C1C1C)]
+                        : const [Color(0xFF2A2A2A), Color(0xFF111111), Color(0xFF1C1C1C)],
                   ),
                 ),
                 child: Center(
@@ -1269,7 +1269,7 @@ class _PillSheenPainter extends CustomPainter {
         ..shader = ui.Gradient.radial(
           Offset(size.width * 0.25, -size.height * 0.2),
           size.width * 0.7,
-          [const Color(0xFF4E8FD0).withValues(alpha: 0.34), const Color(0x004E8FD0)],
+          [Colors.white.withValues(alpha: 0.22), const Color(0x00FFFFFF)],
         ),
     );
     // Deeper lower edge.
@@ -1291,7 +1291,7 @@ class _PillSheenPainter extends CustomPainter {
         ..shader = ui.Gradient.linear(
           rect.topLeft,
           rect.bottomRight,
-          [Colors.white.withValues(alpha: 0.32), const Color(0xFF6FA8E6).withValues(alpha: 0.18)],
+          [Colors.white.withValues(alpha: 0.35), Colors.white.withValues(alpha: 0.08)],
         ),
     );
   }
@@ -1377,9 +1377,9 @@ class _DetailsSheet extends StatelessWidget {
                   key: const ValueKey('update-details-sheet'),
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0A0F18).withValues(alpha: 0.92),
+                    color: Colors.white.withValues(alpha: 0.92),
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: _kCobaltRim.withValues(alpha: 0.45)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -1390,7 +1390,7 @@ class _DetailsSheet extends StatelessWidget {
                           width: 40,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.18),
+                            color: Colors.black.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -1402,7 +1402,7 @@ class _DetailsSheet extends StatelessWidget {
                         notes.isEmpty
                             ? 'This update brings improvements and fixes to make NowssB smoother.'
                             : notes,
-                        style: _sans(14.5, color: const Color(0xFFC9CCD3), weight: FontWeight.w400, height: 1.45),
+                        style: _sans(14.5, color: _kMuted, weight: FontWeight.w400, height: 1.45),
                       ),
                       const SizedBox(height: 18),
                       Text('Update progress', style: _sans(15, color: _kFaint, weight: FontWeight.w500)),
@@ -1454,33 +1454,33 @@ class _StepRow extends StatelessWidget {
         trailing = Container(
           width: 28,
           height: 28,
-          decoration: const BoxDecoration(color: Color(0xFF2A66A8), shape: BoxShape.circle),
+          decoration: const BoxDecoration(color: Color(0xFF1C1C1C), shape: BoxShape.circle),
           child: const Icon(Icons.check_rounded, size: 18, color: Colors.white),
         );
       case _StepState.active:
         trailing = const SizedBox(
           width: 24,
           height: 24,
-          child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFF6FB0F0)),
+          child: CircularProgressIndicator(strokeWidth: 2.2, color: Color(0xFF1C1C1C)),
         );
       case _StepState.paused:
-        trailing = const Icon(Icons.pause_rounded, color: Colors.white70, size: 22);
+        trailing = const Icon(Icons.pause_rounded, color: _kInk, size: 22);
       case _StepState.pending:
         trailing = Container(
           width: 26,
           height: 26,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1.2),
+            border: Border.all(color: Colors.black.withValues(alpha: 0.18), width: 1.2),
           ),
         );
     }
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: const Color(0xFFF7F4EE),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.06)),
       ),
       child: Row(
         children: [

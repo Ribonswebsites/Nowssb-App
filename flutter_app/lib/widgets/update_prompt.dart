@@ -79,7 +79,7 @@ class _UpdateBanner extends StatelessWidget {
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: Material(
-          color: const Color(0xCC000000),
+          color: const Color(0xD9FFFFFF),
           child: InkWell(
             onTap: onTap,
             child: AnimatedBuilder(
@@ -126,13 +126,13 @@ class _UpdateBanner extends StatelessWidget {
                         width: 22,
                         height: 22,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                        child: const NwsbIcon(NwsbMarks.update, size: 12, color: Colors.black, strokeWidth: 1.6),
+                        decoration: const BoxDecoration(color: Color(0xFF1C1C1C), shape: BoxShape.circle),
+                        child: const NwsbIcon(NwsbMarks.update, size: 12, color: Colors.white, strokeWidth: 1.6),
                       ),
                       const SizedBox(width: 8),
                       EditableLabel('update_prompt.UpdateBanner',
                         label,
-                        style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: Color(0xFF1C1C1C), fontSize: 12.5, fontWeight: FontWeight.w700),
                       ),
                     ]),
                   ),
