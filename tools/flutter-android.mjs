@@ -451,7 +451,7 @@ writeFileSync(join(drawableDir, 'ic_stat_nowssb.xml'),
   '    android:width="24dp" android:height="24dp"\n' +
   '    android:viewportWidth="24" android:viewportHeight="24">\n' +
   '    <path android:fillColor="#FFFFFFFF"\n' +
-  '        android:pathData="M12,22a2,2 0,0 0,2 -2h-4a2,2 0,0 0,2 2zM18,16v-5a6,6 0,0 0,-5 -5.91V4a1,1 0,0 0,-2 0v1.09A6,6 0,0 0,6 11v5l-2,2v1h16v-1z"/>\n' +
+  '        android:pathData="M5,3h4.2l5.6,10.2V3H19v18h-4.2L9.2,10.8V21H5z"/>\n' +
   '</vector>\n');
 
 const xmlDir = join(android, 'app', 'src', 'main', 'res', 'xml');
@@ -546,6 +546,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -588,7 +589,9 @@ class UpdateDownloadService : Service() {
         fun build(context: Context, text: String, percent: Int, ongoing: Boolean = true): Notification {
             channel(context)
             val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(if (ongoing) android.R.drawable.stat_sys_download else android.R.drawable.stat_sys_download_done)
+                .setSmallIcon(R.drawable.ic_stat_nowssb)
+                .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
+                .setColor(0xFF111111.toInt())
                 .setContentTitle("NowssB update")
                 .setContentText(text)
                 .setOnlyAlertOnce(true)

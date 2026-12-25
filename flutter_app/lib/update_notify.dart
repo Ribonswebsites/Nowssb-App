@@ -85,6 +85,8 @@ Future<void> notifyUpdateAvailable(int build) async {
         importance: Importance.high,
         priority: Priority.high,
         icon: '@drawable/ic_stat_nowssb',
+        largeIcon: DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
+        color: Color(0xFF111111),
       ),
     ),
   );
