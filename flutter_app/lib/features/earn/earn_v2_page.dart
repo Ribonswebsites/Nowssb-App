@@ -21,6 +21,7 @@ import 'package:flutter/services.dart';
 import '../../data/earn_wallet.dart';
 import '../../data/firebase.dart';
 import '../../screens/nwsb_sign_in_sheet.dart';
+import '../../widgets/nwsb_icon.dart';
 import '../account/payout_details_page.dart';
 import '../economy/economy_api.dart';
 import '../economy/money.dart';
@@ -359,7 +360,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
       _BentoMetricSpec(
         key: const ValueKey('earn-card-sales'),
         group: 'sales',
-        icon: Icons.auto_awesome_outlined,
+        orb: 'assets/player_entry/orb_calm.png',
+        mark: NwsbMarks.word,
         badge: ratePct > 0 ? '$ratePct% rate' : '$sold sold',
         title: 'Word Sales\nRates',
         onTap: () => _push(const EarnSalesDetailPage()),
@@ -367,7 +369,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
       _BentoMetricSpec(
         key: const ValueKey('earn-card-target'),
         group: 'promotion',
-        icon: Icons.favorite_border_rounded,
+        orb: 'assets/player_entry/orb_clarity.png',
+        mark: NwsbMarks.crown,
         badge: '$sold/$target',
         title: 'Target &\nRank',
         onTap: () => _push(const EarnTargetsDetailPage()),
@@ -375,7 +378,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
       _BentoMetricSpec(
         key: const ValueKey('earn-card-referral'),
         group: 'referrals',
-        icon: Icons.trending_up_rounded,
+        orb: 'assets/player_entry/orb_evening.png',
+        mark: NwsbMarks.people,
         badge: w.code.isNotEmpty ? w.code : 'Share',
         title: 'Referral\nLink',
         onTap: () => _push(const EarnReferralDetailPage()),
@@ -383,7 +387,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
       _BentoMetricSpec(
         key: const ValueKey('earn-card-payout'),
         group: 'referrals',
-        icon: Icons.shield_outlined,
+        orb: 'assets/images/earn_orb_amber.jpg',
+        mark: NwsbMarks.piggy,
         badge: w.payoutRail.isNotEmpty
             ? FxBook.instance.formatCents(w.cash)
             : 'Setup',
@@ -493,7 +498,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                 spec: _BentoMetricSpec(
                   key: const ValueKey('earn-rec-lifetime'),
                   group: 'sales',
-                  icon: Icons.trending_up_rounded,
+                  orb: 'assets/player_entry/orb_calm.png',
+                  mark: NwsbMarks.trending,
                   badge: '${w.unitsSold} units',
                   title: 'Lifetime\n${FxBook.instance.formatCents(w.lifetimeCents)}',
                   onTap: () => _push(const EarnSalesDetailPage()),
@@ -506,7 +512,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                 spec: _BentoMetricSpec(
                   key: const ValueKey('earn-rec-available'),
                   group: 'payout',
-                  icon: Icons.account_balance_wallet_outlined,
+                  orb: 'assets/images/earn_orb_amber.jpg',
+                  mark: NwsbMarks.piggy,
                   badge: w.holds > 0 ? '${w.holds} held' : 'Ready',
                   title: 'Available\n${FxBook.instance.formatCents(w.cash)}',
                   onTap: _openPayoutDetail,
@@ -519,8 +526,9 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: _kCard,
+            color: Colors.white.withValues(alpha: 0.62),
             borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.8)),
           ),
           child: user != null
               ? EarnHistory(uid: user.uid, filter: _recordsFilter)
@@ -657,60 +665,89 @@ class _FilterAndCloseRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Material(
-            color: _kWhite,
+          child: ClipRRect(
             borderRadius: BorderRadius.circular(26),
-            child: InkWell(
-              key: const ValueKey('earn-v2-filter-pill'),
-              borderRadius: BorderRadius.circular(26),
-              onTap: onFilterTap,
-              child: Container(
-                height: 50,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.folder_outlined,
-                      size: 19,
-                      color: _kInkSoft,
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Material(
+                color: Colors.white.withValues(alpha: 0.62),
+                borderRadius: BorderRadius.circular(26),
+                child: InkWell(
+                  key: const ValueKey('earn-v2-filter-pill'),
+                  borderRadius: BorderRadius.circular(26),
+                  onTap: onFilterTap,
+                  child: Container(
+                    height: 50,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                          color: _kInk,
-                          letterSpacing: -0.2,
+                    child: Row(
+                      children: [
+                        ClipOval(
+                          child: SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.asset(
+                                  'assets/player_entry/orb_calm.png',
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE8E8EE)),
+                                ),
+                                const Center(
+                                  child: NwsbIcon(NwsbMarks.features, size: 14, color: Colors.white, strokeWidth: 1.6),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color: _kInk,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 3),
-        Material(
-          color: _kWhite,
-          shape: const CircleBorder(),
-          child: InkWell(
-            key: const ValueKey('earn-v2-close-btn'),
-            customBorder: const CircleBorder(),
-            onTap: onCloseTap,
-            child: const SizedBox(
-              width: 50,
-              height: 50,
-              child: Center(
-                child: Icon(
-                  Icons.close_rounded,
-                  size: 19,
-                  color: _kInkSoft,
+        const SizedBox(width: 8),
+        ClipOval(
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Material(
+              color: Colors.white.withValues(alpha: 0.62),
+              shape: const CircleBorder(),
+              child: InkWell(
+                key: const ValueKey('earn-v2-close-btn'),
+                customBorder: const CircleBorder(),
+                onTap: onCloseTap,
+                child: const SizedBox(
+                  width: 50,
+                  height: 50,
+                  child: Center(
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 19,
+                      color: _kInkSoft,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -725,7 +762,8 @@ class _BentoMetricSpec {
   const _BentoMetricSpec({
     required this.key,
     required this.group,
-    required this.icon,
+    required this.orb,
+    required this.mark,
     required this.badge,
     required this.title,
     required this.onTap,
@@ -733,7 +771,8 @@ class _BentoMetricSpec {
 
   final Key key;
   final String group;
-  final IconData icon;
+  final String orb;
+  final String mark;
   final String badge;
   final String title;
   final VoidCallback onTap;
@@ -746,85 +785,107 @@ class _BentoMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: _kCard,
+    return ClipRRect(
       borderRadius: BorderRadius.circular(32),
-      child: InkWell(
-        key: spec.key,
-        borderRadius: BorderRadius.circular(32),
-        onTap: spec.onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 234),
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.58),
+          child: InkWell(
+            key: spec.key,
+            onTap: spec.onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 234),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: const BoxDecoration(
-                      color: _kWhite,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Icon(
-                        spec.icon,
-                        size: 19,
-                        color: _kInkSoft,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 6,
-                        ),
+                  Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3F3F3),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: const Color(0xFFE9E9E9),
-                            width: 0.85,
-                          ),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.16),
+                              blurRadius: 12,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
                         ),
-                        child: Text(
-                          spec.badge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w300,
-                            color: Color(0xFF888888),
-                            letterSpacing: -0.1,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                        child: ClipOval(
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.asset(
+                                spec.orb,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE8E8EE)),
+                              ),
+                              Center(
+                                child: NwsbIcon(spec.mark, size: 20, color: Colors.white, strokeWidth: 1.6),
+                              ),
+                            ],
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.55),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.85),
+                                width: 0.85,
+                              ),
+                            ),
+                            child: Text(
+                              spec.badge,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w300,
+                                color: Color(0xFF888888),
+                                letterSpacing: -0.1,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 66),
+                  Text(
+                    spec.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w300,
+                      height: 1.18,
+                      letterSpacing: -0.5,
+                      color: Color(0xFF2B2B2B),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 66),
-              Text(
-                spec.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w300,
-                  height: 1.18,
-                  letterSpacing: -0.5,
-                  color: Color(0xFF2B2B2B),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -1273,40 +1334,47 @@ class _SoftActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(
-        color: _kCard,
-        borderRadius: BorderRadius.circular(28),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16.5,
-              fontWeight: FontWeight.w500,
-              letterSpacing: -0.3,
-              color: _kInkSoft,
-            ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.58),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
           ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: _kPillText,
-              height: 1.35,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: -0.3,
+                  color: _kInkSoft,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: _kPillText,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: actions,
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: actions,
-          ),
-        ],
+        ),
       ),
     );
   }
