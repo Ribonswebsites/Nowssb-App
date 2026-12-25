@@ -1306,6 +1306,17 @@ class _PillSheenPainter extends CustomPainter {
 
 enum _StepState { pending, active, done, paused }
 
+class _SheetOrb extends StatelessWidget {
+  const _SheetOrb(this.asset);
+  final String asset;
+  @override
+  Widget build(BuildContext context) {
+    return ClipOval(
+      child: Image.asset(asset, width: 54, height: 54, fit: BoxFit.cover),
+    );
+  }
+}
+
 class _DetailsSheet extends StatelessWidget {
   const _DetailsSheet({required this.source, required this.requiredUpdate});
 
@@ -1394,6 +1405,17 @@ class _DetailsSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _SheetOrb('assets/player_entry/orb_calm.png'),
+                          SizedBox(width: 14),
+                          _SheetOrb('assets/player_entry/orb_clarity.png'),
+                          SizedBox(width: 14),
+                          _SheetOrb('assets/player_entry/orb_evening.png'),
+                        ],
                       ),
                       const SizedBox(height: 16),
                       Text("What's new", style: _sans(22, weight: FontWeight.w600)),

@@ -258,7 +258,7 @@ class MiniPlayerWordListOverlay extends StatelessWidget {
           Positioned(
             left: 20,
             right: 20,
-            bottom: 88 + bottomInset,
+            bottom: 118 + bottomInset,
             child: Align(
               alignment: Alignment.bottomCenter,
               child: ConstrainedBox(

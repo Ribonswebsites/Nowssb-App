@@ -12,8 +12,6 @@ import '../data/playback_session.dart';
 import '../data/word_art.dart';
 import 'app_thinking_loader.dart';
 import '../admin/template/editable.dart';
-import '../data/word_posters.dart';
-import 'word_poster_art.dart';
 
 class MiniPlayerPill extends StatelessWidget {
   const MiniPlayerPill({
@@ -43,15 +41,6 @@ class MiniPlayerPill extends StatelessWidget {
         final session = PlaybackSession.instance;
         if (!session.showPill) return const SizedBox.shrink();
         final playingWord = session.word?.word;
-        // The mini player shows the playing word's poster (Ribon, Dec 18).
-        // The bundled poster files were removed in the asset shrink and
-        // wordPosterPath fell back to the Store bag image; draw the word's
-        // poster live in Ribon's black stacked-letter styling instead.
-        // The mini player thumbnail shows the playing word in the Store
-        // word-card artwork style (atmospheric photo + glass pocket).
-        final art = playingWord == null
-            ? session.artwork
-            : '$kLivePosterPrefix${posterTextFor(playingWord)}';
         final title = playingWord ?? session.title;
         return Material(
           color: Colors.transparent,
@@ -77,52 +66,28 @@ class MiniPlayerPill extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        SizedBox(
-                          width: 46,
-                          height: 46,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: isLivePoster(art)
-                                    ? WordPosterArt(word: livePosterWord(art))
-                                    : art.isEmpty
-                                        ? const ColoredBox(
-                                            color: Color(0xFF222228))
-                                        : art.startsWith('http')
-                                            ? EditableImage.network(
-                                                art,
-                                                fit: BoxFit.cover,
-                                                word: playingWord,
-                                                errorBuilder: (_, __, ___) =>
-                                                    const ColoredBox(
-                                                  color: Color(0xFF222228),
-                                                ),
-                                                slot:
-                                                    'mini_player_pill.MiniPlayerPill',
-                                              )
-                                            : EditableImage.asset(
-                                                art,
-                                                fit: BoxFit.cover,
-                                                word: playingWord,
-                                                errorBuilder: (_, __, ___) =>
-                                                    const ColoredBox(
-                                                  color: Color(0xFF222228),
-                                                ),
-                                                slot:
-                                                    'mini_player_pill.MiniPlayerPill',
-                                              ),
-                              ),
-                            ],
+                        ClipOval(
+                          child: Image.asset(
+                            const [
+                              'assets/player_entry/orb_calm.png',
+                              'assets/player_entry/orb_clarity.png',
+                              'assets/player_entry/orb_evening.png',
+                              'assets/images/update_orb_coral.png',
+                              'assets/images/update_orb_lavender.png',
+                              'assets/images/update_orb_teal.png',
+                            ][title.hashCode.abs() % 6],
+                            width: 46,
+                            height: 46,
+                            fit: BoxFit.cover,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 12),
                         Container(
                           width: 1,
-                          height: 24,
-                          color: const Color(0x55FFFFFF),
+                          height: 22,
+                          color: const Color(0x33FFFFFF),
                         ),
+                        const SizedBox(width: 12),
                         if (showLoader) ...[
                           const SizedBox(width: 8),
                           const AppThinkingLoader(

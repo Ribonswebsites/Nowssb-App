@@ -114,8 +114,8 @@ class NavClearance extends InheritedWidget {
   /// Nav bar: 14 from the bottom + 58 tall, plus 12 breathing room.
   static const double navOnly = 14 + 58 + 12;
 
-  /// Nav bar plus the Normal/NowssB pill or mini-player row (bottom 88, ~40 tall).
-  static const double navAndPill = 88 + 40 + 8;
+  /// Nav bar plus the mini-player row, lifted clear of the glass nav.
+  static const double navAndPill = 118 + 72 + 16;
 
   static double of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NavClearance>()?.height ?? 0;
@@ -583,7 +583,7 @@ class _NavShellState extends State<NavShell> {
               Positioned(
                 left: 20,
                 right: 20,
-                bottom: 88,
+                bottom: 118,
                 child: SafeArea(
                   top: false,
                   child: Row(
