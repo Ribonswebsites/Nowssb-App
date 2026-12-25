@@ -1844,9 +1844,9 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
               filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: const Color(0xE60A0A0F),
+                  color: Colors.white.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: GlassWrap.line),
+                  border: Border.all(color: Colors.white),
                 ),
                 child: child,
               ),
@@ -2040,7 +2040,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
             style: _dm(
                 size: 11.5,
                 weight: FontWeight.w800,
-                color: Colors.white,
+                color: const Color(0xFF6E6A64),
                 spacing: 1.6),
           ),
         ),
@@ -2052,7 +2052,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
             style: _dm(
                 size: 12,
                 weight: FontWeight.w500,
-                color: const Color(0x8CFFFFFF)),
+                color: const Color(0xFF9A958C)),
           )
         else
           Semantics(
@@ -2067,7 +2067,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
                   'Back to today',
                   maxLines: 1,
                   style: _dm(
-                      size: 12.5, weight: FontWeight.w700, color: Colors.white),
+                      size: 12.5, weight: FontWeight.w700, color: const Color(0xFF1C1C1C)),
                 ),
               ),
             ),
@@ -2088,6 +2088,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
           weight: FontWeight.w600,
           height: 1.32,
           spacing: -0.2,
+          color: const Color(0xFF1C1C1C),
         ),
       ),
     );
@@ -2500,9 +2501,9 @@ class _PopPill extends StatelessWidget {
           height: 50,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: white ? Colors.white : const Color(0x14FFFFFF),
+            color: white ? const Color(0xFF1C1C1C) : const Color(0xFFF7F4EE),
             borderRadius: BorderRadius.circular(25),
-            border: white ? null : Border.all(color: const Color(0x29FFFFFF)),
+            border: white ? null : Border.all(color: const Color(0x221C1C1C)),
           ),
           child: Text(
             label,
@@ -2511,7 +2512,7 @@ class _PopPill extends StatelessWidget {
             style: _dm(
               size: 15,
               weight: white ? FontWeight.w800 : FontWeight.w600,
-              color: white ? const Color(0xFF07070C) : Colors.white,
+              color: white ? Colors.white : const Color(0xFF1C1C1C),
             ),
           ),
         ),

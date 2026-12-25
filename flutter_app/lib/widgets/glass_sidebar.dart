@@ -35,18 +35,18 @@ import 'app_destinations.dart';
 
 /// Colours measured off the reel's frames.
 abstract final class GS {
-  static const green = Color(0xFF22C55E);
-  static const greenDeep = Color(0xFF16A34A);
-  static const glassLight = Color(0xFF747477);
-  static const glassDark = Color(0xFF19191C);
-  static const ink = Color(0xFFFFFFFF);
-  static const ink2 = Color(0xE6FFFFFF);
-  static const muted = Color(0xA6FFFFFF);
-  static const faint = Color(0x73FFFFFF);
-  static const line = Color(0x26FFFFFF);
-  static const field = Color(0x1FFFFFFF);
-  static const press = Color(0x24FFFFFF);
-  static const tip = Color(0xFF2B2B2F);
+  static const green = Color(0xFF1C1C1C);
+  static const greenDeep = Color(0xFF111111);
+  static const glassLight = Color(0xFFFFFFFF);
+  static const glassDark = Color(0xFFF4F1EA);
+  static const ink = Color(0xFF1C1C1C);
+  static const ink2 = Color(0xFF3A3834);
+  static const muted = Color(0xFF6E6A64);
+  static const faint = Color(0xFF9A958C);
+  static const line = Color(0x1A1C1C1C);
+  static const field = Color(0x141C1C1C);
+  static const press = Color(0x141C1C1C);
+  static const tip = Color(0xFF1C1C1C);
   static const knobInk = Color(0xFF1B1B1F);
   static const radius = 28.0;
   static const railPanel = 64.0;
@@ -827,30 +827,13 @@ class _Glass extends StatelessWidget {
           curve: Curves.easeOut,
           decoration: BoxDecoration(
             color: (night ? GS.glassDark : GS.glassLight)
-                .withValues(alpha: night ? 0.9 : 0.86),
+                .withValues(alpha: night ? 0.9 : 0.74),
             borderRadius: r,
-            border: Border.all(
-                color: Colors.white.withValues(alpha: night ? 0.10 : 0.22)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.92)),
           ),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // The reel's soft green glow in the middle of the glass.
-              IgnorePointer(
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 320),
-                  opacity: night ? 0.55 : 0.8,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: Alignment(0.0, 0.12),
-                        radius: 0.8,
-                        colors: [Color(0xB322C55E), Color(0x0022C55E)],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
               child,
             ],
           ),
@@ -885,9 +868,9 @@ class GlassBlackWrap extends StatelessWidget {
         key: const ValueKey('glass-black-wrap'),
         padding: padding,
         decoration: BoxDecoration(
-          color: const Color(0xFF000000),
+          color: const Color(0xB3FFFFFF),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0x24FFFFFF)),
+          border: Border.all(color: Colors.white),
           boxShadow: const [
             BoxShadow(color: Color(0x59000000), blurRadius: 18, offset: Offset(0, 6)),
           ],
@@ -1172,7 +1155,6 @@ class _MenuTabs extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: GS.green,
                 borderRadius: BorderRadius.horizontal(right: Radius.circular(3)),
-                boxShadow: [BoxShadow(color: Color(0x8822C55E), blurRadius: 8)],
               ),
             ),
           ),
@@ -1242,7 +1224,7 @@ class _Pill extends StatelessWidget {
         child: Text(text,
             maxLines: 1,
             style: GS.t(10.5, FontWeight.w700,
-                color: green ? const Color(0xFF07210F) : GS.ink2,
+                color: green ? Colors.white : GS.ink2,
                 spacing: green ? 0.6 : 0.1)),
       );
 }
@@ -1257,7 +1239,7 @@ class _Dot extends StatelessWidget {
         decoration: const BoxDecoration(
           color: GS.green,
           shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: Color(0xAA22C55E), blurRadius: 6)],
+          boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 6)],
         ),
       );
 }
@@ -1357,7 +1339,7 @@ class _Switch extends StatelessWidget {
         height: 27,
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
-          color: on ? GS.green : Colors.white.withValues(alpha: 0.28),
+          color: on ? GS.green : const Color(0xFFE4E0D8),
           borderRadius: BorderRadius.circular(14),
         ),
         alignment: on ? Alignment.centerRight : Alignment.centerLeft,
@@ -1471,15 +1453,14 @@ class _MiniPlayer extends StatelessWidget {
                       width: 40,
                       height: 40,
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        color: Color(0xFF1C1C1C),
                         shape: BoxShape.circle,
-                        boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 2))],
                       ),
                       child: IconlyIcon(
                           s.active && s.playing
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,
-                          color: GS.knobInk,
+                          color: Colors.white,
                           size: 22),
                     ),
                   ),
@@ -1535,8 +1516,8 @@ class _Volume extends StatelessWidget {
         data: SliderThemeData(
           trackHeight: 3.5,
           activeTrackColor: GS.green,
-          inactiveTrackColor: Colors.white.withValues(alpha: 0.25),
-          thumbColor: Colors.white,
+          inactiveTrackColor: Colors.black.withValues(alpha: 0.12),
+          thumbColor: const Color(0xFF1C1C1C),
           overlayColor: GS.green.withValues(alpha: 0.18),
           thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8, elevation: 2),
           overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
@@ -1622,7 +1603,6 @@ class _RailTab extends StatelessWidget {
                   decoration: const BoxDecoration(
                     color: GS.green,
                     borderRadius: BorderRadius.horizontal(right: Radius.circular(3)),
-                    boxShadow: [BoxShadow(color: Color(0x8822C55E), blurRadius: 8)],
                   ),
                 ),
               ),
