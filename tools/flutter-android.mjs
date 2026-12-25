@@ -445,14 +445,12 @@ writeFileSync(manifest, m);
 
 const drawableDir = join(android, 'app', 'src', 'main', 'res', 'drawable');
 mkdirSync(drawableDir, { recursive: true });
-writeFileSync(join(drawableDir, 'ic_stat_nowssb.xml'),
-  '<?xml version="1.0" encoding="utf-8"?>\n' +
-  '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n' +
-  '    android:width="24dp" android:height="24dp"\n' +
-  '    android:viewportWidth="24" android:viewportHeight="24">\n' +
-  '    <path android:fillColor="#FFFFFFFF"\n' +
-  '        android:pathData="M5,3h4.2l5.6,10.2V3H19v18h-4.2L9.2,10.8V21H5z"/>\n' +
-  '</vector>\n');
+// White silhouette of the NowssB mark. Android tints a notification small
+// icon, so this has to be a single-colour shape, not the bell it used to be.
+copyFileSync(
+  join(root, 'flutter_app', 'android-config', 'ic_stat_nowssb.png'),
+  join(drawableDir, 'ic_stat_nowssb.png'),
+);
 
 const xmlDir = join(android, 'app', 'src', 'main', 'res', 'xml');
 mkdirSync(xmlDir, { recursive: true });
