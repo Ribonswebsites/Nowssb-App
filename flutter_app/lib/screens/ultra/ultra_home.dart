@@ -261,7 +261,7 @@ class _UltraHomeState extends State<UltraHome> {
                               child: UFeatureCard(
                                 image: featuredPics[i],
                                 word: w.word,
-                                mark: i.isOdd ? NwsbMarks.word : null,
+                                mark: i.isEven ? NwsbMarks.word : null,
                                 title: w.word,
                                 subtitle: w.meaning,
                                 stats: [
@@ -303,6 +303,7 @@ class _UltraHomeState extends State<UltraHome> {
                         return UFeatureCard(
                           image: trendPic,
                           word: e.word,
+                          mark: NwsbMarks.word,
                           title: e.word,
                           subtitle: [
                             if (origin.country.isNotEmpty) origin.country,
@@ -353,7 +354,7 @@ class _UltraHomeState extends State<UltraHome> {
                           label: label,
                           sub: sub,
                           art: collectionPics[i],
-                          orb: i.isOdd,
+                          orb: i.isEven,
                           mark: const [
                             NwsbMarks.word,
                             NwsbMarks.meaning,
@@ -386,7 +387,7 @@ class _UltraHomeState extends State<UltraHome> {
                       itemBuilder: (_, i) => _ShelfCard(
                         entry: shelf[i],
                         art: shelfPics[i],
-                        orb: i.isOdd,
+                        orb: i.isEven,
                         onOpen: () => _openStoreWord(shelf[i], shelfPics[i]),
                         onCart: () => _push(const CartPage()),
                       ),
@@ -873,9 +874,15 @@ class _CollectionTile extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: orb
-                      ? ColoredBox(
-                          color: const Color(0xFFF4F1EC),
-                          child: Center(child: MarkOrb(mark: mark, seed: label, size: 72)),
+                      ? Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                              MarkOrb.orbs[label.hashCode.abs() % MarkOrb.orbs.length],
+                              fit: BoxFit.cover,
+                            ),
+                            Center(child: NwsbIcon(mark, size: 34, color: Colors.white)),
+                          ],
                         )
                       : SizedBox(width: 124, child: UImage(art)),
                 ),
@@ -945,16 +952,19 @@ class _RoutineCard extends StatelessWidget {
                         Container(
                           width: 30,
                           height: 30,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: i < days.length && days[i].done ? U.chipInk : U.chip,
-                            border: i < days.length && days[i].isToday
-                                ? Border.all(color: U.chipInk, width: 1.5)
-                                : null,
+                          alignment: Alignment.center,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              MarkOrb(
+                                mark: i.isEven ? NwsbMarks.word : NwsbMarks.sound,
+                                seed: 'streak-$i',
+                                size: 30,
+                              ),
+                              if (i < days.length && days[i].done)
+                                const Icon(Icons.check_rounded, size: 15, color: Colors.white),
+                            ],
                           ),
-                          child: i < days.length && days[i].done
-                              ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
-                              : null,
                         ),
                         const SizedBox(height: 4),
                         Text(names[i], style: uText(11, FontWeight.w600, color: U.muted)),
@@ -1023,11 +1033,17 @@ class _ShelfCard extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: orb
-                    ? ColoredBox(
-                        color: const Color(0xFFF4F1EC),
-                        child: Center(
-                          child: MarkOrb(mark: NwsbMarks.word, seed: entry.word, size: 84),
-                        ),
+                    ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(
+                            MarkOrb.orbs[entry.word.hashCode.abs() % MarkOrb.orbs.length],
+                            fit: BoxFit.cover,
+                          ),
+                          Center(
+                            child: NwsbIcon(NwsbMarks.word, size: 40, color: Colors.white),
+                          ),
+                        ],
                       )
                     : SizedBox(width: 156, child: UImage(art)),
               ),
