@@ -666,7 +666,7 @@ class _TopRow extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: NowssBLogo(height: 26, color: Color(0xFF1A1A1A)),
+              child: NowssBLogo(height: 44, color: Color(0xFF1A1A1A)),
             ),
           ),
         ),

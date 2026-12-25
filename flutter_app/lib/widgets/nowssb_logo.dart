@@ -611,21 +611,16 @@ class NowssBLogoPainter extends CustomPainter {
     final double open = pose.eyeOpen.clamp(0.0, 1.0);
     final double es = pose.eyeScale;
 
-    // Subtle 3D foreshortening when glancing left or right.
-    final gazeNorm = (gx / 3.2).clamp(-1.0, 1.0);
-    final leftWScale = 1.0 - 0.14 * math.max(0.0, -gazeNorm) + 0.05 * math.max(0.0, gazeNorm);
-    final rightWScale = 1.0 - 0.14 * math.max(0.0, gazeNorm) + 0.05 * math.max(0.0, -gazeNorm);
-
+    // Both eyes stay round. A narrowed eye on the glance read as a mean face.
     if (open > 0.22) {
-      // Open / blinking rounded oval eyes.
+      // Open / blinking round eyes — the headphone face, not a squint.
       final hFactor = ((open - 0.22) / 0.78).clamp(0.0, 1.0);
-      final eyeH = (1.1 + 3.6 * hFactor) * es;
-      final baseW = 3.15 * es;
+      final eyeH = (2.6 + 1.6 * hFactor) * es;
+      final baseW = 3.7 * es;
 
       for (final side in const [-1, 1]) {
-        final wScale = side < 0 ? leftWScale : rightWScale;
         final ex = side * baseHalfSpan + gx;
-        final ew = baseW * wScale;
+        final ew = baseW;
         final rrect = RRect.fromRectAndRadius(
           Rect.fromCenter(
             center: Offset(ex, baseEyeY),
