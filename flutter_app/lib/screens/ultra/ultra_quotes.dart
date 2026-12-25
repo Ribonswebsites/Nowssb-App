@@ -89,8 +89,9 @@ void _openSearchPage(BuildContext context, {String initialFilter = 'All'}) {
 /// backdrop from Slide 1, complete with the warm sunset floor glow and soft
 /// elliptical shadow beneath the floating glass pill.
 class _SunsetCardBackdrop extends StatelessWidget {
-  const _SunsetCardBackdrop({this.showFloorGlow = true});
+  const _SunsetCardBackdrop({this.showFloorGlow = true, this.moving = false});
   final bool showFloorGlow;
+  final bool moving;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -137,21 +138,23 @@ class _SunsetCardBackdrop extends StatelessWidget {
           if (showFloorGlow)
             Positioned.fill(
               child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(0.0, 0.98),
-                      radius: 0.78,
-                      stops: const [0.0, 0.36, 0.70, 1.0],
-                      colors: [
-                        const Color(0xFFFF7A2E).withValues(alpha: 0.92),
-                        const Color(0xFFEB571C).withValues(alpha: 0.52),
-                        const Color(0xFF8C351B).withValues(alpha: 0.16),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
+                child: moving
+                    ? const _MovingFloorGlow()
+                    : const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            center: Alignment(0.0, 0.98),
+                            radius: 0.78,
+                            stops: [0.0, 0.36, 0.70, 1.0],
+                            colors: [
+                              Color(0xEBFF7A2E),
+                              Color(0x85EB571C),
+                              Color(0x298C351B),
+                              Color(0x00000000),
+                            ],
+                          ),
+                        ),
+                      ),
               ),
             ),
           // Soft dark smoked-glass inner edge vignette
@@ -212,23 +215,150 @@ class _ReadingLightBackdrop extends StatelessWidget {
       );
 }
 
+/// The coral floor slowly drifts and breathes. Same colours, just alive.
+class _MovingFloorGlow extends StatefulWidget {
+  const _MovingFloorGlow();
+
+  @override
+  State<_MovingFloorGlow> createState() => _MovingFloorGlowState();
+}
+
+class _MovingFloorGlowState extends State<_MovingFloorGlow> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 9))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = _c.value * math.pi * 2;
+        final x = math.sin(t) * 0.42;
+        final y = 0.86 + math.cos(t * 0.7) * 0.08;
+        final breathe = 0.5 + 0.5 * math.sin(t);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(x, y),
+              radius: 0.62 + 0.22 * breathe,
+              stops: const [0.0, 0.34, 0.68, 1.0],
+              colors: [
+                Color.lerp(const Color(0xFFFF6A1F), const Color(0xFFFFB067), breathe)!.withValues(alpha: 0.90),
+                const Color(0xFFEB571C).withValues(alpha: 0.42 + 0.16 * breathe),
+                const Color(0xFF8C351B).withValues(alpha: 0.10 + 0.10 * breathe),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Three slow orbs sitting in the lower glow so the card reads as liquid glass.
+class _QuoteCardOrbs extends StatefulWidget {
+  const _QuoteCardOrbs();
+
+  @override
+  State<_QuoteCardOrbs> createState() => _QuoteCardOrbsState();
+}
+
+class _QuoteCardOrbsState extends State<_QuoteCardOrbs> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = _c.value * math.pi * 2;
+        Widget orb(String asset, double size, double x, double y, double opacity) {
+          return Positioned(
+            left: x,
+            bottom: y,
+            child: Opacity(
+              opacity: opacity,
+              child: Image.asset(asset, width: size, height: size, fit: BoxFit.cover),
+            ),
+          );
+        }
+
+        return Stack(
+          children: [
+            orb('assets/images/update_orb_coral.png', 128, -36 + math.sin(t) * 16, -28 + math.cos(t) * 10, 0.78),
+            orb('assets/player_entry/orb_evening.png', 96, 118 + math.cos(t * 0.8) * 18, 8 + math.sin(t * 0.8) * 12, 0.55),
+            orb('assets/images/update_orb_lavender.png', 110, 230 + math.sin(t * 1.1) * 14, -36 + math.cos(t * 0.6) * 10, 0.62),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// Ultra-fine multi-row micro-dot acoustic waveform matching Slide 1.
-class _MicroDotWave extends StatelessWidget {
-  const _MicroDotWave({this.width = 236, this.height = 42, this.seed = 3});
+class _MicroDotWave extends StatefulWidget {
+  const _MicroDotWave({this.width = 236, this.height = 42, this.seed = 3, this.moving = false});
   final double width;
   final double height;
   final int seed;
+  final bool moving;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-        size: Size(width, height),
-        painter: _MicroDotWavePainter(seed),
+  State<_MicroDotWave> createState() => _MicroDotWaveState();
+}
+
+class _MicroDotWaveState extends State<_MicroDotWave> with SingleTickerProviderStateMixin {
+  AnimationController? _c;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.moving) {
+      _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2800))..repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    if (c == null) {
+      return CustomPaint(
+        size: Size(widget.width, widget.height),
+        painter: _MicroDotWavePainter(widget.seed, 0),
       );
+    }
+    return AnimatedBuilder(
+      animation: c,
+      builder: (context, _) => CustomPaint(
+        size: Size(widget.width, widget.height),
+        painter: _MicroDotWavePainter(widget.seed, c.value),
+      ),
+    );
+  }
 }
 
 class _MicroDotWavePainter extends CustomPainter {
-  _MicroDotWavePainter(this.seed);
+  _MicroDotWavePainter(this.seed, this.phase);
   final int seed;
+  final double phase;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -238,14 +368,15 @@ class _MicroDotWavePainter extends CustomPainter {
     final dy = size.height / (rows - 1);
     const mid = (rows - 1) / 2;
     final p = Paint();
+    final shift = phase * math.pi * 2;
 
     for (var c = 0; c < cols; c++) {
       final t = c / (cols - 1);
       final edgeFade = math.sin(t * math.pi).clamp(0.18, 1.0);
       final wave = (0.28 +
               0.72 *
-                  (0.5 + 0.5 * math.sin(t * math.pi * 4.0 + seed * 0.9)) *
-                  (0.38 + 0.62 * math.sin(t * math.pi * 11.5 + seed * 1.7).abs())) *
+                  (0.5 + 0.5 * math.sin(t * math.pi * 4.0 + seed * 0.9 + shift)) *
+                  (0.38 + 0.62 * math.sin(t * math.pi * 11.5 + seed * 1.7 + shift * 1.4).abs())) *
           edgeFade;
       final half = (wave * mid).clamp(0.6, mid);
       for (var r = 0; r < rows; r++) {
@@ -261,7 +392,7 @@ class _MicroDotWavePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _MicroDotWavePainter old) => old.seed != seed;
+  bool shouldRepaint(covariant _MicroDotWavePainter old) => old.seed != seed || old.phase != phase;
 }
 
 /// Stippled white micro-dot wave band behind the brushed-silver Action Capsule
@@ -823,7 +954,8 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
             borderRadius: BorderRadius.circular(42),
             child: Stack(
               children: [
-                const Positioned.fill(child: _SunsetCardBackdrop()),
+                const Positioned.fill(child: _SunsetCardBackdrop(moving: true)),
+                const Positioned.fill(child: IgnorePointer(child: _QuoteCardOrbs())),
                 const Positioned.fill(
                   child: IgnorePointer(
                     child: CustomPaint(
@@ -893,7 +1025,7 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
                       ),
                       const SizedBox(height: 22),
                       Center(
-                        child: _MicroDotWave(width: 230, height: 40, seed: q.id.length),
+                        child: _MicroDotWave(width: 230, height: 40, seed: q.id.length, moving: true),
                       ),
                       const SizedBox(height: 18),
                       Center(
