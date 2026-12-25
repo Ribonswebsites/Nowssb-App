@@ -2268,6 +2268,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   late Set<int> _days;
   late bool _reminder;
   var _saving = false;
+  var _libraryOpen = false;
+  final _librarySearch = TextEditingController();
 
   static const _minuteSteps = [1, 2, 3, 5, 7, 10, 15, 20, 30];
 
@@ -2292,6 +2294,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     ContentStore.instance.removeListener(_changed);
     Entitlements.instance.removeListener(_changed);
     _name.dispose();
+    _librarySearch.dispose();
     super.dispose();
   }
 
@@ -2397,6 +2400,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final pool = routineWords();
+    final q = _librarySearch.text.trim().toLowerCase();
+    final filtered = [
+      for (final w in pool)
+        if (q.isEmpty || w.word.toLowerCase().contains(q)) w,
+    ];
+    final shown = _libraryOpen ? filtered : filtered.take(10).toList();
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
@@ -2578,7 +2587,42 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                             ],
                           ),
                         ),
-                        const _Heading('Your library'),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 24, 4, 12),
+                          child: Row(
+                            children: [
+                              const MarkOrb(
+                                  mark: NwsbMarks.word, seed: 'library', size: 32),
+                              const SizedBox(width: 10),
+                              const Text('Your library',
+                                  style: TextStyle(
+                                      color: _edInk,
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: -0.5)),
+                            ],
+                          ),
+                        ),
+                        _WhitePillField(
+                          child: TextField(
+                            key: const ValueKey('routine-library-search'),
+                            controller: _librarySearch,
+                            onChanged: (_) => setState(() => _libraryOpen = false),
+                            cursorColor: _edOnWhite,
+                            style: const TextStyle(
+                                color: Color(0xFF14201C),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600),
+                            decoration: const InputDecoration(
+                              border: InputBorder.none,
+                              hintText: 'Search words',
+                              hintStyle: TextStyle(
+                                  color: Color(0xFF8A9490),
+                                  fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
                         pool.isEmpty
                             ? _EditorCard(
                                 child: pool.isEmpty
@@ -2620,18 +2664,45 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                                         ],
                                       ),
                               )
-                            : Wrap(
-                                spacing: 10,
-                                runSpacing: 10,
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  for (final (i, w) in pool.indexed)
-                                    _PhotoWordChip(
-                                      key: ValueKey('pick-${w.key}'),
-                                      label: w.word,
-                                      mood: i,
-                                      selected: _has(w),
-                                      onTap: () => _toggle(w),
+                                  if (shown.isEmpty)
+                                    const Padding(
+                                      padding: EdgeInsets.fromLTRB(4, 4, 4, 8),
+                                      child: Text('No words match that search.',
+                                          style: TextStyle(
+                                              color: _edMuted,
+                                              fontSize: 14,
+                                              height: 1.45)),
+                                    )
+                                  else
+                                    Wrap(
+                                      spacing: 10,
+                                      runSpacing: 10,
+                                      children: [
+                                        for (final (i, w) in shown.indexed)
+                                          _PhotoWordChip(
+                                            key: ValueKey('pick-${w.key}'),
+                                            label: w.word,
+                                            mood: i,
+                                            selected: _has(w),
+                                            onTap: () => _toggle(w),
+                                          ),
+                                      ],
                                     ),
+                                  if (filtered.length > 10) ...[
+                                    const SizedBox(height: 12),
+                                    RoutinePill(
+                                      key: const ValueKey('routine-library-expand'),
+                                      label: _libraryOpen
+                                          ? 'Show less'
+                                          : 'Show all ${filtered.length}',
+                                      outline: true,
+                                      onTap: () => setState(
+                                          () => _libraryOpen = !_libraryOpen),
+                                    ),
+                                  ],
                                 ],
                               ),
                         const SizedBox(height: 22),
@@ -3023,6 +3094,8 @@ class _PhotoWordChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  MarkOrb(mark: NwsbMarks.word, seed: label, size: 22),
+                  const SizedBox(width: 8),
                   if (selected) ...[
                     const Icon(Icons.check_rounded,
                         size: 16, color: _edInk),
