@@ -372,7 +372,26 @@ class NwsbUpdater extends ChangeNotifier {
           );
           await _fetch(apk, part);
           final length = await _length(part);
+          if (apk.sha256.isNotEmpty && apk.size > 0 && length >= apk.size) {
+            _setPhase(NwsbUpdatePhase.verifying, 'Checking the downloaded file…');
+            final digest = await _sha256(part.path);
+            if (digest == apk.sha256) {
+              if (await done.exists()) await done.delete();
+              await part.rename(done.path);
+              _markReady(update, done);
+              return;
+            }
+            await part.delete();
+            damaged++;
+            if (damaged >= 2) {
+              _setPhase(NwsbUpdatePhase.failed, 'The download arrived damaged twice. Tap Try again.');
+              return;
+            }
+            continue;
+          }
           if (apk.size > 0 && length != apk.size) {
+            // Short means the connection died. Keep the file and resume.
+            // Longer than the manifest, and the hash did not match, is a bad splice.
             if (length > apk.size) await part.delete();
             throw HttpException('Size mismatch: $length of ${apk.size} bytes');
           }
@@ -674,37 +693,49 @@ class NwsbApkFetch {
       request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
       if (offset > 0) request.headers.set(HttpHeaders.rangeHeader, 'bytes=$offset-');
       final response = await request.close().timeout(const Duration(seconds: 45));
-      var append = false;
-      var skip = 0;
       if (response.statusCode == HttpStatus.requestedRangeNotSatisfiable) {
         await _drain(response);
-        if (size > 0 && offset == size) return;
-        await part.delete();
-        throw const HttpException('Range not satisfiable');
-      } else if (response.statusCode == HttpStatus.partialContent) {
+        if (size > 0 && offset >= size) return;
+        // Range was refused. Do not delete the partial — that is what sent
+        // the bar back to 0 after 90%. Pull the whole file and skip the prefix.
+        final again = await client.getUrl(url).timeout(const Duration(seconds: 45));
+        again.followRedirects = true;
+        again.maxRedirects = 8;
+        again.headers.set(HttpHeaders.userAgentHeader, 'NowssB-Android');
+        again.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
+        final full = await again.close().timeout(const Duration(seconds: 45));
+        if (full.statusCode != HttpStatus.ok) {
+          await _drain(full);
+          throw HttpException('HTTP ${full.statusCode}');
+        }
+        await _writeBody(full, part, offset: offset, size: size, append: true, skip: offset);
+        return;
+      }
+      var append = false;
+      var skip = 0;
+      if (response.statusCode == HttpStatus.partialContent) {
         final range = RegExp(r'bytes (\d+)-(\d+)/(\d+|\*)')
             .firstMatch(response.headers.value(HttpHeaders.contentRangeHeader) ?? '');
         final start = int.tryParse(range?.group(1) ?? '');
-        final whole = int.tryParse(range?.group(3) ?? '');
-        if (start != offset || (size > 0 && whole != null && whole != size)) {
+        if (start != offset) {
           await _drain(response);
-          await part.delete();
           throw const HttpException('Unexpected Content-Range');
         }
         append = true;
       } else if (response.statusCode == HttpStatus.ok) {
-        // Some proxies drop Range on a redirect and send the whole file as
-        // 200. Keep the bytes already on disk and skip that prefix, so a
-        // dropped 650 MB download can still finish. If the length is
-        // ambiguous, start over rather than risk a corrupt splice.
         final incoming = response.contentLength;
-        if (offset > 0 && size > 0 && incoming == size) {
+        if (offset > 0 && incoming > 0 && size > 0 && incoming != size && incoming != size - offset) {
+          await _drain(response);
+          throw const HttpException('Unexpected full response');
+        }
+        if (offset > 0 && size > 0 && incoming == size - offset) {
+          append = true;
+        } else if (offset > 0) {
+          // A 200 is the file from byte 0, even when the length header is
+          // missing. Keep what is already saved. Wiping it here restarted
+          // the bar at 0 every time the connection dropped near the end.
           append = true;
           skip = offset;
-        } else if (offset > 0 && size > 0 && incoming == size - offset) {
-          append = true;
-        } else {
-          offset = 0;
         }
       } else if (response.statusCode == HttpStatus.notFound) {
         await _drain(response);
@@ -713,34 +744,45 @@ class NwsbApkFetch {
         await _drain(response);
         throw HttpException('HTTP ${response.statusCode}');
       }
-      final total = size > 0 ? size : (response.contentLength > 0 ? offset + response.contentLength : 0);
-      var received = offset;
-      onProgress?.call(received, total);
-      final sink = part.openWrite(mode: append ? FileMode.append : FileMode.write);
-      try {
-        // A socket that goes silent without closing used to freeze the old
-        // download for good. [stallTimeout] without a byte is a retry.
-        await for (final chunk in response.timeout(stallTimeout)) {
-          var data = chunk;
-          if (skip > 0) {
-            if (data.length <= skip) {
-              skip -= data.length;
-              continue;
-            }
-            data = data.sublist(skip);
-            skip = 0;
-          }
-          sink.add(data);
-          received += data.length;
-          onProgress?.call(received, total);
-        }
-        await sink.flush();
-      } finally {
-        await sink.close();
-      }
+      await _writeBody(response, part, offset: offset, size: size, append: append, skip: skip);
     } finally {
       client.close(force: true);
       _client = null;
+    }
+  }
+
+  Future<void> _writeBody(
+    HttpClientResponse response,
+    File part, {
+    required int offset,
+    required int size,
+    required bool append,
+    required int skip,
+  }) async {
+    final total = size > 0 ? size : (response.contentLength > 0 ? offset + response.contentLength : 0);
+    var received = offset;
+    var left = skip;
+    onProgress?.call(received, total);
+    final sink = part.openWrite(mode: append ? FileMode.append : FileMode.write);
+    try {
+      // A socket that goes silent without closing used to freeze the download.
+      await for (final chunk in response.timeout(stallTimeout)) {
+        var data = chunk;
+        if (left > 0) {
+          if (data.length <= left) {
+            left -= data.length;
+            continue;
+          }
+          data = data.sublist(left);
+          left = 0;
+        }
+        sink.add(data);
+        received += data.length;
+        onProgress?.call(received, total);
+      }
+      await sink.flush();
+    } finally {
+      await sink.close();
     }
   }
 
