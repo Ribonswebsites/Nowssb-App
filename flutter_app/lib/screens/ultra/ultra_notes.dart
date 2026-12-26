@@ -1217,38 +1217,17 @@ class UltraNotesSectionCard extends StatefulWidget {
 }
 
 class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
-  final _quickCtrl = TextEditingController();
+  static const _orbs = [
+    'assets/player_entry/orb_calm.png',
+    'assets/player_entry/orb_evening.png',
+    'assets/player_entry/orb_clarity.png',
+    'assets/images/earn_orb_amber.jpg',
+  ];
 
   @override
   void initState() {
     super.initState();
     NotesStore.instance.load();
-  }
-
-  @override
-  void dispose() {
-    _quickCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submitQuick() async {
-    final text = _quickCtrl.text.trim();
-    if (text.isEmpty) {
-      widget.onOpenPage();
-      return;
-    }
-    await NotesStore.instance.quickRecord(text);
-    _quickCtrl.clear();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content:
-            Text('Note saved', style: _outfit(13.5, weight: FontWeight.w500)),
-        backgroundColor: const Color(0xFF1A2E1A),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ),
-    );
   }
 
   void _openDetail(NowssbNote note) {
@@ -1258,104 +1237,52 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
     );
   }
 
-  Future<void> _openNewEditor() async {
-    final created = await Navigator.of(context).push<NowssbNote>(
-      MaterialPageRoute<NowssbNote>(
-          builder: (_) => const UltraNoteEditorPage()),
-    );
-    if (created != null && mounted) {
-      _openDetail(created);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final (dayStr, monthStr) = formatNotesHeaderDate();
     return ListenableBuilder(
       listenable: NotesStore.instance,
       builder: (context, _) {
-        final all = NotesStore.instance.notes;
-        final latest = all.firstOrNull;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Container(
+        final notes = NotesStore.instance.notes.take(4).toList();
+        if (notes.isEmpty) {
+          return Padding(
             key: const ValueKey('ultra-notes-section'),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFECECEF)),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SizedBox(
+              height: 132,
+              child: _NoteOrbCard(
+                title: 'My Notes',
+                subtitle: 'Tap to write the first one.',
+                orb: _orbs.first,
+                onTap: widget.onOpenPage,
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Image.asset(
-                        'assets/images/quotes_dusk_bg.jpg',
-                        width: 92,
-                        height: 92,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const ColoredBox(
-                          color: Color(0xFF1A2E1A),
-                          child: SizedBox(width: 92, height: 92),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('My Notes', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: Color(0xFF17171C))),
-                          const SizedBox(height: 4),
-                          Text('${all.length} notes · $dayStr $monthStr',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF3A3A42))),
-                          if (latest != null)
-                            Text(
-                              latest.title.isEmpty ? latest.body : latest.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF8E8E96), height: 1.3),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _HomePill(
-                        label: 'Open',
-                        filled: true,
-                        onTap: widget.onOpenPage,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _HomePill(
-                        key: const ValueKey('home-notes-add'),
-                        label: 'New',
-                        filled: false,
-                        onTap: _openNewEditor,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                _QuickCaptureBar(
-                  controller: _quickCtrl,
-                  onSubmit: _submitQuick,
-                  compact: true,
-                ),
-              ],
+          );
+        }
+        return Padding(
+          key: const ValueKey('ultra-notes-section'),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: notes.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 1.22,
             ),
+            itemBuilder: (context, i) {
+              final note = notes[i];
+              return _NoteOrbCard(
+                key: i == 0 ? const ValueKey('home-notes-add') : null,
+                title: note.title,
+                subtitle: note.checklist.isNotEmpty
+                    ? note.checklist.first.text
+                    : note.body,
+                orb: _orbs[i % _orbs.length],
+                onTap: () => _openDetail(note),
+              );
+            },
           ),
         );
       },
@@ -1363,31 +1290,102 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
   }
 }
 
-class _HomePill extends StatelessWidget {
-  const _HomePill({super.key, required this.label, required this.filled, required this.onTap});
-  final String label;
-  final bool filled;
+class _NoteOrbCard extends StatelessWidget {
+  const _NoteOrbCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.orb,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final String orb;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        height: 40,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: filled ? const Color(0xFF17171C) : const Color(0xFFF2F2F4),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: filled ? Colors.white : const Color(0xFF17171C),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF4A6356), Color(0xFF1C3328)],
+                ),
+                border: Border.all(color: const Color(0x66FFFFFF)),
+              ),
+            ),
           ),
-        ),
+          Positioned(
+            left: -26,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.32),
+                      blurRadius: 14,
+                      offset: const Offset(8, 4),
+                    ),
+                  ],
+                ),
+                child: ClipOval(
+                  child: Image.asset(
+                    orb,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) =>
+                        const ColoredBox(color: Color(0xFF2A4034)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(46, 14, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xD9FFFFFF),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    height: 1.25,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
