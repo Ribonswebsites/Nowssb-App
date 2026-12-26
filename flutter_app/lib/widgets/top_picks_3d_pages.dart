@@ -23,6 +23,8 @@ import '../screens/poster/poster_kit.dart' show inr;
 import '../screens/practice_player.dart';
 import '../screens/store/store_actions.dart';
 import '../screens/ultra/ultra_bag.dart';
+import '../screens/ultra/ultra_buy.dart';
+import '../screens/ultra/ultra_detail.dart';
 
 /// Matte botanical sage palette matching the 3D showcase aesthetic.
 class TopPicks3dPalette {
@@ -439,11 +441,31 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
   }
 
   void _openDetail(List<TopPick3dItem> items, int index) {
+    final item = items[index];
+    final w = item.libraryWord;
+    if (w != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => UltraWordDetail(word: w, open: item.owned),
+        ),
+      );
+      return;
+    }
+    final bag = item.toBagItem();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => TopPick3dDetailPage(
-          items: items,
-          initialIndex: index,
+        builder: (_) => UltraBuyPage(
+          kind: 'Word',
+          title: item.word,
+          root: item.originLabel.trim().isNotEmpty ? item.originLabel : item.root,
+          about: item.description,
+          highlights: const [],
+          open: item.owned,
+          price: item.price,
+          itemId: bag.id,
+          item: item.toBagItem,
+          onAddToCart: () => storeAddToCart(context, item.toBagItem()),
+          onOpenOwned: () {},
         ),
       ),
     );
