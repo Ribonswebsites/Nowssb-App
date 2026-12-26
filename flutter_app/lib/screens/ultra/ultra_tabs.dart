@@ -24,7 +24,7 @@ import '../practice.dart' show nwsbSlot;
 import '../practice_player.dart';
 import '../store/cart_pages.dart';
 import '../store/product_detail.dart';
-import '../store/store_actions.dart';
+import '../store/store_art.dart' show kNowssbStoreMark;
 import '../word_detail.dart';
 import 'ultra_art.dart';
 import '../../widgets/liquid_glass_store_word_box.dart';
@@ -479,7 +479,7 @@ class _UltraLibraryState extends State<UltraLibrary> {
 String _priceLabel(String id) {
   final p = StorePrices.instance.priceFor(id);
   if (p <= 0) return 'Free';
-  if (Entitlements.instance.ownsOrIncluded(id, price: p)) return 'Owned';
+  if (Entitlements.instance.ownsItem(id)) return 'Owned';
   return inr(p);
 }
 
@@ -544,7 +544,7 @@ class _UltraStoreState extends State<UltraStore> {
     final id = 'word:${e.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
     return switch (_filter) {
-      'Owned' => Entitlements.instance.ownsOrIncluded(id, price: price),
+      'Owned' => Entitlements.instance.ownsItem(id),
       'In Cart' => CartBag.instance.inCart(id),
       _ => storeCategoryMatches(_filter, e.word),
     };
@@ -873,7 +873,7 @@ class _StoreGridCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final id = 'word:${entry.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
-    final owned = Entitlements.instance.ownsOrIncluded(id, price: price);
+    final owned = Entitlements.instance.ownsItem(id);
     final inCart = CartBag.instance.inCart(id);
     final target = entry.word.trim().toLowerCase();
     Word? libWord;
@@ -956,15 +956,107 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
     super.dispose();
   }
 
+  Word? _libraryWord(String word) {
+    final key = word.trim().toLowerCase();
+    for (final w in ContentStore.instance.library) {
+      if (w.word.trim().toLowerCase() == key) return w;
+    }
+    return null;
+  }
+
+  /// Same words as the Word Store. No made-up roots.
+  String _line(RmWordEntry e) {
+    final w = _libraryWord(e.word);
+    final meaning = w?.meaning.trim() ?? '';
+    if (meaning.isNotEmpty && !meaning.toLowerCase().contains('proto')) return meaning;
+    final origin = (w != null && w.origin.trim().isNotEmpty) ? w.origin.trim() : '';
+    if (origin.isNotEmpty && !origin.toLowerCase().contains('proto')) return origin;
+    return 'Meaning';
+  }
+
+  bool _matches(RmWordEntry e) {
+    if (_filter != 'All' && !storeCategoryMatches(_filter, e.word)) return false;
+    final q = _q.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return '${e.word} ${_line(e)}'.toLowerCase().contains(q);
+  }
+
+  List<RmWordEntry> _daily(List<RmWordEntry> all, int count, int salt) {
+    if (all.length <= count) return all;
+    final day = DateTime.now();
+    final seed = day.year * 10000 + day.month * 100 + day.day + salt;
+    final copy = [...all]..sort((a, b) {
+        int h(String s) => (s.toLowerCase().hashCode ^ seed) & 0x7fffffff;
+        return h(a.word).compareTo(h(b.word));
+      });
+    return copy.take(count).toList();
+  }
+
+  void _wish(BagItem item) {
+    if (CartBag.instance.inWish(item.id)) {
+      CartBag.instance.removeWishlist(item.id);
+    } else {
+      CartBag.instance.addWishlist(item);
+    }
+  }
+
+  Widget _row(RmWordEntry e) {
+    final id = 'meaning:${e.word.toLowerCase()}';
+    final price = StorePrices.instance.priceFor(id);
+    final item = meaningBagItem(word: e.word, root: _line(e), img: kNowssbStoreMark, price: price);
+    final bought = Entitlements.instance.ownsItem(id);
+    final inCart = CartBag.instance.inCart(id);
+    final wished = CartBag.instance.inWish(id);
+    return URow(
+      title: e.word,
+      subtitle: _line(e),
+      image: kNowssbStoreMark,
+      mark: NwsbMarks.meaning,
+      onTap: () => openMeaningDetail(
+        context,
+        MsMeaning(word: e.word, key: e.word.toLowerCase(), root: _line(e), category: 'Meanings', price: price, img: kNowssbStoreMark),
+      ),
+      trailing: bought
+          ? Text('Owned', style: uText(12, FontWeight.w600, color: U.muted))
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _wish(item),
+                  child: Icon(
+                    wished ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    size: 20,
+                    color: U.ink,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                _SmallBtn(
+                  label: 'Buy now',
+                  filled: true,
+                  onTap: () => storeBuyNow(context, item),
+                ),
+                const SizedBox(width: 6),
+                _SmallBtn(
+                  label: inCart ? 'In Cart' : 'Add to Cart',
+                  filled: false,
+                  onTap: inCart
+                      ? () => _push(context, const CartPage())
+                      : () => storeAddToCart(context, item),
+                ),
+              ],
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final cats = <String>{for (final m in kMsBaseMeanings) m.category}.toList();
-    final q = _q.trim().toLowerCase();
-    final shown = kMsBaseMeanings.where((m) {
-      if (_filter != 'All' && m.category != _filter) return false;
-      if (q.isEmpty) return true;
-      return '${m.word} ${m.root} ${m.category}'.toLowerCase().contains(q);
-    }).toList();
+    final all = wordStoreEntries().where(_matches).toList();
+    final more = _daily(
+      wordStoreEntries().where((e) => !all.take(12).any((a) => a.word == e.word)).toList(),
+      6,
+      4,
+    );
     return Scaffold(
       key: const ValueKey('ultra-meaning-store'),
       backgroundColor: U.bg,
@@ -972,7 +1064,7 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
         bottom: false,
         child: ListenableBuilder(
           listenable: Listenable.merge(
-              [CartBag.instance, Entitlements.instance, StorePrices.instance]),
+              [CartBag.instance, Entitlements.instance, StorePrices.instance, ContentStore.instance]),
           builder: (context, _) => ListView(
             padding: EdgeInsets.zero,
             children: [
@@ -987,54 +1079,26 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
               ),
               const SizedBox(height: 14),
               UChipRow(
-                labels: ['All', ...cats],
+                labels: kStoreCategoryFilters,
                 selected: _filter,
                 onPick: (f) => setState(() => _filter = f),
               ),
-              USectionHead(shown.isEmpty ? 'Nothing found' : 'Meanings'),
+              USectionHead(all.isEmpty ? 'Nothing found' : 'Meanings'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
-                  children: [
-                    for (final m in shown)
-                      Builder(builder: (context) {
-                        final id = 'meaning:${m.word.toLowerCase()}';
-                        final item = meaningBagItem(
-                            word: m.word, root: m.root, img: m.img, price: m.price);
-                        final owned = Entitlements.instance
-                            .ownsOrIncluded(id, price: StorePrices.instance.priceFor(id, shown: m.price));
-                        final inCart = CartBag.instance.inCart(id);
-                        return URow(
-                          title: m.word,
-                          subtitle: '${m.root} · ${_priceLabel(id)}',
-                          image: m.img,
-                          mark: NwsbMarks.meaning,
-                          onTap: () => openMeaningDetail(context, m),
-                          trailing: owned
-                              ? null
-                              : Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    _SmallBtn(
-                                      label: 'Buy now',
-                                      filled: true,
-                                      onTap: () => storeBuyNow(context, item),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    _SmallBtn(
-                                      label: inCart ? 'In Cart' : 'Add to Cart',
-                                      filled: false,
-                                      onTap: inCart
-                                          ? () => _push(context, const CartPage())
-                                          : () => storeAddToCart(context, item),
-                                    ),
-                                  ],
-                                ),
-                        );
-                      }),
-                  ],
+                  children: [for (final e in all) _row(e)],
                 ),
               ),
+              if (more.isNotEmpty) ...[
+                const USectionHead('You may also want'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [for (final e in more) _row(e)],
+                  ),
+                ),
+              ],
               const SizedBox(height: 32),
             ],
           ),

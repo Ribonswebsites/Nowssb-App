@@ -14,6 +14,7 @@ import '../data/cart_bag.dart';
 import '../data/content.dart';
 import '../data/entitlements.dart';
 import '../data/models.dart';
+import '../data/practice_progress.dart';
 import '../data/store_catalog.dart';
 import '../data/store_prices.dart';
 import '../data/word_origin.dart';
@@ -76,7 +77,8 @@ class TopPick3dItem {
 
   num get price => StorePrices.instance.priceFor(bagId);
 
-  bool get owned => Entitlements.instance.ownsOrIncluded(bagId, price: price);
+  /// Bought by this account. A plan or a test login does not count as owned.
+  bool get owned => Entitlements.instance.ownsItem(bagId);
 
   BagItem toBagItem() => wordBagItem(
         name: word,
@@ -86,9 +88,8 @@ class TopPick3dItem {
       );
 }
 
-/// Builds real Top Picks items from [wordStoreEntries] enriched with
-/// [ContentStore.instance.library] metadata and [wordOriginFor].
-List<TopPick3dItem> buildTopPicks3dItems() {
+/// Every store word, before the daily cut of ten.
+List<TopPick3dItem> _everyTopPickItem() {
   final storeEntries = wordStoreEntries();
   final lib = ContentStore.instance.library;
   final byKey = <String, Word>{
@@ -155,6 +156,41 @@ List<TopPick3dItem> buildTopPicks3dItems() {
     );
   }
   return out;
+}
+
+int _daySalt(int salt) {
+  final day = DateTime.now();
+  return day.year * 10000 + day.month * 100 + day.day + salt;
+}
+
+int _dailyRank(String word, int salt, int people) {
+  final h = (word.toLowerCase().hashCode ^ _daySalt(salt)) & 0x7fffffff;
+  return people * 1000003 + (h % 1000003);
+}
+
+List<TopPick3dItem> _dailySlice(List<TopPick3dItem> all, int count, int salt) {
+  if (all.length <= count) return all;
+  final counts = practiceCounts();
+  final copy = [...all]..sort((a, b) {
+      final ap = counts[a.word] ?? counts[a.word.toLowerCase()] ?? 0;
+      final bp = counts[b.word] ?? counts[b.word.toLowerCase()] ?? 0;
+      return _dailyRank(b.word, salt, bp).compareTo(_dailyRank(a.word, salt, ap));
+    });
+  return copy.take(count).toList();
+}
+
+/// Ten words for today. Words people practise come first, and the ten
+/// changes with the date so Top Picks is never the whole library.
+List<TopPick3dItem> buildTopPicks3dItems() =>
+    _dailySlice(_everyTopPickItem(), 10, 1);
+
+/// Six other words, a different daily cut from the ones already in Top Picks.
+List<TopPick3dItem> buildTopPickSuggestions() {
+  final picks = buildTopPicks3dItems().map((e) => e.word.toLowerCase()).toSet();
+  final rest = _everyTopPickItem()
+      .where((e) => !picks.contains(e.word.toLowerCase()))
+      .toList();
+  return _dailySlice(rest, 6, 9);
 }
 
 /// Renders a transparent-background overhead 3D PNG with a true multi-pass
@@ -712,7 +748,7 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                     )
                   else
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(18, 6, 0, 32),
+                      padding: const EdgeInsets.fromLTRB(18, 6, 0, 8),
                       sliver: SliverList.separated(
                         itemCount: shown.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 18),
@@ -728,6 +764,39 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                         },
                       ),
                     ),
+                  if (_selectedTab == 'All' && _query.trim().isEmpty && widget.items == null)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(18, 8, 0, 32),
+                      sliver: SliverList.separated(
+                        itemCount: buildTopPickSuggestions().length + 1,
+                        separatorBuilder: (_, __) => const SizedBox(height: 18),
+                        itemBuilder: (context, index) {
+                          final more = buildTopPickSuggestions();
+                          if (index == 0) {
+                            return const Padding(
+                              padding: EdgeInsets.only(top: 8, right: 18),
+                              child: Text(
+                                'You may also want',
+                                style: TextStyle(
+                                  color: TopPicks3dPalette.ink,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            );
+                          }
+                          final item = more[index - 1];
+                          return _TopPick3dCard(
+                            item: item,
+                            inCart: CartBag.instance.inCart(item.bagId),
+                            onOpen: () => _openDetail(more, index - 1),
+                            onToggleCart: () => _toggleCart(item),
+                          );
+                        },
+                      ),
+                    )
+                  else
+                    const SliverToBoxAdapter(child: SizedBox(height: 24)),
                 ],
               );
             },
@@ -1009,6 +1078,14 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
     await storeBuyNow(context, item.toBagItem());
   }
 
+  Future<void> _toggleWish(TopPick3dItem item) async {
+    if (CartBag.instance.inWish(item.bagId)) {
+      await CartBag.instance.removeWishlist(item.bagId);
+    } else {
+      await CartBag.instance.addWishlist(item.toBagItem());
+    }
+  }
+
   Future<void> _toggleBag(TopPick3dItem item) async {
     if (CartBag.instance.inCart(item.bagId)) {
       await CartBag.instance.removeCart(item.bagId);
@@ -1054,6 +1131,7 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
           ]),
           builder: (context, _) {
             final inCart = CartBag.instance.inCart(current.bagId);
+            final wished = CartBag.instance.inWish(current.bagId);
             return LayoutBuilder(
               builder: (context, constraints) {
                 final w = constraints.maxWidth;
@@ -1323,6 +1401,25 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                           inCart
                                               ? Icons.check_rounded
                                               : Icons.add_shopping_cart_rounded,
+                                          color: Colors.white,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Material(
+                                    color: Colors.white.withValues(alpha: 0.20),
+                                    borderRadius: BorderRadius.circular(23),
+                                    child: InkWell(
+                                      key: const ValueKey('top-pick-detail-wish'),
+                                      onTap: () => _toggleWish(current),
+                                      borderRadius: BorderRadius.circular(23),
+                                      child: SizedBox(
+                                        width: 46,
+                                        height: 46,
+                                        child: Icon(
+                                          wished ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                                           color: Colors.white,
                                           size: 20,
                                         ),
