@@ -10,6 +10,7 @@ import '../../data/models.dart';
 import '../practice_player.dart';
 import '../word_detail.dart';
 import 'ultra_kit.dart';
+import 'ultra_nav.dart';
 
 const _orbs = [
   'assets/player_entry/orb_evening.png',
@@ -106,7 +107,15 @@ class _UltraLibraryState extends State<UltraLibrary> {
               ),
             ],
           ),
-              const SizedBox(height: 14),
+          const SizedBox(height: 6),
+          const Center(
+            child: SizedBox(
+              width: 250,
+              height: 250,
+              child: OrbLoopVideo(asset: 'assets/player_entry/glass_bowl_loop.mp4'),
+            ),
+          ),
+          const SizedBox(height: 8),
               _Glass(
                 radius: 26,
                 child: SizedBox(
