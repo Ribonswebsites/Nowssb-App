@@ -13,7 +13,6 @@ import '../data/playback_session.dart';
 import '../data/word_art.dart';
 import 'app_thinking_loader.dart';
 import '../admin/template/editable.dart';
-import '../screens/breath_expand_page.dart';
 
 class MiniPlayerPill extends StatelessWidget {
   const MiniPlayerPill({
@@ -128,7 +127,7 @@ class MiniPlayerPill extends StatelessWidget {
                         _WhiteCircleBtn(
                           icon: Icons.open_in_full_rounded,
                           size: 14,
-                          onTap: () => openBreathTile(context),
+                          onTap: onOpen,
                         ),
                         const SizedBox(width: 6),
                         Container(
