@@ -152,65 +152,15 @@ class _UltraBuyPageState extends State<UltraBuyPage> {
           backgroundColor: const Color(0xFFF3F1EE),
           body: Stack(
             children: [
-              const Positioned(
-                top: -30,
-                right: -40,
-                child: _Orb('assets/images/earn_orb_amber.jpg', size: 210),
-              ),
-              const Positioned(
-                top: 150,
-                left: -70,
-                child: _Orb('assets/player_entry/orb_calm.png', size: 180),
-              ),
-              SafeArea(
-                bottom: false,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: Row(
-                        children: [
-                          _GlassCircle(
-                            icon: Icons.arrow_back_rounded,
-                            tooltip: 'Back',
-                            onTap: () => Navigator.of(context).maybePop(),
-                          ),
-                          const Spacer(),
-                          _GlassCircle(
-                            widgetKey: const ValueKey('ultra-word-save'),
-                            icon: wished
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            tooltip: wished ? 'Saved' : 'Wishlist',
-                            ink: wished ? U.badge : U.ink,
-                            onTap: _wishTap,
-                          ),
-                          const SizedBox(width: 10),
-                          _GlassCircle(
-                            widgetKey: const ValueKey('ultra-word-cart'),
-                            icon: Icons.shopping_bag_outlined,
-                            tooltip: 'Cart',
-                            badge: bag.cartCount,
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const CartPage(),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: ListView(
-                        padding: EdgeInsets.fromLTRB(20, 8, 20, 28 + bottom),
-                        children: [
-                          const SizedBox(height: 18),
-                          const _OrbCluster(),
-                          const SizedBox(height: 18),
-                          Text(
-                            widget.title,
-                            style: uText(40, FontWeight.w700, height: 1.02),
-                          ),
+              ListView(
+                padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 76, 20, 28 + bottom),
+                children: [
+                  const _OrbCluster(),
+                  const SizedBox(height: 18),
+                  Text(
+                    widget.title,
+                    style: uText(40, FontWeight.w700, height: 1.02),
+                  ),
                           const SizedBox(height: 6),
                           Text(
                             widget.root.trim().isEmpty
@@ -386,8 +336,53 @@ class _UltraBuyPageState extends State<UltraBuyPage> {
                             ),
                         ],
                       ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: MediaQuery.paddingOf(context).top + 92,
+                child: const IgnorePointer(child: _TopFade()),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Row(
+                      children: [
+                        _GlassCircle(
+                          icon: Icons.arrow_back_rounded,
+                          tooltip: 'Back',
+                          onTap: () => Navigator.of(context).maybePop(),
+                        ),
+                        const Spacer(),
+                        _GlassCircle(
+                          widgetKey: const ValueKey('ultra-word-save'),
+                          icon: wished
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          tooltip: wished ? 'Saved' : 'Wishlist',
+                          ink: wished ? U.badge : U.ink,
+                          onTap: _wishTap,
+                        ),
+                        const SizedBox(width: 10),
+                        _GlassCircle(
+                          widgetKey: const ValueKey('ultra-word-cart'),
+                          icon: Icons.shopping_bag_outlined,
+                          tooltip: 'Cart',
+                          badge: bag.cartCount,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const CartPage(),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -471,6 +466,27 @@ String _couponNote(Map<String, dynamic> m) {
   if (cap is num && cap > 0) return 'Up to ${inr(cap)}';
   final scope = '${m['scope'] ?? ''}'.trim();
   return scope.isEmpty ? 'This order' : scope;
+}
+
+class _TopFade extends StatelessWidget {
+  const _TopFade();
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      shaderCallback: (rect) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.black, Colors.black, Colors.transparent],
+        stops: [0, 0.42, 1],
+      ).createShader(rect),
+      blendMode: BlendMode.dstIn,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: const ColoredBox(color: Color(0xB8F3F1EE)),
+      ),
+    );
+  }
 }
 
 class _OrbCluster extends StatelessWidget {

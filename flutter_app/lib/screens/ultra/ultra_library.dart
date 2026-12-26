@@ -79,157 +79,125 @@ class _UltraLibraryState extends State<UltraLibrary> {
       backgroundColor: const Color(0xFFF3F1EE),
       body: Stack(
         children: [
-          const Positioned(
-            top: -40,
-            right: -30,
-            child: _Orb('assets/player_entry/orb_evening.png', 200),
-          ),
-          const Positioned(
-            top: 220,
-            left: -70,
-            child: _Orb('assets/player_entry/orb_calm.png', 160),
-          ),
-          const Positioned(
-            bottom: 40,
-            right: -40,
-            child: _Orb('assets/images/update_orb_lavender.png', 180),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 16, 0),
-                  child: Row(
-                    children: [
-                      if (!widget.embedded)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _GlassCircle(
-                            icon: Icons.arrow_back_rounded,
-                            tooltip: 'Back',
-                            onTap: () => Navigator.of(context).maybePop(),
-                          ),
-                        ),
-                      Expanded(
-                        child: Text('Library', style: uText(34, FontWeight.w700, height: 1)),
-                      ),
-                      _GlassPill(
-                        key: const ValueKey('library-play-all'),
-                        label: 'Play all',
-                        onTap: shown.isEmpty
-                            ? null
-                            : () => _push(PracticePlayerScreen(
-                                  words: shown,
-                                  title: 'Sound Library',
-                                )),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _Glass(
-                    radius: 26,
-                    child: SizedBox(
-                      height: 48,
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 14),
-                          const Icon(Icons.search_rounded, size: 20, color: U.muted),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: TextField(
-                              key: const ValueKey('library-search'),
-                              controller: _search,
-                              onChanged: (v) => setState(() => _q = v),
-                              style: uText(15, FontWeight.w500),
-                              cursorColor: U.ink,
-                              decoration: InputDecoration(
-                                hintText: 'Search words',
-                                hintStyle: uText(15, FontWeight.w500, color: U.muted),
-                                border: InputBorder.none,
-                                isCollapsed: true,
-                              ),
-                            ),
-                          ),
-                          if (_q.isNotEmpty)
-                            IconButton(
-                              onPressed: () {
-                                _search.clear();
-                                setState(() => _q = '');
-                              },
-                              icon: const Icon(Icons.close_rounded, size: 18),
-                            )
-                          else
-                            const SizedBox(width: 8),
-                        ],
+          ListView(
+            padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, (widget.embedded ? 108 : 28) + bottom),
+            children: [
+              Row(
+                children: [
+                  if (!widget.embedded)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: _GlassCircle(
+                        icon: Icons.arrow_back_rounded,
+                        tooltip: 'Back',
+                        onTap: () => Navigator.of(context).maybePop(),
                       ),
                     ),
+                  Expanded(
+                    child: Text('Library', style: uText(34, FontWeight.w700, height: 1)),
                   ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 40,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                  _GlassPill(
+                    key: const ValueKey('library-play-all'),
+                    label: 'Play all',
+                    onTap: shown.isEmpty
+                        ? null
+                        : () => _push(PracticePlayerScreen(
+                              words: shown,
+                              title: 'Sound Library',
+                            )),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _Glass(
+                radius: 26,
+                child: SizedBox(
+                  height: 48,
+                  child: Row(
                     children: [
-                      for (final label in ['All', ...cats]) ...[
-                        _FilterChip(
-                          label: label,
-                          selected: label == _filter,
-                          onTap: () => setState(() => _filter = label),
+                      const SizedBox(width: 14),
+                      const Icon(Icons.search_rounded, size: 20, color: U.muted),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          key: const ValueKey('library-search'),
+                          controller: _search,
+                          onChanged: (v) => setState(() => _q = v),
+                          style: uText(15, FontWeight.w500),
+                          cursorColor: U.ink,
+                          decoration: InputDecoration(
+                            hintText: 'Search words',
+                            hintStyle: uText(15, FontWeight.w500, color: U.muted),
+                            border: InputBorder.none,
+                            isCollapsed: true,
+                          ),
                         ),
+                      ),
+                      if (_q.isNotEmpty)
+                        IconButton(
+                          onPressed: () {
+                            _search.clear();
+                            setState(() => _q = '');
+                          },
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                        )
+                      else
                         const SizedBox(width: 8),
-                      ],
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 14, 22, 8),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    for (final label in ['All', ...cats]) ...[
+                      _FilterChip(
+                        label: label,
+                        selected: label == _filter,
+                        onTap: () => setState(() => _filter = label),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 14, 2, 8),
+                child: Text(
+                  shown.isEmpty ? 'No words' : '${shown.length} words',
+                  style: uText(13, FontWeight.w600, color: U.muted),
+                ),
+              ),
+              if (shown.isEmpty)
+                const _Glass(
                   child: Text(
-                    shown.isEmpty ? 'No words' : '${shown.length} words',
-                    style: uText(13, FontWeight.w600, color: U.muted),
+                    'Nothing in this filter. Try another word or All.',
                   ),
-                ),
-                Expanded(
-                  child: shown.isEmpty
-                      ? const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20),
-                          child: _Glass(
-                            child: Text(
-                              'Nothing in this filter. Try another word or All.',
-                            ),
-                          ),
-                        )
-                      : ListView.separated(
-                          padding: EdgeInsets.fromLTRB(
-                            20,
-                            0,
-                            20,
-                            (widget.embedded ? 108 : 28) + bottom,
-                          ),
-                          itemCount: shown.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 10),
-                          itemBuilder: (_, i) {
-                            final w = shown[i];
-                            return _WordGlass(
-                              word: w,
-                              orb: _orbs[i % _orbs.length],
-                              onOpen: () => _push(WordDetail(word: w)),
-                              onPlay: () => _push(PracticePlayerScreen(
-                                words: [w],
-                                title: w.word,
-                              )),
-                            );
-                          },
-                        ),
-                ),
-              ],
-            ),
+                )
+              else
+                for (var i = 0; i < shown.length; i++) ...[
+                  _WordGlass(
+                    word: shown[i],
+                    orb: _orbs[i % _orbs.length],
+                    onOpen: () => _push(WordDetail(word: shown[i])),
+                    onPlay: () => _push(PracticePlayerScreen(
+                      words: [shown[i]],
+                      title: shown[i].word,
+                    )),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+            ],
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.paddingOf(context).top + 28,
+            child: const IgnorePointer(child: _TopFade()),
           ),
         ],
       ),
@@ -420,20 +388,22 @@ class _Glass extends StatelessWidget {
   }
 }
 
-class _Orb extends StatelessWidget {
-  const _Orb(this.asset, this.size);
-  final String asset;
-  final double size;
+class _TopFade extends StatelessWidget {
+  const _TopFade();
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Image.asset(
-        asset,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    return ShaderMask(
+      shaderCallback: (rect) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.black, Colors.black, Colors.transparent],
+        stops: [0, 0.42, 1],
+      ).createShader(rect),
+      blendMode: BlendMode.dstIn,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: const ColoredBox(color: Color(0xB8F3F1EE)),
       ),
     );
   }
