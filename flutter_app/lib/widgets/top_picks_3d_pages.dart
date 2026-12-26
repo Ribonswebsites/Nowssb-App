@@ -441,9 +441,31 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
   }
 
   void _openDetail(List<TopPick3dItem> items, int index) {
+    if (items.isEmpty) return;
+    final current = items[index.clamp(0, items.length - 1)];
+    final w = current.libraryWord;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => TopPick3dDetailPage(items: items, initialIndex: index),
+        builder: (ctx) {
+          if (w != null) {
+            return UltraWordDetail(word: w, open: current.owned);
+          }
+          return UltraBuyPage(
+            kind: 'Word',
+            title: current.word,
+            root: current.originLabel.trim().isNotEmpty
+                ? current.originLabel
+                : current.root,
+            about: current.description,
+            highlights: const [],
+            open: current.owned,
+            price: current.price,
+            itemId: current.bagId,
+            item: current.toBagItem,
+            onAddToCart: () => storeAddToCart(ctx, current.toBagItem()),
+            onOpenOwned: () {},
+          );
+        },
       ),
     );
   }
@@ -1050,48 +1072,6 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
     _selectedIndex = widget.items.isEmpty
         ? 0
         : widget.initialIndex.clamp(0, widget.items.length - 1);
-  }
-
-  void _select(int index) {
-    if (widget.items.isEmpty) return;
-    setState(() => _selectedIndex = index % widget.items.length);
-  }
-
-  void _openCart() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const UltraCartPage()),
-    );
-  }
-
-  Future<void> _primaryAction(TopPick3dItem item) async {
-    if (item.owned) {
-      final w = item.libraryWord;
-      if (w != null && mounted) {
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => PracticePlayerScreen(words: [w], title: w.word),
-          ),
-        );
-      }
-      return;
-    }
-    await storeBuyNow(context, item.toBagItem());
-  }
-
-  Future<void> _toggleWish(TopPick3dItem item) async {
-    if (CartBag.instance.inWish(item.bagId)) {
-      await CartBag.instance.removeWishlist(item.bagId);
-    } else {
-      await CartBag.instance.addWishlist(item.toBagItem());
-    }
-  }
-
-  Future<void> _toggleBag(TopPick3dItem item) async {
-    if (CartBag.instance.inCart(item.bagId)) {
-      await CartBag.instance.removeCart(item.bagId);
-    } else {
-      await CartBag.instance.addCart(item.toBagItem());
-    }
   }
 
   @override
