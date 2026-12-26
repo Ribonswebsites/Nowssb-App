@@ -500,10 +500,6 @@ class _OrbCluster extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Positioned(
-            left: 36,
-            child: _Orb('assets/player_entry/orb_evening.png', size: 92),
-          ),
-          Positioned(
             right: 36,
             child: _Orb('assets/player_entry/orb_clarity.png', size: 92),
           ),

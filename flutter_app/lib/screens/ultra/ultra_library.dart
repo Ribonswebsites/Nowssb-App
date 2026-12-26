@@ -76,9 +76,28 @@ class _UltraLibraryState extends State<UltraLibrary> {
 
     return Scaffold(
       key: const ValueKey('ultra-library'),
-      backgroundColor: const Color(0xFFF3F1EE),
+      backgroundColor: const Color(0xFF1A120E),
       body: Stack(
+        fit: StackFit.expand,
         children: [
+          const Image(
+            image: AssetImage('assets/images/quotes_dusk_bg.jpg'),
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x66140E0C),
+                  Color(0x22140E0C),
+                  Color(0x55140E0C),
+                ],
+              ),
+            ),
+          ),
           ListView(
             padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, (widget.embedded ? 108 : 28) + bottom),
             children: [
@@ -94,7 +113,7 @@ class _UltraLibraryState extends State<UltraLibrary> {
                       ),
                     ),
                   Expanded(
-                    child: Text('Library', style: uText(34, FontWeight.w700, height: 1)),
+                    child: Text('Library', style: uText(34, FontWeight.w700, height: 1, color: Colors.white)),
                   ),
                   _GlassPill(
                     key: const ValueKey('library-play-all'),
@@ -168,7 +187,7 @@ class _UltraLibraryState extends State<UltraLibrary> {
                 padding: const EdgeInsets.fromLTRB(2, 14, 2, 8),
                 child: Text(
                   shown.isEmpty ? 'No words' : '${shown.length} words',
-                  style: uText(13, FontWeight.w600, color: U.muted),
+                  style: uText(13, FontWeight.w600, color: Colors.white),
                 ),
               ),
               if (shown.isEmpty)
