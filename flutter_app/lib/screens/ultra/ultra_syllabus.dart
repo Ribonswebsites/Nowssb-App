@@ -371,88 +371,95 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
               const SizedBox(height: 18),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28),
-                        color: Colors.white.withValues(alpha: 0.62),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
-                      ),
-                      child: Row(
-                        children: [
-                          Semantics(
-                            button: true,
-                            label: 'Show every session',
-                            child: GestureDetector(
-                              key: const ValueKey('ig-filter-all'),
-                              onTap: () => setState(() => _picked
-                                ..clear()
-                                ..addAll(_slots)),
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.85),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white),
-                                ),
-                                child: const IconlyIcon(Icons.filter_list_rounded, size: 18, color: IG.ink),
-                              ),
-                            ),
+                child: Row(
+                  children: [
+                    Semantics(
+                      button: true,
+                      label: 'Show every session',
+                      child: GestureDetector(
+                        key: const ValueKey('ig-filter-all'),
+                        onTap: () => setState(() => _picked
+                          ..clear()
+                          ..addAll(_slots)),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white),
                           ),
-                          for (final s in _slots)
-                            Expanded(
-                              child: GestureDetector(
-                                key: ValueKey('ig-chip-$s'),
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => setState(() {
-                                  if (_picked.contains(s)) {
-                                    if (_picked.length > 1) _picked.remove(s);
-                                  } else {
-                                    _picked.add(s);
-                                  }
-                                }),
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      width: 52,
-                                      height: 52,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: _picked.contains(s) ? Colors.white : Colors.white.withValues(alpha: 0.4),
-                                          width: _picked.contains(s) ? 2 : 1,
-                                        ),
-                                      ),
-                                      child: ClipOval(
-                                        child: Stack(
-                                          fit: StackFit.expand,
-                                          children: [
-                                            Image.asset(_orbFor(s).$1, fit: BoxFit.cover),
-                                            OrbLoopVideo(asset: _orbFor(s).$2),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      _slotChip[s]!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: igText(10, FontWeight.w500, color: IG.ink),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
+                          child: const IconlyIcon(Icons.filter_list_rounded, size: 18, color: IG.ink),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(28),
+                              color: Colors.white.withValues(alpha: 0.62),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+                            ),
+                            child: Row(
+                              children: [
+                                for (final s in _slots)
+                                  Expanded(
+                                    child: GestureDetector(
+                                      key: ValueKey('ig-chip-$s'),
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => setState(() {
+                                        if (_picked.contains(s)) {
+                                          if (_picked.length > 1) _picked.remove(s);
+                                        } else {
+                                          _picked.add(s);
+                                        }
+                                      }),
+                                      child: Column(
+                                        children: [
+                                          Container(
+                                            width: 48,
+                                            height: 48,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: _picked.contains(s) ? Colors.white : Colors.white.withValues(alpha: 0.4),
+                                                width: _picked.contains(s) ? 2 : 1,
+                                              ),
+                                            ),
+                                            child: ClipOval(
+                                              child: Stack(
+                                                fit: StackFit.expand,
+                                                children: [
+                                                  Image.asset(_orbFor(s).$1, fit: BoxFit.cover),
+                                                  OrbLoopVideo(asset: _orbFor(s).$2),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            _slotChip[s]!,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: igText(10, FontWeight.w500, color: IG.ink),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 18),
@@ -464,6 +471,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                   words: focusWords,
                   done: PracticeProgress.instance.completedTodayFor(focusWords),
                   orb: _orbFor(focus).$1,
+                  loop: _orbFor(focus).$2,
                   onOpen: () => _openSession(focus),
                   onMore: _openLibrary,
                 ),
@@ -564,6 +572,7 @@ class _CourseCard extends StatelessWidget {
     required this.words,
     required this.done,
     required this.orb,
+    required this.loop,
     required this.onOpen,
     required this.onMore,
   });
@@ -572,6 +581,7 @@ class _CourseCard extends StatelessWidget {
   final List<Word> words;
   final int done;
   final String orb;
+  final String loop;
   final VoidCallback onOpen;
   final VoidCallback onMore;
 
@@ -613,13 +623,13 @@ class _CourseCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Container(
-              height: 170,
+              height: 132,
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: IG.line),
               ),
-              clipBehavior: Clip.antiAlias,
+              clipBehavior: Clip.none,
               child: Row(
                 children: [
                   Expanded(
@@ -660,33 +670,47 @@ class _CourseCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Expanded(
-                    flex: 14,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.asset(orb, fit: BoxFit.cover),
-                        Positioned(
-                          right: 10,
-                          bottom: 10,
-                          child: Semantics(
-                            button: true,
-                            label: 'Open session',
-                            child: GestureDetector(
-                              key: const ValueKey('ig-course-open'),
-                              onTap: onOpen,
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: const BoxDecoration(
-                                    color: Colors.white, shape: BoxShape.circle),
-                                child: const IconlyIcon(Icons.north_east_rounded,
-                                    size: 18, color: IG.ink),
+                  SizedBox(
+                    width: 92,
+                    child: Center(
+                      child: SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            ClipOval(
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Image.asset(orb, fit: BoxFit.cover),
+                                  OrbLoopVideo(asset: loop),
+                                ],
                               ),
                             ),
-                          ),
+                            Positioned(
+                              right: -4,
+                              bottom: -4,
+                              child: Semantics(
+                                button: true,
+                                label: 'Open session',
+                                child: GestureDetector(
+                                  key: const ValueKey('ig-course-open'),
+                                  onTap: onOpen,
+                                  child: Container(
+                                    width: 28,
+                                    height: 28,
+                                    decoration: const BoxDecoration(
+                                        color: Colors.white, shape: BoxShape.circle),
+                                    child: const IconlyIcon(Icons.north_east_rounded,
+                                        size: 14, color: IG.ink),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
