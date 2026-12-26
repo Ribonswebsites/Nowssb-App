@@ -224,7 +224,7 @@ void main() {
     await _pumpScreen(t, source, width: 390, height: 844);
     expect(find.text('New Update'), findsOneWidget);
     expect(find.byType(NowssBLogo), findsOneWidget);
-    expect(find.text('1563'), findsOneWidget);
+    expect(find.text('1563'), findsNothing);
     expect(find.text('Sound'), findsOneWidget);
     expect(find.text('Speak'), findsOneWidget);
     expect(find.text('Meditate'), findsOneWidget);

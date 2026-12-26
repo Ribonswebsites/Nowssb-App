@@ -365,7 +365,6 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final build = source.build;
     final phase = source.phase;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,13 +384,6 @@ class _Header extends StatelessWidget {
                 child: Row(
                   children: [
                     NowssBLogo(height: compact ? 28 : 34, color: _kInk),
-                    if (build != null) ...[
-                      const SizedBox(width: 10),
-                      Text(
-                        '$build',
-                        style: _sans(compact ? 22 : 26, color: _kMuted, weight: FontWeight.w600),
-                      ),
-                    ],
                   ],
                 ),
               ),
