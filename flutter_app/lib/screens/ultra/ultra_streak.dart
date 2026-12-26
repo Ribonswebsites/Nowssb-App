@@ -582,10 +582,11 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(28),
             child: SizedBox(
-              height: 248,
+              height: 256,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  // Rose-organza hero backdrop
                   Image.asset(
                     kStreakHeroAsset,
                     fit: BoxFit.cover,
@@ -604,70 +605,156 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                       ),
                     ),
                   ),
-                  const Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: 150,
+                  // Soft rose-lavender melt near the white sheet seam
+                  Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, Color(0xCC000000)],
+                          stops: const [0.0, 0.42, 0.68, 1.0],
+                          colors: [
+                            Colors.transparent,
+                            Colors.transparent,
+                            const Color(0xFFDF79B0).withValues(alpha: 0.36),
+                            const Color(0xFFCC649E).withValues(alpha: 0.56),
+                          ],
                         ),
                       ),
                     ),
                   ),
                   if (metrics.isNotEmpty)
                     Positioned(
-                      top: 12,
-                      left: 12,
-                      child: UStatPill(
-                        icon: Icons.check_rounded,
-                        text: '${metrics.length} of 3 logged',
+                      top: 14,
+                      right: 14,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              color: Colors.white.withValues(alpha: 0.24),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.52),
+                                width: 1.0,
+                              ),
+                            ),
+                            child: Text(
+                              '${metrics.length} of 3 logged',
+                              style: uText(11.5, FontWeight.w500,
+                                  color: Colors.white),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
+                  // Overlapping pure-white bottom sheet matching phone-left.png
                   Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: 12,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Day $streak',
-                          maxLines: 1,
-                          style: uText(26, FontWeight.w800, color: Colors.white, spacing: -0.4, height: 1.05),
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 18, 18),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(26),
                         ),
-                        Text(
-                          'Today, ${_formatDayMonth(now)} · $phase',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: uText(12.5, FontWeight.w500, color: Colors.white.withValues(alpha: 0.88)),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: UPillButton(
-                                label: 'Open',
-                                icon: Icons.arrow_outward_rounded,
-                                onTap: _openStreakPage,
+                      ),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          // Subtle soft pink glow kiss at bottom-left edge
+                          Positioned(
+                            left: -24,
+                            bottom: -24,
+                            width: 110,
+                            height: 60,
+                            child: IgnorePointer(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      const Color(0xFFF495C6)
+                                          .withValues(alpha: 0.34),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: UPillButton(
-                                label: phase,
-                                light: false,
-                                onTap: _openStreakPage,
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'Today, ${_formatDayMonth(now)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: uText(13.5, FontWeight.w400,
+                                          color: const Color(0xFF2B2B2E)),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF2B2B2E),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                              const SizedBox(height: 6),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'Day $streak',
+                                    style: uText(
+                                      36,
+                                      FontWeight.w300,
+                                      color: const Color(0xFF252528),
+                                      spacing: -1.4,
+                                      height: 1.04,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Flexible(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFEF6FB1),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        phase,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: uText(11.5, FontWeight.w500,
+                                            color: Colors.white),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

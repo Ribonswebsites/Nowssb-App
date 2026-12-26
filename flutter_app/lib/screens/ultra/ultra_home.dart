@@ -39,6 +39,7 @@ import '../../features/earn/earnings_screen.dart';
 import 'ultra_art.dart';
 import 'ultra_kit.dart';
 import '../../widgets/nowssb_logo.dart';
+import '../../widgets/nwsb_icon.dart';
 import 'ultra_nav.dart';
 import 'ultra_notes.dart';
 import 'ultra_quotes.dart';
@@ -245,7 +246,7 @@ class _UltraHomeState extends State<UltraHome> {
                 USectionHead('Featured', onSeeAll: () => _go(2)),
                 SizedBox(
                   key: const ValueKey('ultra-featured'),
-                  height: 248,
+                  height: 112,
                   child: featured.isEmpty
                       ? const Center(
                           child: CircularProgressIndicator(color: U.ink))
@@ -258,20 +259,13 @@ class _UltraHomeState extends State<UltraHome> {
                           itemBuilder: (_, i) {
                             final w = featured[i];
                             return SizedBox(
-                              width: 214,
-                              child: UFeatureCard(
-                                image: featuredPics[i],
+                              width: 300,
+                              child: _OrbGlassCard(
+                                orbIndex: i,
                                 title: w.word,
                                 subtitle: w.meaning,
-                                stats: [
-                                  (Icons.graphic_eq_rounded, '3 stages'),
-                                  if (w.origin.isNotEmpty)
-                                    (Icons.public_rounded, w.origin),
-                                ],
-                                primaryLabel: 'Practise',
-                                onPrimary: () => _practise([w], w.word),
-                                secondaryLabel: 'Open',
-                                onSecondary: () => _openWord(w),
+                                actionLabel: 'Practise',
+                                onAction: () => _practise([w], w.word),
                                 onTap: () => _openWord(w),
                               ),
                             );
@@ -291,7 +285,7 @@ class _UltraHomeState extends State<UltraHome> {
                   USectionHead('Trending now', onSeeAll: () => _go(3)),
                   SizedBox(
                     key: const ValueKey('ultra-trending'),
-                    height: 248,
+                    height: 112,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -304,25 +298,19 @@ class _UltraHomeState extends State<UltraHome> {
                         final p = StorePrices.instance.priceFor(id);
                         final origin = wordOriginFor(e.word, e.root);
                         return SizedBox(
-                          width: 214,
-                          child: UFeatureCard(
-                            image: pic,
+                          width: 300,
+                          child: _OrbGlassCard(
+                            orbIndex: i + 1,
                             title: e.word,
                             subtitle: [
                               if (origin.country.isNotEmpty) origin.country,
                               if (p > 0) inr(p),
                             ].join(' · '),
-                            stats: [
-                              (Icons.local_fire_department_rounded, 'Trending'),
-                              if (p > 0) (Icons.sell_outlined, inr(p)),
-                            ],
-                            primaryLabel: 'Buy now',
-                            onPrimary: () => storeBuyNow(
+                            actionLabel: 'Buy now',
+                            onAction: () => storeBuyNow(
                                 context,
                                 wordBagItem(
                                     name: e.word, root: e.root, img: pic, price: p)),
-                            secondaryLabel: 'Open',
-                            onSecondary: () => _openStoreWord(e, pic),
                             onTap: () => _openStoreWord(e, pic),
                           ),
                         );
@@ -333,7 +321,7 @@ class _UltraHomeState extends State<UltraHome> {
                 const USectionHead('Browse collections'),
                 SizedBox(
                   key: const ValueKey('ultra-collections'),
-                  height: 248,
+                  height: 112,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -348,17 +336,14 @@ class _UltraHomeState extends State<UltraHome> {
                       ].indexed) ...[
                         if (i > 0) const SizedBox(width: 12),
                         SizedBox(
-                          width: 214,
-                          child: UFeatureCard(
+                          width: 280,
+                          child: _OrbGlassCard(
                             key: ValueKey('ultra-collection-$label'),
-                            image: collectionPics[i],
+                            orbIndex: i,
                             title: label,
                             subtitle: sub,
-                            stats: const [(Icons.grid_view_rounded, 'Collection')],
-                            primaryLabel: 'Open',
-                            onPrimary: open,
-                            secondaryLabel: 'See',
-                            onSecondary: open,
+                            actionLabel: 'Open',
+                            onAction: open,
                             onTap: open,
                           ),
                         ),
@@ -376,17 +361,18 @@ class _UltraHomeState extends State<UltraHome> {
                   USectionHead('Inside the store', onSeeAll: () => _go(3)),
                   SizedBox(
                     key: const ValueKey('ultra-shelf'),
-                    height: 248,
+                    height: 112,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       itemCount: shelf.length,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
                       itemBuilder: (_, i) => SizedBox(
-                        width: 214,
+                        width: 300,
                         child: _ShelfCard(
                           entry: shelf[i],
                           art: shelfPics[i],
+                          orbIndex: i,
                           onOpen: () => _openStoreWord(shelf[i], shelfPics[i]),
                           onCart: () => _push(const CartPage()),
                         ),
@@ -395,37 +381,30 @@ class _UltraHomeState extends State<UltraHome> {
                   ),
                 ],
                 const USectionHead('More from NowssB'),
-                SizedBox(
-                  height: 220,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: UFeatureCard(
-                            key: const ValueKey('ultra-plans'),
-                            image: kUltraStoreImage,
-                            title: 'Plans',
-                            subtitle: 'Every word, meaning and eBook',
-                            primaryLabel: 'See plans',
-                            onPrimary: () => _push(const SubscriptionScreen()),
-                            onTap: () => _push(const SubscriptionScreen()),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: UFeatureCard(
-                            key: const ValueKey('ultra-earn'),
-                            image: 'assets/player_entry/orb_evening.png',
-                            title: 'Earn',
-                            subtitle: 'Coins, referrals and rewards',
-                            primaryLabel: 'Open Earn',
-                            onPrimary: () => _push(const EarningsScreen()),
-                            onTap: () => _push(const EarningsScreen()),
-                          ),
-                        ),
-                      ],
-                    ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [
+                      _OrbGlassCard(
+                        key: const ValueKey('ultra-plans'),
+                        orbIndex: 0,
+                        title: 'All-Access Plans',
+                        subtitle: 'Every word, meaning and eBook',
+                        actionLabel: 'See plans',
+                        onAction: () => _push(const SubscriptionScreen()),
+                        onTap: () => _push(const SubscriptionScreen()),
+                      ),
+                      const SizedBox(height: 10),
+                      _OrbGlassCard(
+                        key: const ValueKey('ultra-earn'),
+                        orbIndex: 2,
+                        title: 'NowssB Earn',
+                        subtitle: 'Coins, referrals and rewards',
+                        actionLabel: 'Open Earn',
+                        onAction: () => _push(const EarningsScreen()),
+                        onTap: () => _push(const EarningsScreen()),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -516,48 +495,191 @@ class _MiniMeditation extends StatelessWidget {
         children: [
           const _HelloLine(),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 168,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _FocusOrb(
+                label: 'Store',
+                asset: 'assets/player_entry/orb_calm.png',
+                loop: 'assets/player_entry/orb_calm_loop.mp4',
+                mark: NwsbMarks.bag,
+                onTap: onStore,
+              ),
+              _FocusOrb(
+                label: 'Request',
+                asset: 'assets/player_entry/orb_clarity.png',
+                loop: 'assets/player_entry/orb_clarity_loop.mp4',
+                mark: NwsbMarks.word,
+                onTap: onRequest,
+              ),
+              _FocusOrb(
+                label: 'Earn',
+                asset: 'assets/player_entry/orb_evening.png',
+                loop: 'assets/player_entry/orb_evening_loop.mp4',
+                mark: NwsbMarks.piggy,
+                onTap: onEarn,
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          _MilkyPlayer(when: when, onStart: onStart),
+        ],
+      ),
+    );
+  }
+}
+
+class _FocusOrb extends StatelessWidget {
+  const _FocusOrb({
+    required this.label,
+    required this.asset,
+    required this.loop,
+    required this.mark,
+    required this.onTap,
+  });
+
+  final String label;
+  final String asset;
+  final String loop;
+  final String mark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        children: [
+          Container(
+            width: 78,
+            height: 78,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.16),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: ClipOval(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    asset,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE8E8EE)),
+                  ),
+                  OrbLoopVideo(asset: loop),
+                  Center(
+                    child: NwsbIcon(mark, size: 26, color: Colors.white, strokeWidth: 1.7),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(label, style: uText(12, FontWeight.w500, color: const Color(0xFF3A3A42))),
+        ],
+      ),
+    );
+  }
+}
+
+class _OrbGlassCard extends StatelessWidget {
+  const _OrbGlassCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.orbIndex,
+    required this.actionLabel,
+    required this.onAction,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final int orbIndex;
+  final String actionLabel;
+  final VoidCallback onAction;
+  final VoidCallback onTap;
+
+  static const _orbs = [
+    ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
+    ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
+    ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final (asset, loop) = _orbs[orbIndex.abs() % _orbs.length];
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.86),
+                  Colors.white.withValues(alpha: 0.62),
+                ],
+              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.95), width: 1.2),
+            ),
             child: Row(
               children: [
-                Expanded(
-                  child: UFeatureCard(
-                    image: 'assets/player_entry/orb_calm.png',
-                    title: 'Store',
-                    subtitle: 'Words to own',
-                    primaryLabel: 'Open',
-                    onPrimary: onStore,
-                    onTap: onStore,
+                ClipOval(
+                  child: SizedBox(
+                    width: 64,
+                    height: 64,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(asset, fit: BoxFit.cover),
+                        OrbLoopVideo(asset: loop),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: UFeatureCard(
-                    image: 'assets/player_entry/orb_clarity.png',
-                    title: 'Request',
-                    subtitle: 'Ask for a word',
-                    primaryLabel: 'Open',
-                    onPrimary: onRequest,
-                    onTap: onRequest,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(16, FontWeight.w700, color: const Color(0xFF17171C), spacing: -0.3)),
+                      const SizedBox(height: 2),
+                      Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: uText(12, FontWeight.w500, color: const Color(0xFF6A6A74), height: 1.25)),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: UFeatureCard(
-                    image: 'assets/player_entry/orb_evening.png',
-                    title: 'Earn',
-                    subtitle: 'Coins and rewards',
-                    primaryLabel: 'Open',
-                    onPrimary: onEarn,
-                    onTap: onEarn,
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: onAction,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF17171C),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(actionLabel, style: uText(12, FontWeight.w600, color: Colors.white)),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 18),
-          _MilkyPlayer(when: when, onStart: onStart),
-        ],
+        ),
       ),
     );
   }
@@ -600,49 +722,62 @@ class _MilkyPlayer extends StatelessWidget {
                 ),
               ],
             ),
-            child: Column(
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    ClipOval(
-                      child: Image.asset(
-                        'assets/player/sotto_listening_orb_still.jpg',
-                        width: 72,
-                        height: 72,
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF7AA0FF).withValues(alpha: 0.35),
+                        blurRadius: 18,
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/player/sotto_listening_orb_still.jpg',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        'assets/images/player_home_orb.png',
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Image.asset(
-                          'assets/images/player_home_orb.png',
-                          width: 72,
-                          height: 72,
-                          fit: BoxFit.cover,
-                        ),
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(when, style: uText(13, FontWeight.w600, color: const Color(0xFF6A6A74))),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Start your meditation',
-                            maxLines: 2,
-                            style: uText(18, FontWeight.w700, color: const Color(0xFF17171C), spacing: -0.3, height: 1.15),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-                UPillButton(
-                  label: 'Start',
-                  icon: Icons.arrow_outward_rounded,
-                  light: false,
-                  solid: true,
-                  expand: true,
-                  onTap: onStart,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(when, style: uText(13, FontWeight.w600, color: const Color(0xFF6A6A74), spacing: 0.2)),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Start your meditation',
+                        maxLines: 2,
+                        style: uText(18, FontWeight.w600, color: const Color(0xFF17171C), spacing: -0.3, height: 1.15),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF17171C),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.16),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
                 ),
               ],
             ),
@@ -687,9 +822,18 @@ class _DailyCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: SizedBox(width: 92, height: 92, child: UImage(art)),
+                  ClipOval(
+                    child: SizedBox(
+                      width: 72,
+                      height: 72,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
+                          const OrbLoopVideo(asset: 'assets/player_entry/orb_clarity_loop.mp4'),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -789,9 +933,18 @@ class _RoutineCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: SizedBox(width: 92, height: 92, child: UImage(art)),
+                  ClipOval(
+                    child: SizedBox(
+                      width: 72,
+                      height: 72,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
+                          const OrbLoopVideo(asset: 'assets/player_entry/orb_clarity_loop.mp4'),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -873,11 +1026,13 @@ class _ShelfCard extends StatelessWidget {
   const _ShelfCard({
     required this.entry,
     required this.art,
+    required this.orbIndex,
     required this.onOpen,
     required this.onCart,
   });
   final RmWordEntry entry;
   final String art;
+  final int orbIndex;
   final VoidCallback onOpen;
   final VoidCallback onCart;
 
@@ -887,18 +1042,12 @@ class _ShelfCard extends StatelessWidget {
     final price = StorePrices.instance.priceFor(id);
     final inCart = CartBag.instance.inCart(id);
     final item = wordBagItem(name: entry.word, root: entry.root, img: art, price: price);
-    return UFeatureCard(
-      image: art,
+    return _OrbGlassCard(
+      orbIndex: orbIndex,
       title: entry.word,
       subtitle: price > 0 ? inr(price) : 'Free',
-      stats: [
-        (Icons.storefront_rounded, 'Store'),
-        (Icons.sell_outlined, price > 0 ? inr(price) : 'Free'),
-      ],
-      primaryLabel: 'Buy now',
-      onPrimary: () => storeBuyNow(context, item),
-      secondaryLabel: inCart ? 'In Cart' : 'Add',
-      onSecondary: inCart ? onCart : () => storeAddToCart(context, item),
+      actionLabel: inCart ? 'In Cart' : 'Buy',
+      onAction: inCart ? onCart : () => storeBuyNow(context, item),
       onTap: onOpen,
     );
   }
