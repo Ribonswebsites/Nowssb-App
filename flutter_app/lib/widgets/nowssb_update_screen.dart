@@ -179,7 +179,11 @@ class _NowssBUpdateScreenState extends State<NowssBUpdateScreen> with SingleTick
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.55),
       isScrollControlled: true,
-      builder: (sheetContext) => _DetailsSheet(source: src, requiredUpdate: _isRequired),
+      builder: (sheetContext) => _DetailsSheet(
+        source: src,
+        requiredUpdate: _isRequired,
+        motion: _motion,
+      ),
     );
   }
 
@@ -449,7 +453,7 @@ class _OrbRow extends StatelessWidget {
         children: [
           Positioned(
             left: 0,
-            top: math.sin(phase) * 1.5,
+            top: math.sin(phase) * 8,
             child: _Orb(
               asset: 'assets/images/update_orb_coral.png',
               label: 'Sound',
@@ -459,7 +463,7 @@ class _OrbRow extends StatelessWidget {
           ),
           Positioned(
             left: d * 0.98,
-            top: math.sin(phase + 2.1) * 1.5,
+            top: math.sin(phase + 2.1) * 8,
             child: _Orb(
               asset: 'assets/images/update_orb_lavender.png',
               label: 'Speak',
@@ -469,7 +473,7 @@ class _OrbRow extends StatelessWidget {
           ),
           Positioned(
             left: d * 1.96,
-            top: math.sin(phase + 4.2) * 1.5,
+            top: math.sin(phase + 4.2) * 8,
             child: _Orb(
               asset: 'assets/images/update_orb_teal.png',
               label: 'Meditate',
@@ -1340,30 +1344,38 @@ class _PillSheenPainter extends CustomPainter {
 enum _StepState { pending, active, done, paused }
 
 class _SheetOrb extends StatelessWidget {
-  const _SheetOrb(this.asset, this.mark);
+  const _SheetOrb({required this.asset, required this.mark, required this.t, required this.phase});
   final String asset;
   final String mark;
+  final double t;
+  final double phase;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 54,
-      height: 54,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          ClipOval(child: Image.asset(asset, width: 54, height: 54, fit: BoxFit.cover)),
-          NwsbIcon(mark, size: 22, color: Colors.white),
-        ],
+    final dy = math.sin((t * 2 * math.pi) + phase) * 7;
+    return Transform.translate(
+      offset: Offset(0, dy),
+      child: SizedBox(
+        width: 54,
+        height: 54,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            ClipOval(child: Image.asset(asset, width: 54, height: 54, fit: BoxFit.cover)),
+            NwsbIcon(mark, size: 24, color: Colors.white),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _DetailsSheet extends StatelessWidget {
-  const _DetailsSheet({required this.source, required this.requiredUpdate});
+  const _DetailsSheet({required this.source, required this.requiredUpdate, required this.motion});
 
   final NwsbUpdateSource source;
   final bool requiredUpdate;
+  final Animation<double> motion;
 
   @override
   Widget build(BuildContext context) {
@@ -1449,22 +1461,28 @@ class _DetailsSheet extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
-                          _SheetOrb('assets/player_entry/orb_calm.png', NwsbMarks.sound),
-                          SizedBox(width: 14),
-                          _SheetOrb('assets/player_entry/orb_clarity.png', NwsbMarks.word),
-                          SizedBox(width: 14),
-                          _SheetOrb('assets/player_entry/orb_evening.png', NwsbMarks.update),
-                        ],
+                      SizedBox(
+                        height: 72,
+                        child: AnimatedBuilder(
+                          animation: motion,
+                          builder: (context, _) => Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _SheetOrb(asset: 'assets/player_entry/orb_calm.png', mark: NwsbMarks.sound, t: motion.value, phase: 0),
+                              const SizedBox(width: 14),
+                              _SheetOrb(asset: 'assets/player_entry/orb_clarity.png', mark: NwsbMarks.word, t: motion.value, phase: 2.1),
+                              const SizedBox(width: 14),
+                              _SheetOrb(asset: 'assets/player_entry/orb_evening.png', mark: NwsbMarks.update, t: motion.value, phase: 4.2),
+                            ],
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Text("What's new", style: _sans(22, weight: FontWeight.w600)),
                       const SizedBox(height: 10),
                       Text(
                         notes.isEmpty
-                            ? 'This update brings improvements and fixes to make NowssB smoother.'
+                            ? 'Bugs are fixed, and the update downloads faster. Playback is smoother.'
                             : notes,
                         style: _sans(14.5, color: _kMuted, weight: FontWeight.w400, height: 1.45),
                       ),
