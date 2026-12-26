@@ -822,11 +822,11 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
   String _filter = 'All';
   bool _searchOpen = false;
 
-  static const _glass = [
-    'assets/player_entry/glass_store_bowl.mp4',
-    'assets/player_entry/glass_store_sphere.mp4',
-    'assets/player_entry/glass_store_ring.mp4',
-    'assets/player_entry/glass_store_pebble.mp4',
+  static const _orbs = [
+    ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
+    ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
+    ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
+    ('assets/images/earn_orb_amber.jpg', 'assets/player_entry/orb_amber_core_loop.mp4'),
   ];
   static const _paper = Color(0xFFE6E4E0);
   static const _ink = Color(0xFF1C1C1E);
@@ -872,7 +872,8 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
     return _GlassMeanRow(
       word: e.word,
       price: bought ? 'Owned' : inr(price),
-      video: _glass[index % _glass.length],
+      still: _orbs[index % _orbs.length].$1,
+      loop: _orbs[index % _orbs.length].$2,
       inCart: inCart,
       owned: bought,
       onOpen: () => openMeaningDetail(
@@ -926,12 +927,33 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
                   clipBehavior: Clip.none,
                   children: [
                     const Positioned(
-                      top: 28,
-                      right: 8,
+                      top: 8,
+                      right: 12,
                       child: SizedBox(
-                        width: 168,
-                        height: 168,
-                        child: OrbLoopVideo(asset: 'assets/player_entry/glass_store_bowl.mp4'),
+                        width: 176,
+                        height: 148,
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              right: 0,
+                              top: 36,
+                              child: _StoreOrb(
+                                still: 'assets/player_entry/orb_clarity.png',
+                                loop: 'assets/player_entry/orb_clarity_loop.mp4',
+                                size: 78,
+                              ),
+                            ),
+                            Positioned(
+                              left: 0,
+                              top: 0,
+                              child: _StoreOrb(
+                                still: 'assets/player_entry/orb_calm.png',
+                                loop: 'assets/player_entry/orb_calm_loop.mp4',
+                                size: 118,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     Positioned(
@@ -1070,7 +1092,8 @@ class _GlassMeanRow extends StatelessWidget {
   const _GlassMeanRow({
     required this.word,
     required this.price,
-    required this.video,
+    required this.still,
+    required this.loop,
     required this.inCart,
     required this.owned,
     required this.onOpen,
@@ -1079,7 +1102,8 @@ class _GlassMeanRow extends StatelessWidget {
 
   final String word;
   final String price;
-  final String video;
+  final String still;
+  final String loop;
   final bool inCart;
   final bool owned;
   final VoidCallback onOpen;
@@ -1162,14 +1186,44 @@ class _GlassMeanRow extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: -6,
-              top: 8,
-              child: SizedBox(
-                width: 104,
-                height: 104,
-                child: OrbLoopVideo(asset: video),
-              ),
+              left: 10,
+              top: 11,
+              child: _StoreOrb(still: still, loop: loop, size: 100),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StoreOrb extends StatelessWidget {
+  const _StoreOrb({required this.still, required this.loop, required this.size});
+  final String still;
+  final String loop;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.16),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipOval(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(still, fit: BoxFit.cover),
+            OrbLoopVideo(asset: loop),
           ],
         ),
       ),
