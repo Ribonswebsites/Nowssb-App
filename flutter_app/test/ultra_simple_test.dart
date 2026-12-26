@@ -20,6 +20,7 @@ import 'package:nowssb/screens/store/ebooks_store.dart';
 import 'package:nowssb/screens/subscription.dart';
 import 'package:nowssb/screens/word_detail.dart';
 import 'package:nowssb/data/store_catalog.dart';
+import 'package:nowssb/screens/practice_player.dart';
 import 'package:nowssb/screens/ultra/ultra_home.dart';
 import 'package:nowssb/screens/ultra/ultra_syllabus.dart';
 import 'package:nowssb/shell/nav_shell.dart';
@@ -273,25 +274,10 @@ void main() {
     expect(find.textContaining('Restoration'), findsNothing);
     expect(find.textContaining('breath'), findsNothing);
 
-    await _pump(t, const UltraSessionPage(slot: 'evening'));
-    expect(t.takeException(), isNull);
-    expect(find.byKey(const ValueKey('ig-progress-card')), findsOneWidget);
-    expect(find.textContaining('Google Play'), findsNothing);
-    await _cap(t, '22_ig_session');
-    await t.tap(find.byKey(const ValueKey('ig-tab-Meanings')));
-    await _settle(t);
-    expect(t.takeException(), isNull);
-    await _cap(t, '23_ig_session_meanings');
-
     await _pump(t, const UltraSyllabus(), width: 360, height: 2300, scale: 1.3);
     expect(t.takeException(), isNull);
     await _cap(t, '24_ig_practice_360_1_3x');
-    await _pump(t, const UltraSessionPage(slot: 'morning'), width: 360, height: 760, scale: 1.3);
-    expect(t.takeException(), isNull);
-    await _cap(t, '25_ig_session_360_1_3x');
     await _pump(t, const UltraSyllabus(), width: 320, height: 2300, scale: 1.3);
-    expect(t.takeException(), isNull);
-    await _pump(t, const UltraSessionPage(slot: 'night'), width: 320, height: 700, scale: 1.3);
     expect(t.takeException(), isNull);
 
     await _pump(t, const SizedBox());
@@ -301,7 +287,7 @@ void main() {
     expect(t.takeException(), isNull);
     await t.tap(find.byKey(const ValueKey('ig-course-open')));
     await _settle(t);
-    expect(find.byType(UltraSessionPage), findsOneWidget);
+    expect(find.byType(PracticePlayerScreen), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
