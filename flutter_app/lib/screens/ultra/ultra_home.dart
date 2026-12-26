@@ -383,28 +383,34 @@ class _UltraHomeState extends State<UltraHome> {
                 const USectionHead('More from NowssB'),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    children: [
-                      _OrbGlassCard(
-                        key: const ValueKey('ultra-plans'),
-                        orbIndex: 0,
-                        title: 'All-Access Plans',
-                        subtitle: 'Every word, meaning and eBook',
-                        actionLabel: 'See plans',
-                        onAction: () => _push(const SubscriptionScreen()),
-                        onTap: () => _push(const SubscriptionScreen()),
-                      ),
-                      const SizedBox(height: 10),
-                      _OrbGlassCard(
-                        key: const ValueKey('ultra-earn'),
-                        orbIndex: 2,
-                        title: 'NowssB Earn',
-                        subtitle: 'Coins, referrals and rewards',
-                        actionLabel: 'Open Earn',
-                        onAction: () => _push(const EarningsScreen()),
-                        onTap: () => _push(const EarningsScreen()),
-                      ),
-                    ],
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _InfoCard(
+                            key: const ValueKey('ultra-plans'),
+                            icon: Icons.workspace_premium_outlined,
+                            title: 'All-Access Plans',
+                            sub: 'Every word, meaning and eBook',
+                            cta: 'See plans',
+                            dark: true,
+                            onTap: () => _push(const SubscriptionScreen()),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _InfoCard(
+                            key: const ValueKey('ultra-earn'),
+                            icon: Icons.savings_outlined,
+                            title: 'NowssB Earn',
+                            sub: 'Coins, referrals and rewards',
+                            cta: 'Open Earn',
+                            onTap: () => _push(const EarningsScreen()),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -1049,6 +1055,72 @@ class _ShelfCard extends StatelessWidget {
       actionLabel: inCart ? 'In Cart' : 'Buy',
       onAction: inCart ? onCart : () => storeBuyNow(context, item),
       onTap: onOpen,
+    );
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.sub,
+    required this.cta,
+    required this.onTap,
+    this.dark = false,
+  });
+  final IconData icon;
+  final String title;
+  final String sub;
+  final String cta;
+  final VoidCallback onTap;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = dark ? Colors.white : U.ink;
+    final muted = dark ? U.darkMuted : U.muted;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: _cardBox(dark: dark),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: dark ? const Color(0xFF262A3A) : U.chip,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, size: 20, color: ink),
+            ),
+            const SizedBox(height: 12),
+            Text(title, maxLines: 2, style: uText(15, FontWeight.w700, color: ink, height: 1.15)),
+            const SizedBox(height: 4),
+            Text(sub,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: uText(12, FontWeight.w500, color: muted, height: 1.3)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Flexible(
+                  child: Text(cta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(13, FontWeight.w700, color: ink)),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.arrow_forward_rounded, size: 16, color: ink),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
