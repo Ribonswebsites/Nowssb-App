@@ -1,4 +1,4 @@
-/// The NowssB mark: the headphones globe beside the seated figure.
+/// The NowssB wordmark: N, the headphones globe, the seated figure, ssB.
 library;
 
 import 'dart:math' as math;
@@ -14,7 +14,7 @@ class NowssBLogo extends StatelessWidget {
     this.progress,
   });
 
-  /// Headphones globe and the seated figure, from the supplied mark.
+  /// Full wordmark, not the square app icon.
   static const asset = 'assets/icons/nowssb-logo-mark.png';
 
   /// Logical height of the mark (aspect ratio is [aspectRatio]).
@@ -32,7 +32,7 @@ class NowssBLogo extends StatelessWidget {
   /// Painter coordinate space. The on-screen mark uses [aspectRatio].
   static const double designWidth = 208.0;
   static const double designHeight = 50.0;
-  static const double aspectRatio = 738 / 327;
+  static const double aspectRatio = 1199 / 274;
 
   static const Duration loopDuration = Duration(milliseconds: 12000);
 
