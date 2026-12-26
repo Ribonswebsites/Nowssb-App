@@ -1,20 +1,11 @@
-/// Bold animated NowssB wordmark — sound-meditation headphones 'o' character.
-///
-/// v4: Clean, bold rounded `NowssB` wordmark with ZERO underline and ZERO swirl.
-/// The `o` wears minimal headphones and has two expressive eyes:
-///   1. Looks left (0.60s – 2.28s)
-///   2. Looks right and returns to center (2.28s – 4.20s)
-///   3. Closes eyes peacefully into serene meditating arcs `◡ ◡` with gentle
-///      breathing motion (4.20s – 9.36s)
-///   4. Wakes up wide-eyed with a lively vertical jump and playful headphone
-///      bob, then lands softly and repeats seamlessly (9.36s – 12.00s).
+/// The NowssB mark: the headphones globe beside the seated figure.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-class NowssBLogo extends StatefulWidget {
+class NowssBLogo extends StatelessWidget {
   const NowssBLogo({
     super.key,
     this.height = 26,
@@ -23,99 +14,45 @@ class NowssBLogo extends StatefulWidget {
     this.progress,
   });
 
-  /// Logical height of the wordmark (aspect ratio is [aspectRatio]).
+  /// Headphones globe and the seated figure, from the supplied mark.
+  static const asset = 'assets/icons/nowssb-logo-mark.png';
+
+  /// Logical height of the mark (aspect ratio is [aspectRatio]).
   final double height;
 
-  /// Ink colour for the bold letters and the headphone-`o` character.
+  /// Kept so existing call sites still compile. The artwork is full colour.
   final Color color;
 
-  /// Whether the character animates (paused when the system asks for reduced
-  /// motion via `MediaQuery.disableAnimationsOf`, or when [progress] is fixed).
+  /// Kept so existing call sites still compile. The mark is a still image.
   final bool animate;
 
-  /// Optional deterministic animation phase in `[0.0, 1.0]` for tests and
-  /// video frame rendering. When non-null, the internal loop does not run.
+  /// Kept so existing call sites still compile.
   final double? progress;
 
+  /// Painter coordinate space. The on-screen mark uses [aspectRatio].
   static const double designWidth = 208.0;
   static const double designHeight = 50.0;
-  static const double aspectRatio = designWidth / designHeight;
+  static const double aspectRatio = 738 / 327;
 
-  /// Full seamless choreography loop duration.
   static const Duration loopDuration = Duration(milliseconds: 12000);
 
   @override
-  State<NowssBLogo> createState() => _NowssBLogoState();
-}
-
-class _NowssBLogoState extends State<NowssBLogo>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: NowssBLogo.loopDuration,
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(covariant NowssBLogo oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.animate != widget.animate ||
-        oldWidget.progress != widget.progress) {
-      _sync();
-    }
-  }
-
-  void _sync() {
-    if (widget.progress != null) {
-      if (_controller.isAnimating) _controller.stop();
-      _controller.value = widget.progress!.clamp(0.0, 1.0);
-      return;
-    }
-    final run = widget.animate && !MediaQuery.disableAnimationsOf(context);
-    if (run && !_controller.isAnimating) {
-      _controller.repeat();
-    } else if (!run) {
-      if (_controller.isAnimating) _controller.stop();
-      _controller.value = 0.0; // calm open-eyed neutral pose
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final width = widget.height * NowssBLogo.aspectRatio;
+    final width = height * aspectRatio;
     return Semantics(
       label: 'NowssB',
       header: true,
       child: SizedBox(
         key: const ValueKey('nowssb-header-logo'),
         width: width,
-        height: widget.height,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) => CustomPaint(
-            size: Size(width, widget.height),
-            painter: NowssBLogoPainter(
-              color: widget.color,
-              t: widget.progress?.clamp(0.0, 1.0) ?? _controller.value,
-            ),
-          ),
+        height: height,
+        child: Image.asset(
+          asset,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+          excludeFromSemantics: true,
+          color: color.a == 0 && !animate && progress == null ? color : null,
+          colorBlendMode: BlendMode.dst,
         ),
       ),
     );
