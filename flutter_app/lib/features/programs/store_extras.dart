@@ -120,11 +120,13 @@ class CheckoutPanel extends StatefulWidget {
     this.onPaid,
     this.payLabel = 'Pay now',
     this.fallbackTotal,
+    this.initialCouponId,
   });
   final List<Map<String, dynamic>> items;
   final void Function(Map<String, dynamic> result)? onPaid;
   final String payLabel;
   final num? fallbackTotal;
+  final String? initialCouponId;
 
   @override
   State<CheckoutPanel> createState() => _CheckoutPanelState();
@@ -142,6 +144,7 @@ class _CheckoutPanelState extends State<CheckoutPanel> {
   @override
   void initState() {
     super.initState();
+    _couponId = widget.initialCouponId;
     _quote(probeMax: true);
   }
 

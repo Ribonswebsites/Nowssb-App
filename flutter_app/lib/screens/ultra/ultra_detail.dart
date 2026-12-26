@@ -16,22 +16,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../data/cart_bag.dart';
-import '../../data/entitlements.dart';
-import '../../data/content.dart';
 import '../../data/models.dart';
 import '../../data/practice_progress.dart';
-import '../../data/word_art.dart';
-import '../../data/word_backgrounds.dart';
-import '../../data/word_photos.dart';
 import '../../data/word_voice.dart';
-import '../../data/word_posters.dart';
 import '../../widgets/content_lock.dart' show ensureWordOpen;
 import '../practice_player.dart';
-import '../poster/poster_kit.dart' show inr;
-import '../store/cart_pages.dart';
-import '../store/store_word_page.dart'
-    show kBannedWordPhotos, kNowssbWordFallback;
-import 'ultra_kit.dart';
+import 'ultra_buy.dart';
 
 void _push(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -152,15 +142,6 @@ class _W {
 /// (Ribon, Dec 23: no AI photos, no word posters).
 String ultraWordPhoto(String word, {String fallback = ''}) =>
     'assets/store/nowssb-store-mark.png';
-
-Word? _libraryWord(String title) {
-  final k = title.trim().toLowerCase();
-  if (k.isEmpty) return null;
-  for (final w in ContentStore.instance.library) {
-    if (w.word.trim().toLowerCase() == k) return w;
-  }
-  return null;
-}
 
 class _Circle extends StatelessWidget {
   const _Circle({
@@ -1171,7 +1152,6 @@ class UltraProductDetail extends StatelessWidget {
   final String kind;
   final String title;
   final String root;
-  final String picture;
   final String about;
   final List<String> highlights;
   final bool open;
@@ -1179,127 +1159,33 @@ class UltraProductDetail extends StatelessWidget {
   final String itemId;
   final BagItem Function() item;
   final VoidCallback onAddToCart;
-  final VoidCallback onBuy;
   final VoidCallback onOpenOwned;
+
+  /// Still passed by every store caller. This page checks out itself so a
+  /// chosen coupon reaches the payment quote.
+  final VoidCallback onBuy;
+
+  /// The old hero picture. The shop page uses orbs instead.
+  final String picture;
 
   @override
   Widget build(BuildContext context) {
-    final photo = ultraWordPhoto(title, fallback: picture);
-    final libWord = _libraryWord(title);
-    return ListenableBuilder(
-      listenable: Listenable.merge([CartBag.instance, Entitlements.instance]),
-      builder: (context, _) {
-        final inCart = CartBag.instance.inCart(itemId);
-        final wished = CartBag.instance.inWish(itemId);
-        final priceText = price <= 0 ? 'Free' : (open ? 'Owned' : inr(price));
-        final listenWord =
-            (libWord != null && open && WordVoice.hasVoice(libWord))
-            ? libWord
-            : null;
-        void toggleSave() {
-          if (wished) {
-            CartBag.instance.removeWishlist(itemId);
-          } else {
-            CartBag.instance.addWishlist(item());
-          }
-        }
-
-        final mainTap = open ? onOpenOwned : onBuy;
-        return _WordPage(
-          key: const ValueKey('ultra-product-detail'),
-          header: listenWord != null
-              ? _Header(
-                  dark: _ListenCircle(word: listenWord, open: true),
-                  outlined: _Circle(
-                    widgetKey: const ValueKey('ultra-word-save'),
-                    icon: wished
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    tooltip: wished ? 'Saved' : 'Save',
-                    border: _W.outline,
-                    ink: wished ? U.badge : U.ink,
-                    onTap: toggleSave,
-                  ),
-                )
-              : _Header(
-                  dark: _Circle(
-                    widgetKey: const ValueKey('ultra-word-save'),
-                    icon: wished
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    tooltip: wished ? 'Saved' : 'Save',
-                    fill: U.ink,
-                    ink: wished ? const Color(0xFFFF6B95) : Colors.white,
-                    onTap: toggleSave,
-                  ),
-                  outlined: _Circle(
-                    widgetKey: const ValueKey('ultra-word-cart'),
-                    icon: Icons.shopping_bag_outlined,
-                    tooltip: 'Cart',
-                    border: _W.outline,
-                    badge: CartBag.instance.cartCount,
-                    onTap: () => _push(context, const CartPage()),
-                  ),
-                ),
-          hero: _Hero(
-            photo: photo,
-            word: title,
-            tag: open ? 'Your word' : kind,
-            title: title,
-            chips: [
-              (Icons.graphic_eq_rounded, '3 stages'),
-              (Icons.sell_outlined, priceText),
-            ],
-            glassTitle: root.isNotEmpty ? root : kind,
-            glassSub: open ? 'In your library' : 'Yours to keep',
-            card: _BlackCard(
-              title: open ? 'In your library' : 'What you get',
-              icon: Icons.receipt_long_rounded,
-              arrowTooltip: open ? 'Open' : 'Buy now',
-              onArrow: mainTap,
-              tiles: [
-                const _DialTile(
-                  value: '3',
-                  suffix: '',
-                  fraction: 1,
-                  segments: 3,
-                  color: _W.yellow,
-                  label: 'Stages (3)',
-                ),
-                const SizedBox(width: 10),
-                _DialTile(
-                  value: priceText,
-                  suffix: '',
-                  fraction: open ? 1 : 0.5,
-                  color: _W.blue,
-                  label: open ? 'Owned' : 'One time',
-                ),
-              ],
-              primary: UWhitePillButton(
-                key: const ValueKey('ultra-word-buy'),
-                label: open ? 'Open' : 'Buy now',
-                onTap: mainTap,
-              ),
-              secondary: UDarkPillButton(
-                key: const ValueKey('ultra-word-addcart'),
-                label: open ? 'See all' : (inCart ? 'In Cart' : 'Add to Cart'),
-                onTap: open
-                    ? () => Navigator.of(context).maybePop()
-                    : inCart
-                    ? () => _push(context, const CartPage())
-                    : onAddToCart,
-              ),
-            ),
-          ),
-          info: [
-            const SizedBox(height: 8),
-            if (about.trim().isNotEmpty)
-              _InfoCard(title: 'About', body: about.trim()),
-            for (final h in highlights)
-              if (h.trim().isNotEmpty) _InfoCard(title: kind, body: h.trim()),
-          ],
-        );
-      },
+    // The shop page replaced the picture and the plain buy button.
+    // Callers still pass both.
+    picture;
+    onBuy;
+    return UltraBuyPage(
+      kind: kind,
+      title: title,
+      root: root,
+      about: about,
+      highlights: highlights,
+      open: open,
+      price: price,
+      itemId: itemId,
+      item: item,
+      onAddToCart: onAddToCart,
+      onOpenOwned: onOpenOwned,
     );
   }
 }

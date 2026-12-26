@@ -150,10 +150,13 @@ num _payable(List<BagItem> items) {
 /// phone — an item is yours when the server has confirmed the purchase and
 /// written it to your account (users/{uid}/owned).
 class CheckoutPage extends StatefulWidget {
-  const CheckoutPage({super.key, this.items});
+  const CheckoutPage({super.key, this.items, this.couponId});
 
   /// Buy just these (an "Unlock" button); null = the whole cart.
   final List<BagItem>? items;
+
+  /// A coupon chosen on the word page. Checkout applies it to the quote.
+  final String? couponId;
 
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
@@ -403,6 +406,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                             ? CheckoutPanel(
                                 items: _lines(toBuy),
                                 fallbackTotal: payable,
+                                initialCouponId: widget.couponId,
                                 onPaid: (r) => _paid(toBuy, r),
                               )
                             : Column(
@@ -629,6 +633,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                           CheckoutPanel(
                             items: _lines(toBuy),
                             fallbackTotal: payable,
+                            initialCouponId: widget.couponId,
                             onPaid: (r) => _paid(toBuy, r),
                           )
                         else ...[
