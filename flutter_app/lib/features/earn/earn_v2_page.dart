@@ -586,120 +586,150 @@ class _LifetimeOrbCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = (sold / target).clamp(0.0, 1.0);
     final team = w.teamCount;
-    return Container(
+    final amount = FxBook.instance.formatCents(w.lifetimeCents);
+    return ClipRRect(
       key: const ValueKey('earn-lifetime-orb'),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: const Color(0xFFF0EEF6)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        height: 228,
-        child: Stack(
-          children: [
-            Positioned(
-              right: 8,
-              top: 28,
-              child: ClipOval(
-                child: Image.asset(
-                  'assets/player_entry/orb_evening.png',
-                  width: 156,
-                  height: 156,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const ColoredBox(
-                    color: Color(0xFFC9B7E8),
-                    child: SizedBox(width: 156, height: 156),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 150, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      borderRadius: BorderRadius.circular(32),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 234),
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.58),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  const Text(
-                    'NowssB Earn',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF8A8498),
-                      letterSpacing: -0.1,
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.16),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Lifetime',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF3A3A42),
-                    ),
-                  ),
-                  Text(
-                    FxBook.instance.formatCents(w.lifetimeCents),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w600,
-                      color: _kInk,
-                      letterSpacing: -0.8,
-                      height: 1.05,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    team == 1 ? 'Your team · 1 person' : 'Your team · $team people',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: _kInk,
-                    ),
-                  ),
-                  const Spacer(),
-                  EarnDailyBuilder(
-                    builder: (context, daily) => Text(
-                      'This month ${FxBook.instance.formatCents(daily.monthCents)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF6A6578),
+                    child: ClipOval(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(
+                            'assets/player_entry/orb_evening.png',
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE8E8EE)),
+                          ),
+                          const Center(
+                            child: NwsbIcon(NwsbMarks.trending, size: 20, color: Colors.white, strokeWidth: 1.6),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 6,
-                      backgroundColor: const Color(0xFFE7E2F2),
-                      color: const Color(0xFF7A6BB5),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '$sold of $target words',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF3A3A42),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 0.85),
+                        ),
+                        child: Text(
+                          '$sold of $target',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w300,
+                            color: Color(0xFF888888),
+                            letterSpacing: -0.1,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 18),
+              const Text(
+                'NowssB Earn',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF8A8498),
+                  letterSpacing: -0.1,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Lifetime',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF3A3A42),
+                ),
+              ),
+              Text(
+                amount,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w600,
+                  color: _kInk,
+                  letterSpacing: -0.8,
+                  height: 1.05,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                team == 1 ? 'Your team · 1 person' : 'Your team · $team people',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: _kInk,
+                ),
+              ),
+              const SizedBox(height: 12),
+              EarnDailyBuilder(
+                builder: (context, daily) => Text(
+                  'This month ${FxBook.instance.formatCents(daily.monthCents)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF6A6578),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  backgroundColor: const Color(0xFFE7E2F2),
+                  color: const Color(0xFF7A6BB5),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

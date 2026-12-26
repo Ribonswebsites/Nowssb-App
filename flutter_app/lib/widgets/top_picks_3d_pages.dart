@@ -5,12 +5,10 @@
 /// and the animated curved inverted-notch white thumbnail rail.
 library;
 
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
 
 import '../data/cart_bag.dart';
 import '../data/content.dart';
@@ -62,7 +60,6 @@ class TopPick3dItem {
     required this.stageCount,
     required this.resonanceLabel,
     this.libraryWord,
-    this.orbIndex = 0,
   });
 
   final String word;
@@ -74,7 +71,6 @@ class TopPick3dItem {
   final int stageCount;
   final String resonanceLabel;
   final Word? libraryWord;
-  final int orbIndex;
 
   String get bagId => 'word:${word.toLowerCase()}';
 
@@ -155,7 +151,6 @@ List<TopPick3dItem> buildTopPicks3dItems() {
         stageCount: stages,
         resonanceLabel: resonance,
         libraryWord: w,
-        orbIndex: i,
       ),
     );
   }
@@ -238,211 +233,6 @@ class Object3dShadow extends StatelessWidget {
             filterQuality: FilterQuality.high,
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Same pink, violet and cyan wash as the routine timeline.
-class _TopPicksAuroraPainter extends CustomPainter {
-  const _TopPicksAuroraPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: [0.0, 0.42, 0.78, 1.0],
-          colors: [
-            Color(0xFF12102A),
-            Color(0xFF2A1848),
-            Color(0xFF6A246E),
-            Color(0xFFE23884),
-          ],
-        ).createShader(rect),
-    );
-
-    void blob(Offset center, double radius, List<Color> colors) {
-      final r = Rect.fromCircle(center: center, radius: radius);
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = RadialGradient(colors: colors).createShader(r)
-          ..blendMode = BlendMode.screen,
-      );
-    }
-
-    blob(
-      Offset(size.width * 0.82, size.height * 0.42),
-      size.shortestSide * 0.85,
-      const [Color(0xD046E2FF), Color(0x5520A4DE), Color(0x0020A4DE)],
-    );
-    blob(
-      Offset(size.width * 0.22, size.height * 0.92),
-      size.shortestSide * 0.95,
-      const [Color(0xFFFF3688), Color(0xB0EB2872), Color(0x00EB2872)],
-    );
-    blob(
-      Offset(size.width * 0.72, size.height * 0.88),
-      size.shortestSide * 0.7,
-      const [Color(0xE68A5CFF), Color(0x667D4CFF), Color(0x007D4CFF)],
-    );
-  }
-
-  @override
-  bool shouldRepaint(_TopPicksAuroraPainter oldDelegate) => false;
-}
-
-class _AuroraFill extends StatelessWidget {
-  const _AuroraFill({required this.radius, required this.child});
-
-  final BorderRadius radius;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: radius,
-      child: CustomPaint(
-        painter: const _TopPicksAuroraPainter(),
-        child: child,
-      ),
-    );
-  }
-}
-
-/// App orb, clipped round, floating, with the looping film when asked.
-class _MovingGlassOrb extends StatefulWidget {
-  const _MovingGlassOrb({
-    super.key,
-    required this.index,
-    required this.size,
-    this.film = false,
-  });
-
-  final int index;
-  final double size;
-  final bool film;
-
-  @override
-  State<_MovingGlassOrb> createState() => _MovingGlassOrbState();
-}
-
-class _MovingGlassOrbState extends State<_MovingGlassOrb>
-    with SingleTickerProviderStateMixin {
-  static const _orbs = <(String, String)>[
-    ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
-    ('assets/images/update_orb_coral.png', 'assets/player/sotto_listening_orb_loop.mp4'),
-    ('assets/images/update_orb_lavender.png', 'assets/player_entry/orb_clarity_loop.mp4'),
-    ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
-    ('assets/images/update_orb_teal.png', 'assets/player_entry/orb_amber_core_loop.mp4'),
-    ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_evening_loop.mp4'),
-  ];
-
-  late final AnimationController _float;
-  VideoPlayerController? _video;
-  var _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _float = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: 2600 + (widget.index.abs() % 5) * 280),
-    )..repeat(reverse: true);
-    if (widget.film) unawaited(_startFilm());
-  }
-
-  Future<void> _startFilm() async {
-    final inTest = WidgetsBinding.instance.runtimeType
-        .toString()
-        .contains('TestWidgetsFlutterBinding');
-    if (inTest) return;
-    final loop = _orbs[widget.index.abs() % _orbs.length].$2;
-    VideoPlayerController? c;
-    try {
-      c = VideoPlayerController.asset(
-        loop,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-      await c.play();
-      if (!mounted) {
-        await c.dispose();
-        return;
-      }
-      setState(() {
-        _video = c;
-        _ready = true;
-      });
-    } catch (_) {
-      try {
-        await c?.dispose();
-      } catch (_) {}
-    }
-  }
-
-  @override
-  void dispose() {
-    _float.dispose();
-    final c = _video;
-    _video = null;
-    if (c != null) unawaited(c.dispose());
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final still = _orbs[widget.index.abs() % _orbs.length].$1;
-    return AnimatedBuilder(
-      animation: _float,
-      builder: (context, child) {
-        final bob = math.sin(_float.value * math.pi) * (widget.size * 0.045);
-        return Transform.translate(offset: Offset(0, -bob), child: child);
-      },
-      child: SizedBox(
-        width: widget.size,
-        height: widget.size,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF2A0A28).withValues(alpha: 0.42),
-                blurRadius: widget.size * 0.22,
-                offset: Offset(widget.size * 0.04, widget.size * 0.14),
-              ),
-            ],
-          ),
-          child: ClipOval(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  still,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      const ColoredBox(color: Color(0xFF7A3A88)),
-                ),
-                if (_ready && _video != null && _video!.value.isInitialized)
-                  FittedBox(
-                    fit: BoxFit.cover,
-                    child: SizedBox(
-                      width: _video!.value.size.width,
-                      height: _video!.value.size.height,
-                      child: VideoPlayer(_video!),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -679,14 +469,16 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                           clipBehavior: Clip.none,
                           children: [
                             // Matte sage green hero container
-                            _AuroraFill(
-                              radius: const BorderRadius.only(
-                                bottomLeft: Radius.circular(36),
-                                bottomRight: Radius.circular(36),
-                              ),
-                              child: SizedBox(
+                            Container(
                               height: heroHeight,
                               width: double.infinity,
+                              decoration: const BoxDecoration(
+                                color: TopPicks3dPalette.sage,
+                                borderRadius: BorderRadius.only(
+                                  bottomLeft: Radius.circular(36),
+                                  bottomRight: Radius.circular(36),
+                                ),
+                              ),
                               child: SafeArea(
                                 bottom: false,
                                 child: Stack(
@@ -696,10 +488,15 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                     Positioned(
                                       top: _searchOpen ? 82 : 46,
                                       right: (w * 0.05).clamp(12.0, 38.0),
-                                      child: _MovingGlassOrb(
-                                        index: 0,
+                                      child: Object3dShadow(
+                                        assetPath: kTopPicks3dHeroAsset,
                                         size: heroObjSize,
-                                        film: true,
+                                        shadowOffset: const Offset(16, 24),
+                                        blurSigma: 18,
+                                        shadowOpacity: 0.44,
+                                        contactOffset: const Offset(7, 11),
+                                        contactSigma: 6,
+                                        contactOpacity: 0.34,
                                       ),
                                     ),
                                     // Top bar: NowssB wordmark + Search + Bag
@@ -816,7 +613,6 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                   ],
                                 ),
                               ),
-                            ),
                             ),
                           ],
                         ),
@@ -970,12 +766,21 @@ class _TopPick3dCard extends StatelessWidget {
             // Inset matte sage green rounded card
             Positioned.fill(
               left: 38,
-              child: _AuroraFill(
-                radius: const BorderRadius.only(
-                  topLeft: Radius.circular(26),
-                  bottomLeft: Radius.circular(26),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: TopPicks3dPalette.sage,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(26),
+                    bottomLeft: Radius.circular(26),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: TopPicks3dPalette.sageDark.withValues(alpha: 0.18),
+                      blurRadius: 16,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
                 ),
-                child: Padding(
                 padding: const EdgeInsets.fromLTRB(62, 16, 22, 14),
                 child: Row(
                   children: [
@@ -1033,7 +838,7 @@ class _TopPick3dCard extends StatelessWidget {
                                     ? Icons.check_rounded
                                     : Icons.add_rounded,
                             color: inCart || item.owned
-                                ? const Color(0xFF5C2458)
+                                ? TopPicks3dPalette.sageDark
                                 : TopPicks3dPalette.ink,
                             size: 26,
                           ),
@@ -1041,7 +846,6 @@ class _TopPick3dCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
                 ),
               ),
             ),
@@ -1051,10 +855,15 @@ class _TopPick3dCard extends StatelessWidget {
               left: -4,
               top: 12,
               child: IgnorePointer(
-                child: _MovingGlassOrb(
-                  index: item.orbIndex,
+                child: Object3dShadow(
+                  assetPath: item.assetPath,
                   size: 98,
-                  film: true,
+                  shadowOffset: const Offset(9, 14),
+                  blurSigma: 11,
+                  shadowOpacity: 0.42,
+                  contactOffset: const Offset(4, 6),
+                  contactSigma: 4,
+                  contactOpacity: 0.30,
                 ),
               ),
             ),
@@ -1213,7 +1022,7 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
     final items = widget.items.isNotEmpty ? widget.items : buildTopPicks3dItems();
     if (items.isEmpty) {
       return Scaffold(
-        backgroundColor: const Color(0xFF16122C),
+        backgroundColor: TopPicks3dPalette.sage,
         appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
         body: const Center(
           child: Text('No words available', style: TextStyle(color: Colors.white)),
@@ -1234,7 +1043,7 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
 
     return Scaffold(
       key: const ValueKey('top-pick-3d-detail-page'),
-      backgroundColor: const Color(0xFF16122C),
+      backgroundColor: TopPicks3dPalette.sage,
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
@@ -1262,9 +1071,6 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                 return Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    const Positioned.fill(
-                      child: CustomPaint(painter: _TopPicksAuroraPainter()),
-                    ),
                     // 1. Top navigation bar: < Back on left, Search + Bag on right
                     Positioned(
                       top: 6,
@@ -1334,11 +1140,16 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                             child: child,
                           ),
                         ),
-                        child: _MovingGlassOrb(
-                          key: ValueKey('hero-${current.word}-${current.orbIndex}'),
-                          index: current.orbIndex,
+                        child: Object3dShadow(
+                          key: ValueKey('hero-${current.word}-${current.assetPath}'),
+                          assetPath: current.assetPath,
                           size: heroSize,
-                          film: true,
+                          shadowOffset: const Offset(18, 26),
+                          blurSigma: 20,
+                          shadowOpacity: 0.48,
+                          contactOffset: const Offset(8, 12),
+                          contactSigma: 7,
+                          contactOpacity: 0.36,
                         ),
                       ),
                     ),
@@ -1389,9 +1200,15 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                       scale: slot == activeSlot ? 1.08 : 0.92,
                                       duration: const Duration(milliseconds: 220),
                                       curve: Curves.easeOutCubic,
-                                      child: _MovingGlassOrb(
-                                        index: items[railIndices[slot]].orbIndex,
+                                      child: Object3dShadow(
+                                        assetPath: items[railIndices[slot]].assetPath,
                                         size: (railWidth * 0.62).clamp(52.0, 66.0),
+                                        shadowOffset: const Offset(5, 8),
+                                        blurSigma: 7,
+                                        shadowOpacity: 0.36,
+                                        contactOffset: const Offset(2, 4),
+                                        contactSigma: 3,
+                                        contactOpacity: 0.26,
                                       ),
                                     ),
                                   ),
@@ -1558,9 +1375,18 @@ class TopPicks3dEntryCard extends StatelessWidget {
             children: [
               Positioned.fill(
                 left: 24,
-                child: _AuroraFill(
-                  radius: BorderRadius.circular(24),
-                  child: Padding(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: TopPicks3dPalette.sage,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: TopPicks3dPalette.sageDark.withValues(alpha: 0.22),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
                   padding: const EdgeInsets.fromLTRB(62, 14, 16, 14),
                   child: Row(
                     children: [
@@ -1609,16 +1435,21 @@ class TopPicks3dEntryCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  ),
                 ),
               ),
               const Positioned(
                 left: -2,
                 top: 6,
                 child: IgnorePointer(
-                  child: _MovingGlassOrb(
-                    index: 1,
+                  child: Object3dShadow(
+                    assetPath: 'assets/top_picks_3d/rosette_olive.png',
                     size: 80,
+                    shadowOffset: Offset(7, 11),
+                    blurSigma: 9,
+                    shadowOpacity: 0.40,
+                    contactOffset: Offset(3, 5),
+                    contactSigma: 4,
+                    contactOpacity: 0.28,
                   ),
                 ),
               ),
