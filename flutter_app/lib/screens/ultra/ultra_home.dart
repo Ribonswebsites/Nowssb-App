@@ -912,7 +912,7 @@ class _DailyCard extends StatelessWidget {
                   scale: 1.7,
                   child: Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
                 ),
-                const Transform.scale(
+                Transform.scale(
                   scale: 1.7,
                   child: OrbLoopVideo(asset: 'assets/player_entry/orb_clarity_loop.mp4'),
                 ),
