@@ -823,10 +823,11 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
   bool _searchOpen = false;
 
   static const _orbs = [
-    ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
-    ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
-    ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
-    ('assets/images/earn_orb_amber.jpg', 'assets/player_entry/orb_amber_core_loop.mp4'),
+    ('assets/player_entry/glass_rose.png', 'assets/player_entry/glass_rose_loop.mp4'),
+    ('assets/player_entry/glass_teal.png', 'assets/player_entry/glass_teal_loop.mp4'),
+    ('assets/player_entry/glass_amber.png', 'assets/player_entry/glass_amber_loop.mp4'),
+    ('assets/player_entry/glass_violet.png', 'assets/player_entry/glass_violet_loop.mp4'),
+    ('assets/player_entry/glass_silver.png', 'assets/player_entry/glass_silver_loop.mp4'),
   ];
   static const _paper = Color(0xFFE6E4E0);
   static const _ink = Color(0xFF1C1C1E);
@@ -909,10 +910,10 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
       body: ListenableBuilder(
         listenable: Listenable.merge(
             [CartBag.instance, Entitlements.instance, StorePrices.instance, ContentStore.instance]),
-        builder: (context, _) => ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            Container(
+        builder: (context, _) => CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Container(
               height: _searchOpen ? 250 : 210,
               decoration: const BoxDecoration(
                 color: _paper,
@@ -924,38 +925,7 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
               child: SafeArea(
                 bottom: false,
                 child: Stack(
-                  clipBehavior: Clip.none,
                   children: [
-                    const Positioned(
-                      top: 8,
-                      right: 12,
-                      child: SizedBox(
-                        width: 176,
-                        height: 148,
-                        child: Stack(
-                          children: [
-                            Positioned(
-                              right: 0,
-                              top: 36,
-                              child: _StoreOrb(
-                                still: 'assets/player_entry/orb_clarity.png',
-                                loop: 'assets/player_entry/orb_clarity_loop.mp4',
-                                size: 78,
-                              ),
-                            ),
-                            Positioned(
-                              left: 0,
-                              top: 0,
-                              child: _StoreOrb(
-                                still: 'assets/player_entry/orb_calm.png',
-                                loop: 'assets/player_entry/orb_calm_loop.mp4',
-                                size: 118,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
                     Positioned(
                       top: 4,
                       left: 8,
@@ -1025,7 +995,10 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
                 ),
               ),
             ),
-            Transform.translate(
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  Transform.translate(
               offset: const Offset(0, -11),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -1070,17 +1043,32 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
               ),
             ),
             const SizedBox(height: 8),
+                ],
+              ),
+            ),
             if (all.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(28),
-                child: Text('Nothing found', style: TextStyle(color: _muted, fontSize: 15)),
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(28),
+                  child: Text('Nothing found', style: TextStyle(color: _muted, fontSize: 15)),
+                ),
               )
             else
-              for (var i = 0; i < all.length; i++) ...[
-                _row(all[i], i),
-                const SizedBox(height: 16),
-              ],
-            const SizedBox(height: 24),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.72,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) => _row(all[i], i),
+                    childCount: all.length,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -1114,81 +1102,57 @@ class _GlassMeanRow extends StatelessWidget {
     return GestureDetector(
       onTap: onOpen,
       behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        height: 122,
-        child: Stack(
-          clipBehavior: Clip.none,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFE7E5E1)),
+        ),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Positioned.fill(
-              left: 38,
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: _UltraMeaningStoreState._paper,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(26),
-                    bottomLeft: Radius.circular(26),
-                  ),
-                ),
-                padding: const EdgeInsets.fromLTRB(62, 16, 18, 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            word,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: _UltraMeaningStoreState._ink,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(price, style: const TextStyle(color: _UltraMeaningStoreState._muted, fontSize: 12, fontWeight: FontWeight.w500)),
-                          const SizedBox(height: 10),
-                          const Row(
-                            children: [
-                              _MiniSpec(Icons.water_drop_outlined),
-                              SizedBox(width: 6),
-                              _MiniSpec(Icons.graphic_eq_rounded),
-                              SizedBox(width: 6),
-                              _MiniSpec(Icons.wb_sunny_outlined),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    Material(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      elevation: 2,
-                      child: InkWell(
-                        onTap: onAdd,
-                        borderRadius: BorderRadius.circular(16),
-                        child: SizedBox(
-                          width: 54,
-                          height: 54,
-                          child: Icon(
-                            owned ? Icons.play_arrow_rounded : inCart ? Icons.check_rounded : Icons.add_rounded,
-                            color: _UltraMeaningStoreState._ink,
-                            size: 26,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            Expanded(
+              child: Center(child: _StoreOrb(still: still, loop: loop, size: 112)),
+            ),
+            Text(
+              word,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: _UltraMeaningStoreState._ink,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
               ),
             ),
-            Positioned(
-              left: 10,
-              top: 11,
-              child: _StoreOrb(still: still, loop: loop, size: 100),
+            const SizedBox(height: 2),
+            Text(price, style: const TextStyle(color: _UltraMeaningStoreState._muted, fontSize: 12, fontWeight: FontWeight.w500)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const _MiniSpec(Icons.water_drop_outlined),
+                const SizedBox(width: 4),
+                const _MiniSpec(Icons.graphic_eq_rounded),
+                const Spacer(),
+                Material(
+                  color: _UltraMeaningStoreState._paper,
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    onTap: onAdd,
+                    borderRadius: BorderRadius.circular(14),
+                    child: SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Icon(
+                        owned ? Icons.play_arrow_rounded : inCart ? Icons.check_rounded : Icons.add_rounded,
+                        color: _UltraMeaningStoreState._ink,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -1205,27 +1169,15 @@ class _StoreOrb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.16),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(still, fit: BoxFit.contain),
+          OrbLoopVideo(asset: loop),
         ],
-      ),
-      child: ClipOval(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(still, fit: BoxFit.cover),
-            OrbLoopVideo(asset: loop),
-          ],
-        ),
       ),
     );
   }

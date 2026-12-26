@@ -81,15 +81,35 @@ class _UltraLibraryState extends State<UltraLibrary> {
       body: Stack(
         children: [
           const Positioned(
-            right: -90,
-            top: 36,
+            right: -70,
+            top: 8,
             child: IgnorePointer(
-              child: ClipOval(
-                child: SizedBox(
-                  width: 320,
-                  height: 320,
-                  child: OrbLoopVideo(asset: 'assets/player_entry/glass_bowl_loop.mp4'),
-                ),
+              child: SizedBox(
+                width: 280,
+                height: 280,
+                child: OrbLoopVideo(asset: 'assets/player_entry/glass_rose_loop.mp4'),
+              ),
+            ),
+          ),
+          const Positioned(
+            left: -90,
+            top: 24,
+            child: IgnorePointer(
+              child: SizedBox(
+                width: 230,
+                height: 230,
+                child: OrbLoopVideo(asset: 'assets/player_entry/glass_teal_loop.mp4'),
+              ),
+            ),
+          ),
+          const Positioned(
+            right: -50,
+            top: 320,
+            child: IgnorePointer(
+              child: SizedBox(
+                width: 250,
+                height: 250,
+                child: OrbLoopVideo(asset: 'assets/player_entry/glass_amber_loop.mp4'),
               ),
             ),
           ),
