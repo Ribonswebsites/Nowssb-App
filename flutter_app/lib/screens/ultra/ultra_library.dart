@@ -76,57 +76,36 @@ class _UltraLibraryState extends State<UltraLibrary> {
 
     return Scaffold(
       key: const ValueKey('ultra-library'),
-      backgroundColor: const Color(0xFF1A120E),
-      body: Stack(
-        fit: StackFit.expand,
+      backgroundColor: Colors.white,
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, (widget.embedded ? 108 : 28) + bottom),
         children: [
-          const Image(
-            image: AssetImage('assets/images/quotes_dusk_bg.jpg'),
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x66140E0C),
-                  Color(0x22140E0C),
-                  Color(0x55140E0C),
-                ],
-              ),
-            ),
-          ),
-          ListView(
-            padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, (widget.embedded ? 108 : 28) + bottom),
+          Row(
             children: [
-              Row(
-                children: [
-                  if (!widget.embedded)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: _GlassCircle(
-                        icon: Icons.arrow_back_rounded,
-                        tooltip: 'Back',
-                        onTap: () => Navigator.of(context).maybePop(),
-                      ),
-                    ),
-                  Expanded(
-                    child: Text('Library', style: uText(34, FontWeight.w700, height: 1, color: Colors.white)),
+              if (!widget.embedded)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: _GlassCircle(
+                    icon: Icons.arrow_back_rounded,
+                    tooltip: 'Back',
+                    onTap: () => Navigator.of(context).maybePop(),
                   ),
-                  _GlassPill(
-                    key: const ValueKey('library-play-all'),
-                    label: 'Play all',
-                    onTap: shown.isEmpty
-                        ? null
-                        : () => _push(PracticePlayerScreen(
-                              words: shown,
-                              title: 'Sound Library',
-                            )),
-                  ),
-                ],
+                ),
+              Expanded(
+                child: Text('Library', style: uText(34, FontWeight.w700, height: 1, color: U.ink)),
               ),
+              _GlassPill(
+                key: const ValueKey('library-play-all'),
+                label: 'Play all',
+                onTap: shown.isEmpty
+                    ? null
+                    : () => _push(PracticePlayerScreen(
+                          words: shown,
+                          title: 'Sound Library',
+                        )),
+              ),
+            ],
+          ),
               const SizedBox(height: 14),
               _Glass(
                 radius: 26,
@@ -187,7 +166,7 @@ class _UltraLibraryState extends State<UltraLibrary> {
                 padding: const EdgeInsets.fromLTRB(2, 14, 2, 8),
                 child: Text(
                   shown.isEmpty ? 'No words' : '${shown.length} words',
-                  style: uText(13, FontWeight.w600, color: Colors.white),
+                  style: uText(13, FontWeight.w600, color: U.ink),
                 ),
               ),
               if (shown.isEmpty)
@@ -210,15 +189,6 @@ class _UltraLibraryState extends State<UltraLibrary> {
                   const SizedBox(height: 10),
                 ],
             ],
-          ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: MediaQuery.paddingOf(context).top + 28,
-            child: const IgnorePointer(child: _TopFade()),
-          ),
-        ],
       ),
     );
   }
@@ -310,10 +280,10 @@ class _FilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? U.ink : Colors.white.withValues(alpha: 0.72),
+          color: selected ? U.ink : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? U.ink : Colors.white.withValues(alpha: 0.9),
+            color: selected ? U.ink : const Color(0xFFE6E6EA),
           ),
         ),
         child: Text(
@@ -394,9 +364,16 @@ class _Glass extends StatelessWidget {
         filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.72),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+            border: Border.all(color: const Color(0xFFF2F2F4)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0F000000),
+                blurRadius: 18,
+                offset: Offset(0, 8),
+              ),
+            ],
           ),
           child: Padding(padding: padding, child: child),
         ),
@@ -404,26 +381,5 @@ class _Glass extends StatelessWidget {
     );
     if (onTap == null) return box;
     return GestureDetector(onTap: onTap, child: box);
-  }
-}
-
-class _TopFade extends StatelessWidget {
-  const _TopFade();
-
-  @override
-  Widget build(BuildContext context) {
-    return ShaderMask(
-      shaderCallback: (rect) => const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Colors.black, Colors.black, Colors.transparent],
-        stops: [0, 0.42, 1],
-      ).createShader(rect),
-      blendMode: BlendMode.dstIn,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: const ColoredBox(color: Color(0xB8F3F1EE)),
-      ),
-    );
   }
 }
