@@ -164,10 +164,12 @@ class _UltraHomeState extends State<UltraHome> {
     pics.next();
     final featuredPics = [for (final w in featured) pics.forWord(w.word)];
     final dailyPic = daily == null ? '' : pics.forWord(daily.word);
-    final trendPic = store.isEmpty ? '' : pics.forWord(store.first.word);
+    final trend = store.take(6).toList();
+    final trendPics = [for (final e in trend) pics.forWord(e.word)];
     final collectionPics = [for (var i = 0; i < 6; i++) pics.next()];
-    final shelf = store.skip(1).take(4).toList();
+    final shelf = store.skip(trend.length).take(4).toList();
     final shelfPics = [for (final e in shelf) pics.forWord(e.word)];
+    final routinePic = pics.next();
 
     return Scaffold(
       key: const ValueKey('ultra-home'),
@@ -286,52 +288,53 @@ class _UltraHomeState extends State<UltraHome> {
                     onOpen: () => _openWord(daily),
                   ),
                 ],
-                if (store.isNotEmpty) ...[
+                if (trend.isNotEmpty) ...[
                   USectionHead('Trending now', onSeeAll: () => _go(3)),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: AspectRatio(
-                      key: const ValueKey('ultra-trending'),
-                      aspectRatio: 1.45,
-                      child: Builder(builder: (context) {
-                        final e = store.first;
+                  SizedBox(
+                    key: const ValueKey('ultra-trending'),
+                    height: 248,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: trend.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (_, i) {
+                        final e = trend[i];
+                        final pic = trendPics[i];
                         final id = 'word:${e.word.toLowerCase()}';
                         final p = StorePrices.instance.priceFor(id);
                         final origin = wordOriginFor(e.word, e.root);
-                        return UFeatureCard(
-                          image: trendPic,
-                          title: e.word,
-                          subtitle: [
-                            if (origin.country.isNotEmpty) origin.country,
-                            if (p > 0) inr(p),
-                          ].join(' · '),
-                          heart: CartBag.instance.inWish(id),
-                          onHeart: () {
-                            final bag = CartBag.instance;
-                            if (bag.inWish(id)) {
-                              bag.removeWishlist(id);
-                            } else {
-                              bag.addWishlist(wordBagItem(
-                                  name: e.word, root: e.root, img: trendPic, price: p));
-                            }
-                          },
-                          primaryLabel: 'Buy now',
-                          onPrimary: () => storeBuyNow(
-                              context,
-                              wordBagItem(
-                                  name: e.word, root: e.root, img: trendPic, price: p)),
-                          secondaryLabel: 'See all',
-                          onSecondary: () => _go(3),
-                          onTap: () => _openStoreWord(e, trendPic),
+                        return SizedBox(
+                          width: 214,
+                          child: UFeatureCard(
+                            image: pic,
+                            title: e.word,
+                            subtitle: [
+                              if (origin.country.isNotEmpty) origin.country,
+                              if (p > 0) inr(p),
+                            ].join(' · '),
+                            stats: [
+                              (Icons.local_fire_department_rounded, 'Trending'),
+                              if (p > 0) (Icons.sell_outlined, inr(p)),
+                            ],
+                            primaryLabel: 'Buy now',
+                            onPrimary: () => storeBuyNow(
+                                context,
+                                wordBagItem(
+                                    name: e.word, root: e.root, img: pic, price: p)),
+                            secondaryLabel: 'Open',
+                            onSecondary: () => _openStoreWord(e, pic),
+                            onTap: () => _openStoreWord(e, pic),
+                          ),
                         );
-                      }),
+                      },
                     ),
                   ),
                 ],
                 const USectionHead('Browse collections'),
                 SizedBox(
                   key: const ValueKey('ultra-collections'),
-                  height: 150,
+                  height: 248,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -344,13 +347,21 @@ class _UltraHomeState extends State<UltraHome> {
                         ('Meanings', 'Picture meanings', () => _push(const UltraMeaningStore())),
                         ('eBooks', 'Read and practise', () => _push(const UltraEbooksStore())),
                       ].indexed) ...[
-                        if (i > 0) const SizedBox(width: 10),
-                        _CollectionTile(
-                          key: ValueKey('ultra-collection-${label}'),
-                          label: label,
-                          sub: sub,
-                          art: collectionPics[i],
-                          onTap: open,
+                        if (i > 0) const SizedBox(width: 12),
+                        SizedBox(
+                          width: 214,
+                          child: UFeatureCard(
+                            key: ValueKey('ultra-collection-$label'),
+                            image: collectionPics[i],
+                            title: label,
+                            subtitle: sub,
+                            stats: const [(Icons.grid_view_rounded, 'Collection')],
+                            primaryLabel: 'Open',
+                            onPrimary: open,
+                            secondaryLabel: 'See',
+                            onSecondary: open,
+                            onTap: open,
+                          ),
                         ),
                       ],
                     ],
@@ -358,6 +369,7 @@ class _UltraHomeState extends State<UltraHome> {
                 ),
                 const USectionHead('Your routine'),
                 _RoutineCard(
+                  art: routinePic,
                   onTap: () => _push(const MyRoutineScreen()),
                   onProfile: () => _go(4),
                 ),
@@ -365,17 +377,20 @@ class _UltraHomeState extends State<UltraHome> {
                   USectionHead('Inside the store', onSeeAll: () => _go(3)),
                   SizedBox(
                     key: const ValueKey('ultra-shelf'),
-                    height: 262,
+                    height: 248,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       itemCount: shelf.length,
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
-                      itemBuilder: (_, i) => _ShelfCard(
-                        entry: shelf[i],
-                        art: shelfPics[i],
-                        onOpen: () => _openStoreWord(shelf[i], shelfPics[i]),
-                        onCart: () => _push(const CartPage()),
+                      itemBuilder: (_, i) => SizedBox(
+                        width: 214,
+                        child: _ShelfCard(
+                          entry: shelf[i],
+                          art: shelfPics[i],
+                          onOpen: () => _openStoreWord(shelf[i], shelfPics[i]),
+                          onCart: () => _push(const CartPage()),
+                        ),
                       ),
                     ),
                   ),
@@ -810,51 +825,9 @@ class _DailyCard extends StatelessWidget {
   }
 }
 
-class _CollectionTile extends StatelessWidget {
-  const _CollectionTile({
-    super.key,
-    required this.label,
-    required this.sub,
-    required this.art,
-    required this.onTap,
-  });
-  final String label;
-  final String sub;
-  final String art;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          width: 124,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: SizedBox(width: 124, child: UImage(art)),
-                ),
-              ),
-              const SizedBox(height: 7),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uText(13.5, FontWeight.w700)),
-              Text(sub,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uText(11.5, FontWeight.w500, color: U.muted)),
-            ],
-          ),
-        ),
-      );
-}
-
 class _RoutineCard extends StatelessWidget {
-  const _RoutineCard({required this.onTap, required this.onProfile});
+  const _RoutineCard({required this.art, required this.onTap, required this.onProfile});
+  final String art;
   final VoidCallback onTap;
   final VoidCallback onProfile;
 
@@ -863,18 +836,6 @@ class _RoutineCard extends StatelessWidget {
     final p = PracticeProgress.instance;
     final days = p.thisWeekDays;
     const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    Widget stat(String value, String label) => Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value, maxLines: 1, style: uText(22, FontWeight.w800, spacing: -0.4)),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uText(12, FontWeight.w500, color: U.muted)),
-            ],
-          ),
-        );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GestureDetector(
@@ -882,18 +843,36 @@ class _RoutineCard extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          padding: const EdgeInsets.all(14),
           decoration: _cardBox(),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  stat('${p.streak}', 'day streak'),
-                  stat('${p.todaySessions}', 'today'),
-                  stat('${p.totalMinutes}', 'minutes'),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: SizedBox(width: 92, height: 92, child: UImage(art)),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Your routine', style: uText(22, FontWeight.w800, spacing: -0.4)),
+                        const SizedBox(height: 4),
+                        Text('${p.streak} day streak',
+                            style: uText(13, FontWeight.w600, color: U.ink2)),
+                        Text('${p.todaySessions} today · ${p.totalMinutes} minutes',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: uText(12.5, FontWeight.w500, color: U.muted)),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -901,8 +880,8 @@ class _RoutineCard extends StatelessWidget {
                     Column(
                       children: [
                         Container(
-                          width: 30,
-                          height: 30,
+                          width: 28,
+                          height: 28,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: i < days.length && days[i].done ? U.chipInk : U.chip,
@@ -911,7 +890,7 @@ class _RoutineCard extends StatelessWidget {
                                 : null,
                           ),
                           child: i < days.length && days[i].done
-                              ? const Icon(Icons.check_rounded, size: 15, color: Colors.white)
+                              ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
                               : null,
                         ),
                         const SizedBox(height: 4),
@@ -921,22 +900,24 @@ class _RoutineCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Container(height: 1, color: U.line),
-              const SizedBox(height: 4),
               Row(
                 children: [
                   Expanded(
-                    child: Text('Open my routine', style: uText(14, FontWeight.w600)),
+                    child: UPillButton(
+                      label: 'Open',
+                      icon: Icons.arrow_outward_rounded,
+                      light: false,
+                      solid: true,
+                      expand: true,
+                      onTap: onTap,
+                    ),
                   ),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: onProfile,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(children: [
-                        Text('Progress', style: uText(13, FontWeight.w500, color: U.muted)),
-                        const Icon(Icons.chevron_right_rounded, color: U.muted),
-                      ]),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: UPillButton(
+                      label: 'Progress',
+                      expand: true,
+                      onTap: onProfile,
                     ),
                   ),
                 ],
@@ -967,73 +948,21 @@ class _ShelfCard extends StatelessWidget {
     final price = StorePrices.instance.priceFor(id);
     final inCart = CartBag.instance.inCart(id);
     final item = wordBagItem(name: entry.word, root: entry.root, img: art, price: price);
-    return SizedBox(
-      width: 156,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onOpen,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: SizedBox(width: 156, child: UImage(art)),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(entry.word,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: uText(14, FontWeight.w700)),
-                ),
-                Text(price > 0 ? inr(price) : 'Free',
-                    style: uText(12.5, FontWeight.w600, color: U.ink2)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            _MiniBtn(label: 'Buy now', filled: true, onTap: () => storeBuyNow(context, item)),
-            const SizedBox(height: 6),
-            _MiniBtn(
-              label: inCart ? 'In Cart' : 'Add to Cart',
-              filled: false,
-              onTap: inCart ? onCart : () => storeAddToCart(context, item),
-            ),
-          ],
-        ),
-      ),
+    return UFeatureCard(
+      image: art,
+      title: entry.word,
+      subtitle: price > 0 ? inr(price) : 'Free',
+      stats: [
+        (Icons.storefront_rounded, 'Store'),
+        (Icons.sell_outlined, price > 0 ? inr(price) : 'Free'),
+      ],
+      primaryLabel: 'Buy now',
+      onPrimary: () => storeBuyNow(context, item),
+      secondaryLabel: inCart ? 'In Cart' : 'Add',
+      onSecondary: inCart ? onCart : () => storeAddToCart(context, item),
+      onTap: onOpen,
     );
   }
-}
-
-class _MiniBtn extends StatelessWidget {
-  const _MiniBtn({required this.label, required this.filled, required this.onTap});
-  final String label;
-  final bool filled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: filled ? U.chipInk : U.chip,
-            borderRadius: BorderRadius.circular(17),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(label,
-                maxLines: 1,
-                style: uText(12, FontWeight.w700, color: filled ? Colors.white : U.ink)),
-          ),
-        ),
-      );
 }
 
 class _InfoCard extends StatelessWidget {
@@ -1082,18 +1011,14 @@ class _InfoCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: uText(12, FontWeight.w500, color: muted, height: 1.3)),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Flexible(
-                  child: Text(cta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: uText(13, FontWeight.w700, color: ink)),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.arrow_forward_rounded, size: 16, color: ink),
-              ],
+            const SizedBox(height: 14),
+            UPillButton(
+              label: cta,
+              icon: Icons.arrow_outward_rounded,
+              light: !dark,
+              solid: dark,
+              expand: true,
+              onTap: onTap,
             ),
           ],
         ),
