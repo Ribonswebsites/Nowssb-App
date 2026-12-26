@@ -22,6 +22,7 @@ import '../../data/word_voice.dart';
 import '../../widgets/content_lock.dart' show ensureWordOpen;
 import '../practice_player.dart';
 import 'ultra_buy.dart';
+import 'ultra_kit.dart';
 
 void _push(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
