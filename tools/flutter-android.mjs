@@ -329,6 +329,7 @@ if (!m.includes('android.permission.POST_NOTIFICATIONS')) {
     '<uses-permission android:name="android.permission.INTERNET"/>',
     '<uses-permission android:name="android.permission.INTERNET"/>\n' +
     '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n' +
+    '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n' +
     '    <uses-permission android:name="android.permission.VIBRATE"/>\n' +
     '    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n' +
     '    <uses-permission android:name="android.permission.WAKE_LOCK"/>',

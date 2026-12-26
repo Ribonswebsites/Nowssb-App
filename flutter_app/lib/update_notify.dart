@@ -17,6 +17,7 @@ import 'app_update.dart';
 
 const _task = 'nwsbFlutterUpdate';
 const _unique = 'nwsb-flutter-update';
+const _once = 'nwsb-flutter-update-once';
 const _pref = 'nwsb_update_notified_build';
 const _channel = 'nwsb_app_update';
 const _nid = 91021;
@@ -29,6 +30,7 @@ void nwsbUpdateDispatcher() {
       if (task == _task) {
         final newer = await NwsbAppUpdate.findNewer();
         if (newer != null) await notifyUpdateAvailable(newer.build);
+        await _armNext(const Duration(hours: 1));
       }
     } catch (_) {}
     return true;
@@ -44,13 +46,26 @@ Future<void> registerUpdateWatch() async {
       _unique,
       _task,
       frequency: const Duration(hours: 1),
-      initialDelay: const Duration(minutes: 15),
+      initialDelay: const Duration(minutes: 20),
       constraints: Constraints(networkType: NetworkType.connected),
-      existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
     );
+    // A one-off chain keeps checking after the app is closed. Periodic work
+    // alone is what Android was dropping until the next open.
+    await _armNext(const Duration(minutes: 30));
   } catch (e) {
     debugPrint('NowssB update watch: $e');
   }
+}
+
+Future<void> _armNext(Duration delay) async {
+  await Workmanager().registerOneOffTask(
+    _once,
+    _task,
+    initialDelay: delay,
+    constraints: Constraints(networkType: NetworkType.connected),
+    existingWorkPolicy: ExistingWorkPolicy.replace,
+  );
 }
 
 /// One notification for [build]. A later build notifies again. The same

@@ -27,6 +27,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../data/content.dart';
@@ -208,6 +209,25 @@ class NotifPlanner {
       }
     }
 
+    // ── daily spin / scratch, 12:30, only while the economy is on ──
+    if (i.isOn(NotifCategories.rewards) && i.economyLive) {
+      for (var d = 0; d < 3; d++) {
+        if (d == 0 && i.claimedToday) continue;
+        final date = DateTime(today.year, today.month, today.day + d);
+        final when = unquiet(at(date, rewardsMinute));
+        if (!when.isAfter(now)) continue;
+        out.add(PlannedNotice(
+          id: rewardsBase + d,
+          category: NotifCategories.rewards,
+          at: when,
+          title: 'Your daily spin is ready',
+          body: 'Open NowssB and take today’s spin or scratch.',
+          route: 'earn',
+          silent: quiet(when),
+        ));
+      }
+    }
+
     // ── weekly summary ──
     if (i.isOn(NotifCategories.weekly) && i.hasHistory) {
       final toSunday = (DateTime.sunday - today.weekday) % 7;
@@ -318,6 +338,35 @@ class NotifPlanner {
   }
 }
 
+bool _tzReady = false;
+
+/// The phone's clock, not UTC. A local 8:00 reminder must stay 8:00.
+tz.TZDateTime _when(DateTime at) {
+  if (!_tzReady) {
+    tzdata.initializeTimeZones();
+    final ms = DateTime.now().timeZoneOffset.inMilliseconds;
+    tz.setLocalLocation(tz.Location(
+      'NowssB',
+      [tz.minTime],
+      [0],
+      [tz.TimeZone(ms, false, 'local')],
+    ));
+    _tzReady = true;
+  }
+  final local = at.isUtc ? at.toLocal() : at;
+  return tz.TZDateTime(tz.local, local.year, local.month, local.day, local.hour, local.minute, local.second);
+}
+
+Future<AndroidScheduleMode> _alarmMode(FlutterLocalNotificationsPlugin plugin) async {
+  try {
+    final android = plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (await android?.canScheduleExactNotifications() == true) {
+      return AndroidScheduleMode.exactAllowWhileIdle;
+    }
+  } catch (_) {}
+  return AndroidScheduleMode.inexactAllowWhileIdle;
+}
+
 class NotifScheduler with WidgetsBindingObserver {
   NotifScheduler._();
   static final NotifScheduler instance = NotifScheduler._();
@@ -347,7 +396,25 @@ class NotifScheduler with WidgetsBindingObserver {
     }
     unawaited(PracticeProgress.instance.start());
     unawaited(RoutineStore.instance.start());
+    unawaited(_askExactAlarm());
     replanSoon();
+  }
+
+  /// Exact alarms fire while the app is closed. Inexact ones sit in Android's
+  /// queue and often appear only the next time NowssB is opened.
+  Future<void> _askExactAlarm() async {
+    try {
+      final android = NotifCenter.instance.plugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (android == null) return;
+      if (await android.canScheduleExactNotifications() == true) return;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('nwsb_exact_alarm_asked') == true) return;
+      await prefs.setBool('nwsb_exact_alarm_asked', true);
+      await android.requestExactAlarmsPermission();
+    } catch (e) {
+      debugPrint('NowssB exact alarm: $e');
+    }
   }
 
   void stop() {
@@ -467,6 +534,7 @@ class NotifScheduler with WidgetsBindingObserver {
       final sig = planned.map((n) => '${n.id}@${n.at.millisecondsSinceEpoch}:${n.title}|${n.body}|${n.silent}').join('\n');
       if (sig == _applied) return;
       final plugin = center.plugin;
+      final mode = await _alarmMode(plugin);
       // Clear what this planner owns (and the older build's daily repeat).
       final pending = await plugin.pendingNotificationRequests();
       for (final r in pending) {
@@ -480,9 +548,9 @@ class NotifScheduler with WidgetsBindingObserver {
           n.id,
           n.title,
           n.body,
-          tz.TZDateTime.from(n.at, tz.UTC),
+          _when(n.at),
           NotificationDetails(android: NotifCenter.details(n.category, n.title, n.body, silent: n.silent)),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: mode,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
           payload: jsonEncode({'route': n.route, 'cat': n.category.id}),
         );
