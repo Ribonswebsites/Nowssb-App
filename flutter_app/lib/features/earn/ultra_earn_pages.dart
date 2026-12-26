@@ -138,7 +138,7 @@ Widget _history(String filter) {
     child: user == null
         ? Text('Sign in to see this list. It fills in as soon as something happens.',
             style: uText(13.5, FontWeight.w500, color: U.muted, height: 1.4))
-        : EarnHistory(uid: user.uid, filter: filter),
+        : EarnHistory(uid: user.uid, filter: filter, onLight: true),
   );
 }
 

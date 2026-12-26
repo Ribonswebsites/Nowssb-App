@@ -1268,62 +1268,35 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = _toneFor(name);
-    final hi = Color.lerp(tone, Colors.white, 0.46)!;
-    final deep = Color.lerp(tone, const Color(0xFF141618), 0.28)!;
     final you = name == 'You';
-    final initials = you
-        ? 'You'
-        : name.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).take(2).map((s) => s[0].toUpperCase()).join();
+    const orbs = [
+      'assets/player_entry/orb_evening.png',
+      'assets/player_entry/orb_calm.png',
+      'assets/player_entry/orb_clarity.png',
+      'assets/images/earn_orb_amber.jpg',
+    ];
+    final asset = you ? orbs[0] : orbs[seed.abs() % orbs.length];
     final circle = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          center: const Alignment(-0.34, -0.38),
-          radius: 0.95,
-          stops: const [0.0, 0.56, 1.0],
-          colors: [hi, tone, deep],
-        ),
-        border: ring ? Border.all(color: Colors.white, width: 2.5) : Border.all(color: Colors.white.withValues(alpha: 0.72), width: 1),
+        border: Border.all(color: Colors.white, width: ring ? 2.5 : 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: elevate ? 0.14 : 0.09),
-            blurRadius: elevate ? 8 : 6,
-            offset: const Offset(0, 2.5),
+            color: Colors.black.withValues(alpha: elevate ? 0.16 : 0.1),
+            blurRadius: elevate ? 10 : 6,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
-      child: Stack(alignment: Alignment.center, children: [
-        Positioned(
-          top: size * 0.08,
-          left: size * 0.16,
-          right: size * 0.16,
-          height: size * 0.32,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(999),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.white.withValues(alpha: 0.38), Colors.white.withValues(alpha: 0.0)],
-              ),
-            ),
-          ),
+      child: ClipOval(
+        child: Image.asset(
+          asset,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFD8D4EE)),
         ),
-        Text(
-          initials.isEmpty ? '•' : initials,
-          maxLines: 1,
-          textScaler: TextScaler.noScaling,
-          style: uText(
-            you ? size * 0.27 : size * 0.31,
-            FontWeight.w700,
-            color: Colors.white,
-            spacing: -0.2,
-          ).copyWith(shadows: [Shadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 3, offset: const Offset(0, 1))]),
-        ),
-      ]),
+      ),
     );
     if (badge == null) return circle;
     return SizedBox(

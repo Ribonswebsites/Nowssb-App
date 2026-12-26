@@ -352,17 +352,19 @@ String _date(int ms) {
 
 /// The sales / team / payout list, for the Ultra Simple Earn pages.
 class EarnHistory extends StatelessWidget {
-  const EarnHistory({super.key, required this.uid, required this.filter});
+  const EarnHistory({super.key, required this.uid, required this.filter, this.onLight = false});
   final String uid;
   final String filter;
+  final bool onLight;
   @override
-  Widget build(BuildContext context) => _History(uid: uid, filter: filter);
+  Widget build(BuildContext context) => _History(uid: uid, filter: filter, onLight: onLight);
 }
 
 class _History extends StatelessWidget {
-  const _History({required this.uid, required this.filter});
+  const _History({required this.uid, required this.filter, this.onLight = false});
   final String uid;
   final String filter;
+  final bool onLight;
 
   @override
   Widget build(BuildContext context) {
@@ -385,7 +387,7 @@ class _History extends StatelessWidget {
             );
             final shown = rows.where((row) => filter == 'all' || row.kind == filter).toList();
             if (shown.isEmpty) {
-              return const EconomyMessage(title: 'Nothing here yet', body: 'Sales, team commissions and payouts will show up here.');
+              return EconomyMessage(title: 'Nothing here yet', body: 'Sales, team commissions and payouts will show up here.', onLight: onLight);
             }
             return Column(
               children: [

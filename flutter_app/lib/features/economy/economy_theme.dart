@@ -337,24 +337,30 @@ class BlackOffer extends StatelessWidget {
 }
 
 class EconomyMessage extends StatelessWidget {
-  const EconomyMessage({super.key, required this.title, required this.body, this.action, this.onAction});
+  const EconomyMessage({super.key, required this.title, required this.body, this.action, this.onAction, this.onLight = false});
   final String title;
   final String body;
   final String? action;
   final VoidCallback? onAction;
 
+  /// Dark ink for pages that sit on white. The default stays light-on-dark.
+  final bool onLight;
+
   @override
   Widget build(BuildContext context) {
+    final titleColor = onLight ? const Color(0xFF1D1D1D) : Colors.white;
+    final bodyColor = onLight ? const Color(0xFF4A4A52) : NwsbColors.mist;
+    final iconColor = onLight ? const Color(0xFF1D1D1D) : NwsbColors.gold;
     return Padding(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.fromLTRB(8, 20, 8, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const NwsbIcon(NwsbMarks.word, color: NwsbColors.gold, size: 36),
+            NwsbIcon(NwsbMarks.word, color: iconColor, size: 36),
             const SizedBox(height: 14),
-            EditableLabel('economy_theme.EconomyMessage', title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+            EditableLabel('economy_theme.EconomyMessage', title, textAlign: TextAlign.center, style: TextStyle(color: titleColor, fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            EditableLabel('economy_theme.EconomyMessage', body, textAlign: TextAlign.center, style: const TextStyle(color: NwsbColors.mist, height: 1.4)),
+            EditableLabel('economy_theme.EconomyMessage', body, textAlign: TextAlign.center, style: TextStyle(color: bodyColor, fontSize: 14.5, height: 1.45)),
             if (action != null) ...[
               const SizedBox(height: 16),
               GoldButton(label: action!, onTap: onAction),

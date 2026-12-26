@@ -956,7 +956,7 @@ class EarnSalesDetailPage extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 8),
                                   if (user != null)
-                                    EarnHistory(uid: user.uid, filter: 'sale')
+                                    EarnHistory(uid: user.uid, filter: 'sale', onLight: true)
                                   else
                                     const Text(
                                       'Completed word sales through your referral link appear here with your commission.',
