@@ -349,7 +349,7 @@ tz.TZDateTime _when(DateTime at) {
       'NowssB',
       [tz.minTime],
       [0],
-      [tz.TimeZone(ms, false, 'local')],
+      [tz.TimeZone(ms, isDst: false, abbreviation: 'local')],
     ));
     _tzReady = true;
   }
