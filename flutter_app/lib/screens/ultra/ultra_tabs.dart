@@ -995,6 +995,7 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
                 ),
               ),
             ),
+            ),
             SliverToBoxAdapter(
               child: Column(
                 children: [
