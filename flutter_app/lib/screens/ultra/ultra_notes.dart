@@ -1275,206 +1275,120 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
       listenable: NotesStore.instance,
       builder: (context, _) {
         final all = NotesStore.instance.notes;
-        final planNote = all
-                .where((n) => n.kind == NoteKind.plan || n.checklist.isNotEmpty)
-                .firstOrNull ??
-            all.firstOrNull;
-        final imageNote = all
-                .where(
-                    (n) => n.id != planNote?.id && (n.kind == NoteKind.image))
-                .firstOrNull ??
-            all
-                .where((n) => n.id != planNote?.id && n.images.isNotEmpty)
-                .firstOrNull;
-        final lectureNote = all
-                .where((n) =>
-                    n.kind == NoteKind.lecture &&
-                    n.id != imageNote?.id &&
-                    n.id != planNote?.id)
-                .firstOrNull ??
-            all
-                .where((n) => n.id != planNote?.id && n.id != imageNote?.id)
-                .firstOrNull;
-
+        final latest = all.firstOrNull;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Container(
             key: const ValueKey('ultra-notes-section'),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(32),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF1A2E1A).withValues(alpha: 0.22),
-                  blurRadius: 24,
-                  offset: const Offset(0, 12),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFFECECEF)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Image.asset(
+                        'assets/images/quotes_dusk_bg.jpg',
+                        width: 92,
+                        height: 92,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const ColoredBox(
+                          color: Color(0xFF1A2E1A),
+                          child: SizedBox(width: 92, height: 92),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('My Notes', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: Color(0xFF17171C))),
+                          const SizedBox(height: 4),
+                          Text('${all.length} notes · $dayStr $monthStr',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF3A3A42))),
+                          if (latest != null)
+                            Text(
+                              latest.title.isEmpty ? latest.body : latest.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF8E8E96), height: 1.3),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _HomePill(
+                        label: 'Open',
+                        filled: true,
+                        onTap: widget.onOpenPage,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _HomePill(
+                        key: const ValueKey('home-notes-add'),
+                        label: 'New',
+                        filled: false,
+                        onTap: _openNewEditor,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _QuickCaptureBar(
+                  controller: _quickCtrl,
+                  onSubmit: _submitQuick,
+                  compact: true,
                 ),
               ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(32),
-              child: Stack(
-                children: [
-                  const Positioned.fill(
-                    child: _Atmosphere(
-                        stops: _kHubStops,
-                        colors: _kHubColors,
-                        bokeh: _kHubBokeh),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            GestureDetector(
-                              onTap: widget.onOpenPage,
-                              child: _GlassBox(
-                                radius: 999,
-                                blur: 14,
-                                tint: const Color(0x1FFFFFFF),
-                                borderColor: const Color(0x2EFFFFFF),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 8),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('All',
-                                        style: _outfit(13,
-                                            weight: FontWeight.w500)),
-                                    const SizedBox(width: 6),
-                                    Text('${all.length}',
-                                        style: _outfit(12.5,
-                                            color: Colors.white
-                                                .withValues(alpha: 0.62))),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const Spacer(),
-                            GestureDetector(
-                              onTap: widget.onOpenPage,
-                              child: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: '$dayStr ',
-                                      style: _outfit(12.5,
-                                          weight: FontWeight.w600,
-                                          color: Colors.white
-                                              .withValues(alpha: 0.86)),
-                                    ),
-                                    TextSpan(
-                                      text: monthStr,
-                                      style: _outfit(12.5,
-                                          weight: FontWeight.w300,
-                                          color: Colors.white
-                                              .withValues(alpha: 0.72)),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            _GlassCircleButton(
-                              key: const ValueKey('home-notes-add'),
-                              icon: Icons.add_rounded,
-                              size: 36,
-                              iconSize: 20,
-                              filledWhite: true,
-                              tooltip: 'New note',
-                              onTap: _openNewEditor,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        GestureDetector(
-                          onTap: widget.onOpenPage,
-                          child: Center(
-                            child: Text(
-                              'My Notes',
-                              style: _outfit(38,
-                                  weight: FontWeight.w300,
-                                  color: _kHeaderInk,
-                                  height: 1.05),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        if (planNote != null)
-                          IntrinsicHeight(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(
-                                  flex: 11,
-                                  child: _BentoPlanCard(
-                                    note: planNote,
-                                    compact: true,
-                                    onTap: () => _openDetail(planNote),
-                                    onToggleFavorite: () => NotesStore.instance
-                                        .toggleFavorite(planNote.id),
-                                    onToggleItem: (itemId) =>
-                                        NotesStore.instance.toggleChecklistItem(
-                                            planNote.id, itemId),
-                                  ),
-                                ),
-                                if (imageNote != null || lectureNote != null)
-                                  const SizedBox(width: 10),
-                                if (imageNote != null || lectureNote != null)
-                                  Expanded(
-                                    flex: 10,
-                                    child: Column(
-                                      children: [
-                                        if (imageNote != null)
-                                          Expanded(
-                                            child: _BentoImageCard(
-                                              note: imageNote,
-                                              compact: true,
-                                              onTap: () =>
-                                                  _openDetail(imageNote),
-                                              onToggleFavorite: () => NotesStore
-                                                  .instance
-                                                  .toggleFavorite(imageNote.id),
-                                            ),
-                                          ),
-                                        if (imageNote != null &&
-                                            lectureNote != null)
-                                          const SizedBox(height: 10),
-                                        if (lectureNote != null)
-                                          Expanded(
-                                            child: _BentoFolderCard(
-                                              note: lectureNote,
-                                              compact: true,
-                                              onTap: () =>
-                                                  _openDetail(lectureNote),
-                                              onToggleFavorite: () => NotesStore
-                                                  .instance
-                                                  .toggleFavorite(
-                                                      lectureNote.id),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        const SizedBox(height: 12),
-                        _QuickCaptureBar(
-                          controller: _quickCtrl,
-                          onSubmit: _submitQuick,
-                          compact: true,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _HomePill extends StatelessWidget {
+  const _HomePill({super.key, required this.label, required this.filled, required this.onTap});
+  final String label;
+  final bool filled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: filled ? const Color(0xFF17171C) : const Color(0xFFF2F2F4),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: filled ? Colors.white : const Color(0xFF17171C),
+          ),
+        ),
+      ),
     );
   }
 }

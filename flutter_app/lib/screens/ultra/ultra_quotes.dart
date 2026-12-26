@@ -30,6 +30,7 @@ import 'package:flutter/services.dart';
 
 import '../../data/nowssb_quotes.dart';
 import '../../widgets/nwsb_icon.dart';
+import 'ultra_kit.dart';
 
 const String kQuotesSunsetAsset = 'assets/images/quotes_sunset_bg.jpg';
 const String kQuotesNightAsset = 'assets/images/quotes_night_bg.jpg';
@@ -1014,16 +1015,6 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          _GlassCircle(
-                            key: const ValueKey('ultra-quotes-card-save'),
-                            icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                            tooltip: saved ? 'Remove from saved' : 'Save quote',
-                            active: saved,
-                            size: 36,
-                            orb: true,
-                            onTap: () => SavedQuotes.instance.toggle(q.id),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -1048,18 +1039,26 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
                           color: Colors.white.withValues(alpha: 0.65),
                         ),
                       ),
-                      const SizedBox(height: 22),
-                      Center(
-                        child: _MicroDotWave(width: 230, height: 40, seed: q.id.length, moving: true),
-                      ),
-                      const SizedBox(height: 18),
-                      Center(
-                        child: _GlassPill(
-                          label: 'Read all quotes',
-                          leading: Icons.play_arrow_outlined,
-                          castShadow: true,
-                          onTap: () => _openQuotesPage(context, now: widget.nowOverride),
-                        ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: UPillButton(
+                              label: 'Read',
+                              icon: Icons.arrow_outward_rounded,
+                              onTap: () => _openQuotesPage(context, now: widget.nowOverride),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: UPillButton(
+                              key: const ValueKey('ultra-quotes-card-save'),
+                              label: saved ? 'Saved' : 'Save',
+                              light: false,
+                              onTap: () => SavedQuotes.instance.toggle(q.id),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

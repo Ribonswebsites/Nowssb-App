@@ -38,7 +38,6 @@ import '../word_detail.dart';
 import '../../features/earn/earnings_screen.dart';
 import 'ultra_art.dart';
 import 'ultra_kit.dart';
-import '../../widgets/nwsb_icon.dart';
 import '../../widgets/nowssb_logo.dart';
 import 'ultra_nav.dart';
 import 'ultra_notes.dart';
@@ -396,31 +395,32 @@ class _UltraHomeState extends State<UltraHome> {
                   ),
                 ],
                 const USectionHead('More from NowssB'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: IntrinsicHeight(
+                SizedBox(
+                  height: 220,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: _InfoCard(
+                          child: UFeatureCard(
                             key: const ValueKey('ultra-plans'),
-                            icon: Icons.workspace_premium_outlined,
-                            title: 'All-Access Plans',
-                            sub: 'Every word, meaning and eBook',
-                            cta: 'See plans',
-                            dark: true,
+                            image: kUltraStoreImage,
+                            title: 'Plans',
+                            subtitle: 'Every word, meaning and eBook',
+                            primaryLabel: 'See plans',
+                            onPrimary: () => _push(const SubscriptionScreen()),
                             onTap: () => _push(const SubscriptionScreen()),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _InfoCard(
+                          child: UFeatureCard(
                             key: const ValueKey('ultra-earn'),
-                            icon: Icons.savings_outlined,
-                            title: 'NowssB Earn',
-                            sub: 'Coins, referrals and rewards',
-                            cta: 'Open Earn',
+                            image: 'assets/player_entry/orb_evening.png',
+                            title: 'Earn',
+                            subtitle: 'Coins, referrals and rewards',
+                            primaryLabel: 'Open Earn',
+                            onPrimary: () => _push(const EarningsScreen()),
                             onTap: () => _push(const EarningsScreen()),
                           ),
                         ),
@@ -516,95 +516,47 @@ class _MiniMeditation extends StatelessWidget {
         children: [
           const _HelloLine(),
           const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _FocusOrb(
-                label: 'Store',
-                asset: 'assets/player_entry/orb_calm.png',
-                loop: 'assets/player_entry/orb_calm_loop.mp4',
-                mark: NwsbMarks.bag,
-                onTap: onStore,
-              ),
-              _FocusOrb(
-                label: 'Request',
-                asset: 'assets/player_entry/orb_clarity.png',
-                loop: 'assets/player_entry/orb_clarity_loop.mp4',
-                mark: NwsbMarks.word,
-                onTap: onRequest,
-              ),
-              _FocusOrb(
-                label: 'Earn',
-                asset: 'assets/player_entry/orb_evening.png',
-                loop: 'assets/player_entry/orb_evening_loop.mp4',
-                mark: NwsbMarks.piggy,
-                onTap: onEarn,
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          _MilkyPlayer(when: when, onStart: onStart),
-        ],
-      ),
-    );
-  }
-}
-
-class _FocusOrb extends StatelessWidget {
-  const _FocusOrb({
-    required this.label,
-    required this.asset,
-    required this.loop,
-    required this.mark,
-    required this.onTap,
-  });
-
-  final String label;
-  final String asset;
-  final String loop;
-  final String mark;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        children: [
-          Container(
-            width: 78,
-            height: 78,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.16),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
+          SizedBox(
+            height: 168,
+            child: Row(
+              children: [
+                Expanded(
+                  child: UFeatureCard(
+                    image: 'assets/player_entry/orb_calm.png',
+                    title: 'Store',
+                    subtitle: 'Words to own',
+                    primaryLabel: 'Open',
+                    onPrimary: onStore,
+                    onTap: onStore,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: UFeatureCard(
+                    image: 'assets/player_entry/orb_clarity.png',
+                    title: 'Request',
+                    subtitle: 'Ask for a word',
+                    primaryLabel: 'Open',
+                    onPrimary: onRequest,
+                    onTap: onRequest,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: UFeatureCard(
+                    image: 'assets/player_entry/orb_evening.png',
+                    title: 'Earn',
+                    subtitle: 'Coins and rewards',
+                    primaryLabel: 'Open',
+                    onPrimary: onEarn,
+                    onTap: onEarn,
+                  ),
                 ),
               ],
             ),
-            child: ClipOval(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    asset,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) =>
-                        const ColoredBox(color: Color(0xFFE8E8EE)),
-                  ),
-                  OrbLoopVideo(asset: loop),
-                  Center(
-                    child: NwsbIcon(mark, size: 26, color: Colors.white, strokeWidth: 1.7),
-                  ),
-                ],
-              ),
-            ),
           ),
-          const SizedBox(height: 6),
-          Text(label, style: uText(12, FontWeight.w500, color: const Color(0xFF3A3A42))),
+          const SizedBox(height: 18),
+          _MilkyPlayer(when: when, onStart: onStart),
         ],
       ),
     );
@@ -648,62 +600,49 @@ class _MilkyPlayer extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
+            child: Column(
               children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF7AA0FF).withValues(alpha: 0.35),
-                        blurRadius: 18,
-                      ),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/player/sotto_listening_orb_still.jpg',
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Image.asset(
-                        'assets/images/player_home_orb.png',
+                Row(
+                  children: [
+                    ClipOval(
+                      child: Image.asset(
+                        'assets/player/sotto_listening_orb_still.jpg',
+                        width: 72,
+                        height: 72,
                         fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Image.asset(
+                          'assets/images/player_home_orb.png',
+                          width: 72,
+                          height: 72,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(when, style: uText(13, FontWeight.w600, color: const Color(0xFF6A6A74), spacing: 0.2)),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Start your meditation',
-                        maxLines: 2,
-                        style: uText(18, FontWeight.w600, color: const Color(0xFF17171C), spacing: -0.3, height: 1.15),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(when, style: uText(13, FontWeight.w600, color: const Color(0xFF6A6A74))),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Start your meditation',
+                            maxLines: 2,
+                            style: uText(18, FontWeight.w700, color: const Color(0xFF17171C), spacing: -0.3, height: 1.15),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF17171C),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.16),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
+                const SizedBox(height: 12),
+                UPillButton(
+                  label: 'Start',
+                  icon: Icons.arrow_outward_rounded,
+                  light: false,
+                  solid: true,
+                  expand: true,
+                  onTap: onStart,
                 ),
               ],
             ),
@@ -961,68 +900,6 @@ class _ShelfCard extends StatelessWidget {
       secondaryLabel: inCart ? 'In Cart' : 'Add',
       onSecondary: inCart ? onCart : () => storeAddToCart(context, item),
       onTap: onOpen,
-    );
-  }
-}
-
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.sub,
-    required this.cta,
-    required this.onTap,
-    this.dark = false,
-  });
-  final IconData icon;
-  final String title;
-  final String sub;
-  final String cta;
-  final VoidCallback onTap;
-  final bool dark;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = dark ? Colors.white : U.ink;
-    final muted = dark ? U.darkMuted : U.muted;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: _cardBox(dark: dark),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: dark ? const Color(0xFF262A3A) : U.chip,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, size: 20, color: ink),
-            ),
-            const SizedBox(height: 12),
-            Text(title, maxLines: 2, style: uText(15, FontWeight.w700, color: ink, height: 1.15)),
-            const SizedBox(height: 4),
-            Text(sub,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: uText(12, FontWeight.w500, color: muted, height: 1.3)),
-            const SizedBox(height: 14),
-            UPillButton(
-              label: cta,
-              icon: Icons.arrow_outward_rounded,
-              light: !dark,
-              solid: dark,
-              expand: true,
-              onTap: onTap,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
