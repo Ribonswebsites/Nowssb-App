@@ -629,14 +629,21 @@ class _BannerCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(asset, fit: BoxFit.cover),
-            OrbLoopVideo(asset: loop),
+            Transform.scale(
+              scale: 1.7,
+              child: Image.asset(asset, fit: BoxFit.cover),
+            ),
+            Transform.scale(
+              scale: 1.7,
+              child: OrbLoopVideo(asset: loop),
+            ),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x22000000), Color(0xCC121218)],
+                  colors: [Color(0x14000000), Color(0x990E0E12)],
+                  stops: [0.35, 1],
                 ),
               ),
             ),
@@ -887,9 +894,6 @@ class _DailyCard extends StatelessWidget {
     final id = 'word:${word.word.toLowerCase()}';
     final bag = CartBag.instance;
     final saved = bag.inWish(id);
-    final say = nwsbPlain(word.phonetic.isNotEmpty
-        ? word.phonetic
-        : (word.translit.isNotEmpty ? word.translit : word.deva));
     final meaning = nwsbPlain(word.meaning);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -897,100 +901,86 @@ class _DailyCard extends StatelessWidget {
         key: const ValueKey('ultra-daily'),
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFF7F4FF), Color(0xFFFFF7F2)],
-            ),
-            border: Border.all(color: const Color(0xFFE7E2F2)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  ClipOval(
-                    child: SizedBox(
-                      width: 86,
-                      height: 86,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
-                          const OrbLoopVideo(asset: 'assets/player_entry/orb_clarity_loop.mp4'),
-                        ],
-                      ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: SizedBox(
+            height: 210,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Transform.scale(
+                  scale: 1.7,
+                  child: Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
+                ),
+                const Transform.scale(
+                  scale: 1.7,
+                  child: OrbLoopVideo(asset: 'assets/player_entry/orb_clarity_loop.mp4'),
+                ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x14000000), Color(0x990E0E12)],
+                      stops: [0.3, 1],
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(word.word,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: uText(26, FontWeight.w800, spacing: -0.4)),
-                        if (say.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(say,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: uText(13, FontWeight.w500, color: U.ink2)),
-                        ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(word.word,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: uText(26, FontWeight.w800, color: Colors.white, spacing: -0.4)),
+                      if (meaning.isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        Text(
-                            meaning.isNotEmpty ? meaning : 'Say it on the exhale.',
+                        Text(meaning,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: uText(13, FontWeight.w500, color: U.muted, height: 1.3)),
+                            style: uText(13, FontWeight.w500, color: Colors.white70, height: 1.3)),
                       ],
-                    ),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: UPillButton(
+                              label: 'Practise',
+                              icon: Icons.arrow_outward_rounded,
+                              light: false,
+                              expand: true,
+                              onTap: onPractise,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: UPillButton(
+                              key: const ValueKey('ultra-daily-save'),
+                              label: saved ? 'Saved' : 'Save',
+                              icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                              expand: true,
+                              onTap: () {
+                                if (saved) {
+                                  bag.removeWishlist(id);
+                                } else {
+                                  bag.addWishlist(wordBagItem(
+                                      name: word.word,
+                                      root: word.origin,
+                                      img: art,
+                                      price: StorePrices.instance.priceFor(id)));
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: UPillButton(
-                      label: 'Practise',
-                      icon: Icons.arrow_outward_rounded,
-                      light: false,
-                      solid: true,
-                      expand: true,
-                      onTap: onPractise,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: UPillButton(
-                      key: const ValueKey('ultra-daily-save'),
-                      label: saved ? 'Saved' : 'Save',
-                      icon: saved
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      expand: true,
-                      onTap: () {
-                        if (saved) {
-                          bag.removeWishlist(id);
-                        } else {
-                          bag.addWishlist(wordBagItem(
-                              name: word.word,
-                              root: word.origin,
-                              img: art,
-                              price: StorePrices.instance.priceFor(id)));
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
