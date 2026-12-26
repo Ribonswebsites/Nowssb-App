@@ -106,6 +106,11 @@ class UltraDetailFrame extends StatelessWidget {
   }
 }
 
+/// The Store bag photo. Every word uses the same image.
+String ultraWordPhoto(String word, {String fallback = ''}) {
+  return 'assets/store/nowssb-store-mark.png';
+}
+
 class UltraWordDetail extends StatelessWidget {
   const UltraWordDetail({super.key, required this.word, required this.open});
   final Word word;
