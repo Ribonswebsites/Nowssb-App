@@ -24,6 +24,7 @@ import '../practice.dart' show nwsbSlot;
 import '../practice_player.dart';
 import '../store/cart_pages.dart';
 import '../store/product_detail.dart';
+import '../store/store_actions.dart';
 import '../store/store_art.dart' show kNowssbStoreMark;
 import '../word_detail.dart';
 import 'ultra_art.dart';

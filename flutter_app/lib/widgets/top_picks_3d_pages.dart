@@ -17,6 +17,7 @@ import '../data/models.dart';
 import '../data/practice_progress.dart';
 import '../data/store_catalog.dart';
 import '../data/store_prices.dart';
+import '../data/trending_words.dart';
 import '../data/word_origin.dart';
 import '../screens/poster/poster_kit.dart' show inr;
 import '../screens/practice_player.dart';
