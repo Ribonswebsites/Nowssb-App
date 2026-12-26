@@ -227,25 +227,11 @@ class _WordGlass extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  word.word,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uText(17, FontWeight.w700),
-                ),
-                if (word.meaning.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    word.meaning,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: uText(13, FontWeight.w500, color: U.muted),
-                  ),
-                ],
-              ],
+            child: Text(
+              word.word,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: uText(17, FontWeight.w700),
             ),
           ),
           const SizedBox(width: 8),
