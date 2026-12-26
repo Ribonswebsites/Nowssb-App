@@ -1241,7 +1241,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
   void _openFace(NowssbNote note) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-          builder: (_) => UltraNoteFacePage(noteId: note.id)),
+          builder: (_) => UltraNoteDetailPage(noteId: note.id)),
     );
   }
 
@@ -1417,120 +1417,6 @@ class _NoteOrbCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _FaceCheck extends StatelessWidget {
-  const _FaceCheck({required this.item, required this.onToggle});
-  final NoteChecklistItem item;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onToggle,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF4F4F6),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              item.done ? Icons.check_circle_rounded : Icons.circle_outlined,
-              size: 20,
-              color: const Color(0xFF17171C),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(item.text, style: _outfit(15, color: const Color(0xFF17171C))),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One full page per note, using the four different Notes layouts.
-class UltraNoteFacePage extends StatelessWidget {
-  const UltraNoteFacePage({super.key, required this.noteId});
-  final String noteId;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: NotesStore.instance,
-      builder: (context, _) {
-        final note = NotesStore.instance.byId(noteId);
-        if (note == null) {
-          return Scaffold(
-            backgroundColor: Colors.white,
-            body: Center(child: Text('Note removed', style: _outfit(16, color: const Color(0xFF6A6A74)))),
-          );
-        }
-        return Scaffold(
-          key: ValueKey('note-face-${note.kind.name}-${note.id}'),
-          backgroundColor: Colors.white,
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: _GlassCircleButton(
-                    icon: Icons.chevron_left_rounded,
-                    size: 44,
-                    iconSize: 24,
-                    filledWhite: true,
-                    iconColor: const Color(0xFF17171C),
-                    tooltip: 'Back',
-                    onTap: () => Navigator.of(context).pop(),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(note.title, style: _outfit(32, weight: FontWeight.w700, color: const Color(0xFF17171C), height: 1.05)),
-                const SizedBox(height: 8),
-                Text(note.kind.label, style: _outfit(13, weight: FontWeight.w600, color: const Color(0xFF8A8A94))),
-                if (note.body.trim().isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(note.body, style: _outfit(16, color: const Color(0xFF3A3A42), height: 1.4)),
-                ],
-                if (note.checklist.isNotEmpty) ...[
-                  const SizedBox(height: 22),
-                  Text('Checklist', style: _outfit(13, weight: FontWeight.w700, color: const Color(0xFF17171C))),
-                  const SizedBox(height: 10),
-                  for (final item in note.checklist) ...[
-                    _FaceCheck(
-                      item: item,
-                      onToggle: () => NotesStore.instance.toggleChecklistItem(note.id, item.id),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                ],
-                if (note.images.isNotEmpty) ...[
-                  const SizedBox(height: 22),
-                  Text('Pictures', style: _outfit(13, weight: FontWeight.w700, color: const Color(0xFF17171C))),
-                  const SizedBox(height: 10),
-                  for (final path in note.images) ...[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: SizedBox(
-                        height: 190,
-                        width: double.infinity,
-                        child: _NotePhoto(path),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                ],
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }
