@@ -246,7 +246,7 @@ class _UltraHomeState extends State<UltraHome> {
                 USectionHead('Featured', onSeeAll: () => _go(2)),
                 SizedBox(
                   key: const ValueKey('ultra-featured'),
-                  height: 112,
+                  height: 188,
                   child: featured.isEmpty
                       ? const Center(
                           child: CircularProgressIndicator(color: U.ink))
@@ -259,11 +259,12 @@ class _UltraHomeState extends State<UltraHome> {
                           itemBuilder: (_, i) {
                             final w = featured[i];
                             return SizedBox(
-                              width: 300,
-                              child: _OrbGlassCard(
+                              width: 214,
+                              height: 188,
+                              child: _BannerCard(
                                 orbIndex: i,
                                 title: w.word,
-                                subtitle: w.meaning,
+                                subtitle: nwsbPlain(w.meaning),
                                 actionLabel: 'Practise',
                                 onAction: () => _practise([w], w.word),
                                 onTap: () => _openWord(w),
@@ -285,7 +286,7 @@ class _UltraHomeState extends State<UltraHome> {
                   USectionHead('Trending now', onSeeAll: () => _go(3)),
                   SizedBox(
                     key: const ValueKey('ultra-trending'),
-                    height: 112,
+                    height: 132,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -321,7 +322,7 @@ class _UltraHomeState extends State<UltraHome> {
                 const USectionHead('Browse collections'),
                 SizedBox(
                   key: const ValueKey('ultra-collections'),
-                  height: 112,
+                  height: 148,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -361,7 +362,7 @@ class _UltraHomeState extends State<UltraHome> {
                   USectionHead('Inside the store', onSeeAll: () => _go(3)),
                   SizedBox(
                     key: const ValueKey('ultra-shelf'),
-                    height: 112,
+                    height: 132,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -595,6 +596,80 @@ class _FocusOrb extends StatelessWidget {
   }
 }
 
+class _BannerCard extends StatelessWidget {
+  const _BannerCard({
+    required this.title,
+    required this.subtitle,
+    required this.orbIndex,
+    required this.actionLabel,
+    required this.onAction,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final int orbIndex;
+  final String actionLabel;
+  final VoidCallback onAction;
+  final VoidCallback onTap;
+
+  static const _orbs = [
+    ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
+    ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
+    ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final (asset, loop) = _orbs[orbIndex.abs() % _orbs.length];
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(asset, fit: BoxFit.cover),
+            OrbLoopVideo(asset: loop),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x22000000), Color(0xCC121218)],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(20, FontWeight.w800, color: Colors.white, spacing: -0.3)),
+                  const SizedBox(height: 4),
+                  Text(subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(12.5, FontWeight.w500, color: Colors.white70, height: 1.25)),
+                  const Spacer(),
+                  UPillButton(
+                    label: actionLabel,
+                    icon: Icons.arrow_outward_rounded,
+                    onTap: onAction,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _OrbGlassCard extends StatelessWidget {
   const _OrbGlassCard({
     super.key,
@@ -630,6 +705,7 @@ class _OrbGlassCard extends StatelessWidget {
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: Container(
+            constraints: const BoxConstraints(minHeight: 116),
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
@@ -811,9 +887,10 @@ class _DailyCard extends StatelessWidget {
     final id = 'word:${word.word.toLowerCase()}';
     final bag = CartBag.instance;
     final saved = bag.inWish(id);
-    final say = word.phonetic.isNotEmpty
+    final say = nwsbPlain(word.phonetic.isNotEmpty
         ? word.phonetic
-        : (word.translit.isNotEmpty ? word.translit : word.deva);
+        : (word.translit.isNotEmpty ? word.translit : word.deva));
+    final meaning = nwsbPlain(word.meaning);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GestureDetector(
@@ -821,8 +898,16 @@ class _DailyCard extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
         child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: _cardBox(),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFF7F4FF), Color(0xFFFFF7F2)],
+            ),
+            border: Border.all(color: const Color(0xFFE7E2F2)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -830,8 +915,8 @@ class _DailyCard extends StatelessWidget {
                 children: [
                   ClipOval(
                     child: SizedBox(
-                      width: 72,
-                      height: 72,
+                      width: 86,
+                      height: 86,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -849,21 +934,20 @@ class _DailyCard extends StatelessWidget {
                         Text(word.word,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: uText(24, FontWeight.w800, spacing: -0.4)),
-                        if (say.isNotEmpty)
-                          Text('/ ${say} /',
+                            style: uText(26, FontWeight.w800, spacing: -0.4)),
+                        if (say.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(say,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: uText(13, FontWeight.w500, color: U.ink2)),
+                        ],
                         const SizedBox(height: 4),
                         Text(
-                            word.meaning.isNotEmpty
-                                ? word.meaning
-                                : 'Say it on the exhale.',
+                            meaning.isNotEmpty ? meaning : 'Say it on the exhale.',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: uText(12.5, FontWeight.w500,
-                                color: U.muted, height: 1.3)),
+                            style: uText(13, FontWeight.w500, color: U.muted, height: 1.3)),
                       ],
                     ),
                   ),

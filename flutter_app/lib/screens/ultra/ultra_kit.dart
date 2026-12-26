@@ -813,6 +813,16 @@ class URow extends StatelessWidget {
   }
 }
 
+/// English only. Devanagari letters are removed from anything shown on a card.
+String nwsbPlain(String s) {
+  final out = s.replaceAll(RegExp(r'[\u0900-\u097F]+'), ' ');
+  return out
+      .replaceAll(RegExp(r'[ \t]{2,}'), ' ')
+      .replaceAll(RegExp(r' *\n *'), '\n')
+      .replaceAll(RegExp(r'\n{2,}'), '\n')
+      .trim();
+}
+
 /// Light page scaffold with the ultra-simple canvas.
 class UPage extends StatelessWidget {
   const UPage({super.key, required this.child, this.bottom, this.dark = false});

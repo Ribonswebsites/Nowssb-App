@@ -142,11 +142,11 @@ class _UltraBuyPageState extends State<UltraBuyPage> {
         final others = _otherWords(widget.title);
         final lines = [
           for (final h in widget.highlights)
-            if (h.trim().isNotEmpty) h.trim(),
+            if (nwsbPlain(h).isNotEmpty) nwsbPlain(h),
         ];
-        final about = widget.about.trim().isNotEmpty
+        final about = nwsbPlain(widget.about.trim().isNotEmpty
             ? widget.about.trim()
-            : lines.join('\n');
+            : lines.join('\n'));
         return Scaffold(
           key: const ValueKey('ultra-product-detail'),
           backgroundColor: const Color(0xFFF3F1EE),
