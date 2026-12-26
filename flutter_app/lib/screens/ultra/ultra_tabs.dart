@@ -32,6 +32,7 @@ import '../../widgets/liquid_glass_store_word_box.dart';
 import '../../widgets/nwsb_icon.dart';
 import 'ultra_kit.dart';
 import 'ultra_library.dart';
+import 'ultra_nav.dart';
 
 export 'ultra_library.dart' show UltraLibrary;
 
@@ -819,6 +820,17 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
   final _search = TextEditingController();
   String _q = '';
   String _filter = 'All';
+  bool _searchOpen = false;
+
+  static const _glass = [
+    'assets/player_entry/glass_store_bowl.mp4',
+    'assets/player_entry/glass_store_sphere.mp4',
+    'assets/player_entry/glass_store_ring.mp4',
+    'assets/player_entry/glass_store_pebble.mp4',
+  ];
+  static const _paper = Color(0xFFE6E4E0);
+  static const _ink = Color(0xFF1C1C1E);
+  static const _muted = Color(0xFF8A8A90);
 
   @override
   void dispose() {
@@ -851,129 +863,335 @@ class _UltraMeaningStoreState extends State<UltraMeaningStore> {
     return '${e.word} ${_line(e)}'.toLowerCase().contains(q);
   }
 
-  List<RmWordEntry> _daily(List<RmWordEntry> all, int count, int salt) {
-    if (all.length <= count) return all;
-    final day = DateTime.now();
-    final seed = day.year * 10000 + day.month * 100 + day.day + salt;
-    final copy = [...all]..sort((a, b) {
-        int h(String s) => (s.toLowerCase().hashCode ^ seed) & 0x7fffffff;
-        return h(a.word).compareTo(h(b.word));
-      });
-    return copy.take(count).toList();
-  }
-
-  void _wish(BagItem item) {
-    if (CartBag.instance.inWish(item.id)) {
-      CartBag.instance.removeWishlist(item.id);
-    } else {
-      CartBag.instance.addWishlist(item);
-    }
-  }
-
-  Widget _row(RmWordEntry e) {
+  Widget _row(RmWordEntry e, int index) {
     final id = 'meaning:${e.word.toLowerCase()}';
     final price = StorePrices.instance.priceFor(id);
     final item = meaningBagItem(word: e.word, root: _line(e), img: kNowssbStoreMark, price: price);
     final bought = Entitlements.instance.ownsItem(id);
     final inCart = CartBag.instance.inCart(id);
-    final wished = CartBag.instance.inWish(id);
-    return URow(
-      title: e.word,
-      subtitle: _line(e),
-      image: kNowssbStoreMark,
-      mark: NwsbMarks.meaning,
-      onTap: () => openMeaningDetail(
+    return _GlassMeanRow(
+      word: e.word,
+      price: bought ? 'Owned' : inr(price),
+      video: _glass[index % _glass.length],
+      inCart: inCart,
+      owned: bought,
+      onOpen: () => openMeaningDetail(
         context,
         MsMeaning(word: e.word, key: e.word.toLowerCase(), root: _line(e), category: 'Meanings', price: price, img: kNowssbStoreMark),
       ),
-      trailing: bought
-          ? Text('Owned', style: uText(12, FontWeight.w600, color: U.muted))
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _wish(item),
-                  child: Icon(
-                    wished ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                    size: 20,
-                    color: U.ink,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                _SmallBtn(
-                  label: 'Buy now',
-                  filled: true,
-                  onTap: () => storeBuyNow(context, item),
-                ),
-                const SizedBox(width: 6),
-                _SmallBtn(
-                  label: inCart ? 'In Cart' : 'Add to Cart',
-                  filled: false,
-                  onTap: inCart
-                      ? () => _push(context, const CartPage())
-                      : () => storeAddToCart(context, item),
-                ),
-              ],
-            ),
+      onAdd: bought
+          ? () => openMeaningDetail(
+                context,
+                MsMeaning(word: e.word, key: e.word.toLowerCase(), root: _line(e), category: 'Meanings', price: price, img: kNowssbStoreMark),
+              )
+          : inCart
+              ? () => _push(context, const CartPage())
+              : () => storeAddToCart(context, item),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final all = wordStoreEntries().where(_matches).toList();
-    final more = _daily(
-      wordStoreEntries().where((e) => !all.take(12).any((a) => a.word == e.word)).toList(),
-      6,
-      4,
-    );
+    final counts = <String, int>{
+      for (final f in kStoreCategoryFilters)
+        f: wordStoreEntries().where((e) {
+          if (f != 'All' && !storeCategoryMatches(f, e.word)) return false;
+          final q = _q.trim().toLowerCase();
+          if (q.isEmpty) return true;
+          return '${e.word} ${_line(e)}'.toLowerCase().contains(q);
+        }).length,
+    };
     return Scaffold(
       key: const ValueKey('ultra-meaning-store'),
-      backgroundColor: U.bg,
-      body: SafeArea(
-        bottom: false,
-        child: ListenableBuilder(
-          listenable: Listenable.merge(
-              [CartBag.instance, Entitlements.instance, StorePrices.instance, ContentStore.instance]),
-          builder: (context, _) => ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              UTopBar(
-                title: 'Meaning Store',
-                onBack: () => Navigator.of(context).maybePop(),
-                actions: [_cartAction(context)],
-              ),
-              USearch(
-                controller: _search,
-                onChanged: (v) => setState(() => _q = v),
-              ),
-              const SizedBox(height: 14),
-              UChipRow(
-                labels: kStoreCategoryFilters,
-                selected: _filter,
-                onPick: (f) => setState(() => _filter = f),
-              ),
-              USectionHead(all.isEmpty ? 'Nothing found' : 'Meanings'),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  children: [for (final e in all) _row(e)],
+      backgroundColor: Colors.white,
+      body: ListenableBuilder(
+        listenable: Listenable.merge(
+            [CartBag.instance, Entitlements.instance, StorePrices.instance, ContentStore.instance]),
+        builder: (context, _) => ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            Container(
+              height: _searchOpen ? 250 : 210,
+              decoration: const BoxDecoration(
+                color: _paper,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(36),
+                  bottomRight: Radius.circular(36),
                 ),
               ),
-              if (more.isNotEmpty) ...[
-                const USectionHead('You may also want'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    children: [for (final e in more) _row(e)],
-                  ),
+              child: SafeArea(
+                bottom: false,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Positioned(
+                      top: 28,
+                      right: 8,
+                      child: SizedBox(
+                        width: 168,
+                        height: 168,
+                        child: OrbLoopVideo(asset: 'assets/player_entry/glass_store_bowl.mp4'),
+                      ),
+                    ),
+                    Positioned(
+                      top: 4,
+                      left: 8,
+                      right: 12,
+                      child: Row(
+                        children: [
+                          IconButton(
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            icon: const Icon(Icons.chevron_left_rounded, color: _ink, size: 28),
+                          ),
+                          const Text('nowssb', style: TextStyle(color: _ink, fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -0.4)),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () => setState(() {
+                              _searchOpen = !_searchOpen;
+                              if (!_searchOpen) {
+                                _search.clear();
+                                _q = '';
+                              }
+                            }),
+                            icon: Icon(_searchOpen ? Icons.close_rounded : Icons.search_rounded, color: _ink, size: 22),
+                          ),
+                          _cartAction(context),
+                        ],
+                      ),
+                    ),
+                    if (_searchOpen)
+                      Positioned(
+                        top: 56,
+                        left: 22,
+                        right: 22,
+                        child: Container(
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          alignment: Alignment.center,
+                          child: TextField(
+                            controller: _search,
+                            onChanged: (v) => setState(() => _q = v),
+                            style: const TextStyle(color: _ink, fontSize: 14),
+                            decoration: const InputDecoration(
+                              hintText: 'Search meanings',
+                              border: InputBorder.none,
+                              isDense: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                    const Positioned(
+                      left: 24,
+                      bottom: 28,
+                      child: Text(
+                        'Meaning\nstore',
+                        style: TextStyle(
+                          color: _ink,
+                          fontSize: 42,
+                          fontWeight: FontWeight.w700,
+                          height: 1.02,
+                          letterSpacing: -1.1,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(0, -11),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < kStoreCategoryFilters.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 28),
+                      GestureDetector(
+                        onTap: () => setState(() => _filter = kStoreCategoryFilters[i]),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                              constraints: const BoxConstraints(minWidth: 26, minHeight: 20),
+                              decoration: BoxDecoration(
+                                color: _filter == kStoreCategoryFilters[i] ? _ink : const Color(0xFFC8C6C2),
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                '${counts[kStoreCategoryFilters[i]] ?? 0}',
+                                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              kStoreCategoryFilters[i],
+                              style: TextStyle(
+                                color: _filter == kStoreCategoryFilters[i] ? _ink : _muted,
+                                fontSize: 18,
+                                fontWeight: _filter == kStoreCategoryFilters[i] ? FontWeight.w700 : FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (all.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(28),
+                child: Text('Nothing found', style: TextStyle(color: _muted, fontSize: 15)),
+              )
+            else
+              for (var i = 0; i < all.length; i++) ...[
+                _row(all[i], i),
+                const SizedBox(height: 16),
               ],
-              const SizedBox(height: 32),
-            ],
-          ),
+            const SizedBox(height: 24),
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _GlassMeanRow extends StatelessWidget {
+  const _GlassMeanRow({
+    required this.word,
+    required this.price,
+    required this.video,
+    required this.inCart,
+    required this.owned,
+    required this.onOpen,
+    required this.onAdd,
+  });
+
+  final String word;
+  final String price;
+  final String video;
+  final bool inCart;
+  final bool owned;
+  final VoidCallback onOpen;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onOpen,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        height: 122,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              left: 38,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: _UltraMeaningStoreState._paper,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(26),
+                    bottomLeft: Radius.circular(26),
+                  ),
+                ),
+                padding: const EdgeInsets.fromLTRB(62, 16, 18, 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            word,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: _UltraMeaningStoreState._ink,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(price, style: const TextStyle(color: _UltraMeaningStoreState._muted, fontSize: 12, fontWeight: FontWeight.w500)),
+                          const SizedBox(height: 10),
+                          const Row(
+                            children: [
+                              _MiniSpec(Icons.water_drop_outlined),
+                              SizedBox(width: 6),
+                              _MiniSpec(Icons.graphic_eq_rounded),
+                              SizedBox(width: 6),
+                              _MiniSpec(Icons.wb_sunny_outlined),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      elevation: 2,
+                      child: InkWell(
+                        onTap: onAdd,
+                        borderRadius: BorderRadius.circular(16),
+                        child: SizedBox(
+                          width: 54,
+                          height: 54,
+                          child: Icon(
+                            owned ? Icons.play_arrow_rounded : inCart ? Icons.check_rounded : Icons.add_rounded,
+                            color: _UltraMeaningStoreState._ink,
+                            size: 26,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              left: -6,
+              top: 8,
+              child: SizedBox(
+                width: 104,
+                height: 104,
+                child: OrbLoopVideo(asset: video),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniSpec extends StatelessWidget {
+  const _MiniSpec(this.icon);
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 25,
+      height: 25,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFD0CEC9)),
+      ),
+      child: Icon(icon, size: 13, color: _UltraMeaningStoreState._ink),
     );
   }
 }
