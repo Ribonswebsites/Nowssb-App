@@ -14,14 +14,9 @@
 
 name: Android APK
 
+# Webview wrapper. It does not ship the Flutter app, so it does not run on
+# every push. Start it by hand from the Actions tab if that wrapper is needed.
 on:
-  push:
-    # Work branches too — see the note in flutter-apk.yml. An APK built only
-    # from main cannot be used to review anything that is not on main yet.
-    branches:
-      - main
-      - 'claude/**'
-    paths-ignore: ['**.md']
   workflow_dispatch:
 
 # Keep only the newest APK build for each branch so stale runs do not occupy
