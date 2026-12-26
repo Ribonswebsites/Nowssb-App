@@ -1224,12 +1224,6 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
     'assets/player_entry/orb_clarity.png',
     'assets/images/earn_orb_amber.jpg',
   ];
-  static const _backs = [
-    _kImgPrism,
-    _kImgMist,
-    _kImgDusk,
-    _kImgSepiaWalk,
-  ];
   static const _tints = [
     Color(0xFFE7A08A),
     Color(0xFF2E9A90),
@@ -1266,7 +1260,6 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                 title: 'My Notes',
                 subtitle: 'Tap to write the first one.',
                 orb: _orbs.first,
-                backdrop: _backs.first,
                 tint: _tints.first,
                 onTap: widget.onOpenPage,
               ),
@@ -1288,7 +1281,6 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
             ),
             itemBuilder: (context, i) {
               final note = notes[i];
-              final photo = note.images.isNotEmpty ? note.images.first : _backs[i % _backs.length];
               return _NoteOrbCard(
                 key: i == 0 ? const ValueKey('home-notes-add') : ValueKey('home-note-${note.id}'),
                 title: note.title,
@@ -1296,7 +1288,6 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                     ? note.checklist.first.text
                     : note.body,
                 orb: _orbs[i % _orbs.length],
-                backdrop: photo,
                 tint: _tints[i % _tints.length],
                 onTap: () => _openFace(note),
               );
@@ -1314,7 +1305,6 @@ class _NoteOrbCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.orb,
-    required this.backdrop,
     required this.tint,
     required this.onTap,
   });
@@ -1322,7 +1312,6 @@ class _NoteOrbCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final String orb;
-  final String backdrop;
   final Color tint;
   final VoidCallback onTap;
 
@@ -1336,33 +1325,22 @@ class _NoteOrbCard extends StatelessWidget {
           Positioned.fill(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    backdrop,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => ColoredBox(color: tint),
-                  ),
-                  BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Colors.white.withValues(alpha: 0.30),
-                            tint.withValues(alpha: 0.36),
-                            Colors.white.withValues(alpha: 0.12),
-                          ],
-                        ),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.1),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    color: Colors.white.withValues(alpha: 0.78),
+                    border: Border.all(color: Colors.white, width: 1.2),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 16,
+                        offset: Offset(0, 8),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -1404,12 +1382,11 @@ class _NoteOrbCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFF17171C),
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     height: 1.15,
                     letterSpacing: -0.2,
-                    shadows: [Shadow(color: Color(0x66000000), blurRadius: 8)],
                   ),
                 ),
                 const Spacer(),
@@ -1418,17 +1395,49 @@ class _NoteOrbCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xF2FFFFFF),
+                    color: Color(0xFF6A6A74),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     height: 1.25,
-                    shadows: [Shadow(color: Color(0x66000000), blurRadius: 6)],
                   ),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FaceCheck extends StatelessWidget {
+  const _FaceCheck({required this.item, required this.onToggle});
+  final NoteChecklistItem item;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onToggle,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F4F6),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              item.done ? Icons.check_circle_rounded : Icons.circle_outlined,
+              size: 20,
+              color: const Color(0xFF17171C),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(item.text, style: _outfit(15, color: const Color(0xFF17171C))),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1447,98 +1456,71 @@ class UltraNoteFacePage extends StatelessWidget {
         final note = NotesStore.instance.byId(noteId);
         if (note == null) {
           return Scaffold(
-            backgroundColor: _kObsidian,
-            body: Center(child: Text('Note removed', style: _outfit(16, color: Colors.white70))),
+            backgroundColor: Colors.white,
+            body: Center(child: Text('Note removed', style: _outfit(16, color: const Color(0xFF6A6A74)))),
           );
         }
-        final photo = note.images.isNotEmpty ? note.images.first : _kImgMist;
         return Scaffold(
           key: ValueKey('note-face-${note.kind.name}-${note.id}'),
-          backgroundColor: _kObsidian,
-          body: Stack(
-            children: [
-              Positioned.fill(child: _NotePhoto(photo)),
-              Positioned.fill(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          note.mood.top.withValues(alpha: 0.35),
-                          note.mood.bottom.withValues(alpha: 0.72),
-                        ],
+          backgroundColor: Colors.white,
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _GlassCircleButton(
+                    icon: Icons.chevron_left_rounded,
+                    size: 44,
+                    iconSize: 24,
+                    filledWhite: true,
+                    iconColor: const Color(0xFF17171C),
+                    tooltip: 'Back',
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(note.title, style: _outfit(32, weight: FontWeight.w700, color: const Color(0xFF17171C), height: 1.05)),
+                const SizedBox(height: 8),
+                Text(note.kind.label, style: _outfit(13, weight: FontWeight.w600, color: const Color(0xFF8A8A94))),
+                if (note.body.trim().isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(note.body, style: _outfit(16, color: const Color(0xFF3A3A42), height: 1.4)),
+                ],
+                if (note.checklist.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  Text('Checklist', style: _outfit(13, weight: FontWeight.w700, color: const Color(0xFF17171C))),
+                  const SizedBox(height: 10),
+                  for (final item in note.checklist) ...[
+                    _FaceCheck(
+                      item: item,
+                      onToggle: () => NotesStore.instance.toggleChecklistItem(note.id, item.id),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ],
+                if (note.images.isNotEmpty) ...[
+                  const SizedBox(height: 22),
+                  Text('Pictures', style: _outfit(13, weight: FontWeight.w700, color: const Color(0xFF17171C))),
+                  const SizedBox(height: 10),
+                  for (final path in note.images) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: SizedBox(
+                        height: 190,
+                        width: double.infinity,
+                        child: _NotePhoto(path),
                       ),
                     ),
-                  ),
-                ),
-              ),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: _GlassCircleButton(
-                          icon: Icons.chevron_left_rounded,
-                          size: 44,
-                          iconSize: 24,
-                          tooltip: 'Back',
-                          onTap: () => Navigator.of(context).pop(),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Expanded(child: _face(context, note)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+                    const SizedBox(height: 10),
+                  ],
+                ],
+              ],
+            ),
           ),
         );
       },
     );
-  }
-
-  Widget _face(BuildContext context, NowssbNote note) {
-    void edit() {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => UltraNoteEditorPage(existing: note)),
-      );
-    }
-
-    switch (note.kind) {
-      case NoteKind.plan:
-        return _BentoPlanCard(
-          note: note,
-          onTap: edit,
-          onToggleFavorite: () => NotesStore.instance.toggleFavorite(note.id),
-          onToggleItem: (id) => NotesStore.instance.toggleChecklistItem(note.id, id),
-        );
-      case NoteKind.image:
-        return _BentoImageCard(
-          note: note,
-          onTap: edit,
-          onToggleFavorite: () => NotesStore.instance.toggleFavorite(note.id),
-        );
-      case NoteKind.lecture:
-        return _BentoFolderCard(
-          note: note,
-          onTap: edit,
-          onToggleFavorite: () => NotesStore.instance.toggleFavorite(note.id),
-        );
-      case NoteKind.reflection:
-        return _WideAtmosphericNoteCard(
-          note: note,
-          minHeight: 280,
-          onTap: edit,
-          onToggleFavorite: () => NotesStore.instance.toggleFavorite(note.id),
-        );
-    }
   }
 }
 
