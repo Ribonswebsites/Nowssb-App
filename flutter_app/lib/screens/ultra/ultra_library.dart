@@ -78,7 +78,22 @@ class _UltraLibraryState extends State<UltraLibrary> {
     return Scaffold(
       key: const ValueKey('ultra-library'),
       backgroundColor: Colors.white,
-      body: ListView(
+      body: Stack(
+        children: [
+          const Positioned(
+            right: -90,
+            top: 36,
+            child: IgnorePointer(
+              child: ClipOval(
+                child: SizedBox(
+                  width: 320,
+                  height: 320,
+                  child: OrbLoopVideo(asset: 'assets/player_entry/glass_bowl_loop.mp4'),
+                ),
+              ),
+            ),
+          ),
+          ListView(
         padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, (widget.embedded ? 108 : 28) + bottom),
         children: [
           Row(
@@ -107,15 +122,7 @@ class _UltraLibraryState extends State<UltraLibrary> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          const Center(
-            child: SizedBox(
-              width: 250,
-              height: 250,
-              child: OrbLoopVideo(asset: 'assets/player_entry/glass_bowl_loop.mp4'),
-            ),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
               _Glass(
                 radius: 26,
                 child: SizedBox(
@@ -198,6 +205,8 @@ class _UltraLibraryState extends State<UltraLibrary> {
                   const SizedBox(height: 10),
                 ],
             ],
+          ),
+        ],
       ),
     );
   }
