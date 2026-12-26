@@ -1270,16 +1270,17 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
         }
         return Padding(
           key: const ValueKey('ultra-notes-section'),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.fromLTRB(28, 0, 16, 0),
           child: GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
+            clipBehavior: Clip.none,
             itemCount: notes.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 1.22,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.48,
             ),
             itemBuilder: (context, i) {
               final note = notes[i];
@@ -1335,28 +1336,29 @@ class _NoteOrbCard extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
-                    color: Colors.white.withValues(alpha: 0.78),
-                    border: Border.all(color: Colors.white, width: 1.2),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 16,
-                        offset: Offset(0, 8),
-                      ),
-                    ],
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.62),
+                        tint.withValues(alpha: 0.46),
+                        tint.withValues(alpha: 0.28),
+                      ],
+                    ),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.1),
                   ),
                 ),
               ),
             ),
           ),
           Positioned(
-            left: -26,
+            left: -10,
             top: 0,
             bottom: 0,
             child: Center(
               child: Container(
-                width: 72,
-                height: 72,
+                width: 58,
+                height: 58,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
@@ -1384,7 +1386,7 @@ class _NoteOrbCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(46, 14, 12, 12),
+            padding: const EdgeInsets.fromLTRB(64, 10, 10, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1393,7 +1395,7 @@ class _NoteOrbCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFF17171C),
+                    color: Colors.white,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     height: 1.15,
@@ -1406,7 +1408,7 @@ class _NoteOrbCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFF6A6A74),
+                    color: Color(0xF2FFFFFF),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     height: 1.25,
