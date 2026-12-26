@@ -30,6 +30,9 @@ import 'ultra_art.dart';
 import '../../widgets/liquid_glass_store_word_box.dart';
 import '../../widgets/nwsb_icon.dart';
 import 'ultra_kit.dart';
+import 'ultra_library.dart';
+
+export 'ultra_library.dart' show UltraLibrary;
 
 
 const _slotTitle = {
@@ -338,141 +341,7 @@ class _UltraPracticeState extends State<UltraPractice> {
   }
 }
 
-// ───────────────────────────── Library ─────────────────────────────
-
-class UltraLibrary extends StatefulWidget {
-  const UltraLibrary({super.key, this.embedded = true});
-  final bool embedded;
-
-  @override
-  State<UltraLibrary> createState() => _UltraLibraryState();
-}
-
-class _UltraLibraryState extends State<UltraLibrary> {
-  final _search = TextEditingController();
-  String _q = '';
-  String _filter = 'All';
-
-  @override
-  void initState() {
-    super.initState();
-    ContentStore.instance.addListener(_refresh);
-  }
-
-  @override
-  void dispose() {
-    ContentStore.instance.removeListener(_refresh);
-    _search.dispose();
-    super.dispose();
-  }
-
-  void _refresh() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final all = ContentStore.instance.library;
-    final cats = <String>{for (final w in all) ...w.categories}
-        .where((c) => c.trim().isNotEmpty)
-        .take(8)
-        .toList();
-    final q = _q.trim().toLowerCase();
-    final shown = all.where((w) {
-      if (_filter != 'All' && !w.categories.contains(_filter)) return false;
-      if (q.isEmpty) return true;
-      return w.word.toLowerCase().contains(q) ||
-          w.meaning.toLowerCase().contains(q) ||
-          w.deva.contains(q);
-    }).toList();
-    final lp = UltraPics();
-    final libPics = [for (final w in shown) lp.forWord(w.word)];
-
-    return Scaffold(
-      key: const ValueKey('ultra-library'),
-      backgroundColor: U.bg,
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            UTopBar(
-              title: 'Sound Library',
-              onBack: widget.embedded ? null : () => Navigator.of(context).maybePop(),
-            ),
-            USearch(
-              controller: _search,
-              hint: 'Search',
-              onChanged: (v) => setState(() => _q = v),
-            ),
-            const SizedBox(height: 14),
-            UChipRow(
-              labels: ['All', ...cats],
-              selected: _filter,
-              onPick: (f) => setState(() => _filter = f),
-            ),
-            USectionHead(shown.isEmpty ? 'No words found' : '${shown.length} words',
-                onSeeAll: shown.isEmpty
-                    ? null
-                    : () => _push(
-                        context,
-                        PracticePlayerScreen(
-                            words: shown, title: 'Sound Library')),
-                seeAll: 'Play all'),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: shown.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.74,
-                ),
-                itemBuilder: (_, i) {
-                  final w = shown[i];
-                  final pic = libPics[i];
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: UFeatureCard(
-                          image: pic,
-                          word: w.word,
-                          mark: NwsbMarks.word,
-                          radius: 22,
-                          primaryLabel: 'Practise',
-                          onPrimary: () => _push(context,
-                              PracticePlayerScreen(words: [w], title: w.word)),
-                          secondaryLabel: 'Open',
-                          onSecondary: () => _push(context, WordDetail(word: w)),
-                          onTap: () => _push(context, WordDetail(word: w)),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(w.word,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: uText(14.5, FontWeight.w700)),
-                      if (w.meaning.isNotEmpty)
-                        Text(w.meaning,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: uText(12, FontWeight.w500, color: U.muted)),
-                    ],
-                  );
-                },
-              ),
-            ),
-            if (widget.embedded) const UNavGap() else const SizedBox(height: 32),
-          ],
-        ),
-      ),
-    );
-  }
-}
+// Library lives in ultra_library.dart.
 
 // ───────────────────────────── Store ─────────────────────────────
 
