@@ -1266,6 +1266,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                 orb: _orbs.first.$1,
                 loop: _orbs.first.$2,
                 tint: tints.first,
+                plant: groveOn ? kGrovePlants[0] : null,
                 onTap: widget.onOpenPage,
               ),
             ),
@@ -1296,6 +1297,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                 orb: _orbs[i % _orbs.length].$1,
                 loop: _orbs[i % _orbs.length].$2,
                 tint: tints[i % tints.length],
+                plant: groveOn ? kGrovePlants[i % kGrovePlants.length] : null,
                 onTap: () => _openFace(note),
               );
             },
@@ -1314,6 +1316,7 @@ class _NoteOrbCard extends StatelessWidget {
     required this.orb,
     required this.loop,
     required this.tint,
+    this.plant,
     required this.onTap,
   });
 
@@ -1322,10 +1325,57 @@ class _NoteOrbCard extends StatelessWidget {
   final String orb;
   final String loop;
   final Color tint;
+  final String? plant;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final plantAsset = plant;
+    if (plantAsset != null) {
+      return GestureDetector(
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: kGroveSage,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: kGroveCream,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xCCEBE5B9), fontSize: 12, height: 1.25),
+                      ),
+                    ],
+                  ),
+                ),
+                GrovePlant(asset: plantAsset, size: 64),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return GestureDetector(
       onTap: onTap,
       child: Stack(

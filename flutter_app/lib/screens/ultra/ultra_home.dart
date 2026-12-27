@@ -507,6 +507,7 @@ class _MiniMeditation extends StatelessWidget {
           asset: 'assets/player_entry/orb_calm.png',
           loop: 'assets/player_entry/orb_calm_loop.mp4',
           mark: NwsbMarks.bag,
+          plant: kGrovePlants[1],
           onTap: onStore,
           light: picks,
         ),
@@ -515,6 +516,7 @@ class _MiniMeditation extends StatelessWidget {
           asset: 'assets/player_entry/orb_clarity.png',
           loop: 'assets/player_entry/orb_clarity_loop.mp4',
           mark: NwsbMarks.word,
+          plant: kGrovePlants[2],
           onTap: onRequest,
           light: picks,
         ),
@@ -523,6 +525,7 @@ class _MiniMeditation extends StatelessWidget {
           asset: 'assets/player_entry/orb_evening.png',
           loop: 'assets/player_entry/orb_evening_loop.mp4',
           mark: NwsbMarks.piggy,
+          plant: kGrovePlants[3],
           onTap: onEarn,
           light: picks,
         ),
@@ -566,13 +569,7 @@ class _MiniMeditation extends StatelessWidget {
                           Positioned(
                             right: 4,
                             top: 0,
-                            child: Image.asset(
-                              'assets/top_picks_3d/boxwood.png',
-                              width: 78,
-                              height: 78,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const SizedBox(width: 78, height: 78),
-                            ),
+                            child: const GrovePlant(asset: kGrovePlants[0], size: 78),
                           ),
                         ],
                       ),
@@ -599,6 +596,7 @@ class _FocusOrb extends StatelessWidget {
     required this.asset,
     required this.loop,
     required this.mark,
+    required this.plant,
     required this.onTap,
     this.light = false,
   });
@@ -607,6 +605,7 @@ class _FocusOrb extends StatelessWidget {
   final String asset;
   final String loop;
   final String mark;
+  final String plant;
   final VoidCallback onTap;
   final bool light;
 
@@ -617,7 +616,10 @@ class _FocusOrb extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Column(
         children: [
-          Container(
+          if (light)
+            GrovePlant(asset: plant, size: 78)
+          else
+            Container(
             width: 78,
             height: 78,
             decoration: BoxDecoration(
@@ -778,21 +780,25 @@ class _OrbGlassCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: grove
-                    ? const [Color(0xE66E9A78), Color(0xE63E684C)]
-                    : [
+              color: grove ? kGroveSage : null,
+              gradient: grove
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
                         Colors.white.withValues(alpha: 0.86),
                         Colors.white.withValues(alpha: 0.62),
                       ],
-              ),
+                    ),
               border: Border.all(color: grove ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.95), width: 1.2),
             ),
             child: Row(
               children: [
-                ClipOval(
+                if (grove)
+                  GrovePlant(asset: kGrovePlants[orbIndex.abs() % kGrovePlants.length], size: 72)
+                else
+                  ClipOval(
                   child: SizedBox(
                     width: 64,
                     height: 64,
@@ -859,16 +865,17 @@ class _MilkyPlayer extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: grove
-                    ? const [kGroveSage, kGroveDeep]
-                    : [
+              color: grove ? kGroveSage : null,
+              gradient: grove
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
                         Colors.white.withValues(alpha: 0.82),
                         Colors.white.withValues(alpha: 0.58),
                       ],
-              ),
+                    ),
               border: Border.all(color: grove ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.95), width: 1.2),
               boxShadow: [
                 BoxShadow(
@@ -880,14 +887,17 @@ class _MilkyPlayer extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Container(
+                if (grove)
+                  const GrovePlant(asset: kGrovePlants[2], size: 78)
+                else
+                  Container(
                   width: 72,
                   height: 72,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: (grove ? kGroveDeep : const Color(0xFF7AA0FF)).withValues(alpha: 0.35),
+                        color: const Color(0xFF7AA0FF).withValues(alpha: 0.35),
                         blurRadius: 18,
                       ),
                     ],

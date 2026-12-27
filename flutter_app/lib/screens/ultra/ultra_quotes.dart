@@ -980,19 +980,14 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
             borderRadius: BorderRadius.circular(42),
             child: Stack(
               children: [
-                if (grove)
-                  const Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [kGroveSage, kGroveDeep],
-                        ),
-                      ),
-                    ),
-                  )
-                else
+                if (grove) ...[
+                  const Positioned.fill(child: ColoredBox(color: kGroveSage)),
+                  const Positioned(
+                    right: 6,
+                    top: 8,
+                    child: GrovePlant(asset: kGrovePlants[1], size: 96),
+                  ),
+                ] else
                   const Positioned.fill(child: _SunsetCardBackdrop(moving: true)),
                 const Positioned.fill(
                   child: IgnorePointer(
@@ -1008,7 +1003,7 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(26, 24, 22, 18),
+                  padding: EdgeInsets.fromLTRB(26, 24, grove ? 108 : 22, 18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,

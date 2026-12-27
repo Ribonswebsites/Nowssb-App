@@ -21,7 +21,7 @@ class ThemeInfo {
 }
 
 const kThemes = <ThemeInfo>[
-  ThemeInfo(4, 'top_picks', 'Grove', 'Green studio. Every card, every page, every popup.'),
+  ThemeInfo(4, 'top_picks', 'Grove', 'Sage cards with the 3D plants. Not a green wash.'),
   ThemeInfo(0, 'simple', 'Classic', 'Warm cards and daily overview'),
 ];
 

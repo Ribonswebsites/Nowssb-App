@@ -27,16 +27,17 @@ class HomeMilkyCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: grove
-                  ? const [kGroveSage, kGroveDeep]
-                  : [
+            color: grove ? kGroveSage : null,
+            gradient: grove
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
                       Colors.white.withValues(alpha: 0.82),
                       Colors.white.withValues(alpha: 0.58),
                     ],
-            ),
+                  ),
             border: Border.all(
               color: grove ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.95),
               width: 1.2,
@@ -63,17 +64,19 @@ class HomeHelloOrb extends StatelessWidget {
     required this.mark,
     this.asset = 'assets/player/sotto_listening_orb_still.jpg',
     this.loop = 'assets/player/sotto_listening_orb_loop.mp4',
+    this.plant = kGrovePlants[0],
     this.size = 72,
   });
 
   final String mark;
   final String asset;
   final String loop;
+  final String plant;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final grove = groveOn;
+    if (groveOn) return GrovePlant(asset: plant, size: size);
     return Container(
       width: size,
       height: size,
@@ -81,7 +84,7 @@ class HomeHelloOrb extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: (grove ? kGroveDeep : const Color(0xFF7AA0FF)).withValues(alpha: 0.35),
+            color: const Color(0xFF7AA0FF).withValues(alpha: 0.35),
             blurRadius: 18,
           ),
         ],

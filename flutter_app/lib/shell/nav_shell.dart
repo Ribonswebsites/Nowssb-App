@@ -14,7 +14,6 @@ import 'package:flutter/material.dart';
 import '../widgets/hero_glass.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../theme/grove.dart';
 import '../theme/tokens.dart';
 import 'shell_back.dart';
 import 'open_profile.dart';
@@ -529,11 +528,9 @@ class _NavShellState extends State<NavShell> {
         // A tablet's home sits on the frame's glass panel.
         backgroundColor: framed && _i == 0 && !_fashion
             ? Colors.transparent
-            : groveOn
-                ? kGroveMist
-                : lightHome
-                    ? NwsbColors.surface
-                    : NwsbColors.deep,
+            : lightHome
+                ? NwsbColors.surface
+                : NwsbColors.deep,
         body: Stack(
           children: [
             // IndexedStack rather than swapping the child: it keeps each tab's

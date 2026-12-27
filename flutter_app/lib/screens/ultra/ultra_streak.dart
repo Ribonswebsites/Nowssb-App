@@ -559,6 +559,66 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
     final metrics = UltraStreakStore.instance.metricsFor(now);
 
     final grove = groveOn;
+    if (grove) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: GestureDetector(
+          key: const ValueKey('ultra-streak-card'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _openStreakPage,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(18, 16, 8, 16),
+            decoration: BoxDecoration(
+              color: kGroveSage,
+              borderRadius: BorderRadius.circular(32),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Today, ${_formatDayMonth(now)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: uText(13.5, FontWeight.w500, color: kGroveCream),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Text(
+                            'Day $streak',
+                            style: uText(36, FontWeight.w300, color: kGroveCream, spacing: -1.2, height: 1),
+                          ),
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: kGroveCream,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                phase,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: uText(11.5, FontWeight.w600, color: kGroveInk),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const GrovePlant(asset: kGrovePlants[4], size: 96),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GestureDetector(
@@ -841,7 +901,7 @@ class _UltraStreakPageState extends State<UltraStreakPage> {
     final activeMetrics = UltraStreakStore.instance.metricsFor(today);
 
     return Scaffold(
-      backgroundColor: groveOn ? kGroveMist : const Color(0xFFF6F5F7),
+      backgroundColor: const Color(0xFFF6F5F7),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 600;
@@ -1685,7 +1745,7 @@ class _UltraStreakDetailPageState extends State<UltraStreakDetailPage> {
     final insight = UltraStreakStore.instance.insightFor(streak, today);
 
     return Scaffold(
-      backgroundColor: groveOn ? kGroveMist : const Color(0xFFECECEE),
+      backgroundColor: const Color(0xFFECECEE),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

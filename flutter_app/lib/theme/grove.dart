@@ -1,5 +1,7 @@
-/// Grove — the green studio. One switch, the whole home wears it.
+/// Grove — the sage studio with the 3D plants, not a green wash.
 library;
+
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -12,3 +14,57 @@ const kGroveDeep = Color(0xFF3E684C);
 const kGroveCream = Color(0xFFEBE5B9);
 const kGroveMist = Color(0xFFE4F0E4);
 const kGroveInk = Color(0xFF173024);
+
+/// The five studio plants. Hello uses the bush. Sections take the others.
+const kGrovePlants = <String>[
+  'assets/top_picks_3d/boxwood.png',
+  'assets/top_picks_3d/jade_lotus.png',
+  'assets/top_picks_3d/moss_olive.png',
+  'assets/top_picks_3d/rosette_olive.png',
+  'assets/top_picks_3d/rosette_silver.png',
+];
+
+/// Overhead 3D plant with the same dropped shadow as the Top Picks hero.
+class GrovePlant extends StatelessWidget {
+  const GrovePlant({super.key, required this.asset, this.size = 78});
+
+  final String asset;
+  final double size;
+
+  Widget _shade(double sigma, double alpha, Offset shift) {
+    return Transform.translate(
+      offset: shift,
+      child: ImageFiltered(
+        imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.decal),
+        child: ColorFiltered(
+          colorFilter: ColorFilter.mode(const Color(0xFF102416).withValues(alpha: alpha), BlendMode.srcIn),
+          child: Image.asset(asset, width: size, height: size, fit: BoxFit.contain),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          _shade(size * 0.16, 0.42, Offset(size * 0.12, size * 0.18)),
+          _shade(size * 0.06, 0.34, Offset(size * 0.06, size * 0.1)),
+          Image.asset(
+            asset,
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+  }
+}

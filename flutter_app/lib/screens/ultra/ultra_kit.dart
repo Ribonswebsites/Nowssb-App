@@ -18,7 +18,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../data/settings.dart';
-import '../../theme/grove.dart';
 import '../../shell/nav_shell.dart' show NavClearance;
 import '../../data/word_posters.dart';
 import '../../widgets/word_poster_art.dart';
@@ -27,8 +26,7 @@ import '../../widgets/word_poster_art.dart';
 bool get ultraSimpleOn => Settings.instance.ultraSimple;
 
 abstract final class U {
-  static const page = Color(0xFFFBFBFC);
-  static Color get bg => groveOn ? kGroveMist : page;
+  static const bg = Color(0xFFFBFBFC);
   static const ink = Color(0xFF17171C);
   static const ink2 = Color(0xFF3A3A42);
   static const muted = Color(0xFF8E8E96);
@@ -224,16 +222,15 @@ class USearch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grove = groveOn;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
       child: Container(
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: grove ? const Color(0xFFF4FAF3) : Colors.white.withValues(alpha: 0.78),
+          color: Colors.white.withValues(alpha: 0.78),
           borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: grove ? const Color(0xFFC5DCC8) : Colors.white),
+          border: Border.all(color: Colors.white),
         ),
         child: Row(
           children: [
@@ -277,7 +274,6 @@ class UChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grove = groveOn;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -285,15 +281,9 @@ class UChip extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         decoration: BoxDecoration(
-          color: selected
-              ? (grove ? kGroveDeep : U.chipInk)
-              : (grove ? const Color(0xFFF4FAF3) : Colors.white.withValues(alpha: 0.78)),
+          color: selected ? U.chipInk : Colors.white.withValues(alpha: 0.78),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: selected
-                ? (grove ? kGroveDeep : U.chipInk)
-                : (grove ? const Color(0xFFC5DCC8) : Colors.white),
-          ),
+          border: Border.all(color: selected ? U.chipInk : Colors.white),
         ),
         child: Text(
           label,
