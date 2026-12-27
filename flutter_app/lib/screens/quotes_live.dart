@@ -1424,7 +1424,7 @@ Future<void> showTodayQuote(BuildContext context, {DateTime? now}) async {
       context: context,
       barrierDismissible: true,
       barrierLabel: "Today's quote",
-      barrierColor: const Color(0xC8000000),
+      barrierColor: const Color(0x33000000),
       transitionDuration: const Duration(milliseconds: 320),
       pageBuilder: (dialogContext, _, __) {
         return _DailyQuotePopup(
@@ -1742,8 +1742,10 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
               flex: 5,
               child: _scroll(
                 key: const ValueKey('daily-quote-left'),
-                padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
-                children: [_film()],
+                padding: const EdgeInsets.fromLTRB(22, 22, 12, 16),
+                children: [
+                  _quoteText(),
+                ],
               ),
             ),
             Expanded(
@@ -1839,17 +1841,13 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: Colors.white),
-                ),
-                child: child,
+            borderRadius: BorderRadius.circular(18),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF7F4EF),
+                borderRadius: BorderRadius.circular(18),
               ),
+              child: child,
             ),
           ),
         ),
@@ -1857,45 +1855,42 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
     );
   }
 
-  /// Film, quote, and Close / Open Quotes pinned at the bottom.
+  /// Quote only. No poster, no store picture.
   Widget _mainColumn() {
+    final saved = _saves.contains(_id);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Flexible(
-          child: ShaderMask(
-            // A soft fade where the content runs under the buttons.
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (r) => LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: const [Colors.white, Colors.white, Color(0x00FFFFFF)],
-              stops: [0, r.height <= 16 ? 0 : 1 - 14 / r.height, 1],
-            ).createShader(r),
-            child: _scroll(
-              key: const ValueKey('daily-quote-scroll'),
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 22),
-              children: [
-                _film(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 16, 10, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _header(),
-                      const SizedBox(height: 10),
-                      _quoteText(),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(22, 16, 8, 0),
+          child: Row(
+            children: [
+              Expanded(child: _header()),
+              _TextHit(
+                key: const ValueKey('daily-quote-save'),
+                label: saved ? 'Saved' : 'Save',
+                onTap: _toggleSave,
+              ),
+              _TextHit(
+                key: const ValueKey('daily-quote-x'),
+                label: 'Close',
+                onTap: _tapClose,
+              ),
+            ],
           ),
         ),
-        // Close and Open Quotes stay in reach, never scrolled away.
+        Flexible(
+          child: _scroll(
+            key: const ValueKey('daily-quote-scroll'),
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 12),
+            children: [
+              _quoteText(),
+            ],
+          ),
+        ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
           child: _buttons(),
         ),
       ],
@@ -1989,102 +1984,24 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
     );
   }
 
-  Widget _film() {
-    final saved = _saves.contains(_id);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const QuoteFilmBand(),
-            const Positioned(
-              left: -18,
-              bottom: -24,
-              child: IgnorePointer(child: _QuoteOrb('assets/player_entry/orb_calm.png', 92)),
-            ),
-            const Positioned(
-              left: 58,
-              top: -20,
-              child: IgnorePointer(child: _QuoteOrb('assets/player_entry/orb_clarity.png', 70)),
-            ),
-            const Positioned(
-              right: 78,
-              bottom: -28,
-              child: IgnorePointer(child: _QuoteOrb('assets/player_entry/orb_evening.png', 84)),
-            ),
-            Positioned(
-              top: 10,
-              right: 10,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _GlassRound(
-                    key: const ValueKey('daily-quote-save'),
-                    icon: saved
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_border_rounded,
-                    label: saved ? 'Saved' : 'Save',
-                    onTap: _toggleSave,
-                  ),
-                  const SizedBox(width: 8),
-                  _GlassRound(
-                    key: const ValueKey('daily-quote-x'),
-                    icon: Icons.close_rounded,
-                    label: 'Close',
-                    onTap: _tapClose,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _header() {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Flexible(
-          child: Text(
-            _isToday ? "TODAY'S QUOTE" : _dateLine(_selected).toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _dm(
-                size: 11.5,
-                weight: FontWeight.w800,
-                color: const Color(0xFF6E6A64),
-                spacing: 1.6),
-          ),
+        Text(
+          _dateLine(_isToday ? _today : _selected),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _dm(size: 13, weight: FontWeight.w600, color: const Color(0xFF8A847C)),
         ),
-        const SizedBox(width: 10),
-        if (_isToday)
-          Text(
-            _dateLine(_today),
-            maxLines: 1,
-            style: _dm(
-                size: 12,
-                weight: FontWeight.w500,
-                color: const Color(0xFF9A958C)),
-          )
-        else
-          Semantics(
-            button: true,
-            child: GestureDetector(
-              key: const ValueKey('daily-quote-back-today'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _pickDay(_today),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(
-                  'Back to today',
-                  maxLines: 1,
-                  style: _dm(
-                      size: 12.5, weight: FontWeight.w700, color: const Color(0xFF1C1C1C)),
-                ),
-              ),
+        if (!_isToday)
+          GestureDetector(
+            key: const ValueKey('daily-quote-back-today'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _pickDay(_today),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('Back to today', style: _dm(size: 12.5, weight: FontWeight.w700, color: const Color(0xFF1C1C1C))),
             ),
           ),
       ],
@@ -2463,10 +2380,8 @@ class _SmallPill extends StatelessWidget {
   }
 }
 
-/// A round glass button on the film: close, save.
-class _GlassRound extends StatelessWidget {
-  const _GlassRound({super.key, required this.icon, required this.label, required this.onTap});
-  final IconData icon;
+class _TextHit extends StatelessWidget {
+  const _TextHit({super.key, required this.label, required this.onTap});
   final String label;
   final VoidCallback onTap;
 
@@ -2478,27 +2393,16 @@ class _GlassRound extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: ClipOval(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0x52000000),
-                border: Border.all(color: const Color(0x38FFFFFF)),
-              ),
-              child: IconlyIcon(icon, size: 19, color: Colors.white),
-            ),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Text(label, style: _dm(size: 13, weight: FontWeight.w700, color: const Color(0xFF1C1C1C))),
         ),
       ),
     );
   }
 }
 
-/// White pill (primary) or glass pill, as on Subscription and Settings.
+/// A flat text action. Not the old rounded pills.
 class _PopPill extends StatelessWidget {
   const _PopPill({super.key, required this.label, required this.onTap, this.white = false});
   final String label;
@@ -2516,9 +2420,8 @@ class _PopPill extends StatelessWidget {
           height: 50,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: white ? const Color(0xFF1C1C1C) : const Color(0xFFF7F4EE),
-            borderRadius: BorderRadius.circular(25),
-            border: white ? null : Border.all(color: const Color(0x221C1C1C)),
+            color: white ? const Color(0xFF1C1C1C) : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             label,
@@ -2534,12 +2437,4 @@ class _PopPill extends StatelessWidget {
       ),
     );
   }
-}
-
-class _QuoteOrb extends StatelessWidget {
-  const _QuoteOrb(this.asset, this.size);
-  final String asset;
-  final double size;
-  @override
-  Widget build(BuildContext context) => Image.asset(asset, width: size, height: size, fit: BoxFit.cover);
 }

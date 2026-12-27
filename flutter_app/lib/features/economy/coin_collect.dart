@@ -21,19 +21,17 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../screens/quotes_live.dart' show DailyQuoteGate;
 import '../../screens/splash.dart' show SplashGate;
-import '../../widgets/nwsb_coin_fly.dart' show NwsbCoinDisc;
 import '../../widgets/swipe_away.dart';
 import 'economy_api.dart';
 import 'reward_fx.dart' show balanceIn, coinsIn, playCoins;
 import 'reward_overlay.dart';
-import '../../widgets/restyle_kit.dart' show KitActionPill, kKitMuted;
+import '../../widgets/restyle_kit.dart' show KitActionPill;
 import 'package:nowssb/data/app_haptics.dart';
 
 /// One activity's coins waiting for a Collect tap.
@@ -576,77 +574,77 @@ class _CoinOfferCardState extends State<CoinOfferCard> {
     return Material(
       color: Colors.transparent,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
+        constraints: const BoxConstraints(maxWidth: 340),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          padding: const EdgeInsets.symmetric(horizontal: 28),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 18), blurRadius: 44)],
+              color: const Color(0xFFF6F3EE),
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0x2EFFFFFF), Color(0x14FFFFFF)],
-                    ),
-                    border: Border.all(color: const Color(0x33FFFFFF)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '+$_total',
+                    key: const Key('coin-collect-amount'),
+                    style: const TextStyle(color: Color(0xFF17171C), fontSize: 44, fontWeight: FontWeight.w600, height: 1, letterSpacing: -1.4),
                   ),
-                  padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const _Disc(),
-                    const SizedBox(height: 16),
-                    Text('+$_total coins',
-                        key: const Key('coin-collect-amount'),
-                        style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800, height: 1.1)),
+                  const SizedBox(height: 4),
+                  Text(
+                    one ? widget.items.first.label : '${widget.items.length} rewards ready',
+                    style: const TextStyle(color: Color(0xFF17171C), fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  if (one && widget.items.first.action == 'open') ...[
                     const SizedBox(height: 6),
-                    Text(one ? widget.items.first.label : '${widget.items.length} rewards ready',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 14, fontWeight: FontWeight.w600)),
-                    if (one && widget.items.first.action == 'open') ...[
-                      const SizedBox(height: 4),
-                      const Text('Once a day, for opening NowssB today.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: kKitMuted, fontSize: 12.5, height: 1.3)),
-                    ],
-                    if (!one) ...[
-                      const SizedBox(height: 12),
-                      for (final e in widget.items)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Row(children: [
-                            Expanded(child: Text(e.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 13))),
-                            Text('+${e.coins}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
-                          ]),
+                    const Text(
+                      'For opening NowssB today. Once.',
+                      style: TextStyle(color: Color(0xFF8A847C), fontSize: 13, height: 1.3),
+                    ),
+                  ],
+                  if (!one) ...[
+                    const SizedBox(height: 12),
+                    for (final e in widget.items)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Row(children: [
+                          Expanded(child: Text(e.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF3A3A42), fontSize: 14))),
+                          Text('+${e.coins}', style: const TextStyle(color: Color(0xFF17171C), fontWeight: FontWeight.w700, fontSize: 14)),
+                        ]),
+                      ),
+                  ],
+                  if (day != null) ...[
+                    const SizedBox(height: 16),
+                    CoinDayBar(day: day),
+                  ],
+                  const SizedBox(height: 18),
+                  if (_saved)
+                    const Text(
+                      'Saved. It collects when you are online.',
+                      key: Key('coin-collect-saved'),
+                      style: TextStyle(color: Color(0xFF17171C), fontWeight: FontWeight.w600, fontSize: 14, height: 1.3),
+                    )
+                  else
+                    SizedBox(
+                      width: double.infinity,
+                      child: KitActionPill('Collect', key: const Key('coin-collect-button'), onTap: _tapped ? null : _collect),
+                    ),
+                  if (widget.onLater != null && (!_tapped || _saved))
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: widget.onLater,
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF17171C),
+                          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                         ),
-                    ],
-                    if (day != null) ...[
-                      const SizedBox(height: 18),
-                      CoinDayBar(day: day),
-                    ],
-                    const SizedBox(height: 20),
-                    if (_saved)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                        child: Text('Saved, will collect when online',
-                            key: Key('coin-collect-saved'),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15, height: 1.3)),
-                      )
-                    else
-                      KitActionPill('Collect', key: const Key('coin-collect-button'), onTap: _tapped ? null : _collect),
-                    if (widget.onLater != null && (!_tapped || _saved)) ...[
-                      const SizedBox(height: 10),
-                      KitActionPill(_saved ? 'Close' : 'Later', primary: false, onTap: widget.onLater),
-                    ],
-                  ]),
-                ),
+                        child: Text(_saved ? 'Close' : 'Not now'),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
@@ -656,25 +654,6 @@ class _CoinOfferCardState extends State<CoinOfferCard> {
   }
 }
 
-class _Disc extends StatelessWidget {
-  const _Disc();
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 92,
-      height: 92,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: const Color(0x1FFFFFFF),
-        border: Border.all(color: const Color(0x33FFFFFF)),
-      ),
-      alignment: Alignment.center,
-      child: const ClipOval(child: NwsbCoinDisc(size: 66)),
-    );
-  }
-}
-
-/// Today's coins: collected vs still left to collect today (server numbers).
 class CoinDayBar extends StatelessWidget {
   const CoinDayBar({super.key, required this.day});
   final CoinDay day;
@@ -682,7 +661,7 @@ class CoinDayBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        const Text('TODAY', style: TextStyle(color: Color(0x99FFFFFF), letterSpacing: 2.4, fontSize: 10, fontWeight: FontWeight.w700)),
+        const Text('TODAY', style: TextStyle(color: Color(0xFF8A847C), letterSpacing: 2.2, fontSize: 10, fontWeight: FontWeight.w700)),
         const SizedBox(width: 10),
         Expanded(
           child: Align(
@@ -692,7 +671,7 @@ class CoinDayBar extends StatelessWidget {
               child: Text('${day.collected} collected · ${day.left} left',
                   key: const Key('coin-day-label'),
                   maxLines: 1,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                  style: const TextStyle(color: Color(0xFF17171C), fontSize: 12, fontWeight: FontWeight.w600)),
             ),
           ),
         ),
@@ -707,8 +686,8 @@ class CoinDayBar extends StatelessWidget {
           builder: (context, v, _) => LinearProgressIndicator(
             value: v,
             minHeight: 6,
-            color: Colors.white,
-            backgroundColor: const Color(0x26FFFFFF),
+            color: const Color(0xFF17171C),
+            backgroundColor: const Color(0x1A17171C),
           ),
         ),
       ),
