@@ -612,7 +612,7 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                     ],
                   ),
                 ),
-                const GrovePlant(asset: kGrovePlants[4], size: 96),
+                const GrovePlant(asset: kGroveSilver, size: 96),
               ],
             ),
           ),

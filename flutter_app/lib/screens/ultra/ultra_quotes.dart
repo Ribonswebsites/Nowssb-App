@@ -985,7 +985,7 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
                   const Positioned(
                     right: 6,
                     top: 8,
-                    child: GrovePlant(asset: kGrovePlants[1], size: 96),
+                    child: GrovePlant(asset: kGroveLotus, size: 96),
                   ),
                 ] else
                   const Positioned.fill(child: _SunsetCardBackdrop(moving: true)),

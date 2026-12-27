@@ -15,13 +15,19 @@ const kGroveCream = Color(0xFFEBE5B9);
 const kGroveMist = Color(0xFFE4F0E4);
 const kGroveInk = Color(0xFF173024);
 
+const kGroveBush = 'assets/top_picks_3d/boxwood.png';
+const kGroveLotus = 'assets/top_picks_3d/jade_lotus.png';
+const kGroveMoss = 'assets/top_picks_3d/moss_olive.png';
+const kGroveRosette = 'assets/top_picks_3d/rosette_olive.png';
+const kGroveSilver = 'assets/top_picks_3d/rosette_silver.png';
+
 /// The five studio plants. Hello uses the bush. Sections take the others.
 const kGrovePlants = <String>[
-  'assets/top_picks_3d/boxwood.png',
-  'assets/top_picks_3d/jade_lotus.png',
-  'assets/top_picks_3d/moss_olive.png',
-  'assets/top_picks_3d/rosette_olive.png',
-  'assets/top_picks_3d/rosette_silver.png',
+  kGroveBush,
+  kGroveLotus,
+  kGroveMoss,
+  kGroveRosette,
+  kGroveSilver,
 ];
 
 /// Overhead 3D plant with the same dropped shadow as the Top Picks hero.

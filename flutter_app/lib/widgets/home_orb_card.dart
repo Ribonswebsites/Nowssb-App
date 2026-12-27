@@ -64,7 +64,7 @@ class HomeHelloOrb extends StatelessWidget {
     required this.mark,
     this.asset = 'assets/player/sotto_listening_orb_still.jpg',
     this.loop = 'assets/player/sotto_listening_orb_loop.mp4',
-    this.plant = kGrovePlants[0],
+    this.plant = kGroveBush,
     this.size = 72,
   });
 

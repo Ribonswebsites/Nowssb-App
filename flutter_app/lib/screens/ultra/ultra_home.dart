@@ -569,7 +569,7 @@ class _MiniMeditation extends StatelessWidget {
                           Positioned(
                             right: 4,
                             top: 0,
-                            child: const GrovePlant(asset: kGrovePlants[0], size: 78),
+                            child: const GrovePlant(asset: kGroveBush, size: 78),
                           ),
                         ],
                       ),
@@ -888,7 +888,7 @@ class _MilkyPlayer extends StatelessWidget {
             child: Row(
               children: [
                 if (grove)
-                  const GrovePlant(asset: kGrovePlants[2], size: 78)
+                  const GrovePlant(asset: kGroveMoss, size: 78)
                 else
                   Container(
                   width: 72,

@@ -590,7 +590,7 @@ class _CoinOfferCardState extends State<CoinOfferCard> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const HomeHelloOrb(mark: NwsbMarks.earn, plant: kGrovePlants[3], size: 72),
+                    const HomeHelloOrb(mark: NwsbMarks.earn, plant: kGroveRosette, size: 72),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
