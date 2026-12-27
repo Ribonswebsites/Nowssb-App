@@ -29,6 +29,7 @@ import '../../screens/quotes_live.dart' show DailyQuoteGate;
 import '../../screens/splash.dart' show SplashGate;
 import '../../widgets/home_orb_card.dart';
 import '../../widgets/nwsb_icon.dart';
+import '../../theme/grove.dart';
 import '../../widgets/swipe_away.dart';
 import 'economy_api.dart';
 import 'reward_fx.dart' show balanceIn, coinsIn, playCoins;
@@ -571,6 +572,10 @@ class _CoinOfferCardState extends State<CoinOfferCard> {
   Widget build(BuildContext context) {
     final day = widget.day;
     final one = widget.items.length == 1;
+    final g = groveOn;
+    final ink = g ? kGroveCream : const Color(0xFF17171C);
+    final soft = g ? const Color(0xCCEBE5B9) : const Color(0xFF6A6A74);
+    final mid = g ? kGroveCream : const Color(0xFF3A3A42);
     return Material(
       color: Colors.transparent,
       child: ConstrainedBox(
@@ -595,19 +600,19 @@ class _CoinOfferCardState extends State<CoinOfferCard> {
                             one ? widget.items.first.label : '${widget.items.length} rewards ready',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFF6A6A74), fontSize: 13, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: soft, fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '+$_total',
                             key: const Key('coin-collect-amount'),
-                            style: const TextStyle(color: Color(0xFF17171C), fontSize: 28, fontWeight: FontWeight.w600, height: 1.05, letterSpacing: -0.4),
+                            style: TextStyle(color: ink, fontSize: 28, fontWeight: FontWeight.w600, height: 1.05, letterSpacing: -0.4),
                           ),
                           if (one && widget.items.first.action == 'open') ...[
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               'For opening NowssB today. Once.',
-                              style: TextStyle(color: Color(0xFF6A6A74), fontSize: 13, height: 1.25, fontWeight: FontWeight.w500),
+                              style: TextStyle(color: soft, fontSize: 13, height: 1.25, fontWeight: FontWeight.w500),
                             ),
                           ],
                         ],
@@ -621,8 +626,8 @@ class _CoinOfferCardState extends State<CoinOfferCard> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
                       child: Row(children: [
-                        Expanded(child: Text(e.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF3A3A42), fontSize: 14))),
-                        Text('+${e.coins}', style: const TextStyle(color: Color(0xFF17171C), fontWeight: FontWeight.w700, fontSize: 14)),
+                        Expanded(child: Text(e.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: mid, fontSize: 14))),
+                        Text('+${e.coins}', style: TextStyle(color: ink, fontWeight: FontWeight.w700, fontSize: 14)),
                       ]),
                     ),
                 ],
@@ -632,27 +637,27 @@ class _CoinOfferCardState extends State<CoinOfferCard> {
                 ],
                 const SizedBox(height: 14),
                 if (_saved)
-                  const Text(
+                  Text(
                     'Saved. It collects when you are online.',
-                    key: Key('coin-collect-saved'),
-                    style: TextStyle(color: Color(0xFF17171C), fontWeight: FontWeight.w600, fontSize: 14, height: 1.3),
+                    key: const Key('coin-collect-saved'),
+                    style: TextStyle(color: ink, fontWeight: FontWeight.w600, fontSize: 14, height: 1.3),
                   )
                 else
                   SizedBox(
                     width: double.infinity,
                     child: Material(
-                      color: const Color(0xFF17171C),
+                      color: g ? kGroveCream : const Color(0xFF17171C),
                       borderRadius: BorderRadius.circular(999),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         key: const Key('coin-collect-button'),
                         onTap: _tapped ? null : _collect,
-                        child: const SizedBox(
+                        child: SizedBox(
                           height: 46,
                           child: Center(
                             child: Text(
                               'Collect',
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                              style: TextStyle(color: g ? kGroveInk : Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
                             ),
                           ),
                         ),
@@ -665,7 +670,7 @@ class _CoinOfferCardState extends State<CoinOfferCard> {
                     child: TextButton(
                       onPressed: widget.onLater,
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF17171C),
+                        foregroundColor: ink,
                         padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                       ),
                       child: Text(_saved ? 'Close' : 'Not now'),
@@ -685,9 +690,12 @@ class CoinDayBar extends StatelessWidget {
   final CoinDay day;
   @override
   Widget build(BuildContext context) {
+    final g = groveOn;
+    final ink = g ? kGroveCream : const Color(0xFF17171C);
+    final soft = g ? const Color(0x99EBE5B9) : const Color(0xFF8A847C);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        const Text('TODAY', style: TextStyle(color: Color(0xFF8A847C), letterSpacing: 2.2, fontSize: 10, fontWeight: FontWeight.w700)),
+        Text('TODAY', style: TextStyle(color: soft, letterSpacing: 2.2, fontSize: 10, fontWeight: FontWeight.w700)),
         const SizedBox(width: 10),
         Expanded(
           child: Align(
@@ -697,7 +705,7 @@ class CoinDayBar extends StatelessWidget {
               child: Text('${day.collected} collected · ${day.left} left',
                   key: const Key('coin-day-label'),
                   maxLines: 1,
-                  style: const TextStyle(color: Color(0xFF17171C), fontSize: 12, fontWeight: FontWeight.w600)),
+                  style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600)),
             ),
           ),
         ),
@@ -712,8 +720,8 @@ class CoinDayBar extends StatelessWidget {
           builder: (context, v, _) => LinearProgressIndicator(
             value: v,
             minHeight: 6,
-            color: const Color(0xFF17171C),
-            backgroundColor: const Color(0x1A17171C),
+            color: g ? kGroveCream : const Color(0xFF17171C),
+            backgroundColor: g ? const Color(0x33EBE5B9) : const Color(0x1A17171C),
           ),
         ),
       ),

@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/practice_progress.dart';
+import '../../theme/grove.dart';
 import 'ultra_kit.dart';
 
 const String kStreakHeroAsset = 'assets/images/streak_hero.jpg';
@@ -557,6 +558,7 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
     final phase = streakPhaseLabel(streak);
     final metrics = UltraStreakStore.instance.metricsFor(now);
 
+    final grove = groveOn;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GestureDetector(
@@ -613,12 +615,19 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           stops: const [0.0, 0.42, 0.68, 1.0],
-                          colors: [
-                            Colors.transparent,
-                            Colors.transparent,
-                            const Color(0xFFDF79B0).withValues(alpha: 0.36),
-                            const Color(0xFFCC649E).withValues(alpha: 0.56),
-                          ],
+                          colors: grove
+                              ? [
+                                  Colors.transparent,
+                                  Colors.transparent,
+                                  kGroveSage.withValues(alpha: 0.40),
+                                  kGroveDeep.withValues(alpha: 0.72),
+                                ]
+                              : [
+                                  Colors.transparent,
+                                  Colors.transparent,
+                                  const Color(0xFFDF79B0).withValues(alpha: 0.36),
+                                  const Color(0xFFCC649E).withValues(alpha: 0.56),
+                                ],
                         ),
                       ),
                     ),
@@ -658,9 +667,9 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                     bottom: 0,
                     child: Container(
                       padding: const EdgeInsets.fromLTRB(20, 16, 18, 18),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.vertical(
+                      decoration: BoxDecoration(
+                        color: grove ? kGroveSage : Colors.white,
+                        borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(26),
                         ),
                       ),
@@ -678,7 +687,7 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                                 decoration: BoxDecoration(
                                   gradient: RadialGradient(
                                     colors: [
-                                      const Color(0xFFF495C6)
+                                      (grove ? kGroveCream : const Color(0xFFF495C6))
                                           .withValues(alpha: 0.34),
                                       Colors.transparent,
                                     ],
@@ -699,19 +708,19 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: uText(13.5, FontWeight.w400,
-                                          color: const Color(0xFF2B2B2E)),
+                                          color: grove ? kGroveCream : const Color(0xFF2B2B2E)),
                                     ),
                                   ),
                                   Container(
                                     width: 38,
                                     height: 38,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFF2B2B2E),
+                                    decoration: BoxDecoration(
+                                      color: grove ? kGroveCream : const Color(0xFF2B2B2E),
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.chevron_right_rounded,
-                                      color: Colors.white,
+                                      color: grove ? kGroveInk : Colors.white,
                                       size: 20,
                                     ),
                                   ),
@@ -726,7 +735,7 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                                     style: uText(
                                       36,
                                       FontWeight.w300,
-                                      color: const Color(0xFF252528),
+                                      color: grove ? kGroveCream : const Color(0xFF252528),
                                       spacing: -1.4,
                                       height: 1.04,
                                     ),
@@ -737,7 +746,7 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 12, vertical: 5),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFEF6FB1),
+                                        color: grove ? kGroveCream : const Color(0xFFEF6FB1),
                                         borderRadius: BorderRadius.circular(20),
                                       ),
                                       child: Text(
@@ -745,7 +754,7 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: uText(11.5, FontWeight.w500,
-                                            color: Colors.white),
+                                            color: grove ? kGroveInk : Colors.white),
                                       ),
                                     ),
                                   ),
@@ -832,7 +841,7 @@ class _UltraStreakPageState extends State<UltraStreakPage> {
     final activeMetrics = UltraStreakStore.instance.metricsFor(today);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5F7),
+      backgroundColor: groveOn ? kGroveMist : const Color(0xFFF6F5F7),
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 600;
@@ -1676,7 +1685,7 @@ class _UltraStreakDetailPageState extends State<UltraStreakDetailPage> {
     final insight = UltraStreakStore.instance.insightFor(streak, today);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECECEE),
+      backgroundColor: groveOn ? kGroveMist : const Color(0xFFECECEE),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

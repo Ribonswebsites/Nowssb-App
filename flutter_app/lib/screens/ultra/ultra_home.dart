@@ -38,6 +38,7 @@ import '../word_detail.dart';
 import '../../features/earn/earnings_screen.dart';
 import 'ultra_art.dart';
 import 'ultra_kit.dart';
+import '../../theme/grove.dart';
 import '../../widgets/nowssb_logo.dart';
 import '../../widgets/nwsb_icon.dart';
 import 'ultra_nav.dart';
@@ -86,11 +87,13 @@ class _UltraHomeState extends State<UltraHome> {
   void initState() {
     super.initState();
     ContentStore.instance.addListener(_refresh);
+    Settings.instance.addListener(_refresh);
   }
 
   @override
   void dispose() {
     ContentStore.instance.removeListener(_refresh);
+    Settings.instance.removeListener(_refresh);
     _search.dispose();
     super.dispose();
   }
@@ -241,7 +244,7 @@ class _UltraHomeState extends State<UltraHome> {
                 USectionHead('Your streak', onSeeAll: () => _push(const UltraStreakPage())),
                 UltraStreakCard(onTap: () => _push(const UltraStreakPage())),
                 USectionHead('Quotes', seeAll: 'See all', onSeeAll: () => _push(const UltraQuotesPage())),
-                const UltraQuotesCard(),
+                UltraQuotesCard(key: ValueKey('quotes-${Settings.instance.topPicksSkin}')),
                 USectionHead('My Notes', seeAll: 'See all', onSeeAll: () => _push(const UltraNotesPage())),
                 UltraNotesSectionCard(onOpenPage: () => _push(const UltraNotesPage())),
                 USectionHead('Featured', onSeeAll: () => _go(2)),
@@ -759,7 +762,10 @@ class _OrbGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final grove = Settings.instance.topPicksSkin;
     final (asset, loop) = _orbs[orbIndex.abs() % _orbs.length];
+    final titleColor = grove ? kGroveCream : const Color(0xFF17171C);
+    final subColor = grove ? const Color(0xCCEBE5B9) : const Color(0xFF6A6A74);
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
@@ -775,12 +781,14 @@ class _OrbGlassCard extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.86),
-                  Colors.white.withValues(alpha: 0.62),
-                ],
+                colors: grove
+                    ? const [Color(0xE66E9A78), Color(0xE63E684C)]
+                    : [
+                        Colors.white.withValues(alpha: 0.86),
+                        Colors.white.withValues(alpha: 0.62),
+                      ],
               ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95), width: 1.2),
+              border: Border.all(color: grove ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.95), width: 1.2),
             ),
             child: Row(
               children: [
@@ -803,9 +811,9 @@ class _OrbGlassCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(16, FontWeight.w700, color: const Color(0xFF17171C), spacing: -0.3)),
+                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(16, FontWeight.w700, color: titleColor, spacing: -0.3)),
                       const SizedBox(height: 2),
-                      Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: uText(12, FontWeight.w500, color: const Color(0xFF6A6A74), height: 1.25)),
+                      Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: uText(12, FontWeight.w500, color: subColor, height: 1.25)),
                     ],
                   ),
                 ),
@@ -815,10 +823,10 @@ class _OrbGlassCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF17171C),
+                      color: grove ? kGroveCream : const Color(0xFF17171C),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(actionLabel, style: uText(12, FontWeight.w600, color: Colors.white)),
+                    child: Text(actionLabel, style: uText(12, FontWeight.w600, color: grove ? kGroveInk : Colors.white)),
                   ),
                 ),
               ],
@@ -838,6 +846,7 @@ class _MilkyPlayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final grove = Settings.instance.topPicksSkin;
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
@@ -853,15 +862,17 @@ class _MilkyPlayer extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.82),
-                  Colors.white.withValues(alpha: 0.58),
-                ],
+                colors: grove
+                    ? const [kGroveSage, kGroveDeep]
+                    : [
+                        Colors.white.withValues(alpha: 0.82),
+                        Colors.white.withValues(alpha: 0.58),
+                      ],
               ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.95), width: 1.2),
+              border: Border.all(color: grove ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.95), width: 1.2),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
+                  color: Colors.black.withValues(alpha: grove ? 0.16 : 0.06),
                   blurRadius: 24,
                   offset: const Offset(0, 10),
                 ),
@@ -876,7 +887,7 @@ class _MilkyPlayer extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF7AA0FF).withValues(alpha: 0.35),
+                        color: (grove ? kGroveDeep : const Color(0xFF7AA0FF)).withValues(alpha: 0.35),
                         blurRadius: 18,
                       ),
                     ],
@@ -897,12 +908,12 @@ class _MilkyPlayer extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(when, style: uText(13, FontWeight.w600, color: const Color(0xFF6A6A74), spacing: 0.2)),
+                      Text(when, style: uText(13, FontWeight.w600, color: grove ? const Color(0xCCEBE5B9) : const Color(0xFF6A6A74), spacing: 0.2)),
                       const SizedBox(height: 2),
                       Text(
                         'Start your meditation',
                         maxLines: 2,
-                        style: uText(18, FontWeight.w600, color: const Color(0xFF17171C), spacing: -0.3, height: 1.15),
+                        style: uText(18, FontWeight.w600, color: grove ? kGroveCream : const Color(0xFF17171C), spacing: -0.3, height: 1.15),
                       ),
                     ],
                   ),
@@ -912,7 +923,7 @@ class _MilkyPlayer extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF17171C),
+                    color: grove ? kGroveCream : const Color(0xFF17171C),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -922,7 +933,7 @@ class _MilkyPlayer extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
+                  child: Icon(Icons.play_arrow_rounded, color: grove ? kGroveInk : Colors.white, size: 28),
                 ),
               ],
             ),

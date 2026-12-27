@@ -1,6 +1,5 @@
-/// Settings → Themes: the one place to choose among the four looks
-/// (Ribon, Dec 23: "in the settings page add a page called themes … do not
-/// put it in the home a button to switch"). Each look has its own preview.
+/// Settings → Themes. Two looks: Grove (the green studio) and Classic.
+/// The switch lives here, not on the home.
 library;
 
 import 'package:flutter/material.dart';
@@ -22,11 +21,8 @@ class ThemeInfo {
 }
 
 const kThemes = <ThemeInfo>[
-  ThemeInfo(4, 'top_picks', 'Top Picks', 'Sage studio, the 3D form, the home orbs'),
-  ThemeInfo(1, 'ultra', 'Minimal', 'Focused, distraction-free practice'),
+  ThemeInfo(4, 'top_picks', 'Grove', 'Green studio. Every card, every page, every popup.'),
   ThemeInfo(0, 'simple', 'Classic', 'Warm cards and daily overview'),
-  ThemeInfo(2, 'classic', 'Atelier', 'Editorial cards and studio feel'),
-  ThemeInfo(3, 'trending', 'Trending', 'Light frosted glass and visual stories'),
 ];
 
 /// A small phone showing [look]. Every look has its own picture.
@@ -540,15 +536,10 @@ class ThemesPage extends StatelessWidget {
                 for (final t in kThemes)
                   _ThemeCard(
                     info: t,
-                    active: t.key == 'top_picks' ? picks : !picks && Settings.instance.homeLook == t.look,
+                    active: t.key == 'top_picks' ? picks : !picks,
                     onPick: () async {
                       AppHaptics.selection();
-                      if (t.key == 'top_picks') {
-                        await Settings.instance.setTopPicksSkin(true);
-                      } else {
-                        await Settings.instance.setTopPicksSkin(false);
-                        await Settings.instance.setHomeLook(t.look);
-                      }
+                      await Settings.instance.setTopPicksSkin(t.key == 'top_picks');
                       if (context.mounted) {
                         ScaffoldMessenger.of(context)
                           ..hideCurrentSnackBar()

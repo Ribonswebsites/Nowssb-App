@@ -29,6 +29,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/nowssb_quotes.dart';
+import '../../theme/grove.dart';
 import '../../widgets/nwsb_icon.dart';
 import 'ultra_kit.dart';
 
@@ -957,6 +958,7 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
     final now = widget.nowOverride ?? DateTime.now();
     final q = quoteOfDay(widget.nowOverride);
     final saved = SavedQuotes.instance.isSaved(q.id);
+    final grove = groveOn;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GestureDetector(
@@ -978,7 +980,20 @@ class _UltraQuotesCardState extends State<UltraQuotesCard> with _SavedListener {
             borderRadius: BorderRadius.circular(42),
             child: Stack(
               children: [
-                const Positioned.fill(child: _SunsetCardBackdrop(moving: true)),
+                if (grove)
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [kGroveSage, kGroveDeep],
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  const Positioned.fill(child: _SunsetCardBackdrop(moving: true)),
                 const Positioned.fill(
                   child: IgnorePointer(
                     child: CustomPaint(

@@ -22,6 +22,7 @@ import '../data/app_haptics.dart';
 import '../data/firebase.dart';
 import '../data/settings.dart';
 import '../media/quote_film.dart';
+import '../theme/grove.dart';
 import '../widgets/app_thinking_loader.dart';
 import '../widgets/colored_split_promo_banner.dart';
 import '../widgets/glass_wrap.dart';
@@ -1977,7 +1978,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
           _dateLine(_isToday ? _today : _selected),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: _dm(size: 13, weight: FontWeight.w600, color: const Color(0xFF8A847C)),
+          style: _dm(size: 13, weight: FontWeight.w600, color: groveOn ? const Color(0xCCEBE5B9) : const Color(0xFF8A847C)),
         ),
         if (!_isToday)
           GestureDetector(
@@ -1986,7 +1987,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
             onTap: () => _pickDay(_today),
             child: Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('Back to today', style: _dm(size: 12.5, weight: FontWeight.w700, color: const Color(0xFF1C1C1C))),
+              child: Text('Back to today', style: _dm(size: 12.5, weight: FontWeight.w700, color: groveOn ? kGroveCream : const Color(0xFF1C1C1C))),
             ),
           ),
       ],
@@ -2005,7 +2006,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
           weight: FontWeight.w600,
           height: 1.32,
           spacing: -0.2,
-          color: const Color(0xFF1C1C1C),
+          color: groveOn ? kGroveCream : const Color(0xFF1C1C1C),
         ),
       ),
     );
@@ -2380,7 +2381,7 @@ class _TextHit extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Text(label, style: _dm(size: 13, weight: FontWeight.w700, color: const Color(0xFF1C1C1C))),
+          child: Text(label, style: _dm(size: 13, weight: FontWeight.w700, color: groveOn ? kGroveCream : const Color(0xFF1C1C1C))),
         ),
       ),
     );
@@ -2396,6 +2397,7 @@ class _PopPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final g = groveOn;
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -2405,9 +2407,9 @@ class _PopPill extends StatelessWidget {
           height: 50,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: white ? const Color(0xFF17171C) : Colors.transparent,
+            color: white ? (g ? kGroveCream : const Color(0xFF17171C)) : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
-            border: white ? null : Border.all(color: const Color(0x3317171C)),
+            border: white ? null : Border.all(color: g ? const Color(0x66EBE5B9) : const Color(0x3317171C)),
           ),
           child: Text(
             label,
@@ -2416,7 +2418,7 @@ class _PopPill extends StatelessWidget {
             style: _dm(
               size: 15,
               weight: white ? FontWeight.w800 : FontWeight.w600,
-              color: white ? Colors.white : const Color(0xFF1C1C1C),
+              color: white ? (g ? kGroveInk : Colors.white) : (g ? kGroveCream : const Color(0xFF1C1C1C)),
             ),
           ),
         ),

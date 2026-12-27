@@ -13,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/nowssb_notes.dart';
+import '../../theme/grove.dart';
 import 'ultra_nav.dart';
 
 // ── Typography & Palette ────────────────────────────────────────────────────
@@ -1251,6 +1252,8 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
       listenable: NotesStore.instance,
       builder: (context, _) {
         final notes = NotesStore.instance.notes.take(4).toList();
+        const groveTints = <Color>[kGroveSage, kGroveDeep, Color(0xFF7C9A62), Color(0xFF2F5C45)];
+        final tints = groveOn ? groveTints : _tints;
         if (notes.isEmpty) {
           return Padding(
             key: const ValueKey('ultra-notes-section'),
@@ -1262,7 +1265,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                 subtitle: 'Tap to write the first one.',
                 orb: _orbs.first.$1,
                 loop: _orbs.first.$2,
-                tint: _tints.first,
+                tint: tints.first,
                 onTap: widget.onOpenPage,
               ),
             ),
@@ -1292,7 +1295,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                     : note.body,
                 orb: _orbs[i % _orbs.length].$1,
                 loop: _orbs[i % _orbs.length].$2,
-                tint: _tints[i % _tints.length],
+                tint: tints[i % tints.length],
                 onTap: () => _openFace(note),
               );
             },

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:nowssb/widgets/nwsb_icon.dart';
 
 import '../screens/ultra/ultra_nav.dart' show OrbLoopVideo;
+import '../theme/grove.dart';
 
 /// Same glass as "Start your meditation": blur 22, white 0.82 to 0.58,
 /// radius 28, a white hairline.
@@ -17,6 +18,7 @@ class HomeMilkyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final grove = groveOn;
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
@@ -28,12 +30,17 @@ class HomeMilkyCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.82),
-                Colors.white.withValues(alpha: 0.58),
-              ],
+              colors: grove
+                  ? const [kGroveSage, kGroveDeep]
+                  : [
+                      Colors.white.withValues(alpha: 0.82),
+                      Colors.white.withValues(alpha: 0.58),
+                    ],
             ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.95), width: 1.2),
+            border: Border.all(
+              color: grove ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.95),
+              width: 1.2,
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.06),
@@ -66,6 +73,7 @@ class HomeHelloOrb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final grove = groveOn;
     return Container(
       width: size,
       height: size,
@@ -73,7 +81,7 @@ class HomeHelloOrb extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF7AA0FF).withValues(alpha: 0.35),
+            color: (grove ? kGroveDeep : const Color(0xFF7AA0FF)).withValues(alpha: 0.35),
             blurRadius: 18,
           ),
         ],

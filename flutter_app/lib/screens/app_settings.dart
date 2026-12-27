@@ -538,7 +538,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 key: const ValueKey('ultra-settings-themes'),
                 icon: Icons.palette_outlined,
                 title: 'Themes',
-                subtitle: s.topPicksSkin ? 'Top Picks is on' : 'Plain home',
+                subtitle: s.topPicksSkin ? 'Grove is on' : 'Classic',
                 onTap: () => _push(const ThemesPage()),
               ),
               for (final c in [...groups[0], ...groups[1]])

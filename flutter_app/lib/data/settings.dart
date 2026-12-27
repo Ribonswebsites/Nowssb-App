@@ -234,7 +234,7 @@ class Settings extends ChangeNotifier {
   /// Normal #2, the Ultra Simple look.
   bool get ultraSimple => true;
 
-  /// Top Picks skin: sage panel, the home orbs, the meditation card.
+  /// Grove: the green studio on the whole home. Off is Classic.
   bool get topPicksSkin => _topPicksSkin;
 
   Future<void> setTopPicksSkin(bool on) async {

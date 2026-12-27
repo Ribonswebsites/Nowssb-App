@@ -136,18 +136,18 @@ void main() {
     WordVoice.debugPlay = null;
   });
 
-  testWidgets('ThemesPage shows exactly Minimal, Classic, Atelier, Trending', (tester) async {
+  testWidgets('ThemesPage shows exactly Grove and Classic', (tester) async {
     tester.view.physicalSize = const Size(390, 1180);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(_wrap(const ThemesPage()));
     await _run(tester, 3);
-    expect(kThemes.map((t) => t.name).toList(), ['Classic', 'Minimal', 'Atelier', 'Trending']);
-    for (final n in ['Minimal', 'Classic', 'Atelier', 'Trending']) {
+    expect(kThemes.map((t) => t.name).toList(), ['Grove', 'Classic']);
+    for (final n in ['Grove', 'Classic']) {
       expect(find.text(n), findsWidgets, reason: n);
     }
-    for (final bad in ['Ultra Simple', 'Simple', 'NowssB Sotto', 'Fashion #2', 'NowssB Classic', 'NowssB Trending']) {
+    for (final bad in ['Top Picks', 'Minimal', 'Atelier', 'Trending', 'Ultra Simple', 'Simple', 'NowssB Sotto', 'Fashion #2', 'NowssB Classic', 'NowssB Trending']) {
       expect(find.text(bad), findsNothing, reason: bad);
     }
     expect(tester.takeException(), isNull);
