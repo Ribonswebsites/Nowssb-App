@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../widgets/nwsb_icon.dart';
 import '../data/app_haptics.dart';
 import '../data/firebase.dart';
 import '../data/settings.dart';
@@ -1759,6 +1760,8 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
                       key: const ValueKey('daily-quote-right'),
                       padding: const EdgeInsets.fromLTRB(12, 18, 16, 12),
                       children: [
+                        const Center(child: _PopupOrb(mark: NwsbMarks.quote, seed: 'quote', size: 56)),
+                        const SizedBox(height: 6),
                         _header(),
                         const SizedBox(height: 10),
                         _quoteText(),
@@ -1818,7 +1821,7 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
     );
   }
 
-  /// One dark glass card.
+  /// Milky liquid glass. Blur and fill share one rounded clip.
   Widget _card({
     required Key key,
     required double width,
@@ -1835,19 +1838,27 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
             borderRadius: BorderRadius.circular(28),
             boxShadow: const [
               BoxShadow(
-                  color: Color(0x8C000000),
-                  blurRadius: 48,
-                  offset: Offset(0, 22)),
+                  color: Color(0x59000000),
+                  blurRadius: 42,
+                  offset: Offset(0, 18)),
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: const Color(0xFFF7F4EF),
-                borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xCFFFFFFF), Color(0xA8FFFFFF)],
+                  ),
+                  border: Border.all(color: const Color(0xF2FFFFFF), width: 1.2),
+                ),
+                child: child,
               ),
-              child: child,
             ),
           ),
         ),
@@ -1862,6 +1873,10 @@ class _DailyQuotePopupState extends State<_DailyQuotePopup> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 16),
+          child: Center(child: _PopupOrb(mark: NwsbMarks.quote, seed: 'quote')),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 16, 8, 0),
           child: Row(
@@ -2420,8 +2435,9 @@ class _PopPill extends StatelessWidget {
           height: 50,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: white ? const Color(0xFF1C1C1C) : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
+            color: white ? const Color(0xFF17171C) : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+            border: white ? null : Border.all(color: const Color(0x3317171C)),
           ),
           child: Text(
             label,
@@ -2434,6 +2450,50 @@ class _PopPill extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Moving orb with the quote SVG in the middle.
+class _PopupOrb extends StatefulWidget {
+  const _PopupOrb({required this.mark, required this.seed, this.size = 72});
+  final String mark;
+  final String seed;
+  final double size;
+
+  @override
+  State<_PopupOrb> createState() => _PopupOrbState();
+}
+
+class _PopupOrbState extends State<_PopupOrb> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3400),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final dy = math.sin(_c.value * math.pi * 2) * 7;
+        return Transform.translate(offset: Offset(0, dy), child: child);
+      },
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(color: Color(0x3317171C), blurRadius: 16, offset: Offset(0, 8)),
+          ],
+        ),
+        child: MarkOrb(mark: widget.mark, seed: widget.seed, size: widget.size),
       ),
     );
   }
