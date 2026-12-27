@@ -89,6 +89,9 @@ class TopPick3dItem {
       );
 }
 
+/// Every store word, in the Top Picks layout.
+List<TopPick3dItem> buildEveryStore3dItem() => _everyTopPickItem();
+
 /// Every store word, before the daily cut of ten.
 List<TopPick3dItem> _everyTopPickItem() {
   final storeEntries = wordStoreEntries();
@@ -391,10 +394,13 @@ class _SpecIconRow extends StatelessWidget {
 
 /// Full-screen 3D-shadow Top Picks showcase.
 class TopPicks3dPage extends StatefulWidget {
-  const TopPicks3dPage({super.key, this.items});
+  const TopPicks3dPage({super.key, this.items, this.heading = 'Top\npicks'});
 
   /// Optional injected items (defaults to live [buildTopPicks3dItems]).
   final List<TopPick3dItem>? items;
+
+  /// The big cream title on the green header. Meaning Store uses the same page.
+  final String heading;
 
   @override
   State<TopPicks3dPage> createState() => _TopPicks3dPageState();
@@ -638,7 +644,7 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                       left: 24,
                                       bottom: 30,
                                       child: Text(
-                                        'Top\npicks',
+                                        widget.heading,
                                         style: TextStyle(
                                           color: TopPicks3dPalette.cream,
                                           fontSize: (w * 0.118).clamp(38.0, 48.0),

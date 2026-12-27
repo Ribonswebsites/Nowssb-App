@@ -81,37 +81,19 @@ class _UltraLibraryState extends State<UltraLibrary> {
       body: Stack(
         children: [
           const Positioned(
-            right: -70,
-            top: 8,
-            child: IgnorePointer(
-              child: SizedBox(
-                width: 280,
-                height: 280,
-                child: OrbLoopVideo(asset: 'assets/player_entry/glass_rose_loop.mp4'),
-              ),
-            ),
+            right: -40,
+            top: 20,
+            child: IgnorePointer(child: _LibraryOrb('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4', 220)),
           ),
           const Positioned(
-            left: -90,
-            top: 24,
-            child: IgnorePointer(
-              child: SizedBox(
-                width: 230,
-                height: 230,
-                child: OrbLoopVideo(asset: 'assets/player_entry/glass_teal_loop.mp4'),
-              ),
-            ),
+            left: -50,
+            top: 40,
+            child: IgnorePointer(child: _LibraryOrb('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4', 180)),
           ),
           const Positioned(
-            right: -50,
-            top: 320,
-            child: IgnorePointer(
-              child: SizedBox(
-                width: 250,
-                height: 250,
-                child: OrbLoopVideo(asset: 'assets/player_entry/glass_amber_loop.mp4'),
-              ),
-            ),
+            right: -30,
+            top: 340,
+            child: IgnorePointer(child: _LibraryOrb('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4', 200)),
           ),
           ListView(
         padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, (widget.embedded ? 108 : 28) + bottom),
@@ -227,6 +209,30 @@ class _UltraLibraryState extends State<UltraLibrary> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LibraryOrb extends StatelessWidget {
+  const _LibraryOrb(this.still, this.loop, this.size);
+  final String still;
+  final String loop;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: ClipOval(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(still, fit: BoxFit.cover),
+            OrbLoopVideo(asset: loop),
+          ],
+        ),
       ),
     );
   }
