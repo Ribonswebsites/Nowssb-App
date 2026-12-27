@@ -166,8 +166,8 @@ class NwsbUpdater extends ChangeNotifier {
 
   /// Returning to the app re-reads the manifest at most this often.
   static const _recheckEvery = Duration(minutes: 10);
-  static const _stallTimeout = Duration(seconds: 60);
-  static const _maxFailuresWithoutProgress = 12;
+  static const _stallTimeout = Duration(seconds: 8);
+  static const _maxFailuresWithoutProgress = 4;
   static const _resumePref = 'nwsb_update_resume_build';
 
   /// Google Play builds (`flutter build appbundle
@@ -443,7 +443,7 @@ class NwsbUpdater extends ChangeNotifier {
           );
           return;
         }
-        final wait = Duration(seconds: math.min(60, 2 << failures));
+        final wait = Duration(milliseconds: math.min(1200, 200 * (failures + 1)));
         _retryAt = DateTime.now().add(wait);
         final kept = await _length(part);
         _received = kept;
@@ -468,6 +468,7 @@ class NwsbUpdater extends ChangeNotifier {
       part: part,
       expectedSize: apk.size,
       stallTimeout: _stallTimeout,
+      lanes: 4,
       onProgress: (received, total) {
         _received = received;
         if (total > 0) _total = total;
@@ -599,7 +600,7 @@ class NwsbUpdater extends ChangeNotifier {
 
   void _tick() {
     final now = DateTime.now();
-    if (now.difference(_lastNotify) >= const Duration(milliseconds: 250)) {
+    if (now.difference(_lastNotify) >= const Duration(milliseconds: 80)) {
       _lastNotify = now;
       notifyListeners();
     }
@@ -657,7 +658,8 @@ class NwsbApkFetch {
     required this.url,
     required this.part,
     this.expectedSize = 0,
-    this.stallTimeout = const Duration(seconds: 30),
+    this.stallTimeout = const Duration(seconds: 8),
+    this.lanes = 1,
     this.onProgress,
   });
 
@@ -665,6 +667,10 @@ class NwsbApkFetch {
   final File part;
   final int expectedSize;
   final Duration stallTimeout;
+
+  /// Parallel range lanes. 1 keeps the single resumable stream the tests use.
+  /// The phone uses several so a 5G link is not stuck on one slow connection.
+  final int lanes;
   final void Function(int received, int total)? onProgress;
   HttpClient? _client;
 
@@ -678,32 +684,41 @@ class NwsbApkFetch {
       offset = 0;
     }
     if (size > 0 && offset == size) return;
+    if (lanes > 1 && offset == 0 && size >= 2 * 1024 * 1024) {
+      try {
+        await _parallel(size);
+        return;
+      } on HttpException catch (e) {
+        // A server that ignores Range falls through to the one-stream path.
+        if (!'$e'.contains('Range not honored')) rethrow;
+      }
+    }
     final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 45)
-      ..idleTimeout = const Duration(minutes: 3)
+      ..connectionTimeout = const Duration(seconds: 12)
+      ..idleTimeout = const Duration(seconds: 20)
       ..autoUncompress = false;
     _client = client;
     try {
       // GitHub answers with a redirect to a short-lived signed URL, so every
       // attempt starts from the stable URL; dart:io carries Range across it.
-      final request = await client.getUrl(url).timeout(const Duration(seconds: 45));
+      final request = await client.getUrl(url).timeout(const Duration(seconds: 12));
       request.followRedirects = true;
       request.maxRedirects = 8;
       request.headers.set(HttpHeaders.userAgentHeader, 'NowssB-Android');
       request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
       if (offset > 0) request.headers.set(HttpHeaders.rangeHeader, 'bytes=$offset-');
-      final response = await request.close().timeout(const Duration(seconds: 45));
+      final response = await request.close().timeout(const Duration(seconds: 12));
       if (response.statusCode == HttpStatus.requestedRangeNotSatisfiable) {
         await _drain(response);
         if (size > 0 && offset >= size) return;
         // Range was refused. Do not delete the partial — that is what sent
         // the bar back to 0 after 90%. Pull the whole file and skip the prefix.
-        final again = await client.getUrl(url).timeout(const Duration(seconds: 45));
+        final again = await client.getUrl(url).timeout(const Duration(seconds: 12));
         again.followRedirects = true;
         again.maxRedirects = 8;
         again.headers.set(HttpHeaders.userAgentHeader, 'NowssB-Android');
         again.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
-        final full = await again.close().timeout(const Duration(seconds: 45));
+        final full = await again.close().timeout(const Duration(seconds: 12));
         if (full.statusCode != HttpStatus.ok) {
           await _drain(full);
           throw HttpException('HTTP ${full.statusCode}');
@@ -748,6 +763,100 @@ class NwsbApkFetch {
     } finally {
       client.close(force: true);
       _client = null;
+    }
+  }
+
+  /// Four range requests at once. One socket to GitHub was leaving a 5G
+  /// phone crawling for the whole file. A dead lane fails in [stallTimeout]
+  /// and the bytes already saved in earlier lanes are kept as a prefix.
+  Future<void> _parallel(int size) async {
+    final n = lanes.clamp(2, 6);
+    final slice = (size / n).ceil();
+    final clients = List<HttpClient?>.filled(n, null);
+    final lanesFiles = List<File?>.filled(n, null);
+    var received = 0;
+    try {
+      await Future.wait<void>(
+        List<Future<void>>.generate(n, (i) async {
+          final start = i * slice;
+          if (start >= size) return;
+          final end = math.min(size - 1, start + slice - 1);
+          final want = end - start + 1;
+          final lane = File('${part.path}.lane$i');
+          lanesFiles[i] = lane;
+          if (await lane.exists()) await lane.delete();
+          final client = HttpClient()
+            ..connectionTimeout = const Duration(seconds: 12)
+            ..idleTimeout = const Duration(seconds: 15)
+            ..autoUncompress = false;
+          clients[i] = client;
+          final request = await client.getUrl(url).timeout(const Duration(seconds: 12));
+          request.followRedirects = true;
+          request.maxRedirects = 8;
+          request.headers.set(HttpHeaders.userAgentHeader, 'NowssB-Android');
+          request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
+          request.headers.set(HttpHeaders.rangeHeader, 'bytes=$start-$end');
+          final response = await request.close().timeout(const Duration(seconds: 12));
+          final ok206 = response.statusCode == HttpStatus.partialContent;
+          final ok200 = response.statusCode == HttpStatus.ok && response.contentLength == want;
+          if (!ok206 && !ok200) {
+            await _drain(response);
+            throw HttpException(response.statusCode == HttpStatus.ok ? 'Range not honored' : 'HTTP ${response.statusCode}');
+          }
+          final sink = lane.openWrite();
+          var got = 0;
+          try {
+            await for (final chunk in response.timeout(stallTimeout)) {
+              sink.add(chunk);
+              got += chunk.length;
+              received += chunk.length;
+              onProgress?.call(received, size);
+            }
+            await sink.flush();
+          } finally {
+            await sink.close();
+          }
+          if (got != want) throw HttpException('Short lane $i: $got of $want');
+        }),
+        eagerError: true,
+      );
+      final sink = part.openWrite();
+      try {
+        for (final lane in lanesFiles) {
+          if (lane == null || !await lane.exists()) continue;
+          await sink.addStream(lane.openRead());
+        }
+        await sink.flush();
+      } finally {
+        await sink.close();
+      }
+    } catch (_) {
+      for (final client in clients) {
+        try {
+          client?.close(force: true);
+        } catch (_) {}
+      }
+      final first = lanesFiles.first;
+      if (first != null && await first.exists()) {
+        final want0 = math.min(size, slice);
+        if (await first.length() == want0) {
+          if (await part.exists()) await part.delete();
+          await first.rename(part.path);
+        }
+      }
+      rethrow;
+    } finally {
+      for (final client in clients) {
+        try {
+          client?.close(force: false);
+        } catch (_) {}
+      }
+      for (final lane in lanesFiles) {
+        if (lane == null) continue;
+        try {
+          if (await lane.exists()) await lane.delete();
+        } catch (_) {}
+      }
     }
   }
 
