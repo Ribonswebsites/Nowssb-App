@@ -22,8 +22,9 @@ class ThemeInfo {
 }
 
 const kThemes = <ThemeInfo>[
-  ThemeInfo(0, 'simple', 'Classic', 'Warm cards and daily overview'),
+  ThemeInfo(4, 'top_picks', 'Top Picks', 'Sage studio, the 3D form, the home orbs'),
   ThemeInfo(1, 'ultra', 'Minimal', 'Focused, distraction-free practice'),
+  ThemeInfo(0, 'simple', 'Classic', 'Warm cards and daily overview'),
   ThemeInfo(2, 'classic', 'Atelier', 'Editorial cards and studio feel'),
   ThemeInfo(3, 'trending', 'Trending', 'Light frosted glass and visual stories'),
 ];
@@ -39,6 +40,7 @@ class ThemePreview extends StatelessWidget {
       0 => const _Drawn(_SimpleScreen()),
       1 => const _Drawn(_UltraScreen()),
       2 => const _Drawn(_ClassicScreen()),
+      4 => const _Drawn(_TopPicksScreen()),
       _ => const _Drawn(_TrendingScreen()),
     };
     return AspectRatio(
@@ -438,6 +440,68 @@ class _TrendingScreen extends StatelessWidget {
   }
 }
 
+/// Sage studio with the 3D form, matching the Top Picks page.
+class _TopPicksScreen extends StatelessWidget {
+  const _TopPicksScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Colors.white,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            flex: 5,
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFF5F8D6A),
+                borderRadius: BorderRadius.only(bottomLeft: Radius.circular(18), bottomRight: Radius.circular(18)),
+              ),
+              padding: const EdgeInsets.fromLTRB(10, 16, 10, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _bar(48, 6, const Color(0xFFEBE5B9)),
+                  const Spacer(),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Container(
+                      width: 46,
+                      height: 46,
+                      decoration: const BoxDecoration(color: Color(0x334B7556), shape: BoxShape.circle),
+                    ),
+                  ),
+                  _bar(70, 10, const Color(0xFFEBE5B9), 4),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Container(
+              height: 36,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE8E8EC)),
+              ),
+              padding: const EdgeInsets.all(6),
+              child: Row(children: [
+                _bar(18, 18, const Color(0xFF5F8D6A), 9),
+                const SizedBox(width: 6),
+                _bar(50, 5, const Color(0xFF131915)),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
 class ThemesPage extends StatelessWidget {
   const ThemesPage({super.key});
 
@@ -451,7 +515,7 @@ class ThemesPage extends StatelessWidget {
         child: ListenableBuilder(
           listenable: Settings.instance,
           builder: (context, _) {
-            final current = Settings.instance.homeLook;
+            final picks = Settings.instance.topPicksSkin;
             return ListView(
               padding: EdgeInsets.fromLTRB(0, 0, 0, 32 + MediaQuery.paddingOf(context).bottom),
               children: [
@@ -476,10 +540,15 @@ class ThemesPage extends StatelessWidget {
                 for (final t in kThemes)
                   _ThemeCard(
                     info: t,
-                    active: current == t.look,
+                    active: t.key == 'top_picks' ? picks : !picks && Settings.instance.homeLook == t.look,
                     onPick: () async {
                       AppHaptics.selection();
-                      await Settings.instance.setHomeLook(t.look);
+                      if (t.key == 'top_picks') {
+                        await Settings.instance.setTopPicksSkin(true);
+                      } else {
+                        await Settings.instance.setTopPicksSkin(false);
+                        await Settings.instance.setHomeLook(t.look);
+                      }
                       if (context.mounted) {
                         ScaffoldMessenger.of(context)
                           ..hideCurrentSnackBar()

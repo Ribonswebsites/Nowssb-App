@@ -35,6 +35,7 @@ import '../widgets/routine_deck.dart';
 import '../widgets/page_shell.dart';
 import '../widgets/colored_split_promo_banner.dart';
 import '../widgets/settings_choice_sheet.dart';
+import 'themes_page.dart';
 import 'notifications_settings.dart';
 import 'ultra/ultra_kit.dart';
 import '../features/earn/earnings_screen.dart';
@@ -533,6 +534,13 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             ]),
             const USectionHead('Settings'),
             rows([
+              URow(
+                key: const ValueKey('ultra-settings-themes'),
+                icon: Icons.palette_outlined,
+                title: 'Themes',
+                subtitle: s.topPicksSkin ? 'Top Picks is on' : 'Plain home',
+                onTap: () => _push(const ThemesPage()),
+              ),
               for (final c in [...groups[0], ...groups[1]])
                 if (!skip.contains(c.title)) card(c),
             ]),

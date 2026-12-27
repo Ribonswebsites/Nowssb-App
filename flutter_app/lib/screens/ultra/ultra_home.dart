@@ -182,6 +182,7 @@ class _UltraHomeState extends State<UltraHome> {
             CartBag.instance,
             PracticeProgress.instance,
             StorePrices.instance,
+            Settings.instance,
           ]),
           builder: (context, _) => ListView(
             padding: EdgeInsets.zero,
@@ -246,7 +247,7 @@ class _UltraHomeState extends State<UltraHome> {
                 USectionHead('Featured', onSeeAll: () => _go(2)),
                 SizedBox(
                   key: const ValueKey('ultra-featured'),
-                  height: 188,
+                  height: 132,
                   child: featured.isEmpty
                       ? const Center(
                           child: CircularProgressIndicator(color: U.ink))
@@ -259,9 +260,8 @@ class _UltraHomeState extends State<UltraHome> {
                           itemBuilder: (_, i) {
                             final w = featured[i];
                             return SizedBox(
-                              width: 214,
-                              height: 188,
-                              child: _BannerCard(
+                              width: 280,
+                              child: _OrbGlassCard(
                                 orbIndex: i,
                                 title: w.word,
                                 subtitle: nwsbPlain(w.meaning),
@@ -468,11 +468,12 @@ class _HelloLineState extends State<_HelloLine> {
   Widget build(BuildContext context) {
     final name = nowssbDisplayName.value.trim();
     final hello = name.isEmpty ? 'Hello' : 'Hello, $name!';
+    final onSage = Settings.instance.topPicksSkin;
     return Text(
       hello,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: uText(34, FontWeight.w300, spacing: -0.8, height: 1),
+      style: uText(34, FontWeight.w300, spacing: -0.8, height: 1, color: onSage ? const Color(0xFFEBE5B9) : U.ink),
     );
   }
 }
@@ -494,40 +495,93 @@ class _MiniMeditation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final picks = Settings.instance.topPicksSkin;
+    final orbs = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        _FocusOrb(
+          label: 'Store',
+          asset: 'assets/player_entry/orb_calm.png',
+          loop: 'assets/player_entry/orb_calm_loop.mp4',
+          mark: NwsbMarks.bag,
+          onTap: onStore,
+          light: picks,
+        ),
+        _FocusOrb(
+          label: 'Request',
+          asset: 'assets/player_entry/orb_clarity.png',
+          loop: 'assets/player_entry/orb_clarity_loop.mp4',
+          mark: NwsbMarks.word,
+          onTap: onRequest,
+          light: picks,
+        ),
+        _FocusOrb(
+          label: 'Earn',
+          asset: 'assets/player_entry/orb_evening.png',
+          loop: 'assets/player_entry/orb_evening_loop.mp4',
+          mark: NwsbMarks.piggy,
+          onTap: onEarn,
+          light: picks,
+        ),
+      ],
+    );
+    final helloBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _HelloLine(),
+        const SizedBox(height: 16),
+        orbs,
+      ],
+    );
     return Padding(
       key: const ValueKey('ultra-today'),
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _HelloLine(),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _FocusOrb(
-                label: 'Store',
-                asset: 'assets/player_entry/orb_calm.png',
-                loop: 'assets/player_entry/orb_calm_loop.mp4',
-                mark: NwsbMarks.bag,
-                onTap: onStore,
+          if (picks)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(32),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(8, 22, 8, 20),
+                decoration: const BoxDecoration(color: Color(0xFF5F8D6A)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 78,
+                      child: Stack(
+                        children: [
+                          const Align(
+                            alignment: Alignment.centerLeft,
+                            child: Padding(
+                              padding: EdgeInsets.only(left: 8, right: 88),
+                              child: _HelloLine(),
+                            ),
+                          ),
+                          Positioned(
+                            right: 4,
+                            top: 0,
+                            child: Image.asset(
+                              'assets/top_picks_3d/boxwood.png',
+                              width: 78,
+                              height: 78,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const SizedBox(width: 78, height: 78),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    orbs,
+                  ],
+                ),
               ),
-              _FocusOrb(
-                label: 'Request',
-                asset: 'assets/player_entry/orb_clarity.png',
-                loop: 'assets/player_entry/orb_clarity_loop.mp4',
-                mark: NwsbMarks.word,
-                onTap: onRequest,
-              ),
-              _FocusOrb(
-                label: 'Earn',
-                asset: 'assets/player_entry/orb_evening.png',
-                loop: 'assets/player_entry/orb_evening_loop.mp4',
-                mark: NwsbMarks.piggy,
-                onTap: onEarn,
-              ),
-            ],
-          ),
+            )
+          else
+            helloBlock,
           const SizedBox(height: 18),
           _MilkyPlayer(when: when, onStart: onStart),
         ],
@@ -543,6 +597,7 @@ class _FocusOrb extends StatelessWidget {
     required this.loop,
     required this.mark,
     required this.onTap,
+    this.light = false,
   });
 
   final String label;
@@ -550,6 +605,7 @@ class _FocusOrb extends StatelessWidget {
   final String loop;
   final String mark;
   final VoidCallback onTap;
+  final bool light;
 
   @override
   Widget build(BuildContext context) {
@@ -589,7 +645,7 @@ class _FocusOrb extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(label, style: uText(12, FontWeight.w500, color: const Color(0xFF3A3A42))),
+          Text(label, style: uText(12, FontWeight.w500, color: light ? const Color(0xFFF4F1DC) : const Color(0xFF3A3A42))),
         ],
       ),
     );

@@ -141,6 +141,8 @@ class Settings extends ChangeNotifier {
   // First launch is intentionally still and pale; users opt into motion and
   // the dark Fashion home from the visible controls.
   bool _fashionHome = false;
+  /// Sage Top Picks skin on the Ultra home. Off keeps the plain white home.
+  bool _topPicksSkin = false;
   int _fashionVideo = 1;
   int _fashionImage = -1;
   int _backgroundTransition = 0;
@@ -231,6 +233,16 @@ class Settings extends ChangeNotifier {
 
   /// Normal #2, the Ultra Simple look.
   bool get ultraSimple => true;
+
+  /// Top Picks skin: sage panel, the home orbs, the meditation card.
+  bool get topPicksSkin => _topPicksSkin;
+
+  Future<void> setTopPicksSkin(bool on) async {
+    if (_topPicksSkin == on) return;
+    _topPicksSkin = on;
+    notifyListeners();
+    await _save('nwsb_top_picks_skin', on);
+  }
 
   int get fashionVideoIndex => _fashionVideo;
   int get fashionImageIndex => _fashionImage;
@@ -354,6 +366,7 @@ class Settings extends ChangeNotifier {
     try {
       final p = await SharedPreferences.getInstance();
       _fashionHome = false;
+      _topPicksSkin = p.getBool('nwsb_top_picks_skin') ?? true;
       _fashionVideo = 0;
       _fashionImage = -1;
       _homeBgVideo = 0;
