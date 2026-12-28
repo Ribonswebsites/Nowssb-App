@@ -154,6 +154,20 @@ export async function beginCheckout(ctx, uid, data) {
       s.create(`checkouts/${id}`, { ...base, productId: card.productId, payINR: card.priceINR, coins: 0, meta, items: [{ id: 'gift:' + card.id, kind: 'giftcard', title: card.title }] });
       return { checkoutId: id, productId: card.productId, payINR: card.priceINR };
     }
+    if (kind === 'meaningRequest') {
+      // Prepaid "Request Meaning" order from the Player. The price is the
+      // server's meaning price; the paid request is written to requests
+      // by the sale pipeline once Play confirms the payment.
+      const word = String((data && data.word) || '').trim().slice(0, 80);
+      if (!word) fail('Enter the word you want the meaning of.', 400, 'invalid-argument');
+      const notes = String((data && data.notes) || '').trim().slice(0, 500);
+      const store = (await s.doc('config/store')) || {};
+      const price = serverPrice(s.cfg, store, 'meaning', 'meaning:' + word.toLowerCase(), 0);
+      if (!(price > 0)) fail('Meaning requests are not on sale right now.', 400, 'failed-precondition');
+      const productId = 'nowssb_tier_' + price;
+      s.create('checkouts/' + id, { ...base, productId, payINR: price, coins: 0, meta: { word, notes }, items: [{ id: 'meaningreq:' + word.toLowerCase(), kind: 'meaningRequest', title: word, price, qty: 1 }] });
+      return { checkoutId: id, productId, payINR: price };
+    }
     if (kind === 'product') {
       const pid = String(data.productId || '');
       const pr = pick(s.cfg.products, pid);

@@ -93,6 +93,22 @@ export async function applySale(ctx, order) {
       // A prepaid request is fulfilled by the admin from the Requests queue;
       // it does not unlock a catalogue item.
       if (it.kind === 'request' || String(it.id || '').startsWith('request:')) continue;
+      if (it.meaningRequest) {
+        // Prepaid meaning request: goes to the admin Requests queue, paid.
+        const mr = it.meaningRequest;
+        const word = String(mr.word || '').slice(0, 80);
+        if (word) {
+          s.t.set('requests/' + cleanId(buyer + '_' + orderId), {
+            kind: 'meaning', type: 'meaning', prepaid: true, paymentStatus: 'paid',
+            amount: ck ? c.payINR : order.payINR, currency: 'INR',
+            word, notes: String(mr.notes || '').slice(0, 500),
+            uid: buyer, userId: buyer, orderId, checkoutId: ck ? ck.id : null,
+            status: 'new', at: s.now, source: 'flutter',
+          });
+          granted.push({ type: 'meaningRequest', label: word });
+        }
+        continue;
+      }
       if (it.id && it.kind !== 'subscription') {
         s.t.set(`users/${buyer}/owned/${cleanId(it.id)}`, { id: it.id, kind: it.kind, title: it.title || '', orderId, at: s.now, status: 'active' });
         granted.push({ type: 'owned', id: it.id, label: it.title || it.id });

@@ -103,6 +103,10 @@ export function buildItems(cfg, productId, ck) {
   const pr = pick(cfg.products, productId);
   if (pr) return { kind: pr.kind, words: W[pr.kind] || 0, items: [{ grant: pr.grant, kind: pr.kind, title: pr.title }] };
   if (/^nowssb_tier_\d+$/.test(productId)) {
+    if (ck && ck.kind === 'meaningRequest') {
+      const m = ck.meta || {};
+      return { kind: 'meaningRequest', words: 0, items: [{ kind: 'meaningRequest', title: String(m.word || ''), meaningRequest: { word: String(m.word || ''), notes: String(m.notes || '') } }] };
+    }
     if (!ck || ck.kind !== 'cart') return null;
     const items = (ck.items || []).map((it) => ({ id: it.id, kind: kindOfBagItem(it), title: it.title, qty: it.qty || 1 }));
     const words = items.reduce((a, it) => a + (W[it.kind] || 0) * (it.qty || 1), 0);

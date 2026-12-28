@@ -107,6 +107,7 @@ class _RequestCard extends StatelessWidget {
           Row(children: [
             Expanded(child: Text('${r['word'] ?? ''}', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800))),
             Tag('${r['kind'] ?? 'word'}', color: kSky),
+            if (r['prepaid'] == true) ...[const SizedBox(width: 6), Tag('prepaid', color: kGold)],
             const SizedBox(width: 6),
             Tag(st == 'new' ? 'open' : st, color: color),
           ]),
@@ -162,6 +163,7 @@ class RequestDetailScreen extends StatelessWidget {
                           KV('Sent', fmtDate(r['at'], time: true)),
                           KV('Where', '${r['source'] ?? 'web'}'),
                           if ('${r['price'] ?? ''}'.isNotEmpty) KV('Offered', '${r['price']} ${r['currency'] ?? ''}'),
+                          if (r['prepaid'] == true) KV('Prepaid', '${r['paymentStatus'] ?? 'paid'} · ${r['amount'] ?? ''} ${r['currency'] ?? ''} · order ${r['orderId'] ?? ''}'),
                           if ('${r['fulfilledWord'] ?? ''}'.isNotEmpty) KV('Fulfilled with', '${r['fulfilledWord']} · ${r['fulfilledBy'] ?? ''}'),
                           if ('${r['uid'] ?? ''}'.isNotEmpty) ...[
                             const SizedBox(height: 8),

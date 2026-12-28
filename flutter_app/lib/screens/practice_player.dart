@@ -37,7 +37,6 @@ import '../widgets/tv_frame.dart';
 import '../widgets/glass_wrap.dart';
 import '../widgets/nwsb_icon.dart';
 import '../widgets/black_glass_banner.dart';
-import '../widgets/colored_split_promo_banner.dart';
 import '../theme/tokens.dart';
 import '../theme/player_aura.dart';
 import 'sound_library.dart';
@@ -54,7 +53,7 @@ import 'player_intro.dart';
 import 'player_pre_entry_screen.dart';
 import 'player_sotto.dart';
 import 'player_suite.dart';
-import 'player_dycp_sheets.dart' show showDycpSheet, PlayerDycpLibrarySheet;
+import 'player_dycp_sheets.dart' show showDycpSheet, PlayerDycpLibrarySheet, PlayerDycpMeaningSheet;
 import 'sotto/sotto_home.dart';
 import 'sotto/sotto_live_practice.dart';
 import 'player_guide.dart';
@@ -1294,20 +1293,18 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
         '$m:${sec.toString().padLeft(2, '0')} left';
   }
 
+  /// The NOTES sheet is gone (Ribon, Dec 28: "remove this tab"). "Know the
+  /// meaning" opens the Player's DYCp Meaning view instead.
   void _openNotes() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      isDismissible: true,
-      enableDrag: true,
-      barrierColor: Colors.transparent,
-      builder: (sheetContext) => _PracticeNotesSheet(
-        word: _word,
-        accent: _theme.accent,
-        onClose: () => Navigator.of(sheetContext).pop(),
+    final w = _word;
+    unawaited(showDycpSheet(
+      context,
+      PlayerDycpMeaningSheet(
+        word: w,
+        title: w.word,
+        onPracticeLive: () {},
       ),
-    );
+    ));
   }
 
   void _openPracticeLab() {
@@ -4413,225 +4410,6 @@ String playerCoverArtFor(Word? word, int index) {
 }
 
 
-class _PracticeNotesSheet extends StatelessWidget {
-  const _PracticeNotesSheet({
-    required this.word,
-    required this.accent,
-    required this.onClose,
-  });
-
-  final Word word;
-  final Color accent;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(34),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
-            child: Container(
-              constraints: const BoxConstraints(maxHeight: 650),
-              decoration: BoxDecoration(
-                color: const Color(0xCC080A0E),
-                borderRadius: BorderRadius.circular(34),
-                border: Border.all(color: Colors.white.withOpacity(.16)),
-                boxShadow: [
-                  BoxShadow(color: accent.withOpacity(.16), blurRadius: 70),
-                ],
-              ),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 38,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(.24),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: EditableLabel(
-                            'practice_player.PracticeNotesSheet',
-                            'NOTES',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 2.4,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: onClose,
-                          child: const IconlyIcon(
-                            Icons.close_rounded,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      word.word,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -1,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      word.meaning.isEmpty
-                          ? 'Meaning notes for this word.'
-                          : word.meaning,
-                      style: const TextStyle(
-                        color: Colors.white54,
-                        fontSize: 13,
-                      ),
-                    ),
-                    if (word.meanings.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        word.meanings.join(' · '),
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                    if (word.notes.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        word.notes,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 13,
-                          height: 1.45,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    ColoredSplitPromoBanner(
-                      spec: const SplitPromoSpec(
-                        title: 'Unlock every\ntone and plan.',
-                        cta: 'View plans',
-                        leftColor: Color(0xFF1A2744),
-                        rightColor: Color(0xFFC9A227),
-                        art: SplitPromoArts.pose09,
-                      ),
-                      margin: EdgeInsets.zero,
-                    ),
-                    const SizedBox(height: 14),
-                    _noteBlock(
-                      'PRONUNCIATION',
-                      word.tip.isEmpty
-                          ? 'Follow the reference sound slowly and keep the resonance steady through the hold.'
-                          : word.tip,
-                    ),
-                    if (word.organ.isNotEmpty)
-                      _noteBlock('SOUND TYPE', word.organ),
-                    if (word.parts.isNotEmpty)
-                      _noteBlock(
-                        'SOUND MAP',
-                        word.parts
-                            .map((p) => p.roman.isNotEmpty ? p.roman : p.deva)
-                            .join('  ·  '),
-                      ),
-                    const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(.045),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(.08),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          IconlyIcon(
-                            Icons.auto_awesome_rounded,
-                            color: accent,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 10),
-                          const Expanded(
-                            child: EditableLabel(
-                              'practice_player.PracticeNotesSheet',
-                              'Play the reference. Speak naturally. The practice engine compares your spoken word with the target sound.',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                                height: 1.45,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _noteBlock(String title, String body) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(.035),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withOpacity(.075)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            EditableLabel(
-              'practice_player.PracticeNotesSheet',
-              title,
-              style: const TextStyle(
-                color: Colors.white54,
-                fontSize: 10,
-                letterSpacing: 1.8,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 7),
-            EditableLabel(
-              'practice_player.PracticeNotesSheet',
-              body,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                height: 1.45,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// Shown only while a teacher recording plays: the word in Devanagari in a
 /// small glass pill (same look as the replay pill) with the akshara being
@@ -4681,3 +4459,149 @@ class _KaraokePill extends StatelessWidget {
         ),
       );
 }
+
+class _PracticeNotesSheet extends StatelessWidget {
+  const _PracticeNotesSheet({
+    required this.word,
+    required this.accent,
+    required this.onClose,
+  });
+
+  final Word word;
+  final Color accent;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(34),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
+            child: Container(
+              constraints: const BoxConstraints(maxHeight: 650),
+              decoration: BoxDecoration(
+                color: const Color(0xCC080A0E),
+                borderRadius: BorderRadius.circular(34),
+                border: Border.all(color: Colors.white.withOpacity(.16)),
+                boxShadow: [
+                  BoxShadow(color: accent.withOpacity(.16), blurRadius: 70),
+                ],
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 38,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(.24),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'NOTES',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 2.4,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: onClose,
+                          child: const Icon(Icons.close_rounded, color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      word.word,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      word.meaning,
+                      style: const TextStyle(color: Colors.white54, fontSize: 13),
+                    ),
+                    const SizedBox(height: 18),
+                    _noteBlock('PRONUNCIATION', word.tip.isEmpty
+                        ? 'Follow the reference sound slowly and keep the resonance steady through the hold.'
+                        : word.tip),
+                    if (word.organ.isNotEmpty)
+                      _noteBlock('BODY FOCUS', word.organ),
+                    if (word.parts.isNotEmpty)
+                      _noteBlock(
+                        'SOUND MAP',
+                        word.parts.map((p) => p.roman.isNotEmpty ? p.roman : p.deva).join('  ·  '),
+                      ),
+                    const SizedBox(height: 4),
+                    Container(
+                      padding: const EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(.045),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withOpacity(.08)),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.auto_awesome_rounded, color: accent, size: 20),
+                          const SizedBox(width: 10),
+                          const Expanded(
+                            child: Text(
+                              'Play the reference. Speak naturally. The practice engine compares your spoken word with the target sound.',
+                              style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.45),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _noteBlock(String title, String body) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(.035),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Colors.white.withOpacity(.075)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(color: Colors.white54, fontSize: 10, letterSpacing: 1.8, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 7),
+            Text(body, style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.45)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

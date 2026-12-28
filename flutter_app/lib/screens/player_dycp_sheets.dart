@@ -15,6 +15,7 @@ import '../data/models.dart';
 import '../data/settings.dart';
 import 'music_picker_sheet.dart' show kMusicBeds;
 import 'player_dycp_kit.dart';
+import 'player_meaning_tabs.dart';
 
 /// Opens [child] as a bottom DYCp sheet (outside tap / back close it).
 Future<void> showDycpSheet(BuildContext context, Widget child) {
@@ -549,7 +550,7 @@ class _PlayerDycpStageSoundSheetState extends State<PlayerDycpStageSoundSheet> {
 // Meaning
 // ═══════════════════════════════════════════════════════════════════════
 
-class PlayerDycpMeaningSheet extends StatelessWidget {
+class PlayerDycpMeaningSheet extends StatefulWidget {
   const PlayerDycpMeaningSheet({
     super.key,
     required this.word,
@@ -568,7 +569,16 @@ class PlayerDycpMeaningSheet extends StatelessWidget {
   final VoidCallback? onOpenNotes;
 
   @override
+  State<PlayerDycpMeaningSheet> createState() => _PlayerDycpMeaningSheetState();
+}
+
+class _PlayerDycpMeaningSheetState extends State<PlayerDycpMeaningSheet> {
+  @override
   Widget build(BuildContext context) {
+    final word = widget.word;
+    final title = widget.title;
+    final onListen = widget.onListen;
+    final onPracticeLive = widget.onPracticeLive;
     final w = word;
     final meaning = (w?.meaning ?? '').trim();
     final extra = <String>[
@@ -590,16 +600,6 @@ class PlayerDycpMeaningSheet extends StatelessWidget {
               title: 'Meaning',
               onBack: () => Navigator.of(context).maybePop(),
               backKey: const ValueKey('player-meaning-back'),
-              trailing: onOpenNotes == null
-                  ? null
-                  : DycpRingButton(
-                      key: const ValueKey('player-meaning-notes'),
-                      label: 'My notes',
-                      onTap: () {
-                        Navigator.of(context).maybePop();
-                        onOpenNotes!();
-                      },
-                    ),
             ),
             const SizedBox(height: 14),
             DycpHeroTitle(light: 'The meaning of', bold: title, size: 30),
@@ -668,23 +668,16 @@ class PlayerDycpMeaningSheet extends StatelessWidget {
                           },
                         ),
                       ),
+                      // Balances the speaker so Practice live stays centred.
                       const SizedBox(width: 12),
-                      DycpCircleButton(
-                        key: const ValueKey('player-meaning-notes-btn'),
-                        icon: Icons.edit_note_rounded,
-                        label: 'My notes',
-                        onTap: onOpenNotes == null
-                            ? null
-                            : () {
-                                Navigator.of(context).maybePop();
-                                onOpenNotes!();
-                              },
-                      ),
+                      const SizedBox(width: 54),
                     ],
                   ),
                 ],
               ),
             ),
+            const SizedBox(height: 18),
+            PlayerMeaningTabs(word: word, title: title),
           ],
         ),
       ),
