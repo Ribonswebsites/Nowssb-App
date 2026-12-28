@@ -19,6 +19,7 @@ import '../../data/entitlements.dart';
 import '../../data/models.dart';
 import '../../features/routine/routine_store.dart';
 import '../../features/weather/weather_service.dart';
+import '../../widgets/user_avatar.dart';
 import '../practice_player.dart';
 
 const _cream = Color(0xFFF4F1E8);
@@ -39,8 +40,88 @@ class _WeatherScreenState extends State<WeatherScreen> {
   bool _auto = false;
   VideoPlayerController? _video;
   int _videoScene = -1;
+  int _hourIndex = 0;
+  bool _scrubbed = false;
+  int? _minutesOverride;
+  int? _slotOverride;
 
-  WeatherMood get _mood => _previewMood ?? _now.mood;
+  WeatherMood get _mood {
+    if (_previewMood != null) return _previewMood!;
+    if (_scrubbed) return _moodForHour(_hourIndex);
+    return _now.mood;
+  }
+
+  int get _hourCount {
+    final n = _now.hourlyTemps.length;
+    if (n >= 12) return n.clamp(12, 24);
+    return 24;
+  }
+
+  double _tempAt(int i) {
+    final temps = _now.hourlyTemps;
+    if (temps.isEmpty) return _now.tempC;
+    if (temps.length >= 12) return temps[i.clamp(0, temps.length - 1)];
+    // Spread the stored samples across the next day.
+    final t = i / 23 * (temps.length - 1);
+    final a = t.floor().clamp(0, temps.length - 1);
+    final b = (a + 1).clamp(0, temps.length - 1);
+    final f = t - a;
+    return temps[a] * (1 - f) + temps[b] * f;
+  }
+
+  int _clockAt(int i) {
+    final hours = _now.hourlyHours;
+    if (hours.length >= 12) return hours[i.clamp(0, hours.length - 1)];
+    if (hours.isNotEmpty && hours.length < 12) {
+      return (hours.first + i) % 24;
+    }
+    return (DateTime.now().hour + i) % 24;
+  }
+
+  int _codeAt(int i) {
+    final c = _now.hourlyCodes;
+    if (c.length >= 12) return c[i.clamp(0, c.length - 1)];
+    return _now.code;
+  }
+
+  double _windAt(int i) {
+    final w = _now.hourlyWinds;
+    if (w.length >= 12) return w[i.clamp(0, w.length - 1)];
+    return _now.windKmh;
+  }
+
+  double _uvAt(int i) {
+    final u = _now.hourlyUv;
+    if (u.length >= 12) return u[i.clamp(0, u.length - 1)];
+    final day = _isDayAt(i);
+    if (!day) return 0;
+    return _now.uv;
+  }
+
+  bool _isDayAt(int i) {
+    final d = _now.hourlyIsDay;
+    if (d.length >= 12) return d[i.clamp(0, d.length - 1)];
+    final h = _clockAt(i);
+    return h >= 6 && h < 18;
+  }
+
+  WeatherMood _moodForHour(int i) {
+    final code = _codeAt(i);
+    final day = _isDayAt(i);
+    final wind = _windAt(i);
+    if (!day && code <= 2) return WeatherMood.night;
+    if (code >= 95) return WeatherMood.storm;
+    if ((code >= 71 && code <= 77) || code == 85 || code == 86) return WeatherMood.snow;
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return WeatherMood.rain;
+    if (wind >= 28) return WeatherMood.wind;
+    if (code >= 2) return WeatherMood.cloudy;
+    return day ? WeatherMood.clear : WeatherMood.night;
+  }
+
+  double get _shownTemp => _scrubbed ? _tempAt(_hourIndex) : _now.tempC;
+  double get _shownWind => _scrubbed ? _windAt(_hourIndex) : _now.windKmh;
+  double get _shownUv => _scrubbed ? _uvAt(_hourIndex) : _now.uv;
+
 
   @override
   void initState() {
@@ -163,6 +244,16 @@ class _WeatherScreenState extends State<WeatherScreen> {
   }
 
   _RoutinePlan get _plan {
+    final base = _basePlan;
+    if (_minutesOverride == null && _slotOverride == null) return base;
+    final mins = _minutesOverride ?? base.minutes;
+    final slot = _slotOverride ?? base.minuteOfDay;
+    final hh = (slot ~/ 60).toString().padLeft(2, '0');
+    final mm = (slot % 60).toString().padLeft(2, '0');
+    return _RoutinePlan(base.name, slot, mins, '${hh}:${mm}, ${mins} min');
+  }
+
+  _RoutinePlan get _basePlan {
     switch (_mood) {
       case WeatherMood.clear:
         return const _RoutinePlan('Clear-day practice', 7 * 60, 6, 'Morning, 6 min');
@@ -267,6 +358,18 @@ class _WeatherScreenState extends State<WeatherScreen> {
           Navigator.of(ctx).pop();
           _openWord(w);
         },
+        onAdjust: (mins, slot) {
+          setState(() {
+            _minutesOverride = mins;
+            _slotOverride = slot;
+            _applied = false;
+          });
+        },
+        onStart: () {
+          final words = _recommended;
+          if (words.isEmpty) return;
+          _openWord(words.first);
+        },
         onPreview: (m) {
           setState(() {
             _previewMood = m;
@@ -308,38 +411,163 @@ class _WeatherScreenState extends State<WeatherScreen> {
     unawaited(_playScene(scene));
   }
 
+  void _previewDay() {
+    AppHaptics.light();
+    var idx = 0;
+    for (var i = 0; i < _hourCount; i++) {
+      if (_isDayAt(i)) { idx = i; break; }
+    }
+    setState(() {
+      _previewMood = WeatherMood.clear;
+      _scrubbed = false;
+      _hourIndex = idx;
+      _scene = 1;
+      _applied = false;
+    });
+    unawaited(_playScene(1));
+  }
+
+  void _previewNight() {
+    AppHaptics.light();
+    var idx = 0;
+    for (var i = 0; i < _hourCount; i++) {
+      if (!_isDayAt(i)) { idx = i; break; }
+    }
+    setState(() {
+      _previewMood = WeatherMood.night;
+      _scrubbed = false;
+      _hourIndex = idx;
+      _scene = 2;
+      _applied = false;
+    });
+    unawaited(_playScene(2));
+  }
+
+  void _scrubTo(double v) {
+    final n = _hourCount;
+    final idx = (v.clamp(0.0, 1.0) * (n - 1)).round();
+    if (idx == _hourIndex && _scrubbed && _previewMood == null) return;
+    final mood = _moodForHour(idx);
+    final scene = _sceneFor(mood);
+    final changedScene = scene != _scene;
+    setState(() {
+      _hourIndex = idx;
+      _scrubbed = true;
+      _previewMood = null;
+      _scene = scene;
+      _applied = false;
+    });
+    if (changedScene) unawaited(_playScene(scene));
+  }
+
+  Future<void> _openFeed() async {
+    AppHaptics.light();
+    final words = _recommended;
+    if (words.isNotEmpty) {
+      _openWord(words.first);
+      return;
+    }
+    await _openPlan();
+  }
+
+  Future<void> _openHours() async {
+    AppHaptics.selection();
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final n = _hourCount;
+        return Container(
+          key: const ValueKey('weather-hours-sheet'),
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.62),
+          decoration: const BoxDecoration(
+            color: Color(0xF2242822),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Hourly forecast', style: TextStyle(fontFamily: 'Inter', fontSize: 20, color: _cream)),
+              const SizedBox(height: 8),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: n,
+                  itemBuilder: (_, i) {
+                    final h = _clockAt(i).toString().padLeft(2, '0');
+                    return ListTile(
+                      key: ValueKey('weather-hour-${i}'),
+                      title: Text('${h}:00', style: const TextStyle(color: _cream, fontFamily: 'Inter')),
+                      trailing: Text('${_tempAt(i).round()}°', style: const TextStyle(color: _ink, fontFamily: 'Inter', fontSize: 18)),
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        _scrubTo(n == 1 ? 0 : i / (n - 1));
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF6E736C),
+      backgroundColor: const Color(0xFF3E4638),
       body: LayoutBuilder(builder: (context, box) {
         final sw = box.maxWidth;
         final sh = box.maxHeight;
-        // Tall asset is 720 x 1600, with the 720 x 900 reference frame
-        // starting at y = 350. Cover the phone so the diorama fills it.
-        const tallW = 720.0;
-        const tallH = 1600.0;
-        const frameTop = 350.0;
-        final scale = (sw / tallW) > (sh / tallH) ? sw / tallW : sh / tallH;
-        final ox = (sw - tallW * scale) / 2;
-        final oy = (sh - tallH * scale) / 2;
+        const dw = 720.0;
+        const dh = 900.0;
+        // Backdrop assets are 720x1600: the 720x900 diorama sits in the middle,
+        // with the sky continued above and the ground continued below.
+        // Cover-scaling that tall canvas fills the phone edge to edge.
+        const bh = 1600.0;
+        const inset = 350.0;
+        final bgScale = (sw / dw) > (sh / bh) ? sw / dw : sh / bh;
+        final scale = bgScale;
+        final ox = (sw - dw * scale) / 2;
+        final oy = (sh - bh * scale) / 2 + inset * scale;
+        final cardBottom = oy + 768 * scale;
+        final dockH = 68.0;
+        final bottomPad = MediaQuery.paddingOf(context).bottom;
+        var dockTop = cardBottom + 18;
+        final maxTop = sh - bottomPad - dockH - 12;
+        if (dockTop > maxTop) dockTop = maxTop;
+        if (dockTop < cardBottom + 8) dockTop = cardBottom + 8;
         return Stack(
           fit: StackFit.expand,
           children: [
             _backdrop(),
             Positioned(
               left: ox,
-              top: oy + frameTop * scale,
-              width: 720 * scale,
-              height: 900 * scale,
+              top: oy,
+              width: dw * scale,
+              height: dh * scale,
               child: FittedBox(
                 fit: BoxFit.fill,
                 child: SizedBox(
-                  width: 720,
-                  height: 900,
+                  width: dw,
+                  height: dh,
                   child: _stage(),
                 ),
               ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: dockTop,
+              height: dockH,
+              child: Center(child: _dock()),
             ),
           ],
         );
@@ -350,33 +578,56 @@ class _WeatherScreenState extends State<WeatherScreen> {
   Widget _backdrop() {
     final poster = 'assets/weather/bg_${_scene + 1}.jpg';
     final v = _video;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(poster, fit: BoxFit.cover),
-        if (v != null && v.value.isInitialized)
-          FittedBox(
-            fit: BoxFit.cover,
-            child: SizedBox(
-              width: v.value.size.width,
-              height: v.value.size.height,
-              child: VideoPlayer(v),
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          SizedBox.expand(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: 720,
+                height: 1600,
+                child: Image.asset(poster, fit: BoxFit.cover),
+              ),
             ),
           ),
-      ],
+          if (v != null && v.value.isInitialized)
+            AnimatedOpacity(
+              opacity: 1,
+              duration: const Duration(milliseconds: 420),
+              child: SizedBox.expand(
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  clipBehavior: Clip.hardEdge,
+                  child: SizedBox(
+                    width: v.value.size.width == 0 ? 720 : v.value.size.width,
+                    height: v.value.size.height == 0 ? 1600 : v.value.size.height,
+                    child: VideoPlayer(v),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
   Widget _stage() {
-    final temp = _now.tempC.round();
+    final temp = _shownTemp.round();
     final city = _now.city;
     return Stack(
       children: [
         // header
-        const Positioned(
+        Positioned(
           left: 118,
           top: 158,
-          child: CustomPaint(size: Size(46, 52), painter: _MarkPainter()),
+          child: GestureDetector(
+            key: const ValueKey('weather-mark'),
+            onTap: _openPlan,
+            child: const CustomPaint(size: Size(46, 52), painter: _MarkPainter()),
+          ),
         ),
         const Positioned(
           left: 250,
@@ -406,12 +657,10 @@ class _WeatherScreenState extends State<WeatherScreen> {
             child: const Icon(Icons.home_outlined, color: _cream, size: 30),
           ),
         ),
-        Positioned(
-          left: 548,
-          top: 150,
-          child: ClipOval(
-            child: Image.asset('assets/weather/avatar.png', width: 68, height: 68, fit: BoxFit.cover),
-          ),
+        const Positioned(
+          left: 552,
+          top: 154,
+          child: UserAvatar(size: 36, openProfile: true),
         ),
         // temperature
         Positioned(
@@ -443,7 +692,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    '${_conditionLine()} until ${_until()}',
+                    _scrubbed ? '${_conditionLine()} at ${_clockAt(_hourIndex).toString().padLeft(2, '0')}:00' : '${_conditionLine()} until ${_until()}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -457,7 +706,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 const SizedBox(width: 10),
                 GestureDetector(
                   key: const ValueKey('weather-plus'),
-                  onTap: _openPlan,
+                  onTap: _pickCity,
                   child: const Icon(Icons.add, color: _cream, size: 22),
                 ),
               ],
@@ -470,7 +719,10 @@ class _WeatherScreenState extends State<WeatherScreen> {
           top: 512,
           width: 168,
           height: 140,
-          child: _glassCard(
+          child: GestureDetector(
+            key: const ValueKey('weather-forecast'),
+            onTap: _openHours,
+            child: _glassCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -506,6 +758,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
               ],
             ),
           ),
+          ),
         ),
         Positioned(
           left: 284,
@@ -520,7 +773,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
                 const Icon(Icons.air, color: _cream, size: 28),
                 const Spacer(),
                 Text(
-                  '${_now.windKmh.round()} km/h',
+                  '${_shownWind.round()} km/h',
                   style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w300, fontSize: 20, color: _ink),
                 ),
               ],
@@ -538,11 +791,11 @@ class _WeatherScreenState extends State<WeatherScreen> {
               children: [
                 const Text('UV Index', style: _cardTitle),
                 const Spacer(),
-                CustomPaint(size: const Size(120, 36), painter: _UvPainter(_now.uv)),
+                CustomPaint(size: const Size(120, 36), painter: _UvPainter(_shownUv)),
                 Align(
                   alignment: Alignment.centerRight,
                   child: Text(
-                    _now.uv.toStringAsFixed(1),
+                    _shownUv.toStringAsFixed(1),
                     style: const TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w300, fontSize: 16, color: _cream),
                   ),
                 ),
@@ -558,7 +811,8 @@ class _WeatherScreenState extends State<WeatherScreen> {
           height: 92,
           child: GestureDetector(
             key: const ValueKey('weather-feed'),
-            onTap: _openPlan,
+            behavior: HitTestBehavior.opaque,
+            onTap: _openFeed,
             child: Row(
               children: [
                 Image.asset('assets/weather/globe.png', width: 78, height: 78),
@@ -601,73 +855,67 @@ class _WeatherScreenState extends State<WeatherScreen> {
             ),
           ),
         ),
-        // dock hit targets over the baked dock
-        Positioned(
-          left: 236,
-          top: 778,
-          width: 62,
-          height: 62,
-          child: GestureDetector(
-            key: const ValueKey('weather-dock-sun'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _setScene(0),
-          ),
-        ),
-        Positioned(
-          left: 300,
-          top: 778,
-          width: 58,
-          height: 62,
-          child: GestureDetector(
-            key: const ValueKey('weather-dock-moon'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _setScene(2),
-          ),
-        ),
-        Positioned(
-          left: 368,
-          top: 778,
-          width: 58,
-          height: 62,
-          child: GestureDetector(
-            key: const ValueKey('weather-dock-sliders'),
-            behavior: HitTestBehavior.opaque,
-            onTap: _openPlan,
-          ),
-        ),
-        Positioned(
-          left: 430,
-          top: 778,
-          width: 62,
-          height: 62,
-          child: GestureDetector(
-            key: const ValueKey('weather-dock-mic'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              final words = _recommended;
-              if (words.isEmpty) {
-                _openPlan();
-              } else {
-                _openWord(words.first);
-              }
-            },
-          ),
-        ),
-        // vertical slider, drawn over the faint ghost
+        // vertical hourly slider
         Positioned(
           left: 528,
           top: 292,
           width: 62,
           height: 148,
           child: _LevelSlider(
-            value: (_scene / 2).clamp(0.0, 1.0),
-            onChanged: (v) {
-              final s = v < 0.33 ? 0 : (v < 0.66 ? 1 : 2);
-              if (s != _scene) _setScene(s);
-            },
+            value: _hourCount <= 1 ? 0 : _hourIndex / (_hourCount - 1),
+            onChanged: _scrubTo,
           ),
         ),
       ],
+    );
+  }
+
+  Widget _dock() {
+    Widget btn(String key, IconData icon, VoidCallback onTap, bool active) {
+      return GestureDetector(
+        key: ValueKey(key),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: 52,
+          height: 52,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: active ? const Color(0xCCE7D7A1) : const Color(0x66343A32),
+            border: Border.all(color: const Color(0x66F4F1E8)),
+          ),
+          child: Icon(icon, color: active ? const Color(0xFF2A2E24) : _cream, size: 24),
+        ),
+      );
+    }
+
+    final dayOn = _previewMood == WeatherMood.clear || (!_scrubbed && _previewMood == null && _scene == 1);
+    final nightOn = _previewMood == WeatherMood.night || _scene == 2 && _previewMood == WeatherMood.night;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(40),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          key: const ValueKey('weather-dock'),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(
+            color: const Color(0x99141812),
+            borderRadius: BorderRadius.circular(40),
+            border: Border.all(color: const Color(0x88F4F1E8), width: 1.2),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              btn('weather-dock-sun', Icons.wb_sunny_outlined, _previewDay, _previewMood == WeatherMood.clear),
+              btn('weather-dock-moon', Icons.nightlight_round, _previewNight, _previewMood == WeatherMood.night),
+              btn('weather-dock-sliders', Icons.tune_rounded, _openPlan, false),
+              btn('weather-dock-mic', Icons.location_on_outlined, _pickCity, false),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -803,14 +1051,18 @@ class _LevelSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    void scrub(Offset global) {
+      final box = context.findRenderObject() as RenderBox?;
+      if (box == null || box.size.height <= 0) return;
+      final local = box.globalToLocal(global);
+      onChanged((local.dy / box.size.height).clamp(0.0, 1.0));
+    }
     return GestureDetector(
       key: const ValueKey('weather-level'),
-      onVerticalDragUpdate: (d) {
-        final box = context.findRenderObject() as RenderBox?;
-        if (box == null) return;
-        final local = box.globalToLocal(d.globalPosition);
-        onChanged((1 - local.dy / box.size.height).clamp(0.0, 1.0));
-      },
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (d) => scrub(d.globalPosition),
+      onVerticalDragStart: (d) => scrub(d.globalPosition),
+      onVerticalDragUpdate: (d) => scrub(d.globalPosition),
       child: CustomPaint(painter: _LevelPainter(value)),
     );
   }
@@ -842,7 +1094,7 @@ class _LevelPainter extends CustomPainter {
       canvas.drawLine(Offset(8, y), Offset(16, y), tick);
       canvas.drawLine(Offset(size.width - 16, y), Offset(size.width - 8, y), tick);
     }
-    final y = size.height * (0.72 - value * 0.42);
+    final y = size.height * (0.12 + value * 0.76);
     final bar = Paint()
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
@@ -870,6 +1122,8 @@ class _PlanSheet extends StatefulWidget {
     required this.onAuto,
     required this.onWord,
     required this.onPreview,
+    required this.onAdjust,
+    required this.onStart,
   });
 
   final _RoutinePlan plan;
@@ -881,6 +1135,8 @@ class _PlanSheet extends StatefulWidget {
   final Future<void> Function(bool) onAuto;
   final void Function(Word) onWord;
   final void Function(WeatherMood) onPreview;
+  final void Function(int minutes, int slot) onAdjust;
+  final VoidCallback onStart;
 
   @override
   State<_PlanSheet> createState() => _PlanSheetState();
@@ -888,6 +1144,8 @@ class _PlanSheet extends StatefulWidget {
 
 class _PlanSheetState extends State<_PlanSheet> {
   late bool _auto = widget.auto;
+  late int _minutes = widget.plan.minutes;
+  late int _slot = widget.plan.minuteOfDay;
 
   @override
   Widget build(BuildContext context) {
@@ -953,7 +1211,40 @@ class _PlanSheetState extends State<_PlanSheet> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Practice length: ${_minutes} min',
+                    style: const TextStyle(fontFamily: 'Inter', fontSize: 14, color: _cream),
+                  ),
+                  Slider(
+                    key: const ValueKey('weather-minutes'),
+                    min: 3,
+                    max: 20,
+                    divisions: 17,
+                    value: _minutes.clamp(3, 20).toDouble(),
+                    activeColor: const Color(0xFFB6F26A),
+                    onChanged: (v) {
+                      setState(() => _minutes = v.round());
+                      widget.onAdjust(_minutes, _slot);
+                    },
+                  ),
+                  Text(
+                    'Starts at ${(_slot ~/ 60).toString().padLeft(2, '0')}:${(_slot % 60).toString().padLeft(2, '0')}',
+                    style: const TextStyle(fontFamily: 'Inter', fontSize: 14, color: _cream),
+                  ),
+                  Slider(
+                    key: const ValueKey('weather-slot'),
+                    min: 5 * 60,
+                    max: 22 * 60,
+                    divisions: 34,
+                    value: _slot.clamp(5 * 60, 22 * 60).toDouble(),
+                    activeColor: const Color(0xFFB6F26A),
+                    onChanged: (v) {
+                      setState(() => _slot = (v / 30).round() * 30);
+                      widget.onAdjust(_minutes, _slot);
+                    },
+                  ),
+                  const SizedBox(height: 8),
                   const Text(
                     'Words you own',
                     style: TextStyle(fontFamily: 'Inter', fontSize: 16, color: _cream),
@@ -1014,6 +1305,26 @@ class _PlanSheetState extends State<_PlanSheet> {
                     ],
                   ),
                   const SizedBox(height: 8),
+                  if (widget.words.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: GestureDetector(
+                        key: const ValueKey('weather-start'),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          widget.onStart();
+                        },
+                        child: Container(
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: const Color(0xCCF4F1E8)),
+                          ),
+                          child: const Text('Start practice', style: TextStyle(fontFamily: 'Inter', fontSize: 16, color: _cream)),
+                        ),
+                      ),
+                    ),
                   GestureDetector(
                     key: const ValueKey('weather-apply'),
                     onTap: () {

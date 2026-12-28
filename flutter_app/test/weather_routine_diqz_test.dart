@@ -15,6 +15,7 @@ import 'package:nowssb/screens/practice_player.dart';
 import 'package:nowssb/screens/profile.dart';
 import 'package:nowssb/screens/ultra/ultra_kit.dart';
 import 'package:nowssb/screens/weather/weather_screen.dart';
+import 'package:nowssb/widgets/user_avatar.dart';
 import 'package:nowssb/theme/theme.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 
@@ -164,7 +165,7 @@ void main() {
     await t.pumpWidget(_app(const WeatherScreen()));
     await _settle(t, 16);
 
-    await t.tap(find.byKey(const ValueKey('weather-feed')));
+    await t.tap(find.byKey(const ValueKey('weather-dock-sliders')));
     await _settle(t, 12);
     expect(find.byKey(const ValueKey('weather-plan-sheet')), findsOneWidget);
     expect(find.textContaining('Storm practice'), findsOneWidget);
@@ -191,10 +192,11 @@ void main() {
 
     await t.tap(find.byKey(const ValueKey('weather-mood-clear')));
     await _settle(t, 10);
-    await t.tap(find.byKey(const ValueKey('weather-feed')));
+    await t.tap(find.byKey(const ValueKey('weather-dock-sliders')));
     await _settle(t, 10);
     expect(find.textContaining('Clear-day practice'), findsOneWidget);
 
+    await t.ensureVisible(find.byKey(const ValueKey('weather-apply')));
     await t.tap(find.byKey(const ValueKey('weather-apply')));
     await _settle(t, 12);
     await RoutineStore.instance.start();
@@ -206,21 +208,105 @@ void main() {
       expect(owned.any((w) => w.key == item.wordKey), isTrue);
     }
 
-    // reopen and tap a word
-    await t.tap(find.byKey(const ValueKey('weather-feed')));
-    await _settle(t, 10);
-    final first = shown.first;
-    final wordFinder = find.byKey(ValueKey('weather-word-$first'));
-    if (wordFinder.evaluate().isEmpty) {
-      final any = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('weather-word-'));
-      expect(any, findsWidgets);
-      await t.tap(any.first);
-    } else {
-      await t.tap(wordFinder);
+    // feed opens the recommended owned word in the player
+    if (find.byKey(const ValueKey('weather-plan-sheet')).evaluate().isNotEmpty) {
+      await t.tapAt(const Offset(20, 20));
+      await _settle(t, 10);
     }
+    expect(shown, isNotEmpty);
+    await t.tap(find.byKey(const ValueKey('weather-feed')));
     await _settle(t, 16);
     expect(find.byType(PracticePlayerScreen), findsOneWidget);
   });
+
+  testWidgets('Slider, day night, sheets and tall layout respond', (t) async {
+    t.view.physicalSize = const Size(412, 915);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    WeatherService.debugNow = WeatherNow(
+      city: 'Nagpur',
+      country: 'India',
+      tempC: 26,
+      code: 0,
+      windKmh: 2,
+      uv: 0,
+      isDay: false,
+      hourlyTemps: [for (var i = 0; i < 24; i++) 26.0 - i * 0.4],
+      hourlyHours: [for (var i = 0; i < 24; i++) (21 + i) % 24],
+      hourlyCodes: [for (var i = 0; i < 24; i++) 0],
+      hourlyWinds: [for (var i = 0; i < 24; i++) 2.0 + i],
+      hourlyUv: [for (var i = 0; i < 24; i++) i < 8 ? 0.0 : 4.0],
+      hourlyIsDay: [for (var i = 0; i < 24; i++) ((21 + i) % 24) >= 6 && ((21 + i) % 24) < 18],
+    );
+    await t.pumpWidget(_app(const WeatherScreen(), size: const Size(412, 915)));
+    await _settle(t, 16);
+    expect(t.takeException(), isNull);
+    expect(find.byType(UserAvatar), findsOneWidget);
+    expect(find.byKey(const ValueKey('weather-dock')), findsOneWidget);
+    final card = t.getRect(find.text('Personalized Weather Feed'));
+    final dock = t.getRect(find.byKey(const ValueKey('weather-dock')));
+    expect(dock.top, greaterThan(card.bottom - 4));
+    await _shot(t, 'weather_412x915');
+
+    final before = t.widget<Text>(find.text('26')).data;
+    expect(before, '26');
+    final slider = find.byKey(const ValueKey('weather-level'));
+    final box = t.getRect(slider);
+    await t.tapAt(Offset(box.center.dx, box.bottom - 6));
+    await _settle(t, 8);
+    expect(find.text('26'), findsNothing);
+    expect(find.textContaining(' at '), findsWidgets);
+
+    await t.tap(find.byKey(const ValueKey('weather-dock-sun')));
+    await _settle(t, 8);
+    expect(find.textContaining('Clear'), findsWidgets);
+
+    t.view.physicalSize = const Size(390, 844);
+    await t.pumpWidget(_app(const WeatherScreen(), size: const Size(390, 844)));
+    await _settle(t, 12);
+    await t.tap(find.byKey(const ValueKey('weather-dock-sun')));
+    await _settle(t, 8);
+    await _shot(t, 'weather_day_390');
+
+    await t.tap(find.byKey(const ValueKey('weather-dock-moon')));
+    await _settle(t, 8);
+    expect(find.textContaining('night'), findsWidgets);
+
+    await t.tap(find.byKey(const ValueKey('weather-dock-sliders')));
+    await _settle(t, 10);
+    expect(find.byKey(const ValueKey('weather-plan-sheet')), findsOneWidget);
+    expect(find.byKey(const ValueKey('weather-minutes')), findsOneWidget);
+    await _shot(t, 'weather_routine_sheet_390');
+    await t.tapAt(const Offset(20, 20));
+    await _settle(t, 10);
+    expect(find.byKey(const ValueKey('weather-plan-sheet')), findsNothing);
+
+    await t.tap(find.byKey(const ValueKey('weather-dock-mic')));
+    await _settle(t, 10);
+    expect(find.byKey(const ValueKey('weather-city-sheet')), findsOneWidget);
+    await t.tapAt(const Offset(20, 20));
+    await _settle(t, 10);
+    expect(find.byKey(const ValueKey('weather-city-sheet')), findsNothing);
+
+    await t.tap(find.byKey(const ValueKey('weather-plus')));
+    await _settle(t, 10);
+    expect(find.byKey(const ValueKey('weather-city-sheet')), findsOneWidget);
+    await t.tapAt(const Offset(20, 20));
+    await _settle(t, 10);
+
+    t.view.physicalSize = const Size(390, 844);
+    await t.pumpWidget(_app(const WeatherScreen(), size: const Size(390, 844)));
+    await _settle(t, 12);
+    expect(t.takeException(), isNull);
+    await _shot(t, 'weather_390');
+
+    t.view.physicalSize = const Size(360, 800);
+    await t.pumpWidget(_app(const WeatherScreen(), size: const Size(360, 800), text: 1.3));
+    await _settle(t, 12);
+    expect(t.takeException(), isNull);
+    await _shot(t, 'weather_360_1.3x');
+  });
+
 }
 
 void _noop(int _) {}

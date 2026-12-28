@@ -29,6 +29,10 @@ class WeatherNow {
     required this.isDay,
     required this.hourlyTemps,
     required this.hourlyHours,
+    this.hourlyCodes = const [],
+    this.hourlyWinds = const [],
+    this.hourlyUv = const [],
+    this.hourlyIsDay = const [],
     this.offline = false,
   });
 
@@ -41,6 +45,10 @@ class WeatherNow {
   final bool isDay;
   final List<double> hourlyTemps;
   final List<int> hourlyHours;
+  final List<int> hourlyCodes;
+  final List<double> hourlyWinds;
+  final List<double> hourlyUv;
+  final List<bool> hourlyIsDay;
   final bool offline;
 
   WeatherMood get mood {
@@ -166,7 +174,7 @@ class WeatherService {
         'https://api.open-meteo.com/v1/forecast'
         '?latitude=${place.lat}&longitude=${place.lon}'
         '&current=temperature_2m,weather_code,wind_speed_10m,is_day,uv_index'
-        '&hourly=temperature_2m&forecast_days=2&timezone=auto',
+        '&hourly=temperature_2m,weather_code,wind_speed_10m,uv_index,is_day&forecast_days=2&timezone=auto',
       );
       final res = await http.get(uri).timeout(const Duration(seconds: 8));
       if (res.statusCode != 200) throw Exception('weather ${res.statusCode}');
@@ -175,24 +183,37 @@ class WeatherService {
       final hourly = j['hourly'] as Map<String, dynamic>?;
       final temps = <double>[];
       final hours = <int>[];
+      final codes = <int>[];
+      final winds = <double>[];
+      final uvs = <double>[];
+      final days = <bool>[];
       if (hourly != null) {
         final t = (hourly['temperature_2m'] as List?) ?? const [];
         final times = (hourly['time'] as List?) ?? const [];
+        final hc = (hourly['weather_code'] as List?) ?? const [];
+        final hw = (hourly['wind_speed_10m'] as List?) ?? const [];
+        final hu = (hourly['uv_index'] as List?) ?? const [];
+        final hd = (hourly['is_day'] as List?) ?? const [];
         final nowIso = '${cur['time'] ?? ''}';
         var start = 0;
         for (var i = 0; i < times.length; i++) {
-          if ('${times[i]}' == nowIso) {
+          final ts = '${times[i]}';
+          if (ts == nowIso || (nowIso.length >= 13 && ts.length >= 13 && ts.substring(0, 13) == nowIso.substring(0, 13))) {
             start = i;
             break;
           }
         }
-        for (var k = 0; k < 6; k++) {
-          final i = start + k * 3;
+        for (var k = 0; k < 24; k++) {
+          final i = start + k;
           if (i >= t.length) break;
           temps.add((t[i] as num).toDouble());
           final ts = '${times[i]}';
           final hh = ts.length >= 13 ? int.tryParse(ts.substring(11, 13)) ?? 0 : 0;
           hours.add(hh);
+          codes.add(i < hc.length ? (hc[i] as num).toInt() : ((cur['weather_code'] as num?)?.toInt() ?? 0));
+          winds.add(i < hw.length ? (hw[i] as num).toDouble() : ((cur['wind_speed_10m'] as num?)?.toDouble() ?? 0));
+          uvs.add(i < hu.length ? (hu[i] as num).toDouble() : ((cur['uv_index'] as num?)?.toDouble() ?? 0));
+          days.add(i < hd.length ? (hd[i] as num).toInt() != 0 : ((cur['is_day'] as num?)?.toInt() != 0));
         }
       }
       return WeatherNow(
@@ -205,6 +226,10 @@ class WeatherService {
         isDay: (cur['is_day'] as num?)?.toInt() != 0,
         hourlyTemps: temps,
         hourlyHours: hours,
+        hourlyCodes: codes,
+        hourlyWinds: winds,
+        hourlyUv: uvs,
+        hourlyIsDay: days,
       );
     } catch (e) {
       debugPrint('NowssB weather: $e');
