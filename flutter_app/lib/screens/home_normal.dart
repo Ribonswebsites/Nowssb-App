@@ -90,6 +90,7 @@ import '../widgets/earth_day_film.dart';
 import '../widgets/promo_color_grid.dart';
 import 'quotes_live.dart';
 import '../features/earn/earn_home_sections.dart';
+import '../widgets/home_nowssb_earn_section.dart';
 import '../widgets/sections/category_tiles_section.dart';
 import '../widgets/sections/spotlight_section.dart';
 import '../features/circle/circle_screen.dart';
@@ -452,8 +453,10 @@ class _HomeNormalState extends State<HomeNormal> {
         ), // dup of spotlight (cleanup 11-02)
         (
           'spotlight',
-          const SizedBox.shrink()
-        ), // NowssB Earn section removed (Ribon 11-04)
+          // NowssB Earn section (Ribon, Dec 28: put a section called
+          // NowssB Earn on the home page).
+          const HomeNowssbEarnSection(classic: true)
+        ),
         ('tiles', const SizedBox.shrink()),
         ('storiesFind', const SizedBox.shrink()),
         // Exactly as at bcb6baf.

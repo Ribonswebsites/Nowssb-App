@@ -25,6 +25,7 @@ import '../../data/word_origin.dart';
 import '../../shell/nav_shell.dart';
 import '../../widgets/card_loop_video.dart';
 import '../../widgets/unique_orb.dart';
+import '../../widgets/home_nowssb_earn_section.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
 import '../notifications_sheet.dart';
@@ -249,6 +250,7 @@ class _UltraHomeState extends State<UltraHome> {
                 UltraQuotesCard(key: ValueKey('quotes-${Settings.instance.topPicksSkin}')),
                 USectionHead('My Notes', seeAll: 'See all', onSeeAll: () => _push(const UltraNotesPage())),
                 UltraNotesSectionCard(onOpenPage: () => _push(const UltraNotesPage())),
+                const HomeNowssbEarnSection(),
                 USectionHead('Featured', onSeeAll: () => _go(2)),
                 SizedBox(
                   key: const ValueKey('ultra-featured'),
