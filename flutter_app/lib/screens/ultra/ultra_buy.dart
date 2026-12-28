@@ -19,13 +19,16 @@ import '../poster/poster_kit.dart' show inr;
 import '../practice_player.dart';
 import '../store/cart_pages.dart';
 import '../store/store_actions.dart';
+import '../../widgets/unique_orb.dart';
 import 'ultra_kit.dart';
 
 const _orbs = [
-  'assets/player_entry/orb_calm.png',
-  'assets/player_entry/orb_evening.png',
-  'assets/images/earn_orb_amber.jpg',
-  'assets/player_entry/orb_clarity.png',
+  OrbVariant.roseMagenta,
+  OrbVariant.sapphireCyan,
+  OrbVariant.indigoAurora,
+  OrbVariant.plumRing,
+  OrbVariant.roseRing,
+  OrbVariant.mossHorizon,
 ];
 
 class UltraBuyPage extends StatefulWidget {
@@ -185,15 +188,15 @@ class _UltraBuyPageState extends State<UltraBuyPage> {
                             child: Row(
                               children: [
                                 const _Fact(
-                                  asset: 'assets/player_entry/orb_clarity.png',
+                                  asset: OrbVariant.periwinkleViolet,
                                   label: '3 stages',
                                 ),
                                 const _Fact(
-                                  asset: 'assets/player_entry/orb_evening.png',
+                                  asset: OrbVariant.coralFlame,
                                   label: 'Listen',
                                 ),
                                 _Fact(
-                                  asset: 'assets/images/earn_orb_amber.jpg',
+                                  asset: OrbVariant.emeraldGold,
                                   label: widget.open ? 'Yours' : 'Keep it',
                                 ),
                               ],
@@ -501,9 +504,9 @@ class _OrbCluster extends StatelessWidget {
         children: [
           Positioned(
             right: 36,
-            child: _Orb('assets/player_entry/orb_clarity.png', size: 92),
+            child: _Orb(OrbVariant.violetLagoon, size: 92),
           ),
-          _Orb('assets/player_entry/orb_calm.png', size: 132),
+          _Orb(OrbVariant.midnightAmber, size: 132),
         ],
       ),
     );
@@ -512,7 +515,7 @@ class _OrbCluster extends StatelessWidget {
 
 class _Orb extends StatelessWidget {
   const _Orb(this.asset, {required this.size});
-  final String asset;
+  final OrbVariant asset;
   final double size;
 
   @override
@@ -530,13 +533,7 @@ class _Orb extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipOval(
-        child: Image.asset(
-          asset,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE4E2DC)),
-        ),
-      ),
+      child: ClipOval(child: UniqueOrb(variant: asset)),
     );
   }
 }
@@ -667,7 +664,7 @@ class _GlassPill extends StatelessWidget {
 
 class _Fact extends StatelessWidget {
   const _Fact({required this.asset, required this.label});
-  final String asset;
+  final OrbVariant asset;
   final String label;
 
   @override
@@ -751,7 +748,7 @@ class _OtherWord extends StatelessWidget {
 
   final String word;
   final String price;
-  final String asset;
+  final OrbVariant asset;
   final VoidCallback onTap;
 
   @override

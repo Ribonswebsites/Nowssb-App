@@ -16,6 +16,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../app_update.dart';
 import 'nowssb_logo.dart';
 import 'nwsb_icon.dart';
+import 'unique_orb.dart';
 
 const Color kUpdateCanvas = Color(0xFFF3F1EC);
 const Color _kInk = Color(0xFF1C1C1C);
@@ -1344,8 +1345,8 @@ class _PillSheenPainter extends CustomPainter {
 enum _StepState { pending, active, done, paused }
 
 class _SheetOrb extends StatelessWidget {
-  const _SheetOrb({required this.asset, required this.mark, required this.t, required this.phase});
-  final String asset;
+  const _SheetOrb({required this.variant, required this.mark, required this.t, required this.phase});
+  final OrbVariant variant;
   final String mark;
   final double t;
   final double phase;
@@ -1361,7 +1362,7 @@ class _SheetOrb extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            ClipOval(child: Image.asset(asset, width: 54, height: 54, fit: BoxFit.cover)),
+            ClipOval(child: SizedBox(width: 54, height: 54, child: UniqueOrb(variant: variant))),
             NwsbIcon(mark, size: 24, color: Colors.white),
           ],
         ),
@@ -1468,11 +1469,11 @@ class _DetailsSheet extends StatelessWidget {
                           builder: (context, _) => Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              _SheetOrb(asset: 'assets/player_entry/orb_calm.png', mark: NwsbMarks.sound, t: motion.value, phase: 0),
+                              _SheetOrb(variant: OrbVariant.roseRing, mark: NwsbMarks.sound, t: motion.value, phase: 0),
                               const SizedBox(width: 14),
-                              _SheetOrb(asset: 'assets/player_entry/orb_clarity.png', mark: NwsbMarks.word, t: motion.value, phase: 2.1),
+                              _SheetOrb(variant: OrbVariant.plumHorizon, mark: NwsbMarks.word, t: motion.value, phase: 2.1),
                               const SizedBox(width: 14),
-                              _SheetOrb(asset: 'assets/player_entry/orb_evening.png', mark: NwsbMarks.update, t: motion.value, phase: 4.2),
+                              _SheetOrb(variant: OrbVariant.seaGlass, mark: NwsbMarks.update, t: motion.value, phase: 4.2),
                             ],
                           ),
                         ),

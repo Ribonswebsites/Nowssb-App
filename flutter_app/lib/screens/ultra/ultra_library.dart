@@ -10,16 +10,23 @@ import '../../data/models.dart';
 import '../practice_player.dart';
 import '../word_detail.dart';
 import 'ultra_kit.dart';
+import '../../widgets/unique_orb.dart';
 import 'ultra_nav.dart';
 import '../../widgets/liquid_glass_orb.dart';
 
-const _orbs = [
-  'assets/player_entry/orb_evening.png',
-  'assets/player_entry/orb_calm.png',
-  'assets/player_entry/orb_clarity.png',
-  'assets/images/update_orb_lavender.png',
-  'assets/images/update_orb_coral.png',
-  'assets/images/earn_orb_amber.jpg',
+const _libVariants = [
+  OrbVariant.rubyPlum,
+  OrbVariant.sageMint,
+  OrbVariant.champagnePearl,
+  OrbVariant.bronzeJade,
+  OrbVariant.oceanRing,
+  OrbVariant.aquaBloom,
+  OrbVariant.cobaltSwirl,
+  OrbVariant.emberSwirl,
+  OrbVariant.jadeSwirl,
+  OrbVariant.lilacMist,
+  OrbVariant.apricotGlow,
+  OrbVariant.seaGlass,
 ];
 
 class UltraLibrary extends StatefulWidget {
@@ -198,7 +205,7 @@ class _UltraLibraryState extends State<UltraLibrary> {
                 for (var i = 0; i < shown.length; i++) ...[
                   _WordGlass(
                     word: shown[i],
-                    orb: _orbs[i % _orbs.length],
+                    variant: _libVariants[i % _libVariants.length],
                     onOpen: () => _push(WordDetail(word: shown[i])),
                     onPlay: () => _push(PracticePlayerScreen(
                       words: [shown[i]],
@@ -216,9 +223,8 @@ class _UltraLibraryState extends State<UltraLibrary> {
 }
 
 class _LibraryOrb extends StatelessWidget {
-  const _LibraryOrb(this.still, this.loop, this.size);
-  final String still;
-  final String loop;
+  const _LibraryOrb(this.variant, this.size);
+  final OrbVariant variant;
   final double size;
 
   @override
@@ -230,8 +236,7 @@ class _LibraryOrb extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(still, fit: BoxFit.cover),
-            OrbLoopVideo(asset: loop),
+            UniqueOrb(variant: variant),
           ],
         ),
       ),
@@ -242,13 +247,13 @@ class _LibraryOrb extends StatelessWidget {
 class _WordGlass extends StatelessWidget {
   const _WordGlass({
     required this.word,
-    required this.orb,
+    required this.variant,
     required this.onOpen,
     required this.onPlay,
   });
 
   final Word word;
-  final String orb;
+  final OrbVariant variant;
   final VoidCallback onOpen;
   final VoidCallback onPlay;
 
@@ -259,15 +264,10 @@ class _WordGlass extends StatelessWidget {
       child: Row(
         children: [
           ClipOval(
-            child: Image.asset(
-              orb,
+            child: SizedBox(
               width: 54,
               height: 54,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const ColoredBox(
-                color: Color(0xFFD8D0E8),
-                child: SizedBox(width: 54, height: 54),
-              ),
+              child: UniqueOrb(variant: variant),
             ),
           ),
           const SizedBox(width: 12),

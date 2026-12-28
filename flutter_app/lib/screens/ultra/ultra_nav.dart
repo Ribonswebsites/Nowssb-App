@@ -10,6 +10,7 @@ import 'package:nowssb/widgets/nwsb_icon.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../data/app_haptics.dart';
+import '../../widgets/unique_orb.dart';
 import 'ultra_kit.dart';
 
 class UltraNavBar extends StatelessWidget {
@@ -35,32 +36,12 @@ class UltraNavBar extends StatelessWidget {
         _ => Icons.circle_outlined,
       };
 
-  static (String still, String loop, String mark) look(String slot) => switch (slot) {
-        'practice' => (
-            'assets/player_entry/orb_clarity.png',
-            'assets/player_entry/orb_clarity_loop.mp4',
-            NwsbMarks.sound,
-          ),
-        'library' => (
-            'assets/player_entry/orb_evening.png',
-            'assets/player_entry/orb_evening_loop.mp4',
-            NwsbMarks.features,
-          ),
-        'store' => (
-            'assets/images/earn_orb_amber.jpg',
-            'assets/player_entry/orb_amber_core_loop.mp4',
-            NwsbMarks.bag,
-          ),
-        'profile' => (
-            'assets/player/sotto_listening_orb_still.jpg',
-            'assets/player/sotto_listening_orb_loop.mp4',
-            NwsbMarks.user,
-          ),
-        _ => (
-            'assets/player_entry/orb_calm.png',
-            'assets/player_entry/orb_calm_loop.mp4',
-            NwsbMarks.house,
-          ),
+  static String markFor(String slot) => switch (slot) {
+        'practice' => NwsbMarks.sound,
+        'library' => NwsbMarks.features,
+        'store' => NwsbMarks.bag,
+        'profile' => NwsbMarks.user,
+        _ => NwsbMarks.house,
       };
 
   @override
@@ -106,7 +87,7 @@ class UltraNavBar extends StatelessWidget {
                       },
                       child: Builder(builder: (context) {
                         final active = activeOf(slot);
-                        final look = UltraNavBar.look(slot);
+                        final look = (OrbSlots.dock(slot), UltraNavBar.markFor(slot));
                         return Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -134,14 +115,9 @@ class UltraNavBar extends StatelessWidget {
                                   child: Stack(
                                     fit: StackFit.expand,
                                     children: [
-                                      Image.asset(
-                                        look.$1,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE6E6EE)),
-                                      ),
-                                      OrbLoopVideo(asset: look.$2),
+                                      UniqueOrb(variant: look.$1),
                                       Center(
-                                        child: NwsbIcon(look.$3, size: 16, color: Colors.white, strokeWidth: 1.7),
+                                        child: NwsbIcon(look.$2, size: 16, color: Colors.white, strokeWidth: 1.7),
                                       ),
                                     ],
                                   ),

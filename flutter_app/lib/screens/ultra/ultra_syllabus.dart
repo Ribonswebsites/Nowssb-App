@@ -27,6 +27,7 @@ import '../practice.dart' show nwsbSlot;
 import '../practice_player.dart';
 import '../word_detail.dart';
 import 'ultra_kit.dart';
+import '../../widgets/unique_orb.dart';
 import 'ultra_nav.dart';
 import 'ultra_tabs.dart' show UltraLibrary;
 
@@ -136,25 +137,19 @@ TextStyle igText(double size, FontWeight weight,
 
 const _slots = ['morning', 'afternoon', 'evening', 'night'];
 
-(String, String) _orbFor(String slot) => switch (slot) {
-      'afternoon' => (
-          'assets/player_entry/orb_clarity.png',
-          'assets/player_entry/orb_clarity_loop.mp4',
-        ),
-      'evening' => (
-          'assets/player_entry/orb_evening.png',
-          'assets/player_entry/orb_evening_loop.mp4',
-        ),
-      'night' => (
-          'assets/images/earn_orb_amber.jpg',
-          'assets/player_entry/orb_amber_core_loop.mp4',
-        ),
-      _ => (
-          'assets/player_entry/orb_calm.png',
-          'assets/player_entry/orb_calm_loop.mp4',
-        ),
+OrbVariant _cardOrbFor(String slot) => switch (slot) {
+      'afternoon' => OrbVariant.bronzeJade,
+      'evening' => OrbVariant.seaGlass,
+      'night' => OrbVariant.mossRing,
+      _ => OrbVariant.lilacMist,
     };
 
+OrbVariant _orbFor(String slot) => switch (slot) {
+      'afternoon' => OrbVariant.rubyPlum,
+      'evening' => OrbVariant.apricotGlow,
+      'night' => OrbVariant.plumRing,
+      _ => OrbVariant.champagnePearl,
+    };
 const _slotTitle = {
   'morning': 'Morning Ritual',
   'afternoon': 'Afternoon Session',
@@ -436,8 +431,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                                               child: Stack(
                                                 fit: StackFit.expand,
                                                 children: [
-                                                  Image.asset(_orbFor(s).$1, fit: BoxFit.cover),
-                                                  OrbLoopVideo(asset: _orbFor(s).$2),
+                                                  UniqueOrb(variant: _orbFor(s)),
                                                 ],
                                               ),
                                             ),
@@ -470,8 +464,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                   about: _slotAbout[focus]!,
                   words: focusWords,
                   done: PracticeProgress.instance.completedTodayFor(focusWords),
-                  orb: _orbFor(focus).$1,
-                  loop: _orbFor(focus).$2,
+                  variant: _cardOrbFor(focus),
                   onOpen: () => _openSession(focus),
                   onMore: _openLibrary,
                 ),
@@ -571,8 +564,7 @@ class _CourseCard extends StatelessWidget {
     required this.about,
     required this.words,
     required this.done,
-    required this.orb,
-    required this.loop,
+    required this.variant,
     required this.onOpen,
     required this.onMore,
   });
@@ -580,8 +572,7 @@ class _CourseCard extends StatelessWidget {
   final String about;
   final List<Word> words;
   final int done;
-  final String orb;
-  final String loop;
+  final OrbVariant variant;
   final VoidCallback onOpen;
   final VoidCallback onMore;
 
@@ -683,8 +674,7 @@ class _CourseCard extends StatelessWidget {
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  Image.asset(orb, fit: BoxFit.cover),
-                                  OrbLoopVideo(asset: loop),
+                                  UniqueOrb(variant: variant),
                                 ],
                               ),
                             ),
@@ -1239,7 +1229,7 @@ class _TimelineSlot extends StatelessWidget {
                               width: 34,
                               height: 34,
                               child: ClipOval(
-                                child: Image.asset(_orbFor(slot).$1, fit: BoxFit.cover),
+                                child: UniqueOrb(variant: _orbFor(slot), moving: false),
                               ),
                             ),
                         ],

@@ -23,6 +23,7 @@ import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_origin.dart';
 import '../../shell/nav_shell.dart';
+import '../../widgets/unique_orb.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
 import '../notifications_sheet.dart';
@@ -304,7 +305,7 @@ class _UltraHomeState extends State<UltraHome> {
                         return SizedBox(
                           width: 300,
                           child: _OrbGlassCard(
-                            orbIndex: i + 1,
+                            orbIndex: i + 4,
                             title: e.word,
                             subtitle: [
                               if (origin.country.isNotEmpty) origin.country,
@@ -343,7 +344,7 @@ class _UltraHomeState extends State<UltraHome> {
                           width: 280,
                           child: _OrbGlassCard(
                             key: ValueKey('ultra-collection-$label'),
-                            orbIndex: i,
+                          orbIndex: i + 8,
                             title: label,
                             subtitle: sub,
                             actionLabel: 'Open',
@@ -376,7 +377,7 @@ class _UltraHomeState extends State<UltraHome> {
                         child: _ShelfCard(
                           entry: shelf[i],
                           art: shelfPics[i],
-                          orbIndex: i,
+                          orbIndex: i + 2,
                           onOpen: () => _openStoreWord(shelf[i], shelfPics[i]),
                           onCart: () => _push(const CartPage()),
                         ),
@@ -504,8 +505,7 @@ class _MiniMeditation extends StatelessWidget {
       children: [
         _FocusOrb(
           label: 'Store',
-          asset: 'assets/player_entry/orb_calm.png',
-          loop: 'assets/player_entry/orb_calm_loop.mp4',
+          variant: OrbSlots.homeStore,
           mark: NwsbMarks.bag,
           plant: kGrovePlants[1],
           onTap: onStore,
@@ -513,8 +513,7 @@ class _MiniMeditation extends StatelessWidget {
         ),
         _FocusOrb(
           label: 'Request',
-          asset: 'assets/player_entry/orb_clarity.png',
-          loop: 'assets/player_entry/orb_clarity_loop.mp4',
+          variant: OrbSlots.homeRequest,
           mark: NwsbMarks.word,
           plant: kGrovePlants[2],
           onTap: onRequest,
@@ -522,8 +521,7 @@ class _MiniMeditation extends StatelessWidget {
         ),
         _FocusOrb(
           label: 'Earn',
-          asset: 'assets/player_entry/orb_evening.png',
-          loop: 'assets/player_entry/orb_evening_loop.mp4',
+          variant: OrbSlots.homeEarn,
           mark: NwsbMarks.piggy,
           plant: kGrovePlants[3],
           onTap: onEarn,
@@ -593,8 +591,7 @@ class _MiniMeditation extends StatelessWidget {
 class _FocusOrb extends StatelessWidget {
   const _FocusOrb({
     required this.label,
-    required this.asset,
-    required this.loop,
+    required this.variant,
     required this.mark,
     required this.plant,
     required this.onTap,
@@ -602,8 +599,7 @@ class _FocusOrb extends StatelessWidget {
   });
 
   final String label;
-  final String asset;
-  final String loop;
+  final OrbVariant variant;
   final String mark;
   final String plant;
   final VoidCallback onTap;
@@ -636,12 +632,7 @@ class _FocusOrb extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    asset,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE8E8EE)),
-                  ),
-                  OrbLoopVideo(asset: loop),
+                  UniqueOrb(variant: variant),
                   Center(
                     child: NwsbIcon(mark, size: 26, color: Colors.white, strokeWidth: 1.7),
                   ),
@@ -674,15 +665,8 @@ class _BannerCard extends StatelessWidget {
   final VoidCallback onAction;
   final VoidCallback onTap;
 
-  static const _orbs = [
-    ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
-    ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
-    ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final (asset, loop) = _orbs[orbIndex.abs() % _orbs.length];
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
@@ -692,11 +676,7 @@ class _BannerCard extends StatelessWidget {
           children: [
             Transform.scale(
               scale: 1.7,
-              child: Image.asset(asset, fit: BoxFit.cover),
-            ),
-            Transform.scale(
-              scale: 1.7,
-              child: OrbLoopVideo(asset: loop),
+              child: UniqueOrb(variant: OrbSlots.homeCard(orbIndex + 3)),
             ),
             const DecoratedBox(
               decoration: BoxDecoration(
@@ -756,16 +736,9 @@ class _OrbGlassCard extends StatelessWidget {
   final VoidCallback onAction;
   final VoidCallback onTap;
 
-  static const _orbs = [
-    ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
-    ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
-    ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final grove = Settings.instance.topPicksSkin;
-    final (asset, loop) = _orbs[orbIndex.abs() % _orbs.length];
     final titleColor = grove ? kGroveCream : const Color(0xFF17171C);
     final subColor = grove ? const Color(0xCCEBE5B9) : const Color(0xFF6A6A74);
     return ClipRRect(
@@ -805,8 +778,7 @@ class _OrbGlassCard extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(asset, fit: BoxFit.cover),
-                        OrbLoopVideo(asset: loop),
+                        UniqueOrb(variant: OrbSlots.homeCard(orbIndex)),
                       ],
                     ),
                   ),
@@ -902,15 +874,8 @@ class _MilkyPlayer extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/player/sotto_listening_orb_still.jpg',
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Image.asset(
-                        'assets/images/player_home_orb.png',
-                        fit: BoxFit.cover,
-                      ),
-                    ),
+                  child: const ClipOval(
+                    child: UniqueOrb(variant: OrbSlots.morning),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -987,11 +952,7 @@ class _DailyCard extends StatelessWidget {
               children: [
                 Transform.scale(
                   scale: 1.7,
-                  child: Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
-                ),
-                Transform.scale(
-                  scale: 1.7,
-                  child: OrbLoopVideo(asset: 'assets/player_entry/orb_clarity_loop.mp4'),
+                  child: const UniqueOrb(variant: OrbVariant.plumRing),
                 ),
                 const DecoratedBox(
                   decoration: BoxDecoration(
@@ -1097,8 +1058,7 @@ class _RoutineCard extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
-                          const OrbLoopVideo(asset: 'assets/player_entry/orb_clarity_loop.mp4'),
+                          const UniqueOrb(variant: OrbVariant.roseRing),
                         ],
                       ),
                     ),

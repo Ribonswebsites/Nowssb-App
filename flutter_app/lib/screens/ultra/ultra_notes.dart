@@ -14,6 +14,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/nowssb_notes.dart';
 import '../../theme/grove.dart';
+import '../../widgets/unique_orb.dart';
 import 'ultra_nav.dart';
 
 // ── Typography & Palette ────────────────────────────────────────────────────
@@ -1220,12 +1221,6 @@ class UltraNotesSectionCard extends StatefulWidget {
 }
 
 class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
-  static const _orbs = [
-    ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
-    ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
-    ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
-    ('assets/images/earn_orb_amber.jpg', 'assets/player_entry/orb_amber_core_loop.mp4'),
-  ];
   static const _tints = [
     Color(0xFFE7A08A),
     Color(0xFF2E9A90),
@@ -1263,8 +1258,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
               child: _NoteOrbCard(
                 title: 'My Notes',
                 subtitle: 'Tap to write the first one.',
-                orb: _orbs.first.$1,
-                loop: _orbs.first.$2,
+                variant: OrbSlots.notes.first,
                 tint: tints.first,
                 plant: groveOn ? kGrovePlants[0] : null,
                 onTap: widget.onOpenPage,
@@ -1294,8 +1288,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                 subtitle: note.checklist.isNotEmpty
                     ? note.checklist.first.text
                     : note.body,
-                orb: _orbs[i % _orbs.length].$1,
-                loop: _orbs[i % _orbs.length].$2,
+                variant: OrbSlots.notes[i % OrbSlots.notes.length],
                 tint: tints[i % tints.length],
                 plant: groveOn ? kGrovePlants[i % kGrovePlants.length] : null,
                 onTap: () => _openFace(note),
@@ -1313,8 +1306,7 @@ class _NoteOrbCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    required this.orb,
-    required this.loop,
+    required this.variant,
     required this.tint,
     this.plant,
     required this.onTap,
@@ -1322,8 +1314,7 @@ class _NoteOrbCard extends StatelessWidget {
 
   final String title;
   final String subtitle;
-  final String orb;
-  final String loop;
+  final OrbVariant variant;
   final Color tint;
   final String? plant;
   final VoidCallback onTap;
@@ -1426,12 +1417,7 @@ class _NoteOrbCard extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        orb,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => ColoredBox(color: tint),
-                      ),
-                      OrbLoopVideo(asset: loop),
+                      UniqueOrb(variant: variant),
                     ],
                   ),
                 ),
