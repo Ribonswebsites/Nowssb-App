@@ -195,7 +195,7 @@ void main() {
     expect(find.byKey(const ValueKey('player-home-pct')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-home-orb')), findsOneWidget);
     // Dec 28: one screen — four prism orbs, no options deck below.
-    for (final k in ['how', 'stage', 'library', 'meaning']) {
+    for (final k in ['practice', 'stage', 'library', 'meaning']) {
       expect(find.byKey(ValueKey('player-home-orb-$k')), findsOneWidget);
     }
     expect(find.byKey(const ValueKey('player-home-settings')), findsOneWidget);

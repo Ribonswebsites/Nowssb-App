@@ -1941,6 +1941,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                         bottomInset: 0,
                         onOpenPlayer: () => _selectSuiteTab(0),
                         onOpenLive: () => _selectSuiteTab(2),
+                        onOpenPractice: () => unawaited(_handlePracticeTap()),
                         onOpenSettings: () => _selectSuiteTab(3),
                         currentWord: _word,
                         playing: _playing,

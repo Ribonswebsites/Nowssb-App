@@ -44,6 +44,7 @@ import '../store/request_words.dart';
 import '../store/word_atelier.dart';
 import 'sotto_kit.dart';
 import '../player_dycp_kit.dart' show PrismLoopVideo;
+import '../practice_overlay.dart' show PracticeLabSheet;
 import '../player_dycp_sheets.dart';
 import 'sotto_live_practice.dart';
 
@@ -52,6 +53,7 @@ class SottoHome extends StatefulWidget {
     super.key,
     this.onOpenPlayer,
     this.onOpenLive,
+    this.onOpenPractice,
     this.onOpenSettings,
     this.bottomInset = 0,
     this.currentWord,
@@ -85,6 +87,9 @@ class SottoHome extends StatefulWidget {
 
   final VoidCallback? onOpenPlayer;
   final VoidCallback? onOpenLive;
+
+  /// Opens the full Practice sheet (listen, record your voice, score).
+  final VoidCallback? onOpenPractice;
   final VoidCallback? onOpenSettings;
   final double bottomInset;
 
@@ -231,6 +236,44 @@ class _SottoHomeState extends State<SottoHome>
         },
       ),
     );
+  }
+
+  /// Top-left orb: the real Practice flow (reference audio, microphone
+  /// recording, voice score, Replay / Try again).
+  void _openPractice() {
+    AppHaptics.selection();
+    if (widget.onOpenPractice != null) {
+      widget.onOpenPractice!();
+      return;
+    }
+    final word = _resolvedWord();
+    if (word == null) {
+      _openLive();
+      return;
+    }
+    unawaited(showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Practice',
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 120),
+      pageBuilder: (ctx, _, __) => PracticeLabSheet(
+        word: word,
+        video: '',
+        onSpeak: () async {},
+        onClose: () => Navigator.of(ctx).pop(),
+      ),
+    ));
+  }
+
+  /// Replay: starts the word (or its stage) again from the beginning.
+  void _replayWord() {
+    AppHaptics.selection();
+    if (widget.onRestart != null) {
+      widget.onRestart!();
+      return;
+    }
+    _togglePlay();
   }
 
   void _openSettings() {
@@ -804,37 +847,93 @@ class _SottoHomeState extends State<SottoHome>
                                         ),
                                           Align(
                                             alignment: Alignment.centerRight,
-                                            child: Semantics(
-                                              button: true,
-                                              label: 'Player settings',
-                                              child: GestureDetector(
-                                                key: const ValueKey('player-home-settings'),
-                                                onTap: () {
-                                                  AppHaptics.selection();
-                                                  widget.onOpenSettings?.call();
-                                                },
-                                                child: Container(
-                                                  width: 42,
-                                                  height: 42,
-                                                  decoration: const BoxDecoration(
-                                                    color: Color(0xFFFFFFFF),
-                                                    shape: BoxShape.circle,
-                                                  ),
-                                                  alignment: Alignment.center,
-                                                  child: const Icon(
-                                                    Icons.settings_outlined,
-                                                    size: 20,
-                                                    color: Color(0xFF0A0A0C),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                // Info / How it works, moved up
+                                                // from the top-left orb (Ribon,
+                                                // Dec 28) and placed right
+                                                // before Settings.
+                                                Semantics(
+                                                  button: true,
+                                                  label: 'How it works',
+                                                  child: GestureDetector(
+                                                    key: const ValueKey(
+                                                      'player-home-info',
+                                                    ),
+                                                    behavior:
+                                                        HitTestBehavior.opaque,
+                                                    onTap: () {
+                                                      AppHaptics.selection();
+                                                      widget.onOpenPlayer
+                                                          ?.call();
+                                                    },
+                                                    child: Container(
+                                                      width: 42,
+                                                      height: 42,
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        color: Color(
+                                                          0xFFFFFFFF,
+                                                        ),
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                      alignment:
+                                                          Alignment.center,
+                                                      child: const Icon(
+                                                        Icons
+                                                            .info_outline_rounded,
+                                                        size: 21,
+                                                        color: Color(
+                                                          0xFF0A0A0C,
+                                                        ),
+                                                      ),
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
+                                                const SizedBox(width: 10),
+                                                Semantics(
+                                                  button: true,
+                                                  label: 'Player settings',
+                                                  child: GestureDetector(
+                                                    key: const ValueKey(
+                                                      'player-home-settings',
+                                                    ),
+                                                    onTap: () {
+                                                      AppHaptics.selection();
+                                                      widget.onOpenSettings
+                                                          ?.call();
+                                                    },
+                                                    child: Container(
+                                                      width: 42,
+                                                      height: 42,
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        color: Color(
+                                                          0xFFFFFFFF,
+                                                        ),
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                      alignment:
+                                                          Alignment.center,
+                                                      child: const Icon(
+                                                        Icons.settings_outlined,
+                                                        size: 20,
+                                                        color: Color(
+                                                          0xFF0A0A0C,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                       ],
                                     ),
                                   ),
 
-                                  SizedBox(height: isCompact ? 34 : 52),
+                                  SizedBox(height: isCompact ? 18 : 30),
 
                                   // Dot-matrix percentage readout (e.g. 78%)
                                   GestureDetector(
@@ -869,8 +968,15 @@ class _SottoHomeState extends State<SottoHome>
 
                                   const Spacer(flex: 2),
 
-                                  // Central precision radial dial + frosted wedge + iridescent orb
+                                  // Central precision radial dial + frosted wedge + iridescent orb,
+                                  // with a one-tap Replay beside it.
                                   SizedBox(
+                                    width: double.infinity,
+                                    height: dialSize,
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        SizedBox(
                                     width: dialSize,
                                     height: dialSize,
                                     child: AnimatedBuilder(
@@ -957,6 +1063,19 @@ class _SottoHomeState extends State<SottoHome>
                                         ),
                                       ),
                                     ),
+                                        ),
+                                        Positioned(
+                                          right: 0,
+                                          child: _ReplayButton(
+                                            key: const ValueKey(
+                                              'player-home-replay',
+                                            ),
+                                            compact: isCompact,
+                                            onTap: _replayWord,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
 
                                   const Spacer(flex: 2),
@@ -1026,25 +1145,24 @@ class _SottoHomeState extends State<SottoHome>
                                           ),
                                         ),
 
-                                        // Upper-left: How it works (Listening & Practising)
+                                        // Upper-left: Practice (record your
+                                        // voice and get a score). How it works
+                                        // moved to the top bar Info button.
                                         Positioned(
                                           left: 16,
                                           top: 4,
                                           child: _PlayOrbActionButton(
                                             key: const ValueKey(
-                                              'player-home-orb-how',
+                                              'player-home-orb-practice',
                                             ),
                                             size: bigCircle,
-                                            semanticLabel: 'How it works',
-                                            onTap: () {
-                                              AppHaptics.selection();
-                                              widget.onOpenPlayer?.call();
-                                            },
+                                            semanticLabel: 'Practice',
+                                            onTap: _openPractice,
                                             variant: OrbVariant.lavenderBlue,
                                             child: Icon(
-                                              Icons.headphones_outlined,
+                                              Icons.mic_none_rounded,
                                               color: Colors.white,
-                                              size: bigCircle * 0.42,
+                                              size: bigCircle * 0.44,
                                             ),
                                           ),
                                         ),
@@ -1129,17 +1247,12 @@ class _SottoHomeState extends State<SottoHome>
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(
-                                          '$wordName // Stage $_activeStage · ${_bedName()}',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            color: Color(0xFF74747C),
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w400,
-                                            letterSpacing: 0.15,
-                                          ),
+                                        _PlayerWordBlock(
+                                          word: word,
+                                          wordName: wordName,
+                                          stage: _activeStage,
+                                          bed: _bedName(),
+                                          compact: isCompact,
                                         ),
                                         const SizedBox(height: 5),
                                         GestureDetector(
@@ -1203,6 +1316,195 @@ class _SottoHomeState extends State<SottoHome>
 // ═══════════════════════════════════════════════════════════════════════════
 // CUSTOM PAINTERS — DOT-FOR-DOT MATCH TO DgK6VV4jS1l SLIDE 2 / 3 / 4 / 5
 // ═══════════════════════════════════════════════════════════════════════════
+
+
+/// One-tap Replay beside the centre play orb.
+class _ReplayButton extends StatelessWidget {
+  const _ReplayButton({
+    super.key,
+    required this.onTap,
+    required this.compact,
+  });
+
+  final VoidCallback onTap;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = compact ? 46.0 : 52.0;
+    return Semantics(
+      button: true,
+      label: 'Replay word',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: d,
+              height: d,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0x66141418),
+                border: Border.all(color: const Color(0xB3FFFFFF), width: 1),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x55FF9B52),
+                    blurRadius: 16,
+                    spreadRadius: 0.5,
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.replay_rounded,
+                color: Colors.white,
+                size: compact ? 22 : 25,
+              ),
+            ),
+            const SizedBox(height: 5),
+            const Text(
+              'Replay',
+              style: TextStyle(
+                color: Color(0xFFF2F2F7),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Big English word, Devanagari + syllable guide, and the Stage badge.
+class _PlayerWordBlock extends StatelessWidget {
+  const _PlayerWordBlock({
+    required this.word,
+    required this.wordName,
+    required this.stage,
+    required this.bed,
+    required this.compact,
+  });
+
+  final Word? word;
+  final String wordName;
+  final int stage;
+  final String bed;
+  final bool compact;
+
+  String get _syllables {
+    final w = word;
+    if (w == null) return '';
+    final parts = w.syllables.where((p) => p.trim().isNotEmpty).toList();
+    if (parts.isNotEmpty) return parts.join(' · ');
+    return w.phonetic.trim();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final deva = word == null ? null : wordDevanagari(word!);
+    final syllables = _syllables;
+    final english = wordName.trim().toUpperCase();
+    return Column(
+      key: const ValueKey('player-home-word-block'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            english,
+            key: const ValueKey('player-home-word'),
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: compact ? 30 : 36,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+              height: 1.05,
+            ),
+          ),
+        ),
+        if ((deva != null && deva.isNotEmpty) || syllables.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (deva != null && deva.isNotEmpty)
+                  Text(
+                    deva,
+                    key: const ValueKey('player-home-deva'),
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: const Color(0xFFF4F4F6),
+                      fontSize: compact ? 20 : 23,
+                      fontWeight: FontWeight.w600,
+                      height: 1.15,
+                      fontFamilyFallback: const [
+                        'Noto Sans Devanagari',
+                        'NotoSansDevanagari',
+                      ],
+                    ),
+                  ),
+                if (deva != null && deva.isNotEmpty && syllables.isNotEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      '·',
+                      style: TextStyle(
+                        color: Color(0x99FFFFFF),
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                if (syllables.isNotEmpty)
+                  Text(
+                    syllables,
+                    key: const ValueKey('player-home-syllables'),
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: const Color(0xFFE6C7A8),
+                      fontSize: compact ? 16 : 18,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 8),
+        Container(
+          key: const ValueKey('player-home-stage'),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0x33FFFFFF),
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: const Color(0x55FFFFFF)),
+          ),
+          child: Text(
+            'Stage $stage · $bed',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class _DownTrianglePainter extends CustomPainter {
   @override

@@ -1485,6 +1485,14 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   }
 }
 
+
+/// Syllable guide (e.g. "aa · nan · da") from the word's own data.
+String _practiceSyllables(Word word) {
+  final parts = word.syllables.where((p) => p.trim().isNotEmpty).toList();
+  if (parts.isNotEmpty) return parts.join(' · ');
+  return word.phonetic.trim();
+}
+
 class _WordBreakTab extends StatelessWidget {
   const _WordBreakTab({super.key, required this.word, this.result, this.stages, this.karaoke, this.stage, this.playerLook = false});
 
@@ -1569,6 +1577,21 @@ class _WordBreakTab extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ],
+                  if (_practiceSyllables(word).isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      _practiceSyllables(word),
+                      key: const ValueKey('practice-card-syllables'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFFE6C7A8),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
                   ],
                 ],
               ),

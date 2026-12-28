@@ -8,6 +8,7 @@
 /// glass lens and a ticked dial over a dark dome.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -1005,31 +1006,63 @@ class _PrismLoopVideoState extends State<PrismLoopVideo> with WidgetsBindingObse
   }
 
   Future<void> _init() async {
-    VideoPlayerController? c;
-    try {
-      c = VideoPlayerController.asset(
-        widget.asset,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-      if (!_reduce) await c.play();
-      if (!mounted) {
-        await c.dispose();
-        return;
-      }
-      setState(() => _c = c);
-    } catch (_) {
+    // Android can refuse a decoder for a moment while other clips release
+    // theirs, so a failed open is retried once before the still stays.
+    for (var attempt = 0; attempt < 2; attempt++) {
+      VideoPlayerController? c;
       try {
-        await c?.dispose();
-      } catch (_) {}
+        c = VideoPlayerController.asset(
+          widget.asset,
+          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+        );
+        await c.initialize();
+        // Muted and mixed, so Android audio focus never blocks autoplay.
+        await c.setVolume(0);
+        await c.setLooping(true);
+        if (!_reduce) await c.play();
+        if (!mounted) {
+          await c.dispose();
+          return;
+        }
+        final ready = c;
+        ready.addListener(_onTick);
+        setState(() => _c = ready);
+        return;
+      } catch (_) {
+        try {
+          await c?.dispose();
+        } catch (_) {}
+        if (attempt == 0) {
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+          if (!mounted) return;
+        }
+      }
+    }
+  }
+
+  bool _shown = false;
+
+  void _onTick() {
+    final c = _c;
+    if (!mounted || c == null) return;
+    // Swap the video in over the poster as soon as it is initialized, and
+    // restart it if the platform paused it (not in reduced motion).
+    if (!_shown && c.value.isInitialized) {
+      _shown = true;
+      setState(() {});
+    }
+    if (!_reduce &&
+        c.value.isInitialized &&
+        !c.value.isPlaying &&
+        !c.value.isBuffering) {
+      c.play();
     }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _c?.removeListener(_onTick);
     _c?.dispose();
     super.dispose();
   }

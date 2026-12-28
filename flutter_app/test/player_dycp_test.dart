@@ -194,13 +194,13 @@ void main() {
       expect(find.text('NOW PLAYING'), findsNothing);
       expect(find.text('EXPLORE NOWSSB'), findsNothing);
       expect(find.byKey(const ValueKey('player-suite-dock')), findsNothing);
-      for (final k in ['how', 'stage', 'library', 'meaning']) {
+      for (final k in ['practice', 'stage', 'library', 'meaning']) {
         expect(find.byKey(ValueKey('player-home-orb-$k')), findsOneWidget);
       }
       expect(find.byKey(const ValueKey('player-home-hero-video')), findsOneWidget);
       await _shot(tester, spec.$3);
       await tester.tap(find.byKey(const ValueKey('player-home-settings')));
-      await tester.tap(find.byKey(const ValueKey('player-home-orb-how')));
+      await tester.tap(find.byKey(const ValueKey('player-home-info')));
       await tester.tap(find.byKey(const ValueKey('player-home-orb-library')));
       await tester.pump();
       expect([settings, how, queue], [1, 1, 1]);
@@ -371,7 +371,7 @@ void main() {
     await _frames(tester, 8);
     expect(find.byKey(const ValueKey('player-suite-dock')), findsNothing);
     expect(find.byKey(const ValueKey('player-home-title')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('player-home-orb-how')));
+    await tester.tap(find.byKey(const ValueKey('player-home-info')));
     await _frames(tester, 10);
     expect(find.byKey(const ValueKey('hero-ear')), findsOneWidget);
     expect(tester.takeException(), isNull);
