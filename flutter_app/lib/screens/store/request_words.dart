@@ -1,7 +1,7 @@
-/// Request Words — rebuilt in the DhK882ltxsf Store reel look used by the
-/// Meaning Store and Word Store (soft pastel header with "< NowssB", search
-/// and bag, bold two-line title, floating liquid-glass orb with no white
-/// box, pastel cards and count pills).
+/// Request Words — styled in the DYCp1ScDMvB dark dot-matrix glass look used
+/// by the Player sub-views (near-black canvas with a faint dot grid and blue
+/// edge glow, "← Request Words ○" header, light + bold two-line title, dark
+/// rounded tiles, blue-rimmed glass card and the glowing blue pill button).
 ///
 /// Requests are prepaid orders: the person picks Word or Meaning, types the
 /// word, sees the prepaid price and pays through the real NowssB checkout
@@ -16,17 +16,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
-import '../../data/cart_bag.dart';
 import '../../data/firebase.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_requests.dart';
 import '../../features/economy/economy_api.dart';
 import '../../features/economy/play_billing.dart';
-import '../../widgets/liquid_glass_orb.dart';
-import '../../widgets/top_picks_3d_pages.dart' show TopPicks3dPalette;
+import '../player_dycp_kit.dart';
 import '../nwsb_sign_in_sheet.dart';
 import '../poster/poster_kit.dart' show inr;
-import '../ultra/ultra_bag.dart';
 
 void openRequestWords(BuildContext context) {
   Navigator.of(context).push(
@@ -49,9 +46,6 @@ class RequestWordsScreen extends StatefulWidget {
   @override
   State<RequestWordsScreen> createState() => _RequestWordsScreenState();
 }
-
-const _ink = TopPicks3dPalette.ink;
-const _muted = Color(0xFF6F7480);
 
 class _RequestWordsScreenState extends State<RequestWordsScreen> {
   final _word = TextEditingController();
@@ -161,28 +155,18 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
     }
   }
 
-  void _openCart() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const UltraCartPage()),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: const ValueKey('request-words-page'),
-      backgroundColor: Colors.white,
-      body: ListenableBuilder(
-        listenable: Listenable.merge([
-          WordRequestStore.instance,
-          StorePrices.instance,
-          CartBag.instance,
-        ]),
-        builder: (context, _) {
-          return LayoutBuilder(builder: (context, c) {
-            final w = c.maxWidth;
-            final heroHeight = (w * 0.84).clamp(290.0, 360.0);
-            final orbSize = (w * 0.56).clamp(185.0, 240.0);
+      backgroundColor: kDycpBg,
+      body: DycpBackdrop(
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            WordRequestStore.instance,
+            StorePrices.instance,
+          ]),
+          builder: (context, _) {
             final all = WordRequestStore.instance.items;
             final q = _query.trim().toLowerCase();
             final recent = [
@@ -194,364 +178,289 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
             ].take(8).toList();
             final wordCount = all.where((r) => r.kind != 'meaning').length;
             final meaningCount = all.where((r) => r.kind == 'meaning').length;
-            return CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _hero(context, w, heroHeight, orbSize),
-                      Transform.translate(
-                        offset: const Offset(0, -11),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _typePill('word', 'Word', wordCount),
-                              const SizedBox(width: 28),
-                              _typePill('meaning', 'Meaning', meaningCount),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 40),
-                  sliver: SliverList.list(children: [
-                    _formCard(),
-                    const SizedBox(height: 16),
-                    _checkoutCard(),
-                    const SizedBox(height: 26),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 6),
-                      child: Text(
-                        'Your recent requests',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
-                          color: _ink,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    if (recent.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: Text(
-                          q.isEmpty
-                              ? 'No requests yet. Your prepaid requests show up here.'
-                              : 'No requests match "$_query".',
-                          style: const TextStyle(color: _muted, fontSize: 14),
-                        ),
-                      )
-                    else
-                      for (var i = 0; i < recent.length; i++) ...[
-                        _recentRow(recent[i], i),
-                        const SizedBox(height: 12),
-                      ],
-                  ]),
-                ),
-              ],
-            );
-          });
-        },
-      ),
-    );
-  }
-
-  Widget _hero(
-      BuildContext context, double w, double heroHeight, double orbSize) {
-    final canPop = Navigator.of(context).canPop();
-    final cartCount = CartBag.instance.cartCount;
-    return Container(
-      key: const ValueKey('request-words-hero'),
-      height: heroHeight,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: kLiquidGlassOrbs[0].card,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(36),
-          bottomRight: Radius.circular(36),
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              top: _searchOpen ? 82 : 46,
-              right: (w * 0.05).clamp(12.0, 38.0),
-              child: LiquidGlassOrb(
-                key: const ValueKey('request-words-hero-orb'),
-                look: kLiquidGlassOrbs[0],
-                size: orbSize,
-              ),
-            ),
-            Positioned(
-              top: 8,
-              left: 16,
-              right: 18,
-              child: Row(
-                children: [
-                  if (canPop)
-                    IconButton(
-                      key: const ValueKey('request-words-back'),
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const Icon(Icons.chevron_left_rounded,
-                          color: _ink, size: 26),
-                      padding: EdgeInsets.zero,
-                      constraints:
-                          const BoxConstraints(minWidth: 32, minHeight: 36),
-                    ),
-                  const Text(
-                    'NowssB',
-                    key: ValueKey('request-words-brand'),
-                    style: TextStyle(
-                      color: _ink,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    key: const ValueKey('request-words-search'),
-                    tooltip: 'Search your requests',
-                    onPressed: () => setState(() {
-                      _searchOpen = !_searchOpen;
-                      if (!_searchOpen) {
-                        _search.clear();
-                        _query = '';
-                      }
-                    }),
-                    icon: Icon(
-                      _searchOpen ? Icons.close_rounded : Icons.search_rounded,
-                      color: _ink,
-                      size: 23,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      key: const ValueKey('request-words-bag'),
-                      onTap: _openCart,
-                      customBorder: const CircleBorder(),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.55),
-                              shape: BoxShape.circle,
-                            ),
-                            alignment: Alignment.center,
-                            child: const Icon(Icons.shopping_bag_outlined,
-                                color: _ink, size: 20),
-                          ),
-                          if (cartCount > 0)
-                            Positioned(
-                              right: -2,
-                              top: -2,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 5, vertical: 1.5),
-                                decoration: BoxDecoration(
-                                  color: _ink,
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Text(
-                                  '$cartCount',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700),
-                                ),
+            final canPop = Navigator.of(context).canPop();
+            return SafeArea(
+              child: CustomScrollView(
+                physics: const BouncingScrollPhysics(),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+                    sliver: SliverList.list(children: [
+                      DycpHeader(
+                        title: 'Request Words',
+                        backKey: const ValueKey('request-words-back'),
+                        onBack: canPop
+                            ? () => Navigator.of(context).maybePop()
+                            : null,
+                        trailing: Semantics(
+                          button: true,
+                          label: 'Search your requests',
+                          child: GestureDetector(
+                            key: const ValueKey('request-words-search'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => setState(() {
+                              _searchOpen = !_searchOpen;
+                              if (!_searchOpen) {
+                                _search.clear();
+                                _query = '';
+                              }
+                            }),
+                            child: SizedBox(
+                              width: 44,
+                              height: 44,
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: _searchOpen
+                                    ? const Icon(Icons.close_rounded,
+                                        size: 21, color: kDycpInk)
+                                    : Container(
+                                        width: 19,
+                                        height: 19,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                              color: kDycpInk, width: 1.6),
+                                        ),
+                                      ),
                               ),
                             ),
-                        ],
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 18),
+                      const DycpHeroTitle(
+                        key: ValueKey('request-words-title'),
+                        light: 'Request a',
+                        bold: 'word or meaning',
+                      ),
+                      const SizedBox(height: 6),
+                      DycpGoalVisual(
+                        key: const ValueKey('request-words-hero-visual'),
+                        height: 168,
+                        lens: DycpLens(
+                          size: 86,
+                          child: Icon(
+                            _kind == 'meaning'
+                                ? Icons.menu_book_rounded
+                                : Icons.edit_note_rounded,
+                            color: kDycpInk,
+                            size: 30,
+                          ),
+                        ),
+                      ),
+                      if (_searchOpen) ...[
+                        const SizedBox(height: 8),
+                        _searchField(),
+                      ],
+                      const SizedBox(height: 18),
+                      // Request type: two dark tiles, the chosen one lit blue.
+                      Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(34),
+                          color: const Color(0xB31A1A1C),
+                          border: Border.all(color: const Color(0x0FFFFFFF)),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                                child: _typePill('word', 'Word', wordCount)),
+                            const SizedBox(width: 6),
+                            Expanded(
+                                child: _typePill(
+                                    'meaning', 'Meaning', meaningCount)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _formCard(),
+                      const SizedBox(height: 16),
+                      _checkoutCard(),
+                      const SizedBox(height: 28),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Text(
+                          'Your recent requests',
+                          style: dycpText(20,
+                              weight: FontWeight.w600, letterSpacing: -0.3),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      if (recent.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4),
+                          child: Text(
+                            q.isEmpty
+                                ? 'No requests yet. Your prepaid requests show up here.'
+                                : 'No requests match "$_query".',
+                            style: dycpText(14, color: kDycpMuted),
+                          ),
+                        )
+                      else
+                        for (var i = 0; i < recent.length; i++) ...[
+                          _recentRow(recent[i], i),
+                          const SizedBox(height: 10),
+                        ],
+                    ]),
                   ),
                 ],
               ),
-            ),
-            if (_searchOpen)
-              Positioned(
-                top: 56,
-                left: 22,
-                right: 22,
-                child: Container(
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  alignment: Alignment.center,
-                  child: TextField(
-                    key: const ValueKey('request-words-search-field'),
-                    controller: _search,
-                    onChanged: (v) => setState(() => _query = v),
-                    style: const TextStyle(
-                        color: _ink, fontSize: 14, fontWeight: FontWeight.w500),
-                    cursorColor: _ink,
-                    decoration: const InputDecoration(
-                      hintText: 'Search your requests',
-                      hintStyle: TextStyle(color: _muted, fontSize: 14),
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  ),
-                ),
-              ),
-            Positioned(
-              left: 24,
-              bottom: 30,
-              child: Text(
-                'Request\nwords',
-                key: const ValueKey('request-words-title'),
-                style: TextStyle(
-                  color: _ink,
-                  fontSize: (w * 0.118).clamp(38.0, 48.0),
-                  fontWeight: FontWeight.w700,
-                  height: 1.02,
-                  letterSpacing: -1.1,
-                ),
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
   }
 
+  Widget _searchField() => Container(
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(23),
+          color: const Color(0xE61A1A1C),
+          border: Border.all(color: const Color(0x1FFFFFFF)),
+        ),
+        child: TextField(
+          key: const ValueKey('request-words-search-field'),
+          controller: _search,
+          onChanged: (v) => setState(() => _query = v),
+          style: dycpText(14),
+          cursorColor: kDycpInk,
+          decoration: InputDecoration(
+            hintText: 'Search your requests',
+            hintStyle: dycpText(14, color: kDycpMuted),
+            border: InputBorder.none,
+            isDense: true,
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+      );
+
   Widget _typePill(String kind, String label, int count) {
     final selected = _kind == kind;
-    return GestureDetector(
-      key: ValueKey('request-words-type-$kind'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        AppHaptics.selection();
-        setState(() {
-          _kind = kind;
-          _error = null;
-        });
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-            constraints: const BoxConstraints(minWidth: 26, minHeight: 20),
-            decoration: BoxDecoration(
-              color: selected ? _ink : const Color(0xFFB9BCC4),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '$count',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  height: 1.1),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
+    final content = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: Text(
             label,
-            style: TextStyle(
-              color: selected ? _ink : TopPicks3dPalette.muted,
-              fontSize: 20,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              letterSpacing: -0.3,
-            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: dycpText(15,
+                weight: FontWeight.w500,
+                color: selected ? kDycpInk : kDycpMuted),
           ),
-        ],
+        ),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          constraints: const BoxConstraints(minWidth: 22),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: selected ? const Color(0x33FFFFFF) : const Color(0x14FFFFFF),
+          ),
+          child: Text('$count', style: dycpText(11.5, weight: FontWeight.w600)),
+        ),
+      ],
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        key: ValueKey('request-words-type-$kind'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          AppHaptics.selection();
+          setState(() {
+            _kind = kind;
+            _error = null;
+          });
+        },
+        child: selected
+            ? Container(
+                height: 50,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25),
+                  gradient: const RadialGradient(
+                    center: Alignment(0, -.2),
+                    radius: 1.6,
+                    colors: [Color(0xFF1C3F68), Color(0xFF2A69B0)],
+                  ),
+                  border: Border.all(color: const Color(0x3D8DBBFF)),
+                  boxShadow: [
+                    BoxShadow(
+                        color: kDycpBlue.withValues(alpha: .45),
+                        blurRadius: 20,
+                        spreadRadius: 1),
+                  ],
+                ),
+                child: content,
+              )
+            : SizedBox(height: 50, child: Center(child: content)),
       ),
     );
   }
 
   InputDecoration _field(String hint) => InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Color(0xFF8B8F99)),
+        hintStyle: dycpText(14.5, color: kDycpFaint),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.78),
+        fillColor: const Color(0xFF121213),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
         border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide.none),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: Color(0x14FFFFFF)),
+        ),
         enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide.none),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: Color(0x14FFFFFF)),
+        ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: _ink, width: 1.2),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: const BorderSide(color: Color(0x998DBBFF), width: 1.2),
         ),
       );
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 8, left: 4),
-        child: Text(
-          t,
-          style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: _ink,
-              letterSpacing: -0.1),
-        ),
+        child: Text(t, style: dycpText(13, color: kDycpMuted)),
       );
 
   Widget _formCard() {
     final meaning = _kind == 'meaning';
-    final look = meaning ? kLiquidGlassOrbs[2] : kLiquidGlassOrbs[1];
-    return Container(
+    return DycpTile(
       key: const ValueKey('request-words-form'),
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-      decoration: BoxDecoration(
-        color: look.card,
-        borderRadius: BorderRadius.circular(28),
-      ),
+      radius: 30,
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             meaning ? 'Request a meaning' : 'Request a word',
-            style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
-                color: _ink,
-                letterSpacing: -0.3),
+            style: dycpText(19, weight: FontWeight.w600, letterSpacing: -0.2),
           ),
           const SizedBox(height: 4),
           Text(
             meaning
                 ? 'Tell us the word. The NowssB team adds its meaning for you.'
                 : 'Tell us the word you need. The NowssB team makes it for you.',
-            style: const TextStyle(fontSize: 13.5, height: 1.35, color: _muted),
+            style: dycpText(13.5, color: kDycpMuted, height: 1.35),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           _label('Word'),
           TextField(
             key: const ValueKey('request-words-word-field'),
             controller: _word,
             textCapitalization: TextCapitalization.words,
-            style: const TextStyle(color: _ink, fontSize: 16),
-            cursorColor: _ink,
+            style: dycpText(16),
+            cursorColor: kDycpInk,
             decoration: _field('e.g. Serenity, Courage, Ananda…'),
           ),
           const SizedBox(height: 14),
@@ -560,8 +469,8 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
             key: const ValueKey('request-words-notes-field'),
             controller: _notes,
             maxLines: 3,
-            style: const TextStyle(color: _ink, fontSize: 14),
-            cursorColor: _ink,
+            style: dycpText(14.5),
+            cursorColor: kDycpInk,
             decoration:
                 _field('Language, how it is used, anything we should know…'),
           ),
@@ -572,122 +481,125 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
 
   Widget _checkoutCard() {
     final meaning = _kind == 'meaning';
-    final look = kLiquidGlassOrbs[3];
     final price = _price;
     final signedIn = _signedIn;
+    final priceText = price <= 0 ? 'Free' : inr(price);
     Widget row(String l, String v, {bool strong = false}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
+          padding: const EdgeInsets.symmetric(vertical: 4),
           child: Row(
             children: [
               Expanded(
-                child: Text(l,
-                    style: TextStyle(
-                        fontSize: strong ? 15 : 13.5,
-                        color: strong ? _ink : _muted,
-                        fontWeight:
-                            strong ? FontWeight.w700 : FontWeight.w500)),
+                child: Text(
+                  l,
+                  style: dycpText(strong ? 15 : 13.5,
+                      color: strong ? kDycpInk : kDycpMuted,
+                      weight: strong ? FontWeight.w600 : FontWeight.w400),
+                ),
               ),
               const SizedBox(width: 8),
               Text(v,
-                  style: TextStyle(
-                      fontSize: strong ? 18 : 14,
-                      color: _ink,
-                      fontWeight: strong ? FontWeight.w800 : FontWeight.w600)),
+                  style: dycpText(strong ? 19 : 14,
+                      weight: strong ? FontWeight.w700 : FontWeight.w500)),
             ],
           ),
         );
-    return Container(
+    return DycpGlowCard(
       key: const ValueKey('request-words-checkout'),
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-      decoration: BoxDecoration(
-          color: look.card, borderRadius: BorderRadius.circular(28)),
+      radius: 32,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Checkout',
-            style: TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
-                color: _ink,
-                letterSpacing: -0.3),
-          ),
+          Text('Checkout',
+              style:
+                  dycpText(19, weight: FontWeight.w600, letterSpacing: -0.2)),
           const SizedBox(height: 10),
           row(meaning ? 'Prepaid meaning request' : 'Prepaid word request',
-              price <= 0 ? 'Free' : inr(price)),
+              priceText),
           row('Order type', 'Prepaid'),
-          Divider(color: look.cardDeep, height: 22),
-          row('You pay', price <= 0 ? 'Free' : inr(price), strong: true),
+          const Divider(color: Color(0x1FFFFFFF), height: 22),
+          row('You pay', priceText, strong: true),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Your request goes to the NowssB team as soon as the payment is done.',
-            style: TextStyle(fontSize: 12, height: 1.35, color: _muted),
+            style: dycpText(12, color: kDycpMuted, height: 1.35),
           ),
           if (_error != null) ...[
             const SizedBox(height: 10),
             Text(_error!,
                 key: const ValueKey('request-words-error'),
-                style:
-                    const TextStyle(color: Color(0xFFB3261E), fontSize: 12.5)),
+                style: dycpText(12.5, color: const Color(0xFFFF9A92))),
           ],
           if (_done != null) ...[
             const SizedBox(height: 10),
             Text(_done!,
                 key: const ValueKey('request-words-done'),
-                style: const TextStyle(
-                    color: Color(0xFF1E6B3A),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600)),
+                style: dycpText(12.5,
+                    color: const Color(0xFF8FD3FF), weight: FontWeight.w500)),
           ],
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 52,
-            child: FilledButton(
-              key: const ValueKey('request-words-pay'),
-              onPressed: _busy ? null : _payAndSend,
-              style: FilledButton.styleFrom(
-                backgroundColor: _ink,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: _ink.withValues(alpha: 0.6),
-                shape: const StadiumBorder(),
-              ),
-              child: _busy
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2.4, color: Colors.white))
-                  : Text(
-                      signedIn ? 'Pay now' : 'Sign in to pay',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 15.5),
-                    ),
-            ),
-          ),
+          const SizedBox(height: 18),
+          _busy
+              ? const SizedBox(
+                  height: 58,
+                  child: Center(
+                    child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2.4, color: Colors.white)),
+                  ),
+                )
+              : DycpGlowButton(
+                  key: const ValueKey('request-words-pay'),
+                  label: signedIn ? 'Pay now' : 'Sign in to pay',
+                  height: 58,
+                  onTap: _payAndSend,
+                ),
         ],
       ),
     );
   }
 
   Widget _recentRow(WordRequest r, int i) {
-    final look = kLiquidGlassOrbs[(i + 1) % kLiquidGlassOrbs.length];
     final status = r.fulfilled
         ? 'Fulfilled'
         : r.paid
             ? 'Paid · In review'
             : 'In review';
     final kindLabel = r.kind == 'meaning' ? 'Meaning request' : 'Word request';
-    final priceLabel =
-        r.price != null && r.price! > 0 ? ' · ${inr(r.price!)}' : '';
-    return Container(
+    return DycpTile(
       key: ValueKey('request-words-recent-${r.id}'),
-      padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
-      decoration: BoxDecoration(
-          color: look.card, borderRadius: BorderRadius.circular(26)),
+      radius: 28,
+      padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
       child: Row(
         children: [
-          LiquidGlassOrb(look: look, size: 58),
-          const SizedBox(width: 10),
+          Container(
+            width: 46,
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF2A2A2C), Color(0xFF161617)],
+              ),
+              border: Border.all(
+                  color: r.fulfilled
+                      ? const Color(0x668FD3FF)
+                      : const Color(0x1FFFFFFF)),
+            ),
+            child: Icon(
+              r.fulfilled
+                  ? Icons.check_rounded
+                  : r.kind == 'meaning'
+                      ? Icons.menu_book_rounded
+                      : Icons.edit_note_rounded,
+              size: 20,
+              color: kDycpInk,
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -696,29 +608,18 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                   r.word,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: _ink,
-                      letterSpacing: -0.2),
+                  style: dycpText(16, weight: FontWeight.w500),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  '$kindLabel$priceLabel',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 12.5,
-                      color: _muted,
-                      fontWeight: FontWeight.w500),
-                ),
-                if (r.notes.isNotEmpty)
-                  Text(
-                    r.notes,
+                Text(kindLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: _muted),
-                  ),
+                    style: dycpText(12.5, color: kDycpMuted)),
+                if (r.notes.isNotEmpty)
+                  Text(r.notes,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: dycpText(12, color: kDycpFaint)),
               ],
             ),
           ),
@@ -726,17 +627,16 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(14),
+              color: r.fulfilled
+                  ? const Color(0x332A69B0)
+                  : const Color(0x14FFFFFF),
+              border: Border.all(
+                  color: r.fulfilled
+                      ? const Color(0x668DBBFF)
+                      : const Color(0x1AFFFFFF)),
             ),
-            child: Text(
-              status,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: r.fulfilled ? const Color(0xFF1E6B3A) : _ink,
-              ),
-            ),
+            child: Text(status, style: dycpText(11.5, weight: FontWeight.w500)),
           ),
         ],
       ),
