@@ -144,14 +144,14 @@ void main() {
 
     await _capture(t, 'built-home-notes-section.png');
 
-    // Toggle a checklist pill right on the home section
-    final firstChk = find.byKey(const ValueKey('chk-pill-chk_1'));
-    expect(firstChk, findsOneWidget);
-    await t.ensureVisible(firstChk);
+    // The plan card opens the bento Notes hub (its own page).
+    final planCard = find.text('New plan schedule');
+    expect(planCard, findsOneWidget);
+    await t.ensureVisible(planCard);
     await _settle(t, 2);
-    await t.tap(firstChk);
-    await _settle(t);
-    expect(NotesStore.instance.byId('seed_plan_schedule')!.checklist.first.done, isTrue);
+    await t.tap(planCard);
+    await _settle(t, 8);
+    expect(find.byKey(const ValueKey('note-page-hub')), findsOneWidget);
   });
 
   testWidgets('Full Notes page renders dot-for-dot and captures preview PNG', (t) async {

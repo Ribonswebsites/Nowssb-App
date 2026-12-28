@@ -14,6 +14,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/nowssb_notes.dart';
 import '../../theme/grove.dart';
+import '../../widgets/card_loop_video.dart';
 import '../../widgets/unique_orb.dart';
 import 'ultra_nav.dart';
 
@@ -1234,11 +1235,18 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
     NotesStore.instance.load();
   }
 
+  /// Each card opens its own page from the Dec 25 Notes set: the plan
+  /// opens the bento Notes hub, the pictures open the note canvas, the
+  /// reflection opens the focused editor and the evening ritual opens the
+  /// list view.
   void _openFace(NowssbNote note) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-          builder: (_) => UltraNoteDetailPage(noteId: note.id)),
-    );
+    final Widget page = switch (note.kind) {
+      NoteKind.plan => const UltraNotesPage(key: ValueKey('note-page-hub')),
+      NoteKind.image => UltraNoteDetailPage(key: const ValueKey('note-page-canvas'), noteId: note.id),
+      NoteKind.lecture => UltraNoteEditorPage(key: const ValueKey('note-page-editor'), existing: note),
+      NoteKind.reflection => const UltraNotesPage(key: ValueKey('note-page-list'), initialListMode: true),
+    };
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   @override
@@ -1290,6 +1298,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                     : note.body,
                 variant: OrbSlots.notes[i % OrbSlots.notes.length],
                 tint: tints[i % tints.length],
+                clip: kNoteCardClips[i % kNoteCardClips.length],
                 plant: groveOn ? kGrovePlants[i % kGrovePlants.length] : null,
                 onTap: () => _openFace(note),
               );
@@ -1308,6 +1317,7 @@ class _NoteOrbCard extends StatelessWidget {
     required this.subtitle,
     required this.variant,
     required this.tint,
+    this.clip,
     this.plant,
     required this.onTap,
   });
@@ -1316,6 +1326,7 @@ class _NoteOrbCard extends StatelessWidget {
   final String subtitle;
   final OrbVariant variant;
   final Color tint;
+  final CardClip? clip;
   final String? plant;
   final VoidCallback onTap;
 
@@ -1395,6 +1406,30 @@ class _NoteOrbCard extends StatelessWidget {
               ),
             ),
           ),
+          if (clip != null)
+            Positioned.fill(
+              child: ClipRRect(
+                key: ValueKey('note-card-3d-${clip!.name}'),
+                borderRadius: BorderRadius.circular(22),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FractionallySizedBox(
+                    widthFactor: 0.72,
+                    heightFactor: 1,
+                    child: ShaderMask(
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (r) => const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [Color(0x00000000), Color(0xB0000000), Color(0xFF000000)],
+                        stops: [0, 0.42, 0.8],
+                      ).createShader(r),
+                      child: CardLoopVideo(clip: clip!, alignment: Alignment.center),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Positioned(
             left: -10,
             top: 0,
@@ -1424,7 +1459,9 @@ class _NoteOrbCard extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.1,
+            child: Padding(
             padding: const EdgeInsets.fromLTRB(64, 10, 10, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1439,10 +1476,13 @@ class _NoteOrbCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     height: 1.15,
                     letterSpacing: -0.2,
+                    shadows: [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
                   ),
                 ),
                 const Spacer(),
-                Text(
+                Flexible(
+                  flex: 4,
+                  child: Text(
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -1451,10 +1491,13 @@ class _NoteOrbCard extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     height: 1.25,
+                    shadows: [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
                   ),
+                ),
                 ),
               ],
             ),
+          ),
           ),
         ],
       ),
@@ -1465,10 +1508,13 @@ class _NoteOrbCard extends StatelessWidget {
 // ── Full Notes Page (Phone 1 — Dot-for-Dot) ─────────────────────────────────
 
 class UltraNotesPage extends StatefulWidget {
-  const UltraNotesPage({super.key, this.now});
+  const UltraNotesPage({super.key, this.now, this.initialListMode = false});
 
   /// Optional clock override for deterministic tests.
   final DateTime? now;
+
+  /// Opens straight in the list view instead of the bento grid.
+  final bool initialListMode;
 
   @override
   State<UltraNotesPage> createState() => _UltraNotesPageState();
@@ -1478,7 +1524,7 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
   final _quickCtrl = TextEditingController();
   String _filter = 'All';
   String _search = '';
-  bool _listMode = false;
+  late bool _listMode = widget.initialListMode;
 
   static const _filters = [
     'All',
@@ -2109,7 +2155,9 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                         onTap: () => _openDetail(rest.first),
                         onToggleFavorite: () =>
                             NotesStore.instance.toggleFavorite(rest.first.id),
-                        overlay: Center(child: fabPair),
+                        // In the list view the + and mic sit under the list
+                        // instead of over the first note's title.
+                        overlay: _listMode ? null : Center(child: fabPair),
                       ),
                       for (var i = 1; i < rest.length; i++) ...[
                         const SizedBox(height: 12),
@@ -2120,6 +2168,10 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                           onToggleFavorite: () =>
                               NotesStore.instance.toggleFavorite(rest[i].id),
                         ),
+                      ],
+                      if (_listMode) ...[
+                        const SizedBox(height: 22),
+                        Center(child: fabPair),
                       ],
                     ] else ...[
                       const SizedBox(height: 22),

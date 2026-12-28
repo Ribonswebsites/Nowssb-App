@@ -190,6 +190,8 @@ flutter:
     - assets/store_bg/
     # Atmospheric imagery for My Notes section & pages.
     - assets/notes/
+    # 3D glass loops for the My Notes and Featured cards.
+    - assets/cards/
     # Admin thinking-orb Lottie gallery (CS-2). Gold-only; AE-flagged skipped.
     - assets/anim/orb_gallery.json
     - assets/anim/thinking/

@@ -455,7 +455,7 @@ class NotesStore extends ChangeNotifier {
           id: 'seed_plan_schedule',
           title: 'New plan schedule',
           body:
-              'Three quiet anchors to keep the breath steady and the mind resonant across the day.',
+              'Three quiet anchors to come back to across the day.',
           kind: NoteKind.plan,
           mood: NoteMood.forest,
           favorite: false,
@@ -505,7 +505,7 @@ class NotesStore extends ChangeNotifier {
           id: 'seed_ocean_stillness',
           title: 'Evening sound ritual',
           body:
-              'Five minutes of unhurried listening with eyes closed before sleep cleared all mental noise from the afternoon.',
+              'Five minutes of unhurried listening with eyes closed before sleep.',
           kind: NoteKind.reflection,
           mood: NoteMood.ocean,
           favorite: false,

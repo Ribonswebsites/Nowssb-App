@@ -23,6 +23,7 @@ import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_origin.dart';
 import '../../shell/nav_shell.dart';
+import '../../widgets/card_loop_video.dart';
 import '../../widgets/unique_orb.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
@@ -251,7 +252,7 @@ class _UltraHomeState extends State<UltraHome> {
                 USectionHead('Featured', onSeeAll: () => _go(2)),
                 SizedBox(
                   key: const ValueKey('ultra-featured'),
-                  height: 132,
+                  height: Settings.instance.topPicksSkin ? 132 : 188,
                   child: featured.isEmpty
                       ? const Center(
                           child: CircularProgressIndicator(color: U.ink))
@@ -263,9 +264,29 @@ class _UltraHomeState extends State<UltraHome> {
                               const SizedBox(width: 12),
                           itemBuilder: (_, i) {
                             final w = featured[i];
+                            if (!Settings.instance.topPicksSkin) {
+                              // Each card is its own word: its own 3D clip,
+                              // its own word page and its own session.
+                              return SizedBox(
+                                width: 214,
+                                height: 188,
+                                child: _BannerCard(
+                                  key: ValueKey('featured-card-${w.word}'),
+                                  orbIndex: i,
+                                  clip: kFeaturedCardClips[i % kFeaturedCardClips.length],
+                                  title: w.word,
+                                  subtitle: nwsbPlain(w.meaning),
+                                  actionLabel: 'Practise',
+                                  actionKey: ValueKey('featured-practise-${w.word}'),
+                                  onAction: () => _practise([w], w.word),
+                                  onTap: () => _openWord(w),
+                                ),
+                              );
+                            }
                             return SizedBox(
                               width: 280,
                               child: _OrbGlassCard(
+                                key: ValueKey('featured-card-${w.word}'),
                                 orbIndex: i,
                                 title: w.word,
                                 subtitle: nwsbPlain(w.meaning),
@@ -660,10 +681,13 @@ class _FocusOrb extends StatelessWidget {
 
 class _BannerCard extends StatelessWidget {
   const _BannerCard({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.orbIndex,
+    this.clip,
     required this.actionLabel,
+    this.actionKey,
     required this.onAction,
     required this.onTap,
   });
@@ -671,7 +695,9 @@ class _BannerCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final int orbIndex;
+  final CardClip? clip;
   final String actionLabel;
+  final Key? actionKey;
   final VoidCallback onAction;
   final VoidCallback onTap;
 
@@ -684,17 +710,31 @@ class _BannerCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Transform.scale(
-              scale: 1.7,
-              child: UniqueOrb(variant: OrbSlots.homeCard(orbIndex + 3)),
-            ),
+            if (clip != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: FractionallySizedBox(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: CardLoopVideo(
+                    key: ValueKey('featured-3d-${clip!.name}'),
+                    clip: clip!,
+                    alignment: const Alignment(0.35, 0),
+                  ),
+                ),
+              )
+            else
+              Transform.scale(
+                scale: 1.7,
+                child: UniqueOrb(variant: OrbSlots.homeCard(orbIndex + 3)),
+              ),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
+                  begin: Alignment.topLeft,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x14000000), Color(0x990E0E12)],
-                  stops: [0.35, 1],
+                  colors: [Color(0x66000000), Color(0x10000000), Color(0xA60E0E12)],
+                  stops: [0, 0.45, 1],
                 ),
               ),
             ),
@@ -714,8 +754,10 @@ class _BannerCard extends StatelessWidget {
                       style: uText(12.5, FontWeight.w500, color: Colors.white70, height: 1.25)),
                   const Spacer(),
                   UPillButton(
+                    key: actionKey,
                     label: actionLabel,
                     icon: Icons.arrow_outward_rounded,
+                    expand: true,
                     onTap: onAction,
                   ),
                 ],
