@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'weather/weather_screen.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -196,6 +197,14 @@ class ProfileTrendingBody extends StatelessWidget {
                       title: 'My routine',
                       subtitle: 'Daily sessions & progress',
                       onTap: () => _push(context, const MyRoutineScreen()),
+                    ),
+                    T2Row(
+                      key: const ValueKey('profile-weather-row-trending'),
+                      icon: Icons.cloud_outlined,
+                      tint: T2.orange,
+                      title: 'Weather',
+                      subtitle: 'Routine and words for today',
+                      onTap: () => _push(context, const WeatherScreen()),
                     ),
                     T2Row(
                       icon: Icons.notifications_none_rounded,

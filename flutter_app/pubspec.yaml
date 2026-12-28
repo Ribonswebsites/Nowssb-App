@@ -196,6 +196,8 @@ flutter:
     - assets/cards/
     # Moss stacked mini player loop from Instagram DWmR_wUAvmN.
     - assets/mini_player/
+    # DIQzR8wgarb weather diorama loops, posters, globe, mark.
+    - assets/weather/
     # Admin thinking-orb Lottie gallery (CS-2). Gold-only; AE-flagged skipped.
     - assets/anim/orb_gallery.json
     - assets/anim/thinking/

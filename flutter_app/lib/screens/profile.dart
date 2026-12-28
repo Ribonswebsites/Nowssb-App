@@ -1,5 +1,6 @@
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'ultra/ultra_profile.dart';
+import 'weather/weather_screen.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 import 'dart:convert';
 import '../theme/fashion_trending.dart';
@@ -1421,6 +1422,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Icons.mail_outline_rounded,
         () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const InboxScreen()),
+        ),
+      ),
+      (
+        'Weather',
+        Icons.cloud_outlined,
+        () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const WeatherScreen()),
         ),
       ),
       (
