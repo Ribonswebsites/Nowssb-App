@@ -23,6 +23,7 @@ import '../programs/earn_program.dart';
 import '../programs/program_router.dart';
 import '../circle/circle_screen.dart';
 import '../account/payout_details_page.dart';
+import '../account/earn_register_page.dart';
 import 'earn_performance.dart';
 import 'ultra_earn_pages.dart';
 import 'earn_v2_page.dart';
@@ -191,6 +192,11 @@ class _EarningsScreenState extends State<EarningsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Earn registration lives here now (first NowssB Earn open), not after login.
+    return EarnRegisterGate(child: _buildEarn(context));
+  }
+
+  Widget _buildEarn(BuildContext context) {
     if (ultraSimpleOn) return _ultraEarnings(context);
     return EconomyPage(
       title: 'Your Earnings',

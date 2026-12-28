@@ -15,7 +15,7 @@ import '../data/auth_errors.dart';
 import '../data/firebase.dart';
 import '../data/remember_me.dart';
 import '../data/phone_notifications.dart';
-import '../features/account/complete_profile_page.dart';
+import '../features/account/referral_capture.dart';
 import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
 import '../widgets/app_thinking_loader.dart';
 import '../widgets/login_stage.dart';
@@ -72,6 +72,7 @@ class _AuthGateState extends State<AuthGate> {
   bool _remember = true;
   bool _obscure = true;
   String? _rewardedUid;
+  String? _referralUid;
   String? _error;
   String? _notice;
   String? _verificationId;
@@ -480,10 +481,11 @@ class _AuthGateState extends State<AuthGate> {
               }
             });
           }
-          // New accounts (and older ones missing their details) add name,
-          // phone, country and a friend's code before the app opens.
-          if (uid != null && widget.authStates == null) {
-            return ProfileSetupGate(uid: uid, child: widget.child);
+          // Straight into the app after login. The profile / Earn details
+          // are asked on the first NowssB Earn open instead (EarnRegisterGate).
+          if (uid != null && widget.authStates == null && _referralUid != uid) {
+            _referralUid = uid;
+            unawaited(ReferralCapture.instance.onSignedIn(uid));
           }
           return widget.child;
         }
