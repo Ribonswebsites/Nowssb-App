@@ -26,6 +26,8 @@ import '../../media/nwsb_video.dart';
 import '../../media/video_pool.dart' show ClipPriority;
 import '../../shell/nav_shell.dart' show NavClearance, NavScope;
 import '../../widgets/home_menu_drawer.dart';
+import '../../widgets/nwsb_icon.dart';
+import '../../widgets/unique_orb.dart';
 import '../app_settings.dart';
 import '../daily_tasks.dart';
 import '../music_picker_sheet.dart';
@@ -960,8 +962,9 @@ class _SottoHomeState extends State<SottoHome>
                                   const Spacer(flex: 2),
 
                                   // 2x2 staggered orb buttons + center vertical axis
-                                  // (same layout as before e026a0a1; each button is the
-                                  // same NowssB orb as the center Play button).
+                                  // (same layout as before e026a0a1; each button keeps
+                                  // the Play orb's white rim and warm glow, with its
+                                  // own Home-set colour and a clear white icon).
                                   SizedBox(
                                     width: math.min(
                                       constraints.maxWidth - 40,
@@ -1037,12 +1040,11 @@ class _SottoHomeState extends State<SottoHome>
                                               AppHaptics.selection();
                                               widget.onOpenPlayer?.call();
                                             },
-                                            child: CustomPaint(
-                                              size: Size(
-                                                bigCircle * 0.56,
-                                                bigCircle * 0.56,
-                                              ),
-                                              painter: _WhiteRingGlyphPainter(),
+                                            variant: OrbVariant.lavenderBlue,
+                                            child: Icon(
+                                              Icons.headphones_outlined,
+                                              color: Colors.white,
+                                              size: bigCircle * 0.42,
                                             ),
                                           ),
                                         ),
@@ -1061,13 +1063,12 @@ class _SottoHomeState extends State<SottoHome>
                                               AppHaptics.selection();
                                               widget.onOpenQueue?.call();
                                             },
-                                            child: CustomPaint(
-                                              size: Size(
-                                                bigCircle * 0.68,
-                                                bigCircle * 0.68,
-                                              ),
-                                              painter:
-                                                  _WhiteTargetGlyphPainter(),
+                                            variant: OrbVariant.tealGold,
+                                            child: NwsbIcon(
+                                              NwsbMarks.features,
+                                              size: bigCircle * 0.40,
+                                              color: Colors.white,
+                                              strokeWidth: 1.7,
                                             ),
                                           ),
                                         ),
@@ -1083,13 +1084,12 @@ class _SottoHomeState extends State<SottoHome>
                                             size: smallCircle,
                                             semanticLabel: 'Stage and sound',
                                             onTap: _openDycpStageSound,
-                                            child: CustomPaint(
-                                              size: Size(
-                                                smallCircle * 0.58,
-                                                smallCircle * 0.58,
-                                              ),
-                                              painter:
-                                                  _WhitePedestalGlyphPainter(),
+                                            variant: OrbVariant.peachCopper,
+                                            child: NwsbIcon(
+                                              NwsbMarks.sliders,
+                                              size: smallCircle * 0.46,
+                                              color: Colors.white,
+                                              strokeWidth: 1.7,
                                             ),
                                           ),
                                         ),
@@ -1106,13 +1106,12 @@ class _SottoHomeState extends State<SottoHome>
                                             semanticLabel: 'Meaning',
                                             onTap: () =>
                                                 _openDycpMeaning(wordName),
-                                            child: CustomPaint(
-                                              size: Size(
-                                                smallCircle * 0.36,
-                                                smallCircle * 0.36,
-                                              ),
-                                              painter:
-                                                  _WhiteCheckGlyphPainter(),
+                                            variant: OrbVariant.obsidianGoldRing,
+                                            child: NwsbIcon(
+                                              NwsbMarks.book,
+                                              size: smallCircle * 0.46,
+                                              color: Colors.white,
+                                              strokeWidth: 1.7,
                                             ),
                                           ),
                                         ),
@@ -1983,12 +1982,14 @@ class _PlayOrbActionButton extends StatelessWidget {
     required this.size,
     required this.semanticLabel,
     required this.onTap,
+    required this.variant,
     required this.child,
   });
 
   final double size;
   final String semanticLabel;
   final VoidCallback onTap;
+  final OrbVariant variant;
   final Widget child;
 
   @override
@@ -2020,10 +2021,7 @@ class _PlayOrbActionButton extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset(
-                  'assets/images/player_home_orb.png',
-                  fit: BoxFit.cover,
-                ),
+                UniqueOrb(variant: variant, moving: false),
                 Center(child: child),
               ],
             ),
@@ -2032,142 +2030,4 @@ class _PlayOrbActionButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Clean white tilted ring, matching the upper-left glyph of the old
-/// Player Home buttons, drawn for the copper Play-button orb.
-class _WhiteRingGlyphPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final cy = size.height * 0.50;
-    final rx = size.width * 0.30;
-    final ry = size.height * 0.36;
-    canvas.save();
-    canvas.translate(cx, cy);
-    canvas.rotate(0.28);
-    final outer = Rect.fromCenter(
-      center: Offset.zero,
-      width: rx * 1.9,
-      height: ry * 1.95,
-    );
-    canvas.drawOval(
-      outer,
-      Paint()
-        ..color = const Color(0xF2FFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(2.4, size.width * 0.085)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.4),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Clean white concentric circles and center dot, matching the upper-right
-/// glyph of the old Player Home buttons.
-class _WhiteTargetGlyphPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final radii = [size.width * 0.18, size.width * 0.30, size.width * 0.43];
-    final alphas = [0xE6, 0xB8, 0x8A];
-    for (var i = 0; i < radii.length; i++) {
-      canvas.drawCircle(
-        c,
-        radii[i],
-        Paint()
-          ..color = Color.fromARGB(alphas[i], 255, 255, 255)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.15,
-      );
-    }
-    canvas.drawCircle(c, math.max(2.6, size.width * 0.055), Paint()..color = const Color(0xFFFFFFFF));
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Clean white sound-dial pedestal, matching the lower-left glyph of the
-/// old Player Home buttons.
-class _WhitePedestalGlyphPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final cy = size.height * 0.58;
-    canvas.drawLine(
-      Offset(cx, size.height * 0.10),
-      Offset(cx, cy - size.height * 0.16),
-      Paint()
-        ..color = const Color(0xF2FFFFFF)
-        ..strokeWidth = 1.7
-        ..strokeCap = StrokeCap.round,
-    );
-    final body = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: Offset(cx, cy),
-        width: size.width * 0.46,
-        height: size.height * 0.40,
-      ),
-      const Radius.circular(5),
-    );
-    canvas.drawRRect(
-      body,
-      Paint()
-        ..color = const Color(0xE6FFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8,
-    );
-    canvas.drawCircle(
-      Offset(cx, cy),
-      size.width * 0.10,
-      Paint()
-        ..color = const Color(0xFFFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.3,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Clean white double check, matching the lower-right glyph of the old
-/// Player Home buttons.
-class _WhiteCheckGlyphPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p1 = Path()
-      ..moveTo(size.width * 0.08, size.height * 0.52)
-      ..lineTo(size.width * 0.40, size.height * 0.82)
-      ..lineTo(size.width * 0.94, size.height * 0.18);
-    final p2 = Path()
-      ..moveTo(size.width * 0.22, size.height * 0.36)
-      ..lineTo(size.width * 0.46, size.height * 0.58)
-      ..lineTo(size.width * 0.82, size.height * 0.16);
-    canvas.drawPath(
-      p1,
-      Paint()
-        ..color = const Color(0xFFFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.0
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    canvas.drawPath(
-      p2,
-      Paint()
-        ..color = const Color(0xCCFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
