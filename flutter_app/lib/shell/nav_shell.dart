@@ -273,10 +273,18 @@ class _NavShellState extends State<NavShell> {
     if (mounted) setState(() {});
   }
 
+  final GlobalKey _miniPillKey = GlobalKey(debugLabel: 'mini-player-pill');
+
   void _openMiniPlayer() {
     final session = PlaybackSession.instance;
     if (!session.active || session.words.isEmpty) return;
-    openMiniPlayerExpand(context);
+    // Grow the tile up in place from the mini player's own rect, so it
+    // sits exactly where the bar is, right above the nav (Ribon, Dec 28).
+    final box = _miniPillKey.currentContext?.findRenderObject() as RenderBox?;
+    final anchor = (box != null && box.hasSize && box.attached)
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    openMiniPlayerExpand(context, anchor: anchor);
   }
 
   /// Progress (and other sub-screens) are pushed on the shell navigator, so
@@ -589,10 +597,20 @@ class _NavShellState extends State<NavShell> {
                         const MiniPlayerWordListButton(),
                         const SizedBox(width: kMiniPlayerGlassCircleGap),
                         Expanded(
-                          child: MiniPlayerPill(
-                            onOpen: _openMiniPlayer,
-                            // Home already has the mode chip on the left.
-                            showLoader: _i != 0,
+                          // Hidden (not removed) while the expanded tile is
+                          // open: the tile's bar takes this exact spot.
+                          child: ValueListenableBuilder<bool>(
+                            valueListenable: miniExpandOpen,
+                            builder: (context, open, child) => IgnorePointer(
+                              ignoring: open,
+                              child: Opacity(opacity: open ? 0 : 1, child: child),
+                            ),
+                            child: MiniPlayerPill(
+                              key: _miniPillKey,
+                              onOpen: _openMiniPlayer,
+                              // Home already has the mode chip on the left.
+                              showLoader: _i != 0,
+                            ),
                           ),
                         ),
                       ],

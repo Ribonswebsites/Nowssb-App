@@ -102,49 +102,78 @@ void main() {
     await PlaybackSession.instance.dismiss();
   });
 
-  Future<void> openTile(WidgetTester t) async {
+  Future<void> precacheArt(WidgetTester t) async {
+    await t.runAsync(() async {
+      final ctx = t.element(find.byType(NavShell));
+      await precacheImage(const AssetImage(kMiniExpandTileAsset), ctx);
+      await precacheImage(const AssetImage(kMiniExpandFullAsset), ctx);
+    });
+  }
+
+  Future<Rect> openTile(WidgetTester t) async {
     await _startSession();
     await _settle(t);
     expect(find.byType(MiniPlayerPill), findsOneWidget);
+    final pillRect = t.getRect(find.byType(MiniPlayerPill));
+    await precacheArt(t);
     await t.tap(find.byIcon(Icons.open_in_full_rounded));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsOneWidget);
+    return pillRect;
   }
 
-  testWidgets('expand opens the compact tile and outside tap closes it', (t) async {
+  /// The tile grows in place: its bar is the mini player's exact rect, it
+  /// stays above the bottom nav, and the original pill is hidden.
+  void expectInPlace(WidgetTester t, Rect pillRect) {
+    final tile = t.getRect(find.byType(MiniExpandTile));
+    expect(tile.bottom, closeTo(pillRect.bottom, 0.5));
+    expect(tile.left, closeTo(pillRect.left, 0.5));
+    expect(tile.right, closeTo(pillRect.right, 0.5));
+    expect(tile.top, greaterThan(60));
+    // Nav labels sit below the tile: no overlap with the bottom nav.
+    final navTop = t.getRect(find.text('Home').last).top;
+    expect(tile.bottom, lessThan(navTop - 8));
+    expect(miniExpandOpen.value, isTrue);
+    final hidden = t.widget<Opacity>(find.ancestor(
+        of: find.byType(MiniPlayerPill), matching: find.byType(Opacity)).first);
+    expect(hidden.opacity, 0);
+  }
+
+  testWidgets('expand grows the tile in place and outside tap closes it', (t) async {
     await _pumpShell(t, const Size(390, 844), 1);
     await _startSession();
     await _settle(t);
-    await t.runAsync(() async {
-      final ctx = t.element(find.byType(NavShell));
-      await precacheImage(const AssetImage('assets/images/mini_expand_tile.png'), ctx);
-    });
+    await precacheArt(t);
     await _settle(t);
     await _capture(t, 'mini_player_390.png');
+    final pillRect = t.getRect(find.byType(MiniPlayerPill));
     await t.tap(find.byIcon(Icons.open_in_full_rounded));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsOneWidget);
-    await t.runAsync(() async {
-      final ctx = t.element(find.byType(MiniExpandTile));
-      await precacheImage(const AssetImage('assets/images/mini_expand_tile.png'), ctx);
-    });
-    await _settle(t);
+    expectInPlace(t, pillRect);
     await _capture(t, 'step1_tile_390.png');
     await t.tapAt(const Offset(12, 80));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsNothing);
+    expect(miniExpandOpen.value, isFalse);
   });
 
-  testWidgets('back closes the compact tile', (t) async {
+  testWidgets('back and swipe down close the tile', (t) async {
     await _pumpShell(t, const Size(390, 844), 1);
     await openTile(t);
     final nav = t.state<NavigatorState>(find.byType(Navigator).first);
     nav.pop();
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsNothing);
+    await t.tap(find.byIcon(Icons.open_in_full_rounded));
+    await _settle(t);
+    expect(find.byType(MiniExpandTile), findsOneWidget);
+    await t.fling(find.byKey(const Key('mini-expand-title')), const Offset(0, 200), 1200);
+    await _settle(t);
+    expect(find.byType(MiniExpandTile), findsNothing);
   });
 
-  testWidgets('tile opens the full page', (t) async {
+  testWidgets('tile opens the full page with live controls', (t) async {
     await _pumpShell(t, const Size(390, 844), 1);
     await openTile(t);
     await t.tap(find.byKey(const Key('mini-expand-listen')));
@@ -152,12 +181,16 @@ void main() {
     expect(find.byType(MiniExpandFullPage), findsOneWidget);
     expect(find.text('Volume'), findsOneWidget);
     expect(find.text('Theme'), findsOneWidget);
-    await t.runAsync(() async {
-      final ctx = t.element(find.byType(MiniExpandFullPage));
-      await precacheImage(const AssetImage('assets/images/mini_expand_full.jpg'), ctx);
-    });
+    expect(find.text('Bright'), findsOneWidget);
+    expect(find.textContaining('Breath'), findsNothing);
+    expect(find.textContaining('Stress'), findsNothing);
     await _settle(t);
     await _capture(t, 'step2_full_390.png');
+    // Theme slider steps down to Soft.
+    final theme = t.getRect(find.byKey(const Key('mini-expand-theme')));
+    await t.tapAt(Offset(theme.left + theme.width * 0.3, theme.center.dy));
+    await t.pump();
+    expect(find.text('Soft'), findsOneWidget);
   });
 
   testWidgets('tile and full page fit 360px at 1.3x text', (t) async {
@@ -168,21 +201,17 @@ void main() {
       prev?.call(d);
     };
     addTearDown(() => FlutterError.onError = prev);
-    await _pumpShell(t, const Size(360, 780), 1.3);
-    await openTile(t);
-    final ex = t.takeException();
-    if (ex != null) {
-      // ignore: avoid_print
-      print('EX360 $ex');
-    }
-    expect(ex, isNull);
+    await _pumpShell(t, const Size(360, 800), 1.3);
+    final pillRect = await openTile(t);
+    expect(t.takeException(), isNull);
+    expectInPlace(t, pillRect);
     await _settle(t);
-    await _capture(t, 'step1_tile_360.png');
+    await _capture(t, 'step1_tile_360_1.3x.png');
     await t.tap(find.byKey(const Key('mini-expand-listen')));
     await _settle(t);
     expect(find.byType(MiniExpandFullPage), findsOneWidget);
     expect(t.takeException(), isNull);
     await _settle(t);
-    await _capture(t, 'step2_full_360.png');
+    await _capture(t, 'step2_full_360_1.3x.png');
   });
 }

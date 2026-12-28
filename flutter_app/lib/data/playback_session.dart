@@ -60,6 +60,9 @@ class PlaybackSession extends ChangeNotifier {
   double get db => _db;
   double get volume => ((_db - minDb) / (maxDb - minDb)).clamp(0.0, 1.0);
   double get volumePercent => volume * 100;
+  /// Seconds actually played in this session (drives the player timeline).
+  int get listenedSeconds => _listenedSeconds;
+  int _listenedSeconds = 0;
   double get dosePercent => _dosePercent.clamp(0.0, 100.0);
   String get title => _title;
   int get index => _index;
@@ -167,6 +170,7 @@ class PlaybackSession extends ChangeNotifier {
     _title = title;
     _index = words.isEmpty ? 0 : index.clamp(0, words.length - 1);
     _artwork = artwork;
+    _listenedSeconds = 0;
     _active = true;
     _minimized = false;
     notifyListeners();
@@ -383,6 +387,7 @@ class PlaybackSession extends ChangeNotifier {
 
   Future<void> _tickDose() async {
     if (!_playing) return;
+    _listenedSeconds++;
     final day = _today();
     if (day != _doseDay) {
       _doseDay = day;
