@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -20,6 +22,23 @@ import 'fake_video_platform.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
+
+
+/// Pump animation frames until the equalizer shows clearly tall, varied
+/// bars, so the playing screenshot catches the motion mid-dance.
+Future<void> _pumpUntilEqTall(WidgetTester t, Finder eq) async {
+  for (var k = 0; k < 40; k++) {
+    await t.pump(const Duration(milliseconds: 60));
+    final hs = <double>[
+      for (final e in find.descendant(of: eq, matching: find.byType(Container)).evaluate())
+        (e.renderObject as RenderBox).size.height,
+    ];
+    if (hs.isEmpty) continue;
+    final mx = hs.reduce(math.max);
+    final mn = hs.reduce(math.min);
+    if (mx >= 14 && mx - mn >= 4) return;
+  }
+}
 
 const _shotsDir = String.fromEnvironment('SHOTS');
 final _capKey = GlobalKey();
@@ -213,5 +232,81 @@ void main() {
     expect(t.takeException(), isNull);
     await _settle(t);
     await _capture(t, 'step2_full_360_1.3x.png');
+  });
+
+  testWidgets('phone bar: expand, outside tap, full player returns to the bar',
+      (t) async {
+    await _pumpShell(t, const Size(390, 844), 1);
+    await _startSession();
+    await _settle(t);
+    await precacheArt(t);
+    // Collapsed state is the horizontal bar: no moss stack plus.
+    expect(find.byKey(const ValueKey('mini-player-bar')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mini-player-plus')), findsNothing);
+    final bar = t.getRect(find.byKey(const ValueKey('mini-player-bar')));
+    expect(bar.width, greaterThan(bar.height * 2));
+
+    // Play from the bar.
+    final gate = Completer<bool>();
+    WordVoice.debugPlay = (w, stopped) => gate.future;
+    await t.tap(find.byKey(const ValueKey('mini-player-bar-play')));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(PlaybackSession.instance.playing, isTrue);
+    expect(find.text('Playing · NowssB'), findsOneWidget);
+    await _pumpUntilEqTall(t, find.byKey(const ValueKey('mini-player-bar-eq')));
+    await _capture(t, 'collapsed_bar_playing_390.png');
+
+    // Expand button opens the ANANDA-style card.
+    await t.tap(find.byKey(const ValueKey('mini-player-bar-expand')));
+    await _settle(t);
+    expect(find.byType(MiniExpandTile), findsOneWidget);
+    expect(find.byKey(const Key('mini-expand-listen')), findsOneWidget);
+    expect(find.byKey(const Key('mini-expand-collapse')), findsOneWidget);
+    await _pumpUntilEqTall(t, find.byKey(const Key('mini-expand-bar-eq')));
+    await _capture(t, 'expanded_card_playing_390.png');
+
+    // Outside tap collapses back to the bar.
+    await t.tapAt(const Offset(12, 80));
+    await _settle(t);
+    expect(find.byType(MiniExpandTile), findsNothing);
+    expect(find.byKey(const ValueKey('mini-player-bar')), findsOneWidget);
+
+    // Collapse button also returns to the bar.
+    await t.tap(find.byKey(const ValueKey('mini-player-stack')));
+    await _settle(t);
+    expect(find.byType(MiniExpandTile), findsOneWidget);
+    await t.tap(find.byKey(const Key('mini-expand-collapse')));
+    await _settle(t);
+    expect(find.byType(MiniExpandTile), findsNothing);
+    expect(find.byKey(const ValueKey('mini-player-bar')), findsOneWidget);
+
+    // Listen opens full My Player; coming back lands on the bar.
+    await t.tap(find.byKey(const ValueKey('mini-player-bar-expand')));
+    await _settle(t);
+    await t.tap(find.byKey(const Key('mini-expand-listen')));
+    await _settle(t);
+    expect(find.byType(MiniExpandFullPage), findsOneWidget);
+    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+    nav.pop();
+    await _settle(t);
+    expect(find.byType(MiniExpandFullPage), findsNothing);
+    expect(find.byType(MiniExpandTile), findsNothing);
+    expect(find.byKey(const ValueKey('mini-player-bar')), findsOneWidget);
+    expect(miniExpandOpen.value, isFalse);
+
+    // And it can expand again.
+    await t.tap(find.byKey(const ValueKey('mini-player-bar-expand')));
+    await _settle(t);
+    expect(find.byType(MiniExpandTile), findsOneWidget);
+    await t.tapAt(const Offset(12, 80));
+    await _settle(t);
+
+    // Close dismisses the mini player.
+    await t.tap(find.byKey(const ValueKey('mini-player-bar-close')));
+    await _settle(t);
+    expect(PlaybackSession.instance.showPill, isFalse);
+    gate.complete(false);
+    WordVoice.debugPlay = (w, stopped) async => false;
+    await PlaybackSession.instance.pause();
   });
 }

@@ -110,16 +110,18 @@ void main() {
     await PlaybackSession.instance.dismiss();
   });
 
-  testWidgets('phone 390 compact moss mini player stays in the corner',
+  testWidgets('phone 390 playback bar sits above the nav',
       (t) async {
     await _pump(t, const Size(390, 844));
     await _startSession();
     await _settle(t);
-    final stack = t.getRect(find.byKey(const ValueKey('mini-player-stack')));
-    expect(stack.width, inInclusiveRange(54, 62));
-    expect(stack.height, inInclusiveRange(72, 82));
-    expect(find.byKey(const ValueKey('mini-player-orb-play')), findsOneWidget);
-    expect(find.byKey(const ValueKey('mini-player-plus')), findsOneWidget);
+    // Phones show the horizontal playback bar above the nav (Ribon, Dec 28).
+    final stack = t.getRect(find.byKey(const ValueKey('mini-player-bar')));
+    expect(stack.width, greaterThan(200));
+    expect(stack.height, closeTo(kMiniPlayerBarHeight, 0.5));
+    expect(stack.right, closeTo(370, 1));
+    expect(find.byKey(const ValueKey('mini-player-bar-play')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mini-player-plus')), findsNothing);
     expect(t.takeException(), isNull);
     await _capture(t, 'phone_compact_mini_390.png');
     await PlaybackSession.instance.dismiss();
@@ -127,14 +129,15 @@ void main() {
     await t.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('phone 360 at 1.3x compact moss mini player does not overflow',
+  testWidgets('phone 360 at 1.3x playback bar does not overflow',
       (t) async {
     await _pump(t, const Size(360, 800), textScale: 1.3);
     await _startSession();
     await _settle(t);
-    final stack = t.getRect(find.byKey(const ValueKey('mini-player-stack')));
-    expect(stack.width, inInclusiveRange(54, 62));
-    expect(stack.height, inInclusiveRange(72, 82));
+    final stack = t.getRect(find.byKey(const ValueKey('mini-player-bar')));
+    expect(stack.width, greaterThan(180));
+    expect(stack.height, closeTo(kMiniPlayerBarHeight, 0.5));
+    expect(stack.right, lessThanOrEqualTo(360 - 12));
     expect(t.takeException(), isNull);
     await _capture(t, 'phone_compact_mini_360_1.3x.png');
     await PlaybackSession.instance.dismiss();

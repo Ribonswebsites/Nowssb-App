@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/playback_session.dart';
+import '../widgets/mini_player_pill.dart' show MiniEqualizer;
 
 /// True while the in-place tile is open, so the shell hides the mini player
 /// bar it replaces (no duplicate bar underneath).
@@ -553,20 +554,16 @@ class _WaveBarsState extends State<_WaveBars>
     [247, 154, 172],
   ];
 
+  /// 1 while playing, eased down to 0 when paused so the bars settle gently.
+  double _amp = 0;
+
   @override
   void initState() {
     super.initState();
-    if (widget.playing) _c.repeat();
-  }
-
-  @override
-  void didUpdateWidget(covariant _WaveBars old) {
-    super.didUpdateWidget(old);
-    if (widget.playing && !_c.isAnimating) {
-      _c.repeat();
-    } else if (!widget.playing && _c.isAnimating) {
-      _c.stop();
-    }
+    _amp = widget.playing ? 1 : 0;
+    // Always ticking so the settle-down after pause can animate; the
+    // painter is cheap (seven thin lines).
+    _c.repeat();
   }
 
   @override
@@ -581,13 +578,42 @@ class _WaveBarsState extends State<_WaveBars>
     return AnimatedBuilder(
       animation: _c,
       builder: (context, _) {
+        final target = widget.playing ? 1.0 : 0.0;
+        _amp += (target - _amp) * 0.08;
+        if ((_amp - target).abs() < 0.005) _amp = target;
         final phase = _c.value * math.pi * 2;
+        final breath = 0.5 + 0.5 * math.sin(phase);
         return Stack(
           children: [
+            // Subtle breathing glow behind the waveform while playing.
+            if (_amp > 0.01)
+              Positioned(
+                left: 30 * s,
+                top: 130 * s,
+                width: 236 * s,
+                height: 110 * s,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    key: const Key('mini-expand-wave-glow'),
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [
+                          Color.fromRGBO(255, 236, 220, (0.16 + 0.14 * breath) * _amp),
+                          const Color(0x00FFFFFF),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             for (var i = 0; i < _bars.length; i++)
               Builder(builder: (_) {
                 final b = _bars[i];
-                final sway = widget.playing ? math.sin(phase + i * 1.3) * 6 : 0.0;
+                // Organic: each bar has its own phase and speed.
+                final speed = 1.0 + (i % 3) * 0.5;
+                final wave = math.sin(phase * speed + i * 1.3) * 0.7 +
+                    math.sin(phase * 2.0 + i * 2.1) * 0.3;
+                final sway = wave * (7 + (i % 2) * 3) * _amp;
                 final top = (b[1] - sway) * s;
                 final bottom = (b[2] + sway * 0.6) * s;
                 return Positioned(
@@ -619,7 +645,7 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = PlaybackSession.instance;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
       child: Row(
         children: [
           _GlassCircle(
@@ -652,10 +678,21 @@ class _Bar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    playing ? 'Playing · NowssB' : 'Paused · NowssB',
-                    maxLines: 1,
-                    style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 10),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MiniEqualizer(
+                        key: const Key('mini-expand-bar-eq'),
+                        playing: playing,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        playing ? 'Playing · NowssB' : 'Paused · NowssB',
+                        maxLines: 1,
+                        style: const TextStyle(
+                            color: Color(0xCCFFFFFF), fontSize: 10),
+                      ),
+                    ],
                   ),
                 ],
               ),

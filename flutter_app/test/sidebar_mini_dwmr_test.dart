@@ -106,18 +106,24 @@ void main() {
     await PlaybackSession.instance.dismiss();
   });
 
-  testWidgets('phone 390 moss mini player shows stack, orb and plus',
+  testWidgets('phone 390 mini player is the horizontal playback bar',
       (t) async {
     await _pump(t, const Size(390, 844));
     await _startSession();
     await _settle(t);
     expect(find.byType(MiniPlayerPill), findsOneWidget);
-    expect(find.byKey(const ValueKey('mini-player-stack')), findsOneWidget);
-    expect(find.byKey(const ValueKey('mini-player-orb-play')), findsOneWidget);
-    expect(find.byKey(const ValueKey('mini-player-plus')), findsOneWidget);
+    // Phones: the horizontal orange playback bar replaced the moss stack
+    // and its floating plus (Ribon, Dec 28).
+    expect(find.byKey(const ValueKey('mini-player-bar')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mini-player-bar-play')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mini-player-bar-expand')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mini-player-bar-close')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mini-player-bar-eq')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mini-player-plus')), findsNothing);
     expect(find.byKey(const ValueKey('tablet-icon-rail')), findsNothing);
-    final stack = t.getRect(find.byKey(const ValueKey('mini-player-stack')));
-    expect(stack.height, greaterThan(stack.width));
+    final stack = t.getRect(find.byKey(const ValueKey('mini-player-bar')));
+    expect(stack.width, greaterThan(stack.height * 2));
+    expect(stack.height, closeTo(kMiniPlayerBarHeight, 0.5));
     expect(stack.right, greaterThan(280));
     expect(t.takeException(), isNull);
     await _capture(t, 'phone_mini_player_390.png');
@@ -126,14 +132,15 @@ void main() {
     await t.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('phone 360 at 1.3x text keeps the moss mini player unclipped',
+  testWidgets('phone 360 at 1.3x text keeps the playback bar unclipped',
       (t) async {
     await _pump(t, const Size(360, 800), textScale: 1.3);
     await _startSession();
     await _settle(t);
     expect(find.byType(MiniPlayerPill), findsOneWidget);
     expect(t.takeException(), isNull);
-    final orb = find.byKey(const ValueKey('mini-player-orb-play'));
+    final orb = find.byKey(const ValueKey('mini-player-bar-play'));
+    expect(find.byKey(const ValueKey('mini-player-plus')), findsNothing);
     final before = PlaybackSession.instance.playing;
     await t.tap(orb);
     await _settle(t, 4);

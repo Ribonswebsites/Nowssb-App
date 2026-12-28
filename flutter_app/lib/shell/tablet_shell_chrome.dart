@@ -546,6 +546,7 @@ class _TabletMossMiniPlayer extends StatelessWidget {
           return const SizedBox.shrink();
         }
         return MiniPlayerPill(
+          moss: true,
           key: const ValueKey('tablet-mini-player'),
           onOpen: () {
             final box = context.findRenderObject() as RenderBox?;
