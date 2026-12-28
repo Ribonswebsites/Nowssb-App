@@ -16,6 +16,9 @@ import '../screens/notifications_sheet.dart';
 import '../screens/practice_player.dart';
 import '../screens/ultra/ultra_quotes.dart';
 import 'nav_shell.dart';
+import '../data/playback_session.dart';
+import '../screens/mini_expand_page.dart';
+import '../widgets/mini_player_pill.dart';
 
 class TabletDbLiqShell extends StatelessWidget {
   const TabletDbLiqShell({
@@ -133,6 +136,7 @@ class TabletDbLiqShell extends StatelessWidget {
               child: CustomPaint(painter: _DotMatrixCanvasPainter()),
             ),
           ),
+
 
           // Main Shell Layout: Top Header + (Left Icon Rail | Content Stage)
           Padding(
@@ -266,134 +270,108 @@ class TabletDbLiqShell extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Left vertical floating icon rail (Slides 1 & 3)
+                      // Left sidebar of the tab, dot-to-dot from Instagram
+                      // DWmR_wUAvmN: separate floating circles, pale glass
+                      // with a thin dark glyph, the active one a black disc
+                      // with a white ring. No shared capsule.
                       SizedBox(
                         width: railW,
                         child: Column(
                           children: [
                             const Spacer(),
-                            ClipRRect(
+                            Column(
                               key: const ValueKey('tablet-icon-rail'),
-                              borderRadius: BorderRadius.circular(999),
-                              child: BackdropFilter(
-                                filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                                child: Container(
-                                  width: 50,
-                                  padding: const EdgeInsets.symmetric(vertical: 6),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(999),
-                                    color: const Color(0xCC111117),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(alpha: 0.08),
-                                    ),
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      // Royal-blue top action circle (Slides 1 & 3)
-                                      _RailCircleButton(
-                                        icon: Icons.arrow_back_rounded,
-                                        bg: const Color(0xFF1D64F2),
-                                        fg: Colors.white,
-                                        tooltip: 'Player',
-                                        onTap: _openPlayer,
-                                      ),
-                                      const SizedBox(height: 6),
-                                      _RailCircleButton(
-                                        icon: Icons.grid_view_rounded,
-                                        bg: activeTab == 0
-                                            ? Colors.white
-                                            : Colors.transparent,
-                                        fg: activeTab == 0
-                                            ? const Color(0xFF0A0A0E)
-                                            : Colors.white.withValues(alpha: 0.72),
-                                        tooltip: 'Home',
-                                        onTap: () => _goTab(0),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      _RailCircleButton(
-                                        icon: Icons.bar_chart_rounded,
-                                        bg: activeTab == 1
-                                            ? Colors.white
-                                            : Colors.transparent,
-                                        fg: activeTab == 1
-                                            ? const Color(0xFF0A0A0E)
-                                            : Colors.white.withValues(alpha: 0.72),
-                                        tooltip: 'Practice',
-                                        onTap: () => _goTab(1),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      _RailCircleButton(
-                                        icon: Icons.explore_outlined,
-                                        bg: activeTab == 2
-                                            ? Colors.white
-                                            : Colors.transparent,
-                                        fg: activeTab == 2
-                                            ? const Color(0xFF0A0A0E)
-                                            : Colors.white.withValues(alpha: 0.72),
-                                        tooltip: 'Sound Library',
-                                        onTap: () => _goTab(2),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      _RailCircleButton(
-                                        icon: Icons.bolt_outlined,
-                                        bg: activeTab == 3
-                                            ? Colors.white
-                                            : Colors.transparent,
-                                        fg: activeTab == 3
-                                            ? const Color(0xFF0A0A0E)
-                                            : Colors.white.withValues(alpha: 0.72),
-                                        tooltip: 'Store',
-                                        onTap: () => _goTab(3),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      _RailCircleButton(
-                                        icon: Icons.water_drop_outlined,
-                                        bg: Colors.transparent,
-                                        fg: Colors.white.withValues(alpha: 0.72),
-                                        tooltip: 'Routines',
-                                        onTap: () => _push(const MyRoutineScreen()),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      _RailCircleButton(
-                                        icon: Icons.person_outline_rounded,
-                                        bg: activeTab == 4
-                                            ? Colors.white
-                                            : Colors.transparent,
-                                        fg: activeTab == 4
-                                            ? const Color(0xFF0A0A0E)
-                                            : Colors.white.withValues(alpha: 0.72),
-                                        tooltip: 'Profile',
-                                        onTap: () => _goTab(4),
-                                      ),
-                                    ],
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _DwmrRailCircle(
+                                  tooltip: 'Player',
+                                  active: false,
+                                  onTap: _openPlayer,
+                                  child: const Icon(
+                                    Icons.play_arrow_outlined,
+                                    size: 20,
+                                    color: Color(0xFF2A2D33),
                                   ),
                                 ),
-                              ),
+                                const SizedBox(height: 10),
+                                _DwmrRailCircle(
+                                  tooltip: 'Home',
+                                  active: activeTab == 0,
+                                  onTap: () => _goTab(0),
+                                  child: Icon(
+                                    Icons.home_outlined,
+                                    size: 18,
+                                    color: activeTab == 0
+                                        ? Colors.white
+                                        : const Color(0xFF2A2D33),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                _DwmrRailCircle(
+                                  tooltip: 'Practice',
+                                  active: activeTab == 1,
+                                  onTap: () => _goTab(1),
+                                  child: Icon(
+                                    Icons.circle_outlined,
+                                    size: 18,
+                                    color: activeTab == 1
+                                        ? Colors.white
+                                        : const Color(0xFF2A2D33),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                _DwmrRailCircle(
+                                  tooltip: 'Sound Library',
+                                  active: activeTab == 2,
+                                  onTap: () => _goTab(2),
+                                  child: Icon(
+                                    Icons.crop_square_rounded,
+                                    size: 18,
+                                    color: activeTab == 2
+                                        ? Colors.white
+                                        : const Color(0xFF2A2D33),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                _DwmrRailCircle(
+                                  tooltip: 'Store',
+                                  active: activeTab == 3,
+                                  onTap: () => _goTab(3),
+                                  child: Icon(
+                                    Icons.grid_view_rounded,
+                                    size: 16,
+                                    color: activeTab == 3
+                                        ? Colors.white
+                                        : const Color(0xFF2A2D33),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                _DwmrRailCircle(
+                                  tooltip: 'Profile',
+                                  active: activeTab == 4,
+                                  onTap: () => _goTab(4),
+                                  child: Icon(
+                                    Icons.person_outline_rounded,
+                                    size: 18,
+                                    color: activeTab == 4
+                                        ? Colors.white
+                                        : const Color(0xFF2A2D33),
+                                  ),
+                                ),
+                              ],
                             ),
                             const Spacer(),
-                            // Bottom-left standalone dark circle button (Slides 1 & 3)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 16),
-                              child: GestureDetector(
+                              child: _DwmrRailCircle(
                                 key: const ValueKey('tablet-bottom-action'),
+                                tooltip: 'Back',
+                                active: false,
                                 onTap: _onBottomLeftTap,
-                                child: Container(
-                                  width: 40,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: const Color(0xFF13131A),
-                                    border: Border.all(
-                                      color: Colors.white.withValues(alpha: 0.1),
-                                    ),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Icon(
-                                    Icons.undo_rounded,
-                                    size: 18,
-                                    color: Colors.white.withValues(alpha: 0.8),
-                                  ),
+                                child: const Icon(
+                                  Icons.undo_rounded,
+                                  size: 16,
+                                  color: Color(0xFF2A2D33),
                                 ),
                               ),
                             ),
@@ -414,6 +392,12 @@ class TabletDbLiqShell extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+
+          Positioned(
+            right: 18,
+            bottom: 22 + botPad,
+            child: const _TabletMossMiniPlayer(),
           ),
         ],
       ),
@@ -547,4 +531,90 @@ class _DotMatrixCanvasPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+
+/// Floating circle from the DWmR_wUAvmN left rail.
+class _DwmrRailCircle extends StatelessWidget {
+  const _DwmrRailCircle({
+    super.key,
+    required this.tooltip,
+    required this.active,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String tooltip;
+  final bool active;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: tooltip,
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 42,
+          height: 42,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: active ? const Color(0xFF0B0B0D) : const Color(0xE6F3F4F6),
+            border: Border.all(
+              color: active ? const Color(0xFFF7F7F8) : const Color(0x66FFFFFF),
+              width: active ? 2 : 1,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x22000000),
+                blurRadius: 10,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: active
+              ? Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xE6FFFFFF), width: 1.4),
+                  ),
+                  child: child,
+                )
+              : child,
+        ),
+      ),
+    );
+  }
+}
+
+class _TabletMossMiniPlayer extends StatelessWidget {
+  const _TabletMossMiniPlayer();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: PlaybackSession.instance,
+      builder: (context, _) {
+        if (!PlaybackSession.instance.showPill) {
+          return const SizedBox.shrink();
+        }
+        return MiniPlayerPill(
+          key: const ValueKey('tablet-mini-player'),
+          onOpen: () {
+            final box = context.findRenderObject() as RenderBox?;
+            final anchor = (box != null && box.hasSize)
+                ? box.localToGlobal(Offset.zero) & box.size
+                : null;
+            openMiniPlayerExpand(context, anchor: anchor);
+          },
+        );
+      },
+    );
+  }
 }

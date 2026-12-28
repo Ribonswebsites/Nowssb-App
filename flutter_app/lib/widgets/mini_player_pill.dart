@@ -1,18 +1,24 @@
-/// Floating mini-player shown above the bottom nav while a session is
-/// minimized. Black rounded rectangle inside a glass wrapper — not a pill.
+/// Mini player styled dot-to-dot from Instagram DWmR_wUAvmN: a vertical
+/// frosted glass frame holding the stacked photo cards, the front card the
+/// moss-and-rock loop, with the small glass plus beside the top corner.
+/// The NowssB orb sits on the front card as the play/pause control.
 library;
 
-import 'package:nowssb/widgets/nwsb_icon.dart';
-import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_thinking_orbs/flutter_thinking_orbs.dart';
 
 import '../data/playback_session.dart';
-import '../data/word_art.dart';
-import 'app_thinking_loader.dart';
-import '../admin/template/editable.dart';
+import '../screens/ultra/ultra_nav.dart' show OrbLoopVideo;
+import 'nwsb_icon.dart';
+
+const String kMossMiniVideo = 'assets/mini_player/moss_mini_loop.mp4';
+const String kMossMiniPoster = 'assets/mini_player/moss_mini_loop.jpg';
+const String kMossMiniStack = 'assets/mini_player/moss_mini_stack.png';
+
+/// Reference proportions: the glass stack is about 98 x 154, the plus 22.
+const double kMossMiniWidth = 74;
+const double kMossMiniHeight = 116;
 
 class MiniPlayerPill extends StatelessWidget {
   const MiniPlayerPill({
@@ -27,164 +33,150 @@ class MiniPlayerPill extends StatelessWidget {
   final VoidCallback? onPlayPause;
   final VoidCallback? onDismiss;
 
-  /// The composing orb. Hidden when the Normal/NowssB switch shares the
-  /// row, so the word and "Paused · NowssB" are not clipped.
+  /// Kept for callers. The orb play control is always shown on the stack.
   final bool showLoader;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        PlaybackSession.instance,
-        WordArt.instance,
-      ]),
+      listenable: PlaybackSession.instance,
       builder: (context, _) {
         final session = PlaybackSession.instance;
         if (!session.showPill) return const SizedBox.shrink();
-        final playingWord = session.word?.word;
-        final title = playingWord ?? session.title;
-        return Material(
-          color: Colors.transparent,
-          child: GestureDetector(
-            onTap: onOpen,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: const Color(0x33101014),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0x33FFFFFF)),
-                  ),
-                  child: Container(
-                    height: 56,
-                    padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xF00C0C0E),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
+        final title = session.word?.word ?? session.title;
+        final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+        return Semantics(
+          label: title,
+          button: true,
+          child: Material(
+            color: Colors.transparent,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  key: const ValueKey('mini-player-stack'),
+                  onTap: onOpen,
+                  onLongPress: onDismiss ?? () => PlaybackSession.instance.dismiss(),
+                  child: SizedBox(
+                    width: kMossMiniWidth,
+                    height: kMossMiniHeight,
+                    child: Stack(
+                      fit: StackFit.expand,
                       children: [
-                        MarkOrb(mark: NwsbMarks.word, seed: title, size: 46),
-                        const SizedBox(width: 12),
-                        Container(
-                          width: 1,
-                          height: 22,
-                          color: const Color(0x33FFFFFF),
-                        ),
-                        const SizedBox(width: 12),
-                        if (showLoader) ...[
-                          const SizedBox(width: 8),
-                          const AppThinkingLoader(
-                            size: 28,
-                            state: OrbState.composing,
-                            circlePad: 6,
+                        // Frosted glass frame around the stacked cards.
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(22),
+                                color: const Color(0x66D5D8DE),
+                                border: Border.all(
+                                  color: const Color(0x99F4F6F8),
+                                  width: 1.2,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x33000000),
+                                    blurRadius: 16,
+                                    offset: Offset(0, 6),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          const SizedBox(width: 8),
-                        ],
-                        Expanded(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              EditableLabel(
-                                'mini_player_pill.MiniPlayerPill',
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFFF5F5F7),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.2,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(19),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Image.asset(
+                                  kMossMiniStack,
+                                  fit: BoxFit.cover,
+                                  gaplessPlayback: true,
+                                  errorBuilder: (_, __, ___) => Image.asset(
+                                    kMossMiniPoster,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                if (!still)
+                                  const OrbLoopVideo(
+                                    key: ValueKey(kMossMiniVideo),
+                                    asset: kMossMiniVideo,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        // NowssB orb: play / pause, bottom of the front card.
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 8,
+                          child: Center(
+                            child: GestureDetector(
+                              key: const ValueKey('mini-player-orb-play'),
+                              onTap: onPlayPause ??
+                                  () => PlaybackSession.instance.togglePlay(),
+                              child: SizedBox(
+                                width: 28,
+                                height: 28,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    MarkOrb(
+                                      mark: NwsbMarks.word,
+                                      seed: title,
+                                      size: 28,
+                                    ),
+                                    Icon(
+                                      session.playing
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
+                                      size: 16,
+                                      color: Colors.white,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                session.playing
-                                    ? 'Playing · NowssB'
-                                    : 'Paused · NowssB',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF8E8E93),
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                          ),
-                        ),
-                        _WhiteCircleBtn(
-                          icon: session.playing
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          onTap: onPlayPause ??
-                              () => PlaybackSession.instance.togglePlay(),
-                        ),
-                        const SizedBox(width: 6),
-                        _WhiteCircleBtn(
-                          icon: Icons.open_in_full_rounded,
-                          size: 14,
-                          onTap: onOpen,
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          width: 1,
-                          height: 18,
-                          color: const Color(0x55FFFFFF),
-                        ),
-                        const SizedBox(width: 6),
-                        _WhiteCircleBtn(
-                          icon: Icons.close_rounded,
-                          size: 16,
-                          onTap: onDismiss ??
-                              () => PlaybackSession.instance.dismiss(),
                         ),
                       ],
                     ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 4),
+                GestureDetector(
+                  key: const ValueKey('mini-player-plus'),
+                  onTap: onOpen,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    margin: const EdgeInsets.only(top: 2),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0x55E6E8EC),
+                      border: Border.all(color: const Color(0x66FFFFFF)),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.add_rounded,
+                      size: 14,
+                      color: Color(0xFF5C616A),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         );
       },
-    );
-  }
-}
-
-class _WhiteCircleBtn extends StatelessWidget {
-  const _WhiteCircleBtn({
-    required this.icon,
-    required this.onTap,
-    this.size = 20,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 30,
-        height: 30,
-        alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-        ),
-        child: IconlyIcon(icon, color: const Color(0xFF0A0A0C), size: size),
-      ),
     );
   }
 }

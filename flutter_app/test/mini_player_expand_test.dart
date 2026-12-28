@@ -116,7 +116,7 @@ void main() {
     expect(find.byType(MiniPlayerPill), findsOneWidget);
     final pillRect = t.getRect(find.byType(MiniPlayerPill));
     await precacheArt(t);
-    await t.tap(find.byIcon(Icons.open_in_full_rounded));
+    await t.tap(find.byKey(const ValueKey('mini-player-stack')));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsOneWidget);
     return pillRect;
@@ -147,7 +147,7 @@ void main() {
     await _settle(t);
     await _capture(t, 'mini_player_390.png');
     final pillRect = t.getRect(find.byType(MiniPlayerPill));
-    await t.tap(find.byIcon(Icons.open_in_full_rounded));
+    await t.tap(find.byKey(const ValueKey('mini-player-stack')));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsOneWidget);
     expectInPlace(t, pillRect);
@@ -165,7 +165,7 @@ void main() {
     nav.pop();
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsNothing);
-    await t.tap(find.byIcon(Icons.open_in_full_rounded));
+    await t.tap(find.byKey(const ValueKey('mini-player-stack')));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsOneWidget);
     await t.fling(find.byKey(const Key('mini-expand-title')), const Offset(0, 200), 1200);
