@@ -99,13 +99,46 @@ void main() {
     await CartBag.instance.load();
   });
 
-  test('every orb variant has its own look and a moving loop', () {
-    final sigs = <String>{};
+  test('orbs use the 12 real distinct artworks and never a hue tint', () {
+    final art = <String>{};
     for (final v in OrbVariant.values) {
-      expect(sigs.add(UniqueOrb.signature(v)), isTrue, reason: 'duplicate look for ${v.name}');
-      expect(UniqueOrb.signature(v).contains('.mp4'), isTrue);
+      final a = UniqueOrb.signature(v);
+      expect(a.startsWith('assets/orbs/real_'), isTrue, reason: '${v.name} -> $a');
+      expect(File(a).existsSync(), isTrue, reason: 'missing $a');
+      art.add(a);
     }
+    expect(art, hasLength(12));
+    expect(art, OrbArt.all.toSet());
+    // The nine named slots (5 dock tabs + 3 Home shortcuts + routine) each
+    // have their own artwork.
+    final slots = <OrbVariant>[
+      OrbSlots.dockHome,
+      OrbSlots.dockPractice,
+      OrbSlots.dockLibrary,
+      OrbSlots.dockStore,
+      OrbSlots.dockProfile,
+      OrbSlots.homeStore,
+      OrbSlots.homeRequest,
+      OrbSlots.homeEarn,
+      OrbSlots.morning,
+    ];
+    expect(slots.map(UniqueOrb.artOf).toSet(), hasLength(9));
+    // Word cards cycle through all twelve, and neighbours never repeat.
+    final cards = OrbSlots.homeCards.map(UniqueOrb.artOf).toList();
+    expect(cards.toSet(), hasLength(12));
+    for (var i = 0; i < cards.length; i++) {
+      expect(cards[i] == cards[(i + 1) % cards.length], isFalse);
+    }
+    final src = File('lib/widgets/unique_orb.dart').readAsStringSync();
+    expect(src.contains('ColorFiltered('), isFalse);
+    expect(src.contains('ColorFilter'), isFalse);
     expect(OrbVariant.values.length, greaterThanOrEqualTo(12));
+  });
+
+  testWidgets('no UniqueOrb is wrapped in a colour filter', (t) async {
+    await _pump(t);
+    expect(find.ancestor(of: find.byType(UniqueOrb), matching: find.byType(ColorFiltered)), findsNothing);
+    expect(find.descendant(of: find.byType(UniqueOrb), matching: find.byType(ColorFiltered)), findsNothing);
   });
 
   testWidgets('Home shortcuts, Morning card and the 5 dock tabs use 9 different orbs', (t) async {
