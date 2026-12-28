@@ -10,6 +10,7 @@ import 'package:nowssb/features/notifications/notif_categories.dart';
 import 'package:nowssb/features/notifications/notif_prefs.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/first_setup.dart';
+import 'package:nowssb/screens/first_setup_minis.dart';
 import 'package:nowssb/features/account/referral_capture.dart';
 import 'package:nowssb/theme/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -331,6 +332,56 @@ void main() {
         expect(t.takeException(), isNull, reason: 'page ${i + 1} at $tag');
         expect(_cut(t), isEmpty, reason: 'cut text on page ${i + 1} at $tag');
         await _shot(t, 'setup-${i + 1}-$tag');
+        if (i < 4) await _tap(t, 'setup-next');
+      }
+    });
+  }
+
+  bool _usesStoreBag(WidgetTester t) {
+    bool bag(Object? p) {
+      if (p is ResizeImage) return bag(p.imageProvider);
+      return p is AssetImage && p.assetName.contains('nowssb-store-mark');
+    }
+    for (final e in find.byType(Image).evaluate()) {
+      if (bag((e.widget as Image).image)) return true;
+    }
+    for (final e in find.byType(DecoratedBox).evaluate()) {
+      final d = (e.widget as DecoratedBox).decoration;
+      if (d is BoxDecoration && d.image != null && bag(d.image!.image)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  for (final (w, h, scale) in [(390.0, 844.0, 1.0), (360.0, 800.0, 1.3)]) {
+    testWidgets(
+        'every setup slide shows a NowssB layout, no Store bag ${w.toInt()} ${scale}x',
+        (t) async {
+      SharedPreferences.setMockInitialValues({});
+      await Settings.instance.load();
+      await _mount(t, w: w, h: h, scale: scale);
+      final tag = '${w.toInt()}-${scale}x';
+      for (var i = 0; i < 5; i++) {
+        expect(t.takeException(), isNull, reason: 'page ${i + 1} at $tag');
+        expect(_cut(t), isEmpty, reason: 'cut text on page ${i + 1} at $tag');
+        expect(_usesStoreBag(t), isFalse,
+            reason: 'Store bag image on page ${i + 1} at $tag');
+        if (i == 0) {
+          expect(find.byType(MiniHomeScreen), findsNWidgets(2));
+        }
+        if (i == 3) {
+          expect(find.byType(MiniPlayerScreen), findsOneWidget);
+          expect(find.text('Listening'), findsOneWidget);
+          expect(find.text('Practising'), findsOneWidget);
+        }
+        if (i == 4) {
+          expect(find.byType(MiniRoutineScreen), findsOneWidget);
+          expect(find.text('My routine'), findsOneWidget);
+          for (final ritual in ['Morning', 'Afternoon', 'Evening', 'Night']) {
+            expect(find.text(ritual), findsOneWidget);
+          }
+        }
         if (i < 4) await _tap(t, 'setup-next');
       }
     });

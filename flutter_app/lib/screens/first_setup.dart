@@ -18,7 +18,7 @@ library;
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
-import 'themes_page.dart' show ThemePreview;
+import 'first_setup_minis.dart';
 import '../theme/grove.dart' show kSculptThemeName;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -346,15 +346,14 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                                   'Invited by a friend? Paste their NowssB reference link or code to get your welcome gift. This is optional.',
                             ),
                             const _PageBody(
-                              visual: _PhoneShot(
-                                  asset: 'assets/store/nowssb-store-mark.png'),
+                              visual: _PhoneShot(child: MiniPlayerScreen()),
                               title: 'Listen, then speak',
                               body:
                                   'Play a word and hear how it sounds. Then say it yourself, and NowssB checks your voice.',
                             ),
                             _PageBody(
                               visual: const _PhoneShot(
-                                  asset: 'assets/store/nowssb-store-mark.png'),
+                                  child: MiniRoutineScreen()),
                               title: 'Your daily routine',
                               body:
                                   'Pick your words, put them in order and practise them every day.',
@@ -551,12 +550,11 @@ class _FitAspectDelegate extends SingleChildLayoutDelegate {
   bool shouldRelayout(_FitAspectDelegate oldDelegate) => oldDelegate.ar != ar;
 }
 
-/// A dark phone frame with a real NowssB screen inside.
+/// A dark phone frame with a real NowssB screen layout inside.
 class _PhoneFrame extends StatelessWidget {
-  const _PhoneFrame({required this.asset, this.selected = false});
+  const _PhoneFrame({required this.child});
 
-  final String asset;
-  final bool selected;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -576,10 +574,7 @@ class _PhoneFrame extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(22),
-          child: Image.asset(asset,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              excludeFromSemantics: true),
+          child: child,
         ),
       ),
     );
@@ -587,11 +582,11 @@ class _PhoneFrame extends StatelessWidget {
 }
 
 class _PhoneShot extends StatelessWidget {
-  const _PhoneShot({required this.asset});
-  final String asset;
+  const _PhoneShot({required this.child});
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) => _PhoneFrame(asset: asset);
+  Widget build(BuildContext context) => _PhoneFrame(child: child);
 }
 
 /// Page 1: the two real homes side by side. Tap one to pick it.
@@ -632,12 +627,12 @@ class _LookPicker extends StatelessWidget {
         children: [
           Expanded(
             child: opt(0, 'setup-look-simple', 'Classic',
-                preview: const ThemePreview(look: 0)),
+                preview: const _PhoneFrame(child: MiniHomeScreen(sculpt: false))),
           ),
           const SizedBox(width: 22),
           Expanded(
             child: opt(4, 'setup-look-sculpt', kSculptThemeName,
-                preview: const ThemePreview(look: 4)),
+                preview: const _PhoneFrame(child: MiniHomeScreen(sculpt: true))),
           ),
         ],
       ),
@@ -696,7 +691,7 @@ class _LookOption extends StatelessWidget {
                           child: AnimatedOpacity(
                             duration: const Duration(milliseconds: 180),
                             opacity: selected ? 1 : 0.72,
-                            child: preview ?? _PhoneFrame(asset: asset!),
+                            child: preview ?? const SizedBox.shrink(),
                           ),
                         ),
                         Positioned(
