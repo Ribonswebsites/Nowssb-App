@@ -215,7 +215,7 @@ class _ExploreConceptsPageState extends State<ExploreConceptsPage>
     final words = _words;
     final pad = MediaQuery.paddingOf(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFCFCCC8),
+      backgroundColor: const Color(0xFF6E6C66),
       // No bottom navigation bar on Explore (Ribon, Dec 28).
       body: Stack(
         fit: StackFit.expand,
@@ -230,12 +230,12 @@ class _ExploreConceptsPageState extends State<ExploreConceptsPage>
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: h * 0.035),
+                    SizedBox(height: math.max(10.0, h * 0.018)),
                     _Header(
                       onAvatar: () => openProfileAvatarPage(context),
                       onOrb: () => Navigator.of(context).maybePop(),
                     ),
-                    SizedBox(height: h * 0.028),
+                    SizedBox(height: h * 0.022),
                     _Eyebrow(onBack: () {
                       if (_mode == _Mode.feed) {
                         _toExplore();
@@ -243,7 +243,7 @@ class _ExploreConceptsPageState extends State<ExploreConceptsPage>
                         Navigator.of(context).maybePop();
                       }
                     }),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     _TitleRow(
                       mode: _mode,
                       onCreate: () => openRequestWords(context),
@@ -265,7 +265,7 @@ class _ExploreConceptsPageState extends State<ExploreConceptsPage>
                                   : _feedBody(words, w, h),
                             ),
                     ),
-                    SizedBox(height: pad.bottom + 8),
+                    SizedBox(height: pad.bottom > 0 ? pad.bottom * 0.4 : 0),
                   ],
                 );
               },
@@ -279,12 +279,16 @@ class _ExploreConceptsPageState extends State<ExploreConceptsPage>
   Widget _exploreBody(List<Word> words, double w, double h) {
     final n = words.length;
     final cur = _current;
-    final cardW = math.min(w * 0.42, 190.0);
-    final cardH = math.min(cardW * 1.70, h * 0.50);
+    // Slide 1: a tall centre card ~45% of the screen wide, ~1.95x as tall,
+    // with the turned neighbours running off both screen edges.
+    final cardW = math.min(w * 0.47, 210.0);
+    final cardH = math.min(cardW * 2.20, h * 0.60);
     return Column(
       key: const ValueKey('explore-mode'),
       children: [
-        Expanded(
+        SizedBox(height: h * 0.012),
+        SizedBox(
+          height: cardH + 78,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -317,8 +321,10 @@ class _ExploreConceptsPageState extends State<ExploreConceptsPage>
                   ),
                 ),
               ),
+              // Three frosted action circles overlapping the bottom-left
+              // edge of the cover flow, like slide 1.
               Positioned(
-                left: w * 0.07,
+                left: w * 0.025,
                 bottom: 0,
                 child: _ActionStack(
                   vertical: true,
@@ -331,11 +337,11 @@ class _ExploreConceptsPageState extends State<ExploreConceptsPage>
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: h * 0.012),
         _Counter(index: cur, total: n),
-        const SizedBox(height: 10),
+        SizedBox(height: h * 0.012),
         SizedBox(
-          height: 52,
+          height: 54,
           width: double.infinity,
           child: Stack(
             alignment: Alignment.center,
@@ -350,22 +356,23 @@ class _ExploreConceptsPageState extends State<ExploreConceptsPage>
                     'BROWSE',
                     style: TextStyle(
                       fontFamily: _font,
-                      fontSize: 17,
+                      fontSize: 18,
                       fontWeight: FontWeight.w300,
-                      letterSpacing: 0.6,
-                      color: _ink,
+                      letterSpacing: 0.8,
+                      color: Color(0xFFF6F6F6),
                     ),
                   ),
                 ),
               ),
               Positioned(
-                right: w * 0.12,
+                right: w * 0.10,
                 child: _SlidersButton(onTap: _openFilters),
               ),
             ],
           ),
         ),
-        SizedBox(height: h * 0.05),
+        const Spacer(),
+        SizedBox(height: h * 0.02),
       ],
     );
   }
@@ -382,174 +389,177 @@ class _ExploreConceptsPageState extends State<ExploreConceptsPage>
     final n = words.length;
     final i = _wrap(_feedIndex, n);
     final word = words[i];
-    final cardW = w * 0.70;
-    final cardH = math.min(cardW * 1.02, h * 0.46);
     final meaning = claimFree(word.meaning).trim();
     final origin = word.origin.trim();
-    return Column(
+    return LayoutBuilder(
       key: const ValueKey('feed-mode'),
-      children: [
-        SizedBox(height: h * 0.025),
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(width: w * 0.015),
-              _ActionStack(
-                vertical: true,
-                railed: true,
-                word: word,
-                onRadar: () => _openWord(word),
-                onHeart: () => _toggleWish(word),
-                onShare: () => _share(word),
-              ),
-              Expanded(
-                child: Center(
-                  child: GestureDetector(
-                    key: const ValueKey('feed-card'),
-                    onTap: () => _openWord(word),
-                    onHorizontalDragEnd: (d) {
-                      final v = d.primaryVelocity ?? 0;
-                      if (v < -150) {
-                        setState(() => _feedIndex = i + 1);
-                      } else if (v > 150) {
-                        setState(() => _feedIndex = i - 1);
-                      }
-                    },
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 350),
-                      child: _FeedCard(
-                        key: ValueKey('feed-${word.key}'),
-                        word: word,
-                        index: i,
-                        total: n,
-                        width: cardW,
-                        height: cardH,
+      builder: (context, box) {
+        final avail = box.maxHeight;
+        // Slides 2 & 3: one big card right beside the left glass rail,
+        // starting just under "Trending Words", caption directly below.
+        const captionH = 74.0;
+        final railW = w * 0.17;
+        var cardW = w - railW - w * 0.06;
+        final maxH = avail - captionH - h * 0.03;
+        var cardH = math.min(cardW * 1.75, maxH);
+        if (cardH > maxH) {
+          cardH = maxH;
+          cardW = math.min(cardW, cardH / 1.05);
+        }
+        return Column(
+          children: [
+            SizedBox(height: h * 0.014),
+            SizedBox(
+              height: cardH,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: railW - w * 0.01,
+                    top: 0,
+                    width: cardW,
+                    height: cardH,
+                    child: GestureDetector(
+                      key: const ValueKey('feed-card'),
+                      onTap: () => _openWord(word),
+                      onHorizontalDragEnd: (d) {
+                        final v = d.primaryVelocity ?? 0;
+                        if (v < -150) {
+                          setState(() => _feedIndex = i + 1);
+                        } else if (v > 150) {
+                          setState(() => _feedIndex = i - 1);
+                        }
+                      },
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 350),
+                        child: _FeedCard(
+                          key: ValueKey('feed-${word.key}'),
+                          word: word,
+                          index: i,
+                          total: n,
+                          width: cardW,
+                          height: cardH,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              SizedBox(width: w * 0.05),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Padding(
-          padding: EdgeInsets.only(left: w * 0.17, right: w * 0.08),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      origin.isEmpty ? 'NowssB word' : '$origin origin',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: _font,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w400,
-                        color: _inkSoft,
-                      ),
+                  Positioned(
+                    left: w * 0.012,
+                    top: cardH * 0.30,
+                    child: _ActionStack(
+                      vertical: true,
+                      railed: true,
+                      word: word,
+                      onRadar: () => _openWord(word),
+                      onHeart: () => _toggleWish(word),
+                      onShare: () => _share(word),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      meaning.isEmpty ? word.word : meaning,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontFamily: _font,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w400,
-                        color: _ink,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              _SlidersButton(onTap: _openFilters),
-            ],
-          ),
-        ),
-        SizedBox(height: h * 0.06),
-      ],
+            ),
+            SizedBox(height: h * 0.022),
+            Padding(
+              padding: EdgeInsets.only(left: railW + w * 0.01, right: w * 0.07),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          origin.isEmpty ? 'NowssB word' : '${origin} origin',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: _font,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xDDF2F2F2),
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          meaning.isEmpty ? word.word : meaning,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: _font,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFFF8F8F8),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  _SlidersButton(onTap: _openFilters),
+                ],
+              ),
+            ),
+            const Spacer(),
+          ],
+        );
+      },
     );
   }
 }
 
 // ───────────────────────── backdrop ─────────────────────────
 
+/// Full-bleed rocky diorama from the DK96urzN6kx slides, seen through a
+/// translucent smoky frosted liquid-glass layer with a specular edge.
 class _GlassBackdrop extends StatelessWidget {
   const _GlassBackdrop();
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFD8D6D2), Color(0xFFC9C7C3), Color(0xFFD3D0CC)],
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/explore/dk96_backdrop.jpg',
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
         ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Soft blurred shapes behind the glass, like the rocks and branches
-          // seen through the frosted panel in the reel.
-          Positioned(
-            left: -80,
-            bottom: -60,
-            child: _Blob(size: 320, color: const Color(0xFF4A4642).withValues(alpha: 0.55)),
-          ),
-          Positioned(
-            right: -90,
-            top: 40,
-            child: _Blob(size: 260, color: const Color(0xFFEDEBE7).withValues(alpha: 0.7)),
-          ),
-          Positioned(
-            right: -40,
-            bottom: 120,
-            child: _Blob(size: 220, color: const Color(0xFF6B6660).withValues(alpha: 0.35)),
-          ),
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-            child: const ColoredBox(color: Color(0x33E6E4E0)),
-          ),
-          // Frosted panel edge.
-          Padding(
-            padding: const EdgeInsets.all(10),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(44),
-                border: Border.all(color: const Color(0x99FFFFFF), width: 1.2),
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x40FFFFFF), Color(0x10FFFFFF), Color(0x26FFFFFF)],
-                ),
+        BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0x735C5A56), Color(0x66484644), Color(0x73383634)],
               ),
             ),
           ),
-        ],
-      ),
+        ),
+        // Soft top sheen of the glass.
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.center,
+              colors: [Color(0x33FFFFFF), Color(0x00FFFFFF)],
+            ),
+          ),
+        ),
+        // Specular edge highlight around the glass pane.
+        IgnorePointer(
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(40),
+                border: Border.all(color: const Color(0x66FFFFFF), width: 1.1),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
-}
-
-class _Blob extends StatelessWidget {
-  const _Blob({required this.size, required this.color});
-  final double size;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-      );
 }
 
 // ───────────────────────── header ─────────────────────────
@@ -604,18 +614,21 @@ class _Header extends StatelessWidget {
                                       fontFamily: _font,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w400,
-                                      color: Color(0xFF4A4A4C),
+                                      color: Color(0xFFF8F8F8),
                                     ),
                                   ),
-                                  const Text(
-                                    'Your daily words, picked for you',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontFamily: _font,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w300,
-                                      color: Color(0xFF7A7A7C),
+                                  const FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      'Your daily words, picked for you',
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontFamily: _font,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w300,
+                                        color: Color(0xDDF4F4F4),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -879,7 +892,7 @@ class _CoverFlow extends StatelessWidget {
     items.sort((a, b) => b.$1.abs().compareTo(a.$1.abs()));
     return LayoutBuilder(builder: (context, c) {
       final cx = c.maxWidth / 2;
-      final cy = c.maxHeight * 0.47;
+      final cy = cardH / 2 + 2;
       return Stack(
         clipBehavior: Clip.none,
         children: [
@@ -893,14 +906,14 @@ class _CoverFlow extends StatelessWidget {
     final a = d.abs();
     // Cards sit on a turning ring (cover flow): each step around the ring
     // turns the card further away and moves it sideways, like the reel.
-    const step = 0.98; // radians between neighbouring cards
-    final ang = (d * step).clamp(-1.5, 1.5);
-    final radius = cardW * 1.02;
-    final x = math.sin(ang) * radius;
-    final rot = -ang;
-    final scale = 0.90 + 0.10 * math.cos(ang);
+    // Edge-to-edge sweep: the centre card faces front, the neighbours turn
+    // away on the ring and run off the left and right screen edges.
+    final dc = d.clamp(-2.6, 2.6);
+    final x = dc.sign * cardW * (0.58 * math.min(a, 1.0) + 0.48 * math.max(0.0, a - 1.0));
+    final rot = dc.sign * (0.42 * math.min(a, 1.0) + 0.22 * math.max(0.0, a - 1.0));
+    final scale = 1.0 - 0.08 * math.min(a, 2.0);
     final m = Matrix4.identity()
-      ..setEntry(3, 2, 0.0022)
+      ..setEntry(3, 2, 0.0014)
       ..rotateY(rot);
     final w = words[i];
     return Positioned(
@@ -919,7 +932,7 @@ class _CoverFlow extends StatelessWidget {
             child: _ConceptCard(
               word: w,
               slot: i,
-              shade: math.min(a, 2) * 0.18,
+              shade: math.min(a, 2) * 0.12,
               labelInset: d < -0.35 ? 44 : 12,
             ),
           ),
