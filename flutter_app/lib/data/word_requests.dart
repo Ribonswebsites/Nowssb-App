@@ -25,6 +25,8 @@ class WordRequest {
     this.kind = 'word',
     this.fulfilled = false,
     this.fulfilledAt,
+    this.paid = false,
+    this.price,
   });
 
   final String id;
@@ -37,6 +39,10 @@ class WordRequest {
   bool fulfilled;
   DateTime? fulfilledAt;
 
+  /// Prepaid order: paid through checkout before it went to the admin.
+  bool paid;
+  num? price;
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'word': word,
@@ -45,6 +51,8 @@ class WordRequest {
         'kind': kind,
         'fulfilled': fulfilled,
         'fulfilledAt': fulfilledAt?.toIso8601String(),
+        'paid': paid,
+        if (price != null) 'price': price,
       };
 
   factory WordRequest.fromJson(Map<String, dynamic> j) => WordRequest(
@@ -58,6 +66,8 @@ class WordRequest {
         fulfilledAt: j['fulfilledAt'] == null
             ? null
             : DateTime.tryParse(j['fulfilledAt'] as String),
+        paid: j['paid'] as bool? ?? false,
+        price: j['price'] as num?,
       );
 }
 
@@ -169,7 +179,7 @@ class WordRequestStore extends ChangeNotifier {
     });
   }
 
-  Map<String, dynamic> _row(User u, String word, String notes, int at, [String kind = 'word']) => {
+  Map<String, dynamic> _row(User u, String word, String notes, int at, [String kind = 'word', num? price]) => {
         'kind': kind,
         'word': word.length > 80 ? word.substring(0, 80) : word,
         'notes': notes.length > 500 ? notes.substring(0, 500) : notes,
@@ -179,6 +189,8 @@ class WordRequestStore extends ChangeNotifier {
         'status': 'new',
         'at': at,
         'source': 'flutter',
+        if (price != null) 'price': price,
+        if (price != null) 'currency': 'INR',
       };
 
   /// One document per request (`{uid}_{at}`), so a retry or a flush of a
@@ -187,12 +199,12 @@ class WordRequestStore extends ChangeNotifier {
       FirebaseFirestore.instance.collection('requests').doc('${u.uid}_$at');
 
   /// Sends one request, or parks it. Never throws.
-  Future<bool> _send(String word, String notes, int at, [String kind = 'word']) async {
+  Future<bool> _send(String word, String notes, int at, [String kind = 'word', num? price]) async {
     final u = NwsbFirebase.ready ? FirebaseAuth.instance.currentUser : null;
     if (u != null) {
       try {
         final doc = _doc(u, at);
-        await doc.set(_row(u, word, notes, at, kind)).timeout(const Duration(seconds: 12));
+        await doc.set(_row(u, word, notes, at, kind, price)).timeout(const Duration(seconds: 12));
         tellAdmins('request', doc.id);
         return true;
       } on TimeoutException {
@@ -207,7 +219,7 @@ class WordRequestStore extends ChangeNotifier {
       final p = await SharedPreferences.getInstance();
       final q = p.getStringList(_queueKey) ?? <String>[];
       // Parked under the account that made it ('' = signed out).
-      q.add(jsonEncode({'word': word, 'notes': notes, 'at': at, 'kind': kind, 'uid': u?.uid ?? ''}));
+      q.add(jsonEncode({'word': word, 'notes': notes, 'at': at, 'kind': kind, 'uid': u?.uid ?? '', if (price != null) 'price': price}));
       await p.setStringList(_queueKey, q.length > 30 ? q.sublist(q.length - 30) : q);
     } catch (_) {}
     return false;
@@ -234,7 +246,7 @@ class WordRequestStore extends ChangeNotifier {
         final at = (m['at'] as num).toInt();
         final ref = _doc(u, at);
         try {
-          await ref.set(_row(u, '${m['word']}', '${m['notes'] ?? ''}', at, '${m['kind'] ?? 'word'}'));
+          await ref.set(_row(u, '${m['word']}', '${m['notes'] ?? ''}', at, '${m['kind'] ?? 'word'}', m['price'] as num?));
           tellAdmins('request', ref.id);
         } catch (_) {
           // Already delivered earlier (the doc exists and only admins may
@@ -260,6 +272,13 @@ class WordRequestStore extends ChangeNotifier {
       _items.where((e) => !e.fulfilled).toList(growable: false);
   List<WordRequest> get fulfilled =>
       _items.where((e) => e.fulfilled).toList(growable: false);
+
+  /// Test hook: forgets the in-memory list so the next load reads prefs.
+  @visibleForTesting
+  void debugReset() {
+    _items.clear();
+    _loaded = false;
+  }
 
   Future<void> ensureLoaded() async {
     if (_loaded) return;
@@ -294,7 +313,7 @@ class WordRequestStore extends ChangeNotifier {
 
   /// [kind] 'word' (default), 'healing' or 'verify' — the admin
   /// Requests queue shows it.
-  Future<WordRequest> submit({required String word, String notes = '', String kind = 'word'}) async {
+  Future<WordRequest> submit({required String word, String notes = '', String kind = 'word', bool paid = false, num? price}) async {
     await ensureLoaded();
     final cleaned = word.trim();
     if (cleaned.isEmpty) {
@@ -308,11 +327,13 @@ class WordRequestStore extends ChangeNotifier {
       notes: notes.trim(),
       createdAt: DateTime.now(),
       kind: kind,
+      paid: paid,
+      price: price,
     );
     _items.insert(0, req);
     await _persist();
     notifyListeners();
-    unawaited(_send(req.word, req.notes, req.createdAt.millisecondsSinceEpoch, kind));
+    unawaited(_send(req.word, req.notes, req.createdAt.millisecondsSinceEpoch, kind, paid ? price : null));
     return req;
   }
 
@@ -403,6 +424,40 @@ class WordRequestStore extends ChangeNotifier {
     await _persist();
     notifyListeners();
     return MeaningAsk.sent;
+  }
+
+  /// Reads this account's requests from the server so a request the admin
+  /// has answered shows as Fulfilled here.
+  Future<void> refreshStatuses() async {
+    await ensureLoaded();
+    final u = NwsbFirebase.ready ? FirebaseAuth.instance.currentUser : null;
+    if (u == null) return;
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('requests')
+          .where('uid', isEqualTo: u.uid)
+          .limit(100)
+          .get()
+          .timeout(const Duration(seconds: 8));
+      final done = <int>{};
+      for (final d in snap.docs) {
+        final st = '${d.data()['status'] ?? 'new'}';
+        final at = d.data()['at'];
+        if ((st == 'done' || st == 'fulfilled') && at is num) done.add(at.toInt());
+      }
+      var changed = false;
+      for (final r in _items) {
+        final at = int.tryParse(r.id.replaceFirst('wr_', ''));
+        if (!r.fulfilled && at != null && done.contains(at)) {
+          r.fulfilled = true;
+          changed = true;
+        }
+      }
+      if (changed) {
+        await _persist();
+        notifyListeners();
+      }
+    } catch (_) {}
   }
 
   Future<void> markFulfilled(String id) async {

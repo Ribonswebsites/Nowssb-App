@@ -9,7 +9,7 @@ import { kindOfBagItem } from './sales.js';
 import { paidCardCheck } from './coupons.js';
 
 const CONTENT = ['word', 'meaning', 'signature', 'ebook'];
-const BAG_PREFIX = [...CONTENT, 'stage', 'bundle'];
+const BAG_PREFIX = [...CONTENT, 'stage', 'bundle', 'request'];
 const own = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
 
 function tierFor(cfg, kind, price) {
@@ -49,7 +49,16 @@ export function cartFrom(cfg, items, store) {
     const sent = Number(it.price);
     if (!Number.isFinite(sent)) fail('Price missing.', 400, 'invalid-argument');
     let price;
-    if (CONTENT.includes(kind)) {
+    if (kind === 'request') {
+      // Prepaid word / meaning request (Request Words). Priced by the server
+      // like the matching content kind, so the admin's Products & prices
+      // entry `request:word` / `request:meaning` (or that kind's default) is
+      // what gets charged.
+      const sub = id.slice(id.indexOf(':') + 1);
+      if (sub !== 'word' && sub !== 'meaning') fail('That item can\u2019t be bought here.', 400, 'invalid-argument');
+      price = serverPrice(cfg, store, sub, id, sent);
+      if (Math.abs(price - sent) > 0.5) fail('Prices changed. Open your bag again to see the new price.', 409, 'failed-precondition');
+    } else if (CONTENT.includes(kind)) {
       price = serverPrice(cfg, store, kind, id, sent);
       if (Math.abs(price - sent) > 0.5) fail('Prices changed. Open your bag again to see the new price.', 409, 'failed-precondition');
     } else {

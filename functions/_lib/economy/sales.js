@@ -90,6 +90,9 @@ export async function applySale(ctx, order) {
         granted.push(sc);
         continue;
       }
+      // A prepaid request is fulfilled by the admin from the Requests queue;
+      // it does not unlock a catalogue item.
+      if (it.kind === 'request' || String(it.id || '').startsWith('request:')) continue;
       if (it.id && it.kind !== 'subscription') {
         s.t.set(`users/${buyer}/owned/${cleanId(it.id)}`, { id: it.id, kind: it.kind, title: it.title || '', orderId, at: s.now, status: 'active' });
         granted.push({ type: 'owned', id: it.id, label: it.title || it.id });
