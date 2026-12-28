@@ -1549,7 +1549,7 @@ class TopPicks3dEntryCard extends StatelessWidget {
               );
             },
         child: SizedBox(
-          height: 92,
+          height: 92 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.centerLeft,
@@ -1589,7 +1589,7 @@ class TopPicks3dEntryCard extends StatelessWidget {
                             const SizedBox(height: 3),
                             Text(
                               'Handpicked words to explore',
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.84),

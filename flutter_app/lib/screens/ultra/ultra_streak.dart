@@ -566,12 +566,14 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
           key: const ValueKey('ultra-streak-card'),
           behavior: HitTestBehavior.opaque,
           onTap: _openStreakPage,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 16, 8, 16),
-            decoration: BoxDecoration(
-              color: kGroveSage,
-              borderRadius: BorderRadius.circular(32),
-            ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.centerRight,
+            children: [
+              Container(
+            margin: const EdgeInsets.only(right: 26),
+            padding: const EdgeInsets.fromLTRB(18, 16, 70, 16),
+            decoration: sculptCardDecoration(radius: 28),
             child: Row(
               children: [
                 Expanded(
@@ -612,9 +614,14 @@ class _UltraStreakCardState extends State<UltraStreakCard> {
                     ],
                   ),
                 ),
-                const GrovePlant(asset: kGroveSilver, size: 96),
               ],
             ),
+          ),
+              const Positioned(
+                right: -6,
+                child: IgnorePointer(child: GrovePlant(asset: kGroveSilver, size: 104)),
+              ),
+            ],
           ),
         ),
       );

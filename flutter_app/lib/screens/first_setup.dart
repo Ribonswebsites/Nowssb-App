@@ -19,6 +19,7 @@ library;
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 import 'themes_page.dart' show ThemePreview;
+import '../theme/grove.dart' show kSculptThemeName;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -79,8 +80,10 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
 
   /// The home picked on page 1. Starts on the app's default, Simple home.
 
-  /// One of the four looks (0 Simple, 1 Ultra simple, 2 NowssB, 3 NowssB 2).
-  int _look = Settings.instance.homeLook;
+  /// One of the two themes: 0 Classic, 4 Sculpt (the sage Top Picks 3D look).
+  int _look = Settings.instance.topPicksSkin ? 4 : 0;
+
+  Future<void> _applyTheme(int v) => Settings.instance.setTopPicksSkin(v == 4);
   bool _reminder = true;
   DayMinute _reminderAt = NotifPrefs.defaultReminder;
   final _name = TextEditingController();
@@ -155,8 +158,8 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
     if (_page < _stepCount - 1) {
       _go(_page + 1);
     } else {
-      await Settings.instance.setHomeLook(_look);
-      await _finish(nowssbHome: _look >= 2, reminder: _reminder);
+      await _applyTheme(_look);
+      await _finish(nowssbHome: false, reminder: _reminder);
     }
   }
 
@@ -282,7 +285,7 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                                   setState(() => _look = v);
                                   // Apply straight away, so the choice is real
                                   // even before the flow ends.
-                                  Settings.instance.setHomeLook(v);
+                                  _applyTheme(v);
                                 },
                               ),
                               title: 'Choose your look',
@@ -381,45 +384,13 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                           ],
                         ),
                       ),
-                      if (_look == 1)
-                        _UltraSetupPanel(
+                      _UltraSetupPanel(
                           page: _page,
                           count: _stepCount,
                           last: _page == _stepCount - 1,
                           onBack: _page > 0 ? () => _go(_page - 1) : null,
                           onNext: _next,
                         )
-                      else
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(w < 340 ? 20 : 28, 8,
-                            w < 340 ? 18 : 28, short ? 10 : 24),
-                        child: Row(
-                          children: [
-                            _Dots(page: _page, count: _stepCount),
-                            const Spacer(),
-                            if (_page > 0) ...[
-                              _RoundButton(
-                                key: const ValueKey('setup-back'),
-                                icon: Icons.arrow_back_rounded,
-                                filled: false,
-                                label: 'Back',
-                                onTap: () => _go(_page - 1),
-                              ),
-                              const SizedBox(width: 14),
-                            ],
-                            _RoundButton(
-                              key: const ValueKey('setup-next'),
-                              icon: _page == _stepCount - 1
-                                  ? Icons.check_rounded
-                                  : Icons.arrow_forward_rounded,
-                              filled: true,
-                              label:
-                                  _page == _stepCount - 1 ? 'Finish' : 'Next',
-                              onTap: _next,
-                            ),
-                          ],
-                        ),
-                      ),
                     ],
                   );
                 }),
@@ -645,51 +616,28 @@ class _LookPicker extends StatelessWidget {
   }
 
   Widget _grid() {
-    Widget opt(int v, String key, String label, {String? asset, Widget? preview}) =>
+    Widget opt(int v, String key, String label, {Widget? preview}) =>
         _LookOption(
           key: ValueKey(key),
-          asset: asset,
           preview: preview,
           label: label,
           selected: look == v,
           onTap: () => onPick(v),
         );
+    // Only the two themes NowssB has: Classic and Sculpt.
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 22),
-      child: Column(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: opt(0, 'setup-look-simple', 'Classic',
-                      preview: const ThemePreview(look: 0)),
-                ),
-                const SizedBox(width: 22),
-                Expanded(
-                  child: opt(1, 'setup-look-ultra', 'Minimal',
-                      preview: const ThemePreview(look: 1)),
-                ),
-              ],
-            ),
+            child: opt(0, 'setup-look-simple', 'Classic',
+                preview: const ThemePreview(look: 0)),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(width: 22),
           Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: opt(2, 'setup-look-nowssb', 'Atelier',
-                      preview: const ThemePreview(look: 2)),
-                ),
-                const SizedBox(width: 22),
-                Expanded(
-                  child: opt(3, 'setup-look-nowssb2', 'Trending',
-                      preview: const ThemePreview(look: 3)),
-                ),
-              ],
-            ),
+            child: opt(4, 'setup-look-sculpt', kSculptThemeName,
+                preview: const ThemePreview(look: 4)),
           ),
         ],
       ),

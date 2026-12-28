@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_haptics.dart';
 import '../data/settings.dart';
+import '../theme/grove.dart' show kSculptThemeName;
 import 'ultra/ultra_art.dart';
 
 TextStyle _dm(double size, FontWeight w, {Color color = const Color(0xFF17171C), double? height, double? spacing}) =>
@@ -21,7 +22,7 @@ class ThemeInfo {
 }
 
 const kThemes = <ThemeInfo>[
-  ThemeInfo(4, 'top_picks', 'Grove', 'Sage cards with the 3D plants. Not a green wash.'),
+  ThemeInfo(4, 'top_picks', kSculptThemeName, 'Sage cards with the 3D plants, on every page.'),
   ThemeInfo(0, 'simple', 'Classic', 'Warm cards and daily overview'),
 ];
 

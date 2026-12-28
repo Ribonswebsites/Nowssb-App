@@ -28,6 +28,7 @@ import '../data/settings.dart';
 import '../media/onboarding_warmup.dart';
 import '../media/video_pool.dart';
 import '../theme/tokens.dart';
+import '../theme/grove.dart' show kSculptThemeName;
 import '../widgets/black_glass_banner.dart';
 import '../widgets/app_destinations.dart';
 import '../widgets/glass_list_card.dart';
@@ -538,7 +539,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 key: const ValueKey('ultra-settings-themes'),
                 icon: Icons.palette_outlined,
                 title: 'Themes',
-                subtitle: s.topPicksSkin ? 'Grove is on' : 'Classic',
+                subtitle: s.topPicksSkin ? '$kSculptThemeName is on' : 'Classic',
                 onTap: () => _push(const ThemesPage()),
               ),
               for (final c in [...groups[0], ...groups[1]])

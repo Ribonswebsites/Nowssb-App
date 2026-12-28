@@ -129,8 +129,8 @@ void main() {
     expect(find.text('APP HOME'), findsNothing);
     expect(find.byKey(const ValueKey('setup-back')), findsNothing);
 
-    await _tap(t, 'setup-look-nowssb');
-    expect(Settings.instance.fashionHome, isTrue);
+    await _tap(t, 'setup-look-sculpt');
+    expect(Settings.instance.topPicksSkin, isTrue);
 
     await _tap(t, 'setup-next');
     expect(find.text('What should we call you?'), findsOneWidget);
@@ -160,7 +160,8 @@ void main() {
     expect(Settings.instance.needsFirstSetup, isFalse);
     final p = await _reload();
     expect(p.getBool('nwsb_first_setup_done'), isTrue);
-    expect(p.getBool('nwsb_home_mode'), isTrue);
+    expect(p.getBool('nwsb_home_mode') ?? false, isFalse);
+    expect(Settings.instance.topPicksSkin, isTrue);
     await NotifPrefs.instance.load(fresh: true);
     expect(NotifPrefs.instance.isOn(NotifCategories.wordOfDay), isFalse);
     expect(p.getString('nowssb_name'), 'Ribon');
@@ -178,7 +179,7 @@ void main() {
     await Settings.instance.load();
     await _mount(t);
     await _shot(t, 'setup-1-choose-your-look-390');
-    await _tap(t, 'setup-look-nowssb');
+    await _tap(t, 'setup-look-sculpt');
     await _shot(t, 'setup-1-nowssb-home-picked-390');
   });
 
@@ -186,7 +187,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await Settings.instance.load();
     await _mount(t);
-    await _tap(t, 'setup-look-nowssb');
+    await _tap(t, 'setup-look-sculpt');
     await _tap(t, 'setup-look-simple');
     expect(Settings.instance.fashionHome, isFalse);
     for (var i = 0; i < 5; i++) {
@@ -204,8 +205,8 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await Settings.instance.load();
     await _mount(t);
-    await _tap(t, 'setup-look-nowssb');
-    expect(Settings.instance.fashionHome, isTrue);
+    await _tap(t, 'setup-look-sculpt');
+    expect(Settings.instance.topPicksSkin, isTrue);
     await _tap(t, 'setup-skip');
     expect(find.text('APP HOME'), findsOneWidget);
     final p = await _reload();

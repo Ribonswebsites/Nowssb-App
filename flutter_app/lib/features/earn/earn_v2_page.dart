@@ -11,6 +11,7 @@
 ///    (Slide 2 Sales, Slide 5/6 Targets, Slide 6/7 Referral, Slide 4 Payout).
 library;
 
+import '../../theme/grove.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -137,10 +138,10 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
               const SizedBox(height: 16),
               Text(
                 isRecords ? 'Filter records' : 'Filter Earn view',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
-                  color: _kInk,
+                  color: groveOn ? kGroveCream : _kInk,
                   letterSpacing: -0.3,
                 ),
               ),
@@ -158,7 +159,7 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                       fontSize: 15,
                       fontWeight:
                           id == current ? FontWeight.w600 : FontWeight.w400,
-                      color: _kInk,
+                      color: groveOn ? kGroveCream : _kInk,
                     ),
                   ),
                   trailing: id == current
@@ -542,12 +543,12 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                     Text(
                       'Sign in to view records',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: _kInk,
+                        color: groveOn ? kGroveCream : _kInk,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -599,11 +600,13 @@ class _LifetimeOrbCard extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 234),
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.58),
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
-          ),
+          decoration: groveOn
+              ? sculptCardDecoration(radius: 32)
+              : BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.58),
+                  borderRadius: BorderRadius.circular(32),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
+                ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -666,34 +669,34 @@ class _LifetimeOrbCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 18),
-              const Text(
+               Text(
                 'NowssB Earn',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF8A8498),
+                  color: groveOn ? kGroveCream.withValues(alpha: 0.85) : Color(0xFF8A8498),
                   letterSpacing: -0.1,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+               Text(
                 'Lifetime',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF3A3A42),
+                  color: groveOn ? kGroveCream : Color(0xFF3A3A42),
                 ),
               ),
               Text(
                 amount,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w600,
-                  color: _kInk,
+                  color: groveOn ? kGroveCream : _kInk,
                   letterSpacing: -0.8,
                   height: 1.05,
                 ),
@@ -703,10 +706,10 @@ class _LifetimeOrbCard extends StatelessWidget {
                 team == 1 ? 'Your team · 1 person' : 'Your team · $team people',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: _kInk,
+                  color: groveOn ? kGroveCream : _kInk,
                 ),
               ),
               const SizedBox(height: 12),
@@ -715,10 +718,10 @@ class _LifetimeOrbCard extends StatelessWidget {
                   'This month ${FxBook.instance.formatCents(daily.monthCents)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF6A6578),
+                    color: groveOn ? Colors.white.withValues(alpha: 0.8) : Color(0xFF6A6578),
                   ),
                 ),
               ),
@@ -883,10 +886,10 @@ class _FilterAndCloseRow extends StatelessWidget {
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w400,
-                              color: _kInk,
+                              color: groveOn ? kGroveCream : _kInk,
                               letterSpacing: -0.2,
                             ),
                           ),
@@ -962,7 +965,7 @@ class _BentoMetricCard extends StatelessWidget {
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Material(
-          color: Colors.white.withValues(alpha: 0.58),
+          color: groveOn ? kGroveSage : Colors.white.withValues(alpha: 0.58),
           child: InkWell(
             key: spec.key,
             onTap: spec.onTap,
@@ -971,7 +974,7 @@ class _BentoMetricCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(32),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
+                border: groveOn ? null : Border.all(color: Colors.white.withValues(alpha: 0.82)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1047,12 +1050,12 @@ class _BentoMetricCard extends StatelessWidget {
                     spec.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.w300,
                       height: 1.18,
                       letterSpacing: -0.5,
-                      color: Color(0xFF2B2B2B),
+                      color: groveOn ? kGroveCream : Color(0xFF2B2B2B),
                     ),
                   ),
                 ],
@@ -1144,7 +1147,7 @@ class _GlowingEarnHeroCard extends StatelessWidget {
                   ),
                 ),
               child: CustomPaint(
-                painter: const _EarnMeshGradientPainter(),
+                painter: groveOn ? const _SculptHeroPainter() : const _EarnMeshGradientPainter(),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(24, 22, 18, 24),
                   child: Column(
@@ -1158,11 +1161,11 @@ class _GlowingEarnHeroCard extends StatelessWidget {
                               headline,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style:  TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w300,
                                 letterSpacing: -0.4,
-                                color: Color(0xFF2A241C),
+                                color: groveOn ? kGroveCream : Color(0xFF2A241C),
                               ),
                             ),
                           ),
@@ -1206,12 +1209,12 @@ class _GlowingEarnHeroCard extends StatelessWidget {
                                         bigValue,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style:  TextStyle(
                                           fontSize: 35,
                                           fontWeight: FontWeight.w300,
                                           letterSpacing: -1.1,
                                           height: 1.05,
-                                          color: Color(0xFF26211B),
+                                          color: groveOn ? kGroveCream : Color(0xFF26211B),
                                           fontFeatures: [
                                             FontFeature.tabularFigures(),
                                           ],
@@ -1225,10 +1228,10 @@ class _GlowingEarnHeroCard extends StatelessWidget {
                                       ),
                                       child: Text(
                                         unitLabel,
-                                        style: const TextStyle(
+                                        style:  TextStyle(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w400,
-                                          color: Color(0xFF7D6D47),
+                                          color: groveOn ? Colors.white.withValues(alpha: 0.82) : Color(0xFF7D6D47),
                                         ),
                                       ),
                                     ),
@@ -1249,11 +1252,11 @@ class _GlowingEarnHeroCard extends StatelessWidget {
                                   caption,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style:  TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w400,
                                     height: 1.35,
-                                    color: Color(0xFF7A633E),
+                                    color: groveOn ? kGroveCream.withValues(alpha: 0.85) : Color(0xFF7A633E),
                                   ),
                                 ),
                               ],
@@ -1303,7 +1306,7 @@ class _RestoreHeroPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: _kInk,
+      color: groveOn ? kGroveCream : _kInk,
       borderRadius: BorderRadius.circular(24),
       elevation: 4,
       child: InkWell(
@@ -1601,4 +1604,17 @@ class _MiniActionPill extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Sculpt theme: the Earn hero wears the matte sage of the Top Picks cards.
+class _SculptHeroPainter extends CustomPainter {
+  const _SculptHeroPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = kGroveSage);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SculptHeroPainter oldDelegate) => false;
 }

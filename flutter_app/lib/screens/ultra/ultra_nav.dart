@@ -12,6 +12,7 @@ import 'package:video_player/video_player.dart';
 import '../../data/app_haptics.dart';
 import '../../widgets/unique_orb.dart';
 import 'ultra_kit.dart';
+import '../../theme/grove.dart';
 
 class UltraNavBar extends StatelessWidget {
   const UltraNavBar({
@@ -56,7 +57,9 @@ class UltraNavBar extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: Container(
             padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-            decoration: BoxDecoration(
+            decoration: groveOn
+              ? sculptCardDecoration(radius: 36)
+              : BoxDecoration(
               borderRadius: BorderRadius.circular(36),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -132,7 +135,9 @@ class UltraNavBar extends StatelessWidget {
                               style: uText(
                                 10,
                                 active ? FontWeight.w700 : FontWeight.w500,
-                                color: active ? U.ink : const Color(0xFF6E6E78),
+                                color: groveOn
+                                    ? (active ? kGroveCream : kGroveCream.withValues(alpha: 0.72))
+                                    : (active ? U.ink : const Color(0xFF6E6E78)),
                               ),
                             ),
                           ],

@@ -16,6 +16,7 @@ import '../saved_words.dart';
 import '../store/cart_pages.dart';
 import '../subscription.dart';
 import 'ultra_kit.dart';
+import '../../theme/grove.dart';
 
 void _push(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -162,9 +163,9 @@ class UltraProfile extends StatelessWidget {
                         children: [
                           _StepBtn(icon: Icons.remove_rounded, onTap: () => onStepDuration(-1)),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            padding: EdgeInsets.symmetric(horizontal: groveOn ? 6 : 10),
                             child: Text('$durationMinutes min',
-                                style: uText(14, FontWeight.w700)),
+                                style: uText(14, FontWeight.w700, color: groveOn ? kGroveCream : U.ink)),
                           ),
                           _StepBtn(icon: Icons.add_rounded, onTap: () => onStepDuration(1)),
                         ],
@@ -271,8 +272,8 @@ class _StepBtn extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        width: 32,
-        height: 32,
+        width: groveOn ? 28 : 32,
+        height: groveOn ? 28 : 32,
         decoration: const BoxDecoration(color: U.chip, shape: BoxShape.circle),
         child: IconlyIcon(icon, size: 18, color: U.ink),
       ),

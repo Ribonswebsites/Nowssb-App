@@ -741,6 +741,60 @@ class _OrbGlassCard extends StatelessWidget {
     final grove = Settings.instance.topPicksSkin;
     final titleColor = grove ? kGroveCream : const Color(0xFF17171C);
     final subColor = grove ? const Color(0xCCEBE5B9) : const Color(0xFF6A6A74);
+    if (grove) {
+      return GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.centerLeft,
+          children: [
+            Container(
+              margin: const EdgeInsets.only(left: 30),
+              constraints: const BoxConstraints(minHeight: 116),
+              padding: const EdgeInsets.fromLTRB(56, 12, 12, 12),
+              decoration: sculptCardDecoration(),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: uText(17, FontWeight.w600, color: kGroveCream, spacing: -0.2)),
+                        const SizedBox(height: 2),
+                        Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: uText(12, FontWeight.w500, color: Colors.white.withValues(alpha: 0.78), height: 1.25)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: onAction,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: [
+                          BoxShadow(color: const Color(0xFF102416).withValues(alpha: 0.22), blurRadius: 6, offset: const Offset(0, 3)),
+                        ],
+                      ),
+                      child: Text(actionLabel, style: uText(12, FontWeight.w700, color: kGroveInk)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              left: -6,
+              child: IgnorePointer(
+                child: GrovePlant(asset: kGrovePlants[orbIndex.abs() % kGrovePlants.length], size: 90),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
@@ -825,6 +879,54 @@ class _MilkyPlayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final grove = Settings.instance.topPicksSkin;
+    if (grove) {
+      return GestureDetector(
+        key: const ValueKey('ultra-start-practice'),
+        onTap: onStart,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          height: 112,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.centerLeft,
+            children: [
+              Positioned.fill(
+                left: 30,
+                child: Container(
+                  decoration: sculptCardDecoration(),
+                  padding: const EdgeInsets.fromLTRB(60, 12, 14, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(when, style: uText(13, FontWeight.w500, color: Colors.white.withValues(alpha: 0.78))),
+                            const SizedBox(height: 2),
+                            Text('Start your meditation', maxLines: 2, overflow: TextOverflow.ellipsis,
+                                style: uText(18, FontWeight.w600, color: kGroveCream, spacing: -0.2, height: 1.15)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const SculptActionTile(
+                        size: 52,
+                        child: Icon(Icons.play_arrow_rounded, color: kGroveInk, size: 28),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Positioned(
+                left: -6,
+                child: IgnorePointer(child: GrovePlant(asset: kGroveMoss, size: 94)),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(

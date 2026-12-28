@@ -29,6 +29,9 @@ import '../word_detail.dart';
 import 'ultra_kit.dart';
 import '../../widgets/unique_orb.dart';
 import 'ultra_nav.dart';
+import '../../theme/grove.dart';
+import '../../widgets/user_avatar.dart';
+import '../../widgets/top_picks_3d_pages.dart' show TopPicks3dPalette;
 import 'ultra_tabs.dart' show UltraLibrary;
 
 /// Monochrome palette: white, black, neutral greys. Glass comes from
@@ -66,6 +69,13 @@ class IGGlass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
+    if (groveOn) {
+      return Container(
+        padding: padding,
+        decoration: sculptCardDecoration(radius: radius),
+        child: child,
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: r,
@@ -316,9 +326,11 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
 
     return Scaffold(
       key: const ValueKey('ultra-practice'),
-      backgroundColor: IG.top,
+      backgroundColor: groveOn ? Colors.white : IG.top,
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: groveOn
+            ? const BoxDecoration(color: Colors.white)
+            : const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -356,12 +368,12 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                 child: Text('Hello, $_name',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: igText(15, FontWeight.w400, color: IG.ink2)),
+                    style: igText(15, FontWeight.w400, color: groveOn ? TopPicks3dPalette.sageDark : IG.ink2)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
                 child: Text('Your Practice\nPlan',
-                    style: igText(38, FontWeight.w400, height: 1.08, spacing: -0.8)),
+                    style: igText(38, FontWeight.w400, height: 1.08, spacing: -0.8, color: groveOn ? TopPicks3dPalette.ink : IG.ink)),
               ),
               const SizedBox(height: 18),
               Padding(
@@ -396,11 +408,13 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                           child: Container(
                             padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(28),
-                              color: Colors.white.withValues(alpha: 0.62),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
-                            ),
+                            decoration: groveOn
+                                ? sculptCardDecoration(radius: 28)
+                                : BoxDecoration(
+                                    borderRadius: BorderRadius.circular(28),
+                                    color: Colors.white.withValues(alpha: 0.62),
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+                                  ),
                             child: Row(
                               children: [
                                 for (final s in _slots)
@@ -441,7 +455,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                                             _slotChip[s]!,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: igText(10, FontWeight.w500, color: IG.ink),
+                                            style: igText(10, FontWeight.w500, color: groveOn ? TopPicks3dPalette.cream : IG.ink),
                                           ),
                                         ],
                                       ),
@@ -499,27 +513,10 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
   }
 
   Widget _avatarDot() {
-    final initial = _name.isEmpty ? 'N' : _name.characters.first.toUpperCase();
-    final letter = Text(initial, style: igText(18, FontWeight.w500));
-    return Container(
-      width: 46,
-      height: 46,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white,
-        border: Border.all(color: IG.line, width: 1),
-      ),
-      clipBehavior: Clip.antiAlias,
-      alignment: Alignment.center,
-      child: _avatar != null
-          ? Image.network(_avatar!,
-              fit: BoxFit.cover,
-              width: 46,
-              height: 46,
-              errorBuilder: (_, __, ___) => letter)
-          : letter,
-    );
+    // Real profile photo, or the default NowssB face; never a letter circle.
+    return const UserAvatar(size: 46, openProfile: false);
   }
+
 }
 
 class _TopicChip extends StatelessWidget {
@@ -595,7 +592,7 @@ class _CourseCard extends StatelessWidget {
                   child: Text(title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: igText(24, FontWeight.w400, height: 1.1)),
+                      style: igText(24, FontWeight.w400, height: 1.1, color: groveOn ? TopPicks3dPalette.cream : IG.ink)),
                 ),
                 IGRound(
                     icon: Icons.more_horiz_rounded,
@@ -610,7 +607,7 @@ class _CourseCard extends StatelessWidget {
               child: Text(about,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: igText(13, FontWeight.w400, color: IG.ink2, height: 1.35)),
+                  style: igText(13, FontWeight.w400, color: groveOn ? Colors.white.withValues(alpha: 0.82) : IG.ink2, height: 1.35)),
             ),
             const SizedBox(height: 14),
             Container(
@@ -813,7 +810,7 @@ class _WordDeckState extends State<_WordDeck> {
                   child: Text('Your words',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: igText(17, FontWeight.w500)),
+                      style: igText(17, FontWeight.w500, color: groveOn ? TopPicks3dPalette.cream : IG.ink)),
                 ),
                 Container(
                   padding:
@@ -1028,9 +1025,18 @@ class _Calendar extends StatelessWidget {
     return Container(
       key: const ValueKey('ig-calendar'),
       margin: const EdgeInsets.only(top: 18),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(34)),
+      decoration: BoxDecoration(
+        color: groveOn ? TopPicks3dPalette.sage : Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(34)),
+        boxShadow: groveOn
+            ? [
+                BoxShadow(
+                  color: TopPicks3dPalette.sageDark.withValues(alpha: 0.18),
+                  blurRadius: 16,
+                  offset: const Offset(0, -4),
+                ),
+              ]
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1043,7 +1049,7 @@ class _Calendar extends StatelessWidget {
                   child: Text('${_months[today.month - 1]}, ${today.year}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: igText(22, FontWeight.w400)),
+                      style: igText(22, FontWeight.w400, color: groveOn ? TopPicks3dPalette.cream : IG.ink)),
                 ),
                 IGRound(
                     icon: Icons.add_rounded,
@@ -1105,7 +1111,7 @@ class _DayPill extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 2.5),
       padding: const EdgeInsets.symmetric(vertical: 9),
       decoration: BoxDecoration(
-        color: today ? IG.ink : IG.soft,
+        color: groveOn ? (today ? TopPicks3dPalette.cream : TopPicks3dPalette.sageDark) : (today ? IG.ink : IG.soft),
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -1114,12 +1120,12 @@ class _DayPill extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(day,
                 style: igText(10.5, FontWeight.w400,
-                    color: today ? Colors.white70 : IG.muted)),
+                    color: groveOn ? (today ? TopPicks3dPalette.sageDark : TopPicks3dPalette.creamSoft) : (today ? Colors.white70 : IG.muted))),
           ),
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text('$date', style: igText(16, FontWeight.w400, color: fg)),
+            child: Text('$date', style: igText(16, FontWeight.w400, color: groveOn ? (today ? TopPicks3dPalette.ink : TopPicks3dPalette.cream) : fg)),
           ),
           const SizedBox(height: 3),
           Container(
@@ -1161,12 +1167,12 @@ class _TimelineSlot extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Flexible(
-                    child: Text(hour.$1, style: igText(20, FontWeight.w400))),
+                    child: Text(hour.$1, style: igText(20, FontWeight.w400, color: groveOn ? TopPicks3dPalette.cream : IG.ink))),
                 const SizedBox(width: 3),
                 Padding(
                   padding: const EdgeInsets.only(top: 9),
                   child: Text(hour.$2,
-                      style: igText(9, FontWeight.w400, color: IG.muted)),
+                      style: igText(9, FontWeight.w400, color: groveOn ? TopPicks3dPalette.creamSoft : IG.muted)),
                 ),
               ],
             ),
@@ -1179,10 +1185,12 @@ class _TimelineSlot extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(14, 14, 10, 12),
                 decoration: BoxDecoration(
-                  color: IG.soft,
+                  color: groveOn ? TopPicks3dPalette.sageDark : IG.soft,
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(
-                      color: current ? IG.ink : IG.line,
+                      color: groveOn
+                          ? (current ? TopPicks3dPalette.cream : TopPicks3dPalette.sageDark)
+                          : (current ? IG.ink : IG.line),
                       width: current ? 1.4 : 1),
                 ),
                 child: Column(
@@ -1195,7 +1203,7 @@ class _TimelineSlot extends StatelessWidget {
                           child: Text(_slotTitle[slot]!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: igText(17, FontWeight.w400)),
+                              style: igText(17, FontWeight.w400, color: groveOn ? TopPicks3dPalette.cream : IG.ink)),
                         ),
                         IGRound(
                             icon: Icons.more_horiz_rounded,
@@ -1208,7 +1216,7 @@ class _TimelineSlot extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: igText(11.5, FontWeight.w400,
-                            color: IG.ink2, height: 1.3)),
+                            color: groveOn ? Colors.white.withValues(alpha: 0.8) : IG.ink2, height: 1.3)),
                     const SizedBox(height: 10),
                     Container(
                       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),

@@ -157,15 +157,16 @@ void main() {
 
   });
 
-  testWidgets('setup offers four looks and Ultra Simple footer', (t) async {
+  testWidgets('setup offers the two themes, Classic and Sculpt', (t) async {
     await Settings.instance.setHomeLook(0);
     await _pump(t, const FirstSetupScreen());
     expect(find.byKey(const ValueKey('setup-look-simple')), findsOneWidget);
-    expect(find.byKey(const ValueKey('setup-look-ultra')), findsOneWidget);
-    expect(find.byKey(const ValueKey('setup-look-nowssb')), findsOneWidget);
-    expect(find.byKey(const ValueKey('setup-look-nowssb2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('setup-look-sculpt')), findsOneWidget);
+    expect(find.byKey(const ValueKey('setup-look-ultra')), findsNothing);
+    expect(find.byKey(const ValueKey('setup-look-nowssb')), findsNothing);
+    expect(find.byKey(const ValueKey('setup-look-nowssb2')), findsNothing);
     await _cap(t, '01_setup_looks');
-    await t.tap(find.byKey(const ValueKey('setup-look-ultra')));
+    await t.tap(find.byKey(const ValueKey('setup-look-sculpt')));
     await _settle(t);
     expect(Settings.instance.ultraSimple, isTrue);
     expect(find.byKey(const ValueKey('setup-ultra-panel')), findsOneWidget);

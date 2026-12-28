@@ -18,6 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../data/settings.dart';
+import '../../theme/grove.dart';
+import '../../widgets/top_picks_3d_pages.dart' show TopPicks3dPalette;
 import '../../shell/nav_shell.dart' show NavClearance;
 import '../../data/word_posters.dart';
 import '../../widgets/word_poster_art.dart';
@@ -763,8 +765,67 @@ class URow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = dark ? Colors.white : U.ink;
-    final muted = dark ? U.darkMuted : U.muted;
+    final sculpt = !dark && groveOn;
+    final ink = dark ? Colors.white : (sculpt ? TopPicks3dPalette.creamSoft : U.ink);
+    final muted = dark ? U.darkMuted : (sculpt ? Colors.white.withValues(alpha: 0.78) : U.muted);
+    if (sculpt) {
+      return SculptRowCard(
+        plant: sculptPlantFor(title),
+        onTap: onTap,
+        child: Row(
+          children: [
+            if (image != null)
+              MarkOrb(mark: mark ?? NwsbMarks.word, seed: title, size: 46)
+            else if (icon != null && trailing == null)
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: IconlyIcon(icon, size: 20, color: TopPicks3dPalette.cream),
+              ),
+            if (image != null || (icon != null && trailing == null)) const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: uText(16, FontWeight.w600, color: ink, spacing: -0.2)),
+                  if (subtitle != null && subtitle!.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(subtitle!,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: uText(12.5, FontWeight.w500, color: muted, height: 1.3)),
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 10),
+              IconTheme(
+                data: const IconThemeData(color: TopPicks3dPalette.cream),
+                child: DefaultTextStyle.merge(
+                  style: const TextStyle(color: TopPicks3dPalette.creamSoft),
+                  child: trailing!,
+                ),
+              ),
+            ] else if (onTap != null) ...[
+              const SizedBox(width: 10),
+              SculptActionTile(
+                size: 40,
+                child: Icon(Icons.chevron_right_rounded, color: TopPicks3dPalette.ink, size: 22),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,

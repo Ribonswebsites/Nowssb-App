@@ -30,6 +30,7 @@ import 'ultra_art.dart';
 import '../../widgets/liquid_glass_store_word_box.dart';
 import '../../widgets/nwsb_icon.dart';
 import 'ultra_kit.dart';
+import '../../theme/grove.dart';
 import 'ultra_library.dart';
 
 export 'ultra_library.dart' show UltraLibrary;
@@ -596,15 +597,22 @@ class _UltraStoreState extends State<UltraStore> {
                 if (q.isEmpty && _filter == 'All' && all.isNotEmpty) ...[
                   const USectionHead('Featured'),
                   SizedBox(
-                    height: 214,
+                    height: groveOn ? 124 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6) : 214,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       itemCount: all.length.clamp(0, 8),
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
                       itemBuilder: (_, i) => SizedBox(
-                        width: 168,
-                            child: _StoreGridCard(
+                        width: groveOn ? 300 : 168,
+                            child: groveOn
+                              ? Center(child: SculptStoreCard(
+                                  title: all[i].word,
+                                  subtitle: _sculptStoreSub(all[i]),
+                                  plant: sculptPlantFor(all[i].word),
+                                  onTap: () => _open(all[i]),
+                                ))
+                              : _StoreGridCard(
                               entry: all[i],
                               pic: featurePics[i],
                               variantIndex: i,
@@ -640,6 +648,24 @@ class _UltraStoreState extends State<UltraStore> {
                 ),
                 USectionHead(heading),
                 if (shown.isNotEmpty)
+                if (shown.isNotEmpty && groveOn)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < shown.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 12),
+                          SculptStoreCard(
+                            title: shown[i].word,
+                            subtitle: _sculptStoreSub(shown[i]),
+                            plant: sculptPlantFor(shown[i].word),
+                            onTap: () => _open(shown[i]),
+                          ),
+                        ],
+                      ],
+                    ),
+                  )
+                else
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: LayoutBuilder(
@@ -723,6 +749,14 @@ class _UltraStoreState extends State<UltraStore> {
       ),
     );
   }
+}
+
+String _sculptStoreSub(RmWordEntry entry) {
+  final id = 'word:${entry.word.toLowerCase()}';
+  final price = StorePrices.instance.priceFor(id);
+  final owned = Entitlements.instance.ownsItem(id);
+  if (owned) return price <= 0 ? 'Included' : 'Owned · Tap to play';
+  return price > 0 ? inr(price) : 'Tap to open';
 }
 
 class _StoreGridCard extends StatelessWidget {
