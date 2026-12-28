@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/app_haptics.dart';
 import '../../data/firebase.dart';
 import '../../data/profile_photo.dart';
+import 'profile_avatar_page.dart';
 import '../../screens/profile.dart' show kPrebuiltAvatars;
 import 'account_kit.dart' show showAccountToast;
 
@@ -26,6 +27,11 @@ const _kUploadUrl = 'https://nowssb.com/api/account/upload-url';
 
 /// Opens the chooser. Returns true when a new photo was set.
 Future<bool> chooseProfilePhoto(BuildContext context) async {
+  await openProfileAvatarPage(context);
+  return ProfilePhoto.instance.hasChosenPhoto;
+}
+
+Future<bool> _legacyChooseProfilePhoto(BuildContext context) async {
   final choice = await showModalBottomSheet<Object>(
     context: context,
     isDismissible: true,

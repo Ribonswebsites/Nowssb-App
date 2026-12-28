@@ -29,6 +29,7 @@ import '../data/phone_notifications.dart';
 import '../data/practice_progress.dart';
 import '../data/settings.dart';
 import '../features/account/complete_profile_page.dart';
+import '../features/account/profile_avatar_page.dart';
 import '../features/account/payout_details_page.dart';
 import '../features/economy/economy_api.dart';
 import '../features/economy/money.dart';
@@ -394,8 +395,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return 'jpg';
   }
 
+
+  Future<void> _reloadPhotoFromPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final localPath = prefs.getString('nwsb_photo_path');
+    final url = prefs.getString('nwsb_local_photo');
+    if (!mounted) return;
+    setState(() {
+      _photo = (localPath != null && localPath.isNotEmpty && File(localPath).existsSync())
+          ? File(localPath)
+          : null;
+      _avatarUrl = url;
+    });
+    await ProfilePhoto.instance.refresh();
+  }
+
   Future<void> _openPhotoChoices() async {
     AppHaptics.selection();
+    await openProfileAvatarPage(context);
+    if (!mounted) return;
+    await _reloadPhotoFromPrefs();
+  }
+
+  Future<void> _openPhotoChoicesLegacy() async {
     final choice = await showModalBottomSheet<String>(
       context: context,
       isDismissible: true,
