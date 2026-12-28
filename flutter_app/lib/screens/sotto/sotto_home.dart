@@ -959,19 +959,165 @@ class _SottoHomeState extends State<SottoHome>
 
                                   const Spacer(flex: 2),
 
-                                  // Four luminous prism orbs: the Player's four essential actions.
-                                  _PlayerOrbRow(
-                                    compact: isCompact,
-                                    onHowItWorks: () {
-                                      AppHaptics.selection();
-                                      widget.onOpenPlayer?.call();
-                                    },
-                                    onStageSound: _openDycpStageSound,
-                                    onLibrary: () {
-                                      AppHaptics.selection();
-                                      widget.onOpenQueue?.call();
-                                    },
-                                    onMeaning: () => _openDycpMeaning(wordName),
+                                  // 2x2 staggered orb buttons + center vertical axis
+                                  // (same layout as before e026a0a1; each button is the
+                                  // same NowssB orb as the center Play button).
+                                  SizedBox(
+                                    width: math.min(
+                                      constraints.maxWidth - 40,
+                                      268,
+                                    ),
+                                    height: clusterH,
+                                    child: Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        // Center vertical hairline + up arrow + white bar
+                                        SizedBox(
+                                          key: const ValueKey(
+                                            'player-home-more-bar',
+                                          ),
+                                          width: 28,
+                                          height: clusterH,
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Container(
+                                                width: 1,
+                                                height: isCompact ? 50 : 62,
+                                                decoration:
+                                                    const BoxDecoration(
+                                                  gradient: LinearGradient(
+                                                    begin:
+                                                        Alignment.topCenter,
+                                                    end:
+                                                        Alignment.bottomCenter,
+                                                    colors: [
+                                                      Color(0x00FFFFFF),
+                                                      Color(0x45FFFFFF),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(height: 5),
+                                              const Icon(
+                                                Icons.arrow_upward_rounded,
+                                                size: 12,
+                                                color: Color(0xFFFFFFFF),
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Container(
+                                                width: 2.0,
+                                                height: isCompact ? 42 : 50,
+                                                decoration: BoxDecoration(
+                                                  color: const Color(
+                                                    0xFFFFFFFF,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                    99,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+
+                                        // Upper-left: How it works (Listening & Practising)
+                                        Positioned(
+                                          left: 16,
+                                          top: 4,
+                                          child: _PlayOrbActionButton(
+                                            key: const ValueKey(
+                                              'player-home-orb-how',
+                                            ),
+                                            size: bigCircle,
+                                            semanticLabel: 'How it works',
+                                            onTap: () {
+                                              AppHaptics.selection();
+                                              widget.onOpenPlayer?.call();
+                                            },
+                                            child: CustomPaint(
+                                              size: Size(
+                                                bigCircle * 0.56,
+                                                bigCircle * 0.56,
+                                              ),
+                                              painter: _WhiteRingGlyphPainter(),
+                                            ),
+                                          ),
+                                        ),
+
+                                        // Upper-right: Library / Up Next
+                                        Positioned(
+                                          right: 16,
+                                          top: 4,
+                                          child: _PlayOrbActionButton(
+                                            key: const ValueKey(
+                                              'player-home-orb-library',
+                                            ),
+                                            size: bigCircle,
+                                            semanticLabel: 'Library',
+                                            onTap: () {
+                                              AppHaptics.selection();
+                                              widget.onOpenQueue?.call();
+                                            },
+                                            child: CustomPaint(
+                                              size: Size(
+                                                bigCircle * 0.68,
+                                                bigCircle * 0.68,
+                                              ),
+                                              painter:
+                                                  _WhiteTargetGlyphPainter(),
+                                            ),
+                                          ),
+                                        ),
+
+                                        // Lower-left: Stage & Sound
+                                        Positioned(
+                                          left: 42,
+                                          bottom: 4,
+                                          child: _PlayOrbActionButton(
+                                            key: const ValueKey(
+                                              'player-home-orb-stage',
+                                            ),
+                                            size: smallCircle,
+                                            semanticLabel: 'Stage and sound',
+                                            onTap: _openDycpStageSound,
+                                            child: CustomPaint(
+                                              size: Size(
+                                                smallCircle * 0.58,
+                                                smallCircle * 0.58,
+                                              ),
+                                              painter:
+                                                  _WhitePedestalGlyphPainter(),
+                                            ),
+                                          ),
+                                        ),
+
+                                        // Lower-right: Meaning
+                                        Positioned(
+                                          right: 42,
+                                          bottom: 4,
+                                          child: _PlayOrbActionButton(
+                                            key: const ValueKey(
+                                              'player-home-orb-meaning',
+                                            ),
+                                            size: smallCircle,
+                                            semanticLabel: 'Meaning',
+                                            onTap: () =>
+                                                _openDycpMeaning(wordName),
+                                            child: CustomPaint(
+                                              size: Size(
+                                                smallCircle * 0.36,
+                                                smallCircle * 0.36,
+                                              ),
+                                              painter:
+                                                  _WhiteCheckGlyphPainter(),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
 
                                   SizedBox(height: isCompact ? 10 : 14),
@@ -1828,160 +1974,200 @@ class _SheetActionTile extends StatelessWidget {
   }
 }
 
-
-/// The Player Home's four luminous prism orbs (Ribon, Dec 28): How it works,
-/// Stage & Sound, Library and Meaning. Each is the Player's iridescent glass
-/// orb in its own hue, turning slowly, with a tiny icon and label.
-class _PlayerOrbRow extends StatefulWidget {
-  const _PlayerOrbRow({
-    required this.compact,
-    required this.onHowItWorks,
-    required this.onStageSound,
-    required this.onLibrary,
-    required this.onMeaning,
+/// One of the four Player Home action buttons, drawn as the exact same
+/// NowssB orb as the center Play button: the player_home_orb image, the
+/// white specular rim and the warm glow, with a clean white glyph on top.
+class _PlayOrbActionButton extends StatelessWidget {
+  const _PlayOrbActionButton({
+    super.key,
+    required this.size,
+    required this.semanticLabel,
+    required this.onTap,
+    required this.child,
   });
 
-  final bool compact;
-  final VoidCallback onHowItWorks;
-  final VoidCallback onStageSound;
-  final VoidCallback onLibrary;
-  final VoidCallback onMeaning;
+  final double size;
+  final String semanticLabel;
+  final VoidCallback onTap;
+  final Widget child;
 
   @override
-  State<_PlayerOrbRow> createState() => _PlayerOrbRowState();
-}
-
-class _PlayerOrbRowState extends State<_PlayerOrbRow> with SingleTickerProviderStateMixin {
-  late final AnimationController _spin =
-      AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
-
-  @override
-  void dispose() {
-    _spin.dispose();
-    super.dispose();
-  }
-
-  static List<double> _hue(double deg) {
-    final a = deg * math.pi / 180;
-    final c = math.cos(a), s = math.sin(a);
-    return <double>[
-      .213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928, 0, 0,
-      .213 - c * .213 + s * .143, .715 + c * .285 + s * .140, .072 - c * .072 - s * .283, 0, 0,
-      .213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072, 0, 0,
-      0, 0, 0, 1, 0,
-    ];
-  }
-
-  Widget _orb(String key, String label, IconData icon, double hue, Color glow, VoidCallback onTap, int i) {
-    final size = widget.compact ? 58.0 : 66.0;
-    return Expanded(
-      child: Semantics(
-        button: true,
-        label: label,
-        child: GestureDetector(
-          key: ValueKey(key),
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: size,
-                height: size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(color: glow.withOpacity(.45), blurRadius: 22, spreadRadius: 1),
-                  ],
-                ),
-                child: ClipOval(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      AnimatedBuilder(
-                        animation: _spin,
-                        builder: (context, child) => Transform.rotate(
-                          angle: (i.isEven ? 1 : -1) * _spin.value * 2 * math.pi + i,
-                          child: child,
-                        ),
-                        child: Transform.scale(
-                          scale: 1.72,
-                          child: ColorFiltered(
-                            colorFilter: ColorFilter.matrix(_hue(hue)),
-                            child: Image.asset(
-                              'assets/player/player_orb_still.jpg',
-                              fit: BoxFit.cover,
-                              filterQuality: FilterQuality.medium,
-                            ),
-                          ),
-                        ),
-                      ),
-                      // Glass: top highlight, darker rim.
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            center: Alignment(-.35, -.45),
-                            radius: .95,
-                            colors: [Color(0x40FFFFFF), Color(0x00FFFFFF), Color(0x66000000)],
-                            stops: [0, .5, 1],
-                          ),
-                        ),
-                      ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0x8CFFFFFF), width: .9),
-                        ),
-                      ),
-                      Center(
-                        child: Icon(icon,
-                            size: widget.compact ? 19 : 21,
-                            color: Colors.white,
-                            shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8)]),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: size + 6,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: const TextStyle(
-                      color: Color(0xD9FFFFFF),
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: .1,
-                    ),
-                  ),
-                ),
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: const Color(0xC8FFFFFF),
+              width: 1.0,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x66FF9B52),
+                blurRadius: 18,
+                spreadRadius: 1,
               ),
             ],
+          ),
+          child: ClipOval(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  'assets/images/player_home_orb.png',
+                  fit: BoxFit.cover,
+                ),
+                Center(child: child),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Clean white tilted ring, matching the upper-left glyph of the old
+/// Player Home buttons, drawn for the copper Play-button orb.
+class _WhiteRingGlyphPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height * 0.50;
+    final rx = size.width * 0.30;
+    final ry = size.height * 0.36;
+    canvas.save();
+    canvas.translate(cx, cy);
+    canvas.rotate(0.28);
+    final outer = Rect.fromCenter(
+      center: Offset.zero,
+      width: rx * 1.9,
+      height: ry * 1.95,
+    );
+    canvas.drawOval(
+      outer,
+      Paint()
+        ..color = const Color(0xF2FFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(2.4, size.width * 0.085)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.4),
+    );
+    canvas.restore();
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      key: const ValueKey('player-home-orbs'),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _orb('player-home-orb-how', 'How it works', Icons.hearing_rounded, 0, const Color(0xFF6E5BFF), widget.onHowItWorks, 0),
-          _orb('player-home-orb-stage', 'Stage & Sound', Icons.tune_rounded, 150, const Color(0xFFFF8A3C), widget.onStageSound, 1),
-          _orb('player-home-orb-library', 'Library', Icons.queue_music_rounded, -60, const Color(0xFF2E9BFF), widget.onLibrary, 2),
-          _orb('player-home-orb-meaning', 'Meaning', Icons.translate_rounded, 70, const Color(0xFFFF4D7A), widget.onMeaning, 3),
-        ],
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Clean white concentric circles and center dot, matching the upper-right
+/// glyph of the old Player Home buttons.
+class _WhiteTargetGlyphPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final radii = [size.width * 0.18, size.width * 0.30, size.width * 0.43];
+    final alphas = [0xE6, 0xB8, 0x8A];
+    for (var i = 0; i < radii.length; i++) {
+      canvas.drawCircle(
+        c,
+        radii[i],
+        Paint()
+          ..color = Color.fromARGB(alphas[i], 255, 255, 255)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.15,
+      );
+    }
+    canvas.drawCircle(c, math.max(2.6, size.width * 0.055), Paint()..color = const Color(0xFFFFFFFF));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Clean white sound-dial pedestal, matching the lower-left glyph of the
+/// old Player Home buttons.
+class _WhitePedestalGlyphPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height * 0.58;
+    canvas.drawLine(
+      Offset(cx, size.height * 0.10),
+      Offset(cx, cy - size.height * 0.16),
+      Paint()
+        ..color = const Color(0xF2FFFFFF)
+        ..strokeWidth = 1.7
+        ..strokeCap = StrokeCap.round,
+    );
+    final body = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: Offset(cx, cy),
+        width: size.width * 0.46,
+        height: size.height * 0.40,
       ),
+      const Radius.circular(5),
+    );
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..color = const Color(0xE6FFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
+    canvas.drawCircle(
+      Offset(cx, cy),
+      size.width * 0.10,
+      Paint()
+        ..color = const Color(0xFFFFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3,
     );
   }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Clean white double check, matching the lower-right glyph of the old
+/// Player Home buttons.
+class _WhiteCheckGlyphPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p1 = Path()
+      ..moveTo(size.width * 0.08, size.height * 0.52)
+      ..lineTo(size.width * 0.40, size.height * 0.82)
+      ..lineTo(size.width * 0.94, size.height * 0.18);
+    final p2 = Path()
+      ..moveTo(size.width * 0.22, size.height * 0.36)
+      ..lineTo(size.width * 0.46, size.height * 0.58)
+      ..lineTo(size.width * 0.82, size.height * 0.16);
+    canvas.drawPath(
+      p1,
+      Paint()
+        ..color = const Color(0xFFFFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawPath(
+      p2,
+      Paint()
+        ..color = const Color(0xCCFFFFFF)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
