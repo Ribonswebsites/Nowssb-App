@@ -1,18 +1,16 @@
-/// Profile Avatar page, laid out like the dark glass dashboard in Instagram
-/// post DSXxM3TjB47: a warm near-black page, large rounded glass cards with a
-/// hairline rim, a grid of rounded-square tiles (the current photo, the
-/// NowssB face, add from gallery, take a photo, then the empty dotted slots),
-/// three quiet rows under the grid, a Preview dial card with the avatar in
-/// the middle of a tick ring, and a floating dock (yellow confirm, gallery,
-/// camera).
+/// Profile Avatar page, rebuilt in the light NowssB Home look:
+/// a soft #F7F6F2 canvas, white iOS-style Liquid Glass (frosted BackdropFilter,
+/// luminous top rim, soft elevation), a live preview of the chosen avatar,
+/// segmented tabs for the 3D figurines and the user's own photo, and a
+/// floating glass dock.
 ///
-/// Every choice saves the same way Profile does (prefs on this phone, then
-/// the account), and [ProfilePhoto] updates every avatar at once.
+/// Choosing a figurine copies it into app documents and stores that file as
+/// the profile photo, so every screen that reads the saved photo file shows
+/// the same figurine. With no photo chosen, the default is the first figurine.
 library;
 
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -26,19 +24,40 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/app_haptics.dart';
 import '../../data/firebase.dart';
 import '../../data/profile_photo.dart';
+import '../../data/settings.dart';
 import '../../widgets/nowssb_icon.dart';
 
 const _kUploadUrl = 'https://nowssb.com/api/account/upload-url';
 
-const _pageTop = Color(0xFF311D16);
-const _pageBottom = Color(0xFF0C0908);
-const _tile = Color(0xFF1B1512);
-const _yellow = Color(0xFFFBDE04);
-const _ink = Color(0xFFF4F1EE);
-const _muted = Color(0x8CF4F1EE);
+/// Which bundled figurine is the saved profile photo, if any.
+const kAvatarChoiceKey = 'nwsb_avatar_choice';
 
-TextStyle _type(double size, {Color color = _ink, FontWeight weight = FontWeight.w400}) =>
-    TextStyle(fontFamily: 'Outfit', fontSize: size, color: color, fontWeight: weight, letterSpacing: -0.2);
+class NowssbFigurine {
+  const NowssbFigurine(this.id, this.label, this.asset, this.accent);
+  final String id;
+  final String label;
+  final String asset;
+  final Color accent;
+}
+
+const kNowssbFigurines = <NowssbFigurine>[
+  NowssbFigurine('headphones', 'Headphones', 'assets/avatars/figurine_headphones.webp', Color(0xFFD9CBBA)),
+  NowssbFigurine('glasses', 'Glasses', 'assets/avatars/figurine_glasses.webp', Color(0xFFE7B7C8)),
+  NowssbFigurine('cap', 'Cap', 'assets/avatars/figurine_cap.webp', Color(0xFF9EC8EA)),
+  NowssbFigurine('curls', 'Curls', 'assets/avatars/figurine_curls.webp', Color(0xFFE8B48A)),
+  NowssbFigurine('beanie', 'Beanie', 'assets/avatars/figurine_beanie.webp', Color(0xFFD08A62)),
+  NowssbFigurine('bun', 'Bun', 'assets/avatars/figurine_bun.webp', Color(0xFFC9B6E4)),
+  NowssbFigurine('silver', 'Silver', 'assets/avatars/figurine_silver.webp', Color(0xFFB7BCC6)),
+  NowssbFigurine('braids', 'Braids', 'assets/avatars/figurine_braids.webp', Color(0xFF8FBFB0)),
+];
+
+const _canvas = Color(0xFFF7F6F2);
+const _ink = Color(0xFF1A1A1A);
+const _muted = Color(0xFF6E6A64);
+const _faint = Color(0xFF9A958C);
+
+TextStyle _type(double size, {Color color = _ink, FontWeight weight = FontWeight.w500, double spacing = -0.3}) =>
+    TextStyle(fontFamily: 'Outfit', fontSize: size, color: color, fontWeight: weight, letterSpacing: spacing, height: 1.15);
 
 /// Opens the Profile Avatar page. Completes when the page closes.
 Future<void> openProfileAvatarPage(BuildContext context) {
@@ -57,17 +76,28 @@ class ProfileAvatarPage extends StatefulWidget {
 class _ProfileAvatarPageState extends State<ProfileAvatarPage> {
   bool _busy = false;
   String? _note;
+  int _tab = 0;
+  String? _choice;
+  String _name = '';
 
   @override
   void initState() {
     super.initState();
     ProfilePhoto.instance.refresh();
+    _loadMeta();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    precacheImage(const AssetImage(kDefaultAvatarAsset), context);
+  Future<void> _loadMeta() async {
+    final prefs = await SharedPreferences.getInstance();
+    final choice = prefs.getString(kAvatarChoiceKey);
+    final saved = prefs.getString('nowssb_name')?.trim() ?? '';
+    final live = nowssbDisplayName.value.trim();
+    if (!mounted) return;
+    setState(() {
+      _choice = (choice != null && choice.isNotEmpty) ? choice : null;
+      _name = saved.isNotEmpty ? saved : live;
+      if (_choice == null && ProfilePhoto.instance.hasChosenPhoto) _tab = 1;
+    });
   }
 
   Future<void> _pickPhone(ImageSource source) async {
@@ -91,6 +121,7 @@ class _ProfileAvatarPageState extends State<ProfileAvatarPage> {
     });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(kProfilePhotoPathKey, path);
+    await prefs.remove(kAvatarChoiceKey);
     await ProfilePhoto.instance.setLocalFile(path, writePrefs: false);
     final user = _signedIn();
     var note = 'Profile photo set';
@@ -109,18 +140,42 @@ class _ProfileAvatarPageState extends State<ProfileAvatarPage> {
       setState(() {
         _busy = false;
         _note = note;
+        _choice = null;
+        _tab = 1;
       });
     }
   }
 
-  Future<void> _useDefaultFace() async {
+  Future<void> _useFigurine(NowssbFigurine figurine) async {
     if (_busy) return;
     AppHaptics.selection();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(kProfilePhotoPathKey);
-    await prefs.remove(kProfilePhotoUrlKey);
-    ProfilePhoto.instance.bind(path: null, url: null);
-    if (mounted) setState(() => _note = 'NowssB face set');
+    setState(() {
+      _busy = true;
+      _note = null;
+      _choice = figurine.id;
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(kProfilePhotoPathKey, figurine.asset);
+      await prefs.remove(kProfilePhotoUrlKey);
+      await prefs.setString(kAvatarChoiceKey, figurine.id);
+      ProfilePhoto.instance.bind(path: figurine.asset, url: null);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _note = figurine.label + ' avatar saved';
+          _choice = figurine.id;
+        });
+      }
+    } catch (e) {
+      debugPrint('NowssB figurine avatar: ' + e.toString());
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _note = 'Could not save that avatar.';
+        });
+      }
+    }
   }
 
   void _done() {
@@ -128,127 +183,243 @@ class _ProfileAvatarPageState extends State<ProfileAvatarPage> {
     Navigator.of(context).maybePop();
   }
 
+  String? _activeFigurineId() {
+    if (_choice != null) return _choice;
+    final path = ProfilePhoto.instance.filePath;
+    if (path != null) {
+      for (final f in kNowssbFigurines) {
+        if (path.endsWith('nowssb_avatar_' + f.id + '.webp') || path == f.asset) return f.id;
+      }
+    }
+    if (!ProfilePhoto.instance.hasChosenPhoto) return kNowssbFigurines.first.id;
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     return Scaffold(
       key: const Key('profile-avatar-page'),
-      backgroundColor: _pageBottom,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(-0.9, -1.0),
-            radius: 1.6,
-            colors: [_pageTop, Color(0xFF1B120E), _pageBottom],
-            stops: [0, 0.45, 1],
-          ),
-        ),
-        child: ListenableBuilder(
-              listenable: ProfilePhoto.instance,
-              builder: (context, _) {
-                final chosen = ProfilePhoto.instance.hasChosenPhoto;
-                return ListView(
-                  padding: EdgeInsets.fromLTRB(18, pad.top + 14, 18, pad.bottom + 24),
-                  children: [
-                    _Header(onBack: _done),
-                    const SizedBox(height: 18),
-                    _GlassCard(
-                      key: const Key('avatar-files-card'),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text('Avatar', style: _type(24)),
-                          const SizedBox(height: 26),
-                          _TileGrid(
-                            chosen: chosen,
-                            onFace: _useDefaultFace,
+      backgroundColor: _canvas,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: _CanvasGlow()),
+          ListenableBuilder(
+            listenable: ProfilePhoto.instance,
+            builder: (context, _) {
+              final activeId = _activeFigurineId();
+              return Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(18, pad.top + 10, 18, 150),
+                      children: [
+                        _Header(onBack: _done, onDone: _done),
+                        const SizedBox(height: 10),
+                        _PreviewHero(
+                          activeId: activeId,
+                          name: _name,
+                          choiceIsPhoto: activeId == null,
+                        ),
+                        const SizedBox(height: 12),
+                        _SegmentedTabs(
+                          index: _tab,
+                          onChanged: (i) {
+                            AppHaptics.selection();
+                            setState(() => _tab = i);
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        if (_tab == 0)
+                          _FigurineGrid(
+                            activeId: activeId,
+                            onPick: _useFigurine,
+                            onAdd: () => _pickPhone(ImageSource.gallery),
+                          )
+                        else
+                          _PhotoChoices(
                             onGallery: () => _pickPhone(ImageSource.gallery),
                             onCamera: () => _pickPhone(ImageSource.camera),
                           ),
-                          const SizedBox(height: 26),
-                          _Row(label: 'Gallery', value: 'Choose', onTap: () => _pickPhone(ImageSource.gallery), rowKey: const Key('avatar-row-gallery')),
-                          _Row(label: 'Take a photo', value: 'Camera', onTap: () => _pickPhone(ImageSource.camera), rowKey: const Key('avatar-row-camera')),
-                          _Row(label: 'NowssB face', value: chosen ? 'Use' : 'In use', onTap: _useDefaultFace, rowKey: const Key('avatar-row-face')),
-                          if (_note != null) ...[
-                            const SizedBox(height: 12),
-                            Text(_note!, key: const Key('avatar-note'), style: _type(13, color: _muted)),
-                          ],
+                        if (_note != null) ...[
+                          const SizedBox(height: 12),
+                          Text(_note!, key: const Key('avatar-note'), textAlign: TextAlign.center, style: _type(13, color: _muted, weight: FontWeight.w400)),
                         ],
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    _GlassCard(
-                      key: const Key('avatar-preview-card'),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(child: Text('Preview', style: _type(24))),
-                              Flexible(child: Text(chosen ? 'Your photo' : 'NowssB face', maxLines: 1, overflow: TextOverflow.ellipsis, style: _type(14, color: _muted))),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
-                          const Center(child: _PreviewDial()),
-                          const SizedBox(height: 6),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Center(
-                      child: _Dock(
-                        busy: _busy,
-                        onDone: _done,
-                        onGallery: () => _pickPhone(ImageSource.gallery),
-                        onCamera: () => _pickPhone(ImageSource.camera),
-                      ),
-                    ),
-                  ],
-                );
-              },
+                  ),
+                ],
+              );
+            },
+          ),
+          Positioned(
+            left: 18,
+            right: 18,
+            bottom: pad.bottom + 14,
+            child: _Dock(
+              busy: _busy,
+              onSave: _done,
+              onGallery: () => _pickPhone(ImageSource.gallery),
+              onCamera: () => _pickPhone(ImageSource.camera),
             ),
+          ),
+        ],
       ),
     );
   }
 }
 
+class _CanvasGlow extends StatelessWidget {
+  const _CanvasGlow();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFFFFF), Color(0xFFF7F6F2), Color(0xFFF3F1EB)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(top: -80, right: -40, child: _Blob(color: Color(0x66FFFFFF), size: 260)),
+          Positioned(top: 180, left: -90, child: _Blob(color: Color(0x33E7D7C4), size: 240)),
+          Positioned(bottom: 40, right: -70, child: _Blob(color: Color(0x28D5DDE8), size: 280)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Blob extends StatelessWidget {
+  const _Blob({required this.color, required this.size});
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Frosted white Liquid Glass: blur, milky fill, bright top rim, soft shadow.
+class _LiquidGlass extends StatelessWidget {
+  const _LiquidGlass({
+    super.key,
+    required this.child,
+    this.radius = 28,
+    this.padding = EdgeInsets.zero,
+    this.circle = false,
+  });
+
+  final Widget child;
+  final double radius;
+  final EdgeInsets padding;
+  final bool circle;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(circle ? 999 : radius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: const [
+          BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, 10)),
+          BoxShadow(color: Color(0x66FFFFFF), blurRadius: 8, offset: Offset(0, -1)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: r,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xF2FFFFFF), Color(0xB8FFFFFF), Color(0xD9FFFFFF)],
+              ),
+              border: Border.all(color: const Color(0xF2FFFFFF), width: 1.2),
+            ),
+            child: CustomPaint(
+              foregroundPainter: _SpecularRim(radius: circle ? 999 : radius),
+              child: Padding(padding: padding, child: child),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpecularRim extends CustomPainter {
+  const _SpecularRim({required this.radius});
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect.deflate(0.8), Radius.circular(radius));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFFFFFFF), Color(0x66FFFFFF), Color(0x00FFFFFF)],
+        stops: [0, 0.45, 1],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpecularRim oldDelegate) => oldDelegate.radius != radius;
+}
+
 class _Header extends StatelessWidget {
-  const _Header({required this.onBack});
+  const _Header({required this.onBack, required this.onDone});
   final VoidCallback onBack;
+  final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        GestureDetector(
+        _GlassIconButton(
           key: const Key('avatar-back'),
-          behavior: HitTestBehavior.opaque,
+          icon: Icons.arrow_back_rounded,
+          label: 'Back',
           onTap: onBack,
-          child: Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0x1FFFFFFF),
-              border: Border.all(color: const Color(0x26FFFFFF)),
-            ),
-            child: const Center(child: IconlyIcon(Icons.arrow_back_rounded, size: 20, color: _ink)),
-          ),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text('Profile avatar', maxLines: 1, overflow: TextOverflow.ellipsis, style: _type(17)),
+          child: Text(
+            'Profile avatar',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _type(22, weight: FontWeight.w600),
+          ),
         ),
         GestureDetector(
           key: const Key('avatar-done-pill'),
           behavior: HitTestBehavior.opaque,
-          onTap: onBack,
-          child: Container(
-            height: 40,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: _yellow, borderRadius: BorderRadius.circular(22)),
-            child: Text('Done', style: _type(15, color: const Color(0xFF14110A), weight: FontWeight.w500)),
+          onTap: onDone,
+          child: _LiquidGlass(
+            radius: 22,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Text('Done', style: _type(15, weight: FontWeight.w600)),
           ),
         ),
       ],
@@ -256,356 +427,11 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Dark warm glass card: blurred backdrop, soft fill, hairline specular rim.
-class _GlassCard extends StatelessWidget {
-  const _GlassCard({super.key, required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(40);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: r,
-        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 30, offset: Offset(0, 16))],
-      ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: CustomPaint(
-            foregroundPainter: _RimPainter(radius: 40),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(26, 28, 26, 24),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xE62A211B), Color(0xF216110E), Color(0xF21A120E)],
-                ),
-              ),
-              child: child,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RimPainter extends CustomPainter {
-  _RimPainter({required this.radius});
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rr = RRect.fromRectAndRadius(rect.deflate(0.6), Radius.circular(radius));
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0x59FFFFFF), Color(0x14FFFFFF), Color(0x08FFFFFF), Color(0x2EFFFFFF)],
-        stops: [0, 0.35, 0.7, 1],
-      ).createShader(rect);
-    canvas.drawRRect(rr, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _RimPainter old) => old.radius != radius;
-}
-
-class _TileGrid extends StatelessWidget {
-  const _TileGrid({
-    required this.chosen,
-    required this.onFace,
-    required this.onGallery,
-    required this.onCamera,
-  });
-
-  final bool chosen;
-  final VoidCallback onFace;
-  final VoidCallback onGallery;
-  final VoidCallback onCamera;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      const gap = 12.0;
-      final side = ((c.maxWidth - gap * 4) / 5).clamp(36.0, 72.0);
-      Widget cell(Widget w) => SizedBox(width: side, height: side * 1.08, child: w);
-      final row1 = <Widget>[
-        cell(_PhotoTile(
-          key: const Key('avatar-tile-current'),
-          label: 'Current avatar',
-          selected: chosen,
-          accents: const [Color(0xFFE0533A), Color(0xFFF2B233)],
-          child: const _CurrentPhoto(),
-        )),
-        cell(_PhotoTile(
-          key: const Key('avatar-tile-face'),
-          label: 'NowssB face',
-          selected: !chosen,
-          accents: const [Color(0xFFD8453C), Color(0xFF3E7BD6)],
-          onTap: onFace,
-          child: Image.asset(kDefaultAvatarAsset, fit: BoxFit.cover),
-        )),
-        cell(_ActionTile(key: const Key('avatar-tile-gallery'), icon: Icons.photo_library_outlined, label: 'Choose from gallery', onTap: onGallery, accents: const [Color(0xFF3E7BD6), Color(0xFF56C2C9)])),
-        cell(_ActionTile(key: const Key('avatar-tile-camera'), icon: Icons.photo_camera_outlined, label: 'Take a photo', onTap: onCamera, accents: const [Color(0xFFE0C23A), Color(0xFF7BC67B)])),
-        cell(const _EmptySlot()),
-      ];
-      final row2 = <Widget>[
-        cell(_ActionTile(key: const Key('avatar-tile-add'), icon: Icons.add_rounded, label: 'Add a photo', onTap: onGallery, accents: const [Color(0x00000000), Color(0x00000000)])),
-        for (var i = 0; i < 4; i++) cell(const _EmptySlot()),
-      ];
-      return Column(
-        children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: row1),
-          SizedBox(height: gap),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: row2),
-        ],
-      );
-    });
-  }
-}
-
-class _CurrentPhoto extends StatelessWidget {
-  const _CurrentPhoto();
-
-  @override
-  Widget build(BuildContext context) {
-    final path = ProfilePhoto.instance.filePath;
-    final url = ProfilePhoto.instance.networkUrl;
-    Widget fallback() => Image.asset(kDefaultAvatarAsset, fit: BoxFit.cover);
-    if (path != null && path.isNotEmpty) {
-      if (path.startsWith('assets/')) return Image.asset(path, fit: BoxFit.cover, errorBuilder: (_, __, ___) => fallback());
-      final f = File(path);
-      if (f.existsSync()) return Image.file(f, fit: BoxFit.cover, errorBuilder: (_, __, ___) => fallback());
-    }
-    if (url != null) {
-      return CachedNetworkImage(imageUrl: url, fit: BoxFit.cover, placeholder: (_, __) => fallback(), errorWidget: (_, __, ___) => fallback());
-    }
-    return fallback();
-  }
-}
-
-class _PhotoTile extends StatelessWidget {
-  const _PhotoTile({super.key, required this.child, required this.label, required this.accents, this.selected = false, this.onTap});
-  final Widget child;
-  final String label;
-  final List<Color> accents;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(14);
-    return Semantics(
-      button: onTap != null,
-      selected: selected,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: r,
-            boxShadow: [
-              const BoxShadow(color: Color(0x80000000), blurRadius: 10, offset: Offset(0, 5)),
-              if (selected) BoxShadow(color: _yellow.withValues(alpha: 0.28), blurRadius: 14),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: r,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                const ColoredBox(color: _tile),
-                child,
-                Positioned(left: 0, top: 0, bottom: 0, width: 3, child: ColoredBox(color: accents[0].withValues(alpha: 0.85))),
-                Positioned(right: 0, top: 0, bottom: 0, width: 3, child: ColoredBox(color: accents[1].withValues(alpha: 0.85))),
-                if (selected)
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: r,
-                      border: Border.all(color: _yellow, width: 1.6),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({super.key, required this.icon, required this.label, required this.onTap, required this.accents});
+class _GlassIconButton extends StatelessWidget {
+  const _GlassIconButton({super.key, required this.icon, required this.label, required this.onTap});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final List<Color> accents;
-
-  @override
-  Widget build(BuildContext context) {
-    return _PhotoTile(
-      label: label,
-      accents: accents,
-      onTap: onTap,
-      child: Center(child: IconlyIcon(icon, size: 24, color: const Color(0xCCF4F1EE))),
-    );
-  }
-}
-
-class _EmptySlot extends StatelessWidget {
-  const _EmptySlot();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 6,
-        height: 6,
-        decoration: const BoxDecoration(color: Color(0x40F4F1EE), shape: BoxShape.circle),
-      ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value, required this.onTap, required this.rowKey});
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-  final Key rowKey;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      key: rowKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _type(17, color: const Color(0xD9F4F1EE))),
-            ),
-            const SizedBox(width: 12),
-            Text(value, style: _type(17)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PreviewDial extends StatelessWidget {
-  const _PreviewDial();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 196,
-      height: 196,
-      child: CustomPaint(
-        painter: _DialPainter(),
-        child: const Center(
-          child: SizedBox(
-            width: 100,
-            height: 100,
-            child: ClipOval(
-              child: ColoredBox(color: _tile, child: _CurrentPhoto()),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DialPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final radius = size.width / 2 - 6;
-    final tick = Paint()
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round;
-    const n = 72;
-    for (var i = 0; i < n; i++) {
-      final a = -math.pi / 2 + i * 2 * math.pi / n;
-      final major = i % 6 == 0;
-      final len = major ? 12.0 : 6.0;
-      tick.color = major ? const Color(0x66F4F1EE) : const Color(0x2EF4F1EE);
-      final p1 = c + Offset(math.cos(a), math.sin(a)) * (radius - len);
-      final p2 = c + Offset(math.cos(a), math.sin(a)) * radius;
-      canvas.drawLine(p1, p2, tick);
-    }
-    final marker = Paint()
-      ..color = const Color(0xFFE0602A)
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(c + Offset(0, -radius - 2), c + Offset(0, -radius + 14), marker);
-    final ring = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = const Color(0x26FFFFFF);
-    canvas.drawCircle(c, 54, ring);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _Dock extends StatelessWidget {
-  const _Dock({required this.busy, required this.onDone, required this.onGallery, required this.onCamera});
-  final bool busy;
-  final VoidCallback onDone;
-  final VoidCallback onGallery;
-  final VoidCallback onCamera;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(32),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          key: const Key('avatar-dock'),
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: const Color(0xB31A1411),
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: const Color(0x1FFFFFFF)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _DockButton(key: const Key('avatar-dock-done'), color: _yellow, icon: Icons.check_rounded, iconColor: const Color(0xFF14110A), label: 'Done', onTap: onDone),
-              const SizedBox(width: 6),
-              _DockButton(key: const Key('avatar-dock-gallery'), color: const Color(0xFF2A2320), icon: Icons.photo_library_outlined, iconColor: _ink, label: 'Choose from gallery', onTap: onGallery),
-              const SizedBox(width: 6),
-              _DockButton(key: const Key('avatar-dock-camera'), color: const Color(0xFF2A2320), icon: Icons.photo_camera_outlined, iconColor: _ink, label: 'Take a photo', onTap: busy ? null : onCamera),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DockButton extends StatelessWidget {
-  const _DockButton({super.key, required this.color, required this.icon, required this.iconColor, required this.label, required this.onTap});
-  final Color color;
-  final IconData icon;
-  final Color iconColor;
-  final String label;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -615,12 +441,441 @@ class _DockButton extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          child: Center(child: IconlyIcon(icon, size: 21, color: iconColor)),
+        child: _LiquidGlass(
+          circle: true,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: IconlyIcon(icon, size: 22, color: _ink),
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _PreviewHero extends StatelessWidget {
+  const _PreviewHero({required this.activeId, required this.name, required this.choiceIsPhoto});
+  final String? activeId;
+  final String name;
+  final bool choiceIsPhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    final figurine = kNowssbFigurines.cast<NowssbFigurine?>().firstWhere(
+          (f) => f!.id == activeId,
+          orElse: () => null,
+        );
+    final label = figurine?.label ?? (choiceIsPhoto ? 'Your photo' : 'Avatar');
+    final display = name.trim().isEmpty ? 'Your profile' : name.trim();
+    return _LiquidGlass(
+      key: const Key('avatar-preview-card'),
+      radius: 32,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('Preview', style: _type(20, weight: FontWeight.w600))),
+              Flexible(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _type(14, color: _muted, weight: FontWeight.w500)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: 118,
+            height: 118,
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFFFFFFF), Color(0xFFE9E6DF)],
+              ),
+              boxShadow: const [
+                BoxShadow(color: Color(0x1A000000), blurRadius: 22, offset: Offset(0, 10)),
+                BoxShadow(color: Color(0xCCFFFFFF), blurRadius: 10, offset: Offset(-2, -3)),
+              ],
+              border: Border.all(color: Colors.white, width: 1.4),
+            ),
+            child: ClipOval(
+              child: _CurrentAvatarImage(assetOverride: figurine?.asset),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _LiquidGlass(
+            key: const Key('avatar-profile-chip'),
+            radius: 22,
+            padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
+            child: Row(
+              children: [
+                ClipOval(
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: _CurrentAvatarImage(assetOverride: figurine?.asset),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('On your profile', maxLines: 1, overflow: TextOverflow.ellipsis, style: _type(12, color: _faint, weight: FontWeight.w500)),
+                      Text(display, maxLines: 1, overflow: TextOverflow.ellipsis, style: _type(16, weight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CurrentAvatarImage extends StatelessWidget {
+  const _CurrentAvatarImage({this.assetOverride});
+  final String? assetOverride;
+
+  @override
+  Widget build(BuildContext context) {
+    if (assetOverride != null) {
+      return Image.asset(assetOverride!, fit: BoxFit.cover, alignment: Alignment.topCenter);
+    }
+    final path = ProfilePhoto.instance.filePath;
+    if (path != null && path.startsWith('assets/')) {
+      return Image.asset(path, fit: BoxFit.cover);
+    }
+    if (path != null && File(path).existsSync()) {
+      return Image.file(File(path), fit: BoxFit.cover);
+    }
+    final url = ProfilePhoto.instance.networkUrl;
+    if (url != null) {
+      return CachedNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        errorWidget: (_, __, ___) => Image.asset(kDefaultAvatarAsset, fit: BoxFit.cover),
+        placeholder: (_, __) => Image.asset(kDefaultAvatarAsset, fit: BoxFit.cover),
+      );
+    }
+    return Image.asset(kDefaultAvatarAsset, fit: BoxFit.cover);
+  }
+}
+
+class _SegmentedTabs extends StatelessWidget {
+  const _SegmentedTabs({required this.index, required this.onChanged});
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return _LiquidGlass(
+      key: const Key('avatar-tabs'),
+      radius: 24,
+      padding: const EdgeInsets.all(4),
+      child: Row(
+        children: [
+          Expanded(child: _TabPill(key: const Key('avatar-tab-figurines'), label: '3D Avatars', selected: index == 0, onTap: () => onChanged(0))),
+          Expanded(child: _TabPill(key: const Key('avatar-tab-photo'), label: 'Your Photo', selected: index == 1, onTap: () => onChanged(1))),
+        ],
+      ),
+    );
+  }
+}
+
+class _TabPill extends StatelessWidget {
+  const _TabPill({super.key, required this.label, required this.selected, required this.onTap});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: 42,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? _ink : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: selected
+              ? const [BoxShadow(color: Color(0x22000000), blurRadius: 10, offset: Offset(0, 4))]
+              : null,
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _type(14, color: selected ? Colors.white : _ink, weight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}
+
+class _FigurineGrid extends StatelessWidget {
+  const _FigurineGrid({required this.activeId, required this.onPick, required this.onAdd});
+  final String? activeId;
+  final ValueChanged<NowssbFigurine> onPick;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return _LiquidGlass(
+      key: const Key('avatar-files-card'),
+      radius: 30,
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text('Choose a figurine', style: _type(18, weight: FontWeight.w600)),
+          ),
+          const SizedBox(height: 14),
+          LayoutBuilder(
+            builder: (context, c) {
+              final cols = c.maxWidth < 340 ? 3 : 4;
+              const gap = 10.0;
+              final tile = (c.maxWidth - gap * (cols - 1)) / cols;
+              final items = <Widget>[
+                for (final f in kNowssbFigurines)
+                  _FigurineTile(
+                    figurine: f,
+                    size: tile,
+                    selected: f.id == activeId,
+                    onTap: () => onPick(f),
+                  ),
+                _AddTile(size: tile, onTap: onAdd),
+              ];
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: items,
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FigurineTile extends StatelessWidget {
+  const _FigurineTile({required this.figurine, required this.size, required this.selected, required this.onTap});
+  final NowssbFigurine figurine;
+  final double size;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(18);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: figurine.label,
+      child: GestureDetector(
+        key: Key('avatar-figurine-' + figurine.id),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          width: size,
+          height: size,
+          padding: EdgeInsets.all(selected ? 3 : 2),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            color: Colors.white.withValues(alpha: 0.72),
+            border: Border.all(
+              color: selected ? _ink : figurine.accent.withValues(alpha: 0.85),
+              width: selected ? 2.2 : 1.4,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: selected ? const Color(0x33000000) : const Color(0x14000000),
+                blurRadius: selected ? 14 : 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: Image.asset(figurine.asset, fit: BoxFit.cover),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddTile extends StatelessWidget {
+  const _AddTile({required this.size, required this.onTap});
+  final double size;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Add from gallery',
+      child: GestureDetector(
+        key: const Key('avatar-tile-add'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            color: const Color(0x66FFFFFF),
+            border: Border.all(color: const Color(0xCCFFFFFF), width: 1.4),
+          ),
+          child: const Center(child: IconlyIcon(Icons.add_rounded, size: 28, color: _ink)),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoChoices extends StatelessWidget {
+  const _PhotoChoices({required this.onGallery, required this.onCamera});
+  final VoidCallback onGallery;
+  final VoidCallback onCamera;
+
+  @override
+  Widget build(BuildContext context) {
+    return _LiquidGlass(
+      key: const Key('avatar-photo-card'),
+      radius: 30,
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+      child: Column(
+        children: [
+          _PhotoRow(
+            rowKey: const Key('avatar-row-gallery'),
+            icon: Icons.photo_library_outlined,
+            title: 'Gallery',
+            subtitle: 'Choose a photo from this phone',
+            onTap: onGallery,
+          ),
+          const Divider(height: 1, color: Color(0x14000000)),
+          _PhotoRow(
+            rowKey: const Key('avatar-row-camera'),
+            icon: Icons.photo_camera_outlined,
+            title: 'Take a photo',
+            subtitle: 'Use the camera',
+            onTap: onCamera,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhotoRow extends StatelessWidget {
+  const _PhotoRow({required this.rowKey, required this.icon, required this.title, required this.subtitle, required this.onTap});
+  final Key rowKey;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: rowKey,
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F2EC),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white),
+              ),
+              child: IconlyIcon(icon, size: 22, color: _ink),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _type(16, weight: FontWeight.w600)),
+                  Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: _type(13, color: _muted, weight: FontWeight.w400)),
+                ],
+              ),
+            ),
+            const IconlyIcon(Icons.chevron_right_rounded, size: 22, color: _faint),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Dock extends StatelessWidget {
+  const _Dock({required this.busy, required this.onSave, required this.onGallery, required this.onCamera});
+  final bool busy;
+  final VoidCallback onSave;
+  final VoidCallback onGallery;
+  final VoidCallback onCamera;
+
+  @override
+  Widget build(BuildContext context) {
+    return _LiquidGlass(
+      key: const Key('avatar-dock'),
+      radius: 32,
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              key: const Key('avatar-dock-done'),
+              behavior: HitTestBehavior.opaque,
+              onTap: busy ? null : onSave,
+              child: Container(
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: _ink,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Text(
+                  busy ? 'Saving…' : 'Save avatar',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _type(15, color: Colors.white, weight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          _GlassIconButton(
+            key: const Key('avatar-dock-gallery'),
+            icon: Icons.photo_library_outlined,
+            label: 'Gallery',
+            onTap: onGallery,
+          ),
+          const SizedBox(width: 8),
+          _GlassIconButton(
+            key: const Key('avatar-dock-camera'),
+            icon: Icons.photo_camera_outlined,
+            label: 'Camera',
+            onTap: onCamera,
+          ),
+        ],
       ),
     );
   }

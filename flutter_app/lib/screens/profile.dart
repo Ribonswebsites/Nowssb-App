@@ -148,8 +148,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (localPath != null && File(localPath).existsSync()) {
       _photo = File(localPath);
     }
+    final bundledPath = (localPath != null && localPath.startsWith('assets/')) ? localPath : null;
     ProfilePhoto.instance.bind(
-      path: _photo?.path,
+      path: _photo?.path ?? bundledPath,
       url: (_avatarUrl != null && _avatarUrl!.startsWith('http'))
           ? _avatarUrl
           : null,

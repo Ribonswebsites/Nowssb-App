@@ -17,6 +17,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
+import '../../data/profile_photo.dart';
 import '../../data/cart_bag.dart';
 import '../../data/content.dart';
 import '../../data/earn_wallet.dart';
@@ -714,10 +715,20 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
 
   Widget _buildAvatarCircleBadge(String initial) {
     Widget inner;
+    final bundled = ProfilePhoto.instance.filePath;
     if (widget.photo != null) {
       inner = ClipOval(
         child: Image.file(
           widget.photo!,
+          width: 34,
+          height: 34,
+          fit: BoxFit.cover,
+        ),
+      );
+    } else if (bundled != null && bundled.startsWith('assets/')) {
+      inner = ClipOval(
+        child: Image.asset(
+          bundled,
           width: 34,
           height: 34,
           fit: BoxFit.cover,
@@ -744,14 +755,12 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
         ),
       );
     } else {
-      inner = Center(
-        child: Text(
-          initial,
-          style: const TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: kNeuInk,
-          ),
+      inner = ClipOval(
+        child: Image.asset(
+          'assets/avatars/figurine_headphones.webp',
+          width: 34,
+          height: 34,
+          fit: BoxFit.cover,
         ),
       );
     }

@@ -172,6 +172,7 @@ flutter:
     - assets/icons/
     - assets/icons/notif/
     - assets/store/
+    - assets/avatars/
     # One poster per practice word (black, word x3, NowssB headphones, ribbon).
     # One render per Profile tab (coins, cart, wishlist, orders); never shared.
     - assets/media/

@@ -1,5 +1,5 @@
-// Profile Avatar page (Instagram DSXxM3TjB47 dark glass dashboard).
-// Shots: flutter test test/profile_avatar_page_test.dart --dart-define=AVATAR_PAGE_SHOTS=/workspace/team-plan/shots/profile_avatar_dsxx/final
+// Profile Avatar page, white Liquid Glass rebuild with 3D figurines.
+// Shots: flutter test test/profile_avatar_page_test.dart --dart-define=AVATAR_PAGE_SHOTS=/workspace/team-plan/shots/profile_avatar_dsxx/v2
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -44,6 +44,16 @@ Widget _app({double scale = 1}) {
   );
 }
 
+Future<void> _precacheFigurines(WidgetTester t) async {
+  await t.runAsync(() async {
+    final ctx = t.element(find.byKey(const Key('profile-avatar-page')));
+    for (final f in kNowssbFigurines) {
+      await precacheImage(AssetImage(f.asset), ctx);
+    }
+  });
+  await _settle(t);
+}
+
 void main() {
   setUpAll(() async {
     await loadTestFont('Outfit', ['assets/google_fonts/Outfit-Regular.ttf']);
@@ -60,8 +70,13 @@ void main() {
     ProfilePhoto.instance.resetForTest();
   });
 
-  testWidgets('avatar page shows the glass cards, tiles, rows and dock', (t) async {
-    await loadTestFont('Outfit', ['assets/google_fonts/Outfit-Regular.ttf']);
+  test('default avatar is a 3D figurine, not the Store bag', () {
+    expect(kDefaultAvatarAsset, 'assets/avatars/figurine_headphones.webp');
+    expect(kDefaultAvatarAsset.contains('store'), isFalse);
+    expect(kNowssbFigurines.length, 8);
+  });
+
+  testWidgets('white liquid glass page shows preview, tabs and figurines', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
@@ -69,36 +84,34 @@ void main() {
 
     await t.pumpWidget(_app());
     await _settle(t);
-    await t.runAsync(() async {
-      final ctx = t.element(find.byKey(const Key('profile-avatar-page')));
-      await precacheImage(const AssetImage('assets/store/nowssb-store-mark.png'), ctx);
-    });
-    await _settle(t);
+    await _precacheFigurines(t);
 
     expect(find.byKey(const Key('profile-avatar-page')), findsOneWidget);
-    expect(find.text('Avatar'), findsOneWidget);
+    expect(find.text('Profile avatar'), findsOneWidget);
     expect(find.text('Preview'), findsOneWidget);
-    expect(find.byKey(const Key('avatar-tile-current')), findsOneWidget);
-    expect(find.byKey(const Key('avatar-tile-face')), findsOneWidget);
-    expect(find.byKey(const Key('avatar-tile-gallery')), findsOneWidget);
-    expect(find.byKey(const Key('avatar-tile-camera')), findsOneWidget);
-    expect(find.byKey(const Key('avatar-row-gallery')), findsOneWidget);
+    expect(find.text('On your profile'), findsOneWidget);
+    expect(find.text('3D Avatars'), findsOneWidget);
+    expect(find.text('Your Photo'), findsOneWidget);
+    expect(find.byKey(const Key('avatar-figurine-headphones')), findsOneWidget);
+    expect(find.byKey(const Key('avatar-figurine-braids')), findsOneWidget);
+    expect(find.byKey(const Key('avatar-tile-add')), findsOneWidget);
     expect(find.byKey(const Key('avatar-dock')), findsOneWidget);
+    expect(find.text('Save avatar'), findsOneWidget);
     expect(find.textContaining('NOWSSB'), findsNothing);
-    expect(t.takeException(), isNull);
-    await _shot(t, 'avatar_page_390');
+    expect(find.text('NowssB face'), findsNothing);
 
-    await t.drag(find.byType(ListView), const Offset(0, -500));
-    await _settle(t);
-    await _shot(t, 'avatar_page_390_preview');
+    final images = t.widgetList<Image>(find.byType(Image));
+    for (final image in images) {
+      final provider = image.image;
+      if (provider is AssetImage) {
+        expect(provider.assetName.contains('nowssb-store-mark'), isFalse);
+      }
+    }
+    expect(t.takeException(), isNull);
+    await _shot(t, 'avatar_v2_390');
   });
 
-  testWidgets('NowssB face clears a saved photo and persists', (t) async {
-    SharedPreferences.setMockInitialValues({'nwsb_local_photo': 'https://example.com/me.jpg'});
-    ProfilePhoto.debugUrl = null;
-    ProfilePhoto.debugPath = null;
-    await ProfilePhoto.instance.refresh();
-
+  testWidgets('selecting a 3D figurine updates preview and persists', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
@@ -106,16 +119,50 @@ void main() {
 
     await t.pumpWidget(_app());
     await _settle(t);
-    await t.tap(find.byKey(const Key('avatar-row-face')));
-    await _settle(t);
+    await _precacheFigurines(t);
+
+    final curls = find.byKey(const Key('avatar-figurine-curls'));
+    await t.ensureVisible(curls);
+    await _settle(t, 2);
+    await t.tap(curls, warnIfMissed: true);
+    await _settle(t, 12);
+    await t.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 2));
+    });
+    await _settle(t, 8);
 
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('nwsb_local_photo'), isNull);
-    expect(prefs.getString('nwsb_photo_path'), isNull);
-    expect(find.text('NowssB face set'), findsOneWidget);
+    expect(prefs.getString(kAvatarChoiceKey), 'curls');
+    final path = prefs.getString('nwsb_photo_path');
+    expect(path, isNotNull);
+    expect(path, 'assets/avatars/figurine_curls.webp');
+    expect(find.text('Curls avatar saved'), findsOneWidget);
+    expect(find.text('Curls'), findsWidgets);
+    expect(t.takeException(), isNull);
+    await _shot(t, 'avatar_v2_selected_390');
   });
 
-  testWidgets('back and Done close the page', (t) async {
+  testWidgets('Your Photo tab shows gallery and camera', (t) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+
+    await t.pumpWidget(_app());
+    await _settle(t);
+    await t.tap(find.byKey(const Key('avatar-tab-photo')));
+    await _settle(t);
+
+    expect(find.byKey(const Key('avatar-photo-card')), findsOneWidget);
+    expect(find.byKey(const Key('avatar-row-gallery')), findsOneWidget);
+    expect(find.byKey(const Key('avatar-row-camera')), findsOneWidget);
+    expect(find.text('Gallery'), findsOneWidget);
+    expect(find.text('Take a photo'), findsOneWidget);
+    expect(find.byKey(const Key('avatar-figurine-headphones')), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('back, Done and Save avatar close the page', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
@@ -161,11 +208,15 @@ void main() {
 
     await t.pumpWidget(_app(scale: 1.3));
     await _settle(t);
+    await _precacheFigurines(t);
     expect(t.takeException(), isNull);
-    await _shot(t, 'avatar_page_360_1.3x');
-    await t.drag(find.byType(ListView), const Offset(0, -600));
+    await _shot(t, 'avatar_v2_360_1.3x');
+    await t.drag(find.byType(ListView), const Offset(0, -500));
     await _settle(t);
     expect(t.takeException(), isNull);
-    await _shot(t, 'avatar_page_360_1.3x_preview');
+
+    await t.tap(find.byKey(const Key('avatar-tab-photo')));
+    await _settle(t);
+    expect(t.takeException(), isNull);
   });
 }

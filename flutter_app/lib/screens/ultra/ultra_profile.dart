@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../data/cart_bag.dart';
+import '../../data/profile_photo.dart';
 import '../../features/earn/earnings_screen.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
@@ -58,13 +59,16 @@ class UltraProfile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget avatar;
+    final bundled = ProfilePhoto.instance.filePath;
     if (photo != null) {
       avatar = Image.file(photo!, fit: BoxFit.cover);
+    } else if (bundled != null && bundled.startsWith('assets/')) {
+      avatar = Image.asset(bundled, fit: BoxFit.cover);
     } else if (avatarUrl != null && avatarUrl!.startsWith('http')) {
       avatar = Image.network(avatarUrl!, fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => const IconlyIcon(Icons.person_rounded, size: 44, color: U.muted));
     } else {
-      avatar = const IconlyIcon(Icons.person_rounded, size: 44, color: U.muted);
+      avatar = Image.asset('assets/avatars/figurine_headphones.webp', fit: BoxFit.cover);
     }
 
     return Scaffold(

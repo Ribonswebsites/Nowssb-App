@@ -2,7 +2,7 @@
 ///
 /// Order: a file picked on this phone ([prefsPathKey]), then a saved or
 /// uploaded URL ([prefsUrlKey]), then the account [photoURL], then the
-/// bundled default asset. Never a letter. [notifyListeners] so every
+/// bundled default 3D figurine. Never a letter, never the Store bag. [notifyListeners] so every
 /// [UserAvatar] updates as soon as the photo changes.
 library;
 
@@ -22,7 +22,7 @@ const kProfilePhotoUrlKey = 'nwsb_local_photo';
 
 /// Bundled fallback when the user has not chosen a photo, or the chosen
 /// one fails to load. Already in pubspec (`assets/profile/rails/`).
-const kDefaultAvatarAsset = 'assets/store/nowssb-store-mark.png';
+const kDefaultAvatarAsset = 'assets/avatars/figurine_headphones.webp';
 
 class ProfilePhoto extends ChangeNotifier {
   ProfilePhoto._();
@@ -70,7 +70,8 @@ class ProfilePhoto extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       var path = prefs.getString(kProfilePhotoPathKey);
-      if (path != null && path.isNotEmpty && !File(path).existsSync()) {
+      final bundled = path != null && path.startsWith('assets/');
+      if (!bundled && path != null && path.isNotEmpty && !File(path).existsSync()) {
         path = null;
       }
       var url = prefs.getString(kProfilePhotoUrlKey) ?? '';
