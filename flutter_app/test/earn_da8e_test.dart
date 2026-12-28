@@ -109,14 +109,14 @@ void main() {
     expect(find.byKey(const ValueKey('earn-lifetime-orb')), findsOneWidget);
     expect(find.text('Your team · 4 people'), findsOneWidget);
     expect(find.text('70 of 100'), findsWidgets);
-    expect(find.byKey(const ValueKey('earn-v2-hero-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('earn-v2-hero-card')), findsNothing, reason: 'no floating progress drawer over the cards');
     expect(find.byKey(const Key('earn-register-card')), findsNothing);
     expect(find.textContaining('NOWSSB'), findsNothing);
     await _shot(t, 'earn_da8e_390');
     // Tiles scroll into view and open nothing broken.
     await t.scrollUntilVisible(find.byKey(const ValueKey('earn-card-payout')), 200, scrollable: find.byType(Scrollable).first);
     await t.pump(const Duration(milliseconds: 200));
-    expect(find.text('Payout Account'), findsOneWidget);
+    expect(find.text('Payout\nAccount'), findsOneWidget);
     expect(t.takeException(), isNull);
     await _shot(t, 'earn_da8e_390_scrolled');
   });
@@ -161,8 +161,6 @@ void main() {
     // Real phone height: not at the top; scroll to the bottom to find it.
     await _mount(t);
     expect(card, findsNothing, reason: 'Register card must not sit at the top');
-    await t.tap(find.byKey(const ValueKey('earn-v2-hero-dismiss')));
-    await t.pump(const Duration(milliseconds: 300));
     await t.drag(find.byType(ListView).first, const Offset(0, -3000));
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 100));

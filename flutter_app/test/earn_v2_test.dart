@@ -244,17 +244,14 @@ void main() {
     await t.tap(find.byKey(const ValueKey('earn-v2-tab-earn')));
     await t.pumpAndSettle();
 
-    // Dismiss hero card, copy referral link, restore hero card
-    await t.tap(find.byKey(const ValueKey('earn-v2-hero-dismiss')));
-    await t.pumpAndSettle();
+    // No floating progress drawer any more; copy referral link
+    expect(find.byKey(const ValueKey('earn-v2-hero-card')), findsNothing);
     await t.ensureVisible(find.byKey(const ValueKey('earn-v2-copy-link')));
     await t.pump();
     await t.tap(find.byKey(const ValueKey('earn-v2-copy-link')));
     await t.pump();
     expect(copiedText, 'https://nowssb.com/?ref=RIBON25');
 
-    await t.tap(find.byKey(const ValueKey('earn-v2-hero-restore')));
-    await t.pumpAndSettle();
 
     // Scroll back to top, open Target & Promotion detail page, and close it
     await t.drag(find.byType(ListView), const Offset(0, 600));
@@ -265,7 +262,9 @@ void main() {
     await t.tap(find.byKey(const ValueKey('earn-sub-close')));
     await t.pumpAndSettle();
 
-    // Close Earn back to parent
+    // Close Earn back to parent (scroll back to the top header first)
+    await t.drag(find.byType(ListView).first, const Offset(0, 3000));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('earn-v2-close-btn')));
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('open-earn')), findsOneWidget);

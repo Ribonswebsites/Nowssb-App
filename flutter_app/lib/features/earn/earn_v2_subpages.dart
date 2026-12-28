@@ -244,9 +244,37 @@ class _DotEqualizerPainter extends CustomPainter {
     final dx = size.width / (cols - 1);
     final dy = size.height / (maxRows - 1);
     const heights = [
-      1, 1, 2, 1, 2, 1, 2, 1, 2, 2, 2, 1,
-      4, 5, 3, 2, 2, 2, 3, 2, 4,
-      1, 2, 2, 1, 2, 1, 1, 2, 1, 1,
+      1,
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
+      1,
+      2,
+      2,
+      2,
+      1,
+      4,
+      5,
+      3,
+      2,
+      2,
+      2,
+      3,
+      2,
+      4,
+      1,
+      2,
+      2,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
     ];
     for (var c = 0; c < cols; c++) {
       final isCenter = c >= 12 && c <= 20;
@@ -540,7 +568,8 @@ class EarnScoreDashboardView extends StatelessWidget {
                           label: 'Words Sold',
                           dottedValue: '$sold',
                           unit: 'words',
-                          sub: 'Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
+                          sub:
+                              'Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
                           onTap: onOpenTargets,
                         ),
                       ),
@@ -585,16 +614,19 @@ class EarnScoreDashboardView extends StatelessWidget {
                           left: 16,
                           top: 16,
                           right: 60,
-                          child: Text(
-                            'Share\nReferral Link',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              height: 1.2,
-                              fontWeight: FontWeight.w400,
-                              letterSpacing: -0.3,
-                              color: darkBackdrop ? Colors.white : kEarnInk,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.topLeft,
+                            child: Text(
+                              'Share\nReferral Link',
+                              maxLines: 2,
+                              style: TextStyle(
+                                fontSize: 15,
+                                height: 1.2,
+                                fontWeight: FontWeight.w400,
+                                letterSpacing: -0.3,
+                                color: darkBackdrop ? Colors.white : kEarnInk,
+                              ),
                             ),
                           ),
                         ),
@@ -784,13 +816,16 @@ class _NestedGreenGlassCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.9),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
                       ),
                     ),
                   ),
@@ -899,8 +934,9 @@ class EarnSalesDetailPage extends StatelessWidget {
               builder: (context, _) {
                 final w = EconomyMirror.instance;
                 final ratePct = EarnWallet.instance.commissionPercent;
-                final user =
-                    NwsbFirebase.ready ? FirebaseAuth.instance.currentUser : null;
+                final user = NwsbFirebase.ready
+                    ? FirebaseAuth.instance.currentUser
+                    : null;
                 return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 520),
@@ -956,7 +992,10 @@ class EarnSalesDetailPage extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 8),
                                   if (user != null)
-                                    EarnHistory(uid: user.uid, filter: 'sale', onLight: true)
+                                    EarnHistory(
+                                        uid: user.uid,
+                                        filter: 'sale',
+                                        onLight: true)
                                   else
                                     const Text(
                                       'Completed word sales through your referral link appear here with your commission.',
@@ -1048,29 +1087,30 @@ class EarnTargetsDetailPage extends StatelessWidget {
                           child: Column(
                             children: [
                               const Spacer(),
-                          EarnDotMatrixText(
-                            '$sold',
-                            dotRadius: 1.85,
-                            spacing: 5.2,
-                            charGap: 8.5,
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            remaining > 0
-                                ? '$remaining words to next promotion'
-                                : 'Promotion target unlocked',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              color: Colors.white.withValues(alpha: 0.94),
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                          const Spacer(),
+                              EarnDotMatrixText(
+                                '$sold',
+                                dotRadius: 1.85,
+                                spacing: 5.2,
+                                charGap: 8.5,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                remaining > 0
+                                    ? '$remaining words to next promotion'
+                                    : 'Promotion target unlocked',
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  color: Colors.white.withValues(alpha: 0.94),
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              const Spacer(),
                               SizedBox(
                                 height: 38,
                                 width: double.infinity,
                                 child: CustomPaint(
-                                  painter: _RulerScalePainter(progress: progress),
+                                  painter:
+                                      _RulerScalePainter(progress: progress),
                                 ),
                               ),
                             ],
@@ -1113,9 +1153,8 @@ class EarnTargetsDetailPage extends StatelessWidget {
                             height: i == 0 ? 7 : 5,
                             margin: const EdgeInsets.symmetric(horizontal: 3),
                             decoration: BoxDecoration(
-                              color: i == 0
-                                  ? kEarnInk
-                                  : const Color(0xFFC4C4C4),
+                              color:
+                                  i == 0 ? kEarnInk : const Color(0xFFC4C4C4),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -1598,8 +1637,8 @@ class EarnPayoutDetailPage extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(34),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black
-                                          .withValues(alpha: 0.28),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.28),
                                       blurRadius: 34,
                                       offset: const Offset(0, 14),
                                     ),
@@ -1822,7 +1861,7 @@ class EarnPayoutDetailPage extends StatelessWidget {
                                     onTap: hasCash && hasRail
                                         ? (onRequestPayout ??
                                             () => ScaffoldMessenger.of(context)
-                                                .showSnackBar(
+                                                    .showSnackBar(
                                                   const SnackBar(
                                                     content: Text(
                                                       'Payout request queued.',

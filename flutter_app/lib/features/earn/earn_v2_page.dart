@@ -40,8 +40,18 @@ const _kEmber = Color(0xFFEE4E26);
 const _kEmberDeep = Color(0xFFB9301A);
 const _kFont = 'Outfit';
 
-TextStyle _t(double size, {FontWeight w = FontWeight.w400, Color c = _kText, double h = 1.2, double ls = -0.1}) =>
-    TextStyle(fontFamily: _kFont, fontSize: size, fontWeight: w, color: c, height: h, letterSpacing: ls);
+TextStyle _t(double size,
+        {FontWeight w = FontWeight.w400,
+        Color c = _kText,
+        double h = 1.2,
+        double ls = -0.1}) =>
+    TextStyle(
+        fontFamily: _kFont,
+        fontSize: size,
+        fontWeight: w,
+        color: c,
+        height: h,
+        letterSpacing: ls);
 
 enum _Tint { smoke, ember }
 
@@ -65,7 +75,6 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
   late int _tabIndex = _initialTabIndex(widget.initialTab);
   String _earnFilter = 'all';
   String _recordsFilter = 'all';
-  bool _heroCollapsed = false;
 
   static int _initialTabIndex(String? tab) {
     if (tab == 'score' || tab == 'overview') return 1;
@@ -79,7 +88,9 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
 
   String _referralUrl(EconomyMirror w) {
     final code = w.code.trim();
-    return code.isEmpty ? 'https://nowssb.com' : 'https://nowssb.com/?ref=$code';
+    return code.isEmpty
+        ? 'https://nowssb.com'
+        : 'https://nowssb.com/?ref=$code';
   }
 
   Future<void> _copyReferral(EconomyMirror w) async {
@@ -89,7 +100,9 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          w.code.isEmpty ? 'NowssB link copied. Sign in to attach your personal referral code.' : 'Referral link copied (${w.code}).',
+          w.code.isEmpty
+              ? 'NowssB link copied. Sign in to attach your personal referral code.'
+              : 'Referral link copied (${w.code}).',
         ),
       ),
     );
@@ -136,7 +149,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(isRecords ? 'Filter records' : 'Filter Earn view', style: _t(18, w: FontWeight.w500)),
+              Text(isRecords ? 'Filter records' : 'Filter Earn view',
+                  style: _t(18, w: FontWeight.w500)),
               const SizedBox(height: 12),
               for (final (id, label) in options)
                 Padding(
@@ -149,7 +163,12 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
                       child: Row(children: [
-                        Expanded(child: Text(label, style: _t(15, w: id == current ? FontWeight.w500 : FontWeight.w400))),
+                        Expanded(
+                            child: Text(label,
+                                style: _t(15,
+                                    w: id == current
+                                        ? FontWeight.w500
+                                        : FontWeight.w400))),
                         _CheckSquare(checked: id == current),
                       ]),
                     ),
@@ -198,7 +217,9 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
   }
 
   void _onHeroPrimaryTap(EconomyMirror w) {
-    if (w.cash > 0 && w.payoutRail.isNotEmpty && widget.onRequestPayout != null) {
+    if (w.cash > 0 &&
+        w.payoutRail.isNotEmpty &&
+        widget.onRequestPayout != null) {
       widget.onRequestPayout!();
       return;
     }
@@ -229,11 +250,12 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                   final sold = w.wordsSold;
                   final progress = (sold / target).clamp(0.0, 1.0);
                   final ratePct = wallet.commissionPercent;
-                  final showFloatingHero = _tabIndex == 0 && !_heroCollapsed;
 
                   return LayoutBuilder(
                     builder: (context, constraints) {
-                      final maxW = constraints.maxWidth > 560 ? 520.0 : constraints.maxWidth;
+                      final maxW = constraints.maxWidth > 560
+                          ? 520.0
+                          : constraints.maxWidth;
                       return Center(
                         child: SizedBox(
                           width: maxW,
@@ -242,86 +264,57 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                             children: [
                               Positioned.fill(
                                 child: ListView(
-                                  padding: EdgeInsets.fromLTRB(16, 10, 16, showFloatingHero ? 300 : 88),
+                                  padding: EdgeInsets.fromLTRB(16, 10, 16, 88),
                                   children: [
                                     _TopTabs(
                                       activeIndex: _tabIndex,
-                                      onSelect: (i) => setState(() => _tabIndex = i),
+                                      onSelect: (i) =>
+                                          setState(() => _tabIndex = i),
                                     ),
                                     const SizedBox(height: 18),
                                     _FilterRow(
-                                      label: _tabIndex == 1 ? 'Earn Score' : _activeFilterLabel(),
+                                      label: _tabIndex == 1
+                                          ? 'Earn Score'
+                                          : _activeFilterLabel(),
                                       sub: _tabIndex == 1
                                           ? 'Rank targets'
                                           : _tabIndex == 2
                                               ? 'Tap to filter'
                                               : 'Tap to filter',
-                                      onFilterTap: _tabIndex == 1 ? () => _push(const EarnTargetsDetailPage()) : _openFilterSheet,
-                                      onCloseTap: () => Navigator.of(context).maybePop(),
+                                      onFilterTap: _tabIndex == 1
+                                          ? () => _push(
+                                              const EarnTargetsDetailPage())
+                                          : _openFilterSheet,
+                                      onCloseTap: () =>
+                                          Navigator.of(context).maybePop(),
                                     ),
                                     const SizedBox(height: 8),
                                     if (_tabIndex == 0)
-                                      _buildEarnBody(context, w: w, sold: sold, target: target, ratePct: ratePct)
+                                      _buildEarnBody(context,
+                                          w: w,
+                                          sold: sold,
+                                          target: target,
+                                          ratePct: ratePct)
                                     else if (_tabIndex == 1)
-                                      _ScoreView(
+                                      EarnScoreDashboardView(
                                         w: w,
                                         ratePct: ratePct,
-                                        onOpenReferral: () => _push(const EarnReferralDetailPage()),
+                                        darkBackdrop: true,
+                                        onOpenReferral: () => _push(
+                                            const EarnReferralDetailPage()),
                                         onOpenPayout: _openPayoutDetail,
-                                        onOpenTargets: () => _push(const EarnTargetsDetailPage()),
-                                        onOpenSales: () => _push(const EarnSalesDetailPage()),
+                                        onOpenTargets: () => _push(
+                                            const EarnTargetsDetailPage()),
                                       )
                                     else
                                       _buildRecordsBody(context, w),
                                     // Register card sits BELOW the Earn content,
                                     // never above the Earn / Score / Records header,
                                     // and only while not signed up for NowssB Earn.
-                                    EarnRegisterBelow(bottomSpace: showFloatingHero ? 280 : 0, dark: true),
+                                    EarnRegisterBelow(dark: true),
                                   ],
                                 ),
                               ),
-                              if (showFloatingHero)
-                                Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: 0,
-                                  height: 150 + MediaQuery.paddingOf(context).bottom,
-                                  child: const IgnorePointer(
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [Color(0x00111111), Color(0xF2111111)],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              if (showFloatingHero)
-                                Positioned(
-                                  left: 12,
-                                  right: 12,
-                                  bottom: math.max(12, MediaQuery.paddingOf(context).bottom + 8),
-                                  child: _PromptHeroCard(
-                                    w: w,
-                                    sold: sold,
-                                    target: target,
-                                    progress: progress,
-                                    onTap: () => _onHeroPrimaryTap(w),
-                                    onDismiss: () => setState(() => _heroCollapsed = true),
-                                    onOpenTargets: () => _push(const EarnTargetsDetailPage()),
-                                    onOpenReferral: () => _push(const EarnReferralDetailPage()),
-                                    onOpenTeam: () => EarnTeamPage.open(context),
-                                    onOpenPayout: _openPayoutDetail,
-                                  ),
-                                )
-                              else if (_tabIndex == 0 && _heroCollapsed)
-                                Positioned(
-                                  right: 16,
-                                  bottom: math.max(16, MediaQuery.paddingOf(context).bottom + 10),
-                                  child: _RestoreHeroPill(onTap: () => setState(() => _heroCollapsed = false)),
-                                ),
                             ],
                           ),
                         ),
@@ -349,8 +342,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
         key: const ValueKey('earn-card-sales'),
         group: 'sales',
         marks: const [NwsbMarks.word, NwsbMarks.trending],
-        title: 'Word Sales',
-        sub: ratePct > 0 ? '$ratePct% commission' : '${w.unitsSold} sold',
+        title: 'Word Sales\nRates',
+        sub: ratePct > 0 ? '$ratePct% rate' : '$sold sold',
         checked: w.unitsSold > 0,
         onTap: () => _push(const EarnSalesDetailPage()),
       ),
@@ -358,8 +351,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
         key: const ValueKey('earn-card-target'),
         group: 'promotion',
         marks: const [NwsbMarks.crown, NwsbMarks.stages],
-        title: 'Target & Rank',
-        sub: '$sold of $target words',
+        title: 'Target &\nRank',
+        sub: '$sold/$target',
         checked: sold >= target,
         onTap: () => _push(const EarnTargetsDetailPage()),
       ),
@@ -367,8 +360,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
         key: const ValueKey('earn-card-referral'),
         group: 'referrals',
         marks: const [NwsbMarks.people, NwsbMarks.connectPair],
-        title: 'Referral Link',
-        sub: w.code.isNotEmpty ? 'Code ${w.code}' : 'Share NowssB',
+        title: 'Referral\nLink',
+        sub: w.code.isNotEmpty ? w.code : 'Share',
         checked: w.code.isNotEmpty,
         onTap: () => _push(const EarnReferralDetailPage()),
       ),
@@ -376,30 +369,34 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
         key: const ValueKey('earn-card-payout'),
         group: 'referrals',
         marks: const [NwsbMarks.piggy, NwsbMarks.earn],
-        title: 'Payout Account',
-        sub: w.payoutRail.isNotEmpty ? '${FxBook.instance.formatCents(w.cash)} ready' : 'Not set up',
+        title: 'Payout\nAccount',
+        sub: w.payoutRail.isNotEmpty
+            ? FxBook.instance.formatCents(w.cash)
+            : 'Setup',
         checked: w.payoutRail.isNotEmpty,
         onTap: _openPayoutDetail,
       ),
     ];
 
-    final visible = _earnFilter == 'all' ? allCards : allCards.where((c) => c.group == _earnFilter).toList();
+    final visible = _earnFilter == 'all'
+        ? allCards
+        : allCards.where((c) => c.group == _earnFilter).toList();
 
     final rows = <Widget>[];
     for (var i = 0; i < visible.length; i += 2) {
       final left = visible[i];
       final right = i + 1 < visible.length ? visible[i + 1] : null;
-      // Slide 1 rhythm: smoke / ember on the first row, smoke / ember below.
-      if (i > 0) rows.add(const SizedBox(height: 8));
-      rows.add(IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: _AvatarTile(spec: left, tint: _Tint.smoke)),
-            const SizedBox(width: 8),
-            Expanded(child: right != null ? _AvatarTile(spec: right, tint: _Tint.ember) : const SizedBox.shrink()),
-          ],
-        ),
+      // Previous bento rhythm: 10pt gaps between the tall radius-32 boxes.
+      if (i > 0) rows.add(const SizedBox(height: 10));
+      rows.add(Row(
+        children: [
+          Expanded(child: _PrevBentoCard(spec: left)),
+          const SizedBox(width: 10),
+          Expanded(
+              child: right != null
+                  ? _PrevBentoCard(spec: right)
+                  : const SizedBox.shrink()),
+        ],
       ));
     }
 
@@ -407,25 +404,23 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _LifetimeNodeCard(w: w, sold: sold, target: target),
-        const SizedBox(height: 22),
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 10),
-          child: Text('Ways to earn', style: _t(14, c: _kText.withValues(alpha: 0.82))),
-        ),
+        const SizedBox(height: 12),
         ...rows,
-        const SizedBox(height: 22),
-        _ToolbarCard(
+        const SizedBox(height: 24),
+        _PrevSoftActionCard(
           key: const ValueKey('earn-v2-referral-bar'),
           title: 'Your referral link',
-          sub: w.code.isNotEmpty ? _referralUrl(w).replaceFirst('https://', '') : 'Sign in to get your personal code',
-          children: [
-            _DarkPill(
+          subtitle: w.code.isNotEmpty
+              ? 'Code ${w.code} · Friends get a discount, you earn commission on word sales'
+              : 'Share your link to earn commission when friends buy words',
+          actions: [
+            _PrevMiniPill(
               key: const ValueKey('earn-v2-copy-link'),
               icon: Icons.copy_rounded,
               label: 'Copy link',
               onTap: () => _copyReferral(w),
             ),
-            _DarkPill(
+            _PrevMiniPill(
               key: const ValueKey('earn-v2-share-link'),
               icon: Icons.ios_share_rounded,
               label: 'Share',
@@ -434,19 +429,20 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        _ToolbarCard(
+        const SizedBox(height: 10),
+        _PrevSoftActionCard(
           key: const ValueKey('earn-v2-team-bar'),
           title: 'Team & payout details',
-          sub: '${w.sellerTier} · ${w.teamCount} team member${w.teamCount == 1 ? '' : 's'} · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
-          children: [
-            _DarkPill(
+          subtitle:
+              '${w.sellerTier} · ${w.teamCount} team member${w.teamCount == 1 ? '' : 's'} · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
+          actions: [
+            _PrevMiniPill(
               key: const ValueKey('earn-v2-open-team'),
               icon: Icons.group_outlined,
               label: 'Your team',
               onTap: () => EarnTeamPage.open(context),
             ),
-            _DarkPill(
+            _PrevMiniPill(
               key: const ValueKey('earn-v2-open-bank'),
               icon: Icons.account_balance_outlined,
               label: 'Bank details',
@@ -454,13 +450,13 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Text(
             'Commission is paid only on completed word purchases by other people. Earnings are not guaranteed.',
             key: const ValueKey('earn-disclaimer'),
-            style: _t(11.5, c: _kFaint, h: 1.45, ls: 0),
+            style: _t(11.5, c: _kFaint, h: 1.4, ls: 0),
           ),
         ),
       ],
@@ -472,54 +468,52 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _AvatarTile(
-                  tint: _Tint.smoke,
-                  spec: _TileSpec(
-                    key: const ValueKey('earn-rec-lifetime'),
-                    group: 'sales',
-                    marks: const [NwsbMarks.trending, NwsbMarks.word],
-                    title: 'Lifetime',
-                    sub: '${FxBook.instance.formatCents(w.lifetimeCents)} · ${w.unitsSold} units',
-                    checked: w.lifetimeCents > 0,
-                    onTap: () => _push(const EarnSalesDetailPage()),
-                  ),
+        Row(
+          children: [
+            Expanded(
+              child: _PrevBentoCard(
+                spec: _TileSpec(
+                  key: const ValueKey('earn-rec-lifetime'),
+                  group: 'sales',
+                  marks: const [NwsbMarks.trending, NwsbMarks.word],
+                  title:
+                      'Lifetime\n${FxBook.instance.formatCents(w.lifetimeCents)}',
+                  sub: '${w.unitsSold} units',
+                  checked: w.lifetimeCents > 0,
+                  onTap: () => _push(const EarnSalesDetailPage()),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _AvatarTile(
-                  tint: _Tint.ember,
-                  spec: _TileSpec(
-                    key: const ValueKey('earn-rec-available'),
-                    group: 'payout',
-                    marks: const [NwsbMarks.piggy, NwsbMarks.earn],
-                    title: 'Available',
-                    sub: '${FxBook.instance.formatCents(w.cash)} · ${w.holds > 0 ? '${w.holds} held' : 'Ready'}',
-                    checked: w.cash > 0,
-                    onTap: _openPayoutDetail,
-                  ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _PrevBentoCard(
+                tint: _Tint.ember,
+                spec: _TileSpec(
+                  key: const ValueKey('earn-rec-available'),
+                  group: 'payout',
+                  marks: const [NwsbMarks.piggy, NwsbMarks.earn],
+                  title: 'Available\n${FxBook.instance.formatCents(w.cash)}',
+                  sub: w.holds > 0 ? '${w.holds} held' : 'Ready',
+                  checked: w.cash > 0,
+                  onTap: _openPayoutDetail,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         _Glass(
           tint: _Tint.smoke,
-          radius: 18,
+          radius: 28,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: user != null
                 ? EarnHistory(uid: user.uid, filter: _recordsFilter)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Sign in to view records', style: _t(16, w: FontWeight.w500)),
+                      Text('Sign in to view records',
+                          style: _t(16, w: FontWeight.w500)),
                       const SizedBox(height: 6),
                       Text(
                         'Completed word sales, referral commissions, and payout transfers appear here.',
@@ -577,13 +571,19 @@ class _EmberPainter extends CustomPainter {
 
     blob(Offset(w * 0.55, 250), w * 0.78, 250, const Color(0xFFE2401C), 70);
     blob(Offset(w * 0.12, 360), w * 0.42, 190, const Color(0xFFC72A14), 60);
-    blob(Offset(w * 0.92, 120), w * 0.34, 150, const Color(0xFFFF8A3D).withValues(alpha: 0.85), 60);
-    blob(Offset(w * 0.5, 40), w * 0.5, 90, const Color(0xFFF0A070).withValues(alpha: 0.55), 50);
+    blob(Offset(w * 0.92, 120), w * 0.34, 150,
+        const Color(0xFFFF8A3D).withValues(alpha: 0.85), 60);
+    blob(Offset(w * 0.5, 40), w * 0.5, 90,
+        const Color(0xFFF0A070).withValues(alpha: 0.55), 50);
     // The motion-blurred dark figure crossing the glow.
-    blob(Offset(w * 0.66, 120), w * 0.12, 62, const Color(0xFF140603).withValues(alpha: 0.85), 22);
-    blob(Offset(w * 0.6, 200), w * 0.24, 46, const Color(0xFF140603).withValues(alpha: 0.6), 30);
-    blob(Offset(w * 0.6, 340), w * 0.2, 210, const Color(0xFF1A0905).withValues(alpha: 0.62), 40);
-    blob(Offset(w * 0.2, 540), w * 0.5, 160, const Color(0xFF120806).withValues(alpha: 0.7), 60);
+    blob(Offset(w * 0.66, 120), w * 0.12, 62,
+        const Color(0xFF140603).withValues(alpha: 0.85), 22);
+    blob(Offset(w * 0.6, 200), w * 0.24, 46,
+        const Color(0xFF140603).withValues(alpha: 0.6), 30);
+    blob(Offset(w * 0.6, 340), w * 0.2, 210,
+        const Color(0xFF1A0905).withValues(alpha: 0.62), 40);
+    blob(Offset(w * 0.2, 540), w * 0.5, 160,
+        const Color(0xFF120806).withValues(alpha: 0.7), 60);
 
     final fade = Rect.fromLTWH(0, 330, w, 420);
     canvas.drawRect(
@@ -595,7 +595,8 @@ class _EmberPainter extends CustomPainter {
           colors: [Color(0x00111111), Color(0xFF111111)],
         ).createShader(fade),
     );
-    canvas.drawRect(Rect.fromLTWH(0, 750, w, math.max(0, size.height - 750)), Paint()..color = _kBg);
+    canvas.drawRect(Rect.fromLTWH(0, 750, w, math.max(0, size.height - 750)),
+        Paint()..color = _kBg);
 
     // Dot grid (app screens, slides 9-10).
     final dot = Paint()..color = Colors.white.withValues(alpha: 0.055);
@@ -619,10 +620,17 @@ BoxDecoration _glassDecoration(_Tint tint, double radius) {
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: ember
-          ? [const Color(0xFFF2592F).withValues(alpha: 0.66), const Color(0xFFB72E18).withValues(alpha: 0.52)]
-          : [const Color(0xFF2B2B2B).withValues(alpha: 0.66), const Color(0xFF151515).withValues(alpha: 0.74)],
+          ? [
+              const Color(0xFFF2592F).withValues(alpha: 0.66),
+              const Color(0xFFB72E18).withValues(alpha: 0.52)
+            ]
+          : [
+              const Color(0xFF2B2B2B).withValues(alpha: 0.66),
+              const Color(0xFF151515).withValues(alpha: 0.74)
+            ],
     ),
-    border: Border.all(color: Colors.white.withValues(alpha: ember ? 0.17 : 0.09), width: 1),
+    border: Border.all(
+        color: Colors.white.withValues(alpha: ember ? 0.17 : 0.09), width: 1),
   );
 }
 
@@ -640,7 +648,10 @@ class _Glass extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 26, offset: const Offset(0, 12)),
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 26,
+              offset: const Offset(0, 12)),
         ],
       ),
       child: ClipRRect(
@@ -655,7 +666,10 @@ class _Glass extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.center,
-                  colors: [Colors.white.withValues(alpha: 0.07), Colors.white.withValues(alpha: 0)],
+                  colors: [
+                    Colors.white.withValues(alpha: 0.07),
+                    Colors.white.withValues(alpha: 0)
+                  ],
                 ),
               ),
               child: child,
@@ -668,7 +682,12 @@ class _Glass extends StatelessWidget {
 }
 
 class _GlassTap extends StatelessWidget {
-  const _GlassTap({super.key, required this.tint, required this.child, required this.onTap, this.radius = 18});
+  const _GlassTap(
+      {super.key,
+      required this.tint,
+      required this.child,
+      required this.onTap,
+      this.radius = 18});
   final _Tint tint;
   final double radius;
   final Widget child;
@@ -710,9 +729,13 @@ class _CheckSquare extends StatelessWidget {
       decoration: BoxDecoration(
         color: checked ? Colors.white : Colors.white.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(7),
-        border: checked ? null : Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: checked
+            ? null
+            : Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      child: checked ? const Icon(Icons.check_rounded, size: 16, color: Color(0xFF111111)) : null,
+      child: checked
+          ? const Icon(Icons.check_rounded, size: 16, color: Color(0xFF111111))
+          : null,
     );
   }
 }
@@ -727,7 +750,11 @@ class _TopTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const labels = ['Earn', 'Score', 'Records'];
-    const keys = ['earn-v2-tab-earn', 'earn-v2-tab-score', 'earn-v2-tab-records'];
+    const keys = [
+      'earn-v2-tab-earn',
+      'earn-v2-tab-score',
+      'earn-v2-tab-records'
+    ];
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
@@ -746,7 +773,12 @@ class _TopTabs extends StatelessWidget {
               },
               child: AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 180),
-                style: _t(36, c: i == activeIndex ? _kText : _kText.withValues(alpha: 0.34), h: 1.1, ls: -0.9),
+                style: _t(36,
+                    c: i == activeIndex
+                        ? _kText
+                        : _kText.withValues(alpha: 0.34),
+                    h: 1.1,
+                    ls: -0.9),
                 child: Text(labels[i]),
               ),
             ),
@@ -760,7 +792,11 @@ class _TopTabs extends StatelessWidget {
 /// "Train New Avatar / From custom dataset" wide row → the filter, with the
 /// smoked square close button beside it.
 class _FilterRow extends StatelessWidget {
-  const _FilterRow({required this.label, required this.sub, required this.onFilterTap, required this.onCloseTap});
+  const _FilterRow(
+      {required this.label,
+      required this.sub,
+      required this.onFilterTap,
+      required this.onCloseTap});
   final String label;
   final String sub;
   final VoidCallback onFilterTap;
@@ -782,7 +818,10 @@ class _FilterRow extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Row(
                   children: [
-                    const SizedBox(width: 30, height: 24, child: CustomPaint(painter: _FolderPainter())),
+                    const SizedBox(
+                        width: 30,
+                        height: 24,
+                        child: CustomPaint(painter: _FolderPainter())),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
@@ -791,12 +830,14 @@ class _FilterRow extends StatelessWidget {
                         children: [
                           Text(label, style: _t(15.5, w: FontWeight.w500)),
                           const SizedBox(height: 2),
-                          Text(sub, style: _t(13.5, c: _kSub, w: FontWeight.w300)),
+                          Text(sub,
+                              style: _t(13.5, c: _kSub, w: FontWeight.w300)),
                         ],
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(Icons.add_rounded, size: 22, color: _kText.withValues(alpha: 0.72)),
+                    Icon(Icons.add_rounded,
+                        size: 22, color: _kText.withValues(alpha: 0.72)),
                   ],
                 ),
               ),
@@ -810,7 +851,9 @@ class _FilterRow extends StatelessWidget {
               tint: _Tint.smoke,
               radius: 18,
               onTap: onCloseTap,
-              child: Center(child: Icon(Icons.close_rounded, size: 20, color: _kText.withValues(alpha: 0.85))),
+              child: Center(
+                  child: Icon(Icons.close_rounded,
+                      size: 20, color: _kText.withValues(alpha: 0.85))),
             ),
           ),
         ],
@@ -831,14 +874,17 @@ class _FolderPainter extends CustomPainter {
       ..lineTo(s.width * 0.36, 0)
       ..lineTo(s.width * 0.46, s.height * 0.16)
       ..lineTo(s.width - 3, s.height * 0.16)
-      ..quadraticBezierTo(s.width, s.height * 0.16, s.width, s.height * 0.16 + 3)
+      ..quadraticBezierTo(
+          s.width, s.height * 0.16, s.width, s.height * 0.16 + 3)
       ..lineTo(s.width, s.height - 3)
       ..quadraticBezierTo(s.width, s.height, s.width - 3, s.height)
       ..lineTo(3, s.height)
       ..quadraticBezierTo(0, s.height, 0, s.height - 3)
       ..close();
     canvas.drawPath(back, Paint()..color = const Color(0xFFBDBDBD));
-    final front = RRect.fromRectAndRadius(Rect.fromLTWH(0, s.height * 0.3, s.width, s.height * 0.7), const Radius.circular(3));
+    final front = RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, s.height * 0.3, s.width, s.height * 0.7),
+        const Radius.circular(3));
     canvas.drawRRect(
       front,
       Paint()
@@ -859,7 +905,8 @@ class _FolderPainter extends CustomPainter {
 /// The orange "VAE Decode" node card (slide 10): ember-to-brown gradient,
 /// dot + title, hairline divider, rows with white / orange port dots.
 class _LifetimeNodeCard extends StatelessWidget {
-  const _LifetimeNodeCard({required this.w, required this.sold, required this.target});
+  const _LifetimeNodeCard(
+      {required this.w, required this.sold, required this.target});
   final EconomyMirror w;
   final int sold;
   final int target;
@@ -874,7 +921,10 @@ class _LifetimeNodeCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(color: const Color(0xFF6A1A0A).withValues(alpha: 0.45), blurRadius: 34, offset: const Offset(0, 16)),
+          BoxShadow(
+              color: const Color(0xFF6A1A0A).withValues(alpha: 0.45),
+              blurRadius: 34,
+              offset: const Offset(0, 16)),
         ],
       ),
       child: ClipRRect(
@@ -906,25 +956,34 @@ class _LifetimeNodeCard extends StatelessWidget {
                       Container(
                         width: 9,
                         height: 9,
-                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.42), shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.42),
+                            shape: BoxShape.circle),
                       ),
                       const SizedBox(width: 10),
-                      Expanded(child: Text('NowssB Earn', style: _t(15.5, w: FontWeight.w500))),
+                      Expanded(
+                          child: Text('NowssB Earn',
+                              style: _t(15.5, w: FontWeight.w500))),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.22),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.12)),
                         ),
-                        child: Text('$sold of $target', style: _t(12.5, c: _kText.withValues(alpha: 0.9))),
+                        child: Text('$sold of $target',
+                            style: _t(12.5, c: _kText.withValues(alpha: 0.9))),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Container(height: 1, color: Colors.white.withValues(alpha: 0.28)),
+                  Container(
+                      height: 1, color: Colors.white.withValues(alpha: 0.28)),
                   const SizedBox(height: 14),
-                  Text('Lifetime', style: _t(13.5, c: _kText.withValues(alpha: 0.78))),
+                  Text('Lifetime',
+                      style: _t(13.5, c: _kText.withValues(alpha: 0.78))),
                   const SizedBox(height: 2),
                   FittedBox(
                     fit: BoxFit.scaleDown,
@@ -932,12 +991,17 @@ class _LifetimeNodeCard extends StatelessWidget {
                     child: Text(amount, style: _t(38, h: 1.05, ls: -1.2)),
                   ),
                   const SizedBox(height: 14),
-                  _PortRow(color: Colors.white, label: team == 1 ? 'Your team · 1 person' : 'Your team · $team people'),
+                  _PortRow(
+                      color: Colors.white,
+                      label: team == 1
+                          ? 'Your team · 1 person'
+                          : 'Your team · $team people'),
                   const SizedBox(height: 8),
                   EarnDailyBuilder(
                     builder: (context, daily) => _PortRow(
                       color: const Color(0xFFFF6A33),
-                      label: 'This month ${FxBook.instance.formatCents(daily.monthCents)}',
+                      label:
+                          'This month ${FxBook.instance.formatCents(daily.monthCents)}',
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -967,12 +1031,17 @@ class _PortRow extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.black.withValues(alpha: 0.25), width: 2),
-            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 10)],
+            border: Border.all(
+                color: Colors.black.withValues(alpha: 0.25), width: 2),
+            boxShadow: [
+              BoxShadow(color: color.withValues(alpha: 0.55), blurRadius: 10)
+            ],
           ),
         ),
         const SizedBox(width: 10),
-        Expanded(child: Text(label, style: _t(14.5, c: _kText.withValues(alpha: 0.92)))),
+        Expanded(
+            child: Text(label,
+                style: _t(14.5, c: _kText.withValues(alpha: 0.92)))),
       ],
     );
   }
@@ -997,13 +1066,21 @@ class _ScrubTrack extends StatelessWidget {
               left: 0,
               right: 0,
               top: 6,
-              child: Container(height: 2, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(1))),
+              child: Container(
+                  height: 2,
+                  decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.24),
+                      borderRadius: BorderRadius.circular(1))),
             ),
             Positioned(
               left: 0,
               width: x + 7,
               top: 6,
-              child: Container(height: 2, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(1))),
+              child: Container(
+                  height: 2,
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(1))),
             ),
             Positioned(
               left: x,
@@ -1014,7 +1091,11 @@ class _ScrubTrack extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 6)],
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        blurRadius: 6)
+                  ],
                 ),
               ),
             ),
@@ -1076,12 +1157,17 @@ class _AvatarTile extends StatelessWidget {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
-                        child: Text(spec.title, maxLines: 1, style: _t(15.5, w: FontWeight.w500)),
+                        child: Text(spec.title,
+                            maxLines: 1, style: _t(15.5, w: FontWeight.w500)),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         spec.sub,
-                        style: _t(13.5, w: FontWeight.w300, c: tint == _Tint.ember ? _kText.withValues(alpha: 0.62) : _kSub),
+                        style: _t(13.5,
+                            w: FontWeight.w300,
+                            c: tint == _Tint.ember
+                                ? _kText.withValues(alpha: 0.62)
+                                : _kSub),
                       ),
                     ],
                   ),
@@ -1091,7 +1177,7 @@ class _AvatarTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            const Spacer(),
+            const SizedBox(height: 14),
             Center(child: _FolderStack(marks: spec.marks)),
           ],
         ),
@@ -1122,28 +1208,44 @@ class _FolderStack extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.28),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(6)),
               ),
             ),
           ),
-          Positioned(left: 20, top: 4, child: Transform.rotate(angle: -0.07, child: _MiniCard(mark: marks.first))),
-          Positioned(right: 20, top: 2, child: Transform.rotate(angle: 0.06, child: _MiniCard(mark: marks.last, dark: true))),
+          Positioned(
+              left: 20,
+              top: 4,
+              child: Transform.rotate(
+                  angle: -0.07, child: _MiniCard(mark: marks.first))),
+          Positioned(
+              right: 20,
+              top: 2,
+              child: Transform.rotate(
+                  angle: 0.06, child: _MiniCard(mark: marks.last, dark: true))),
           Positioned(
             left: 0,
             right: 0,
             top: 28,
             bottom: 0,
             child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(6)),
               child: BackdropFilter(
                 filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.9), width: 1)),
+                    border: Border(
+                        top: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            width: 1)),
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Colors.white.withValues(alpha: 0.34), Colors.white.withValues(alpha: 0.58)],
+                      colors: [
+                        Colors.white.withValues(alpha: 0.34),
+                        Colors.white.withValues(alpha: 0.58)
+                      ],
                     ),
                   ),
                 ),
@@ -1169,10 +1271,18 @@ class _MiniCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF7F7F7),
         borderRadius: BorderRadius.circular(6),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 6, offset: const Offset(0, 2))],
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withValues(alpha: 0.25),
+              blurRadius: 6,
+              offset: const Offset(0, 2))
+        ],
       ),
       alignment: const Alignment(0, -0.62),
-      child: NwsbIcon(mark, size: 15, color: dark ? const Color(0xFF111111) : const Color(0xFF555555), strokeWidth: 1.8),
+      child: NwsbIcon(mark,
+          size: 15,
+          color: dark ? const Color(0xFF111111) : const Color(0xFF555555),
+          strokeWidth: 1.8),
     );
   }
 }
@@ -1182,7 +1292,11 @@ class _MiniCard extends StatelessWidget {
 /// Smoked glass card with the preview player's toolbar: dark pills with icon
 /// + label, the primary one in white.
 class _ToolbarCard extends StatelessWidget {
-  const _ToolbarCard({super.key, required this.title, required this.sub, required this.children});
+  const _ToolbarCard(
+      {super.key,
+      required this.title,
+      required this.sub,
+      required this.children});
   final String title;
   final String sub;
   final List<Widget> children;
@@ -1198,14 +1312,19 @@ class _ToolbarCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Container(width: 7, height: 7, decoration: const BoxDecoration(color: _kEmber, shape: BoxShape.circle)),
+              Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                      color: _kEmber, shape: BoxShape.circle)),
               const SizedBox(width: 9),
               Expanded(child: Text(title, style: _t(15, w: FontWeight.w500))),
             ]),
             const SizedBox(height: 4),
             Padding(
               padding: const EdgeInsets.only(left: 16),
-              child: Text(sub, style: _t(13, c: _kSub, w: FontWeight.w300, h: 1.35, ls: 0)),
+              child: Text(sub,
+                  style: _t(13, c: _kSub, w: FontWeight.w300, h: 1.35, ls: 0)),
             ),
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: children),
@@ -1217,7 +1336,12 @@ class _ToolbarCard extends StatelessWidget {
 }
 
 class _DarkPill extends StatelessWidget {
-  const _DarkPill({super.key, required this.icon, required this.label, required this.onTap, this.filled = false});
+  const _DarkPill(
+      {super.key,
+      required this.icon,
+      required this.label,
+      required this.onTap,
+      this.filled = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -1227,10 +1351,14 @@ class _DarkPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = filled ? const Color(0xFF111111) : _kText;
     return Material(
-      color: filled ? const Color(0xFFF2F0EC) : Colors.white.withValues(alpha: 0.07),
+      color: filled
+          ? const Color(0xFFF2F0EC)
+          : Colors.white.withValues(alpha: 0.07),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: filled ? BorderSide.none : BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+        side: filled
+            ? BorderSide.none
+            : BorderSide(color: Colors.white.withValues(alpha: 0.1)),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -1245,7 +1373,9 @@ class _DarkPill extends StatelessWidget {
             children: [
               Icon(icon, size: 16, color: fg),
               const SizedBox(width: 7),
-              Flexible(child: Text(label, style: _t(13.5, c: fg, w: FontWeight.w500))),
+              Flexible(
+                  child:
+                      Text(label, style: _t(13.5, c: fg, w: FontWeight.w500))),
             ],
           ),
         ),
@@ -1304,7 +1434,9 @@ class _PromptHeroCard extends StatelessWidget {
         : hasHolds
             ? 'Days'
             : 'Words';
-    final caption = hasCash ? 'Tap to send cleared commission to your saved payout account.' : 'Share your referral link to earn commission & unlock promotion.';
+    final caption = hasCash
+        ? 'Tap to send cleared commission to your saved payout account.'
+        : 'Share your referral link to earn commission & unlock promotion.';
 
     final tabs = <(String, String, VoidCallback)>[
       ('Target', '$sold of $target', onOpenTargets),
@@ -1329,7 +1461,11 @@ class _PromptHeroCard extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.only(top: i == 1 ? 0 : 7),
-                    child: _PromptTab(title: tabs[i].$1, sub: tabs[i].$2, ember: i == 1, onTap: tabs[i].$3),
+                    child: _PromptTab(
+                        title: tabs[i].$1,
+                        sub: tabs[i].$2,
+                        ember: i == 1,
+                        onTap: tabs[i].$3),
                   ),
                 ),
               ],
@@ -1342,7 +1478,10 @@ class _PromptHeroCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
               boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 30, offset: const Offset(0, 14)),
+                BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    blurRadius: 30,
+                    offset: const Offset(0, 14)),
               ],
             ),
             child: ClipRRect(
@@ -1360,7 +1499,8 @@ class _PromptHeroCard extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.14)),
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -1383,9 +1523,15 @@ class _PromptHeroCard extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(headline, style: _t(15, w: FontWeight.w500)),
+                                    Text(headline,
+                                        style: _t(15, w: FontWeight.w500)),
                                     const SizedBox(height: 4),
-                                    Text(caption, style: _t(12.5, c: _kSub, w: FontWeight.w300, h: 1.35, ls: 0)),
+                                    Text(caption,
+                                        style: _t(12.5,
+                                            c: _kSub,
+                                            w: FontWeight.w300,
+                                            h: 1.35,
+                                            ls: 0)),
                                   ],
                                 ),
                               ),
@@ -1401,7 +1547,8 @@ class _PromptHeroCard extends StatelessWidget {
                           const SizedBox(height: 12),
                           Row(
                             children: [
-                              const _SquareGlassIcon(icon: Icons.chat_bubble_outline_rounded),
+                              const _SquareGlassIcon(
+                                  icon: Icons.chat_bubble_outline_rounded),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -1409,15 +1556,22 @@ class _PromptHeroCard extends StatelessWidget {
                                     SizedBox(
                                       height: 22,
                                       width: double.infinity,
-                                      child: CustomPaint(painter: _VoiceBarsPainter(progress: progress)),
+                                      child: CustomPaint(
+                                          painter: _VoiceBarsPainter(
+                                              progress: progress)),
                                     ),
                                     const SizedBox(height: 6),
                                     FittedBox(
                                       fit: BoxFit.scaleDown,
                                       child: Text.rich(
                                         TextSpan(children: [
-                                          TextSpan(text: bigValue, style: _t(15, w: FontWeight.w500)),
-                                          TextSpan(text: '  $unitLabel', style: _t(12.5, c: _kSub)),
+                                          TextSpan(
+                                              text: bigValue,
+                                              style:
+                                                  _t(15, w: FontWeight.w500)),
+                                          TextSpan(
+                                              text: '  $unitLabel',
+                                              style: _t(12.5, c: _kSub)),
                                         ]),
                                       ),
                                     ),
@@ -1425,7 +1579,8 @@ class _PromptHeroCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              const _SquareGlassIcon(icon: Icons.arrow_outward_rounded),
+                              const _SquareGlassIcon(
+                                  icon: Icons.arrow_outward_rounded),
                             ],
                           ),
                         ],
@@ -1443,7 +1598,11 @@ class _PromptHeroCard extends StatelessWidget {
 }
 
 class _PromptTab extends StatelessWidget {
-  const _PromptTab({required this.title, required this.sub, required this.ember, required this.onTap});
+  const _PromptTab(
+      {required this.title,
+      required this.sub,
+      required this.ember,
+      required this.onTap});
   final String title;
   final String sub;
   final bool ember;
@@ -1466,15 +1625,25 @@ class _PromptTab extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: ember ? [const Color(0xFFB0563A), const Color(0xFF6E2C1C)] : [const Color(0xFF2E2E2E), const Color(0xFF222222)],
+            colors: ember
+                ? [const Color(0xFFB0563A), const Color(0xFF6E2C1C)]
+                : [const Color(0xFF2E2E2E), const Color(0xFF222222)],
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title, maxLines: 1, style: _t(12, w: FontWeight.w500))),
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(sub, maxLines: 1, style: _t(10, c: _kSub, w: FontWeight.w300))),
+            FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(title,
+                    maxLines: 1, style: _t(12, w: FontWeight.w500))),
+            FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(sub,
+                    maxLines: 1, style: _t(10, c: _kSub, w: FontWeight.w300))),
           ],
         ),
       ),
@@ -1502,7 +1671,8 @@ class _SquareGlassIcon extends StatelessWidget {
 }
 
 class _SquareGlassButton extends StatelessWidget {
-  const _SquareGlassButton({super.key, required this.icon, required this.onTap, this.size = 44});
+  const _SquareGlassButton(
+      {super.key, required this.icon, required this.onTap, this.size = 44});
   final IconData icon;
   final VoidCallback onTap;
   final double size;
@@ -1521,7 +1691,10 @@ class _SquareGlassButton extends StatelessWidget {
           HapticFeedback.selectionClick();
           onTap();
         },
-        child: SizedBox(width: size, height: size, child: Icon(icon, size: 17, color: _kText.withValues(alpha: 0.85))),
+        child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(icon, size: 17, color: _kText.withValues(alpha: 0.85))),
       ),
     );
   }
@@ -1570,7 +1743,8 @@ class _VoiceBarsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _VoiceBarsPainter oldDelegate) => oldDelegate.progress != progress;
+  bool shouldRepaint(covariant _VoiceBarsPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _RestoreHeroPill extends StatelessWidget {
@@ -1623,7 +1797,8 @@ class _ScoreView extends StatelessWidget {
     final sold = w.wordsSold;
     final progress = (sold / target).clamp(0.0, 1.0);
     final score = (progress * 100).round();
-    final status = sold >= target ? 'Target reached' : '${w.sellerTier} · On track';
+    final status =
+        sold >= target ? 'Target reached' : '${w.sellerTier} · On track';
     Widget pair(_TileSpec a, _TileSpec b) => IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Expanded(child: _AvatarTile(spec: a, tint: _Tint.smoke)),
@@ -1645,36 +1820,53 @@ class _ScoreView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(children: [
-                  Container(width: 9, height: 9, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.42), shape: BoxShape.circle)),
+                  Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.42),
+                          shape: BoxShape.circle)),
                   const SizedBox(width: 10),
-                  Expanded(child: Text('NowssB Earn Score', style: _t(15.5, w: FontWeight.w500))),
-                  Text('SCORE', style: _t(12, c: _kText.withValues(alpha: 0.85), ls: 0.6)),
+                  Expanded(
+                      child: Text('NowssB Earn Score',
+                          style: _t(15.5, w: FontWeight.w500))),
+                  Text('SCORE',
+                      style:
+                          _t(12, c: _kText.withValues(alpha: 0.85), ls: 0.6)),
                 ]),
                 const SizedBox(height: 12),
-                Container(height: 1, color: Colors.white.withValues(alpha: 0.28)),
+                Container(
+                    height: 1, color: Colors.white.withValues(alpha: 0.28)),
                 const SizedBox(height: 12),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('$score', style: _t(64, w: FontWeight.w300, h: 1.0, ls: -2.5)),
+                    Text('$score',
+                        style: _t(64, w: FontWeight.w300, h: 1.0, ls: -2.5)),
                     const SizedBox(width: 6),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 9),
-                      child: Text('/ 100', style: _t(15, c: _kText.withValues(alpha: 0.7))),
+                      child: Text('/ 100',
+                          style: _t(15, c: _kText.withValues(alpha: 0.7))),
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(status, style: _t(14, c: _kText.withValues(alpha: 0.85))),
                 const SizedBox(height: 14),
-                SizedBox(height: 22, child: CustomPaint(painter: _VoiceBarsPainter(progress: progress))),
+                SizedBox(
+                    height: 22,
+                    child: CustomPaint(
+                        painter: _VoiceBarsPainter(progress: progress))),
                 const SizedBox(height: 14),
                 _ScrubTrack(progress: progress),
                 const SizedBox(height: 8),
                 Row(children: [
-                  Text('$sold words', style: _t(12, c: _kText.withValues(alpha: 0.75))),
-                  const Spacer(),
-                  Text('Goal $target', style: _t(12, c: _kText.withValues(alpha: 0.75))),
+                  Text('$sold words',
+                      style: _t(12, c: _kText.withValues(alpha: 0.75))),
+                  const SizedBox(height: 14),
+                  Text('Goal $target',
+                      style: _t(12, c: _kText.withValues(alpha: 0.75))),
                 ]),
               ],
             ),
@@ -1683,7 +1875,8 @@ class _ScoreView extends StatelessWidget {
         const SizedBox(height: 22),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 10),
-          child: Text('Score details', style: _t(14, c: _kText.withValues(alpha: 0.82))),
+          child: Text('Score details',
+              style: _t(14, c: _kText.withValues(alpha: 0.82))),
         ),
         pair(
           _TileSpec(
@@ -1691,7 +1884,8 @@ class _ScoreView extends StatelessWidget {
             group: 'sales',
             marks: const [NwsbMarks.word, NwsbMarks.bars],
             title: 'Words Sold',
-            sub: '$sold words · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
+            sub:
+                '$sold words · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
             checked: sold > 0,
             onTap: onOpenSales,
           ),
@@ -1712,7 +1906,9 @@ class _ScoreView extends StatelessWidget {
             group: 'referrals',
             marks: const [NwsbMarks.people, NwsbMarks.connectPair],
             title: 'Share Referral',
-            sub: w.code.isNotEmpty ? 'Your code ${w.code}' : 'Sign in for your code',
+            sub: w.code.isNotEmpty
+                ? 'Your code ${w.code}'
+                : 'Sign in for your code',
             checked: w.code.isNotEmpty,
             onTap: onOpenReferral,
           ),
@@ -1721,12 +1917,166 @@ class _ScoreView extends StatelessWidget {
             group: 'payout',
             marks: const [NwsbMarks.piggy, NwsbMarks.earn],
             title: 'Payout Account',
-            sub: w.payoutRail.isNotEmpty ? '${FxBook.instance.formatCents(w.cash)} available' : 'Not set up',
+            sub: w.payoutRail.isNotEmpty
+                ? '${FxBook.instance.formatCents(w.cash)} available'
+                : 'Not set up',
             checked: w.payoutRail.isNotEmpty,
             onTap: onOpenPayout,
           ),
         ),
       ],
+    );
+  }
+}
+
+// ───────────────── previous Earn layout (before the Da8Eg6WDEM0 rewrite) ─────────────────
+// Same boxes, grid, gaps and sizes as the previous NowssB Earn page
+// (radius-32 bento boxes, min height 234, 10pt gaps, radius-28 action cards),
+// drawn on the dark ember canvas, with the frosted folder holding the two
+// tucked icon cards placed inside each box.
+
+/// Previous bento box: badge pill top-right, the frosted folder in the open
+/// middle, and the light two-line title at the bottom.
+class _PrevBentoCard extends StatelessWidget {
+  const _PrevBentoCard({required this.spec, this.tint = _Tint.smoke});
+  final _TileSpec spec;
+  final _Tint tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return _GlassTap(
+      key: spec.key,
+      tint: tint,
+      radius: 32,
+      onTap: spec.onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 234),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.18), width: 0.85),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    spec.sub,
+                    maxLines: 1,
+                    style: _t(11.5,
+                        w: FontWeight.w300,
+                        c: _kText.withValues(alpha: 0.8),
+                        ls: -0.1),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(
+              height: 104,
+              child: Center(
+                child: Transform.scale(
+                    scale: 1.25, child: _FolderStack(marks: spec.marks)),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              spec.title,
+              style: _t(21, w: FontWeight.w300, h: 1.18, ls: -0.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Previous radius-28 soft action card (referral link, team & payout).
+class _PrevSoftActionCard extends StatelessWidget {
+  const _PrevSoftActionCard(
+      {super.key,
+      required this.title,
+      required this.subtitle,
+      required this.actions});
+  final String title;
+  final String subtitle;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Glass(
+      tint: _Tint.smoke,
+      radius: 28,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: _t(16.5, w: FontWeight.w500, ls: -0.3)),
+            const SizedBox(height: 4),
+            Text(subtitle, style: _t(12.5, c: _kSub, h: 1.35, ls: 0)),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: actions),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Previous mini action pill: white filled primary, smoked outline otherwise.
+class _PrevMiniPill extends StatelessWidget {
+  const _PrevMiniPill(
+      {super.key,
+      required this.icon,
+      required this.label,
+      required this.onTap,
+      this.filled = false});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = filled ? const Color(0xFF111111) : _kText;
+    return Material(
+      color: filled
+          ? const Color(0xFFF4F1EC)
+          : Colors.white.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: filled
+              ? null
+              : BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 15, color: fg),
+                const SizedBox(width: 6),
+                Text(label, style: _t(13, w: FontWeight.w500, c: fg, ls: 0)),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
