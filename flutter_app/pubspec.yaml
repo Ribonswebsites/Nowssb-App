@@ -167,6 +167,7 @@ flutter:
     - assets/earn_svgs/
     - assets/ui_svgs/
     - assets/top_picks_3d/
+    - assets/orbs/
 
     # The app's own artwork and Store intro-page paintings.
     - assets/icons/

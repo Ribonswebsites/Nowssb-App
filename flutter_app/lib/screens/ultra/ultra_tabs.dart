@@ -814,8 +814,9 @@ class UltraMeaningStore extends StatelessWidget {
   Widget build(BuildContext context) {
     return TopPicks3dPage(
       key: const ValueKey('ultra-meaning-store'),
-      items: buildEveryStore3dItem(),
+      items: buildMeaningStore3dItems(),
       heading: 'Meaning\nstore',
+      liquidGlass: true,
     );
   }
 }

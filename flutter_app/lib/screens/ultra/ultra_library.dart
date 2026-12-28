@@ -11,6 +11,7 @@ import '../practice_player.dart';
 import '../word_detail.dart';
 import 'ultra_kit.dart';
 import 'ultra_nav.dart';
+import '../../widgets/liquid_glass_orb.dart';
 
 const _orbs = [
   'assets/player_entry/orb_evening.png',
@@ -80,20 +81,20 @@ class _UltraLibraryState extends State<UltraLibrary> {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          const Positioned(
+          Positioned(
             right: -40,
             top: 20,
-            child: IgnorePointer(child: _LibraryOrb('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4', 220)),
+            child: IgnorePointer(child: LiquidGlassOrb(key: ValueKey('library-bg-orb-silver'), look: kLiquidGlassOrbs[0], size: 250)),
           ),
-          const Positioned(
+          Positioned(
             left: -50,
             top: 40,
-            child: IgnorePointer(child: _LibraryOrb('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4', 180)),
+            child: IgnorePointer(child: LiquidGlassOrb(key: ValueKey('library-bg-orb-rose'), look: kLiquidGlassOrbs[1], size: 210)),
           ),
-          const Positioned(
+          Positioned(
             right: -30,
             top: 340,
-            child: IgnorePointer(child: _LibraryOrb('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4', 200)),
+            child: IgnorePointer(child: LiquidGlassOrb(key: ValueKey('library-bg-orb-indigo'), look: kLiquidGlassOrbs[2], size: 230)),
           ),
           ListView(
         padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, (widget.embedded ? 108 : 28) + bottom),

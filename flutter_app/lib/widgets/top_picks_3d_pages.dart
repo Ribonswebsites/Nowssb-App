@@ -23,6 +23,7 @@ import '../screens/poster/poster_kit.dart' show inr;
 import '../screens/practice_player.dart';
 import '../screens/store/store_actions.dart';
 import '../screens/ultra/ultra_bag.dart';
+import 'liquid_glass_orb.dart';
 
 /// Matte botanical sage palette matching the 3D showcase aesthetic.
 class TopPicks3dPalette {
@@ -91,6 +92,26 @@ class TopPick3dItem {
 
 /// Every store word, in the Top Picks layout.
 List<TopPick3dItem> buildEveryStore3dItem() => _everyTopPickItem();
+
+/// Meaning Store words: the same list, each with its own scalloped
+/// liquid-glass orb (cycling silver, rose, indigo, amber).
+List<TopPick3dItem> buildMeaningStore3dItems() {
+  final all = _everyTopPickItem();
+  return <TopPick3dItem>[
+    for (var i = 0; i < all.length; i++)
+      TopPick3dItem(
+        word: all[i].word,
+        root: all[i].root,
+        assetPath: liquidGlassOrbAt(i).still,
+        category: all[i].category,
+        originLabel: all[i].originLabel,
+        description: all[i].description,
+        stageCount: all[i].stageCount,
+        resonanceLabel: all[i].resonanceLabel,
+        libraryWord: all[i].libraryWord,
+      ),
+  ];
+}
 
 /// Every store word, before the daily cut of ten.
 List<TopPick3dItem> _everyTopPickItem() {
@@ -280,9 +301,12 @@ class Object3dShadow extends StatelessWidget {
 
 /// Top-right frosted shopping bag circle with live [CartBag.instance.cartCount] badge.
 class _FrostedBagButton extends StatelessWidget {
-  const _FrostedBagButton({required this.onTap});
+  const _FrostedBagButton({required this.onTap, this.dark = false});
 
   final VoidCallback onTap;
+
+  /// Dark icon on a pale header (Meaning Store liquid-glass look).
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
@@ -307,9 +331,9 @@ class _FrostedBagButton extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     Icons.shopping_bag_outlined,
-                    color: Colors.white,
+                    color: dark ? TopPicks3dPalette.ink : Colors.white,
                     size: 20,
                   ),
                 ),
@@ -348,10 +372,11 @@ class _FrostedBagButton extends StatelessWidget {
 
 /// Three tiny rounded-square outlined spec badges matching the reference card icons.
 class _SpecIconRow extends StatelessWidget {
-  const _SpecIconRow({this.iconSize = 14, this.boxSize = 27});
+  const _SpecIconRow({this.iconSize = 14, this.boxSize = 27, this.dark = false});
 
   final double iconSize;
   final double boxSize;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
@@ -371,7 +396,9 @@ class _SpecIconRow extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(7),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.34),
+                color: dark
+                    ? TopPicks3dPalette.ink.withValues(alpha: 0.30)
+                    : Colors.white.withValues(alpha: 0.34),
                 width: 1.1,
               ),
             ),
@@ -379,7 +406,9 @@ class _SpecIconRow extends StatelessWidget {
             child: Icon(
               icons[i],
               size: iconSize,
-              color: Colors.white.withValues(alpha: 0.84),
+              color: dark
+                  ? TopPicks3dPalette.ink.withValues(alpha: 0.78)
+                  : Colors.white.withValues(alpha: 0.84),
             ),
           ),
         ],
@@ -394,7 +423,16 @@ class _SpecIconRow extends StatelessWidget {
 
 /// Full-screen 3D-shadow Top Picks showcase.
 class TopPicks3dPage extends StatefulWidget {
-  const TopPicks3dPage({super.key, this.items, this.heading = 'Top\npicks'});
+  const TopPicks3dPage({
+    super.key,
+    this.items,
+    this.heading = 'Top\npicks',
+    this.liquidGlass = false,
+  });
+
+  /// Meaning Store: generated scalloped liquid-glass orb videos replace the
+  /// 3D plants, and the sage green becomes orb-matched non-green colours.
+  final bool liquidGlass;
 
   /// Optional injected items (defaults to live [buildTopPicks3dItems]).
   final List<TopPick3dItem>? items;
@@ -451,6 +489,7 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
         builder: (_) => TopPick3dDetailPage(
           items: items,
           initialIndex: index,
+          liquidGlass: widget.liquidGlass,
         ),
       ),
     );
@@ -477,8 +516,10 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
 
   @override
   Widget build(BuildContext context) {
+    final lg = widget.liquidGlass;
+    final headInk = lg ? TopPicks3dPalette.ink : Colors.white;
     return Scaffold(
-      key: const ValueKey('top-picks-3d-page'),
+      key: ValueKey(widget.liquidGlass ? 'meaning-store-liquid-page' : 'top-picks-3d-page'),
       backgroundColor: TopPicks3dPalette.surface,
       body: ListenableBuilder(
         listenable: Listenable.merge([
@@ -516,9 +557,11 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                             Container(
                               height: heroHeight,
                               width: double.infinity,
-                              decoration: const BoxDecoration(
-                                color: TopPicks3dPalette.sage,
-                                borderRadius: BorderRadius.only(
+                              decoration: BoxDecoration(
+                                color: widget.liquidGlass
+                                    ? kLiquidGlassOrbs[0].card
+                                    : TopPicks3dPalette.sage,
+                                borderRadius: const BorderRadius.only(
                                   bottomLeft: Radius.circular(36),
                                   bottomRight: Radius.circular(36),
                                 ),
@@ -532,7 +575,13 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                     Positioned(
                                       top: _searchOpen ? 82 : 46,
                                       right: (w * 0.05).clamp(12.0, 38.0),
-                                      child: Object3dShadow(
+                                      child: widget.liquidGlass
+                                          ? LiquidGlassOrb(
+                                              key: const ValueKey('meaning-store-hero-orb'),
+                                              look: kLiquidGlassOrbs[0],
+                                              size: heroObjSize,
+                                            )
+                                          : Object3dShadow(
                                         assetPath: kTopPicks3dHeroAsset,
                                         size: heroObjSize,
                                         shadowOffset: const Offset(16, 24),
@@ -554,9 +603,9 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                             IconButton(
                                               key: const ValueKey('top-picks-3d-back-btn'),
                                               onPressed: () => Navigator.of(context).maybePop(),
-                                              icon: const Icon(
+                                              icon: Icon(
                                                 Icons.chevron_left_rounded,
-                                                color: Colors.white,
+                                                color: headInk,
                                                 size: 26,
                                               ),
                                               padding: EdgeInsets.zero,
@@ -568,7 +617,9 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                           Text(
                                             'nowssb',
                                             style: TextStyle(
-                                              color: Colors.white.withValues(alpha: 0.96),
+                                              color: lg
+                                                  ? TopPicks3dPalette.ink
+                                                  : Colors.white.withValues(alpha: 0.96),
                                               fontSize: 20,
                                               fontWeight: FontWeight.w600,
                                               letterSpacing: -0.4,
@@ -590,12 +641,12 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                               _searchOpen
                                                   ? Icons.close_rounded
                                                   : Icons.search_rounded,
-                                              color: Colors.white,
+                                              color: headInk,
                                               size: 23,
                                             ),
                                           ),
                                           const SizedBox(width: 4),
-                                          _FrostedBagButton(onTap: _openCart),
+                                          _FrostedBagButton(onTap: _openCart, dark: lg),
                                         ],
                                       ),
                                     ),
@@ -646,7 +697,9 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                       child: Text(
                                         widget.heading,
                                         style: TextStyle(
-                                          color: TopPicks3dPalette.cream,
+                                          color: lg
+                                              ? TopPicks3dPalette.ink
+                                              : TopPicks3dPalette.cream,
                                           fontSize: (w * 0.118).clamp(38.0, 48.0),
                                           fontWeight: FontWeight.w700,
                                           height: 1.02,
@@ -697,7 +750,9 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                         decoration: BoxDecoration(
                                           color: selected
                                               ? TopPicks3dPalette.ink
-                                              : TopPicks3dPalette.badgeMuted,
+                                              : widget.liquidGlass
+                                                  ? const Color(0xFFB9BCC4)
+                                                  : TopPicks3dPalette.badgeMuted,
                                           borderRadius: BorderRadius.circular(11),
                                         ),
                                         alignment: Alignment.center,
@@ -765,6 +820,8 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                           final inCart = CartBag.instance.inCart(item.bagId);
                           return _TopPick3dCard(
                             item: item,
+                            liquidGlass: widget.liquidGlass,
+                            orbIndex: index,
                             inCart: inCart,
                             onOpen: () => _openDetail(shown, index),
                             onToggleCart: () => _toggleCart(item),
@@ -796,6 +853,8 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                           final item = more[index - 1];
                           return _TopPick3dCard(
                             item: item,
+                            liquidGlass: widget.liquidGlass,
+                            orbIndex: index - 1,
                             inCart: CartBag.instance.inCart(item.bagId),
                             onOpen: () => _openDetail(more, index - 1),
                             onToggleCart: () => _toggleCart(item),
@@ -821,15 +880,20 @@ class _TopPick3dCard extends StatelessWidget {
     required this.inCart,
     required this.onOpen,
     required this.onToggleCart,
+    this.liquidGlass = false,
+    this.orbIndex = 0,
   });
 
   final TopPick3dItem item;
+  final bool liquidGlass;
+  final int orbIndex;
   final bool inCart;
   final VoidCallback onOpen;
   final VoidCallback onToggleCart;
 
   @override
   Widget build(BuildContext context) {
+    final look = liquidGlassOrbAt(orbIndex < 0 ? 0 : orbIndex);
     return GestureDetector(
       key: ValueKey('top-picks-3d-card-${item.word.toLowerCase()}'),
       onTap: onOpen,
@@ -845,14 +909,15 @@ class _TopPick3dCard extends StatelessWidget {
               left: 38,
               child: Container(
                 decoration: BoxDecoration(
-                  color: TopPicks3dPalette.sage,
+                  color: liquidGlass ? look.card : TopPicks3dPalette.sage,
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(26),
                     bottomLeft: Radius.circular(26),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: TopPicks3dPalette.sageDark.withValues(alpha: 0.18),
+                      color: (liquidGlass ? look.cardDeep : TopPicks3dPalette.sageDark)
+                          .withValues(alpha: 0.18),
                       blurRadius: 16,
                       offset: const Offset(0, 8),
                     ),
@@ -870,8 +935,10 @@ class _TopPick3dCard extends StatelessWidget {
                             item.word,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: TopPicks3dPalette.creamSoft,
+                            style: TextStyle(
+                              color: liquidGlass
+                                  ? TopPicks3dPalette.ink
+                                  : TopPicks3dPalette.creamSoft,
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
                               height: 1.18,
@@ -884,13 +951,15 @@ class _TopPick3dCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.78),
+                              color: liquidGlass
+                                  ? TopPicks3dPalette.ink.withValues(alpha: 0.66)
+                                  : Colors.white.withValues(alpha: 0.78),
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                           const SizedBox(height: 10),
-                          const _SpecIconRow(iconSize: 13, boxSize: 25),
+                          _SpecIconRow(iconSize: 13, boxSize: 25, dark: liquidGlass),
                         ],
                       ),
                     ),
@@ -915,7 +984,7 @@ class _TopPick3dCard extends StatelessWidget {
                                     ? Icons.check_rounded
                                     : Icons.add_rounded,
                             color: inCart || item.owned
-                                ? TopPicks3dPalette.sageDark
+                                ? (liquidGlass ? look.cardDeep : TopPicks3dPalette.sageDark)
                                 : TopPicks3dPalette.ink,
                             size: 26,
                           ),
@@ -932,7 +1001,13 @@ class _TopPick3dCard extends StatelessWidget {
               left: -4,
               top: 12,
               child: IgnorePointer(
-                child: Object3dShadow(
+                child: liquidGlass
+                    ? LiquidGlassOrb(
+                        key: ValueKey('meaning-store-orb-${look.name}-${item.word.toLowerCase()}'),
+                        look: look,
+                        size: 98,
+                      )
+                    : Object3dShadow(
                   assetPath: item.assetPath,
                   size: 98,
                   shadowOffset: const Offset(9, 14),
@@ -1040,10 +1115,14 @@ class TopPick3dDetailPage extends StatefulWidget {
     super.key,
     required this.items,
     this.initialIndex = 0,
+    this.liquidGlass = false,
   });
 
   final List<TopPick3dItem> items;
   final int initialIndex;
+
+  /// Meaning Store detail: liquid-glass orb videos and non-green canvas.
+  final bool liquidGlass;
 
   @override
   State<TopPick3dDetailPage> createState() => _TopPick3dDetailPageState();
@@ -1099,7 +1178,8 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
     final items = widget.items.isNotEmpty ? widget.items : buildTopPicks3dItems();
     if (items.isEmpty) {
       return Scaffold(
-        backgroundColor: TopPicks3dPalette.sage,
+        backgroundColor:
+            widget.liquidGlass ? kLiquidGlassOrbs[0].card : TopPicks3dPalette.sage,
         appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
         body: const Center(
           child: Text('No words available', style: TextStyle(color: Colors.white)),
@@ -1118,9 +1198,13 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
     ];
     final activeSlot = railIndices.indexOf(_selectedIndex).clamp(0, visibleCount - 1);
 
+    final lg = widget.liquidGlass;
+    final headInk = lg ? TopPicks3dPalette.ink : Colors.white;
     return Scaffold(
-      key: const ValueKey('top-pick-3d-detail-page'),
-      backgroundColor: TopPicks3dPalette.sage,
+      key: ValueKey(widget.liquidGlass ? 'meaning-store-liquid-detail' : 'top-pick-3d-detail-page'),
+      backgroundColor: widget.liquidGlass
+          ? liquidGlassOrbAt(_selectedIndex).card
+          : TopPicks3dPalette.sage,
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
@@ -1160,7 +1244,7 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                             key: const ValueKey('top-pick-detail-back'),
                             onTap: () => Navigator.of(context).maybePop(),
                             borderRadius: BorderRadius.circular(18),
-                            child: const Padding(
+                            child: Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: 6,
                                 vertical: 8,
@@ -1170,14 +1254,14 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                 children: [
                                   Icon(
                                     Icons.chevron_left_rounded,
-                                    color: Colors.white,
+                                    color: headInk,
                                     size: 24,
                                   ),
                                   SizedBox(width: 2),
                                   Text(
                                     'Back',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: headInk,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -1190,14 +1274,14 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                           IconButton(
                             key: const ValueKey('top-pick-detail-search'),
                             onPressed: () => Navigator.of(context).maybePop(),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.search_rounded,
-                              color: Colors.white,
+                              color: headInk,
                               size: 23,
                             ),
                           ),
                           const SizedBox(width: 4),
-                          _FrostedBagButton(onTap: _openCart),
+                          _FrostedBagButton(onTap: _openCart, dark: lg),
                         ],
                       ),
                     ),
@@ -1217,7 +1301,12 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                             child: child,
                           ),
                         ),
-                        child: Object3dShadow(
+                        child: widget.liquidGlass
+                            ? LiquidGlassOrb(
+                                look: liquidGlassOrbAt(_selectedIndex),
+                                size: heroSize,
+                              )
+                            : Object3dShadow(
                           key: ValueKey('hero-${current.word}-${current.assetPath}'),
                           assetPath: current.assetPath,
                           size: heroSize,
@@ -1277,7 +1366,13 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                       scale: slot == activeSlot ? 1.08 : 0.92,
                                       duration: const Duration(milliseconds: 220),
                                       curve: Curves.easeOutCubic,
-                                      child: Object3dShadow(
+                                      child: widget.liquidGlass
+                                          ? LiquidGlassOrb(
+                                              look: liquidGlassOrbAt(railIndices[slot]),
+                                              size: (railWidth * 0.62).clamp(52.0, 66.0),
+                                              play: false,
+                                            )
+                                          : Object3dShadow(
                                         assetPath: items[railIndices[slot]].assetPath,
                                         size: (railWidth * 0.62).clamp(52.0, 66.0),
                                         shadowOffset: const Offset(5, 8),
@@ -1322,8 +1417,10 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                               current.word,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: TopPicks3dPalette.cream,
+                              style: TextStyle(
+                                color: lg
+                                    ? TopPicks3dPalette.ink
+                                    : TopPicks3dPalette.cream,
                                 fontSize: 30,
                                 fontWeight: FontWeight.w700,
                                 height: 1.08,
@@ -1333,22 +1430,26 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                             const SizedBox(height: 10),
                             Text(
                               current.owned ? 'Owned' : inr(current.price),
-                              style: const TextStyle(
-                                color: TopPicks3dPalette.creamSoft,
+                              style: TextStyle(
+                                color: lg
+                                    ? TopPicks3dPalette.ink.withValues(alpha: 0.8)
+                                    : TopPicks3dPalette.creamSoft,
                                 fontSize: 19,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: -0.2,
                               ),
                             ),
                             const SizedBox(height: 14),
-                            const _SpecIconRow(iconSize: 15, boxSize: 29),
+                            _SpecIconRow(iconSize: 15, boxSize: 29, dark: lg),
                             const SizedBox(height: 16),
                             Text(
                               current.description,
                               maxLines: 5,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.88),
+                                color: lg
+                                    ? TopPicks3dPalette.ink.withValues(alpha: 0.78)
+                                    : Colors.white.withValues(alpha: 0.88),
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w400,
                                 height: 1.52,
@@ -1387,7 +1488,9 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                 if (!current.owned) ...[
                                   const SizedBox(width: 10),
                                   Material(
-                                    color: Colors.white.withValues(alpha: 0.20),
+                                    color: lg
+                                        ? Colors.white.withValues(alpha: 0.7)
+                                        : Colors.white.withValues(alpha: 0.20),
                                     borderRadius: BorderRadius.circular(23),
                                     child: InkWell(
                                       key: const ValueKey('top-pick-detail-bag-toggle'),
@@ -1400,7 +1503,7 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                           inCart
                                               ? Icons.check_rounded
                                               : Icons.add_shopping_cart_rounded,
-                                          color: Colors.white,
+                                          color: headInk,
                                           size: 20,
                                         ),
                                       ),
