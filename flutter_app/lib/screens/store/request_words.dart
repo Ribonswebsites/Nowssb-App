@@ -1,16 +1,12 @@
-/// Request Words — styled in the DYCp1ScDMvB dark dot-matrix glass look used
-/// by the Player sub-views (near-black canvas with a faint dot grid and blue
-/// edge glow, "← Request Words ○" header, light + bold two-line title, dark
-/// rounded tiles, blue-rimmed glass card and the glowing blue pill button).
+/// Request Words — styled dot-to-dot on Instagram Df7drROjDf6 (Plaud, by
+/// rondesignlab): a moody navy canvas with a dot-matrix field, thin white
+/// typography, frosted dark glass cards, mint-to-cyan gradient pill buttons,
+/// dark outlined pills and pink highlight chips.
 ///
-/// Requests are prepaid orders: the person picks Word or Meaning, types the
-/// word, sees the prepaid price and pays through the real NowssB checkout
-/// (server-priced request:word / request:meaning). Only after the payment
-/// is confirmed is the request written to Firestore requests, where the
-/// admin sees it. Fulfilling lives in admin mode (lib/admin/requests_admin.dart).
 library;
 
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +17,6 @@ import '../../data/store_prices.dart';
 import '../../data/word_requests.dart';
 import '../../features/economy/economy_api.dart';
 import '../../features/economy/play_billing.dart';
-import '../player_dycp_kit.dart';
 import '../nwsb_sign_in_sheet.dart';
 import '../poster/poster_kit.dart' show inr;
 
@@ -46,6 +41,32 @@ class RequestWordsScreen extends StatefulWidget {
   @override
   State<RequestWordsScreen> createState() => _RequestWordsScreenState();
 }
+
+const _navy = Color(0xFF070E1C);
+const _white = Color(0xFFF6F8FC);
+const _muted = Color(0xA6FFFFFF);
+const _pink = Color(0xFFB5486A);
+const _mintGradient = LinearGradient(
+  begin: Alignment.centerLeft,
+  end: Alignment.centerRight,
+  colors: [Color(0xFF4FB3D9), Color(0xFF4FC3B0), Color(0xFF7FD3A6)],
+);
+
+TextStyle _t(
+  double size, {
+  FontWeight weight = FontWeight.w300,
+  Color color = _white,
+  double? height,
+  double letterSpacing = 0,
+}) =>
+    TextStyle(
+      fontFamily: 'Outfit',
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: height,
+      letterSpacing: letterSpacing,
+    );
 
 class _RequestWordsScreenState extends State<RequestWordsScreen> {
   final _word = TextEditingController();
@@ -159,179 +180,208 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const ValueKey('request-words-page'),
-      backgroundColor: kDycpBg,
-      body: DycpBackdrop(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([
-            WordRequestStore.instance,
-            StorePrices.instance,
-          ]),
-          builder: (context, _) {
-            final all = WordRequestStore.instance.items;
-            final q = _query.trim().toLowerCase();
-            final recent = [
-              for (final r in all)
-                if (q.isEmpty ||
-                    r.word.toLowerCase().contains(q) ||
-                    r.notes.toLowerCase().contains(q))
-                  r,
-            ].take(8).toList();
-            final wordCount = all.where((r) => r.kind != 'meaning').length;
-            final meaningCount = all.where((r) => r.kind == 'meaning').length;
-            final canPop = Navigator.of(context).canPop();
-            return SafeArea(
-              child: CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
-                    sliver: SliverList.list(children: [
-                      DycpHeader(
-                        title: 'Request Words',
-                        backKey: const ValueKey('request-words-back'),
-                        onBack: canPop
-                            ? () => Navigator.of(context).maybePop()
-                            : null,
-                        trailing: Semantics(
-                          button: true,
-                          label: 'Search your requests',
-                          child: GestureDetector(
-                            key: const ValueKey('request-words-search'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => setState(() {
-                              _searchOpen = !_searchOpen;
-                              if (!_searchOpen) {
-                                _search.clear();
-                                _query = '';
-                              }
-                            }),
-                            child: SizedBox(
-                              width: 44,
-                              height: 44,
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: _searchOpen
-                                    ? const Icon(Icons.close_rounded,
-                                        size: 21, color: kDycpInk)
-                                    : Container(
-                                        width: 19,
-                                        height: 19,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                              color: kDycpInk, width: 1.6),
+      backgroundColor: _navy,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const _Df7Backdrop(),
+          ListenableBuilder(
+            listenable: Listenable.merge([
+              WordRequestStore.instance,
+              StorePrices.instance,
+            ]),
+            builder: (context, _) {
+              final all = WordRequestStore.instance.items;
+              final q = _query.trim().toLowerCase();
+              final recent = [
+                for (final r in all)
+                  if (q.isEmpty ||
+                      r.word.toLowerCase().contains(q) ||
+                      r.notes.toLowerCase().contains(q))
+                    r,
+              ].take(8).toList();
+              final wordCount = all.where((r) => r.kind != 'meaning').length;
+              final meaningCount = all.where((r) => r.kind == 'meaning').length;
+              final canPop = Navigator.of(context).canPop();
+              return SafeArea(
+                child: CustomScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 40),
+                      sliver: SliverList.list(children: [
+                        SizedBox(
+                          height: 48,
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 44,
+                                child: canPop
+                                    ? GestureDetector(
+                                        key: const ValueKey(
+                                            'request-words-back'),
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () =>
+                                            Navigator.of(context).maybePop(),
+                                        child: const Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Icon(Icons.west_rounded,
+                                              size: 22, color: _white),
                                         ),
-                                      ),
+                                      )
+                                    : null,
                               ),
-                            ),
+                              Expanded(
+                                child: Text(
+                                  'NowssB',
+                                  key: const ValueKey('request-words-brand'),
+                                  textAlign: TextAlign.center,
+                                  style: _t(16, color: const Color(0xE6FFFFFF)),
+                                ),
+                              ),
+                              SizedBox(
+                                width: 44,
+                                child: GestureDetector(
+                                  key: const ValueKey('request-words-search'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => setState(() {
+                                    _searchOpen = !_searchOpen;
+                                    if (!_searchOpen) {
+                                      _search.clear();
+                                      _query = '';
+                                    }
+                                  }),
+                                  child: Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Icon(
+                                      _searchOpen
+                                          ? Icons.close_rounded
+                                          : Icons.search_rounded,
+                                      size: 22,
+                                      color: _white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 18),
-                      const DycpHeroTitle(
-                        key: ValueKey('request-words-title'),
-                        light: 'Request a',
-                        bold: 'word or meaning',
-                      ),
-                      const SizedBox(height: 6),
-                      DycpGoalVisual(
-                        key: const ValueKey('request-words-hero-visual'),
-                        height: 168,
-                        lens: DycpLens(
-                          size: 86,
-                          child: Icon(
-                            _kind == 'meaning'
-                                ? Icons.menu_book_rounded
-                                : Icons.edit_note_rounded,
-                            color: kDycpInk,
-                            size: 30,
-                          ),
+                        const SizedBox(height: 22),
+                        Text(
+                          'Request',
+                          key: const ValueKey('request-words-title'),
+                          style: _t(46,
+                              weight: FontWeight.w200,
+                              height: 1.02,
+                              letterSpacing: -1),
                         ),
-                      ),
-                      if (_searchOpen) ...[
-                        const SizedBox(height: 8),
-                        _searchField(),
-                      ],
-                      const SizedBox(height: 18),
-                      // Request type: two dark tiles, the chosen one lit blue.
-                      Container(
-                        padding: const EdgeInsets.all(5),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(34),
-                          color: const Color(0xB31A1A1C),
-                          border: Border.all(color: const Color(0x0FFFFFFF)),
+                        Text(
+                          'words',
+                          style: _t(46,
+                              weight: FontWeight.w400,
+                              height: 1.02,
+                              letterSpacing: -1),
                         ),
-                        child: Row(
+                        const SizedBox(height: 10),
+                        Text(
+                          'Ask for a word or a meaning. Every request is a prepaid order.',
+                          style: _t(14, color: _muted, height: 1.35),
+                        ),
+                        if (_searchOpen) ...[
+                          const SizedBox(height: 16),
+                          _searchField(),
+                        ],
+                        const SizedBox(height: 26),
+                        Row(
                           children: [
                             Expanded(
                                 child: _typePill('word', 'Word', wordCount)),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 12),
                             Expanded(
                                 child: _typePill(
                                     'meaning', 'Meaning', meaningCount)),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      _formCard(),
-                      const SizedBox(height: 16),
-                      _checkoutCard(),
-                      const SizedBox(height: 28),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4),
-                        child: Text(
-                          'Your recent requests',
-                          style: dycpText(20,
-                              weight: FontWeight.w600, letterSpacing: -0.3),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (recent.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 4),
-                          child: Text(
+                        const SizedBox(height: 16),
+                        _formCard(),
+                        const SizedBox(height: 16),
+                        _checkoutCard(),
+                        const SizedBox(height: 30),
+                        Text('Your recent requests',
+                            style: _t(22,
+                                weight: FontWeight.w300, letterSpacing: -0.3)),
+                        const SizedBox(height: 14),
+                        if (recent.isEmpty)
+                          Text(
                             q.isEmpty
                                 ? 'No requests yet. Your prepaid requests show up here.'
                                 : 'No requests match "$_query".',
-                            style: dycpText(14, color: kDycpMuted),
-                          ),
-                        )
-                      else
-                        for (var i = 0; i < recent.length; i++) ...[
-                          _recentRow(recent[i], i),
-                          const SizedBox(height: 10),
-                        ],
-                    ]),
-                  ),
-                ],
-              ),
-            );
-          },
+                            style: _t(14, color: _muted),
+                          )
+                        else
+                          for (var i = 0; i < recent.length; i++) ...[
+                            _recentRow(recent[i]),
+                            const SizedBox(height: 10),
+                          ],
+                      ]),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _glass(
+      {required Widget child,
+      Key? key,
+      EdgeInsets padding = const EdgeInsets.all(20),
+      double radius = 32}) {
+    return ClipRRect(
+      key: key,
+      borderRadius: BorderRadius.circular(radius),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xB31B2740), Color(0xCC0E1729)],
+            ),
+            border: Border.all(color: const Color(0x1FFFFFFF)),
+          ),
+          child: child,
         ),
       ),
     );
   }
 
   Widget _searchField() => Container(
-        height: 46,
+        height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 18),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(23),
-          color: const Color(0xE61A1A1C),
-          border: Border.all(color: const Color(0x1FFFFFFF)),
+          borderRadius: BorderRadius.circular(24),
+          color: const Color(0x660A1222),
+          border: Border.all(color: const Color(0x33FFFFFF)),
         ),
         child: TextField(
           key: const ValueKey('request-words-search-field'),
           controller: _search,
           onChanged: (v) => setState(() => _query = v),
-          style: dycpText(14),
-          cursorColor: kDycpInk,
+          style: _t(14),
+          cursorColor: _white,
           decoration: InputDecoration(
             hintText: 'Search your requests',
-            hintStyle: dycpText(14, color: kDycpMuted),
+            hintStyle: _t(14, color: _muted),
             border: InputBorder.none,
             isDense: true,
             contentPadding: EdgeInsets.zero,
@@ -341,32 +391,6 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
 
   Widget _typePill(String kind, String label, int count) {
     final selected = _kind == kind;
-    final content = Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: dycpText(15,
-                weight: FontWeight.w500,
-                color: selected ? kDycpInk : kDycpMuted),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-          constraints: const BoxConstraints(minWidth: 22),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: selected ? const Color(0x33FFFFFF) : const Color(0x14FFFFFF),
-          ),
-          child: Text('$count', style: dycpText(11.5, weight: FontWeight.w600)),
-        ),
-      ],
-    );
     return Semantics(
       button: true,
       selected: selected,
@@ -381,77 +405,91 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
             _error = null;
           });
         },
-        child: selected
-            ? Container(
-                height: 50,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          height: 58,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(29),
+            gradient: selected ? _mintGradient : null,
+            color: selected ? null : const Color(0x4D0A1222),
+            border:
+                selected ? null : Border.all(color: const Color(0x40FFFFFF)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _t(16, weight: FontWeight.w400),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                constraints: const BoxConstraints(minWidth: 22),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(25),
-                  gradient: const RadialGradient(
-                    center: Alignment(0, -.2),
-                    radius: 1.6,
-                    colors: [Color(0xFF1C3F68), Color(0xFF2A69B0)],
-                  ),
-                  border: Border.all(color: const Color(0x3D8DBBFF)),
-                  boxShadow: [
-                    BoxShadow(
-                        color: kDycpBlue.withValues(alpha: .45),
-                        blurRadius: 20,
-                        spreadRadius: 1),
-                  ],
+                  borderRadius: BorderRadius.circular(10),
+                  color: selected
+                      ? const Color(0x33FFFFFF)
+                      : const Color(0x1AFFFFFF),
                 ),
-                child: content,
-              )
-            : SizedBox(height: 50, child: Center(child: content)),
+                child: Text('$count', style: _t(11.5, weight: FontWeight.w500)),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   InputDecoration _field(String hint) => InputDecoration(
         hintText: hint,
-        hintStyle: dycpText(14.5, color: kDycpFaint),
+        hintStyle: _t(14.5, color: const Color(0x66FFFFFF)),
         filled: true,
-        fillColor: const Color(0xFF121213),
+        fillColor: const Color(0x66070E1C),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(22),
-          borderSide: const BorderSide(color: Color(0x14FFFFFF)),
+          borderSide: const BorderSide(color: Color(0x1FFFFFFF)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(22),
-          borderSide: const BorderSide(color: Color(0x14FFFFFF)),
+          borderSide: const BorderSide(color: Color(0x1FFFFFFF)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(22),
-          borderSide: const BorderSide(color: Color(0x998DBBFF), width: 1.2),
+          borderSide: const BorderSide(color: Color(0xAA8FE3D0), width: 1.2),
         ),
       );
 
   Widget _label(String t) => Padding(
         padding: const EdgeInsets.only(bottom: 8, left: 4),
-        child: Text(t, style: dycpText(13, color: kDycpMuted)),
+        child: Text(t, style: _t(13, color: _muted)),
       );
 
   Widget _formCard() {
     final meaning = _kind == 'meaning';
-    return DycpTile(
+    return _glass(
       key: const ValueKey('request-words-form'),
-      radius: 30,
-      padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             meaning ? 'Request a meaning' : 'Request a word',
-            style: dycpText(19, weight: FontWeight.w600, letterSpacing: -0.2),
+            style: _t(20, weight: FontWeight.w300, letterSpacing: -0.2),
           ),
           const SizedBox(height: 4),
           Text(
             meaning
                 ? 'Tell us the word. The NowssB team adds its meaning for you.'
                 : 'Tell us the word you need. The NowssB team makes it for you.',
-            style: dycpText(13.5, color: kDycpMuted, height: 1.35),
+            style: _t(13.5, color: _muted, height: 1.35),
           ),
           const SizedBox(height: 18),
           _label('Word'),
@@ -459,8 +497,8 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
             key: const ValueKey('request-words-word-field'),
             controller: _word,
             textCapitalization: TextCapitalization.words,
-            style: dycpText(16),
-            cursorColor: kDycpInk,
+            style: _t(16),
+            cursorColor: _white,
             decoration: _field('e.g. Serenity, Courage, Ananda…'),
           ),
           const SizedBox(height: 14),
@@ -469,8 +507,8 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
             key: const ValueKey('request-words-notes-field'),
             controller: _notes,
             maxLines: 3,
-            style: dycpText(14.5),
-            cursorColor: kDycpInk,
+            style: _t(14.5),
+            cursorColor: _white,
             decoration:
                 _field('Language, how it is used, anything we should know…'),
           ),
@@ -491,28 +529,25 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
               Expanded(
                 child: Text(
                   l,
-                  style: dycpText(strong ? 15 : 13.5,
-                      color: strong ? kDycpInk : kDycpMuted,
-                      weight: strong ? FontWeight.w600 : FontWeight.w400),
+                  style: _t(strong ? 15 : 13.5,
+                      color: strong ? _white : _muted,
+                      weight: strong ? FontWeight.w500 : FontWeight.w300),
                 ),
               ),
               const SizedBox(width: 8),
               Text(v,
-                  style: dycpText(strong ? 19 : 14,
-                      weight: strong ? FontWeight.w700 : FontWeight.w500)),
+                  style: _t(strong ? 20 : 14,
+                      weight: strong ? FontWeight.w500 : FontWeight.w400)),
             ],
           ),
         );
-    return DycpGlowCard(
+    return _glass(
       key: const ValueKey('request-words-checkout'),
-      radius: 32,
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('Checkout',
-              style:
-                  dycpText(19, weight: FontWeight.w600, letterSpacing: -0.2)),
+              style: _t(20, weight: FontWeight.w300, letterSpacing: -0.2)),
           const SizedBox(height: 10),
           row(meaning ? 'Prepaid meaning request' : 'Prepaid word request',
               priceText),
@@ -522,25 +557,25 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
           const SizedBox(height: 6),
           Text(
             'Your request goes to the NowssB team as soon as the payment is done.',
-            style: dycpText(12, color: kDycpMuted, height: 1.35),
+            style: _t(12, color: _muted, height: 1.35),
           ),
           if (_error != null) ...[
             const SizedBox(height: 10),
             Text(_error!,
                 key: const ValueKey('request-words-error'),
-                style: dycpText(12.5, color: const Color(0xFFFF9A92))),
+                style: _t(12.5, color: const Color(0xFFFFA3B5))),
           ],
           if (_done != null) ...[
             const SizedBox(height: 10),
             Text(_done!,
                 key: const ValueKey('request-words-done'),
-                style: dycpText(12.5,
-                    color: const Color(0xFF8FD3FF), weight: FontWeight.w500)),
+                style: _t(12.5,
+                    color: const Color(0xFF9FF0D8), weight: FontWeight.w500)),
           ],
           const SizedBox(height: 18),
           _busy
               ? const SizedBox(
-                  height: 58,
+                  height: 60,
                   child: Center(
                     child: SizedBox(
                         width: 22,
@@ -549,28 +584,48 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                             strokeWidth: 2.4, color: Colors.white)),
                   ),
                 )
-              : DycpGlowButton(
-                  key: const ValueKey('request-words-pay'),
-                  label: signedIn ? 'Pay now' : 'Sign in to pay',
-                  height: 58,
-                  onTap: _payAndSend,
+              : Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    key: const ValueKey('request-words-pay'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _payAndSend,
+                    child: Container(
+                      height: 60,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        gradient: _mintGradient,
+                        boxShadow: const [
+                          BoxShadow(
+                              color: Color(0x5536B7B0),
+                              blurRadius: 24,
+                              offset: Offset(0, 8)),
+                        ],
+                      ),
+                      child: Text(
+                        signedIn ? 'Pay now' : 'Sign in to pay',
+                        style: _t(16, weight: FontWeight.w500),
+                      ),
+                    ),
+                  ),
                 ),
         ],
       ),
     );
   }
 
-  Widget _recentRow(WordRequest r, int i) {
+  Widget _recentRow(WordRequest r) {
     final status = r.fulfilled
         ? 'Fulfilled'
         : r.paid
             ? 'Paid · In review'
             : 'In review';
     final kindLabel = r.kind == 'meaning' ? 'Meaning request' : 'Word request';
-    return DycpTile(
+    return _glass(
       key: ValueKey('request-words-recent-${r.id}'),
       radius: 28,
-      padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       child: Row(
         children: [
           Container(
@@ -579,15 +634,8 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF2A2A2C), Color(0xFF161617)],
-              ),
-              border: Border.all(
-                  color: r.fulfilled
-                      ? const Color(0x668FD3FF)
-                      : const Color(0x1FFFFFFF)),
+              color: const Color(0x66070E1C),
+              border: Border.all(color: const Color(0x26FFFFFF)),
             ),
             child: Icon(
               r.fulfilled
@@ -596,7 +644,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                       ? Icons.menu_book_rounded
                       : Icons.edit_note_rounded,
               size: 20,
-              color: kDycpInk,
+              color: _white,
             ),
           ),
           const SizedBox(width: 12),
@@ -604,42 +652,95 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  r.word,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: dycpText(16, weight: FontWeight.w500),
-                ),
+                Text(r.word,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _t(16, weight: FontWeight.w400)),
                 const SizedBox(height: 2),
                 Text(kindLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: dycpText(12.5, color: kDycpMuted)),
+                    style: _t(12.5, color: _muted)),
                 if (r.notes.isNotEmpty)
                   Text(r.notes,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: dycpText(12, color: kDycpFaint)),
+                      style: _t(12, color: const Color(0x66FFFFFF))),
               ],
             ),
           ),
           const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               color: r.fulfilled
-                  ? const Color(0x332A69B0)
-                  : const Color(0x14FFFFFF),
-              border: Border.all(
-                  color: r.fulfilled
-                      ? const Color(0x668DBBFF)
-                      : const Color(0x1AFFFFFF)),
+                  ? const Color(0x5536B7B0)
+                  : _pink.withValues(alpha: 0.85),
             ),
-            child: Text(status, style: dycpText(11.5, weight: FontWeight.w500)),
+            child: Text(status, style: _t(11.5, weight: FontWeight.w500)),
           ),
         ],
       ),
     );
   }
+}
+
+/// Moody navy canvas with the reference's dot-matrix field fading down
+/// from the top, plus soft pink and mint glows.
+class _Df7Backdrop extends StatelessWidget {
+  const _Df7Backdrop();
+
+  @override
+  Widget build(BuildContext context) {
+    return const DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF0B1730), Color(0xFF070E1C), Color(0xFF050A14)],
+        ),
+      ),
+      child: CustomPaint(painter: _Df7DotsPainter(), child: SizedBox.expand()),
+    );
+  }
+}
+
+class _Df7DotsPainter extends CustomPainter {
+  const _Df7DotsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glowPink = Paint()
+      ..shader = ui.Gradient.radial(
+        Offset(size.width * 0.95, size.height * 0.18),
+        size.width * 0.7,
+        [const Color(0x33E0457B), const Color(0x00E0457B)],
+      );
+    canvas.drawRect(Offset.zero & size, glowPink);
+    final glowMint = Paint()
+      ..shader = ui.Gradient.radial(
+        Offset(size.width * 0.0, size.height * 0.85),
+        size.width * 0.8,
+        [const Color(0x2E3FC7B1), const Color(0x003FC7B1)],
+      );
+    canvas.drawRect(Offset.zero & size, glowMint);
+
+    const step = 14.0;
+    final dot = Paint();
+    for (var y = step / 2; y < size.height; y += step) {
+      final fade = (1 - y / (size.height * 0.75)).clamp(0.0, 1.0);
+      if (fade <= 0) break;
+      for (var x = step / 2; x < size.width; x += step) {
+        // Dots grow toward the upper right, like the reference halftone.
+        final side = 0.55 + 0.45 * (x / size.width);
+        dot.color =
+            const Color(0xFFB9C8E6).withValues(alpha: 0.22 * fade * side);
+        canvas.drawCircle(Offset(x, y), 1.1 + 1.3 * fade * side, dot);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _Df7DotsPainter oldDelegate) => false;
 }

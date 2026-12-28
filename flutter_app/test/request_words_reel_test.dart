@@ -1,4 +1,4 @@
-// Rebuilt Request Words (DYCp1ScDMvB dark glass look) + prepaid checkout.
+// Rebuilt Request Words (Df7drROjDf6 moody navy look) + prepaid checkout.
 // flutter test test/request_words_reel_test.dart --dart-define=RW_SHOTS=/workspace/team-plan/shots/request_words
 import 'dart:convert';
 import 'dart:io';
@@ -13,7 +13,6 @@ import 'package:nowssb/data/word_requests.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
 import 'package:nowssb/screens/store/request_words.dart';
 import 'package:nowssb/widgets/colored_split_promo_banner.dart';
-import 'package:nowssb/screens/player_dycp_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/home_render.dart';
@@ -91,19 +90,17 @@ void main() {
       await settle(t);
       expect(t.takeException(), isNull);
       expect(find.byKey(const ValueKey('request-words-page')), findsOneWidget);
-      expect(find.text('Request Words'), findsOneWidget);
-      expect(find.byType(DycpBackdrop), findsOneWidget);
-      expect(find.byType(DycpHeader), findsOneWidget);
-      expect(find.byType(DycpHeroTitle), findsOneWidget);
-      expect(find.byKey(const ValueKey('request-words-hero-visual')), findsOneWidget);
-      await t.scrollUntilVisible(find.byType(DycpGlowButton), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.byKey(const ValueKey('request-words-brand')), findsOneWidget);
+      expect(find.text('Request'), findsOneWidget);
+      expect(find.text('words'), findsOneWidget);
+      await t.scrollUntilVisible(find.byKey(const ValueKey('request-words-pay')), 200, scrollable: find.byType(Scrollable).first);
       await settle(t);
-      expect(find.byType(DycpGlowCard), findsOneWidget);
-      expect(find.byType(DycpGlowButton), findsOneWidget);
+      expect(find.byKey(const ValueKey('request-words-checkout')), findsOneWidget);
+      expect(find.byKey(const ValueKey('request-words-pay')), findsOneWidget);
       await t.drag(find.byType(CustomScrollView), const Offset(0, 1200));
       await settle(t);
       final page = t.widget<Scaffold>(find.byKey(const ValueKey('request-words-page')));
-      expect(page.backgroundColor, kDycpBg);
+      expect(page.backgroundColor, const Color(0xFF070E1C));
       expect(find.byKey(const ValueKey('request-words-type-word')), findsOneWidget);
       expect(find.byKey(const ValueKey('request-words-type-meaning')), findsOneWidget);
       expect(find.byKey(const ValueKey('request-words-checkout')), findsOneWidget);
