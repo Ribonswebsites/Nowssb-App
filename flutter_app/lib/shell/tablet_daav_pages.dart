@@ -2,9 +2,10 @@
 /// (left sidebar + wide multi-column workspace), filled with the real
 /// NowssB styling: white Liquid Glass cards, the real moving NowssB orbs
 /// (Store copper, Request purple, Earn teal-green), the real Start your
-/// meditation card, the real Your streak hero card, and the Meaning Store
-/// scalloped liquid-glass orbs for every word. Never the NowssB Store bag
-/// image on a word card.
+/// meditation card, the real Your streak hero card, the smooth moving
+/// words orb (UniqueOrb, cycling so neighbours never repeat) on every word
+/// card, and the Meaning Store scalloped liquid-glass orb (LiquidGlassOrb)
+/// on Meaning cards. Never the NowssB Store bag image on a word card.
 ///
 /// Content is NowssB practice data only: words, routines, streak, library,
 /// store and profile. No health or benefit claims.
@@ -21,10 +22,13 @@ import '../data/day_part.dart';
 import '../data/models.dart';
 import '../data/playback_session.dart';
 import '../data/practice_progress.dart';
+import '../data/store_catalog.dart';
+import '../data/store_prices.dart';
 import '../features/earn/earnings_screen.dart';
 import '../screens/app_settings.dart';
 import '../screens/my_routine.dart';
 import '../screens/practice_player.dart';
+import '../screens/store/product_detail.dart' show openMeaningDetail;
 import '../screens/store/request_words.dart';
 import '../screens/ultra/ultra_streak.dart'
     show UltraStreakPage, kStreakHeroAsset, streakPhaseLabel;
@@ -136,9 +140,28 @@ class _Orb extends StatelessWidget {
   }
 }
 
-/// One word's picture: its Meaning Store scalloped liquid-glass orb on the
-/// orb-matched pale card colour. The look follows [index] so neighbours
-/// never match.
+/// Smooth moving words-orb designs, the same cycle the phone Library uses
+/// for its word rows, so neighbouring words never share a colour.
+const _wordOrbVariants = <OrbVariant>[
+  OrbVariant.rubyPlum,
+  OrbVariant.sageMint,
+  OrbVariant.champagnePearl,
+  OrbVariant.bronzeJade,
+  OrbVariant.oceanRing,
+  OrbVariant.aquaBloom,
+  OrbVariant.cobaltSwirl,
+  OrbVariant.emberSwirl,
+  OrbVariant.jadeSwirl,
+  OrbVariant.lilacMist,
+  OrbVariant.apricotGlow,
+  OrbVariant.seaGlass,
+];
+
+OrbVariant wordOrbAt(int index) =>
+    _wordOrbVariants[index.abs() % _wordOrbVariants.length];
+
+/// One word's picture: the smooth moving words orb (UniqueOrb).
+/// The design follows [index] so neighbours never match.
 class _WordOrb extends StatelessWidget {
   const _WordOrb({required this.index, required this.size});
   final int index;
@@ -146,19 +169,7 @@ class _WordOrb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = liquidGlassOrbAt(index);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [look.card.withValues(alpha: 0.55), look.cardDeep.withValues(alpha: 0.35)],
-        ),
-      ),
-      alignment: Alignment.center,
-      child: LiquidGlassOrb(look: look, size: size * 0.98),
-    );
+    return _Orb(wordOrbAt(index), size);
   }
 }
 
@@ -172,6 +183,10 @@ class TabletDaavPages extends StatefulWidget {
 
 class _TabletDaavPagesState extends State<TabletDaavPages> {
   String _name = 'Practitioner';
+
+  /// Tablet Store: false = Words (smooth word orbs), true = Meanings
+  /// (scalloped liquid-glass orbs).
+  bool _storeMeanings = false;
 
   @override
   void initState() {
@@ -598,10 +613,41 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
 
   // Store
 
+  List<MsMeaning> _meanings() {
+    final baseByKey = {for (final m in kMsBaseMeanings) m.key.toLowerCase(): m};
+    final liveByKey = {
+      for (final m in ContentStore.instance.meanings) m.key.toLowerCase(): m,
+    };
+    final out = <MsMeaning>[];
+    for (final entry in wordStoreEntries()) {
+      final key = entry.word.trim().toLowerCase();
+      final base = baseByKey[key];
+      final live = liveByKey[key];
+      final price = StorePrices.instance.priceFor(
+        'meaning:$key',
+        shown: (live != null && live.price > 0)
+            ? live.price
+            : (base != null && base.price > 0 ? base.price : null),
+      );
+      out.add(MsMeaning(
+        word: entry.word,
+        key: key,
+        root: base?.root ??
+            (live != null && live.sub.isNotEmpty ? live.sub : entry.root),
+        category: 'Meanings',
+        price: price,
+        img: '',
+      ));
+    }
+    return out;
+  }
+
   Widget _store() {
     final words = _words;
+    final meanings = _storeMeanings ? _meanings() : const <MsMeaning>[];
     return LayoutBuilder(builder: (context, c) {
       final cols = c.maxWidth >= 980 ? 5 : c.maxWidth >= 760 ? 4 : c.maxWidth >= 520 ? 3 : 2;
+      final count = _storeMeanings ? meanings.length : words.length;
       return CustomScrollView(
         key: const ValueKey('tablet-daav-store'),
         slivers: [
@@ -626,12 +672,20 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: -0.8)),
                           const SizedBox(height: 4),
-                          Text('${words.length} words from the NowssB Store',
+                          Text(
+                              _storeMeanings
+                                  ? '${meanings.length} meanings from the Meaning Store'
+                                  : '${words.length} words from the NowssB Store',
                               style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 14)),
                         ],
                       ),
                     ),
                   ]),
+                  const SizedBox(height: 14),
+                  _StoreKindTabs(
+                    meanings: _storeMeanings,
+                    onPick: (v) => setState(() => _storeMeanings = v),
+                  ),
                   const SizedBox(height: 16),
                 ],
               ),
@@ -648,14 +702,23 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
               ),
               delegate: SliverChildBuilderDelegate(
                 (context, i) {
+                  final index = i + (i ~/ cols);
+                  if (_storeMeanings) {
+                    final m = meanings[i];
+                    return _MeaningTile(
+                      meaning: m,
+                      index: index,
+                      onTap: () => openMeaningDetail(context, m),
+                    );
+                  }
                   final w = words[i];
                   return _StoreTile(
                     word: w,
-                    index: i + (i ~/ cols),
+                    index: index,
                     onTap: () => _openWord(w),
                   );
                 },
-                childCount: words.length,
+                childCount: count,
               ),
             ),
           ),
@@ -1253,9 +1316,67 @@ class _StoreTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final price = word.price;
     final label = price == 0 ? 'Included' : '₹$price';
+    return _Glass(
+      key: ValueKey('tablet-store-${word.key}'),
+      onTap: onTap,
+      radius: 26,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(word.origin.isEmpty ? 'NowssB' : word.origin,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 11)),
+          Expanded(
+            child: Center(
+              child: LayoutBuilder(builder: (context, c) {
+                final s = (c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight).clamp(40.0, 120.0);
+                return _WordOrb(index: index, size: s.toDouble());
+              }),
+            ),
+          ),
+          Text(word.word,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'DM Sans',
+                  color: _ink, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+          const SizedBox(height: 2),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 13.5, fontWeight: FontWeight.w500)),
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(14)),
+            alignment: Alignment.center,
+            child: const Text('Buy',
+                style: TextStyle(fontFamily: 'DM Sans', color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Meaning Store card: the scalloped liquid-glass orb on its matching pale
+/// card colour. Neighbours cycle silver, rose, indigo and amber.
+class _MeaningTile extends StatelessWidget {
+  const _MeaningTile({required this.meaning, required this.index, required this.onTap});
+  final MsMeaning meaning;
+  final int index;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = 'meaning:${meaning.word.toLowerCase()}';
+    final price = StorePrices.instance.priceFor('meaning:${meaning.word.toLowerCase()}', shown: meaning.price);
+    final label = price <= 0 ? 'Included' : '₹$price';
     final look = liquidGlassOrbAt(index);
     return GestureDetector(
-      key: ValueKey('tablet-store-${word.key}'),
+      key: ValueKey('tablet-meaning-${meaning.key}'),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
@@ -1274,7 +1395,7 @@ class _StoreTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(word.origin.isEmpty ? 'NowssB' : word.origin,
+            Text(meaning.root.isEmpty ? 'Meaning' : meaning.root,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontFamily: 'DM Sans', color: Color(0xFF4A4A55), fontSize: 11)),
@@ -1286,7 +1407,7 @@ class _StoreTile extends StatelessWidget {
                 }),
               ),
             ),
-            Text(word.word,
+            Text(meaning.word,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontFamily: 'DM Sans',
@@ -1309,6 +1430,44 @@ class _StoreTile extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _StoreKindTabs extends StatelessWidget {
+  const _StoreKindTabs({required this.meanings, required this.onPick});
+  final bool meanings;
+  final ValueChanged<bool> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget chip(String label, bool on, bool value) {
+      return GestureDetector(
+        key: ValueKey('tablet-store-tab-${label.toLowerCase()}'),
+        onTap: () => onPick(value),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+          decoration: BoxDecoration(
+            color: on ? _ink : Colors.white.withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white),
+          ),
+          child: Text(label,
+              style: TextStyle(
+                fontFamily: 'DM Sans',
+                color: on ? Colors.white : _ink,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              )),
+        ),
+      );
+    }
+
+    return Row(children: [
+      chip('Words', !meanings, false),
+      const SizedBox(width: 8),
+      chip('Meanings', meanings, true),
+    ]);
   }
 }
 
