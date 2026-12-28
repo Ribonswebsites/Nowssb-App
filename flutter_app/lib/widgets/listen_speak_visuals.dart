@@ -16,12 +16,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-const kListenSpeakEarAsset = 'assets/player/player_hero_earbud_nowssb.jpg';
-const kListenSpeakMouthAsset = 'assets/player/player_hero_mouth_mono.jpg';
+const kListenSpeakEarAsset = 'assets/player/player_hero_ear_prism.jpg';
+const kListenSpeakMouthAsset = 'assets/player/player_hero_mouth_prism.jpg';
 
 /// The reference's own flowing sound-wave loop of the mouth visual (the same
 /// clip the Player's Practising hero plays), so Speaking moves exactly as shown.
-const kListenSpeakMouthVideoAsset = 'assets/player/player_hero_mouth_loop.mp4';
+const kListenSpeakMouthVideoAsset = 'assets/player/player_hero_mouth_prism_loop.mp4';
 
 enum ListenSpeakMode { listening, speaking }
 

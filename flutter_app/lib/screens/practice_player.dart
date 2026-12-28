@@ -54,6 +54,7 @@ import 'player_intro.dart';
 import 'player_pre_entry_screen.dart';
 import 'player_sotto.dart';
 import 'player_suite.dart';
+import 'player_dycp_sheets.dart' show showDycpSheet, PlayerDycpLibrarySheet;
 import 'sotto/sotto_home.dart';
 import 'sotto/sotto_live_practice.dart';
 import 'player_guide.dart';
@@ -117,6 +118,11 @@ String _prettyTitle(String title) => title
 const _kPlayerBoxFilm = kPlayerBoxFilm;
 
 class PracticePlayerScreen extends StatefulWidget {
+  /// Which Player view opens first on a phone: 1 is the single-screen
+  /// Player Home (the app's default since Dec 28). Older widget tests that
+  /// drive the Listening view directly start on 0 (see flutter_test_config).
+  static int initialSuiteTab = 1;
+
   const PracticePlayerScreen({
     super.key,
     required this.words,
@@ -208,7 +214,8 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   bool? _speakingOverride;
 
   /// Player tab suite: 0 Player, 1 Home, 2 Live, 3 Settings.
-  int _suiteTab = 0;
+  /// Opens on the single-screen Player Home (no dock; Dec 28).
+  int _suiteTab = PracticePlayerScreen.initialSuiteTab;
 
   void _selectSuiteTab(int t) {
     if (_suiteTab == t) return;
@@ -1042,17 +1049,17 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     final current = widget.words.isEmpty
         ? null
         : widget.words[_index.clamp(0, widget.words.length - 1)].key;
-    unawaited(showGeneralDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Close',
-      barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 280),
-      pageBuilder: (ctx, _, __) => TabletSheet(
-        child: _RoutineUpNextSheet(
-          day: day,
+    unawaited(showDycpSheet(
+      context,
+      Builder(
+        builder: (ctx) => PlayerDycpLibrarySheet(
+          label: day.label,
+          words: day.words,
+          minutes: day.minutes,
           currentKey: current,
           playing: _playing,
+          subtitleFor: _queueSub,
+          artFor: playerCoverArtFor,
           onOpenSoundLibrary: () {
             Navigator.of(ctx).pop();
             _openSoundLibrary(context);
@@ -1063,19 +1070,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
           },
         ),
       ),
-      transitionBuilder: (ctx, anim, _, child) {
-        final curved = CurvedAnimation(
-          parent: anim,
-          curve: Curves.easeOutCubic,
-        );
-        return SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 1),
-            end: Offset.zero,
-          ).animate(curved),
-          child: child,
-        );
-      },
     ));
 ;
   }
@@ -1527,6 +1521,12 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       canPop: false,
       onPopInvoked: (didPop) {
         if (didPop) return;
+        // Phone: back from Listening, Live or Settings returns to the
+        // Player Home; back on Home closes to the mini player.
+        if (!isTablet(context) && _suiteTab != 1) {
+          _selectSuiteTab(1);
+          return;
+        }
         unawaited(_minimizeToPill());
       },
       child: Scaffold(
@@ -1758,7 +1758,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                     return Padding(
                       // Keep the scrolled content (seek, transport, tools)
                       // from peeking out under the floating tab dock.
-                      padding: const EdgeInsets.only(bottom: kPlayerSuiteDockSpace - 6),
+                      padding: EdgeInsets.only(bottom: isTablet(context) ? kPlayerSuiteDockSpace - 6 : 0),
                       child: SingleChildScrollView(
                       controller: _pageScroll,
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
@@ -1775,9 +1775,9 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                             // title, the glass quote pill, then Listening /
                             // orb / Learned. Seek, transport and the tools sit
                             // under it, then the actions / Up next strip.
-                            _firstScreen(constraints.maxHeight - 8 - kPlayerSuiteDockSpace, [
+                            _firstScreen(constraints.maxHeight - 8 - (isTablet(context) ? kPlayerSuiteDockSpace : 0), [
                             SottoTopBar(
-                              onBack: () => unawaited(_minimizeToPill()),
+                              onBack: () => isTablet(context) ? unawaited(_minimizeToPill()) : _selectSuiteTab(1),
                               onSkip: () => unawaited(_move(1)),
                               onStages: _openLevel,
                               stages: [...?_pack?.stages.map((st) => st.number)],
@@ -1941,7 +1941,7 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                   color: const Color(0xFF000000),
                   child: switch (_suiteTab) {
                     1 => SottoHome(
-                        bottomInset: kPlayerSuiteDockSpace,
+                        bottomInset: 0,
                         onOpenPlayer: () => _selectSuiteTab(0),
                         onOpenLive: () => _selectSuiteTab(2),
                         onOpenSettings: () => _selectSuiteTab(3),
@@ -1985,9 +1985,9 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                       ),
                     2 => SottoLivePracticeScreen(
                         wordTitle: _prettyTitle(_word.word),
-                        bottomInset: kPlayerSuiteDockSpace,
-                        onBack: () => _selectSuiteTab(0),
-                        onOpenPlayer: () => _selectSuiteTab(0),
+                        bottomInset: 0,
+                        onBack: () => _selectSuiteTab(1),
+                        onOpenPlayer: () => _selectSuiteTab(1),
                       ),
                     _ => PlayerSuiteSettings(
                         loop: _loop,
@@ -1999,18 +1999,13 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                         onShuffle: (_) => _toggleShuffle(),
                         onOpenStages: _openLevel,
                         stageLabel: _packStage?.number != null ? 'Stage ${_packStage!.number}' : null,
-                        bottomInset: kPlayerSuiteDockSpace,
+                        bottomInset: 0,
+                        onBack: () => _selectSuiteTab(1),
                       ),
                   },
                 ),
               ),
-            if (!isTablet(context))
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: PlayerSuiteDock(active: _suiteTab, onSelect: _selectSuiteTab),
-              ),
+            // No bottom dock (Ribon, Dec 28): Home opens every view itself.
           ],
         ),
       ),
@@ -2769,307 +2764,6 @@ class _RoutineDay {
   final String label;
   final List<Word> words;
   final Map<String, int> minutes;
-}
-
-class _RoutineUpNextSheet extends StatefulWidget {
-  const _RoutineUpNextSheet({
-    required this.day,
-    required this.currentKey,
-    required this.playing,
-    required this.onPlay,
-    required this.onOpenSoundLibrary,
-  });
-
-  final _RoutineDay day;
-  final String? currentKey;
-  final bool playing;
-  final ValueChanged<Word> onPlay;
-  final VoidCallback onOpenSoundLibrary;
-
-  @override
-  State<_RoutineUpNextSheet> createState() => _RoutineUpNextSheetState();
-}
-
-class _RoutineUpNextSheetState extends State<_RoutineUpNextSheet> {
-  var _drag = 0.0;
-  var _closing = false;
-
-  void _close() {
-    if (_closing || !mounted) return;
-    _closing = true;
-    Navigator.of(context).maybePop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final words = widget.day.words;
-    final maxH = math.min(media.size.height * 0.62, 560.0);
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxH),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + media.padding.bottom),
-          child: Material(
-            color: Colors.transparent,
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (n) {
-                if (n.metrics.axis != Axis.vertical) return false;
-                final pulled = (n is OverscrollNotification &&
-                        n.overscroll < -12 &&
-                        n.metrics.pixels <= n.metrics.minScrollExtent + 1) ||
-                    (n is ScrollUpdateNotification &&
-                        n.dragDetails != null &&
-                        n.metrics.pixels < n.metrics.minScrollExtent - 56);
-                if (pulled) _close();
-                return false;
-              },
-              child: Container(
-                key: const ValueKey('routine-upnext-sheet'),
-                decoration: BoxDecoration(
-                  color: const Color(0xF2161618),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0x14FFFFFF)),
-                ),
-                clipBehavior: Clip.hardEdge,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    GestureDetector(
-                      key: const ValueKey('queue-grab-handle'),
-                      behavior: HitTestBehavior.opaque,
-                      onVerticalDragStart: (_) => _drag = 0,
-                      onVerticalDragUpdate: (d) => _drag += d.delta.dy,
-                      onVerticalDragEnd: (d) {
-                        if ((d.primaryVelocity ?? 0) > 160 || _drag > 50) {
-                          _close();
-                        }
-                      },
-                      onTap: _close,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: 6),
-                          Center(
-                            child: Container(
-                              width: 36,
-                              height: 3,
-                              decoration: BoxDecoration(
-                                color: const Color(0x66FFFFFF),
-                                borderRadius: BorderRadius.circular(99),
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(14, 6, 6, 0),
-                            child: Row(
-                              children: [
-                                const EditableLabel(
-                                  'practice_player.NextUpCard',
-                                  'UP NEXT',
-                                  style: TextStyle(
-                                    color: Color(0xFF8D8D92),
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w500,
-                                    letterSpacing: 2.4,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    widget.day.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.right,
-                                    style: const TextStyle(
-                                      color: Color(0xFF8E8E93),
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
-                                GestureDetector(
-                                  key: const ValueKey('routine-upnext-sound-library'),
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: widget.onOpenSoundLibrary,
-                                  child: const SizedBox(
-                                    width: 32,
-                                    height: 32,
-                                    child: IconlyIcon(
-                                      Icons.queue_music_rounded,
-                                      color: Color(0xFFCFCFD2),
-                                      size: 18,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.fromLTRB(14, 4, 14, 0),
-                            child: ColoredBox(
-                              color: Color(0x1AFFFFFF),
-                              child: SizedBox(width: double.infinity, height: 1),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (words.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(16, 28, 16, 32),
-                        child: Text(
-                          'No words for today yet. Add words to your routine.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFF8E8E93), fontSize: 13),
-                        ),
-                      )
-                    else
-                      Flexible(
-                        child: ListView.builder(
-                          key: const ValueKey('routine-upnext-list'),
-                          shrinkWrap: true,
-                          physics: const BouncingScrollPhysics(
-                            parent: AlwaysScrollableScrollPhysics(),
-                          ),
-                          padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-                          itemCount: words.length,
-                          itemBuilder: (context, i) {
-                            final w = words[i];
-                            final art = playerCoverArtFor(w, i);
-                            final current = w.key == widget.currentKey;
-                            final mins = widget.day.minutes[w.key];
-                            final sub = mins == null
-                                ? _queueSub(w)
-                                : '$mins min  ·  ' + _queueSub(w);
-                            return Material(
-                              key: ValueKey('routine-upnext-row-$i'),
-                              color: current
-                                  ? const Color(0x1FFFFFFF)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () => widget.onPlay(w),
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-                                  child: Row(
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(10),
-                                        child: SizedBox(
-                                          width: 44,
-                                          height: 44,
-                                          child: art.isEmpty
-                                              ? const ColoredBox(
-                                                  color: Color(0xFF111111),
-                                                )
-                                              : art.startsWith('http')
-                                              ? EditableImage.network(
-                                                  art,
-                                                  fit: BoxFit.cover,
-                                                  word: w.word,
-                                                  errorBuilder: (_, __, ___) =>
-                                                      const ColoredBox(
-                                                        color: Color(0xFF111111),
-                                                      ),
-                                                  slot: 'practice_player.NextUpCard',
-                                                )
-                                              : EditableImage.asset(
-                                                  art,
-                                                  fit: BoxFit.cover,
-                                                  word: w.word,
-                                                  errorBuilder: (_, __, ___) =>
-                                                      const ColoredBox(
-                                                        color: Color(0xFF111111),
-                                                      ),
-                                                  slot: 'practice_player.NextUpCard',
-                                                ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              w.word,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                color: const Color(0xFFF5F5F7),
-                                                fontSize: 15,
-                                                fontWeight: current
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w600,
-                                                letterSpacing: -0.15,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              sub,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: Color(0xFF8E8E93),
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      if (current && widget.playing)
-                                        const Padding(
-                                          padding: EdgeInsets.only(right: 6),
-                                          child: IconlyIcon(
-                                            Icons.equalizer_rounded,
-                                            color: Color(0xFFF5F5F7),
-                                            size: 18,
-                                          ),
-                                        )
-                                      else
-                                        Container(
-                                          width: 34,
-                                          height: 34,
-                                          decoration: const BoxDecoration(
-                                            color: Color(0xFFF5F5F7),
-                                            shape: BoxShape.circle,
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Color(0x59000000),
-                                                blurRadius: 12,
-                                                offset: Offset(0, 4),
-                                              ),
-                                            ],
-                                          ),
-                                          child: const IconlyIcon(
-                                            Icons.play_arrow_rounded,
-                                            color: Color(0xFF0A0A0C),
-                                            size: 20,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _StoreGlassVideoBox extends StatelessWidget {

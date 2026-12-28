@@ -41,6 +41,8 @@ import '../store/meaning_store.dart';
 import '../store/request_words.dart';
 import '../store/word_atelier.dart';
 import 'sotto_kit.dart';
+import '../player_dycp_kit.dart' show PrismLoopVideo;
+import '../player_dycp_sheets.dart';
 import 'sotto_live_practice.dart';
 
 class SottoHome extends StatefulWidget {
@@ -389,6 +391,41 @@ class _SottoHomeState extends State<SottoHome>
     }
   }
 
+
+  /// Orb 2: the DYCp Stage & Sound sheet (stage dial, sound bed, volume).
+  void _openDycpStageSound() {
+    AppHaptics.selection();
+    final stages = widget.stages.isNotEmpty ? widget.stages : const [1];
+    unawaited(showDycpSheet(
+      context,
+      PlayerDycpStageSoundSheet(
+        stages: stages,
+        currentStage: widget.stageNumber ?? _activeStage,
+        volume: widget.volume,
+        onVolumeChanged: (v) => widget.onVolumeChanged?.call(v),
+        onSelectStage: (n) => widget.onSelectStage?.call(n),
+        onOpenAllStages: widget.onOpenStages,
+      ),
+    ));
+  }
+
+  /// Orb 4: the DYCp Meaning sheet, with Practice live.
+  void _openDycpMeaning(String wordName) {
+    AppHaptics.selection();
+    final w = _resolvedWord();
+    unawaited(showDycpSheet(
+      context,
+      PlayerDycpMeaningSheet(
+        word: w,
+        title: wordName,
+        art: w == null ? '' : playerCoverArtFor(w, 0),
+        onListen: widget.onTogglePlay,
+        onOpenNotes: widget.onOpenMeaning,
+        onPracticeLive: () => _openLive(wordTitle: wordName),
+      ),
+    ));
+  }
+
   void _openStageAndQueueSheet() {
     AppHaptics.selection();
     final stages = widget.stages.isNotEmpty ? widget.stages : const [1, 2, 3];
@@ -652,24 +689,15 @@ class _SottoHomeState extends State<SottoHome>
 
             return LayoutBuilder(
               builder: (context, constraints) {
-                final viewportH = math.max(540.0, constraints.maxHeight);
-                final heroH = math.max(500.0, viewportH - bottomPad);
-                final isCompact = heroH < 640;
+                final viewportH = constraints.maxHeight;
+                final heroH = math.max(0.0, viewportH - bottomPad);
+                final isCompact = heroH < 720;
                 final dialSize = isCompact ? 196.0 : 224.0;
                 final bigCircle = isCompact ? 78.0 : 88.0;
                 final smallCircle = isCompact ? 58.0 : 66.0;
                 final clusterH = isCompact ? 156.0 : 180.0;
 
-                return SingleChildScrollView(
-                  controller: _scroll,
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // ═══════════════════════════════════════════════════
-                      // FIRST VIEWPORT — DOT-FOR-DOT DgK6VV4jS1l SLIDE 4
-                      // ═══════════════════════════════════════════════════
-                      SizedBox(
+                return SizedBox(
                         height: heroH,
                         child: Stack(
                           fit: StackFit.expand,
@@ -690,14 +718,14 @@ class _SottoHomeState extends State<SottoHome>
                                     child: const Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        NwsbVideo(
+                                        PrismLoopVideo(
+                                          key: ValueKey('player-home-hero-video'),
                                           asset:
                                               'assets/flutter_video/player_home_aura.mp4',
-                                          poster:
+                                          still:
                                               'assets/images/player_home_aura.jpg',
                                           fit: BoxFit.cover,
                                           alignment: Alignment(0, -0.02),
-                                          priority: ClipPriority.feature,
                                         ),
                                         // Seamless pure-black top & bottom dissolve
                                         DecoratedBox(
@@ -743,7 +771,7 @@ class _SottoHomeState extends State<SottoHome>
                                               key: const ValueKey(
                                                 'player-home-dropdown',
                                               ),
-                                              onTap: _openHeaderMenuSheet,
+                                              onTap: widget.onMinimize ?? _openHeaderMenuSheet,
                                               child: Container(
                                                 width: 42,
                                                 height: 42,
@@ -772,6 +800,34 @@ class _SottoHomeState extends State<SottoHome>
                                             letterSpacing: -0.2,
                                           ),
                                         ),
+                                          Align(
+                                            alignment: Alignment.centerRight,
+                                            child: Semantics(
+                                              button: true,
+                                              label: 'Player settings',
+                                              child: GestureDetector(
+                                                key: const ValueKey('player-home-settings'),
+                                                onTap: () {
+                                                  AppHaptics.selection();
+                                                  widget.onOpenSettings?.call();
+                                                },
+                                                child: Container(
+                                                  width: 42,
+                                                  height: 42,
+                                                  decoration: const BoxDecoration(
+                                                    color: Color(0xFFFFFFFF),
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                  alignment: Alignment.center,
+                                                  child: const Icon(
+                                                    Icons.settings_outlined,
+                                                    size: 20,
+                                                    color: Color(0xFF0A0A0C),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                                       ],
                                     ),
                                   ),
@@ -903,175 +959,19 @@ class _SottoHomeState extends State<SottoHome>
 
                                   const Spacer(flex: 2),
 
-                                  // 2x2 Dark Circular Glass Buttons + Center Vertical Axis
-                                  SizedBox(
-                                    width: math.min(
-                                      constraints.maxWidth - 40,
-                                      268,
-                                    ),
-                                    height: clusterH,
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        // Center vertical hairline + ↑ + white bar
-                                        GestureDetector(
-                                          key: const ValueKey(
-                                            'player-home-more-bar',
-                                          ),
-                                          behavior: HitTestBehavior.opaque,
-                                          onTap: _scrollToOptions,
-                                          child: SizedBox(
-                                            width: 28,
-                                            height: clusterH,
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                Container(
-                                                  width: 1,
-                                                  height: isCompact ? 50 : 62,
-                                                  decoration:
-                                                      const BoxDecoration(
-                                                    gradient: LinearGradient(
-                                                      begin:
-                                                          Alignment.topCenter,
-                                                      end:
-                                                          Alignment.bottomCenter,
-                                                      colors: [
-                                                        Color(0x00FFFFFF),
-                                                        Color(0x45FFFFFF),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 5),
-                                                const Icon(
-                                                  Icons.arrow_upward_rounded,
-                                                  size: 12,
-                                                  color: Color(0xFFFFFFFF),
-                                                ),
-                                                const SizedBox(height: 10),
-                                                Container(
-                                                  width: 2.0,
-                                                  height: isCompact ? 42 : 50,
-                                                  decoration: BoxDecoration(
-                                                    color: const Color(
-                                                      0xFFFFFFFF,
-                                                    ),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                      99,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Upper-Left Circle: Stages, Words & Queue
-                                        Positioned(
-                                          left: 16,
-                                          top: 4,
-                                          child: _Slide4CircleButton(
-                                            key: const ValueKey(
-                                              'player-home-btn-stages',
-                                            ),
-                                            size: bigCircle,
-                                            semanticLabel:
-                                                'Stages, words and queue',
-                                            tint: const Color(0xBD121318),
-                                            borderColor:
-                                                const Color(0x1EFFFFFF),
-                                            onTap: _openStageAndQueueSheet,
-                                            child: CustomPaint(
-                                              size: Size(
-                                                bigCircle * 0.56,
-                                                bigCircle * 0.56,
-                                              ),
-                                              painter: _SilverRingIconPainter(),
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Upper-Right Circle: Live Practice (3 concentric circles + dot)
-                                        Positioned(
-                                          right: 16,
-                                          top: 4,
-                                          child: _Slide4CircleButton(
-                                            key: const ValueKey(
-                                              'player-home-btn-live',
-                                            ),
-                                            size: bigCircle,
-                                            semanticLabel: 'Live practice',
-                                            tint: const Color(0xA6101728),
-                                            borderColor:
-                                                const Color(0x28FFFFFF),
-                                            onTap: () =>
-                                                _openLive(wordTitle: wordName),
-                                            child: CustomPaint(
-                                              size: Size(
-                                                bigCircle * 0.68,
-                                                bigCircle * 0.68,
-                                              ),
-                                              painter:
-                                                  _ConcentricTargetPainter(),
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Lower-Left Circle: Music Beds & Volume Mix
-                                        Positioned(
-                                          left: 42,
-                                          bottom: 4,
-                                          child: _Slide4CircleButton(
-                                            key: const ValueKey(
-                                              'player-home-btn-music',
-                                            ),
-                                            size: smallCircle,
-                                            semanticLabel:
-                                                'Music beds and volume',
-                                            tint: const Color(0xE6151519),
-                                            borderColor:
-                                                const Color(0x18FFFFFF),
-                                            onTap: _openSoundMixSheet,
-                                            child: CustomPaint(
-                                              size: Size(
-                                                smallCircle * 0.58,
-                                                smallCircle * 0.58,
-                                              ),
-                                              painter:
-                                                  _GlowPedestalIconPainter(),
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Lower-Right Circle: All Player & Fashion Home Options
-                                        Positioned(
-                                          right: 42,
-                                          bottom: 4,
-                                          child: _Slide4CircleButton(
-                                            key: const ValueKey(
-                                              'player-home-btn-options',
-                                            ),
-                                            size: smallCircle,
-                                            semanticLabel: 'All player options',
-                                            tint: const Color(0xE619191E),
-                                            borderColor:
-                                                const Color(0x18FFFFFF),
-                                            onTap: _scrollToOptions,
-                                            child: CustomPaint(
-                                              size: Size(
-                                                smallCircle * 0.36,
-                                                smallCircle * 0.36,
-                                              ),
-                                              painter:
-                                                  _DoubleCheckGlyphPainter(),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                  // Four luminous prism orbs: the Player's four essential actions.
+                                  _PlayerOrbRow(
+                                    compact: isCompact,
+                                    onHowItWorks: () {
+                                      AppHaptics.selection();
+                                      widget.onOpenPlayer?.call();
+                                    },
+                                    onStageSound: _openDycpStageSound,
+                                    onLibrary: () {
+                                      AppHaptics.selection();
+                                      widget.onOpenQueue?.call();
+                                    },
+                                    onMeaning: () => _openDycpMeaning(wordName),
                                   ),
 
                                   SizedBox(height: isCompact ? 10 : 14),
@@ -1145,435 +1045,7 @@ class _SottoHomeState extends State<SottoHome>
                             ),
                           ],
                         ),
-                      ),
-
-                      // ═══════════════════════════════════════════════════
-                      // BELOW THE FOLD — ALL FASHION HOME & PLAYER OPTIONS
-                      // (Same pure-black, dot-matrix & dark-glass language)
-                      // ═══════════════════════════════════════════════════
-                      Padding(
-                        key: _optionsKey,
-                        padding: EdgeInsets.fromLTRB(
-                          18,
-                          12,
-                          18,
-                          bottomPad + 28,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // Section 1: Now Playing Transport
-                            const _SectionEyebrow('NOW PLAYING'),
-                            const SizedBox(height: 10),
-                            _DarkGlassCard(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              wordName,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: kSottoWhite,
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.w600,
-                                                letterSpacing: -0.3,
-                                              ),
-                                            ),
-                                            if (word != null &&
-                                                word.deva.isNotEmpty)
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                  top: 2,
-                                                ),
-                                                child: Text(
-                                                  word.deva,
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: const TextStyle(
-                                                    color: kSottoMuted,
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                      _MiniCircleIcon(
-                                        key: const ValueKey(
-                                          'player-home-opt-like',
-                                        ),
-                                        icon: _isLiked
-                                            ? Icons.favorite_rounded
-                                            : Icons.favorite_border_rounded,
-                                        active: _isLiked,
-                                        tooltip: 'Save word',
-                                        onTap: _toggleLike,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _MiniCircleIcon(
-                                        key: const ValueKey(
-                                          'player-home-opt-copy',
-                                        ),
-                                        icon: Icons.copy_rounded,
-                                        tooltip: 'Copy word',
-                                        onTap: () => _copyWord(word),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 14),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      _MiniCircleIcon(
-                                        key: const ValueKey(
-                                          'player-home-opt-shuffle',
-                                        ),
-                                        icon: Icons.shuffle_rounded,
-                                        active: _isShuffle,
-                                        tooltip: 'Shuffle',
-                                        onTap: _toggleShuffle,
-                                      ),
-                                      _MiniCircleIcon(
-                                        key: const ValueKey(
-                                          'player-home-opt-prev',
-                                        ),
-                                        icon: Icons.skip_previous_rounded,
-                                        tooltip: 'Previous word',
-                                        onTap: () {
-                                          AppHaptics.selection();
-                                          if (widget.onPrev != null) {
-                                            widget.onPrev!();
-                                          } else {
-                                            _openPlayer();
-                                          }
-                                        },
-                                      ),
-                                      GestureDetector(
-                                        key: const ValueKey(
-                                          'player-home-opt-play',
-                                        ),
-                                        onTap: _togglePlay,
-                                        child: Container(
-                                          width: 50,
-                                          height: 50,
-                                          decoration: const BoxDecoration(
-                                            color: Color(0xFFFFFFFF),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Icon(
-                                            _isPlaying
-                                                ? Icons.pause_rounded
-                                                : Icons.play_arrow_rounded,
-                                            color: const Color(0xFF000000),
-                                            size: 26,
-                                          ),
-                                        ),
-                                      ),
-                                      _MiniCircleIcon(
-                                        key: const ValueKey(
-                                          'player-home-opt-next',
-                                        ),
-                                        icon: Icons.skip_next_rounded,
-                                        tooltip: 'Next word',
-                                        onTap: () {
-                                          AppHaptics.selection();
-                                          if (widget.onNext != null) {
-                                            widget.onNext!();
-                                          } else {
-                                            _openPlayer();
-                                          }
-                                        },
-                                      ),
-                                      _MiniCircleIcon(
-                                        key: const ValueKey(
-                                          'player-home-opt-loop',
-                                        ),
-                                        icon: Icons.repeat_rounded,
-                                        active: _isLoop,
-                                        tooltip: 'Repeat',
-                                        onTap: _toggleLoop,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(height: 18),
-
-                            // Section 2: Stage & Music Bed Mix
-                            const _SectionEyebrow('STAGE & SOUND BED'),
-                            const SizedBox(height: 10),
-                            _DarkGlassCard(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Row(
-                                    children: [
-                                      for (final n in stageList)
-                                        Expanded(
-                                          child: Padding(
-                                            padding: EdgeInsets.only(
-                                              right:
-                                                  n == stageList.last ? 0 : 8,
-                                            ),
-                                            child: _GlassChoicePill(
-                                              key: ValueKey(
-                                                'player-home-stage-$n',
-                                              ),
-                                              label: 'Stage $n',
-                                              active: _activeStage == n,
-                                              onTap: () => _selectStage(n),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: [
-                                      for (final b in kMusicBeds)
-                                        _GlassChoicePill(
-                                          key: ValueKey(
-                                            'player-home-bed-${b.id}',
-                                          ),
-                                          label: b.name,
-                                          active: curBed == b.id,
-                                          compact: true,
-                                          onTap: () async {
-                                            AppHaptics.selection();
-                                            await Settings.instance
-                                                .setStageBed(b.id);
-                                            if (mounted) setState(() {});
-                                          },
-                                        ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    children: [
-                                      GestureDetector(
-                                        key: const ValueKey(
-                                          'player-home-opt-mute',
-                                        ),
-                                        onTap: () {
-                                          AppHaptics.selection();
-                                          _setVolume(
-                                            _activeVolume > 0 ? 0.0 : 1.0,
-                                          );
-                                        },
-                                        child: Icon(
-                                          _activeVolume > 0
-                                              ? Icons.volume_up_rounded
-                                              : Icons.volume_off_rounded,
-                                          color: kSottoWhite,
-                                          size: 19,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: SliderTheme(
-                                          data: SliderTheme.of(context).copyWith(
-                                            activeTrackColor: kSottoWhite,
-                                            inactiveTrackColor:
-                                                const Color(0x2EFFFFFF),
-                                            thumbColor: kSottoWhite,
-                                            overlayColor:
-                                                const Color(0x22FFFFFF),
-                                            trackHeight: 2.5,
-                                          ),
-                                          child: Slider(
-                                            value:
-                                                _activeVolume.clamp(0.0, 1.0),
-                                            onChanged: _setVolume,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(height: 18),
-
-                            // Section 3: Player Tools (all PracticePlayer options)
-                            const _SectionEyebrow('PLAYER TOOLS'),
-                            const SizedBox(height: 10),
-                            _OptionGrid(
-                              items: [
-                                _OptionItem(
-                                  key: const ValueKey('opt-live-practice'),
-                                  icon: Icons.graphic_eq_rounded,
-                                  label: 'Live Practice',
-                                  onTap: () => _openLive(wordTitle: wordName),
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-meaning'),
-                                  icon: Icons.menu_book_outlined,
-                                  label: 'Meaning',
-                                  onTap: _openMeaning,
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-sound-library'),
-                                  icon: Icons.library_music_outlined,
-                                  label: 'Sound Library',
-                                  onTap: _openSoundLibrary,
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-queue'),
-                                  icon: Icons.queue_music_rounded,
-                                  label: 'Up Next',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    if (widget.onOpenQueue != null) {
-                                      widget.onOpenQueue!();
-                                    } else {
-                                      _openSoundLibrary();
-                                    }
-                                  },
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-routine'),
-                                  icon: Icons.calendar_today_rounded,
-                                  label: 'My Routine',
-                                  onTap: _openRoutine,
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-request-word'),
-                                  icon: Icons.edit_outlined,
-                                  label: 'Request Word',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    openRequestWords(context);
-                                  },
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-restart'),
-                                  icon: Icons.replay_rounded,
-                                  label: 'Restart',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    if (widget.onRestart != null) {
-                                      widget.onRestart!();
-                                    } else {
-                                      _togglePlay();
-                                    }
-                                  },
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-player-settings'),
-                                  icon: Icons.tune_rounded,
-                                  label: 'Settings',
-                                  onTap: _openSettings,
-                                ),
-                              ],
-                            ),
-
-                            const SizedBox(height: 18),
-
-                            // Section 4: Fashion Home Shortcuts
-                            const _SectionEyebrow('EXPLORE NOWSSB'),
-                            const SizedBox(height: 10),
-                            _OptionGrid(
-                              items: [
-                                _OptionItem(
-                                  key: const ValueKey('opt-store'),
-                                  icon: Icons.storefront_outlined,
-                                  label: 'Store & Atelier',
-                                  onTap: _openStore,
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-quotes'),
-                                  icon: Icons.format_quote_rounded,
-                                  label: 'Quotes',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    _push(const QuotesWeekScreen());
-                                  },
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-daily-tasks'),
-                                  icon: Icons.checklist_rounded,
-                                  label: 'Daily Tasks',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    _push(const DailyTasksPage());
-                                  },
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-trending'),
-                                  icon: Icons.local_fire_department_outlined,
-                                  label: 'Trending',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    posterPush(
-                                      context,
-                                      const TrendingScreen(),
-                                    );
-                                  },
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-coach'),
-                                  icon: Icons.auto_awesome_outlined,
-                                  label: 'Personal Coach',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    _push(const PersonalCoachScreen());
-                                  },
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-ebooks'),
-                                  icon: Icons.auto_stories_outlined,
-                                  label: 'Ebooks',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    _push(const EbooksStoreScreen());
-                                  },
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-app-settings'),
-                                  icon: Icons.settings_outlined,
-                                  label: 'App Settings',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    _push(const AppSettingsScreen());
-                                  },
-                                ),
-                                _OptionItem(
-                                  key: const ValueKey('opt-home-menu'),
-                                  icon: Icons.menu_rounded,
-                                  label: 'Menu',
-                                  onTap: () {
-                                    AppHaptics.selection();
-                                    unawaited(
-                                      showHomeMenuDrawer(
-                                        context,
-                                        goTab: (t) => NavScope.goTo(context, t),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                );
+                      );
               },
             );
           },
@@ -2351,6 +1823,164 @@ class _SheetActionTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+/// The Player Home's four luminous prism orbs (Ribon, Dec 28): How it works,
+/// Stage & Sound, Library and Meaning. Each is the Player's iridescent glass
+/// orb in its own hue, turning slowly, with a tiny icon and label.
+class _PlayerOrbRow extends StatefulWidget {
+  const _PlayerOrbRow({
+    required this.compact,
+    required this.onHowItWorks,
+    required this.onStageSound,
+    required this.onLibrary,
+    required this.onMeaning,
+  });
+
+  final bool compact;
+  final VoidCallback onHowItWorks;
+  final VoidCallback onStageSound;
+  final VoidCallback onLibrary;
+  final VoidCallback onMeaning;
+
+  @override
+  State<_PlayerOrbRow> createState() => _PlayerOrbRowState();
+}
+
+class _PlayerOrbRowState extends State<_PlayerOrbRow> with SingleTickerProviderStateMixin {
+  late final AnimationController _spin =
+      AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
+
+  @override
+  void dispose() {
+    _spin.dispose();
+    super.dispose();
+  }
+
+  static List<double> _hue(double deg) {
+    final a = deg * math.pi / 180;
+    final c = math.cos(a), s = math.sin(a);
+    return <double>[
+      .213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928, 0, 0,
+      .213 - c * .213 + s * .143, .715 + c * .285 + s * .140, .072 - c * .072 - s * .283, 0, 0,
+      .213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072, 0, 0,
+      0, 0, 0, 1, 0,
+    ];
+  }
+
+  Widget _orb(String key, String label, IconData icon, double hue, Color glow, VoidCallback onTap, int i) {
+    final size = widget.compact ? 58.0 : 66.0;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          key: ValueKey(key),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: glow.withOpacity(.45), blurRadius: 22, spreadRadius: 1),
+                  ],
+                ),
+                child: ClipOval(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AnimatedBuilder(
+                        animation: _spin,
+                        builder: (context, child) => Transform.rotate(
+                          angle: (i.isEven ? 1 : -1) * _spin.value * 2 * math.pi + i,
+                          child: child,
+                        ),
+                        child: Transform.scale(
+                          scale: 1.72,
+                          child: ColorFiltered(
+                            colorFilter: ColorFilter.matrix(_hue(hue)),
+                            child: Image.asset(
+                              'assets/player/player_orb_still.jpg',
+                              fit: BoxFit.cover,
+                              filterQuality: FilterQuality.medium,
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Glass: top highlight, darker rim.
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            center: Alignment(-.35, -.45),
+                            radius: .95,
+                            colors: [Color(0x40FFFFFF), Color(0x00FFFFFF), Color(0x66000000)],
+                            stops: [0, .5, 1],
+                          ),
+                        ),
+                      ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0x8CFFFFFF), width: .9),
+                        ),
+                      ),
+                      Center(
+                        child: Icon(icon,
+                            size: widget.compact ? 19 : 21,
+                            color: Colors.white,
+                            shadows: const [Shadow(color: Color(0x99000000), blurRadius: 8)]),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: size + 6,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      color: Color(0xD9FFFFFF),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: .1,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: const ValueKey('player-home-orbs'),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _orb('player-home-orb-how', 'How it works', Icons.hearing_rounded, 0, const Color(0xFF6E5BFF), widget.onHowItWorks, 0),
+          _orb('player-home-orb-stage', 'Stage & Sound', Icons.tune_rounded, 150, const Color(0xFFFF8A3C), widget.onStageSound, 1),
+          _orb('player-home-orb-library', 'Library', Icons.queue_music_rounded, -60, const Color(0xFF2E9BFF), widget.onLibrary, 2),
+          _orb('player-home-orb-meaning', 'Meaning', Icons.translate_rounded, 70, const Color(0xFFFF4D7A), widget.onMeaning, 3),
+        ],
       ),
     );
   }

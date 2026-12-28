@@ -124,7 +124,7 @@ void main() {
     final sheet = find.byKey(const ValueKey('routine-upnext-sheet'));
     expect(sheet, findsOneWidget);
     _expectOldGone();
-    expect(find.descendant(of: sheet, matching: find.text('UP NEXT')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Library')), findsOneWidget);
     expect(_rows(), findsWidgets);
     await _shot(t, 'expanded-routine-words-390');
     await t.pumpWidget(const SizedBox());
@@ -176,8 +176,12 @@ void main() {
     final sheet = find.byKey(const ValueKey('routine-upnext-sheet'));
     expect(sheet, findsOneWidget);
     expect(_rows().evaluate().length, greaterThan(1));
-    final target = find.descendant(of: find.byKey(const ValueKey('routine-upnext-row-1')), matching: find.byType(Text)).first;
-    final name = t.widget<Text>(target).data!;
+    // The row's lens shows its number ("02"); the word is the next text.
+    final name = find
+        .descendant(of: find.byKey(const ValueKey('routine-upnext-row-1')), matching: find.byType(Text))
+        .evaluate()
+        .map((e) => (e.widget as Text).data ?? '')
+        .firstWhere((d) => int.tryParse(d) == null);
     await t.tap(find.byKey(const ValueKey('routine-upnext-row-1')));
     await _pumps(t, 16);
     expect(sheet, findsNothing);

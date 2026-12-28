@@ -14,11 +14,14 @@ import 'package:video_player/video_player.dart';
 
 import '../data/word_voice.dart';
 import '../features/stage_practice/akshara_karaoke.dart';
+import 'player_dycp_kit.dart' show PrismLoopVideo;
 import 'sotto/sotto_kit.dart' show LiquidGlassSurface;
 
-const kPlayerHeroAsset = 'assets/player/player_hero_earbud.jpg';
-const kPlayerHeroMouthAsset = 'assets/player/player_hero_mouth_mono.jpg';
-const kPlayerHeroMouthVideoAsset = 'assets/player/player_hero_mouth_loop.mp4';
+// Dec 28: luminous dark rainbow-prism 3D heroes (generated loops + stills).
+const kPlayerHeroAsset = 'assets/player/player_hero_ear_prism.jpg';
+const kPlayerHeroVideoAsset = 'assets/player/player_hero_ear_prism_loop.mp4';
+const kPlayerHeroMouthAsset = 'assets/player/player_hero_mouth_prism.jpg';
+const kPlayerHeroMouthVideoAsset = 'assets/player/player_hero_mouth_prism_loop.mp4';
 const kPlayerOrbStillAsset = 'assets/player/player_orb_still.jpg';
 const kPlayerOrbVideoAsset = 'assets/player/player_orb_loop.mp4';
 
@@ -215,13 +218,15 @@ class SottoVisual extends StatelessWidget {
                   switchInCurve: Curves.easeOutCubic,
                   switchOutCurve: Curves.easeInCubic,
                   child: isSpeakingStage
-                      ? const _MouthHeroVideo(key: ValueKey('hero-mouth'))
-                      : Image.asset(
-                          kPlayerHeroAsset,
-                          key: const ValueKey('hero-ear'),
-                          fit: BoxFit.contain,
-                          alignment: Alignment.center,
-                          filterQuality: FilterQuality.high,
+                      ? const PrismLoopVideo(
+                          key: ValueKey('hero-mouth'),
+                          asset: kPlayerHeroMouthVideoAsset,
+                          still: kPlayerHeroMouthAsset,
+                        )
+                      : const PrismLoopVideo(
+                          key: ValueKey('hero-ear'),
+                          asset: kPlayerHeroVideoAsset,
+                          still: kPlayerHeroAsset,
                         ),
                 ),
               ),
@@ -230,8 +235,8 @@ class SottoVisual extends StatelessWidget {
           // Transparent hit target aligned over the chrome orb in the hero
           // image so tapping the orb still replays the word.
           Positioned(
-            left: imgLeft + side * (isSpeakingStage ? .45 : .58) - orb / 2,
-            top: imgTop + side * (isSpeakingStage ? .45 : .47) - orb / 2,
+            left: imgLeft + side * (isSpeakingStage ? .30 : .55) - orb / 2,
+            top: imgTop + side * (isSpeakingStage ? .48 : .50) - orb / 2,
             child: Semantics(
               button: true,
               label: 'Replay',

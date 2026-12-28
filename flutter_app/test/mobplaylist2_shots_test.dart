@@ -105,10 +105,14 @@ Future<void> _pump(
 /// Back on the Player drops it to the mini pill (it hands its queue to the
 /// session first, with a 2 s cap), like a music app's now-playing screen.
 Future<void> _closePlayer(WidgetTester t) async {
-  await t.binding.handlePopRoute();
-  for (var i = 0; i < 6; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await _settle(t, 6);
+  // Back from the Listening view returns to the Player Home first (Dec 28);
+  // back on the Home drops to the mini pill.
+  for (var round = 0; round < 2 && find.byType(PracticePlayerScreen).evaluate().isNotEmpty; round++) {
+    await t.binding.handlePopRoute();
+    for (var i = 0; i < 6; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await _settle(t, 6);
+    }
   }
   expect(find.byType(PracticePlayerScreen), findsNothing);
 }

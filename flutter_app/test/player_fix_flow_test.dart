@@ -138,7 +138,11 @@ void main() {
   testWidgets('the down chevron closes the Player to the mini player', (t) async {
     await openPlayer(t, [_lib('america')]);
     expect(find.byType(PracticePlayerScreen), findsOneWidget);
+    // Listening's back arrow returns to the Player Home; Home's down
+    // button closes the Player to the mini player.
     await t.tap(find.byKey(const ValueKey('player-back')));
+    await run(t, 4);
+    await t.tap(find.byKey(const ValueKey('player-home-dropdown')));
     await run(t, 8);
     expect(find.byType(PracticePlayerScreen), findsNothing);
     expect(find.text('Home'), findsOneWidget);

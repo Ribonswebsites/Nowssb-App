@@ -194,15 +194,15 @@ void main() {
     expect(find.byKey(const ValueKey('player-home-title')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-home-pct')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-home-orb')), findsOneWidget);
-    expect(find.byKey(const ValueKey('player-home-btn-stages')), findsOneWidget);
-    expect(find.byKey(const ValueKey('player-home-btn-live')), findsOneWidget);
-    expect(find.byKey(const ValueKey('player-home-btn-music')), findsOneWidget);
-    expect(find.byKey(const ValueKey('player-home-btn-options')), findsOneWidget);
-    expect(find.byKey(const ValueKey('player-home-more-bar')), findsOneWidget);
+    // Dec 28: one screen — four prism orbs, no options deck below.
+    for (final k in ['how', 'stage', 'library', 'meaning']) {
+      expect(find.byKey(ValueKey('player-home-orb-$k')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('player-home-settings')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-home-status')), findsOneWidget);
+    expect(find.byType(SingleChildScrollView), findsNothing);
     expect(tester.takeException(), isNull);
 
-    // Capture first viewport PNG (dot-for-dot Slide 4)
     await _saveShot(tester, 'built-player-home.png');
 
     // Tap orb -> toggles playing state
@@ -210,54 +210,23 @@ void main() {
     await _pumpFrames(tester, 2);
     expect(playing, isTrue);
 
-    // Scroll down to Options Deck & capture PNG
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -760));
+    // Stage & Sound orb: stage dial and the seven sound beds.
+    await tester.tap(find.byKey(const ValueKey('player-home-orb-stage')));
     await _pumpFrames(tester, 6);
-    expect(tester.takeException(), isNull);
-    await _saveShot(tester, 'built-player-home-options.png');
-
-    // Verify transport + stage + all 7 music beds + Fashion/Player options exist
-    expect(find.byKey(const ValueKey('player-home-opt-shuffle')), findsOneWidget);
-    expect(find.byKey(const ValueKey('player-home-opt-loop')), findsOneWidget);
-    expect(find.byKey(const ValueKey('player-home-opt-like')), findsOneWidget);
-    for (final s in [1, 2, 3]) {
-      expect(find.byKey(ValueKey('player-home-stage-$s')), findsOneWidget);
-    }
-    for (final b in kMusicBeds) {
-      expect(find.byKey(ValueKey('player-home-bed-${b.id}')), findsOneWidget);
-    }
-
-    // Interact with Stage 2 and Bansuri music bed
-    await tester.tap(find.byKey(const ValueKey('player-home-stage-2')));
+    expect(find.byKey(const ValueKey('player-stage-sound-sheet')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('player-stage-sound-next')));
+    await _pumpFrames(tester, 2);
+    await tester.tap(find.byKey(const ValueKey('player-stage-sound-next')));
     await _pumpFrames(tester, 2);
     expect(stage, 2);
-
-    await tester.tap(find.byKey(const ValueKey('player-home-bed-bansuri')));
+    for (final b in kMusicBeds) {
+      expect(find.byKey(ValueKey('player-stage-sound-bed-${b.id}')), findsOneWidget);
+    }
+    await tester.ensureVisible(find.byKey(const ValueKey('player-stage-sound-bed-bansuri')));
+    await _pumpFrames(tester, 2);
+    await tester.tap(find.byKey(const ValueKey('player-stage-sound-bed-bansuri')));
     await _pumpFrames(tester, 2);
     expect(Settings.instance.stageBed, 'bansuri');
-
-    // Scroll further to check Explore NowssB shortcuts
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -520));
-    await _pumpFrames(tester, 4);
-    for (final k in [
-      'opt-live-practice',
-      'opt-meaning',
-      'opt-sound-library',
-      'opt-queue',
-      'opt-routine',
-      'opt-request-word',
-      'opt-player-settings',
-      'opt-store',
-      'opt-quotes',
-      'opt-daily-tasks',
-      'opt-trending',
-      'opt-coach',
-      'opt-ebooks',
-      'opt-app-settings',
-      'opt-home-menu',
-    ]) {
-      expect(find.byKey(ValueKey(k)), findsOneWidget, reason: k);
-    }
     expect(tester.takeException(), isNull);
   });
 
@@ -306,7 +275,7 @@ void main() {
       ),
     );
     await _pumpFrames(tester, 8);
-    await tester.tap(find.byKey(const ValueKey('player-suite-tab-home')));
+    await tester.tap(find.byKey(const ValueKey('player-back')));
     await _pumpFrames(tester, 5);
     expect(find.byKey(const ValueKey('player-home-orb')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-home-title')), findsOneWidget);

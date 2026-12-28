@@ -308,8 +308,10 @@ class PlayerSuiteSettings extends StatelessWidget {
     required this.onOpenStages,
     required this.bottomInset,
     this.stageLabel,
+    this.onBack,
   });
 
+  final VoidCallback? onBack;
   final bool loop;
   final ValueChanged<bool> onLoop;
   final bool shuffle;
@@ -328,6 +330,7 @@ class PlayerSuiteSettings extends StatelessWidget {
       onOpenStages: onOpenStages,
       bottomInset: bottomInset,
       stageLabel: stageLabel,
+      onBack: onBack,
     );
   }
 }

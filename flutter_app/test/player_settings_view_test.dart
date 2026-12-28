@@ -178,7 +178,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(Settings.instance.voiceBoost, 12);
 
-    // 3. Stage indigo-peach squircle card
+    // 3. Stage card's Choose stage button
+    await tester.ensureVisible(find.byKey(const ValueKey('player-suite-stage')));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const ValueKey('player-suite-stage')));
     await tester.pump(const Duration(milliseconds: 100));
     expect(stagesOpened, 1);
@@ -201,7 +203,7 @@ void main() {
     expect(Settings.instance.stageMusic, isFalse);
 
     // 5. Voice boost direct segmented pills
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -320));
+    await tester.ensureVisible(find.byKey(const ValueKey('player-suite-boost-0')));
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byKey(const ValueKey('player-suite-boost-0')));
     await tester.pump(const Duration(milliseconds: 100));

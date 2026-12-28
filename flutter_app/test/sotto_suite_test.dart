@@ -172,28 +172,35 @@ void main() {
         textScale: scale,
       ));
       await _run(tester, 10);
-      expect(find.byKey(const ValueKey('player-suite-dock')), findsOneWidget);
+      // Dec 28: no dock — Home opens every view itself.
+      expect(find.byKey(const ValueKey('player-suite-dock')), findsNothing);
       expect(find.byKey(const ValueKey('player-orb-play')), findsOneWidget);
       expect(find.byKey(const ValueKey('player-mode-pill')), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'Player tab');
       if (scale == 1.0) await _save(tester, 'player_main');
 
-      await tester.tap(find.byKey(const ValueKey('player-suite-tab-home')));
+      await tester.tap(find.byKey(const ValueKey('player-back')));
       await _run(tester, 4);
       expect(find.byKey(const ValueKey('sotto-home')), findsOneWidget);
-      expect(tester.takeException(), isNull, reason: 'Home tab');
+      expect(tester.takeException(), isNull, reason: 'Home');
       if (scale == 1.0) await _save(tester, 'player_home');
 
-      await tester.tap(find.byKey(const ValueKey('player-suite-tab-live')));
-      await _run(tester, 4);
+      await tester.tap(find.byKey(const ValueKey('player-home-orb-meaning')));
+      await _run(tester, 6);
+      await tester.ensureVisible(find.byKey(const ValueKey('player-meaning-practice')));
+      await _run(tester, 2);
+      await tester.tap(find.byKey(const ValueKey('player-meaning-practice')));
+      await _run(tester, 6);
       expect(find.byKey(const ValueKey('sotto-live-practice')), findsOneWidget);
-      expect(tester.takeException(), isNull, reason: 'Live tab');
+      expect(tester.takeException(), isNull, reason: 'Live');
       if (scale == 1.0) await _save(tester, 'player_live');
 
-      await tester.tap(find.byKey(const ValueKey('player-suite-tab-settings')));
+      await tester.binding.handlePopRoute();
+      await _run(tester, 4);
+      await tester.tap(find.byKey(const ValueKey('player-home-settings')));
       await _run(tester, 4);
       expect(find.byKey(const ValueKey('player-suite-settings')), findsOneWidget);
-      expect(tester.takeException(), isNull, reason: 'Settings tab');
+      expect(tester.takeException(), isNull, reason: 'Settings');
       if (scale == 1.0) await _save(tester, 'player_settings');
 
       // Settings controls act on real settings.
@@ -210,9 +217,11 @@ void main() {
       await Settings.instance.setPlayerCaptions(true);
       await Settings.instance.setSpeed(1.0);
 
-      await tester.tap(find.byKey(const ValueKey('player-suite-tab-player')));
+      await tester.ensureVisible(find.byKey(const ValueKey('player-suite-settings-back')));
+      await _run(tester, 2);
+      await tester.tap(find.byKey(const ValueKey('player-suite-settings-back')));
       await _run(tester, 4);
-      expect(find.byKey(const ValueKey('player-orb-play')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sotto-home')), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'back to Player tab');
     });
   }
