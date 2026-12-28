@@ -3,9 +3,12 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
 
-class NowssBLogo extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class NowssBLogo extends StatefulWidget {
   const NowssBLogo({
     super.key,
     this.height = 26,
@@ -17,16 +20,20 @@ class NowssBLogo extends StatelessWidget {
   /// Full wordmark, not the square app icon.
   static const asset = 'assets/icons/nowssb-logo-mark.png';
 
+  /// Same wordmark with the two Earth eye holes filled by the globe colours,
+  /// so the eyes can glance without leaving the original holes behind.
+  static const filledAsset = 'assets/icons/nowssb-logo-mark-eyes.png';
+
   /// Logical height of the mark (aspect ratio is [aspectRatio]).
   final double height;
 
   /// Kept so existing call sites still compile. The artwork is full colour.
   final Color color;
 
-  /// Kept so existing call sites still compile. The mark is a still image.
+  /// When false, the Earth eyes stay still.
   final bool animate;
 
-  /// Kept so existing call sites still compile.
+  /// Optional fixed point in the eye loop, from 0 to 1. Used by tests.
   final double? progress;
 
   /// Painter coordinate space. The on-screen mark uses [aspectRatio].
@@ -34,29 +41,229 @@ class NowssBLogo extends StatelessWidget {
   static const double designHeight = 50.0;
   static const double aspectRatio = 1199 / 274;
 
-  static const Duration loopDuration = Duration(milliseconds: 12000);
+  static const Duration loopDuration = Duration(milliseconds: 4800);
+
+  @override
+  State<NowssBLogo> createState() => _NowssBLogoState();
+}
+
+/// Eye motion on the Earth, in source-image pixels.
+class EarthEyeMotion {
+  const EarthEyeMotion({
+    required this.gazeX,
+    required this.jumpY,
+    required this.tilt,
+  });
+
+  /// Horizontal glance. Negative looks left, positive looks right.
+  final double gazeX;
+
+  /// Vertical offset. Negative lifts the eyes.
+  final double jumpY;
+
+  /// Tilt of the eye pair, in radians.
+  final double tilt;
+
+  bool get isRest =>
+      gazeX.abs() < 0.05 && jumpY.abs() < 0.05 && tilt.abs() < 0.001;
+
+  static double _smooth(double a, double b, double t) {
+    if (t <= a) return 0;
+    if (t >= b) return 1;
+    final u = (t - a) / (b - a);
+    return u * u * (3 - 2 * u);
+  }
+
+  /// Calm centre, glance left, glance right, centre, jump and wiggle, rest.
+  static EarthEyeMotion poseAt(double rawT) {
+    final t = rawT - rawT.floorToDouble();
+    const glance = 10.5;
+    var gaze = 0.0;
+    if (t < 0.10) {
+      gaze = 0;
+    } else if (t < 0.20) {
+      gaze = -glance * _smooth(0.10, 0.20, t);
+    } else if (t < 0.32) {
+      gaze = -glance;
+    } else if (t < 0.44) {
+      gaze = -glance + 2 * glance * _smooth(0.32, 0.44, t);
+    } else if (t < 0.56) {
+      gaze = glance;
+    } else if (t < 0.64) {
+      gaze = glance * (1 - _smooth(0.56, 0.64, t));
+    }
+
+    var jump = 0.0;
+    var tilt = 0.0;
+    if (t >= 0.68 && t < 0.88) {
+      final u = (t - 0.68) / 0.20;
+      jump = -7.2 * math.sin(u * math.pi);
+      tilt = 0.20 * math.sin(u * math.pi * 4) * math.sin(u * math.pi);
+      gaze = 2.2 * math.sin(u * math.pi * 4) * math.sin(u * math.pi);
+    }
+    return EarthEyeMotion(gazeX: gaze, jumpY: jump, tilt: tilt);
+  }
+}
+
+class _NowssBLogoState extends State<NowssBLogo>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  ui.Image? _filled;
+  bool _reduceMotion = false;
+
+  bool get _isFlutterTest =>
+      WidgetsBinding.instance.runtimeType.toString().contains('Test');
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: NowssBLogo.loopDuration,
+    );
+    _loadImages();
+  }
+
+  Future<void> _loadImages() async {
+    final filled = await _decode(NowssBLogo.filledAsset);
+    if (!mounted) return;
+    setState(() {
+      _filled = filled;
+    });
+  }
+
+  static Future<ui.Image> _decode(String asset) async {
+    final data = await rootBundle.load(asset);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    return frame.image;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _syncTicker();
+  }
+
+  @override
+  void didUpdateWidget(covariant NowssBLogo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncTicker();
+  }
+
+  void _syncTicker() {
+    final driven = widget.progress != null;
+    final allow =
+        widget.animate && !_reduceMotion && !driven && !_isFlutterTest;
+    if (allow) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else if (_controller.isAnimating) {
+      _controller.stop();
+      _controller.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  double get _phase {
+    if (widget.progress != null) return widget.progress!;
+    if (!widget.animate || _reduceMotion) return 0;
+    return _controller.value;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final width = height * aspectRatio;
+    final width = widget.height * NowssBLogo.aspectRatio;
     return Semantics(
       label: 'NowssB',
       header: true,
       child: SizedBox(
         key: const ValueKey('nowssb-header-logo'),
         width: width,
-        height: height,
-        child: Image.asset(
-          asset,
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.high,
-          excludeFromSemantics: true,
-          color: color.a == 0 && !animate && progress == null ? color : null,
-          colorBlendMode: BlendMode.dst,
+        height: widget.height,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final motion = EarthEyeMotion.poseAt(_phase);
+            final filled = _filled;
+            if (filled == null || motion.isRest) {
+              return Image.asset(
+                NowssBLogo.asset,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+                excludeFromSemantics: true,
+              );
+            }
+            return CustomPaint(
+              painter: _EarthEyePainter(filled: filled, motion: motion),
+            );
+          },
         ),
       ),
     );
   }
+}
+
+class _EarthEyePainter extends CustomPainter {
+  const _EarthEyePainter({required this.filled, required this.motion});
+
+  final ui.Image filled;
+  final EarthEyeMotion motion;
+
+  static const double _imgW = 1199;
+  static const double _imgH = 274;
+  static const double _leftX = 290;
+  static const double _rightX = 364;
+  static const double _eyeY = 148.5;
+  static const double _eyeR = 15.6;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = math.min(size.width / _imgW, size.height / _imgH);
+    final dx = (size.width - _imgW * scale) / 2;
+    final dy = (size.height - _imgH * scale) / 2;
+    canvas.save();
+    canvas.translate(dx, dy);
+    canvas.scale(scale);
+
+    const bounds = Rect.fromLTWH(0, 0, _imgW, _imgH);
+    canvas.saveLayer(bounds, Paint());
+    paintImage(
+      canvas: canvas,
+      rect: bounds,
+      image: filled,
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.high,
+    );
+
+    final punch = Paint()
+      ..blendMode = BlendMode.dstOut
+      ..isAntiAlias = true;
+    const midX = (_leftX + _rightX) / 2;
+    const midY = _eyeY;
+    final ct = math.cos(motion.tilt);
+    final st = math.sin(motion.tilt);
+    for (final cx in const [_leftX, _rightX]) {
+      final rx = cx - midX;
+      final nx = midX + rx * ct + motion.gazeX;
+      final ny = midY + rx * st + motion.jumpY;
+      canvas.drawCircle(Offset(nx, ny), _eyeR, punch);
+    }
+    canvas.restore();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _EarthEyePainter oldDelegate) =>
+      oldDelegate.motion.gazeX != motion.gazeX ||
+      oldDelegate.motion.jumpY != motion.jumpY ||
+      oldDelegate.motion.tilt != motion.tilt ||
+      oldDelegate.filled != filled;
 }
 
 /// Evaluated character pose at phase [t] in `[0, 1)`.
