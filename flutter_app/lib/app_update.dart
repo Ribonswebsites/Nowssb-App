@@ -33,6 +33,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
@@ -166,8 +167,8 @@ class NwsbUpdater extends ChangeNotifier {
 
   /// Returning to the app re-reads the manifest at most this often.
   static const _recheckEvery = Duration(minutes: 10);
-  static const _stallTimeout = Duration(seconds: 8);
-  static const _maxFailuresWithoutProgress = 4;
+  static const _stallTimeout = Duration(seconds: 15);
+  static const _maxFailuresWithoutProgress = 8;
   static const _resumePref = 'nwsb_update_resume_build';
 
   /// Google Play builds (`flutter build appbundle
@@ -216,6 +217,9 @@ class NwsbUpdater extends ChangeNotifier {
   bool _foreground = true;
   bool _serviceStarted = false;
   DateTime _lastNotify = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime? _speedAt;
+  int _speedBytes = 0;
+  double _speed = 0;
   DateTime _lastNative = DateTime.fromMillisecondsSinceEpoch(0);
   NwsbApkFetch? _fetcher;
   bool _started = false;
@@ -334,6 +338,8 @@ class NwsbUpdater extends ChangeNotifier {
     await prefs.setInt(_resumePref, update.build);
     _received = 0;
     _total = 0;
+    _speed = 0;
+    _speedAt = null;
     _setPhase(NwsbUpdatePhase.downloading, 'Preparing the download…');
     await _startService('Downloading NowssB update');
     try {
@@ -350,6 +356,9 @@ class NwsbUpdater extends ChangeNotifier {
       try {
         await for (final entity in dir.list()) {
           if (entity.path == part.path || entity.path == done.path) continue;
+          // Segment files of this same download survive an app kill, so a
+          // multi-connection download continues instead of starting over.
+          if (entity.path.startsWith('${part.path}.seg')) continue;
           try {
             await entity.delete(recursive: true);
           } catch (_) {}
@@ -588,7 +597,12 @@ class NwsbUpdater extends ChangeNotifier {
 
   static String _mb(int bytes) => '${(bytes / (1024 * 1024)).toStringAsFixed(bytes >= 100 * 1024 * 1024 ? 0 : 1)} MB';
 
-  String get sizeLabel => _total > 0 ? '${_mb(_received)} of ${_mb(_total)}' : _mb(_received);
+  String get sizeLabel {
+    final base = _total > 0 ? '${_mb(_received)} of ${_mb(_total)}' : _mb(_received);
+    final speed = _speedLabel;
+    if (_phase == NwsbUpdatePhase.downloading && speed.isNotEmpty) return '$base · $speed';
+    return base;
+  }
 
   void _setPhase(NwsbUpdatePhase phase, String message) {
     _phase = phase;
@@ -600,11 +614,36 @@ class NwsbUpdater extends ChangeNotifier {
 
   void _tick() {
     final now = DateTime.now();
-    if (now.difference(_lastNotify) >= const Duration(milliseconds: 80)) {
+    _sampleSpeed(now);
+    // Progress reaches the screen at most ~5 times a second, so the download
+    // never waits on UI rebuilds.
+    if (now.difference(_lastNotify) >= const Duration(milliseconds: 200)) {
       _lastNotify = now;
       notifyListeners();
     }
     unawaited(_nativeProgress());
+  }
+
+  void _sampleSpeed(DateTime now) {
+    final since = _speedAt;
+    if (since == null) {
+      _speedAt = now;
+      _speedBytes = _received;
+      return;
+    }
+    final ms = now.difference(since).inMilliseconds;
+    if (ms < 700) return;
+    final delta = _received - _speedBytes;
+    final instant = delta <= 0 ? 0.0 : delta * 1000 / ms;
+    _speed = _speed <= 0 ? instant : _speed * 0.6 + instant * 0.4;
+    _speedAt = now;
+    _speedBytes = _received;
+  }
+
+  String get _speedLabel {
+    if (_speed < 1024) return '';
+    if (_speed >= 1024 * 1024) return '${(_speed / (1024 * 1024)).toStringAsFixed(1)} MB/s';
+    return '${(_speed / 1024).toStringAsFixed(0)} KB/s';
   }
 
   Future<void> _nativeProgress({bool force = false}) async {
@@ -653,6 +692,8 @@ class NwsbUpdater extends ChangeNotifier {
 /// already on disk with a Range request, checks the server really resumed at
 /// that offset, and fails (so the caller retries) when the stream goes quiet
 /// for [stallTimeout]. Whatever arrived before a failure stays in [part].
+const int _writeBufferBytes = 256 * 1024;
+
 class NwsbApkFetch {
   NwsbApkFetch({
     required this.url,
@@ -684,9 +725,13 @@ class NwsbApkFetch {
       offset = 0;
     }
     if (size > 0 && offset == size) return;
-    if (lanes > 1 && offset == 0 && size >= 2 * 1024 * 1024) {
+    // Several connections whenever enough is left, including when a prefix is
+    // already saved in [part] (an earlier single-stream attempt, or an older
+    // build's partial file). The saved prefix is kept and only the rest is
+    // split across the lanes.
+    if (lanes > 1 && size - offset >= 2 * 1024 * 1024) {
       try {
-        await _parallel(size);
+        await _parallel(size, offset);
         return;
       } on HttpException catch (e) {
         // A server that ignores Range falls through to the one-stream path.
@@ -766,95 +811,152 @@ class NwsbApkFetch {
     }
   }
 
-  /// Four range requests at once. One socket to GitHub was leaving a 5G
-  /// phone crawling for the whole file. A dead lane fails in [stallTimeout]
-  /// and the bytes already saved in earlier lanes are kept as a prefix.
-  Future<void> _parallel(int size) async {
+  /// Several range requests at once, each into its own segment file
+  /// (`<part>.seg<i>`). The segment files stay on disk between attempts, so a
+  /// stalled or dropped lane resumes with `Range: bytes=<start+got>-<end>`
+  /// and never throws away what the other lanes already saved. Every lane is
+  /// allowed to finish (or fail) before the attempt ends, so one dead lane
+  /// does not abort the others mid-way. When every segment is complete they
+  /// are joined into [part].
+  Future<void> _parallel(int size, int base) async {
     final n = lanes.clamp(2, 6);
-    final slice = (size / n).ceil();
-    final clients = List<HttpClient?>.filled(n, null);
-    final lanesFiles = List<File?>.filled(n, null);
-    var received = 0;
+    final remaining = size - base;
+    final slice = (remaining / n).ceil();
+    final count = (remaining / slice).ceil();
+    final segs = [for (var i = 0; i < count; i++) File('${part.path}.seg${base}_$i')];
+    // Segments laid out for a different saved prefix can never be joined.
+    final dir = part.parent;
+    final mine = '${part.path}.seg${base}_';
     try {
-      await Future.wait<void>(
-        List<Future<void>>.generate(n, (i) async {
-          final start = i * slice;
-          if (start >= size) return;
-          final end = math.min(size - 1, start + slice - 1);
-          final want = end - start + 1;
-          final lane = File('${part.path}.lane$i');
-          lanesFiles[i] = lane;
-          if (await lane.exists()) await lane.delete();
-          final client = HttpClient()
-            ..connectionTimeout = const Duration(seconds: 12)
-            ..idleTimeout = const Duration(seconds: 15)
-            ..autoUncompress = false;
-          clients[i] = client;
-          final request = await client.getUrl(url).timeout(const Duration(seconds: 12));
-          request.followRedirects = true;
-          request.maxRedirects = 8;
-          request.headers.set(HttpHeaders.userAgentHeader, 'NowssB-Android');
-          request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
-          request.headers.set(HttpHeaders.rangeHeader, 'bytes=$start-$end');
-          final response = await request.close().timeout(const Duration(seconds: 12));
-          final ok206 = response.statusCode == HttpStatus.partialContent;
-          final ok200 = response.statusCode == HttpStatus.ok && response.contentLength == want;
-          if (!ok206 && !ok200) {
-            await _drain(response);
-            throw HttpException(response.statusCode == HttpStatus.ok ? 'Range not honored' : 'HTTP ${response.statusCode}');
-          }
-          final sink = lane.openWrite();
-          var got = 0;
-          try {
-            await for (final chunk in response.timeout(stallTimeout)) {
-              sink.add(chunk);
-              got += chunk.length;
-              received += chunk.length;
-              onProgress?.call(received, size);
+      await for (final entity in dir.list()) {
+        if (entity is File && entity.path.startsWith('${part.path}.seg') && !entity.path.startsWith(mine)) {
+          await entity.delete();
+        }
+      }
+    } catch (_) {}
+    int segStart(int i) => base + i * slice;
+    int segWant(int i) => math.min(size - 1, segStart(i) + slice - 1) - segStart(i) + 1;
+
+    final have = List<int>.filled(count, 0);
+    for (var i = 0; i < count; i++) {
+      var len = await segs[i].exists() ? await segs[i].length() : 0;
+      if (len > segWant(i)) {
+        await segs[i].delete();
+        len = 0;
+      }
+      have[i] = len;
+    }
+    var received = base + have.fold<int>(0, (a, b) => a + b);
+    onProgress?.call(received, size);
+
+    final clients = List<HttpClient?>.filled(count, null);
+    Object? rangeFailure;
+    final errors = <Object>[];
+    try {
+      await Future.wait<void>([
+        for (var i = 0; i < count; i++)
+          () async {
+            final want = segWant(i);
+            if (have[i] >= want) return;
+            final from = segStart(i) + have[i];
+            final end = segStart(i) + want - 1;
+            final client = HttpClient()
+              ..connectionTimeout = const Duration(seconds: 15)
+              ..idleTimeout = const Duration(seconds: 20)
+              ..autoUncompress = false;
+            clients[i] = client;
+            try {
+              final request = await client.getUrl(url).timeout(const Duration(seconds: 15));
+              request.followRedirects = true;
+              request.maxRedirects = 8;
+              request.headers.set(HttpHeaders.userAgentHeader, 'NowssB-Android');
+              request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
+              request.headers.set(HttpHeaders.rangeHeader, 'bytes=$from-$end');
+              final response = await request.close().timeout(const Duration(seconds: 15));
+              if (response.statusCode == HttpStatus.notFound) {
+                await _drain(response);
+                throw const _Gone();
+              }
+              if (response.statusCode != HttpStatus.partialContent) {
+                await _drain(response);
+                if (response.statusCode == HttpStatus.ok) {
+                  rangeFailure = const HttpException('Range not honored');
+                  return;
+                }
+                throw HttpException('HTTP ${response.statusCode}');
+              }
+              final range = RegExp(r'bytes (\d+)-(\d+)/(\d+|\*)')
+                  .firstMatch(response.headers.value(HttpHeaders.contentRangeHeader) ?? '');
+              final rangeStart = int.tryParse(range?.group(1) ?? '');
+              if (rangeStart != null && rangeStart != from) {
+                await _drain(response);
+                throw const HttpException('Unexpected Content-Range');
+              }
+              final sink = segs[i].openWrite(mode: have[i] > 0 ? FileMode.append : FileMode.write);
+              final buffer = BytesBuilder(copy: false);
+              var got = have[i];
+              try {
+                // A lane that goes quiet is abandoned after [stallTimeout];
+                // its bytes stay in the segment file for the next attempt.
+                await for (final chunk in response.timeout(stallTimeout)) {
+                  var data = chunk;
+                  final room = want - got;
+                  if (room <= 0) break;
+                  if (data.length > room) data = data.sublist(0, room);
+                  buffer.add(data);
+                  got += data.length;
+                  received += data.length;
+                  if (buffer.length >= _writeBufferBytes) sink.add(buffer.takeBytes());
+                  onProgress?.call(received, size);
+                }
+              } finally {
+                if (buffer.length > 0) sink.add(buffer.takeBytes());
+                await sink.flush();
+                await sink.close();
+              }
+              if (got != want) throw HttpException('Short lane $i: $got of $want');
+            } catch (e) {
+              errors.add(e);
             }
-            await sink.flush();
-          } finally {
-            await sink.close();
-          }
-          if (got != want) throw HttpException('Short lane $i: $got of $want');
-        }),
-        eagerError: true,
-      );
-      final sink = part.openWrite();
+          }(),
+      ]);
+      if (rangeFailure != null) {
+        for (final seg in segs) {
+          if (await seg.exists()) await seg.delete();
+        }
+        throw rangeFailure!;
+      }
+      if (errors.isNotEmpty) {
+        final gone = errors.whereType<_Gone>();
+        if (gone.isNotEmpty) throw const _Gone();
+        throw errors.first;
+      }
+      for (var i = 0; i < count; i++) {
+        final len = await segs[i].exists() ? await segs[i].length() : 0;
+        if (len != segWant(i)) throw HttpException('Short segment $i: $len of ${segWant(i)}');
+      }
+      if (base > 0 && (!await part.exists() || await part.length() != base)) {
+        throw const HttpException('Saved prefix changed during the download');
+      }
+      final sink = part.openWrite(mode: base > 0 ? FileMode.append : FileMode.write);
       try {
-        for (final lane in lanesFiles) {
-          if (lane == null || !await lane.exists()) continue;
-          await sink.addStream(lane.openRead());
+        for (final seg in segs) {
+          await sink.addStream(seg.openRead());
         }
         await sink.flush();
       } finally {
         await sink.close();
       }
-    } catch (_) {
-      for (final client in clients) {
+      if (await part.length() != size) throw HttpException('Joined size ${await part.length()} of $size');
+      for (final seg in segs) {
         try {
-          client?.close(force: true);
+          if (await seg.exists()) await seg.delete();
         } catch (_) {}
       }
-      final first = lanesFiles.first;
-      if (first != null && await first.exists()) {
-        final want0 = math.min(size, slice);
-        if (await first.length() == want0) {
-          if (await part.exists()) await part.delete();
-          await first.rename(part.path);
-        }
-      }
-      rethrow;
     } finally {
       for (final client in clients) {
         try {
-          client?.close(force: false);
-        } catch (_) {}
-      }
-      for (final lane in lanesFiles) {
-        if (lane == null) continue;
-        try {
-          if (await lane.exists()) await lane.delete();
+          client?.close(force: true);
         } catch (_) {}
       }
     }
@@ -873,6 +975,7 @@ class NwsbApkFetch {
     var left = skip;
     onProgress?.call(received, total);
     final sink = part.openWrite(mode: append ? FileMode.append : FileMode.write);
+    final buffer = BytesBuilder(copy: false);
     try {
       // A socket that goes silent without closing used to freeze the download.
       await for (final chunk in response.timeout(stallTimeout)) {
@@ -885,12 +988,15 @@ class NwsbApkFetch {
           data = data.sublist(left);
           left = 0;
         }
-        sink.add(data);
+        buffer.add(data);
         received += data.length;
+        if (buffer.length >= _writeBufferBytes) sink.add(buffer.takeBytes());
         onProgress?.call(received, total);
       }
+      if (buffer.length > 0) sink.add(buffer.takeBytes());
       await sink.flush();
     } finally {
+      if (buffer.length > 0) sink.add(buffer.takeBytes());
       await sink.close();
     }
   }
