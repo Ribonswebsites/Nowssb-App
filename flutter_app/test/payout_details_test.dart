@@ -49,15 +49,16 @@ void main() {
       expect(maskTail('12'), '••••');
     });
     test('methods per country and what the live server takes', () {
-      expect(methodsForCountry('IN'), [PayoutMethod.upi, PayoutMethod.bankIn]);
-      expect(methodsForCountry('US').first, PayoutMethod.usAch);
-      expect(methodsForCountry('GB').first, PayoutMethod.gbBank);
+      expect(methodsForCountry('IN'), [PayoutMethod.upi, PayoutMethod.bankIn, PayoutMethod.paypal, PayoutMethod.wise]);
+      expect(methodsForCountry('US'), contains(PayoutMethod.usAch));
+      expect(methodsForCountry('GB'), contains(PayoutMethod.gbBank));
       expect(methodsForCountry('DE').first, PayoutMethod.iban);
-      expect(methodsForCountry('JP'), [PayoutMethod.paypal, PayoutMethod.wise]);
-      // Older server: India UPI only, elsewhere PayPal / Wise email.
-      expect(availableMethods('IN', null), [PayoutMethod.upi]);
-      expect(availableMethods('DE', null), [PayoutMethod.paypal, PayoutMethod.wise]);
-      expect(availableMethods('IN', _all), [PayoutMethod.upi, PayoutMethod.bankIn]);
+      expect(methodsForCountry('JP'), [PayoutMethod.paypal, PayoutMethod.wise, PayoutMethod.swift]);
+      // Global (Ribon, Dec 28): never UPI-only, whatever the server lists.
+      expect(availableMethods('IN', null), [PayoutMethod.upi, PayoutMethod.bankIn, PayoutMethod.paypal, PayoutMethod.wise]);
+      expect(availableMethods('DE', null), [PayoutMethod.iban, PayoutMethod.paypal, PayoutMethod.wise]);
+      expect(availableMethods('IN', const ['upi']), contains(PayoutMethod.paypal));
+      expect(availableMethods('IN', _all), [PayoutMethod.upi, PayoutMethod.bankIn, PayoutMethod.paypal, PayoutMethod.wise]);
     });
   });
 
@@ -134,7 +135,7 @@ void main() {
       expect(find.textContaining('10th'), findsOneWidget);
     });
 
-    testWidgets('older server: India shows UPI only (no dead options)', (tester) async {
+    testWidgets('India shows UPI alongside bank, PayPal and Wise', (tester) async {
       account = {};
       await tester.binding.setSurfaceSize(const Size(412, 2000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -142,7 +143,9 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.byKey(const Key('payout-method-upi')), findsOneWidget);
-      expect(find.byKey(const Key('payout-method-bank_in')), findsNothing);
+      expect(find.byKey(const Key('payout-method-bank_in')), findsOneWidget);
+      expect(find.byKey(const Key('payout-method-paypal')), findsOneWidget);
+      expect(find.byKey(const Key('payout-method-wise')), findsOneWidget);
       expect(find.byKey(const Key('payout-upi')), findsOneWidget);
     });
   });

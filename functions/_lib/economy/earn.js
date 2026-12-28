@@ -81,7 +81,7 @@ export async function earnSummary(ctx, uid) {
       ledger: bal.rows.slice(0, 60).map((r) => ({ id: r.id, type: r.type, inr: r.paise / 100, at: r.at, availableAt: r.availableAt, orderId: r.orderId || '', note: r.note || '', status: r.status || '' })),
       team: legs, invites: invites.filter((i) => i.data.status === 'invited').map((i) => ({ id: i.id, rank: i.data.rank, fromName: i.data.fromName || 'A NowssB officer', at: i.data.at })),
       sentInvites: sentInv.map((i) => ({ id: i.id, rank: i.data.rank, status: i.data.status, toName: i.data.toName || '', at: i.data.at })),
-      payoutAccount: { country: payout.country || '', upi: payout.upi ? payout.upi.replace(/^(.{2}).*(@.*)$/, '$1•••$2') : '', legalName: payout.legalName || '', kyc: !!payout.kycOk },
+      payoutAccount: { country: payout.country || '', upi: payout.upi ? payout.upi.replace(/^(.{2}).*(@.*)$/, '$1•••$2') : '', method: payout.method || '', email: payout.email ? payout.email.replace(/^(.{2}).*(@.*)$/, '$1•••$2') : '', masked: payout.bankAccountLast4 ? '•••• ' + payout.bankAccountLast4 : '', legalName: payout.legalName || '', kyc: !!payout.kycOk },
       lock: s.cfg.lock,
     };
   });
@@ -147,29 +147,65 @@ export async function savePayoutAccount(ctx, uid, data) {
   const upi = String((data && data.upi) || '').trim();
   const legalName = String((data && data.legalName) || '').trim().slice(0, 80);
   const pan = String((data && data.pan) || '').toUpperCase().trim();
-  const method = ['wise', 'paypal'].includes(String(data && data.method)) ? String(data.method) : 'wise';
+  const asked = String((data && data.method) || '').toLowerCase();
   const email = String((data && data.email) || '').trim().toLowerCase().slice(0, 120);
+  const account = String((data && (data.accountNumber || data.iban)) || '').replace(/\s/g, '').toUpperCase().slice(0, 40);
+  const bankCode = String((data && (data.ifsc || data.routingNumber || data.sortCode || data.bic)) || '').replace(/[\s-]/g, '').toUpperCase().slice(0, 20);
+  const accountType = String((data && data.accountType) || '').slice(0, 12);
+  const BANK = ['bank_in', 'us_ach', 'gb_bank', 'iban', 'swift'];
+  // Global (Ribon, Dec 28): India can be paid by UPI, bank, PayPal or Wise;
+  // every other country by PayPal, Wise or a bank transfer. A later call that
+  // only adds the PAN keeps the method already saved.
+  let method = ['upi', 'paypal', 'wise', ...BANK].includes(asked) ? asked : '';
+  if (country !== 'IN' && method === 'upi') method = '';
+  if (country !== 'IN' && method === 'bank_in') method = 'swift';
   return inTx(ctx, async (s) => {
     const E = s.cfg.earn.payout;
-    if (country !== 'IN' && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email)) fail(`Enter the email on your ${method === 'paypal' ? 'PayPal' : 'Wise'} account.`, 400, 'invalid-argument');
-    if (country !== 'IN' && legalName.length < 3) fail('Enter your legal name as on that account.', 400, 'invalid-argument');
-    if (country === 'IN' && !UPI.test(upi)) fail('Enter a UPI id like name@bank.', 400, 'invalid-argument');
-    if (E.requireLegalName && legalName.length < 3 && country === 'IN') fail('Enter your name as on your bank / PAN.', 400, 'invalid-argument');
+    const p = await s.edit(P.payout(uid), {});
+    const panOnly = !method && !upi && !email && !account && !!pan;
+    if (!method) method = panOnly && p.method ? p.method : (country === 'IN' ? (upi || !email ? 'upi' : 'wise') : (['paypal'].includes(asked) ? 'paypal' : 'wise'));
+    const isEmail = method === 'paypal' || method === 'wise';
+    const isBank = BANK.includes(method);
+    if (panOnly) {
+      if (country === 'IN' && !PAN.test(pan)) fail('PAN looks like ABCDE1234F.', 400, 'invalid-argument');
+      if (pan) p.panLast4 = pan.slice(-4), p.panHash = (await sha256Hex('pan|' + pan)).slice(0, 40);
+      p.kycOk = !!p.kycOk || (country === 'IN' && (!E.requireTaxIdIN || !!p.panHash));
+      return { saved: true, kyc: p.kycOk, rail: p.payoutRail || '' };
+    }
+    if (isEmail && !/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(email)) fail(`Enter the email on your ${method === 'paypal' ? 'PayPal' : 'Wise'} account.`, 400, 'invalid-argument');
+    if (method === 'upi' && !UPI.test(upi)) fail('Enter a UPI id like name@bank.', 400, 'invalid-argument');
+    if (isBank && account.length < 5) fail('Enter your bank account number.', 400, 'invalid-argument');
+    if (legalName.length < 3 && (country !== 'IN' || E.requireLegalName)) fail(country === 'IN' ? 'Enter your name as on your bank / PAN.' : 'Enter your legal name as on that account.', 400, 'invalid-argument');
     if (E.requireTaxIdIN && country === 'IN' && pan && !PAN.test(pan)) fail('PAN looks like ABCDE1234F.', 400, 'invalid-argument');
-    const upiHash = upi ? (await sha256Hex('upi|' + upi.toLowerCase())).slice(0, 40) : (email ? (await sha256Hex('mail|' + email)).slice(0, 40) : '');
+    const ident = method === 'upi' ? 'upi|' + upi.toLowerCase() : isEmail ? 'mail|' + email : 'bank|' + country + '|' + account;
+    const upiHash = (await sha256Hex(ident)).slice(0, 40);
     if (upiHash) {
       const idDoc = await s.edit(`payoutIdentities/${upiHash}`, { uids: [] });
       idDoc.uids = idDoc.uids || [];
-      if (idDoc.uids.length && !idDoc.uids.includes(uid)) fail(upi ? 'This UPI id is already used by another NowssB account.' : 'This payout account is already used by another NowssB account.');
+      if (idDoc.uids.length && !idDoc.uids.includes(uid)) fail(method === 'upi' ? 'This UPI id is already used by another NowssB account.' : 'This payout account is already used by another NowssB account.');
       if (!idDoc.uids.includes(uid)) idDoc.uids.push(uid);
     }
-    const p = await s.edit(P.payout(uid), {});
-    const rail = country === 'IN' ? (E.rails.IN || 'upi_manual') : (E.rails[country] || (method === 'paypal' ? 'paypal_manual' : (E.rails.default || 'wise_manual')));
-    Object.assign(p, { country, upi: country === 'IN' ? upi : '', email: country === 'IN' ? '' : email, method: country === 'IN' ? 'upi' : method, legalName, upiHash, payoutRail: rail, updatedAt: s.now });
+    const rail = method === 'upi' ? (E.rails.IN || 'upi_manual') : method === 'paypal' ? 'paypal_manual' : method === 'wise' ? (E.rails.default || 'wise_manual') : 'bank_manual';
+    Object.assign(p, {
+      country,
+      upi: method === 'upi' ? upi : '',
+      email: isEmail ? email : '',
+      method,
+      legalName,
+      upiHash,
+      payoutRail: rail,
+      bankAccount: isBank ? account : '',
+      bankAccountLast4: isBank ? account.slice(-4) : '',
+      bankCode: isBank ? bankCode : '',
+      accountType: method === 'us_ach' ? accountType : '',
+      updatedAt: s.now,
+    });
     if (pan) p.panLast4 = pan.slice(-4), p.panHash = (await sha256Hex('pan|' + pan)).slice(0, 40);
-    p.kycOk = country !== 'IN' ? (!!email && legalName.length >= 3) : (!!upi && legalName.length >= 3 && (!E.requireTaxIdIN || !!pan || !!p.panHash));
+    const hasDest = method === 'upi' ? !!upi : isEmail ? !!email : !!account;
+    p.kycOk = hasDest && legalName.length >= 3 && (country !== 'IN' || !E.requireTaxIdIN || !!pan || !!p.panHash);
     const open = s.cfg.countries.earnOpen.includes(country);
-    return { saved: true, kyc: p.kycOk, rail, message: !open ? 'Saved. Payouts are not open in your country yet — your balance waits here.' : country === 'IN' ? 'Saved. Payouts go to this UPI id after a review.' : `Saved. Payouts go to your ${method === 'paypal' ? 'PayPal' : 'Wise'} account after a review.` };
+    const dest = method === 'upi' ? 'this UPI id' : isEmail ? `your ${method === 'paypal' ? 'PayPal' : 'Wise'} account` : 'your bank account';
+    return { saved: true, kyc: p.kycOk, rail, message: !open ? 'Saved. Payouts are not open in your country yet — your balance waits here.' : `Saved. Payouts go to ${dest} after a review.` };
   });
 }
 export async function requestPayout(ctx, uid) {

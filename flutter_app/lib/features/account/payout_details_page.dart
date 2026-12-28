@@ -137,6 +137,8 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
             return checkGbAccount(_a.text);
           case PayoutMethod.iban:
             return checkIban(_a.text);
+          case PayoutMethod.swift:
+            return checkSwiftAccount(_a.text);
           case PayoutMethod.paypal:
           case PayoutMethod.wise:
             return checkEmail(_a.text);
@@ -161,6 +163,8 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
             return checkSortCode(_b.text);
           case PayoutMethod.iban:
             return checkBic(_b.text);
+          case PayoutMethod.swift:
+            return checkSwift(_b.text);
           default:
             return null;
         }
@@ -197,6 +201,9 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
       case PayoutMethod.iban:
         p['iban'] = normalizeIban(a);
         if (b.isNotEmpty) p['bic'] = b.toUpperCase();
+      case PayoutMethod.swift:
+        p['accountNumber'] = a.replaceAll(RegExp(r'\s'), '').toUpperCase();
+        p['bic'] = b.toUpperCase();
       case PayoutMethod.paypal:
       case PayoutMethod.wise:
         p['email'] = a.toLowerCase();
@@ -553,6 +560,15 @@ class _PayoutDetailsPageState extends State<PayoutDetailsPage> {
               formatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9 ]')), LengthLimitingTextInputFormatter(42)]),
           _field('payout-bic', _b,
               label: 'BIC / SWIFT', optional: true, icon: Icons.account_balance_outlined, hint: 'DEUTDEFF', error: _bErr, caps: TextCapitalization.characters, spacing: 1.2,
+              formatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')), LengthLimitingTextInputFormatter(11)]),
+        ];
+      case PayoutMethod.swift:
+        return [
+          _field('payout-account', _a,
+              label: 'Account number or IBAN', icon: Icons.numbers_rounded, hint: 'Account number or IBAN', error: _aErr, caps: TextCapitalization.characters, spacing: 0.8,
+              formatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9 ]')), LengthLimitingTextInputFormatter(40)]),
+          _field('payout-bic', _b,
+              label: 'SWIFT / BIC', icon: Icons.account_balance_outlined, hint: 'BOTKJPJT', error: _bErr, caps: TextCapitalization.characters, spacing: 1.2,
               formatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')), LengthLimitingTextInputFormatter(11)]),
         ];
       case PayoutMethod.paypal:

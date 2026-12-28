@@ -40,6 +40,7 @@ import '../economy/economy_api.dart';
 import '../economy/money.dart';
 import 'account_kit.dart';
 import 'countries.dart';
+import 'earn_country_page.dart';
 import 'payout_methods.dart';
 import 'profile_details.dart';
 import 'referral_capture.dart';
@@ -495,7 +496,7 @@ extension on EarnRegisterCard {
   }
 }
 
-enum _Step { identity, payout, more }
+enum _Step { identity, country, payout, more }
 
 /// The registration page itself.
 class EarnRegisterPage extends StatefulWidget {
@@ -553,6 +554,7 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
     _holder.text = n.legalName.isNotEmpty ? n.legalName : n.knownName;
     _steps = [
       if (n.askIdentity) _Step.identity,
+      _Step.country,
       _Step.payout,
     ];
   }
@@ -569,8 +571,7 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
   /// it described; any other country offers every method that fits it.
   List<PayoutMethod> _methodsFor(String country) {
     final c = country.toUpperCase();
-    if (n.serverMethods != null && c == n.country.toUpperCase()) return availableMethods(c, n.serverMethods);
-    return methodsForCountry(c);
+    return availableMethods(c, c == n.country.toUpperCase() ? n.serverMethods : null);
   }
 
   @override
@@ -597,6 +598,7 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
       PayoutMethod.usAch => checkUsAccount(_account.text),
       PayoutMethod.gbBank => checkGbAccount(_account.text),
       PayoutMethod.iban => checkIban(_account.text),
+      PayoutMethod.swift => checkSwiftAccount(_account.text),
       PayoutMethod.paypal || PayoutMethod.wise => checkEmail(_account.text),
       null => 'Pick how you want to be paid.',
     };
@@ -616,6 +618,7 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
       PayoutMethod.usAch => checkRouting(_bankCode.text),
       PayoutMethod.gbBank => checkSortCode(_bankCode.text),
       PayoutMethod.iban => checkBic(_bankCode.text),
+      PayoutMethod.swift => checkSwift(_bankCode.text),
       _ => null,
     };
   }
@@ -637,10 +640,23 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
   Future<void> _pickPayoutCountry() async {
     AppHaptics.selection();
     FocusScope.of(context).unfocus();
-    final c = await pickCountry(context, selected: _country);
-    if (c == null || !mounted) return;
+    final i = _steps.indexOf(_Step.country);
+    if (i < 0) return;
     setState(() {
-      _country = c.code.toUpperCase();
+      _index = i;
+      _tried = false;
+      _saveError = null;
+    });
+  }
+
+  void _applyCountry(String code) {
+    _applyCountryInner(code);
+    _next();
+  }
+
+  void _applyCountryInner(String code) {
+    setState(() {
+      _country = code.toUpperCase();
       final list = _methodsFor(_country);
       if (_method == null || !list.contains(_method)) {
         _method = list.isEmpty ? null : list.first;
@@ -689,6 +705,8 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
     switch (_step) {
       case _Step.identity:
         await _saveIdentity();
+      case _Step.country:
+        _applyCountry(_country);
       case _Step.payout:
         await _savePayout();
       case _Step.more:
@@ -749,6 +767,9 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
       case PayoutMethod.iban:
         p['iban'] = normalizeIban(a);
         if (b.isNotEmpty) p['bic'] = b.toUpperCase();
+      case PayoutMethod.swift:
+        p['accountNumber'] = a.replaceAll(RegExp(r'\s'), '').toUpperCase();
+        p['bic'] = b.toUpperCase();
       case PayoutMethod.paypal:
       case PayoutMethod.wise:
         p['email'] = a.toLowerCase();
@@ -1000,6 +1021,7 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
         PayoutMethod.bankIn => '9–18 digits',
         PayoutMethod.gbBank => '8 digits',
         PayoutMethod.iban => 'Country letters, then numbers',
+        PayoutMethod.swift => 'Account number or IBAN',
         PayoutMethod.paypal || PayoutMethod.wise => 'you@email.com',
         _ => 'Account number',
       };
@@ -1009,6 +1031,7 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
         PayoutMethod.usAch => ('Routing number', '9 digits'),
         PayoutMethod.gbBank => ('Sort code', '12-34-56'),
         PayoutMethod.iban => ('BIC / SWIFT', 'Optional'),
+        PayoutMethod.swift => ('SWIFT / BIC', 'BOTKJPJT'),
         _ => null,
       };
 
@@ -1016,6 +1039,7 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
         PayoutMethod.upi => 'UPI ID',
         PayoutMethod.paypal => 'PayPal',
         PayoutMethod.wise => 'Wise',
+        PayoutMethod.swift => 'Bank transfer',
         _ => 'Bank account',
       };
 
@@ -1074,11 +1098,11 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
         controller: _account,
         hint: _accountHint,
         error: _accountErr,
-        keyboard: _upi || _email || _method == PayoutMethod.iban ? TextInputType.emailAddress : TextInputType.number,
-        caps: _method == PayoutMethod.iban ? TextCapitalization.characters : TextCapitalization.none,
+        keyboard: _upi || _email || _method == PayoutMethod.iban ? TextInputType.emailAddress : (_method == PayoutMethod.swift ? TextInputType.text : TextInputType.number),
+        caps: _method == PayoutMethod.iban || _method == PayoutMethod.swift ? TextCapitalization.characters : TextCapitalization.none,
         formatters: _upi || _email
             ? [FilteringTextInputFormatter.deny(RegExp(r'\s')), LengthLimitingTextInputFormatter(120)]
-            : (_method == PayoutMethod.iban ? [LengthLimitingTextInputFormatter(40)] : digitsOnly),
+            : (_method == PayoutMethod.iban || _method == PayoutMethod.swift ? [LengthLimitingTextInputFormatter(40)] : digitsOnly),
       ),
       if (_needsConfirm)
         _field(
@@ -1163,6 +1187,7 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
   }
 
   (String, String, IconData) get _copy => switch (_step) {
+        _Step.country => ('Where do you live?', 'Pick your country.', Icons.public_rounded),
         _Step.identity => (
             !n.askName && n.askPhone ? 'Where can we reach you?' : 'Set up NowssB Earn',
             !n.askName && n.askPhone
@@ -1186,6 +1211,15 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_step == _Step.country) {
+      final at = _steps.indexOf(_Step.identity);
+      return EarnCountryStep(
+        selected: _country,
+        onContinue: _applyCountry,
+        onSkip: _skip,
+        onBack: _index > 0 && at >= 0 ? _back : null,
+      );
+    }
     final (title, body, icon) = _copy;
     final last = _step == _Step.more || (_step == _Step.payout && !_askPan && !_askCode);
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -1242,6 +1276,7 @@ class _EarnRegisterPageState extends State<EarnRegisterPage> {
                                 ],
                                 ...switch (_step) {
                                   _Step.identity => _identityFields(tight),
+                                  _Step.country => const <Widget>[],
                                   _Step.payout => _payoutFields(tight),
                                   _Step.more => _moreFields(),
                                 },

@@ -74,6 +74,13 @@ void _noOverflow(WidgetTester t) {
   expect(e, isNull, reason: '$e');
 }
 
+/// The payout country step (reel DXzxKD9qUVt) comes before the payout details.
+Future<void> _passCountry(WidgetTester t) async {
+  if (find.byKey(const Key('earn-country-page')).evaluate().isEmpty) return;
+  await t.tap(find.byKey(const ValueKey('earn-register-next')));
+  await _settle(t);
+}
+
 Future<void> _tapNext(WidgetTester t) async {
   await t.runAsync(() async {
     await t.tap(find.byKey(const ValueKey('earn-register-next')));
@@ -172,6 +179,8 @@ void main() {
     await _tapNext(t);
     expect(saved.single['displayName'], 'Ana Ray');
     expect(saved.single['phone'], '+19876543210');
+    expect(find.byKey(const Key('earn-country-page')), findsOneWidget, reason: 'country step follows');
+    await _passCountry(t);
     expect(find.byKey(const Key('earn-register-account')), findsOneWidget, reason: 'payout step follows');
     expect(find.byKey(const Key('earn-register-card')), findsNothing);
   });
@@ -179,6 +188,8 @@ void main() {
   testWidgets('name + phone saved but no payout account: still asks where to send the money', (t) async {
     docs['u1'] = {'displayName': 'Ribon Patil', 'phone': '+919876543210', 'country': 'IN'};
     await _mount(t, const EarningsScreen());
+    expect(find.byKey(const Key('earn-country-page')), findsOneWidget);
+    await _passCountry(t);
     expect(find.byKey(const Key('earn-register-page')), findsOneWidget);
     expect(find.byKey(const Key('earn-register-name')), findsNothing);
     expect(find.byKey(const Key('earn-register-phone')), findsNothing);
@@ -261,6 +272,7 @@ void main() {
   testWidgets('full flow: payout, PAN and optional friend code; finishes and hides the card', (t) async {
     docs['u1'] = {'displayName': 'Ribon Patil', 'phone': '+919876543210', 'country': 'IN'};
     await _mount(t, const EarningsScreen());
+    await _passCountry(t);
     expect(find.byKey(const Key('earn-register-account')), findsOneWidget);
     expect(find.text('Ribon Patil'), findsOneWidget, reason: 'legal name prefilled');
     await _shot(t, 'earn_register_payout_390');
@@ -288,6 +300,7 @@ void main() {
     payoutAccount = {'country': 'IN', 'kyc': false, 'methods': ['upi', 'bank_in']};
     docs['u1'] = {'displayName': 'Ribon Patil', 'phone': '+919876543210', 'country': 'IN'};
     await _mount(t, const EarningsScreen());
+    await _passCountry(t);
     await t.tap(find.byKey(const Key('earn-register-method-bank_in')));
     await _settle(t, 3);
     expect(find.byKey(const Key('earn-register-account2')), findsOneWidget);
@@ -334,6 +347,9 @@ void main() {
         h: h,
         scale: s,
       );
+      _noOverflow(t);
+      expect(find.byKey(const Key('earn-country-page')), findsOneWidget);
+      await _passCountry(t);
       _noOverflow(t);
       expect(find.byKey(const Key('earn-register-country')), findsOneWidget);
       expect(find.byKey(const Key('earn-register-holder')), findsOneWidget);

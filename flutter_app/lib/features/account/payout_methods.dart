@@ -11,7 +11,8 @@ enum PayoutMethod {
   gbBank('gb_bank', 'Bank account', 'Sort code + account number'),
   iban('iban', 'Bank account', 'IBAN (SEPA and IBAN countries)'),
   paypal('paypal', 'PayPal', 'Paid to your PayPal email'),
-  wise('wise', 'Wise', 'Paid to your Wise email');
+  wise('wise', 'Wise', 'Paid to your Wise email'),
+  swift('swift', 'Bank transfer', 'Account number + SWIFT / BIC');
 
   const PayoutMethod(this.id, this.label, this.sub);
   final String id;
@@ -38,24 +39,29 @@ const kIbanLengths = <String, int>{
   'TL': 23, 'TN': 24, 'TR': 26, 'UA': 29, 'VA': 22, 'VG': 24, 'XK': 20,
 };
 
-/// Methods that make sense for [country], best first.
+/// Methods that make sense for [country], best first. NowssB Earn is global
+/// (Ribon, Dec 28): every country can be paid by PayPal, Wise or a bank
+/// transfer; India also has UPI.
 List<PayoutMethod> methodsForCountry(String country) {
   final c = country.toUpperCase();
-  if (c == 'IN') return const [PayoutMethod.upi, PayoutMethod.bankIn];
-  if (c == 'US') return const [PayoutMethod.usAch, PayoutMethod.paypal, PayoutMethod.wise];
-  if (c == 'GB') return const [PayoutMethod.gbBank, PayoutMethod.paypal, PayoutMethod.wise];
+  if (c == 'IN') return const [PayoutMethod.upi, PayoutMethod.bankIn, PayoutMethod.paypal, PayoutMethod.wise];
+  if (c == 'US') return const [PayoutMethod.paypal, PayoutMethod.wise, PayoutMethod.usAch];
+  if (c == 'GB') return const [PayoutMethod.paypal, PayoutMethod.wise, PayoutMethod.gbBank];
   if (kIbanLengths.containsKey(c)) return const [PayoutMethod.iban, PayoutMethod.paypal, PayoutMethod.wise];
-  return const [PayoutMethod.paypal, PayoutMethod.wise];
+  return const [PayoutMethod.paypal, PayoutMethod.wise, PayoutMethod.swift];
 }
 
-/// What the live server accepts. Older servers (no `methods` in the
-/// payout account) take UPI for India and a Wise / PayPal email elsewhere.
+/// What the live server accepts. The server now stores every rail the app
+/// offers (UPI and bank in India, local bank / IBAN / SWIFT elsewhere, and
+/// PayPal / Wise everywhere), so the country's full list is offered. A
+/// server list that only names UPI is the old India-only default and is
+/// not allowed to hide the global methods.
 List<PayoutMethod> availableMethods(String country, List<String>? serverMethods) {
   final all = methodsForCountry(country);
-  if (serverMethods == null) {
-    return country.toUpperCase() == 'IN' ? const [PayoutMethod.upi] : all.where((m) => m == PayoutMethod.paypal || m == PayoutMethod.wise).toList();
-  }
-  return all.where((m) => serverMethods.contains(m.id)).toList();
+  if (serverMethods == null || serverMethods.every((m) => m == 'upi')) return all;
+  final kept = all.where((m) => serverMethods.contains(m.id)).toList();
+  // Never drop PayPal / Wise / bank just because an older list left them out.
+  return kept.length >= all.length ? kept : all;
 }
 
 String _digits(String v) => v.replaceAll(RegExp(r'[^0-9]'), '');
@@ -138,6 +144,18 @@ String? checkBic(String v) {
   final t = v.trim().toUpperCase();
   if (t.isEmpty) return null;
   if (!RegExp(r'^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$').hasMatch(t)) return 'BIC / SWIFT is 8 or 11 characters.';
+  return null;
+}
+
+String? checkSwiftAccount(String v) {
+  final t = v.replaceAll(' ', '');
+  if (!RegExp(r'^[A-Za-z0-9]{5,34}$').hasMatch(t)) return 'Account numbers or IBANs are 5–34 letters and digits.';
+  return null;
+}
+
+String? checkSwift(String v) {
+  final t = v.trim().toUpperCase();
+  if (!RegExp(r'^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$').hasMatch(t)) return 'SWIFT / BIC is 8 or 11 characters.';
   return null;
 }
 

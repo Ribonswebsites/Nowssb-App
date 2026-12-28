@@ -22,6 +22,8 @@ const _families = {
   // The player's own text (player_aura.dart). Stand-in file: tests only need
   // the face to exist, not to look like Outfit.
   'Outfit': 'DMSans.ttf',
+  'SpaceMono': 'SpaceMono-Regular.ttf',
+  'SpaceMonoBold': 'SpaceMono-Bold.ttf',
 };
 
 Future<String> setUpOfflineGoogleFonts() async {
@@ -53,10 +55,11 @@ Future<String> setUpOfflineGoogleFonts() async {
       final fam = RegExp(r"fontFamily: '([A-Za-z0-9]+)'").firstMatch(block)?[1];
       final local = _families[fam];
       if (fam == null || local == null) continue;
-      final bytes = File('test/fonts/$local').readAsBytesSync();
       for (final m in variant.allMatches(block)) {
         final w = m[1]!;
         final italic = m[2] == 'italic';
+        final bold = _families['${fam}Bold'];
+        final bytes = File('test/fonts/${fam == 'SpaceMono' && bold != null && int.parse(w) >= 700 ? bold : local}').readAsBytesSync();
         // GoogleFontsVariant.toString: '' for 400, then 'regular'/'italic'.
         final v = w == '400' ? (italic ? 'italic' : 'regular') : '$w${italic ? 'italic' : ''}';
         File('${dir.path}/${fam}_${v}_${m[3]}.ttf').writeAsBytesSync(bytes);
