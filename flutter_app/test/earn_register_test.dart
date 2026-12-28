@@ -77,7 +77,7 @@ void _noOverflow(WidgetTester t) {
 /// The payout country step (reel DXzxKD9qUVt) comes before the payout details.
 Future<void> _passCountry(WidgetTester t) async {
   if (find.byKey(const Key('earn-country-page')).evaluate().isEmpty) return;
-  await t.tap(find.byKey(const ValueKey('earn-register-next')));
+  await t.tap(find.byKey(const Key('country-done')));
   await _settle(t);
 }
 

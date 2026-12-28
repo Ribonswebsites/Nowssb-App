@@ -1,5 +1,5 @@
-// NowssB Earn setup: global payout country step styled like Instagram reel
-// DXzxKD9qUVt, and global payout methods (Ribon, Dec 28). Shots:
+// NowssB Earn setup: the payout country step is the Dec 23 "Select country"
+// light slider sheet (8849b533), and global payout methods (Ribon, Dec 28). Shots:
 // --dart-define=ECG_SHOTS=<dir>.
 import 'dart:io';
 
@@ -80,13 +80,12 @@ Future<void> _tapKey(WidgetTester t, Key k) async {
 }
 
 Future<void> _searchAndPick(WidgetTester t, String query, String code) async {
-  await t.tap(find.byKey(const Key('earn-country-search-toggle')));
+  await t.tap(find.byKey(const Key('country-search-toggle')));
   await _settle(t, 4);
-  await t.enterText(find.byKey(const Key('earn-country-search')), query);
+  await t.enterText(find.descendant(of: find.byKey(const Key('country-search')), matching: find.byType(TextField)), query);
   await _settle(t, 6);
-  await t.tap(find.byKey(Key('earn-country-$code')));
-  await _settle(t, 6);
-  await _tapKey(t, const ValueKey('earn-register-next'));
+  await t.tap(find.byKey(Key('country-$code')));
+  await _settle(t, 8);
 }
 
 const _saved = ProfileDetails(name: 'Ribon Patil', phoneNational: '9876543210', country: 'IN');
@@ -139,17 +138,22 @@ void main() {
   testWidgets('country step renders at 390x844', (t) async {
     await _mount(t, const EarnRegisterPage(needs: EarnRegisterNeeds(uid: 'u1', details: _saved, localName: '')));
     expect(find.byKey(const Key('earn-country-page')), findsOneWidget);
-    expect(find.byKey(const Key('earn-country-bar')), findsOneWidget);
+    expect(find.byKey(const Key('country-sheet')), findsOneWidget);
+    expect(find.text('Select country'), findsOneWidget);
+    expect(find.byKey(const Key('country-wheel')), findsOneWidget);
+    expect(find.byKey(const Key('country-currency-pill')), findsOneWidget);
+    expect(find.byKey(const Key('country-done')), findsOneWidget);
+    expect(find.byKey(const Key('earn-country-bar')), findsNothing, reason: 'the dotted-paper picker is gone');
     _noOverflow(t);
-    await _shot(t, 'country_picker_390');
+    await _shot(t, 'country_chooser_390');
   });
 
   testWidgets('country step renders at 360x800 with 1.3x text', (t) async {
     await _mount(t, const EarnRegisterPage(needs: EarnRegisterNeeds(uid: 'u1', details: _saved, localName: '')), w: 360, h: 800, scale: 1.3);
     expect(find.byKey(const Key('earn-country-page')), findsOneWidget);
     _noOverflow(t);
-    await _shot(t, 'country_picker_360_1.3x');
-    await t.tap(find.byKey(const Key('earn-country-search-toggle')));
+    await _shot(t, 'country_chooser_360_1.3x');
+    await t.tap(find.byKey(const Key('country-search-toggle')));
     await _settle(t, 4);
     _noOverflow(t);
     await _shot(t, 'country_picker_360_1.3x_search');
@@ -203,7 +207,7 @@ void main() {
 
   testWidgets('India shows UPI with bank, PayPal and Wise, then the PAN step', (t) async {
     await _mount(t, const EarnRegisterPage(needs: EarnRegisterNeeds(uid: 'u1', details: _saved, localName: '')));
-    await _tapKey(t, const ValueKey('earn-register-next'));
+    await _tapKey(t, const Key('country-done'));
     expect(find.byKey(const Key('earn-register-method-upi')), findsOneWidget);
     expect(find.byKey(const Key('earn-register-method-bank_in')), findsOneWidget);
     expect(find.byKey(const Key('earn-register-method-paypal')), findsOneWidget);
@@ -216,6 +220,16 @@ void main() {
     expect(save.first.$2['country'], 'IN');
     expect(save.first.$2['method'], 'upi');
     expect(find.byKey(const Key('earn-register-pan')), findsOneWidget);
+  });
+
+  testWidgets('closing the sheet on the first step leaves registration (skip)', (t) async {
+    await _mount(t, const EarningsScreen());
+    expect(find.byKey(const Key('country-sheet')), findsOneWidget);
+    await t.tap(find.byKey(const Key('country-back')));
+    await _settle(t);
+    expect(find.byKey(const Key('country-sheet')), findsNothing);
+    expect(find.byKey(const Key('earn-country-page')), findsNothing);
+    _noOverflow(t);
   });
 
   testWidgets('first NowssB Earn open starts on the global country step', (t) async {
