@@ -14,6 +14,7 @@ import 'package:nowssb/screens/splash.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:nowssb/shell/tablet_frame.dart';
 import 'package:nowssb/widgets/mini_player_pill.dart';
+import 'package:nowssb/widgets/nowssb_logo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
@@ -156,7 +157,8 @@ void main() {
       expect(find.byKey(const ValueKey('tablet-daav-home')), findsOneWidget);
       expect(find.byKey(const ValueKey('tablet-icon-rail')), findsOneWidget);
       expect(find.byKey(const ValueKey('tablet-top-nav')), findsOneWidget);
-      expect(find.text('NowssB'), findsWidgets);
+      expect(find.byType(NowssBLogo), findsWidgets);
+      expect(find.byKey(const ValueKey('tablet-side-explore')), findsOneWidget);
       expect(find.byType(MiniPlayerPill), findsOneWidget);
       final mini = t.getRect(find.byKey(const ValueKey('mini-player-stack')));
       expect(mini.width, lessThanOrEqualTo(62));
@@ -187,6 +189,9 @@ void main() {
       expect(find.byKey(const ValueKey('tablet-daav-store')), findsOneWidget);
       expect(find.text('Buy'), findsWidgets);
       expect(t.takeException(), isNull);
+      if (size.width == 1280) {
+        await _capture(t, 'tablet_store_1280.png');
+      }
 
       await t.tap(find.byKey(const ValueKey('tablet-side-profile')));
       await _settle(t, 8);

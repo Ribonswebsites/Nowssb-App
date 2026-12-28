@@ -1,33 +1,166 @@
-/// Tablet pages laid out from Instagram DaAvTqiDEq5 (slide 7 is the full
-/// landscape dashboard): light dotted canvas, large thin greeting, dotted
-/// figures, two soft gradient feature cards, a right-hand stack of pale
-/// cards, and a bottom row of small white cards.
+/// Tablet pages laid out in the Instagram DaAvTqiDEq5 multi-column template
+/// (left sidebar + wide multi-column workspace), filled with the real
+/// NowssB styling: white Liquid Glass cards, the real moving NowssB orbs
+/// (Store copper, Request purple, Earn teal-green), the real Start your
+/// meditation card, the real Your streak hero card, and the Meaning Store
+/// scalloped liquid-glass orbs for every word. Never the NowssB Store bag
+/// image on a word card.
 ///
 /// Content is NowssB practice data only: words, routines, streak, library,
 /// store and profile. No health or benefit claims.
 library;
+
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/app_haptics.dart';
 import '../data/content.dart';
+import '../data/day_part.dart';
 import '../data/models.dart';
 import '../data/playback_session.dart';
 import '../data/practice_progress.dart';
+import '../features/earn/earnings_screen.dart';
 import '../screens/app_settings.dart';
 import '../screens/my_routine.dart';
 import '../screens/practice_player.dart';
+import '../screens/store/request_words.dart';
+import '../screens/ultra/ultra_streak.dart'
+    show UltraStreakPage, kStreakHeroAsset, streakPhaseLabel;
 import '../screens/weather/weather_screen.dart';
 import '../screens/word_detail.dart';
+import '../widgets/home_nowssb_earn_section.dart';
+import '../widgets/liquid_glass_orb.dart';
+import '../widgets/unique_orb.dart';
 import '../widgets/user_avatar.dart';
 import 'nav_shell.dart';
 import 'tablet_dashboard.dart' show DotMatrixText;
 
-const _ink = Color(0xFF1C1D21);
-const _muted = Color(0xFF8B8E96);
-const _card = Color(0xF2F7F8F9);
-const _lime = Color(0xFFD6F25C);
+const _ink = Color(0xFF17171C);
+const _muted = Color(0xFF6A6A74);
+const _months = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/// White Liquid Glass surface used by the real NowssB home cards:
+/// blur 22, white 0.82 to 0.58, radius 28, white hairline, soft shadow.
+class _Glass extends StatelessWidget {
+  const _Glass({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = 28,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsets padding;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(radius);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              child: Container(
+                padding: padding,
+                decoration: BoxDecoration(
+                  borderRadius: r,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.82),
+                      Colors.white.withValues(alpha: 0.58),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.95),
+                    width: 1.2,
+                  ),
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A round moving NowssB orb.
+class _Orb extends StatelessWidget {
+  const _Orb(this.variant, this.size, {this.glow});
+  final OrbVariant variant;
+  final double size;
+  final Color? glow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: (glow ?? Colors.black).withValues(alpha: glow == null ? 0.10 : 0.30),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipOval(child: UniqueOrb(variant: variant)),
+    );
+  }
+}
+
+/// One word's picture: its Meaning Store scalloped liquid-glass orb on the
+/// orb-matched pale card colour. The look follows [index] so neighbours
+/// never match.
+class _WordOrb extends StatelessWidget {
+  const _WordOrb({required this.index, required this.size});
+  final int index;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = liquidGlassOrbAt(index);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [look.card.withValues(alpha: 0.55), look.cardDeep.withValues(alpha: 0.35)],
+        ),
+      ),
+      alignment: Alignment.center,
+      child: LiquidGlassOrb(look: look, size: size * 0.98),
+    );
+  }
+}
 
 class TabletDaavPages extends StatefulWidget {
   const TabletDaavPages({super.key, required this.tab});
@@ -100,34 +233,132 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
       4 => _profile(),
       _ => _home(),
     };
-    return Material(
-      color: Colors.transparent,
-      child: body,
-    );
+    return Material(color: Colors.transparent, child: body);
   }
+
+  Widget _routinePair({required bool column}) {
+    final a = _RoutineGlassCard(
+      title: 'My routine',
+      subtitle: 'Morning, afternoon, evening, night',
+      variant: OrbVariant.roseRing,
+      action: Icons.add_rounded,
+      onTap: () => _push(const MyRoutineScreen()),
+    );
+    final b = _RoutineGlassCard(
+      title: 'Weather routine',
+      subtitle: 'Routine and words for today',
+      variant: OrbVariant.sapphireCyan,
+      action: Icons.chevron_right_rounded,
+      onTap: () => _push(const WeatherScreen()),
+    );
+    if (column) {
+      return Column(children: [
+        Expanded(child: a),
+        const SizedBox(height: 12),
+        Expanded(child: b),
+      ]);
+    }
+    return Row(children: [
+      Expanded(child: a),
+      const SizedBox(width: 14),
+      Expanded(child: b),
+    ]);
+  }
+
+  // Home
 
   Widget _home() {
     final words = _words;
     final progress = PracticeProgress.instance;
-    final streak = progress.streak;
-    final sessions = progress.totalSessions;
-    final minutes = progress.totalMinutes;
-    final featured = words.take(6).toList();
-    final current = PlaybackSession.instance.word ?? (words.isEmpty ? null : words.first);
+    final part = dayPartFor(DayClock.now());
+    final today = _slot(part.slot);
 
     return LayoutBuilder(builder: (context, c) {
-      final wide = c.maxWidth >= 780;
+      final wide = c.maxWidth >= 860;
+      final mid = c.maxWidth >= 640;
+      final cols = c.maxWidth >= 980 ? 6 : c.maxWidth >= 760 ? 5 : c.maxWidth >= 520 ? 4 : 3;
+
+      final start = _StartCard(
+        when: part.label,
+        onTap: () => _play(today.take(8).toList(), part.ritualTitle),
+      );
+      final streak = _StreakCard(
+        streak: progress.streak,
+        onTap: () => _push(const UltraStreakPage()),
+      );
+
+      Widget features;
+      if (wide) {
+        features = SizedBox(
+          height: 256,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 5, child: start),
+              const SizedBox(width: 14),
+              Expanded(flex: 5, child: streak),
+              const SizedBox(width: 14),
+              Expanded(flex: 4, child: _routinePair(column: true)),
+            ],
+          ),
+        );
+      } else if (mid) {
+        features = Column(children: [
+          SizedBox(
+            height: 240,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: start),
+                const SizedBox(width: 14),
+                Expanded(child: streak),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(height: 120, child: _routinePair(column: false)),
+        ]);
+      } else {
+        features = Column(children: [
+          SizedBox(height: 230, child: start),
+          const SizedBox(height: 14),
+          SizedBox(height: 240, child: streak),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 104,
+            child: _RoutineGlassCard(
+              title: 'My routine',
+              subtitle: 'Morning, afternoon, evening, night',
+              variant: OrbVariant.roseRing,
+              action: Icons.add_rounded,
+              onTap: () => _push(const MyRoutineScreen()),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 104,
+            child: _RoutineGlassCard(
+              title: 'Weather routine',
+              subtitle: 'Routine and words for today',
+              variant: OrbVariant.sapphireCyan,
+              action: Icons.chevron_right_rounded,
+              onTap: () => _push(const WeatherScreen()),
+            ),
+          ),
+        ]);
+      }
+
       return SingleChildScrollView(
         key: const ValueKey('tablet-daav-home'),
-        padding: const EdgeInsets.fromLTRB(22, 8, 22, 96),
+        padding: const EdgeInsets.fromLTRB(22, 4, 22, 110),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const UserAvatar(size: 42, openProfile: true),
-                const SizedBox(width: 12),
+                const UserAvatar(size: 52, openProfile: true),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,233 +366,152 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
                       Text('Hello, $_name',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontFamily: 'DM Sans', 
-                              color: _muted, fontSize: 14, fontWeight: FontWeight.w500)),
+                          style: const TextStyle(fontFamily: 'DM Sans',
+                              color: _muted, fontSize: 15, fontWeight: FontWeight.w500)),
                       const SizedBox(height: 2),
-                      Text(_name == 'Practitioner' ? 'Your practice' : _name,
+                      const Text('Welcome back',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontFamily: 'DM Sans', 
+                          style: TextStyle(fontFamily: 'DM Sans',
                               color: _ink,
-                              fontSize: 40,
+                              fontSize: 32,
                               height: 1.05,
-                              fontWeight: FontWeight.w300,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: -0.8)),
                     ],
                   ),
+                ),
+                const SizedBox(width: 12),
+                _QuickOrb(
+                  label: 'Store',
+                  variant: OrbSlots.homeStore,
+                  onTap: () => NavScope.goTo(context, 3),
+                ),
+                const SizedBox(width: 14),
+                _QuickOrb(
+                  label: 'Request',
+                  variant: OrbSlots.homeRequest,
+                  onTap: () => _push(const RequestWordsScreen()),
+                ),
+                const SizedBox(width: 14),
+                _QuickOrb(
+                  label: 'Earn',
+                  variant: OrbSlots.homeEarn,
+                  onTap: () => _push(const EarningsScreen()),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             _StatRow(items: [
-              _StatItem('$streak', 'Day streak', lime: true),
+              _StatItem('${progress.streak}', 'Day streak'),
               _StatItem('${words.length}', 'Words'),
-              _StatItem('$sessions', 'Sessions'),
-              _StatItem('$minutes', 'Minutes'),
+              _StatItem('${progress.totalSessions}', 'Sessions'),
+              _StatItem('${progress.totalMinutes}', 'Minutes'),
             ]),
-            const SizedBox(height: 14),
-            _DaypartStrip(
-              onSlot: (slot, label) => _play(_slot(slot), label),
-            ),
-            const SizedBox(height: 16),
-            if (wide)
-              SizedBox(
-                height: 248,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      flex: 5,
-                      child: _GradientFeature(
-                        key: const ValueKey('tablet-daav-streak-card'),
-                        eyebrow: 'Your streak',
-                        value: '$streak',
-                        caption: streak == 1 ? '1 day' : '$streak days',
-                        colors: const [Color(0xFFF3C98A), Color(0xFF7ED08A), Color(0xFF2F9E62)],
-                        onTap: () => NavScope.goTo(context, 1),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 5,
-                      child: _GradientFeature(
-                        key: const ValueKey('tablet-daav-session-card'),
-                        eyebrow: current?.word ?? 'Today',
-                        value: '${_slot('morning').length}',
-                        caption: 'Words for this practice',
-                        colors: const [Color(0xFFD5DCE6), Color(0xFFF0C27A), Color(0xFFE07A45)],
-                        onTap: () => _play(
-                          current == null ? words.take(8).toList() : [current, ...words.take(6)],
-                          current?.word ?? 'Practice',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 4,
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: _PaleActionCard(
-                              title: 'My routine',
-                              subtitle: 'Morning, afternoon, evening, night',
-                              action: Icons.add_rounded,
-                              onTap: () => _push(const MyRoutineScreen()),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Expanded(
-                            child: _PaleActionCard(
-                              title: 'Weather routine',
-                              subtitle: 'Routine and words for today',
-                              action: Icons.chevron_right_rounded,
-                              tint: const Color(0xFFFFD6E4),
-                              onTap: () => _push(const WeatherScreen()),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else ...[
-              SizedBox(
-                height: 210,
-                child: Row(children: [
-                  Expanded(
-                    child: _GradientFeature(
-                      key: const ValueKey('tablet-daav-streak-card'),
-                      eyebrow: 'Your streak',
-                      value: '$streak',
-                      caption: streak == 1 ? '1 day' : '$streak days',
-                      colors: const [Color(0xFFF3C98A), Color(0xFF7ED08A), Color(0xFF2F9E62)],
-                      onTap: () => NavScope.goTo(context, 1),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _GradientFeature(
-                      key: const ValueKey('tablet-daav-session-card'),
-                      eyebrow: current?.word ?? 'Today',
-                      value: '${_slot('morning').length}',
-                      caption: 'Words for this practice',
-                      colors: const [Color(0xFFD5DCE6), Color(0xFFF0C27A), Color(0xFFE07A45)],
-                      onTap: () => _play(words.take(8).toList(), 'Practice'),
-                    ),
-                  ),
-                ]),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 120,
-                child: Row(children: [
-                  Expanded(
-                    child: _PaleActionCard(
-                      title: 'My routine',
-                      subtitle: 'Set your practice times',
-                      action: Icons.add_rounded,
-                      onTap: () => _push(const MyRoutineScreen()),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _PaleActionCard(
-                      title: 'Weather routine',
-                      subtitle: 'Routine and words for today',
-                      action: Icons.chevron_right_rounded,
-                      tint: const Color(0xFFFFD6E4),
-                      onTap: () => _push(const WeatherScreen()),
-                    ),
-                  ),
-                ]),
-              ),
-            ],
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
+            features,
+            const SizedBox(height: 24),
             _SectionHead(
               title: 'Your words',
               subtitle: 'From your NowssB library',
               onSeeAll: () => NavScope.goTo(context, 2),
             ),
-            const SizedBox(height: 10),
-            _WordCardRow(words: featured, onOpen: _openWord),
+            const SizedBox(height: 12),
+            _WordGrid(
+              words: words.take(cols * 2).toList(),
+              cols: cols,
+              onOpen: _openWord,
+            ),
+            const SizedBox(height: 26),
+            const HomeNowssbEarnSection(),
           ],
         ),
       );
     });
   }
 
+  // Practice
+
   Widget _practice() {
     const slots = [
-      ('morning', 'Morning', 'Morning Ritual'),
-      ('afternoon', 'Afternoon', 'Afternoon Ritual'),
-      ('evening', 'Evening', 'Evening Ritual'),
-      ('night', 'Night', 'Night Ritual'),
+      ('morning', 'Morning', 'Morning Ritual', OrbSlots.morning),
+      ('afternoon', 'Afternoon', 'Afternoon Ritual', OrbVariant.bronzeJade),
+      ('evening', 'Evening', 'Evening Ritual', OrbVariant.periwinkleViolet),
+      ('night', 'Night', 'Night Ritual', OrbVariant.indigoAurora),
     ];
     return LayoutBuilder(builder: (context, c) {
       final cols = c.maxWidth >= 860 ? 4 : 2;
+      final wcols = c.maxWidth >= 980 ? 6 : c.maxWidth >= 760 ? 5 : c.maxWidth >= 520 ? 4 : 3;
+      final part = dayPartFor(DayClock.now());
       return SingleChildScrollView(
         key: const ValueKey('tablet-daav-practice'),
-        padding: const EdgeInsets.fromLTRB(22, 8, 22, 96),
+        padding: const EdgeInsets.fromLTRB(22, 4, 22, 110),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              const UserAvatar(size: 42),
+              const UserAvatar(size: 46, openProfile: true),
               const SizedBox(width: 12),
               Expanded(
                 child: Text('Hello, $_name',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 14)),
+                    style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 15)),
               ),
             ]),
             const SizedBox(height: 6),
             const Text('Your Practice Plan',
-                style: TextStyle(fontFamily: 'DM Sans', 
+                style: TextStyle(fontFamily: 'DM Sans',
                     color: _ink,
-                    fontSize: 40,
+                    fontSize: 34,
                     height: 1.05,
-                    fontWeight: FontWeight.w300,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.8)),
+            const SizedBox(height: 16),
+            _StartCard(
+              when: part.label,
+              horizontal: true,
+              onTap: () => _play(_slot(part.slot).take(8).toList(), 'Practice'),
+            ),
             const SizedBox(height: 16),
             GridView.count(
               crossAxisCount: cols,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: cols == 4 ? 1.15 : 1.7,
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 14,
+              childAspectRatio: cols == 4 ? 1.05 : 1.6,
               children: [
                 for (final s in slots)
                   _SlotCard(
                     label: s.$2,
                     count: _slot(s.$1).length,
-                    words: _slot(s.$1),
+                    variant: s.$4,
                     onTap: () => _play(_slot(s.$1), s.$3),
                   ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 22),
             _SectionHead(
               title: 'Rituals',
               subtitle: 'Start a session from the words for that time',
               onSeeAll: () => _push(const MyRoutineScreen()),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             LayoutBuilder(builder: (context, box) {
               final two = box.maxWidth >= 720;
               final cards = [
-                for (final s in slots)
+                for (var i = 0; i < slots.length; i++)
                   _RitualCard(
-                    title: s.$3,
-                    words: _slot(s.$1).length,
-                    onTap: () => _play(_slot(s.$1), s.$3),
+                    title: slots[i].$3,
+                    words: _slot(slots[i].$1).length,
+                    variant: slots[i].$4,
+                    onTap: () => _play(_slot(slots[i].$1), slots[i].$3),
                   ),
               ];
               if (!two) {
                 return Column(children: [
-                  for (final card in cards) ...[card, const SizedBox(height: 10)],
+                  for (final card in cards) ...[card, const SizedBox(height: 12)],
                 ]);
               }
               return Column(children: [
@@ -371,46 +521,48 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: cards[i]),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 14),
                       Expanded(child: i + 1 < cards.length ? cards[i + 1] : const SizedBox()),
                     ],
                   ),
                 ],
               ]);
             }),
-            const SizedBox(height: 18),
+            const SizedBox(height: 22),
             _SectionHead(
               title: 'Your words',
               subtitle: 'Open a word to practise it',
               onSeeAll: () => NavScope.goTo(context, 2),
             ),
-            const SizedBox(height: 10),
-            _WordCardRow(words: _words.take(6).toList(), onOpen: _openWord),
+            const SizedBox(height: 12),
+            _WordGrid(words: _words.take(wcols * 2).toList(), cols: wcols, onOpen: _openWord),
           ],
         ),
       );
     });
   }
 
+  // Library
+
   Widget _library() {
     final words = _words;
     return LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth >= 980 ? 4 : c.maxWidth >= 680 ? 3 : 2;
+      final cols = c.maxWidth >= 980 ? 5 : c.maxWidth >= 760 ? 4 : c.maxWidth >= 520 ? 3 : 2;
       return CustomScrollView(
         key: const ValueKey('tablet-daav-library'),
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 8),
+            padding: const EdgeInsets.fromLTRB(22, 4, 22, 8),
             sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('Library',
-                      style: TextStyle(fontFamily: 'DM Sans', 
+                      style: TextStyle(fontFamily: 'DM Sans',
                           color: _ink,
-                          fontSize: 40,
+                          fontSize: 34,
                           height: 1.05,
-                          fontWeight: FontWeight.w300,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.8)),
                   const SizedBox(height: 6),
                   Text('${words.length} words in your library',
@@ -421,16 +573,20 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(22, 0, 22, 96),
+            padding: const EdgeInsets.fromLTRB(22, 0, 22, 110),
             sliver: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: cols,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.92,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                childAspectRatio: 0.86,
               ),
               delegate: SliverChildBuilderDelegate(
-                (context, i) => _WordTile(word: words[i], index: i, onTap: () => _openWord(words[i])),
+                (context, i) => _WordTile(
+                  word: words[i],
+                  index: i + (i ~/ cols),
+                  onTap: () => _openWord(words[i]),
+                ),
                 childCount: words.length,
               ),
             ),
@@ -440,47 +596,64 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
     });
   }
 
+  // Store
+
   Widget _store() {
     final words = _words;
     return LayoutBuilder(builder: (context, c) {
-      final cols = c.maxWidth >= 980 ? 4 : c.maxWidth >= 680 ? 3 : 2;
+      final cols = c.maxWidth >= 980 ? 5 : c.maxWidth >= 760 ? 4 : c.maxWidth >= 520 ? 3 : 2;
       return CustomScrollView(
         key: const ValueKey('tablet-daav-store'),
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 8),
+            padding: const EdgeInsets.fromLTRB(22, 4, 22, 8),
             sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Store',
-                      style: TextStyle(fontFamily: 'DM Sans', 
-                          color: _ink,
-                          fontSize: 40,
-                          height: 1.05,
-                          fontWeight: FontWeight.w300,
-                          letterSpacing: -0.8)),
-                  const SizedBox(height: 6),
-                  const Text('Words from the NowssB Store',
-                      style: TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 14)),
-                  const SizedBox(height: 14),
+                  Row(children: [
+                    const _Orb(OrbSlots.homeStore, 48),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Store',
+                              style: TextStyle(fontFamily: 'DM Sans',
+                                  color: _ink,
+                                  fontSize: 34,
+                                  height: 1.05,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.8)),
+                          const SizedBox(height: 4),
+                          Text('${words.length} words from the NowssB Store',
+                              style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 14)),
+                        ],
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(22, 0, 22, 96),
+            padding: const EdgeInsets.fromLTRB(22, 0, 22, 110),
             sliver: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: cols,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.78,
+                mainAxisSpacing: 14,
+                crossAxisSpacing: 14,
+                childAspectRatio: 0.74,
               ),
               delegate: SliverChildBuilderDelegate(
                 (context, i) {
                   final w = words[i];
-                  return _StoreTile(word: w, index: i, onTap: () => _openWord(w));
+                  return _StoreTile(
+                    word: w,
+                    index: i + (i ~/ cols),
+                    onTap: () => _openWord(w),
+                  );
                 },
                 childCount: words.length,
               ),
@@ -491,31 +664,33 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
     });
   }
 
+  // Profile
+
   Widget _profile() {
     final progress = PracticeProgress.instance;
     return SingleChildScrollView(
       key: const ValueKey('tablet-daav-profile'),
-      padding: const EdgeInsets.fromLTRB(22, 8, 22, 96),
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 110),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            const UserAvatar(size: 64, openProfile: true),
+            const UserAvatar(size: 76, openProfile: true),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Hello, $_name',
-                      style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 14)),
+                      style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 15)),
                   Text(_name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'DM Sans', 
+                      style: const TextStyle(fontFamily: 'DM Sans',
                           color: _ink,
-                          fontSize: 40,
+                          fontSize: 34,
                           height: 1.05,
-                          fontWeight: FontWeight.w300,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.8)),
                 ],
               ),
@@ -523,66 +698,104 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
           ]),
           const SizedBox(height: 16),
           _StatRow(items: [
-            _StatItem('${progress.streak}', 'Day streak', lime: true),
+            _StatItem('${progress.streak}', 'Day streak'),
             _StatItem('${_words.length}', 'Words'),
             _StatItem('${progress.totalSessions}', 'Sessions'),
             _StatItem('${progress.totalMinutes}', 'Minutes'),
           ]),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           LayoutBuilder(builder: (context, c) {
             final two = c.maxWidth >= 700;
             final tiles = [
-              _PaleActionCard(
+              _RoutineGlassCard(
                 title: 'My routine',
                 subtitle: 'Your practice times',
+                variant: OrbVariant.roseRing,
                 action: Icons.chevron_right_rounded,
                 onTap: () => _push(const MyRoutineScreen()),
               ),
-              _PaleActionCard(
-                title: 'Weather',
+              _RoutineGlassCard(
+                title: 'Weather routine',
                 subtitle: 'Routine and words for today',
+                variant: OrbVariant.sapphireCyan,
                 action: Icons.chevron_right_rounded,
-                tint: const Color(0xFFFFD6E4),
                 onTap: () => _push(const WeatherScreen()),
               ),
-              _PaleActionCard(
-                title: 'Library',
-                subtitle: 'Every word in your library',
+              _RoutineGlassCard(
+                title: 'NowssB Earn',
+                subtitle: 'Balance, coins and invites',
+                variant: OrbSlots.homeEarn,
                 action: Icons.chevron_right_rounded,
-                onTap: () => NavScope.goTo(context, 2),
+                onTap: () => _push(const EarningsScreen()),
               ),
-              _PaleActionCard(
+              _RoutineGlassCard(
                 title: 'Settings',
                 subtitle: 'Account and app settings',
+                variant: OrbVariant.champagnePearl,
                 action: Icons.chevron_right_rounded,
                 onTap: () => _push(const AppSettingsScreen()),
               ),
             ];
             if (!two) {
               return Column(children: [
-                for (final t in tiles) ...[SizedBox(height: 118, child: t), const SizedBox(height: 10)],
+                for (final t in tiles) ...[SizedBox(height: 104, child: t), const SizedBox(height: 12)],
               ]);
             }
             return Column(children: [
-              SizedBox(
-                height: 128,
-                child: Row(children: [
-                  Expanded(child: tiles[0]),
-                  const SizedBox(width: 12),
-                  Expanded(child: tiles[1]),
-                ]),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 128,
-                child: Row(children: [
-                  Expanded(child: tiles[2]),
-                  const SizedBox(width: 12),
-                  Expanded(child: tiles[3]),
-                ]),
-              ),
+              for (var r = 0; r < 2; r++) ...[
+                if (r > 0) const SizedBox(height: 14),
+                SizedBox(
+                  height: 112,
+                  child: Row(children: [
+                    Expanded(child: tiles[r * 2]),
+                    const SizedBox(width: 14),
+                    Expanded(child: tiles[r * 2 + 1]),
+                  ]),
+                ),
+              ],
             ]);
           }),
+          const SizedBox(height: 22),
+          SizedBox(
+            height: 256,
+            child: _StreakCard(
+              streak: progress.streak,
+              onTap: () => _push(const UltraStreakPage()),
+            ),
+          ),
+          const SizedBox(height: 24),
+          const HomeNowssbEarnSection(),
+        ],
+      ),
+    );
+  }
+}
+
+// pieces
+
+class _QuickOrb extends StatelessWidget {
+  const _QuickOrb({required this.label, required this.variant, required this.onTap});
+  final String label;
+  final OrbVariant variant;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: ValueKey('tablet-quick-${label.toLowerCase()}'),
+      onTap: () {
+        AppHaptics.selection();
+        onTap();
+      },
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Orb(variant, 58),
+          const SizedBox(height: 6),
+          Text(label,
+              style: const TextStyle(fontFamily: 'DM Sans',
+                  color: _ink, fontSize: 13, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -590,10 +803,9 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
 }
 
 class _StatItem {
-  const _StatItem(this.value, this.label, {this.lime = false});
+  const _StatItem(this.value, this.label);
   final String value;
   final String label;
-  final bool lime;
 }
 
 class _StatRow extends StatelessWidget {
@@ -603,35 +815,21 @@ class _StatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 14,
+      spacing: 22,
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (var i = 0; i < items.length; i++)
+        for (final it in items)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DotMatrixText(
-                items[i].value,
-                dotSize: 3.1,
-                spacing: 1.5,
-                color: const Color(0xFF2A2C31),
-              ),
+              DotMatrixText(it.value, dotSize: 3.1, spacing: 1.5, color: const Color(0xFF2A2C31)),
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: items[i].lime ? _lime : const Color(0x66FFFFFF),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  items[i].label,
+              Text(it.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'DM Sans', 
-                      color: _ink, fontSize: 11, fontWeight: FontWeight.w600),
-                ),
-              ),
+                  style: const TextStyle(fontFamily: 'DM Sans',
+                      color: _muted, fontSize: 13, fontWeight: FontWeight.w500)),
             ],
           ),
       ],
@@ -639,211 +837,292 @@ class _StatRow extends StatelessWidget {
   }
 }
 
-class _DaypartStrip extends StatelessWidget {
-  const _DaypartStrip({required this.onSlot});
-  final void Function(String slot, String label) onSlot;
+/// The real NowssB "Start your meditation" milky glass card.
+class _StartCard extends StatelessWidget {
+  const _StartCard({required this.when, required this.onTap, this.horizontal = false});
+  final String when;
+  final VoidCallback onTap;
+  final bool horizontal;
 
   @override
   Widget build(BuildContext context) {
-    const slots = [
-      ('morning', 'Morning'),
-      ('afternoon', 'Afternoon'),
-      ('evening', 'Evening'),
-      ('night', 'Night'),
-    ];
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+    final play = Container(
+      width: 50,
+      height: 50,
       decoration: BoxDecoration(
-        color: const Color(0x66FFFFFF),
-        borderRadius: BorderRadius.circular(28),
+        color: _ink,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 12, offset: const Offset(0, 4)),
+        ],
       ),
-      child: Row(
+      child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 30),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(when,
+            style: const TextStyle(fontFamily: 'DM Sans',
+                color: _muted, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.2)),
+        const SizedBox(height: 4),
+        const Text('Start your meditation',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontFamily: 'DM Sans',
+                color: _ink, fontSize: 24, fontWeight: FontWeight.w600, letterSpacing: -0.4, height: 1.12)),
+        const SizedBox(height: 6),
+        const Text('Listen to your words and say them back.',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 13)),
+      ],
+    );
+    if (horizontal) {
+      return _Glass(
+        key: const ValueKey('tablet-daav-start-card'),
+        onTap: onTap,
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Row(children: [
+          const _Orb(OrbSlots.morning, 72, glow: Color(0xFF7AA0FF)),
+          const SizedBox(width: 16),
+          Expanded(child: text),
+          const SizedBox(width: 10),
+          play,
+        ]),
+      );
+    }
+    return _Glass(
+      key: const ValueKey('tablet-daav-start-card'),
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final s in slots)
-            Expanded(
-              child: InkWell(
-                onTap: () => onSlot(s.$1, s.$2),
-                borderRadius: BorderRadius.circular(18),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: s.$1 == 'morning' ? _lime : const Color(0xFFB7BBC3),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(s.$2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 12, fontWeight: FontWeight.w500)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          Row(children: [
+            const _Orb(OrbSlots.morning, 84, glow: Color(0xFF7AA0FF)),
+            const Spacer(),
+            play,
+          ]),
+          const Spacer(),
+          text,
         ],
       ),
     );
   }
 }
 
-class _GradientFeature extends StatelessWidget {
-  const _GradientFeature({
-    super.key,
-    required this.eyebrow,
-    required this.value,
-    required this.caption,
-    required this.colors,
-    required this.onTap,
-  });
-
-  final String eyebrow;
-  final String value;
-  final String caption;
-  final List<Color> colors;
+/// The real NowssB "Your streak" card: rose hero photo, white bottom sheet,
+/// "Today, <date>", "Day N" and the pink phase pill.
+class _StreakCard extends StatelessWidget {
+  const _StreakCard({required this.streak, required this.onTap});
+  final int streak;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final phase = streakPhaseLabel(streak);
     return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: colors,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(eyebrow,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.right,
-                    style: const TextStyle(fontFamily: 'DM Sans', 
-                        color: Color(0xE6FFFFFF),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500)),
-                const Spacer(),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: DotMatrixText(value, dotSize: 5.2, spacing: 2.4, color: Colors.white),
-                ),
-                const SizedBox(height: 8),
-                Text(caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.right,
-                    style: const TextStyle(fontFamily: 'DM Sans', color: Colors.white, fontSize: 13)),
-                const Spacer(),
-                const _DotTrail(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DotTrail extends StatelessWidget {
-  const _DotTrail();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 16,
-      child: CustomPaint(painter: _TrailPainter()),
-    );
-  }
-}
-
-class _TrailPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0x66FFFFFF);
-    final bright = Paint()..color = const Color(0xF2FFFFFF);
-    const n = 28;
-    for (var i = 0; i < n; i++) {
-      final x = size.width * i / (n - 1);
-      final p = i > n - 8 ? bright : paint;
-      canvas.drawCircle(Offset(x, size.height * 0.35), 1.3, p);
-      canvas.drawCircle(Offset(x, size.height * 0.7), 1.3, p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _PaleActionCard extends StatelessWidget {
-  const _PaleActionCard({
-    required this.title,
-    required this.subtitle,
-    required this.action,
-    required this.onTap,
-    this.tint,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData action;
-  final VoidCallback onTap;
-  final Color? tint;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
+      key: const ValueKey('tablet-daav-streak-card'),
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
         decoration: BoxDecoration(
-          color: tint ?? _card,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: const Color(0xCCFFFFFF)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'DM Sans', 
-                          color: _ink, fontSize: 16, fontWeight: FontWeight.w500)),
-                ),
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(action, size: 16, color: _ink),
-                ),
-              ],
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFEF6FB1).withValues(alpha: 0.16),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
             ),
-            const Spacer(),
-            Text(subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 12, height: 1.25)),
           ],
         ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                kStreakHeroAsset,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0.0, -0.35),
+                errorBuilder: (_, __, ___) => const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFFF6EEF2), Color(0xFFEFA3CA), Color(0xFFCF6EA2)],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.42, 0.68, 1.0],
+                      colors: [
+                        Colors.transparent,
+                        Colors.transparent,
+                        const Color(0xFFDF79B0).withValues(alpha: 0.36),
+                        const Color(0xFFCC649E).withValues(alpha: 0.56),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 14,
+                left: 14,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        color: Colors.white.withValues(alpha: 0.28),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
+                      ),
+                      child: const Text('Your streak',
+                          style: TextStyle(fontFamily: 'DM Sans',
+                              color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 16, 16),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(children: [
+                        Expanded(
+                          child: Text('Today, ${now.day} ${_months[now.month - 1]}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontFamily: 'DM Sans',
+                                  color: Color(0xFF2B2B2E), fontSize: 13.5)),
+                        ),
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: const BoxDecoration(color: Color(0xFF2B2B2E), shape: BoxShape.circle),
+                          child: const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 20),
+                        ),
+                      ]),
+                      const SizedBox(height: 6),
+                      Row(children: [
+                        Text('Day $streak',
+                            style: const TextStyle(fontFamily: 'DM Sans',
+                                color: Color(0xFF252528),
+                                fontSize: 34,
+                                fontWeight: FontWeight.w300,
+                                letterSpacing: -1.4,
+                                height: 1.04)),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEF6FB1),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(phase,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontFamily: 'DM Sans',
+                                    color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w500)),
+                          ),
+                        ),
+                      ]),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
+    );
+  }
+}
+
+class _RoutineGlassCard extends StatelessWidget {
+  const _RoutineGlassCard({
+    required this.title,
+    required this.subtitle,
+    required this.variant,
+    required this.action,
+    required this.onTap,
+  });
+  final String title;
+  final String subtitle;
+  final OrbVariant variant;
+  final IconData action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Glass(
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      child: LayoutBuilder(builder: (context, c) {
+        final tight = c.maxWidth < 250;
+        final orb = tight
+            ? 40.0
+            : (c.maxHeight.isFinite ? c.maxHeight : 80.0).clamp(40.0, 64.0);
+        return Row(children: [
+          _Orb(variant, orb),
+          SizedBox(width: tight ? 8 : 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(title,
+                      maxLines: 1,
+                      style: const TextStyle(fontFamily: 'DM Sans',
+                          color: _ink, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
+                ),
+                const SizedBox(height: 3),
+                Text(subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 12.5)),
+              ],
+            ),
+          ),
+          if (!tight) const SizedBox(width: 6),
+          if (!tight) Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.9),
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0x14000000)),
+            ),
+            child: Icon(action, size: 18, color: _ink),
+          ),
+        ]);
+      }),
     );
   }
 }
@@ -856,60 +1135,65 @@ class _SectionHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title,
-                  style: const TextStyle(fontFamily: 'DM Sans', 
-                      color: _ink, fontSize: 26, fontWeight: FontWeight.w400, letterSpacing: -0.4)),
-              Text(subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 13)),
-            ],
-          ),
+    return Row(children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title,
+                style: const TextStyle(fontFamily: 'DM Sans',
+                    color: _ink, fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+            const SizedBox(height: 2),
+            Text(subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 13)),
+          ],
         ),
-        GestureDetector(
-          onTap: onSeeAll,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Text('See All',
-                style: TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 12, fontWeight: FontWeight.w600)),
+      ),
+      GestureDetector(
+        onTap: onSeeAll,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white),
           ),
+          child: const Text('See all',
+              style: TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 12.5, fontWeight: FontWeight.w600)),
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }
 
-class _WordCardRow extends StatelessWidget {
-  const _WordCardRow({required this.words, required this.onOpen});
+class _WordGrid extends StatelessWidget {
+  const _WordGrid({required this.words, required this.cols, required this.onOpen});
   final List<Word> words;
+  final int cols;
   final void Function(Word) onOpen;
 
   @override
   Widget build(BuildContext context) {
     if (words.isEmpty) {
-      return const Text('Your words are loading.', style: TextStyle(fontFamily: 'DM Sans', color: _muted));
+      return const Text('Your words are loading.',
+          style: TextStyle(fontFamily: 'DM Sans', color: _muted));
     }
-    return SizedBox(
-      height: 168,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: words.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
-        itemBuilder: (context, i) => SizedBox(
-          width: 148,
-          child: _WordTile(word: words[i], index: i, onTap: () => onOpen(words[i])),
-        ),
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: cols,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: 0.86,
+      ),
+      itemCount: words.length,
+      itemBuilder: (context, i) => _WordTile(
+        word: words[i],
+        index: i + (i ~/ cols),
+        onTap: () => onOpen(words[i]),
       ),
     );
   }
@@ -923,46 +1207,37 @@ class _WordTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return _Glass(
+      key: ValueKey('tablet-word-${word.key}'),
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-        decoration: BoxDecoration(
-          color: _card,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xE6FFFFFF)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(word.origin.isEmpty ? 'NowssB' : word.origin,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 11)),
-            const SizedBox(height: 8),
-            Expanded(
-              child: Center(
-                child: ClipOval(
-                  child: SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: _WordArt(playerCoverArtFor(word, index)),
-                  ),
-                ),
-              ),
+      radius: 26,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(word.origin.isEmpty ? 'NowssB' : word.origin,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 11)),
+          Expanded(
+            child: Center(
+              child: LayoutBuilder(builder: (context, c) {
+                final s = (c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight).clamp(40.0, 120.0);
+                return _WordOrb(index: index, size: s.toDouble());
+              }),
             ),
-            const SizedBox(height: 8),
-            Text(word.word,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'DM Sans', 
-                    color: _ink, fontSize: 18, fontWeight: FontWeight.w400)),
-            Text(word.meaning,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 11)),
-          ],
-        ),
+          ),
+          const SizedBox(height: 6),
+          Text(word.word,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'DM Sans',
+                  color: _ink, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
+          Text(word.meaning,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 11.5)),
+        ],
       ),
     );
   }
@@ -978,61 +1253,57 @@ class _StoreTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final price = word.price;
     final label = price == 0 ? 'Included' : '₹$price';
+    final look = liquidGlassOrbAt(index);
     return GestureDetector(
+      key: ValueKey('tablet-store-${word.key}'),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
         decoration: BoxDecoration(
-          color: _card,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: const Color(0xE6FFFFFF)),
+          borderRadius: BorderRadius.circular(26),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [look.card, look.cardDeep],
+          ),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.8)),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 18, offset: const Offset(0, 8)),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: _lime,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text('NowssB',
-                    style: TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 10, fontWeight: FontWeight.w700)),
-              ),
-            ),
+            Text(word.origin.isEmpty ? 'NowssB' : word.origin,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontFamily: 'DM Sans', color: Color(0xFF4A4A55), fontSize: 11)),
             Expanded(
               child: Center(
-                child: ClipOval(
-                  child: SizedBox(
-                    width: 72,
-                    height: 72,
-                    child: _WordArt(playerCoverArtFor(word, index)),
-                  ),
-                ),
+                child: LayoutBuilder(builder: (context, c) {
+                  final s = (c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight).clamp(40.0, 130.0);
+                  return LiquidGlassOrb(look: look, size: s.toDouble());
+                }),
               ),
             ),
             Text(word.word,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 18, fontWeight: FontWeight.w400)),
+                style: const TextStyle(fontFamily: 'DM Sans',
+                    color: _ink, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.2)),
             const SizedBox(height: 2),
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 14, fontWeight: FontWeight.w500)),
+                style: const TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 13.5, fontWeight: FontWeight.w500)),
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1C1D21),
-                borderRadius: BorderRadius.circular(14),
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(14)),
               alignment: Alignment.center,
               child: const Text('Buy',
-                  style: TextStyle(fontFamily: 'DM Sans', color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                  style: TextStyle(fontFamily: 'DM Sans', color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
             ),
           ],
         ),
@@ -1045,117 +1316,90 @@ class _SlotCard extends StatelessWidget {
   const _SlotCard({
     required this.label,
     required this.count,
-    required this.words,
+    required this.variant,
     required this.onTap,
   });
   final String label;
   final int count;
-  final List<Word> words;
+  final OrbVariant variant;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final art = words.isEmpty ? null : words.first;
-    return GestureDetector(
+    return _Glass(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: _card,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: const Color(0xE6FFFFFF)),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ClipOval(
-              child: SizedBox(
-                width: 54,
-                height: 54,
-                child: art == null
-                    ? const ColoredBox(color: Color(0xFFE4E6EA))
-                    : _WordArt(playerCoverArtFor(art, 0)),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 14, fontWeight: FontWeight.w500)),
-            Text('$count words',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 11)),
-          ],
-        ),
+      radius: 26,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(child: _Orb(variant, 64)),
+          const SizedBox(height: 10),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 16, fontWeight: FontWeight.w700)),
+          Text('$count words',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 12)),
+        ],
       ),
     );
   }
 }
 
 class _RitualCard extends StatelessWidget {
-  const _RitualCard({required this.title, required this.words, required this.onTap});
+  const _RitualCard({
+    required this.title,
+    required this.words,
+    required this.variant,
+    required this.onTap,
+  });
   final String title;
   final int words;
+  final OrbVariant variant;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return _Glass(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        decoration: BoxDecoration(
-          color: const Color(0xCCFFFFFF),
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: const Color(0xE6FFFFFF)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 22, fontWeight: FontWeight.w400)),
-            const SizedBox(height: 4),
-            const Text('Listen to your words and say them back.',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 13)),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                DotMatrixText('$words', dotSize: 3.2, spacing: 1.5, color: _ink),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Row(children: [
+        _Orb(variant, 60),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontFamily: 'DM Sans', color: _ink, fontSize: 20, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              const Text('Listen to your words and say them back.',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 13)),
+              const SizedBox(height: 8),
+              Row(children: [
+                DotMatrixText('$words', dotSize: 3.0, spacing: 1.5, color: _ink),
                 const SizedBox(width: 8),
                 const Text('Words', style: TextStyle(fontFamily: 'DM Sans', color: _muted, fontSize: 12)),
-                const Spacer(),
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: const BoxDecoration(color: Color(0xFF1C1D21), shape: BoxShape.circle),
-                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
-                ),
-              ],
-            ),
-          ],
+              ]),
+            ],
+          ),
         ),
-      ),
+        const SizedBox(width: 8),
+        Container(
+          width: 42,
+          height: 42,
+          decoration: const BoxDecoration(color: _ink, shape: BoxShape.circle),
+          child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 24),
+        ),
+      ]),
     );
-  }
-}
-
-class _WordArt extends StatelessWidget {
-  const _WordArt(this.path);
-  final String path;
-
-  @override
-  Widget build(BuildContext context) {
-    if (path.isEmpty) return const ColoredBox(color: Color(0xFFE4E6EA));
-    if (path.startsWith('http')) {
-      return Image.network(path, fit: BoxFit.cover, alignment: Alignment.center,
-          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE4E6EA)));
-    }
-    return Image.asset(path, fit: BoxFit.cover, alignment: Alignment.center,
-        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE4E6EA)));
   }
 }

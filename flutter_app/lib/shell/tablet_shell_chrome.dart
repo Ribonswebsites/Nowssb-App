@@ -17,6 +17,9 @@ import 'nav_shell.dart';
 import '../data/playback_session.dart';
 import '../screens/mini_expand_page.dart';
 import '../widgets/mini_player_pill.dart';
+import '../widgets/nowssb_logo.dart';
+import '../widgets/unique_orb.dart';
+import '../screens/explore_concepts.dart';
 import 'tablet_daav_pages.dart';
 import 'tablet_frame.dart' show TabletShellGate;
 
@@ -137,6 +140,7 @@ class TabletDbLiqShell extends StatelessWidget {
                     onTab: _goTab,
                     onRoutine: () => _push(const MyRoutineScreen()),
                     onWeather: () => _push(const WeatherScreen()),
+                    onExplore: () => _push(const ExploreConceptsPage()),
                     onSettings: _onBottomLeftTap,
                     onPlayer: _openPlayer,
                   ),
@@ -296,6 +300,7 @@ class _DaavSidebar extends StatelessWidget {
     required this.onTab,
     required this.onRoutine,
     required this.onWeather,
+    required this.onExplore,
     required this.onSettings,
     required this.onPlayer,
   });
@@ -304,6 +309,7 @@ class _DaavSidebar extends StatelessWidget {
   final void Function(int tab) onTab;
   final VoidCallback onRoutine;
   final VoidCallback onWeather;
+  final VoidCallback onExplore;
   final VoidCallback onSettings;
   final VoidCallback onPlayer;
 
@@ -320,22 +326,16 @@ class _DaavSidebar extends StatelessWidget {
             onTap: () => onTab(0),
             child: Row(
               children: [
-                ClipOval(
-                  child: Image.asset(
-                    'assets/icons/logo-disc.webp',
-                    width: 28,
-                    height: 28,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Text(
-                  'NowssB',
-                  style: TextStyle(fontFamily: 'DM Sans', 
-                    color: Color(0xFF1C1D21),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.3,
+                // The real NowssB wordmark from the phone Home header
+                // (N, the headphones globe, the seated figure, ssB).
+                const Flexible(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: NowssBLogo(height: 26, color: Color(0xFF1A1A1A)),
+                    ),
                   ),
                 ),
               ],
@@ -353,6 +353,7 @@ class _DaavSidebar extends StatelessWidget {
                     _SideRow(
                       id: 'home',
                       icon: Icons.home_outlined,
+                      orb: OrbSlots.dockHome,
                       label: 'Home',
                       active: activeTab == 0,
                       onTap: () => onTab(0),
@@ -360,6 +361,7 @@ class _DaavSidebar extends StatelessWidget {
                     _SideRow(
                       id: 'practice',
                       icon: Icons.circle_outlined,
+                      orb: OrbSlots.dockPractice,
                       label: 'Practice',
                       active: activeTab == 1,
                       onTap: () => onTab(1),
@@ -367,6 +369,7 @@ class _DaavSidebar extends StatelessWidget {
                     _SideRow(
                       id: 'library',
                       icon: Icons.library_music_outlined,
+                      orb: OrbSlots.dockLibrary,
                       label: 'Library',
                       trailing: words == 0 ? null : '$words',
                       active: activeTab == 2,
@@ -375,6 +378,7 @@ class _DaavSidebar extends StatelessWidget {
                     _SideRow(
                       id: 'store',
                       icon: Icons.shopping_bag_outlined,
+                      orb: OrbSlots.dockStore,
                       label: 'Store',
                       active: activeTab == 3,
                       onTap: () => onTab(3),
@@ -382,6 +386,7 @@ class _DaavSidebar extends StatelessWidget {
                     _SideRow(
                       id: 'profile',
                       icon: Icons.person_outline_rounded,
+                      orb: OrbSlots.dockProfile,
                       label: 'Profile',
                       active: activeTab == 4,
                       onTap: () => onTab(4),
@@ -390,6 +395,7 @@ class _DaavSidebar extends StatelessWidget {
                     _SideRow(
                       id: 'routine',
                       icon: Icons.schedule_rounded,
+                      orb: OrbVariant.roseRing,
                       label: 'My routine',
                       active: false,
                       onTap: onRoutine,
@@ -397,13 +403,23 @@ class _DaavSidebar extends StatelessWidget {
                     _SideRow(
                       id: 'weather',
                       icon: Icons.wb_cloudy_outlined,
+                      orb: OrbVariant.sapphireCyan,
                       label: 'Weather',
                       active: false,
                       onTap: onWeather,
                     ),
                     _SideRow(
+                      id: 'explore',
+                      icon: Icons.explore_outlined,
+                      orb: OrbVariant.indigoAurora,
+                      label: 'Explore',
+                      active: false,
+                      onTap: onExplore,
+                    ),
+                    _SideRow(
                       id: 'player',
                       icon: Icons.play_arrow_rounded,
+                      orb: OrbSlots.morning,
                       label: 'Player',
                       active: false,
                       onTap: onPlayer,
@@ -417,6 +433,7 @@ class _DaavSidebar extends StatelessWidget {
             id: 'settings',
             key: const ValueKey('tablet-bottom-action'),
             icon: Icons.settings_outlined,
+            orb: OrbVariant.champagnePearl,
             label: 'Settings',
             active: false,
             onTap: onSettings,
@@ -432,6 +449,7 @@ class _SideRow extends StatelessWidget {
     super.key,
     required this.id,
     required this.icon,
+    required this.orb,
     required this.label,
     required this.active,
     required this.onTap,
@@ -440,6 +458,7 @@ class _SideRow extends StatelessWidget {
 
   final String id;
   final IconData icon;
+  final OrbVariant orb;
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -450,8 +469,10 @@ class _SideRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: active ? Colors.white : Colors.transparent,
+        color: active ? const Color(0xF2FFFFFF) : const Color(0x59FFFFFF),
         borderRadius: BorderRadius.circular(16),
+        elevation: active ? 2 : 0,
+        shadowColor: const Color(0x22000000),
         child: InkWell(
           key: ValueKey('tablet-side-$id'),
           onTap: onTap,
@@ -460,7 +481,11 @@ class _SideRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Row(
               children: [
-                Icon(icon, size: 18, color: const Color(0xFF3A3D44)),
+                SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: ClipOval(child: UniqueOrb(variant: orb, moving: false)),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
