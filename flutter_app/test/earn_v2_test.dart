@@ -248,6 +248,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey('earn-v2-hero-dismiss')));
     await t.pumpAndSettle();
     await t.ensureVisible(find.byKey(const ValueKey('earn-v2-copy-link')));
+    await t.pump();
     await t.tap(find.byKey(const ValueKey('earn-v2-copy-link')));
     await t.pump();
     expect(copiedText, 'https://nowssb.com/?ref=RIBON25');

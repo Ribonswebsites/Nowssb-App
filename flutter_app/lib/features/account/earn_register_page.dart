@@ -24,6 +24,7 @@
 /// orbs, no avatar.
 library;
 
+import 'dart:ui' as ui;
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -352,7 +353,10 @@ class _EarnRegisterGateState extends State<EarnRegisterGate> {
 /// Earn content. Shows only after the registration was skipped and only
 /// while the account is not signed up for NowssB Earn.
 class EarnRegisterBelow extends StatelessWidget {
-  const EarnRegisterBelow({super.key, this.bottomSpace = 0});
+  const EarnRegisterBelow({super.key, this.bottomSpace = 0, this.dark = false});
+
+  /// Smoked-glass styling for the dark NowssB Earn page (Da8Eg6WDEM0).
+  final bool dark;
 
   /// Extra room under the card so it can scroll clear of the floating
   /// "Your earnings progress" card.
@@ -368,7 +372,7 @@ class EarnRegisterBelow extends StatelessWidget {
         if (!state.showRegisterCard) return const SizedBox.shrink();
         return Padding(
           padding: EdgeInsets.only(top: 14, bottom: bottomSpace),
-          child: EarnRegisterCard(onRegister: () => state.openFlow?.call()),
+          child: EarnRegisterCard(onRegister: () => state.openFlow?.call(), dark: dark),
         );
       },
     );
@@ -377,11 +381,13 @@ class EarnRegisterBelow extends StatelessWidget {
 
 /// The Register entry on NowssB Earn after the registration was skipped.
 class EarnRegisterCard extends StatelessWidget {
-  const EarnRegisterCard({super.key, required this.onRegister});
+  const EarnRegisterCard({super.key, required this.onRegister, this.dark = false});
   final VoidCallback onRegister;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
+    if (dark) return _darkCard();
     return Container(
       key: const Key('earn-register-card'),
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
@@ -423,6 +429,68 @@ class EarnRegisterCard extends StatelessWidget {
           ),
         ),
       ]),
+    );
+  }
+}
+
+extension on EarnRegisterCard {
+  /// The "Train New Avatar" smoked glass row of Da8Eg6WDEM0: white icon
+  /// tile, Outfit title + grey subtitle, white Register button.
+  Widget _darkCard() {
+    const text = Color(0xFFF4F1EC);
+    TextStyle o(double size, FontWeight w, Color c) =>
+        TextStyle(fontFamily: 'Outfit', fontSize: size, fontWeight: w, color: c, height: 1.25, letterSpacing: -0.1);
+    return ClipRRect(
+      key: const Key('earn-register-card'),
+      borderRadius: BorderRadius.circular(18),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [const Color(0xFF2B2B2B).withValues(alpha: 0.7), const Color(0xFF151515).withValues(alpha: 0.78)],
+            ),
+          ),
+          child: Row(children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(color: const Color(0xFFF2F0EC), borderRadius: BorderRadius.circular(12)),
+              child: const IconlyIcon(Icons.person_add_alt_1_rounded, size: 20, color: Color(0xFF111111)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text('Set up your Earn account', style: o(15.5, FontWeight.w500, text)),
+                const SizedBox(height: 2),
+                Text('Add the details your payouts need.', style: o(13, FontWeight.w300, text.withValues(alpha: 0.55))),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            Semantics(
+              button: true,
+              child: Material(
+                color: const Color(0xFFF2F0EC),
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  key: const Key('earn-register-button'),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: onRegister,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                    child: Text('Register', style: o(14, FontWeight.w500, const Color(0xFF111111))),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
     );
   }
 }
