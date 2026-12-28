@@ -17,8 +17,8 @@ const String kMossMiniPoster = 'assets/mini_player/moss_mini_loop.jpg';
 const String kMossMiniStack = 'assets/mini_player/moss_mini_stack.png';
 
 /// Reference proportions: the glass stack is about 98 x 154, the plus 22.
-const double kMossMiniWidth = 74;
-const double kMossMiniHeight = 116;
+const double kMossMiniWidth = 58;
+const double kMossMiniHeight = 78;
 
 class MiniPlayerPill extends StatelessWidget {
   const MiniPlayerPill({
@@ -66,12 +66,12 @@ class MiniPlayerPill extends StatelessWidget {
                       children: [
                         // Frosted glass frame around the stacked cards.
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(16),
                           child: BackdropFilter(
                             filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(22),
+                                borderRadius: BorderRadius.circular(16),
                                 color: const Color(0x66D5D8DE),
                                 border: Border.all(
                                   color: const Color(0x99F4F6F8),
@@ -89,9 +89,9 @@ class MiniPlayerPill extends StatelessWidget {
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.all(3),
+                          padding: const EdgeInsets.all(2.5),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(19),
+                            borderRadius: BorderRadius.circular(13),
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
@@ -117,28 +117,28 @@ class MiniPlayerPill extends StatelessWidget {
                         Positioned(
                           left: 0,
                           right: 0,
-                          bottom: 8,
+                          bottom: 5,
                           child: Center(
                             child: GestureDetector(
                               key: const ValueKey('mini-player-orb-play'),
                               onTap: onPlayPause ??
                                   () => PlaybackSession.instance.togglePlay(),
                               child: SizedBox(
-                                width: 28,
-                                height: 28,
+                                width: 20,
+                                height: 20,
                                 child: Stack(
                                   alignment: Alignment.center,
                                   children: [
                                     MarkOrb(
                                       mark: NwsbMarks.word,
                                       seed: title,
-                                      size: 28,
+                                      size: 20,
                                     ),
                                     Icon(
                                       session.playing
                                           ? Icons.pause_rounded
                                           : Icons.play_arrow_rounded,
-                                      size: 16,
+                                      size: 12,
                                       color: Colors.white,
                                     ),
                                   ],
@@ -151,13 +151,13 @@ class MiniPlayerPill extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 3),
                 GestureDetector(
                   key: const ValueKey('mini-player-plus'),
                   onTap: onOpen,
                   child: Container(
-                    width: 22,
-                    height: 22,
+                    width: 16,
+                    height: 16,
                     margin: const EdgeInsets.only(top: 2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -167,7 +167,7 @@ class MiniPlayerPill extends StatelessWidget {
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.add_rounded,
-                      size: 14,
+                      size: 11,
                       color: Color(0xFF5C616A),
                     ),
                   ),
