@@ -222,7 +222,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('player-home-orb-meaning')));
       await _frames(tester, 6);
       expect(find.byKey(const ValueKey('player-meaning-sheet')), findsOneWidget);
-      expect(find.text('Fire, transformation — a Sanskrit word'), findsWidgets);
+      expect(find.text('Fire, transformation — a Sanskrit word'), findsNothing);
+      expect(find.text('A word to listen to and say.'), findsNothing);
       expect(tester.takeException(), isNull);
       if (spec.$2 == 1.0) await _shot(tester, 'player_meaning_390.png');
       await tester.tapAt(const Offset(10, 10));

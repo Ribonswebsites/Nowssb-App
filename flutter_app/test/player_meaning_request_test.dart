@@ -117,9 +117,9 @@ void main() {
     PlayerMeaningTabs.debugRecent = null;
   });
 
-  Widget sheet() => PlayerDycpMeaningSheet(
-        word: _word('ANANDA', 'आनंद', 'Joy in Sanskrit.'),
-        title: 'ANANDA',
+  Widget sheet({bool owned = false}) => PlayerDycpMeaningSheet(
+        word: owned ? _word('Earth', 'पृथ्वी', 'Joy in Sanskrit.') : _word('ANANDA', 'आनंद', 'Joy in Sanskrit.'),
+        title: owned ? 'Earth' : 'ANANDA',
         onPracticeLive: () {},
         onOpenNotes: () {},
       );
@@ -131,10 +131,8 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       PlayerMeaningTabs.debugOwned = true;
-      PlayerMeaningTabs.debugRecent = const [
-        MeaningRequestRow(id: 'a', word: 'Shanti', notes: 'Sanskrit', amount: 99, currency: 'INR', delivered: true, at: 2),
-      ];
-      await tester.pumpWidget(_wrap(sheet()));
+      PlayerMeaningTabs.debugRecent = const [];
+      await tester.pumpWidget(_wrap(sheet(owned: true)));
       await _frames(tester, 6);
 
       expect(find.byKey(const ValueKey('player-meaning-notes')), findsNothing);
@@ -150,8 +148,10 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('player-meaning-owned')));
       await tester.pump();
       expect(find.byKey(const ValueKey('player-meaning-owned')), findsOneWidget);
+      expect(find.byKey(const ValueKey('player-meaning-text')), findsOneWidget);
+      expect(find.text('Joy in Sanskrit.'), findsNothing);
+      expect(find.textContaining('solid ground'), findsWidgets);
       expect(find.text('ORIGIN'), findsOneWidget);
-      expect(find.text('Sanskrit'), findsOneWidget);
       expect(find.byKey(const ValueKey('player-meaning-locked')), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -260));
@@ -166,9 +166,10 @@ void main() {
       expect(find.text('Pay now'), findsOneWidget);
       expect(find.textContaining('Google Play'), findsNothing);
       expect(find.textContaining('Buy on'), findsNothing);
-      expect(find.text('Delivered'), findsOneWidget);
+      expect(find.text('Delivered'), findsNothing);
+      expect(find.text('No meaning requests yet.'), findsOneWidget);
       final field = tester.widget<TextField>(find.byKey(const ValueKey('player-meaning-request-word')));
-      expect(field.controller!.text, 'ANANDA');
+      expect(field.controller!.text, 'Earth');
       expect(tester.takeException(), isNull);
       await tester.ensureVisible(find.byKey(const ValueKey('player-meaning-request-pay')));
       await _frames(tester, 3);
@@ -183,7 +184,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('player-meaning-request-pay')));
       await tester.tap(find.byKey(const ValueKey('player-meaning-request-pay')));
       await _frames(tester, 4);
-      expect(sent, {'kind': 'meaningRequest', 'word': 'ANANDA', 'notes': 'Hindi please'});
+      expect(sent, {'kind': 'meaningRequest', 'word': 'Earth', 'notes': 'Hindi please'});
       expect(find.byKey(const ValueKey('player-meaning-request-confirmed')), findsOneWidget);
       expect(find.text('Paid · Sent to admin'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -201,6 +202,11 @@ void main() {
       await tester.pump();
       expect(find.byKey(const ValueKey('player-meaning-locked')), findsOneWidget);
       expect(find.byKey(const ValueKey('player-meaning-owned')), findsNothing);
+      expect(find.text('Joy in Sanskrit.'), findsNothing);
+      expect(find.text('A word to listen to and say.'), findsNothing);
+      expect(find.byKey(const ValueKey('player-meaning-text')), findsNothing);
+      expect(find.text("You don't have the meaning for ANANDA yet."), findsOneWidget);
+      expect(find.text('No meaning requests yet.'), findsNothing);
       expect(tester.takeException(), isNull);
       if (tag == '390') {
         await tester.drag(find.byType(SingleChildScrollView).first, const Offset(0, -300));

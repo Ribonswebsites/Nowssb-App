@@ -17,6 +17,8 @@ import 'package:flutter/material.dart';
 
 import '../data/app_haptics.dart';
 import '../data/entitlements.dart';
+import '../data/store_catalog.dart';
+import '../data/word_requests.dart';
 import '../data/firebase.dart';
 import '../data/models.dart';
 import '../data/store_prices.dart';
@@ -83,11 +85,16 @@ class _PlayerMeaningTabsState extends State<PlayerMeaningTabs> {
   MeaningRequestRow? _confirmed;
   List<MeaningRequestRow> _recent = const [];
 
+  /// A prepaid meaning request for this word that the admin has fulfilled.
+  bool _delivered = false;
+
   @override
   void initState() {
     super.initState();
     Entitlements.instance.addListener(_changed);
+    WordRequestStore.instance.addListener(_changed);
     unawaited(_loadRecent());
+    unawaited(_checkDelivered());
   }
 
   void _changed() {
@@ -97,6 +104,7 @@ class _PlayerMeaningTabsState extends State<PlayerMeaningTabs> {
   @override
   void dispose() {
     Entitlements.instance.removeListener(_changed);
+    WordRequestStore.instance.removeListener(_changed);
     _word.dispose();
     _notes.dispose();
     super.dispose();
@@ -112,26 +120,52 @@ class _PlayerMeaningTabsState extends State<PlayerMeaningTabs> {
     return StorePrices.instance.priceFor('meaning:${page.word.toLowerCase()}', kind: 'meaning');
   }
 
-  bool get _hasContent {
-    final w = widget.word;
-    if (w == null) return false;
-    return w.meaning.trim().isNotEmpty ||
-        w.meanings.any((m) => m.trim().isNotEmpty) ||
-        w.description.trim().isNotEmpty ||
-        _found?.page != null;
+  static String _norm(String w) => w.trim().toLowerCase();
+
+  /// Bought in the Meaning Store (or included in a plan that opens meanings).
+  bool get _ownsStoreMeaning {
+    final page = _found?.page;
+    if (page == null) return false;
+    final e = Entitlements.instance;
+    final k = page.word.toLowerCase();
+    if (e.ownsItem('meaning:$k') || e.ownsItem('meaning:' + page.key.toLowerCase())) return true;
+    return e.hasTier('frequency');
   }
 
-  bool get _owned {
-    final forced = PlayerMeaningTabs.debugOwned;
-    if (forced != null) return forced;
-    if (!_hasContent) return false;
-    final page = _found?.page;
-    if (page != null) {
-      return Entitlements.instance.canOpenMeaning(page.word, price: _meaningPrice);
-    }
-    // The word's own written meaning: open when the word itself is open.
-    final w = widget.word!;
-    return Entitlements.instance.canOpenWord(w);
+  bool get _deliveredHere {
+    if (_delivered) return true;
+    final n = _norm(_name);
+    return WordRequestStore.instance.items.any(
+        (r) => r.kind == 'meaning' && r.fulfilled && _norm(r.word) == n);
+  }
+
+  /// Real meaning text, only from the Meaning Store purchase or an
+  /// admin-delivered request. Never the bundled catalogue blurb otherwise.
+  String? get _realMeaning => playerRealMeaning(word: widget.word, title: _name, delivered: _delivered);
+
+  bool get _owned => _realMeaning != null;
+
+  Future<void> _checkDelivered() async {
+    if (!NwsbFirebase.ready) return;
+    final u = FirebaseAuth.instance.currentUser;
+    if (u == null) return;
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('requests')
+          .where('uid', isEqualTo: u.uid)
+          .limit(100)
+          .get()
+          .timeout(const Duration(seconds: 10));
+      final n = _norm(_name);
+      final hit = snap.docs.any((d) {
+        final r = d.data();
+        final st = '${r['status'] ?? ''}';
+        return '${r['kind'] ?? ''}' == 'meaning' &&
+            (st == 'done' || st == 'fulfilled') &&
+            _norm('${r['word'] ?? ''}') == n;
+      });
+      if (hit && mounted) setState(() => _delivered = true);
+    } catch (_) {}
   }
 
   num get _requestPrice => StorePrices.instance.priceFor('request:meaning', kind: 'meaning');
@@ -318,14 +352,14 @@ class _PlayerMeaningTabsState extends State<PlayerMeaningTabs> {
               const Center(child: Icon(Icons.lock_outline_rounded, color: kDycpMuted, size: 26)),
               const SizedBox(height: 10),
               Text(
-                _hasContent ? 'The meaning of $_name is locked' : 'The true meaning of $_name is not here yet',
+                "You don't have the meaning for $_name yet.",
                 textAlign: TextAlign.center,
                 style: dycpText(16, weight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Text(
-                _hasContent
-                    ? 'Unlock it in the NowssB Store, or ask our team for the true meaning.'
+                _found?.page != null
+                    ? 'Unlock it in the Meaning Store, or ask our team for the true meaning.'
                     : 'Send a prepaid request and our team will write the true meaning and send it to your account.',
                 textAlign: TextAlign.center,
                 style: dycpText(12.5, weight: FontWeight.w300, color: kDycpMuted, height: 1.45),
@@ -343,7 +377,7 @@ class _PlayerMeaningTabsState extends State<PlayerMeaningTabs> {
                   child: TextButton(
                     key: const ValueKey('player-meaning-unlock-store'),
                     onPressed: () => openMeaningFor(context, widget.word!, _found!),
-                    child: Text('Unlock in Store · ${inr(_meaningPrice)}',
+                    child: Text('Unlock in Meaning Store · ${inr(_meaningPrice)}',
                         style: dycpText(13, weight: FontWeight.w500, color: const Color(0xFF9CC4FF))),
                   ),
                 ),
@@ -353,32 +387,33 @@ class _PlayerMeaningTabsState extends State<PlayerMeaningTabs> {
         ),
       ];
     }
-    final meaning = (w?.meaning ?? '').trim();
-    final extra = <String>[
-      for (final m in w?.meanings ?? const <String>[])
-        if (m.trim().isNotEmpty && m.trim() != meaning) m.trim(),
-    ];
-    final origin = [
-      (w?.origin ?? '').trim(),
-      (_found?.page?.root ?? '').trim(),
-    ].where((s) => s.isNotEmpty).toSet().join(' · ');
-    final pron = [
-      if ((w?.phonetic ?? '').trim().isNotEmpty) (w!.phonetic).trim(),
-      if ((w?.tip ?? '').trim().isNotEmpty) w!.tip.trim(),
-    ].join('\n');
-    final parts = (w?.parts ?? const <WordPart>[])
-        .map((p) => p.roman.isNotEmpty ? p.roman : p.deva)
-        .where((s) => s.trim().isNotEmpty)
-        .join('  ·  ');
-    final desc = (w?.description ?? '').trim();
-    final notes = (w?.notes ?? '').trim();
+    final meaning = _realMeaning ?? '';
+    final delivered = PlayerMeaningTabs.debugOwned == true || _deliveredHere;
+    final origin = delivered
+        ? [
+            (w?.origin ?? '').trim(),
+            (_found?.page?.root ?? '').trim(),
+          ].where((s) => s.isNotEmpty).toSet().join(' · ')
+        : (_found?.page?.root ?? '').trim();
+    final pron = !delivered
+        ? ''
+        : [
+            if ((w?.phonetic ?? '').trim().isNotEmpty) (w!.phonetic).trim(),
+            if ((w?.tip ?? '').trim().isNotEmpty) w!.tip.trim(),
+          ].join('\n');
+    final parts = !delivered
+        ? ''
+        : (w?.parts ?? const <WordPart>[])
+            .map((p) => p.roman.isNotEmpty ? p.roman : p.deva)
+            .where((s) => s.trim().isNotEmpty)
+            .join('  ·  ');
+    final notes = delivered ? (w?.notes ?? '').trim() : '';
     return [
       Column(
         key: const ValueKey('player-meaning-owned'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _card('Meaning', _body([if (meaning.isNotEmpty) meaning, ...extra].join('\n\n').isEmpty ? 'The meaning of $_name.' : [if (meaning.isNotEmpty) meaning, ...extra].join('\n\n'))),
-          if (desc.isNotEmpty) _card('About', _body(desc)),
+          _card('Meaning', _body(meaning)),
           if (origin.isNotEmpty) _card('Origin', _body(origin)),
           if (pron.isNotEmpty || parts.isNotEmpty)
             _card('Pronunciation', _body([if (pron.isNotEmpty) pron, if (parts.isNotEmpty) parts].join('\n'))),
@@ -537,4 +572,116 @@ class _PlayerMeaningTabsState extends State<PlayerMeaningTabs> {
           ),
     ];
   }
+}
+
+/// The meaning line on the Player Meaning card. Shows the real meaning only
+/// when this account bought it in the Meaning Store or the admin delivered
+/// it; otherwise nothing (never the bundled catalogue blurb).
+class PlayerMeaningCardLine extends StatefulWidget {
+  const PlayerMeaningCardLine({super.key, required this.word, required this.title});
+  final Word? word;
+  final String title;
+
+  @override
+  State<PlayerMeaningCardLine> createState() => _PlayerMeaningCardLineState();
+}
+
+class _PlayerMeaningCardLineState extends State<PlayerMeaningCardLine> {
+  bool _delivered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Entitlements.instance.addListener(_changed);
+    WordRequestStore.instance.addListener(_changed);
+    unawaited(_check());
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    Entitlements.instance.removeListener(_changed);
+    WordRequestStore.instance.removeListener(_changed);
+    super.dispose();
+  }
+
+  String get _name => widget.title.trim().isEmpty ? (widget.word?.word ?? '') : widget.title.trim();
+
+  Future<void> _check() async {
+    if (!NwsbFirebase.ready) return;
+    final u = FirebaseAuth.instance.currentUser;
+    if (u == null) return;
+    try {
+      final snap = await FirebaseFirestore.instance
+          .collection('requests')
+          .where('uid', isEqualTo: u.uid)
+          .limit(100)
+          .get()
+          .timeout(const Duration(seconds: 10));
+      final n = _name.trim().toLowerCase();
+      final hit = snap.docs.any((d) {
+        final r = d.data();
+        final st = '${r['status'] ?? ''}';
+        return '${r['kind'] ?? ''}' == 'meaning' &&
+            (st == 'done' || st == 'fulfilled') &&
+            '${r['word'] ?? ''}'.trim().toLowerCase() == n;
+      });
+      if (hit && mounted) setState(() => _delivered = true);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = playerRealMeaning(
+      word: widget.word,
+      title: _name,
+      delivered: _delivered,
+    );
+    if (text == null || text.isEmpty) return const SizedBox.shrink(key: ValueKey('player-meaning-text-empty'));
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Text(
+        text,
+        key: const ValueKey('player-meaning-text'),
+        textAlign: TextAlign.center,
+        style: dycpText(13.5, weight: FontWeight.w300, color: const Color(0xC7FFFFFF), height: 1.5),
+      ),
+    );
+  }
+}
+
+/// Shared rule for the card and the Meaning tab.
+String? playerRealMeaning({required Word? word, required String title, required bool delivered}) {
+  final forced = PlayerMeaningTabs.debugOwned;
+  if (forced == false) return null;
+  final found = word == null ? null : meaningFor(word);
+  final page = found?.page;
+  final e = Entitlements.instance;
+  var store = false;
+  if (page != null) {
+    final k = page.word.toLowerCase();
+    store = e.ownsItem('meaning:$k') || e.ownsItem('meaning:' + page.key.toLowerCase()) || e.hasTier('frequency');
+  }
+  final n = title.trim().toLowerCase();
+  final localDelivered = WordRequestStore.instance.items.any(
+      (r) => r.kind == 'meaning' && r.fulfilled && r.word.trim().toLowerCase() == n);
+  store = forced == true || store;
+  final del = forced == true || delivered || localDelivered;
+  if (!store && !del) return null;
+  if (store && page != null) {
+    final blurb = (kMsWordBlurb[page.key] ?? '').trim();
+    if (blurb.isNotEmpty) return blurb.replaceAll('&rsquo;', '\u2019');
+  }
+  if (del && word != null) {
+    final parts = <String>[
+      if (word.meaning.trim().isNotEmpty) word.meaning.trim(),
+      for (final m in word.meanings)
+        if (m.trim().isNotEmpty && m.trim() != word.meaning.trim()) m.trim(),
+    ];
+    if (parts.isNotEmpty) return parts.join('\n\n');
+  }
+  return null;
 }

@@ -580,11 +580,6 @@ class _PlayerDycpMeaningSheetState extends State<PlayerDycpMeaningSheet> {
     final onListen = widget.onListen;
     final onPracticeLive = widget.onPracticeLive;
     final w = word;
-    final meaning = (w?.meaning ?? '').trim();
-    final extra = <String>[
-      for (final m in w?.meanings ?? const <String>[])
-        if (m.trim().isNotEmpty && m.trim() != meaning) m.trim(),
-    ].take(3).toList();
     final deva = (w?.deva ?? '').trim();
     final translit = (w?.translit ?? '').trim();
     return DycpSheetFrame(
@@ -627,27 +622,7 @@ class _PlayerDycpMeaningSheetState extends State<PlayerDycpMeaningSheet> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  Text(
-                    meaning.isEmpty ? 'A word to listen to and say.' : meaning,
-                    key: const ValueKey('player-meaning-text'),
-                    textAlign: TextAlign.center,
-                    style: dycpText(13.5, weight: FontWeight.w300, color: const Color(0xC7FFFFFF), height: 1.5),
-                  ),
-                  if (extra.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    for (final m in extra)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: DycpTile(
-                          radius: 24,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          child: Text(m,
-                              textAlign: TextAlign.center,
-                              style: dycpText(12.5, weight: FontWeight.w300, color: kDycpMuted)),
-                        ),
-                      ),
-                  ],
+                  PlayerMeaningCardLine(word: word, title: title),
                   const SizedBox(height: 20),
                   Row(
                     children: [
