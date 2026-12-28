@@ -30,6 +30,7 @@ import '../screens/home_normal.dart';
 import '../screens/sound_library.dart';
 import '../screens/practice.dart';
 import '../screens/practice_player.dart';
+import '../screens/mini_expand_page.dart';
 import '../screens/profile.dart';
 import '../screens/quotes_live.dart';
 import '../screens/splash.dart';
@@ -275,16 +276,7 @@ class _NavShellState extends State<NavShell> {
   void _openMiniPlayer() {
     final session = PlaybackSession.instance;
     if (!session.active || session.words.isEmpty) return;
-    session.expand();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PracticePlayerScreen(
-          words: session.words,
-          title: session.title.isEmpty ? 'NowssB' : session.title,
-          showIntro: false,
-        ),
-      ),
-    );
+    openMiniPlayerExpand(context);
   }
 
   /// Progress (and other sub-screens) are pushed on the shell navigator, so

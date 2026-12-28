@@ -143,6 +143,8 @@ flutter:
     - assets/home/
     - assets/images/streak_hero.jpg
     - assets/images/player_home_aura.jpg
+    - assets/images/mini_expand_full.jpg
+    - assets/images/mini_expand_tile.png
     - assets/images/player_home_orb.png
     - assets/images/earn_hero_capsule.jpg
     - assets/images/quotes_sunset_bg.jpg

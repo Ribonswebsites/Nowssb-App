@@ -85,7 +85,11 @@ class MiniPlayerPill extends StatelessWidget {
                           const SizedBox(width: 8),
                         ],
                         Expanded(
-                          child: Column(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Column(
+                            mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -114,6 +118,7 @@ class MiniPlayerPill extends StatelessWidget {
                                 ),
                               ),
                             ],
+                          ),
                           ),
                         ),
                         _WhiteCircleBtn(
