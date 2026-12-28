@@ -486,6 +486,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final dests = {for (final d in menuDestinations) d.id: d};
     final explore = <(String, String, String)>[
       ('practice', 'Practice', "Today's session"),
+      ('explore', 'Explore', 'Trending words in the glass cover flow'),
       ('library', 'Sound Library', 'Every word you can hear'),
       ('science', 'Word Science', 'How Prakrit words carry meaning'),
       ('store', 'Store', 'Words, meanings and eBooks'),
