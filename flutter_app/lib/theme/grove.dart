@@ -22,14 +22,47 @@ const kGroveMoss = 'assets/top_picks_3d/moss_olive.png';
 const kGroveRosette = 'assets/top_picks_3d/rosette_olive.png';
 const kGroveSilver = 'assets/top_picks_3d/rosette_silver.png';
 
-/// The five studio plants. Hello uses the bush. Sections take the others.
+const kGroveMonstera = 'assets/top_picks_3d/monstera.png';
+const kGroveMaidenhair = 'assets/top_picks_3d/maidenhair.png';
+const kGroveJade = 'assets/top_picks_3d/jade.png';
+const kGroveEucalyptus = 'assets/top_picks_3d/eucalyptus.png';
+const kGroveBonsai = 'assets/top_picks_3d/bonsai_pine.png';
+const kGroveAloe = 'assets/top_picks_3d/aloe.png';
+const kGroveRosemary = 'assets/top_picks_3d/rosemary.png';
+const kGroveOlive = 'assets/top_picks_3d/olive.png';
+const kGrovePearls = 'assets/top_picks_3d/pearls.png';
+const kGroveCalathea = 'assets/top_picks_3d/calathea.png';
+const kGroveRubber = 'assets/top_picks_3d/rubber.png';
+
+/// Soft 3D tree used as the Sculpt Library backdrop.
+const kGroveTreeBackdrop = 'assets/top_picks_3d/tree_bg.png';
+
+/// The sixteen studio plants, ordered so look-alikes never sit next to each
+/// other (round bushes, rosettes and leafy clusters alternate).
 const kGrovePlants = <String>[
   kGroveBush,
-  kGroveLotus,
-  kGroveMoss,
-  kGroveRosette,
+  kGroveMonstera,
   kGroveSilver,
+  kGroveAloe,
+  kGroveMaidenhair,
+  kGroveLotus,
+  kGroveCalathea,
+  kGroveMoss,
+  kGroveEucalyptus,
+  kGroveRosette,
+  kGroveBonsai,
+  kGroveRubber,
+  kGrovePearls,
+  kGroveJade,
+  kGroveOlive,
+  kGroveRosemary,
 ];
+
+/// Plant for a list slot. Consecutive slots always get different plants and
+/// any sixteen consecutive slots are all different. [offset] lets two lists on
+/// the same screen start at different plants.
+String sculptPlantAt(int slot, {int offset = 0}) =>
+    kGrovePlants[(slot + offset) % kGrovePlants.length];
 
 /// Overhead 3D plant with the same dropped shadow as the Top Picks hero.
 class GrovePlant extends StatelessWidget {
@@ -164,8 +197,114 @@ class SculptRowCard extends StatelessWidget {
   }
 }
 
-/// Picks a studio plant from a stable seed so neighbouring rows differ.
-String sculptPlantFor(String seed) => kGrovePlants[seed.hashCode.abs() % kGrovePlants.length];
+final Map<String, int> _sculptSeedSlots = <String, int>{};
+
+/// Picks a studio plant for a titled row. Titles are numbered in the order
+/// they first appear (rows build top to bottom), so neighbouring rows and rows
+/// on the same screen never repeat a plant, and a title keeps its plant.
+String sculptPlantFor(String seed, {List<String> pool = kGrovePlants}) {
+  // Titled rows start at plant 8 so Profile / Settings do not open with the
+  // same plants as Home, Library or Store.
+  final slot = _sculptSeedSlots.putIfAbsent(seed, () => _sculptSeedSlots.length + 8);
+  return pool[slot % pool.length];
+}
+
+/// Home's fixed plants: the hello bush, Store / Request / Earn, the morning
+/// card, the streak card and the quotes card each own one plant.
+const kSculptHomeStore = kGroveMonstera;
+const kSculptHomeRequest = kGroveEucalyptus;
+const kSculptHomeEarn = kGroveAloe;
+const kSculptHomeMorning = kGroveMaidenhair;
+const kSculptHomeStreak = kGroveSilver;
+
+/// Plants for Home's word cards: none of Home's fixed plants, so a card never
+/// repeats the hello, morning, streak or quotes plant.
+const kSculptHomeCardPlants = <String>[
+  kGroveCalathea,
+  kGroveRosette,
+  kGroveBonsai,
+  kGroveRubber,
+  kGrovePearls,
+  kGroveJade,
+  kGroveOlive,
+  kGroveRosemary,
+  kGroveMoss,
+];
+
+/// White surface for Sculpt search bars, filter chips and top pills: never a
+/// solid green fill.
+BoxDecoration sculptWhiteDecoration({double radius = 24, bool active = false}) => BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: active ? kSculptInk : const Color(0xFFE3E8E3),
+        width: active ? 1.6 : 1,
+      ),
+      boxShadow: const [
+        BoxShadow(color: Color(0x12173024), blurRadius: 14, offset: Offset(0, 5)),
+      ],
+    );
+
+/// Dark ink used on Sculpt's white controls.
+const kSculptInk = Color(0xFF18221B);
+
+/// Atmospheric 3D tree foliage behind a Sculpt page: two soft, faded trees
+/// blended into the white so rows on top stay crisp.
+class SculptTreeBackdrop extends StatelessWidget {
+  const SculptTreeBackdrop({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      key: const ValueKey('sculpt-tree-backdrop'),
+      child: LayoutBuilder(builder: (context, c) {
+        final w = c.maxWidth.isFinite ? c.maxWidth : 390.0;
+        return Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              right: -w * 0.22,
+              top: -10,
+              child: Opacity(
+                opacity: 0.20,
+                child: Image.asset(kGroveTreeBackdrop, width: w * 0.78, fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              ),
+            ),
+            Positioned(
+              left: -w * 0.3,
+              top: 360,
+              child: Opacity(
+                opacity: 0.14,
+                child: Transform.flip(
+                  flipX: true,
+                  child: Image.asset(kGroveTreeBackdrop, width: w * 0.9, fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                ),
+              ),
+            ),
+            // Wash so the foliage reads as atmosphere, not a picture.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.0),
+                      Colors.white.withValues(alpha: 0.25),
+                      Colors.white.withValues(alpha: 0.55),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+}
 
 /// A store word drawn as a Top Picks card: sage card inset on the left, the
 /// 3D plant overhanging the left edge, cream title, white action tile.

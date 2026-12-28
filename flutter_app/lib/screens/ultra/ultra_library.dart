@@ -90,6 +90,7 @@ class _UltraLibraryState extends State<UltraLibrary> {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
+          if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
           if (!groveOn) Positioned(
             right: -40,
             top: 20,
@@ -142,18 +143,18 @@ class _UltraLibraryState extends State<UltraLibrary> {
                   child: Row(
                     children: [
                       const SizedBox(width: 14),
-                      Icon(Icons.search_rounded, size: 20, color: groveOn ? TopPicks3dPalette.creamSoft : U.muted),
+                      Icon(Icons.search_rounded, size: 20, color: groveOn ? kSculptInk.withValues(alpha: 0.62) : U.muted),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
                           key: const ValueKey('library-search'),
                           controller: _search,
                           onChanged: (v) => setState(() => _q = v),
-                          style: uText(15, FontWeight.w500, color: groveOn ? TopPicks3dPalette.creamSoft : U.ink),
+                          style: uText(15, FontWeight.w500, color: groveOn ? kSculptInk : U.ink),
                           cursorColor: U.ink,
                           decoration: InputDecoration(
                             hintText: 'Search words',
-                            hintStyle: uText(15, FontWeight.w500, color: groveOn ? TopPicks3dPalette.creamSoft : U.muted),
+                            hintStyle: uText(15, FontWeight.w500, color: groveOn ? kSculptInk.withValues(alpha: 0.55) : U.muted),
                             border: InputBorder.none,
                             isCollapsed: true,
                           ),
@@ -207,6 +208,7 @@ class _UltraLibraryState extends State<UltraLibrary> {
                 for (var i = 0; i < shown.length; i++) ...[
                   _WordGlass(
                     word: shown[i],
+                    slot: i,
                     variant: _libVariants[i % _libVariants.length],
                     onOpen: () => _push(WordDetail(word: shown[i])),
                     onPlay: () => _push(PracticePlayerScreen(
@@ -249,12 +251,14 @@ class _LibraryOrb extends StatelessWidget {
 class _WordGlass extends StatelessWidget {
   const _WordGlass({
     required this.word,
+    this.slot = 0,
     required this.variant,
     required this.onOpen,
     required this.onPlay,
   });
 
   final Word word;
+  final int slot;
   final OrbVariant variant;
   final VoidCallback onOpen;
   final VoidCallback onPlay;
@@ -263,7 +267,7 @@ class _WordGlass extends StatelessWidget {
   Widget build(BuildContext context) {
     if (groveOn) {
       return SculptRowCard(
-        plant: sculptPlantFor(word.word),
+        plant: sculptPlantAt(slot, offset: 6),
         onTap: onOpen,
         minHeight: 88,
         child: Row(
@@ -337,21 +341,23 @@ class _FilterChip extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 14),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? (groveOn ? TopPicks3dPalette.sage : U.ink) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? (groveOn ? TopPicks3dPalette.sage : U.ink) : const Color(0xFFE6E6EA),
-          ),
-        ),
+        decoration: groveOn
+            ? sculptWhiteDecoration(radius: 20, active: selected)
+            : BoxDecoration(
+                color: selected ? U.ink : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: selected ? U.ink : const Color(0xFFE6E6EA),
+                ),
+              ),
         child: Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: uText(
             13.5,
-            FontWeight.w600,
-            color: selected ? (groveOn ? TopPicks3dPalette.cream : Colors.white) : U.ink,
+            groveOn && selected ? FontWeight.w800 : FontWeight.w600,
+            color: groveOn ? kSculptInk : (selected ? Colors.white : U.ink),
           ),
         ),
       ),
@@ -371,7 +377,7 @@ class _GlassPill extends StatelessWidget {
       onTap: onTap,
       radius: 22,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Text(label, style: uText(13.5, FontWeight.w700, color: groveOn ? TopPicks3dPalette.cream : U.ink)),
+      child: Text(label, style: uText(13.5, FontWeight.w700, color: groveOn ? kSculptInk : U.ink)),
     );
   }
 }
@@ -418,10 +424,10 @@ class _Glass extends StatelessWidget {
   Widget build(BuildContext context) {
     if (groveOn) {
       final box = Container(
-        decoration: sculptCardDecoration(radius: radius),
+        decoration: sculptWhiteDecoration(radius: radius),
         padding: padding,
         child: DefaultTextStyle.merge(
-          style: const TextStyle(color: TopPicks3dPalette.creamSoft),
+          style: const TextStyle(color: kSculptInk),
           child: child,
         ),
       );

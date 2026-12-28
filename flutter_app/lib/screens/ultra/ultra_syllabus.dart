@@ -409,7 +409,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                           child: Container(
                             padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
                             decoration: groveOn
-                                ? sculptCardDecoration(radius: 28)
+                                ? sculptWhiteDecoration(radius: 28)
                                 : BoxDecoration(
                                     borderRadius: BorderRadius.circular(28),
                                     color: Colors.white.withValues(alpha: 0.62),
@@ -437,7 +437,9 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
                                               border: Border.all(
-                                                color: _picked.contains(s) ? Colors.white : Colors.white.withValues(alpha: 0.4),
+                                                color: groveOn
+                                                    ? (_picked.contains(s) ? kSculptInk : const Color(0xFFE3E8E3))
+                                                    : (_picked.contains(s) ? Colors.white : Colors.white.withValues(alpha: 0.4)),
                                                 width: _picked.contains(s) ? 2 : 1,
                                               ),
                                             ),
@@ -455,7 +457,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                                             _slotChip[s]!,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: igText(10, FontWeight.w500, color: groveOn ? TopPicks3dPalette.cream : IG.ink),
+                                            style: igText(10, groveOn && _picked.contains(s) ? FontWeight.w800 : FontWeight.w500, color: groveOn ? kSculptInk : IG.ink),
                                           ),
                                         ],
                                       ),
@@ -578,7 +580,7 @@ class _CourseCard extends StatelessWidget {
     return GestureDetector(
       key: const ValueKey('ig-course-card'),
       onTap: onOpen,
-      child: IGGlass(
+      child: _sculptOverhang(IGGlass(
         radius: 30,
         alpha: 0.6,
         padding: const EdgeInsets.fromLTRB(18, 18, 10, 10),
@@ -589,10 +591,13 @@ class _CourseCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: igText(24, FontWeight.w400, height: 1.1, color: groveOn ? TopPicks3dPalette.cream : IG.ink)),
+                  child: Padding(
+                    padding: EdgeInsets.only(left: groveOn ? 52 : 0),
+                    child: Text(title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: igText(24, FontWeight.w400, height: 1.1, color: groveOn ? TopPicks3dPalette.cream : IG.ink)),
+                  ),
                 ),
                 IGRound(
                     icon: Icons.more_horiz_rounded,
@@ -705,7 +710,8 @@ class _CourseCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
+      )),
+
     );
   }
 }
@@ -1252,4 +1258,23 @@ class _TimelineSlot extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Sculpt: the Practice course card gets the Top Picks overhanging 3D plant,
+/// overhanging its top-left corner beside the title.
+Widget _sculptOverhang(Widget card) {
+  if (!groveOn) return card;
+  return Stack(
+    clipBehavior: Clip.none,
+    children: [
+      card,
+      const Positioned(
+        left: -12,
+        top: -18,
+        child: IgnorePointer(
+          child: GrovePlant(key: ValueKey('practice-sculpt-plant'), asset: kGroveMonstera, size: 76),
+        ),
+      ),
+    ],
+  );
 }

@@ -94,6 +94,9 @@ class UltraNavBar extends StatelessWidget {
                         return Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            if (groveOn)
+                              _SculptNavTile(active: active, mark: look.$2)
+                            else
                             AnimatedScale(
                               scale: active ? 1.06 : 1,
                               duration: const Duration(milliseconds: 180),
@@ -148,6 +151,49 @@ class UltraNavBar extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sculpt dock tab: no orb. A crisp white rounded tile with a sage-ink mark
+/// when active, a soft frosted outline tile with a cream mark when not.
+class _SculptNavTile extends StatelessWidget {
+  const _SculptNavTile({required this.active, required this.mark});
+  final bool active;
+  final String mark;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      key: ValueKey('sculpt-nav-tile-${active ? 'on' : 'off'}'),
+      duration: const Duration(milliseconds: 180),
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: active ? Colors.white : Colors.white.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: active ? Colors.white : Colors.white.withValues(alpha: 0.34),
+          width: 1,
+        ),
+        boxShadow: active
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF102416).withValues(alpha: 0.22),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : const [],
+      ),
+      child: Center(
+        child: NwsbIcon(
+          mark,
+          size: 18,
+          color: active ? kGroveDeep : kGroveCream,
+          strokeWidth: active ? 1.9 : 1.6,
         ),
       ),
     );

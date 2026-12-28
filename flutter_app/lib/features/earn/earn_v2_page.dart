@@ -141,7 +141,7 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
-                  color: groveOn ? kGroveCream : _kInk,
+                  color: groveOn ? kSculptInk : _kInk,
                   letterSpacing: -0.3,
                 ),
               ),
@@ -159,7 +159,7 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                       fontSize: 15,
                       fontWeight:
                           id == current ? FontWeight.w600 : FontWeight.w400,
-                      color: groveOn ? kGroveCream : _kInk,
+                      color: groveOn ? kSculptInk : _kInk,
                     ),
                   ),
                   trailing: id == current
@@ -592,7 +592,7 @@ class _LifetimeOrbCard extends StatelessWidget {
     final progress = (sold / target).clamp(0.0, 1.0);
     final team = w.teamCount;
     final amount = FxBook.instance.formatCents(w.lifetimeCents);
-    return ClipRRect(
+    final card = ClipRRect(
       key: const ValueKey('earn-lifetime-orb'),
       borderRadius: BorderRadius.circular(32),
       child: BackdropFilter(
@@ -740,6 +740,21 @@ class _LifetimeOrbCard extends StatelessWidget {
         ),
       ),
     );
+    if (!groveOn) return card;
+    // Sculpt: the 3D plant overhangs the right edge like the Top Picks cards.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        card,
+        Positioned(
+          right: -10,
+          top: 66,
+          child: IgnorePointer(
+            child: GrovePlant(key: const ValueKey('earn-sculpt-plant'), asset: kGroveCalathea, size: 96),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -855,10 +870,12 @@ class _FilterAndCloseRow extends StatelessWidget {
                     height: 50,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     alignment: Alignment.centerLeft,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
-                    ),
+                    decoration: groveOn
+                        ? sculptWhiteDecoration(radius: 26)
+                        : BoxDecoration(
+                            borderRadius: BorderRadius.circular(26),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
+                          ),
                     child: Row(
                       children: [
                         ClipOval(
@@ -889,7 +906,7 @@ class _FilterAndCloseRow extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w400,
-                              color: groveOn ? kGroveCream : _kInk,
+                              color: groveOn ? kSculptInk : _kInk,
                               letterSpacing: -0.2,
                             ),
                           ),

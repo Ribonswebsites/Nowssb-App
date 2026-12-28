@@ -279,7 +279,20 @@ class UChip extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: AnimatedContainer(
+      child: groveOn
+          // Sculpt: white only. Active = white with a dark border and bold ink.
+          ? AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              alignment: Alignment.center,
+              decoration: sculptWhiteDecoration(radius: 22, active: selected),
+              child: Text(
+                label,
+                maxLines: 1,
+                style: uText(13.5, selected ? FontWeight.w800 : FontWeight.w600, color: kSculptInk),
+              ),
+            )
+          : AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         decoration: BoxDecoration(

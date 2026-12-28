@@ -473,11 +473,21 @@ class _HelloLineState extends State<_HelloLine> {
     final name = nowssbDisplayName.value.trim();
     final hello = name.isEmpty ? 'Hello' : 'Hello, $name!';
     final onSage = Settings.instance.topPicksSkin;
-    return Text(
+    final text = Text(
       hello,
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      overflow: onSage ? TextOverflow.visible : TextOverflow.ellipsis,
+      softWrap: false,
       style: uText(34, FontWeight.w300, spacing: -0.8, height: 1, color: onSage ? const Color(0xFFEBE5B9) : U.ink),
+    );
+    if (!onSage) return text;
+    // Sculpt: the full greeting always shows; it shrinks to fit instead of
+    // cutting off with an ellipsis on narrow phones or large text.
+    return FittedBox(
+      key: const ValueKey('sculpt-hello-fit'),
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: text,
     );
   }
 }
@@ -507,7 +517,7 @@ class _MiniMeditation extends StatelessWidget {
           label: 'Store',
           variant: OrbSlots.homeStore,
           mark: NwsbMarks.bag,
-          plant: kGrovePlants[1],
+          plant: kSculptHomeStore,
           onTap: onStore,
           light: picks,
         ),
@@ -515,7 +525,7 @@ class _MiniMeditation extends StatelessWidget {
           label: 'Request',
           variant: OrbSlots.homeRequest,
           mark: NwsbMarks.word,
-          plant: kGrovePlants[2],
+          plant: kSculptHomeRequest,
           onTap: onRequest,
           light: picks,
         ),
@@ -523,7 +533,7 @@ class _MiniMeditation extends StatelessWidget {
           label: 'Earn',
           variant: OrbSlots.homeEarn,
           mark: NwsbMarks.piggy,
-          plant: kGrovePlants[3],
+          plant: kSculptHomeEarn,
           onTap: onEarn,
           light: picks,
         ),
@@ -788,7 +798,7 @@ class _OrbGlassCard extends StatelessWidget {
             Positioned(
               left: -6,
               child: IgnorePointer(
-                child: GrovePlant(asset: kGrovePlants[orbIndex.abs() % kGrovePlants.length], size: 90),
+                child: GrovePlant(asset: sculptPlantFor('home-card:$title', pool: kSculptHomeCardPlants), size: 90),
               ),
             ),
           ],
@@ -823,7 +833,7 @@ class _OrbGlassCard extends StatelessWidget {
             child: Row(
               children: [
                 if (grove)
-                  GrovePlant(asset: kGrovePlants[orbIndex.abs() % kGrovePlants.length], size: 72)
+                  GrovePlant(asset: sculptPlantFor('home-card:$title', pool: kSculptHomeCardPlants), size: 72)
                 else
                   ClipOval(
                   child: SizedBox(
@@ -920,7 +930,7 @@ class _MilkyPlayer extends StatelessWidget {
               ),
               const Positioned(
                 left: -6,
-                child: IgnorePointer(child: GrovePlant(asset: kGroveMoss, size: 94)),
+                child: IgnorePointer(child: GrovePlant(asset: kSculptHomeMorning, size: 94)),
               ),
             ],
           ),
@@ -962,7 +972,7 @@ class _MilkyPlayer extends StatelessWidget {
             child: Row(
               children: [
                 if (grove)
-                  const GrovePlant(asset: kGroveMoss, size: 78)
+                  const GrovePlant(asset: kSculptHomeMorning, size: 78)
                 else
                   Container(
                   width: 72,

@@ -11,6 +11,7 @@ import 'package:nowssb/screens/first_setup.dart';
 import 'package:nowssb/screens/themes_page.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:nowssb/theme/grove.dart';
+import 'package:nowssb/widgets/unique_orb.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
@@ -138,4 +139,34 @@ void main() {
       expect(_real(t.takeException()), isNull);
     });
   }
+
+  test('Sculpt has 14+ distinct 3D plants and neighbours never repeat', () {
+    expect(kGrovePlants.toSet().length, greaterThanOrEqualTo(14));
+    for (var i = 0; i < 64; i++) {
+      expect(sculptPlantAt(i), isNot(sculptPlantAt(i + 1)));
+      expect(sculptPlantAt(i, offset: 6), isNot(sculptPlantAt(i + 1, offset: 6)));
+    }
+    final rows = [for (var i = 0; i < 12; i++) sculptPlantFor('sculpt-test-row-$i')];
+    expect(rows.toSet().length, rows.length);
+    expect(sculptPlantFor('sculpt-test-row-3'), rows[3]);
+  });
+
+  testWidgets('Sculpt nav has no orbs; Library has the tree backdrop and white search', (t) async {
+    SharedPreferences.setMockInitialValues({'nwsb_first_setup_done': true});
+    await Settings.instance.load();
+    await Settings.instance.setTopPicksSkin(true);
+    await CartBag.instance.load();
+    await _pump(t, const NavShell());
+    final nav = find.byKey(const ValueKey('ultra-nav'));
+    expect(nav, findsOneWidget);
+    expect(find.descendant(of: nav, matching: find.byType(UniqueOrb)), findsNothing);
+    expect(find.byKey(const ValueKey('sculpt-hello-fit')), findsOneWidget);
+    await t.tap(find.text('Library').last, warnIfMissed: false);
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 150));
+    }
+    expect(find.byType(SculptTreeBackdrop), findsOneWidget);
+    expect(find.byKey(const ValueKey('library-bg-orb-silver')), findsNothing);
+    expect(_real(t.takeException()), isNull);
+  });
 }

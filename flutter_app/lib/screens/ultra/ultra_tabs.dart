@@ -459,13 +459,15 @@ class _UltraStoreState extends State<UltraStore> {
       child: Container(
         height: 50,
         padding: EdgeInsets.only(left: 16, right: hasText ? 6 : 16),
-        decoration: BoxDecoration(
-          color: U.field,
-          borderRadius: BorderRadius.circular(25),
-        ),
+        decoration: groveOn
+            ? sculptWhiteDecoration(radius: 25)
+            : BoxDecoration(
+                color: U.field,
+                borderRadius: BorderRadius.circular(25),
+              ),
         child: Row(
           children: [
-            const Icon(Icons.search_rounded, size: 21, color: U.muted),
+            Icon(Icons.search_rounded, size: 21, color: groveOn ? kSculptInk.withValues(alpha: 0.62) : U.muted),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
@@ -609,7 +611,7 @@ class _UltraStoreState extends State<UltraStore> {
                               ? Center(child: SculptStoreCard(
                                   title: all[i].word,
                                   subtitle: _sculptStoreSub(all[i]),
-                                  plant: sculptPlantFor(all[i].word),
+                                  plant: sculptPlantAt(i, offset: 3),
                                   onTap: () => _open(all[i]),
                                 ))
                               : _StoreGridCard(
@@ -631,7 +633,7 @@ class _UltraStoreState extends State<UltraStore> {
                         child: UPillButton(
                           label: 'Meaning Store',
                           height: 44,
-                          light: false,
+                          light: groveOn,
                           onTap: () => _push(context, const UltraMeaningStore()),
                         ),
                       ),
@@ -658,7 +660,7 @@ class _UltraStoreState extends State<UltraStore> {
                           SculptStoreCard(
                             title: shown[i].word,
                             subtitle: _sculptStoreSub(shown[i]),
-                            plant: sculptPlantFor(shown[i].word),
+                            plant: sculptPlantAt(i, offset: 11),
                             onTap: () => _open(shown[i]),
                           ),
                         ],
