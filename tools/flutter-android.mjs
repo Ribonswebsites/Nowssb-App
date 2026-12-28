@@ -452,6 +452,21 @@ copyFileSync(
   join(root, 'flutter_app', 'android-config', 'ic_stat_nowssb.png'),
   join(drawableDir, 'ic_stat_nowssb.png'),
 );
+// Density-specific white silhouettes so the status-bar icon stays sharp.
+for (const density of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
+  const src = join(
+    root,
+    'flutter_app',
+    'android-config',
+    'notification',
+    `drawable-${density}`,
+    'ic_stat_nowssb.png',
+  );
+  if (!existsSync(src)) continue;
+  const destDir = join(android, 'app', 'src', 'main', 'res', `drawable-${density}`);
+  mkdirSync(destDir, { recursive: true });
+  copyFileSync(src, join(destDir, 'ic_stat_nowssb.png'));
+}
 
 const xmlDir = join(android, 'app', 'src', 'main', 'res', 'xml');
 mkdirSync(xmlDir, { recursive: true });
