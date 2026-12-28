@@ -9,13 +9,14 @@ import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/features/account/earn_register_page.dart';
 import 'package:nowssb/features/earn/earnings_screen.dart';
+import 'package:nowssb/widgets/nwsb_icon.dart';
+import 'package:nowssb/widgets/unique_orb.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_theme.dart';
 import 'package:nowssb/screens/ultra/ultra_home.dart';
 import 'package:nowssb/screens/ultra/ultra_nav.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:nowssb/widgets/home_nowssb_earn_section.dart';
-import 'package:nowssb/widgets/unique_orb.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_video_platform.dart';
@@ -104,7 +105,7 @@ void main() {
     await CartBag.instance.load();
   });
 
-  testWidgets('Home shows a NowssB Earn section with its own orb at 390x844', (t) async {
+  testWidgets('Home shows a NowssB Earn section with top-left SVG icons and no orbs at 390x844', (t) async {
     await _pump(t);
     expect(find.byType(UltraHome), findsOneWidget);
     await _showSection(t);
@@ -112,17 +113,17 @@ void main() {
     expect(find.byKey(const ValueKey('home-nowssb-earn-card')), findsOneWidget);
     expect(find.text('Cash'), findsOneWidget);
     expect(find.text('Coins'), findsOneWidget);
-    final orb = t.widget<UniqueOrb>(find.descendant(
-        of: find.byKey(const ValueKey('home-nowssb-earn-card')),
-        matching: find.byType(UniqueOrb)));
-    expect(orb.variant, OrbVariant.oceanRing);
-    // Its orb design is not repeated anywhere else on Home or the dock.
-    final all = [
-      for (final w in t.widgetList<UniqueOrb>(find.byType(UniqueOrb))) w.variant,
-    ];
-    expect(all.where((v) => v == OrbVariant.oceanRing).length, 1);
+    // Zero orbs in the Earn section (Ribon, Dec 28).
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('home-nowssb-earn-section')),
+            matching: find.byType(UniqueOrb)),
+        findsNothing);
+    // Each card carries its line SVG in the top-left corner.
+    expect(find.byType(NwsbIcon), findsWidgets);
+    expect(find.text('Your team'), findsOneWidget);
     expect(t.takeException(), isNull);
-    await _cap(t, 'home_earn_section_390');
+    await _cap(t, 'home_earn_v2_390');
   });
 
   testWidgets('NowssB Earn section fits 360x800 at 1.3x text', (t) async {
@@ -146,13 +147,13 @@ void main() {
       if (!s.contains('overflowed') && !s.contains('Multiple exceptions')) others.add(ex);
     }
     expect(others, isEmpty);
-    await _cap(t, 'home_earn_section_360_1.3x');
+    await _cap(t, 'home_earn_v2_360_1.3x');
   });
 
   testWidgets('tapping the NowssB Earn card opens the NowssB Earn page', (t) async {
     await _pump(t);
     await _showSection(t);
-    await t.tap(find.byKey(const ValueKey('home-nowssb-earn-card')));
+    await t.tap(find.byKey(const ValueKey('home-nowssb-earn-tile-0')));
     for (var i = 0; i < 12; i++) {
       await t.pump(const Duration(milliseconds: 150));
     }
