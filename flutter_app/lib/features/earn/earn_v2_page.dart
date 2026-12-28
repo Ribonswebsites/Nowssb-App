@@ -22,6 +22,7 @@ import '../../data/earn_wallet.dart';
 import '../../data/firebase.dart';
 import '../../screens/nwsb_sign_in_sheet.dart';
 import '../../widgets/nwsb_icon.dart';
+import '../account/earn_register_page.dart' show EarnRegisterBelow;
 import '../account/payout_details_page.dart';
 import '../economy/economy_api.dart';
 import '../economy/money.dart';
@@ -292,6 +293,9 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                                 )
                               else
                                 _buildRecordsBody(context, w),
+                              // Register card sits BELOW the Earn content,
+                              // never above the Earn / Score / Records header.
+                              EarnRegisterBelow(bottomSpace: showFloatingHero ? 280 : 0),
                             ],
                           ),
                         ),
