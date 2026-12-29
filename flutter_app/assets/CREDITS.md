@@ -528,3 +528,32 @@ All cropped to 4:5 and re-encoded as 720 px WebP. Authors and licences are liste
 | `google_fonts/Lora-Regular.ttf`, `Lora-Medium.ttf`, `Lora-SemiBold.ttf`, `Lora-Bold.ttf` | Lora by Cyreal, Google Fonts (`ofl/lora`), static instances of the variable font | SIL Open Font License 1.1 (`google_fonts/OFL-Lora.txt`) |
 
 Served to `google_fonts` from the bundle so app text never depends on a fonts.gstatic.com download.
+
+## Intro guide photos — `assets/intro_guide/`
+
+| Asset | Source | Notes |
+|---|---|---|
+| `intro_guide/earn-1-background.jpg` | Existing bundled `notes/notes_cream_portrait.jpg` | Cropped and desaturated for the one-time intro guide |
+| `intro_guide/earn-1-capsule.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Portrait crop for the intro headline |
+| `intro_guide/earn-1-slider.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Square portrait crop for the intro slider |
+| `intro_guide/earn-2-background.jpg` | Existing bundled `notes/notes_sepia_walk.jpg` | Cropped and desaturated for the one-time intro guide |
+| `intro_guide/earn-2-capsule.jpg` | Existing bundled `notes/notes_cream_portrait.jpg` | Portrait crop for the intro headline |
+| `intro_guide/earn-2-slider.jpg` | Existing bundled `notes/notes_cream_portrait.jpg` | Square portrait crop for the intro slider |
+| `intro_guide/earn-3-background.jpg` | Existing bundled `store_bg/store-mood-05.jpg` | Cropped and desaturated for the one-time intro guide |
+| `intro_guide/earn-3-capsule.jpg` | Existing bundled `images/breath_portrait.jpg` | Portrait crop for the intro headline |
+| `intro_guide/earn-3-slider.jpg` | Existing bundled `images/breath_portrait.jpg` | Square portrait crop for the intro slider |
+| `intro_guide/earn-4-background.jpg` | Existing bundled `store_bg/store-mood-07.jpg` | Cropped and desaturated for the one-time intro guide |
+| `intro_guide/earn-4-capsule.jpg` | Existing bundled `notes/notes_warm_lean.jpg` | Portrait crop for the intro headline |
+| `intro_guide/earn-4-slider.jpg` | Existing bundled `notes/notes_warm_lean.jpg` | Square portrait crop for the intro slider |
+| `intro_guide/player-1-background.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Cropped and desaturated for the one-time intro guide |
+| `intro_guide/player-1-capsule.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Portrait crop for the intro headline |
+| `intro_guide/player-1-slider.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Square portrait crop for the intro slider |
+| `intro_guide/player-2-background.jpg` | Existing bundled `images/mini_expand_full.jpg` | Cropped and desaturated for the one-time intro guide |
+| `intro_guide/player-2-capsule.jpg` | Existing bundled `images/breath_portrait.jpg` | Portrait crop for the intro headline |
+| `intro_guide/player-2-slider.jpg` | Existing bundled `images/breath_portrait.jpg` | Square portrait crop for the intro slider |
+| `intro_guide/player-3-background.jpg` | Existing bundled `store_bg/store-mood-09.jpg` | Cropped and desaturated for the one-time intro guide |
+| `intro_guide/player-3-capsule.jpg` | Existing bundled `notes/notes_cream_portrait.jpg` | Portrait crop for the intro headline |
+| `intro_guide/player-3-slider.jpg` | Existing bundled `notes/notes_cream_portrait.jpg` | Square portrait crop for the intro slider |
+| `intro_guide/player-4-background.jpg` | Existing bundled `images/quotes_dusk_bg.jpg` | Cropped and desaturated for the one-time intro guide |
+| `intro_guide/player-4-capsule.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Portrait crop for the intro headline |
+| `intro_guide/player-4-slider.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Square portrait crop for the intro slider |

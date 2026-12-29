@@ -147,6 +147,7 @@ flutter:
     # Other files in assets/video stay for the website and are not packed in.
     - assets/flutter_video/
     - assets/home/
+    - assets/intro_guide/
     - assets/images/streak_hero.jpg
     - assets/images/player_home_aura.jpg
     - assets/images/mini_expand_full.jpg

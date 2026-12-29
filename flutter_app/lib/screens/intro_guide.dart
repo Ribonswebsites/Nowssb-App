@@ -23,6 +23,7 @@ class IntroGuidePage {
     required this.lines,
     required this.background,
     required this.capsule,
+    this.slider,
     required this.action,
   });
 
@@ -30,32 +31,37 @@ class IntroGuidePage {
   final List<String> lines;
   final String background;
   final String capsule;
+  final String? slider;
   final String action;
 }
 
 const kEarnGuidePages = <IntroGuidePage>[
   IntroGuidePage(
     lines: ['SHARE', 'YOUR', 'LINK'],
-    background: 'assets/images/earn_rose_hero.jpg',
-    capsule: 'assets/images/earn_amber_hero.jpg',
+    background: 'assets/intro_guide/earn-1-background.jpg',
+    capsule: 'assets/intro_guide/earn-1-capsule.jpg',
+    slider: 'assets/intro_guide/earn-1-slider.jpg',
     action: 'Next',
   ),
   IntroGuidePage(
     lines: ['FRIEND', 'BUYS', 'WORDS'],
-    background: 'assets/images/earn_amber_hero.jpg',
-    capsule: 'assets/images/earn_emerald_hero.jpg',
+    background: 'assets/intro_guide/earn-2-background.jpg',
+    capsule: 'assets/intro_guide/earn-2-capsule.jpg',
+    slider: 'assets/intro_guide/earn-2-slider.jpg',
     action: 'Next',
   ),
   IntroGuidePage(
     lines: ['YOUR', 'SALE', 'COUNTS'],
-    background: 'assets/images/earn_emerald_hero.jpg',
-    capsule: 'assets/images/earn_rose_hero.jpg',
+    background: 'assets/intro_guide/earn-3-background.jpg',
+    capsule: 'assets/intro_guide/earn-3-capsule.jpg',
+    slider: 'assets/intro_guide/earn-3-slider.jpg',
     action: 'Next',
   ),
   IntroGuidePage(
     lines: ['CASH', 'TO YOUR', 'BANK'],
-    background: 'assets/images/earn_rose_hero.jpg',
-    capsule: 'assets/images/earn_amber_hero.jpg',
+    background: 'assets/intro_guide/earn-4-background.jpg',
+    capsule: 'assets/intro_guide/earn-4-capsule.jpg',
+    slider: 'assets/intro_guide/earn-4-slider.jpg',
     action: 'Start',
   ),
 ];
@@ -63,26 +69,30 @@ const kEarnGuidePages = <IntroGuidePage>[
 const kPlayerGuidePages = <IntroGuidePage>[
   IntroGuidePage(
     lines: ['LISTEN', 'TO EACH', 'WORD'],
-    background: 'assets/player/player_hero_mouth_prism.jpg',
-    capsule: 'assets/player/player_orb_still.jpg',
+    background: 'assets/intro_guide/player-1-background.jpg',
+    capsule: 'assets/intro_guide/player-1-capsule.jpg',
+    slider: 'assets/intro_guide/player-1-slider.jpg',
     action: 'Next',
   ),
   IntroGuidePage(
     lines: ['SAY IT', 'OUT', 'LOUD'],
-    background: 'assets/player_entry/pre_entry_glass_backdrop.jpg',
-    capsule: 'assets/player/player_hero_ear_prism.jpg',
+    background: 'assets/intro_guide/player-2-background.jpg',
+    capsule: 'assets/intro_guide/player-2-capsule.jpg',
+    slider: 'assets/intro_guide/player-2-slider.jpg',
     action: 'Next',
   ),
   IntroGuidePage(
     lines: ['SEE', 'YOUR', 'SCORE'],
-    background: 'assets/images/player_home_aura.jpg',
-    capsule: 'assets/player/sotto_listening_orb_still.jpg',
+    background: 'assets/intro_guide/player-3-background.jpg',
+    capsule: 'assets/intro_guide/player-3-capsule.jpg',
+    slider: 'assets/intro_guide/player-3-slider.jpg',
     action: 'Next',
   ),
   IntroGuidePage(
     lines: ['OPEN', 'YOUR', 'PLAYER'],
-    background: 'assets/player/player_hero_ear_prism.jpg',
-    capsule: 'assets/player/player_orb_still.jpg',
+    background: 'assets/intro_guide/player-4-background.jpg',
+    capsule: 'assets/intro_guide/player-4-capsule.jpg',
+    slider: 'assets/intro_guide/player-4-slider.jpg',
     action: 'Start',
   ),
 ];
@@ -279,7 +289,7 @@ class _GuidePage extends StatelessWidget {
           bottom: pad.bottom + 22 * scale,
           child: _BottomBar(
             label: page.action,
-            capsule: page.capsule,
+            capsule: page.slider ?? page.capsule,
             scale: scale,
             onBack: onBack,
             onNext: onNext,
