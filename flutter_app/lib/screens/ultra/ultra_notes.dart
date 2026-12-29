@@ -15,8 +15,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../data/nowssb_notes.dart';
 import '../../data/settings.dart';
 import '../../theme/grove.dart';
-import '../../widgets/card_loop_video.dart';
-import '../../widgets/unique_orb.dart';
 import 'ultra_nav.dart';
 
 // ── Typography & Palette ────────────────────────────────────────────────────
@@ -1250,14 +1248,32 @@ class UltraNotesSectionCard extends StatefulWidget {
   State<UltraNotesSectionCard> createState() => _UltraNotesSectionCardState();
 }
 
-class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
-  static const _tints = [
-    Color(0xFFE7A08A),
-    Color(0xFF2E9A90),
-    Color(0xFF7A6CC4),
-    Color(0xFFE0A15A),
-  ];
+/// Classic Home notes orbs and glass tints from the compact pastel cards
+/// in c751e855, before the card videos and the later orb swap.
+const _noteOrbs = <(String, String)>[
+  ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
+  ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
+  ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
+  ('assets/images/earn_orb_amber.jpg', 'assets/player_entry/orb_amber_core_loop.mp4'),
+];
 
+const _noteTints = <Color>[
+  Color(0xFFE7A08A),
+  Color(0xFF2E9A90),
+  Color(0xFF7A6CC4),
+  Color(0xFFE0A15A),
+];
+
+const _noteArt = <String>[
+  'assets/notes_3d/note_plan_3d.webp',
+  'assets/notes_3d/note_image_3d.webp',
+  'assets/notes_3d/note_reflect_3d.webp',
+  'assets/notes_3d/note_evening_3d.webp',
+];
+
+const _noteIds = <String>['plan', 'image', 'reflect', 'evening'];
+
+class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
   @override
   void initState() {
     super.initState();
@@ -1285,7 +1301,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
       builder: (context, _) {
         final notes = NotesStore.instance.notes.take(4).toList();
         const groveTints = <Color>[kGroveSage, kGroveDeep, Color(0xFF7C9A62), Color(0xFF2F5C45)];
-        final tints = groveOn ? groveTints : _tints;
+        final tints = groveOn ? groveTints : _noteTints;
         if (notes.isEmpty) {
           return Padding(
             key: const ValueKey('ultra-notes-section'),
@@ -1295,8 +1311,11 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
               child: _NoteOrbCard(
                 title: 'My Notes',
                 subtitle: 'Tap to write the first one.',
-                variant: OrbSlots.notes.first,
+                orb: _noteOrbs.first.$1,
+                loop: _noteOrbs.first.$2,
                 tint: tints.first,
+                art: _noteArt.first,
+                artId: _noteIds.first,
                 plant: groveOn ? kGrovePlants[0] : null,
                 onTap: widget.onOpenPage,
               ),
@@ -1325,9 +1344,11 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                 subtitle: note.checklist.isNotEmpty
                     ? note.checklist.first.text
                     : note.body,
-                variant: OrbSlots.notes[i % OrbSlots.notes.length],
+                orb: _noteOrbs[i % _noteOrbs.length].$1,
+                loop: _noteOrbs[i % _noteOrbs.length].$2,
                 tint: tints[i % tints.length],
-                clip: kNoteCardClips[i % kNoteCardClips.length],
+                art: _noteArt[i % _noteArt.length],
+                artId: _noteIds[i % _noteIds.length],
                 plant: groveOn ? kGrovePlants[i % kGrovePlants.length] : null,
                 onTap: () => _openFace(note),
               );
@@ -1344,18 +1365,22 @@ class _NoteOrbCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    required this.variant,
+    required this.orb,
+    required this.loop,
     required this.tint,
-    this.clip,
+    required this.art,
+    required this.artId,
     this.plant,
     required this.onTap,
   });
 
   final String title;
   final String subtitle;
-  final OrbVariant variant;
+  final String orb;
+  final String loop;
   final Color tint;
-  final CardClip? clip;
+  final String art;
+  final String artId;
   final String? plant;
   final VoidCallback onTap;
 
@@ -1435,30 +1460,6 @@ class _NoteOrbCard extends StatelessWidget {
               ),
             ),
           ),
-          if (clip != null)
-            Positioned.fill(
-              child: ClipRRect(
-                key: ValueKey('note-card-3d-${clip!.name}'),
-                borderRadius: BorderRadius.circular(22),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: FractionallySizedBox(
-                    widthFactor: 0.72,
-                    heightFactor: 1,
-                    child: ShaderMask(
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (r) => const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [Color(0x00000000), Color(0xB0000000), Color(0xFF000000)],
-                        stops: [0, 0.42, 0.8],
-                      ).createShader(r),
-                      child: CardLoopVideo(clip: clip!, alignment: Alignment.center),
-                    ),
-                  ),
-                ),
-              ),
-            ),
           Positioned(
             left: -10,
             top: 0,
@@ -1481,7 +1482,12 @@ class _NoteOrbCard extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      UniqueOrb(variant: variant),
+                      Image.asset(
+                        orb,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => ColoredBox(color: tint),
+                      ),
+                      OrbLoopVideo(asset: loop),
                     ],
                   ),
                 ),
@@ -1489,44 +1495,99 @@ class _NoteOrbCard extends StatelessWidget {
             ),
           ),
           MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.1,
+            maxScaleFactor: 1.05,
             child: Padding(
-            padding: const EdgeInsets.fromLTRB(64, 10, 10, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
-                    letterSpacing: -0.2,
-                    shadows: [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
+              padding: const EdgeInsets.fromLTRB(64, 10, 10, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      height: 1.15,
+                      letterSpacing: -0.2,
+                    ),
                   ),
-                ),
-                const Spacer(),
-                Flexible(
-                  flex: 4,
-                  child: Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xF2FFFFFF),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    height: 1.25,
-                    shadows: [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
+                  const Spacer(),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xF2FFFFFF),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      height: 1.25,
+                    ),
                   ),
-                ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Title stays on the top edge and the subtitle on the bottom
+                // edge, matching the compact pastel cards. The 3D still and
+                // enter button sit in the open gap between those two bands.
+                const titleBand = 46.0;
+                const subtitleBand = 42.0;
+                const gapTop = titleBand;
+                final gapBottom = constraints.maxHeight - subtitleBand;
+                final gap = (gapBottom - gapTop).clamp(14.0, 32.0);
+                final artSize = (gap - 1).clamp(14.0, 26.0);
+                final btnSize = (artSize - 2).clamp(14.0, 20.0);
+                final top = gapTop + ((gapBottom - gapTop) - artSize) / 2;
+                return Stack(
+                  children: [
+                    Positioned(
+                      right: 6,
+                      top: top,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Image.asset(
+                            art,
+                            key: ValueKey('note-card-3d-$artId'),
+                            width: artSize,
+                            height: artSize,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
+                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          ),
+                          const SizedBox(width: 4),
+                          Material(
+                            color: Colors.white,
+                            shape: const CircleBorder(),
+                            elevation: 1,
+                            shadowColor: const Color(0x33000000),
+                            child: InkWell(
+                              key: ValueKey('note-card-enter-$artId'),
+                              customBorder: const CircleBorder(),
+                              onTap: onTap,
+                              child: SizedBox(
+                                width: btnSize,
+                                height: btnSize,
+                                child: Icon(
+                                  Icons.arrow_outward_rounded,
+                                  size: btnSize * 0.55,
+                                  color: const Color(0xFF2C3348),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),

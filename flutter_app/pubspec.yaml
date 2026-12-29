@@ -214,8 +214,10 @@ flutter:
     - assets/library/
     # Atmospheric imagery for My Notes section & pages.
     - assets/notes/
+    # Fresh 3D stills for the four Home My Notes cards.
+    - assets/notes_3d/
     - assets/request/
-    # 3D glass loops for the My Notes and Featured cards.
+    # 3D glass loops for the Featured cards.
     - assets/cards/
     # Moss stacked mini player loop from Instagram DWmR_wUAvmN.
     - assets/mini_player/

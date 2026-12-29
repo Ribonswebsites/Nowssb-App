@@ -1,4 +1,4 @@
-/// Small looping 3D glass clips for home cards (My Notes and Featured).
+/// Small looping 3D glass clips for Featured home cards.
 ///
 /// The poster still always paints first (and is all widget tests see), the
 /// muted loop fades in on top once it is ready. These are card videos, so
@@ -15,14 +15,6 @@ class CardClip {
   String get video => 'assets/cards/${name}_3d.mp4';
   String get poster => 'assets/cards/${name}_3d.jpg';
 }
-
-/// My Notes cards, in card order: peach-rose, teal-aqua, lavender, amber-cream.
-const kNoteCardClips = <CardClip>[
-  CardClip('note_peach'),
-  CardClip('note_teal'),
-  CardClip('note_lavender'),
-  CardClip('note_amber'),
-];
 
 /// Featured word cards: copper-bronze, smoky indigo, plum, deep teal.
 const kFeaturedCardClips = <CardClip>[
