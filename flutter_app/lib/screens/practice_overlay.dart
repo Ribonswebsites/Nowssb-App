@@ -1294,7 +1294,6 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         .join(' ');
     final shownName = name.isEmpty ? 'Practice' : name;
     final stageNo = widget.stage?.number;
-    final stageTitle = (widget.stage?.title ?? '').trim();
     final pack = widget.pack ?? StagePack.forWord(widget.word);
     final stage = widget.stage ??
         (pack != null && pack.stages.isNotEmpty ? pack.stages.first : null);
@@ -1302,210 +1301,202 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         ? pack.deva
         : (wordDevanagari(widget.word) ?? widget.word.deva);
     final deva = (stage != null && stage.deva.isNotEmpty) ? stage.deva : fallbackDeva;
-    final topLabel = stageNo == null ? 'Evaluating' : 'Stage $stageNo';
-    final stageSeconds = stage?.seconds;
-    final metaPrimary = stageSeconds == null
-        ? 'Checking your voice'
-        : 'Stage ${stageNo ?? 1} · ${stageSeconds.toStringAsFixed(stageSeconds % 1 == 0 ? 0 : 1)} sec';
     final metaSecondary = deva.trim().isEmpty ? 'Checking your voice' : deva.trim();
-    final chipA = stageNo == null ? 'Practice' : 'Stage $stageNo';
-    const chipB = 'Evaluating';
+    final category = widget.word.categories
+        .map((c) => c.trim())
+        .where((c) => c.isNotEmpty)
+        .firstOrNull;
 
     return Material(
       key: const ValueKey('practice-evaluating-screen'),
-      color: const Color(0xFF0B1220),
+      color: const Color(0xFF05080F),
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF3C5078),
-              Color(0xFF243656),
-              Color(0xFF121C30),
-              Color(0xFF080D18),
+              Color(0xFF2C4064),
+              Color(0xFF1A2A46),
+              Color(0xFF0C1422),
+              Color(0xFF05080E),
             ],
-            stops: [0, 0.28, 0.68, 1],
+            stops: [0, 0.32, 0.7, 1],
           ),
         ),
-        child: SafeArea(
-          child: AnimatedBuilder(
-            animation: _evalProgress,
-            builder: (context, _) {
-              final t = _evalProgress.value.clamp(0.0, 1.0);
-              final pct = (t * 100).round().clamp(0, 100);
-              final elapsed = Duration(milliseconds: (t * 5000).round());
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: 52,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Semantics(
-                              button: true,
-                              label: 'Back',
-                              child: GestureDetector(
-                                key: const ValueKey('practice-close'),
-                                behavior: HitTestBehavior.opaque,
-                                onTap: widget.onClose,
-                                child: const _EvalGlassCircle(
-                                  child: Icon(Icons.arrow_back_rounded, color: Color(0xF2FFFFFF), size: 20),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Text(
-                            topLabel,
-                            style: const TextStyle(
-                              fontFamily: 'Outfit',
-                              color: Color(0xB3D5DCEC),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w300,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                          const Align(
-                            alignment: Alignment.centerRight,
-                            child: _EvalGlassCircle(
-                              child: Icon(Icons.graphic_eq_rounded, color: Color(0xE6FFFFFF), size: 18),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    _EvalFadeTitle(
-                      key: const ValueKey('practice-evaluating-headline'),
-                      text: shownName,
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+        child: AnimatedBuilder(
+          animation: _evalProgress,
+          builder: (context, _) {
+            final t = _evalProgress.value.clamp(0.0, 1.0);
+            final pct = (t * 100).round().clamp(0, 100);
+            final elapsed = Duration(milliseconds: (t * 5000).round());
+            final inset = MediaQuery.paddingOf(context);
+            return Padding(
+              padding: EdgeInsets.fromLTRB(24, inset.top + 14, 24, inset.bottom + 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: 52,
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                metaPrimary,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontFamily: 'Outfit',
-                                  color: Color(0x99C5CEDD),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w300,
-                                  height: 1.25,
-                                ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Semantics(
+                            button: true,
+                            label: 'Back',
+                            child: GestureDetector(
+                              key: const ValueKey('practice-close'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: widget.onClose,
+                              child: const _EvalGlassCircle(
+                                child: Icon(Icons.arrow_back_rounded, color: Color(0xE6FFFFFF), size: 20),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                metaSecondary,
-                                key: const ValueKey('practice-evaluating-deva'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0x99C5CEDD),
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w300,
-                                  height: 1.25,
-                                  fontFamilyFallback: kDevaFontFallback,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Container(
-                          width: 62,
-                          height: 62,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Color(0xFF6FBF96),
-                            boxShadow: [
-                              BoxShadow(color: Color(0x556FBF96), blurRadius: 18, spreadRadius: 1),
-                            ],
+                        const Align(
+                          alignment: Alignment.centerRight,
+                          child: _EvalGlassCircle(
+                            child: Icon(Icons.graphic_eq_rounded, color: Color(0xCCFFFFFF), size: 18),
                           ),
-                          child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 34),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 36),
-                    SizedBox(
-                      key: const ValueKey('practice-evaluating-waveform'),
-                      height: 108,
-                      child: CustomPaint(
-                        painter: _EvalWavePainter(progress: t),
-                        child: const SizedBox.expand(),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(2, 6, 2, 0),
-                      child: Row(
-                        children: [
-                          Text(
-                            _evalClock(elapsed),
-                            style: const TextStyle(
-                              fontFamily: 'Outfit',
-                              color: Color(0x99C5CEDD),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w300,
+                  ),
+                  const SizedBox(height: 26),
+                  _EvalFadeTitle(
+                    key: const ValueKey('practice-evaluating-headline'),
+                    lines: ['Evaluating', shownName],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              '5 sec',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                color: Color(0x8AC5CEDD),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w300,
+                                height: 1.25,
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          const Text(
-                            '0:05',
-                            style: TextStyle(
-                              fontFamily: 'Outfit',
-                              color: Color(0x99C5CEDD),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w300,
+                            const SizedBox(height: 2),
+                            Text(
+                              metaSecondary,
+                              key: const ValueKey('practice-evaluating-deva'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0x80B7C0D0),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w300,
+                                height: 1.25,
+                                fontFamilyFallback: kDevaFontFallback,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 12),
+                      Container(
+                        width: 62,
+                        height: 62,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF4AAA80), Color(0xFF2C7A5C)],
+                          ),
+                          boxShadow: [
+                            BoxShadow(color: Color(0x402C7A5C), blurRadius: 16, spreadRadius: 0),
+                          ],
+                        ),
+                        child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32),
+                      ),
+                    ],
+                  ),
+                  const Spacer(flex: 3),
+                  SizedBox(
+                    key: const ValueKey('practice-evaluating-waveform'),
+                    height: 96,
+                    child: CustomPaint(
+                      painter: _EvalWavePainter(progress: t),
+                      child: const SizedBox.expand(),
                     ),
-                    const SizedBox(height: 22),
-                    Row(
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
+                    child: Row(
                       children: [
-                        _EvalChip(chipA),
+                        Text(
+                          _evalClock(elapsed),
+                          style: const TextStyle(
+                            fontFamily: 'Outfit',
+                            color: Color(0x80C5CEDD),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w300,
+                          ),
+                        ),
+                        const Spacer(),
+                        const Text(
+                          '0:05',
+                          style: TextStyle(
+                            fontFamily: 'Outfit',
+                            color: Color(0x80C5CEDD),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w300,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Spacer(flex: 2),
+                  Row(
+                    children: [
+                      const _EvalChip('Evaluating'),
+                      if (category != null) ...[
                         const SizedBox(width: 8),
-                        Flexible(child: _EvalChip(chipB)),
+                        Flexible(child: _EvalChip(category)),
                       ],
-                    ),
-                    const SizedBox(height: 28),
-                    Row(
-                      key: const ValueKey('practice-evaluating-progress'),
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        const _EvalGlassCircle(
-                          size: 46,
-                          child: Icon(Icons.graphic_eq_rounded, color: Color(0xE6FFFFFF), size: 18),
-                        ),
-                        const SizedBox(width: 18),
-                        _EvalStat(
-                          value: stageNo == null ? '—' : '$stageNo',
-                          label: 'stage',
-                        ),
-                        const SizedBox(width: 28),
-                        _EvalStat(
-                          value: '$pct%',
-                          label: 'progress',
-                        ),
-                      ],
-                    ),
-                    const Spacer(),
-                  ],
-                ),
-              );
-            },
-          ),
+                    ],
+                  ),
+                  const SizedBox(height: 26),
+                  Row(
+                    key: const ValueKey('practice-evaluating-progress'),
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const _EvalGlassCircle(
+                        size: 46,
+                        child: Icon(Icons.graphic_eq_rounded, color: Color(0xCCFFFFFF), size: 18),
+                      ),
+                      const SizedBox(width: 18),
+                      _EvalStat(
+                        value: stageNo == null ? '—' : '$stageNo',
+                        label: 'stage',
+                      ),
+                      const SizedBox(width: 28),
+                      _EvalStat(
+                        value: '$pct%',
+                        label: 'progress',
+                      ),
+                    ],
+                  ),
+                  const Spacer(flex: 2),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -2548,63 +2539,63 @@ class _EvalGlassCircle extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0x33182030),
-        border: Border.all(color: const Color(0x66FFFFFF), width: 1),
-        boxShadow: const [
-          BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4)),
-        ],
+        color: const Color(0x14FFFFFF),
+        border: Border.all(color: const Color(0x33FFFFFF), width: 0.8),
       ),
       child: child,
     );
   }
 }
 
-/// Large thin title whose right edge dissolves into blur, matching slide 1.
+/// Two-line thin title whose right edge dissolves into blur, matching slide 1.
 class _EvalFadeTitle extends StatelessWidget {
-  const _EvalFadeTitle({super.key, required this.text});
+  const _EvalFadeTitle({super.key, required this.lines});
 
-  final String text;
+  final List<String> lines;
 
   @override
   Widget build(BuildContext context) {
     const style = TextStyle(
       fontFamily: 'Outfit',
-      color: Colors.white,
-      fontSize: 46,
+      color: Color(0xF2FFFFFF),
+      fontSize: 44,
       fontWeight: FontWeight.w300,
-      height: 1.02,
-      letterSpacing: -1.4,
+      height: 1.05,
+      letterSpacing: -1.2,
     );
-    final label = Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: style);
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Stack(
-        children: [
-          ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [Colors.white, Colors.white, Color(0x33FFFFFF), Color(0x00FFFFFF)],
-              stops: [0, 0.38, 0.72, 1],
-            ).createShader(rect),
+    final label = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final line in lines)
+          Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+      ],
+    );
+    return Stack(
+      children: [
+        ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Colors.white, Colors.white, Color(0x66FFFFFF), Color(0x00FFFFFF)],
+            stops: [0, 0.42, 0.74, 1],
+          ).createShader(rect),
+          child: label,
+        ),
+        ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0xB3FFFFFF), Colors.white],
+            stops: [0, 0.36, 0.7, 1],
+          ).createShader(rect),
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 7, sigmaY: 5),
             child: label,
           ),
-          ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0xCCFFFFFF), Colors.white],
-              stops: [0, 0.34, 0.68, 1],
-            ).createShader(rect),
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 6),
-              child: label,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -2619,8 +2610,8 @@ class _EvalChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x55FFFFFF)),
-        color: const Color(0x22101828),
+        border: Border.all(color: const Color(0x28FFFFFF), width: 0.8),
+        color: const Color(0x12FFFFFF),
       ),
       child: Text(
         label,
@@ -2647,15 +2638,17 @@ class _EvalStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          value,
-          style: const TextStyle(
-            fontFamily: 'Outfit',
-            color: Colors.white,
-            fontSize: 52,
-            fontWeight: FontWeight.w300,
-            height: 0.95,
-            letterSpacing: -1.6,
+        _EvalBlurBase(
+          child: Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'Outfit',
+              color: Color(0xF2FFFFFF),
+              fontSize: 54,
+              fontWeight: FontWeight.w300,
+              height: 0.95,
+              letterSpacing: -1.8,
+            ),
           ),
         ),
         const SizedBox(height: 4),
@@ -2673,66 +2666,118 @@ class _EvalStat extends StatelessWidget {
   }
 }
 
-/// Serrated playback wave. The pink fill and playhead travel with [progress].
+/// Soft blur along the base of a thin stat, matching slide 1.
+class _EvalBlurBase extends StatelessWidget {
+  const _EvalBlurBase({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        child,
+        ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Colors.white],
+            stops: [0, 0.55, 1],
+          ).createShader(rect),
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 1.6, sigmaY: 2.4),
+            child: child,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Rounded lens-shaped playback segments. The pink fill and glass playhead
+/// travel with [progress].
 class _EvalWavePainter extends CustomPainter {
   const _EvalWavePainter({required this.progress});
   final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final mid = size.height * 0.50;
-    final path = Path();
-    const peaks = 36;
-    final step = size.width / peaks;
-    double ampAt(int i) {
-      final wave = 0.62 + 0.38 * math.sin(i * 0.73) * math.sin(i * 0.31 + 0.4);
-      return size.height * (0.16 + 0.26 * wave.abs());
-    }
-    path.moveTo(0, mid - ampAt(0));
-    for (var i = 0; i < peaks; i++) {
-      final x0 = i * step;
-      path.lineTo(x0 + step * 0.5, mid - ampAt(i));
-      path.lineTo(x0 + step, mid - ampAt(i) * 0.18);
-    }
-    for (var i = peaks - 1; i >= 0; i--) {
-      final x0 = i * step;
-      path.lineTo(x0 + step * 0.5, mid + ampAt(i) * 0.92);
-      path.lineTo(x0, mid + ampAt(i) * 0.16);
-    }
-    path.close();
-
-    final rest = Paint()
-      ..style = PaintingStyle.fill
-      ..color = const Color(0xFF3A465C);
-    canvas.drawPath(path, rest);
-
+    final mid = size.height * 0.5;
+    const count = 40;
+    final step = size.width / count;
     final cut = size.width * progress.clamp(0.0, 1.0);
+
+    double ampAt(int i) {
+      final t = i / (count - 1);
+      final envelope = 0.38 + 0.62 * math.sin(t * math.pi);
+      final wobble = 0.72 + 0.28 * math.sin(i * 0.85 + 0.3);
+      return size.height * 0.40 * envelope * wobble;
+    }
+
+    Rect lensRect(int i) {
+      final cx = (i + 0.5) * step;
+      return Rect.fromCenter(
+        center: Offset(cx, mid),
+        width: step * 0.58,
+        height: ampAt(i) * 2,
+      );
+    }
+
+    void drawLenses(Paint paint) {
+      for (var i = 0; i < count; i++) {
+        final rect = lensRect(i);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, Radius.circular(rect.width / 2)),
+          paint,
+        );
+      }
+    }
+
+    drawLenses(Paint()..color = const Color(0x5538485C));
+
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, 0, cut, size.height));
-    final glow = Paint()
-      ..style = PaintingStyle.fill
-      ..shader = const LinearGradient(
-        colors: [Color(0xFFFF8FCB), Color(0xFFFF4FA0), Color(0xFFFF6BB0)],
-      ).createShader(Offset.zero & size)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-    canvas.drawPath(path, glow);
-    final fill = Paint()
-      ..style = PaintingStyle.fill
-      ..shader = const LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: [Color(0xFFFF9AD0), Color(0xFFFF4E9C), Color(0xFFFF78B8)],
-      ).createShader(Offset.zero & size);
-    canvas.drawPath(path, fill);
+    drawLenses(
+      Paint()
+        ..color = const Color(0x66FF7A9A)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+    );
+    for (var i = 0; i < count; i++) {
+      final rect = lensRect(i);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, Radius.circular(rect.width / 2)),
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFC0D4), Color(0xFFFF7AA8), Color(0xFFFF8F86)],
+          ).createShader(rect),
+      );
+    }
     canvas.restore();
 
-    final x = cut.clamp(8.0, size.width - 8.0);
-    final line = Paint()
-      ..color = const Color(0xCCFFFFFF)
-      ..strokeWidth = 1.4;
-    canvas.drawLine(Offset(x, mid - size.height * 0.42), Offset(x, mid + size.height * 0.42), line);
-    canvas.drawCircle(Offset(x, mid), 9, Paint()..color = const Color(0xFFD9DEE8));
-    canvas.drawCircle(Offset(x, mid), 3.2, Paint()..color = const Color(0xFF2A3344));
+    final x = cut.clamp(10.0, size.width - 10.0);
+    canvas.drawLine(
+      Offset(x, mid - size.height * 0.38),
+      Offset(x, mid + size.height * 0.38),
+      Paint()
+        ..color = const Color(0x66FFFFFF)
+        ..strokeWidth = 1,
+    );
+    canvas.drawCircle(
+      Offset(x, mid),
+      8.5,
+      Paint()..color = const Color(0x33FFFFFF),
+    );
+    canvas.drawCircle(
+      Offset(x, mid),
+      8.5,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = const Color(0x99FFFFFF),
+    );
+    canvas.drawCircle(Offset(x, mid), 2.4, Paint()..color = const Color(0xE6FFFFFF));
   }
 
   @override

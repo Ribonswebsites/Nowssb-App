@@ -132,6 +132,7 @@ void main() {
   testWidgets('evaluating slide stays 5 s, then the score appears', (t) async {
     t.view.physicalSize = const Size(780, 1688);
     t.view.devicePixelRatio = 2;
+    t.view.padding = const FakeViewPadding(top: 94, bottom: 68);
     addTearDown(t.view.reset);
 
     final w = ContentStore.instance.library.firstWhere((e) => e.key == key);
