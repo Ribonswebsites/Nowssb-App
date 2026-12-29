@@ -1,5 +1,6 @@
-/// The routine time page. Same glass layout as the red time screen:
-/// a thin clock, two minute pills, an hour, and the dial.
+/// The routine time page. Dark glass over a red photographic backdrop:
+/// a thin clock, two minute pills, an hour orb, a tick dial, and the
+/// three session controls.
 library;
 
 import 'dart:math' as math;
@@ -11,10 +12,13 @@ import 'package:flutter/services.dart';
 import '../data/settings.dart';
 import '../theme/grove.dart';
 
+const _kTimeBg = 'assets/images/routine_time_bg.jpg';
+
 /// Opens the glass time page. Returns minutes from midnight, or null.
 Future<int?> openRoutineTimePage(BuildContext context, int minuteOfDay) {
   return Navigator.of(context).push<int>(
-    MaterialPageRoute(builder: (_) => RoutineTimePage(minuteOfDay: minuteOfDay)),
+    MaterialPageRoute(
+        builder: (_) => RoutineTimePage(minuteOfDay: minuteOfDay)),
   );
 }
 
@@ -56,169 +60,258 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
 
   Widget _page(BuildContext context) {
     final hour = _minute ~/ 60;
-    final ink = groveOn ? kGroveInk : Colors.white;
-    final muted = groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.55);
+    final grove = groveOn;
+    final ink = grove ? kGroveInk : Colors.white;
+    final muted = grove
+        ? kGroveDeep.withValues(alpha: 0.72)
+        : Colors.white.withValues(alpha: 0.42);
     return Scaffold(
-      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xFF8E1224),
+      backgroundColor:
+          grove ? const Color(0xFFF7F6F2) : const Color(0xFF6A0C14),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (groveOn) ...[
+          if (grove) ...[
             const ColoredBox(color: Color(0xFFF7F6F2)),
             const SculptTreeBackdrop(),
             const Positioned.fill(child: GroveCornerFoliage()),
-          ] else
+          ] else ...[
+            Image.asset(
+              _kTimeBg,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              filterQuality: FilterQuality.high,
+            ),
             const DecoratedBox(
               decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0, -0.15),
-                  radius: 1.05,
-                  colors: [Color(0xFFE23A45), Color(0xFF9B1524), Color(0xFF4A0610)],
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x73000000),
+                    Color(0x4D000000),
+                    Color(0xB3120306),
+                    Color(0xE60A0204),
+                  ],
+                  stops: [0, 0.28, 0.62, 1],
                 ),
               ),
             ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(-0.95, 0.05),
+                  radius: 1.15,
+                  colors: [Color(0x66E23A45), Color(0x00000000)],
+                ),
+              ),
+            ),
+            const Positioned.fill(child: CustomPaint(painter: _MeshPainter())),
+          ],
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
-              child: Column(
-                children: [
-                  Row(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final compact = box.maxHeight < 700;
+                final clockSize = compact ? 56.0 : 72.0;
+                final dialH = compact ? 148.0 : 210.0;
+                final pillH = compact ? 56.0 : 68.0;
+                final orb = compact ? 64.0 : 78.0;
+                final btn = compact ? 52.0 : 62.0;
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 6, 22, 18),
+                  child: Column(
                     children: [
-                      _GlassDot(
-                        icon: Icons.chevron_left_rounded,
-                        onTap: () => Navigator.of(context).pop(),
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Time',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: ink,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                      ),
-                      _GlassDot(
-                        icon: Icons.close_rounded,
-                        onTap: () => Navigator.of(context).pop(),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Text(
-                    _clock,
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 76,
-                      fontWeight: FontWeight.w300,
-                      letterSpacing: -2,
-                      height: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Set the time your routine starts.\nIt stays on these minutes.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: muted,
-                      fontSize: 13,
-                      height: 1.35,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  Row(
-                    children: [
-                      Expanded(child: _MinPill(label: '-1 min', onTap: () => _shift(-1))),
-                      const SizedBox(width: 14),
-                      Expanded(child: _MinPill(label: '+1 min', onTap: () => _shift(1))),
-                    ],
-                  ),
-                  const SizedBox(height: 28),
-                  Text(
-                    'Hour',
-                    style: TextStyle(
-                      color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.72),
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '$hour',
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 42,
-                      fontWeight: FontWeight.w400,
-                      height: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.8),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 168,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Positioned.fill(
-                          child: _MinuteDial(
-                            minute: _minute % 60,
-                            onMinute: (m) => setState(() => _minute = hour * 60 + m),
-                          ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                      SizedBox(
+                        height: 44,
+                        child: Row(
                           children: [
-                            _GlassDot(
-                              icon: Icons.keyboard_double_arrow_left_rounded,
-                              onTap: () => _shift(-60),
-                              size: 42,
+                            _NavIcon(
+                              icon: Icons.arrow_back_ios_new_rounded,
+                              color: ink,
+                              onTap: () => Navigator.of(context).pop(),
                             ),
-                            const SizedBox(width: 36),
-                            _GlassDot(
-                              icon: Icons.keyboard_double_arrow_right_rounded,
-                              onTap: () => _shift(60),
-                              size: 42,
+                            Expanded(
+                              child: Text(
+                                'Time',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  color: ink,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
+                            _NavIcon(
+                              icon: Icons.close_rounded,
+                              color: ink,
+                              onTap: () => Navigator.of(context).pop(),
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _GlassDot(
-                        icon: Icons.music_note_rounded,
-                        onTap: () => _shift(-5),
-                        size: 58,
                       ),
-                      _GlassDot(
-                        icon: Icons.play_arrow_rounded,
-                        onTap: () => Navigator.of(context).pop(_minute),
-                        size: 68,
-                        filled: true,
+                      Spacer(flex: compact ? 1 : 2),
+                      Text(
+                        _clock,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          color: ink,
+                          fontSize: clockSize,
+                          fontWeight: FontWeight.w200,
+                          letterSpacing: -1.4,
+                          height: 1,
+                        ),
                       ),
-                      _GlassDot(
-                        icon: Icons.radio_button_checked_rounded,
-                        onTap: () => _shift(5),
-                        size: 58,
+                      SizedBox(height: compact ? 10 : 16),
+                      Text(
+                        'Set the time your routine starts.\nIt stays on these minutes.\nUse the dial to fine-tune.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          color: muted,
+                          fontSize: 13,
+                          height: 1.38,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      SizedBox(height: compact ? 16 : 28),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _MinPill(
+                              key: const ValueKey('routine-time-minus'),
+                              label: '-1 min',
+                              height: pillH,
+                              onTap: () => _shift(-1),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: _MinPill(
+                              key: const ValueKey('routine-time-plus'),
+                              label: '+1 min',
+                              height: pillH,
+                              onTap: () => _shift(1),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      Text(
+                        'Hour',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          color: grove
+                              ? kGroveDeep
+                              : Colors.white.withValues(alpha: 0.92),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        child: Row(
+                          children: [
+                            _SideMark(
+                              label: '${(hour + 23) % 24}',
+                              color: grove
+                                  ? kGroveDeep.withValues(alpha: 0.35)
+                                  : Colors.white.withValues(alpha: 0.22),
+                            ),
+                            const Spacer(),
+                            Column(
+                              children: [
+                                _HourOrb(hour: hour, grove: grove, size: orb),
+                                Icon(
+                                  Icons.arrow_drop_down_rounded,
+                                  size: 18,
+                                  color: grove
+                                      ? kGroveDeep
+                                      : Colors.white.withValues(alpha: 0.9),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            _SideMark(
+                              label: '${(hour + 1) % 24}',
+                              color: grove
+                                  ? kGroveDeep.withValues(alpha: 0.35)
+                                  : Colors.white.withValues(alpha: 0.22),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        height: dialH,
+                        width: double.infinity,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            _MinuteDial(
+                              minute: _minute % 60,
+                              grove: grove,
+                              onMinute: (m) =>
+                                  setState(() => _minute = hour * 60 + m),
+                            ),
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: compact ? 48 : 78,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _ChevronHit(
+                                    key: const ValueKey(
+                                        'routine-time-hour-down'),
+                                    icon: Icons
+                                        .keyboard_double_arrow_left_rounded,
+                                    color: ink,
+                                    onTap: () => _shift(-60),
+                                  ),
+                                  const SizedBox(width: 56),
+                                  _ChevronHit(
+                                    key: const ValueKey('routine-time-hour-up'),
+                                    icon: Icons
+                                        .keyboard_double_arrow_right_rounded,
+                                    color: ink,
+                                    onTap: () => _shift(60),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _GlassCircle(
+                            key: const ValueKey('routine-time-minus-5'),
+                            size: btn,
+                            onTap: () => _shift(-5),
+                            child: _MusicPlusIcon(color: ink),
+                          ),
+                          _GlassCircle(
+                            key: const ValueKey('routine-time-save'),
+                            size: btn,
+                            onTap: () => Navigator.of(context).pop(_minute),
+                            child: _PlayOutlineIcon(color: ink),
+                          ),
+                          _GlassCircle(
+                            key: const ValueKey('routine-time-plus-5'),
+                            size: btn,
+                            onTap: () => _shift(5),
+                            child: _SessionMarkIcon(color: ink),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -227,33 +320,65 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
   }
 }
 
-class _MinPill extends StatelessWidget {
-  const _MinPill({required this.label, required this.onTap});
-  final String label;
+class _NavIcon extends StatelessWidget {
+  const _NavIcon(
+      {required this.icon, required this.color, required this.onTap});
+  final IconData icon;
+  final Color color;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Icon(icon, color: color, size: 22),
+      ),
+    );
+  }
+}
+
+class _MinPill extends StatelessWidget {
+  const _MinPill(
+      {super.key, required this.label, required this.onTap, this.height = 68});
+  final String label;
+  final VoidCallback onTap;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final grove = groveOn;
+    return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(28),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: Container(
-            height: 64,
+            height: height,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: groveOn ? kGroveSage : Colors.black.withValues(alpha: 0.28),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: groveOn ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.08)),
+              color: grove
+                  ? kGroveSage.withValues(alpha: 0.55)
+                  : Colors.white.withValues(alpha: 0.07),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: grove
+                    ? const Color(0x66EBE5B9)
+                    : Colors.white.withValues(alpha: 0.10),
+              ),
             ),
             child: Text(
               label,
               style: TextStyle(
-                color: groveOn ? kGroveCream : Colors.white.withValues(alpha: 0.72),
+                fontFamily: 'Inter',
+                color:
+                    grove ? kGroveCream : Colors.white.withValues(alpha: 0.78),
                 fontSize: 16,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w400,
               ),
             ),
           ),
@@ -263,39 +388,29 @@ class _MinPill extends StatelessWidget {
   }
 }
 
-class _GlassDot extends StatelessWidget {
-  const _GlassDot({
-    required this.icon,
-    required this.onTap,
-    this.size = 40,
-    this.filled = false,
-  });
-  final IconData icon;
-  final VoidCallback onTap;
+class _HourOrb extends StatelessWidget {
+  const _HourOrb({required this.hour, required this.grove, this.size = 78});
+  final int hour;
+  final bool grove;
   final double size;
-  final bool filled;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipOval(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            width: size,
-            height: size,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: groveOn
-                  ? (filled ? kGroveDeep : kGroveSage)
-                  : filled
-                      ? Colors.white.withValues(alpha: 0.16)
-                      : Colors.black.withValues(alpha: 0.28),
-              border: Border.all(color: groveOn ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.1)),
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _OrbPainter(grove: grove),
+        child: Center(
+          child: Text(
+            '$hour',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              color: grove ? kGroveInk : Colors.white,
+              fontSize: size * 0.41,
+              fontWeight: FontWeight.w300,
+              height: 1,
             ),
-            child: Icon(icon, color: groveOn ? kGroveCream : Colors.white, size: size * 0.42),
           ),
         ),
       ),
@@ -303,19 +418,239 @@ class _GlassDot extends StatelessWidget {
   }
 }
 
+class _OrbPainter extends CustomPainter {
+  _OrbPainter({required this.grove});
+  final bool grove;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width / 2 - 1.5;
+    final fill = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.25, -0.35),
+        radius: 0.95,
+        colors: grove
+            ? [const Color(0x66FFFFFF), kGroveSage.withValues(alpha: 0.55)]
+            : [
+                const Color(0x33FFFFFF),
+                const Color(0x22000000),
+                const Color(0x44000000)
+              ],
+      ).createShader(Rect.fromCircle(center: c, radius: r));
+    canvas.drawCircle(c, r, fill);
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..color = grove
+            ? kGroveDeep.withValues(alpha: 0.45)
+            : Colors.white.withValues(alpha: 0.28),
+    );
+    if (!grove) {
+      final glow = Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0xCCFF7A2A), Color(0x00FF7A2A)],
+        ).createShader(Rect.fromCircle(
+            center: Offset(c.dx, c.dy + r * 0.72), radius: r * 0.42));
+      canvas.drawCircle(Offset(c.dx, c.dy + r * 0.62), r * 0.28, glow);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_OrbPainter old) => old.grove != grove;
+}
+
+class _ChevronHit extends StatelessWidget {
+  const _ChevronHit(
+      {super.key,
+      required this.icon,
+      required this.color,
+      required this.onTap});
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Icon(icon, color: color.withValues(alpha: 0.92), size: 26),
+      ),
+    );
+  }
+}
+
+class _GlassCircle extends StatelessWidget {
+  const _GlassCircle(
+      {super.key, required this.onTap, required this.child, this.size = 62});
+  final VoidCallback onTap;
+  final Widget child;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final grove = groveOn;
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: grove
+                  ? kGroveSage.withValues(alpha: 0.7)
+                  : Colors.white.withValues(alpha: 0.08),
+              border: Border.all(
+                color: grove
+                    ? const Color(0x66EBE5B9)
+                    : Colors.white.withValues(alpha: 0.12),
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MusicPlusIcon extends StatelessWidget {
+  const _MusicPlusIcon({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 26,
+      height: 26,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            bottom: 0,
+            child: Icon(Icons.music_note_rounded, color: color, size: 22),
+          ),
+          Positioned(
+            right: 0,
+            top: 0,
+            child: Icon(Icons.add, color: color, size: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlayOutlineIcon extends StatelessWidget {
+  const _PlayOutlineIcon({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(size: const Size(18, 20), painter: _PlayPainter(color));
+  }
+}
+
+class _PlayPainter extends CustomPainter {
+  _PlayPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width * 0.18, size.height * 0.08)
+      ..lineTo(size.width * 0.92, size.height * 0.50)
+      ..lineTo(size.width * 0.18, size.height * 0.92)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeJoin = StrokeJoin.round
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PlayPainter old) => old.color != color;
+}
+
+class _SessionMarkIcon extends StatelessWidget {
+  const _SessionMarkIcon({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+        size: const Size(22, 16), painter: _SessionMarkPainter(color));
+  }
+}
+
+class _SessionMarkPainter extends CustomPainter {
+  _SessionMarkPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0.8, 1.2, size.width - 5.2, size.height - 2.4),
+      const Radius.circular(3.2),
+    );
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = color;
+    canvas.drawRRect(r, p);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(3.4, 4.0, size.width - 12.4, size.height - 8.0),
+        const Radius.circular(1.4),
+      ),
+      Paint()..color = color,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+            size.width - 3.6, size.height * 0.32, 2.4, size.height * 0.36),
+        const Radius.circular(0.8),
+      ),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SessionMarkPainter old) => old.color != color;
+}
+
 class _MinuteDial extends StatelessWidget {
-  const _MinuteDial({required this.minute, required this.onMinute});
+  const _MinuteDial({
+    required this.minute,
+    required this.grove,
+    required this.onMinute,
+  });
   final int minute;
+  final bool grove;
   final ValueChanged<int> onMinute;
 
   void _hit(Offset local, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.92);
+    final c = Offset(size.width / 2, size.height * 0.94);
     final v = local - c;
-    var a = math.atan2(v.dy, v.dx);
-    // Arc runs from pi (left) to 0 (right), across the top.
-    if (a > 0) a = a > math.pi / 2 ? math.pi : 0;
+    var a = math.atan2(-v.dy, v.dx);
+    if (a < 0) a = a < -math.pi / 2 ? math.pi : 0;
     final t = (math.pi - a) / math.pi;
-    onMinute((t.clamp(0, 1) * 59).round().clamp(0, 59));
+    onMinute((t.clamp(0.0, 1.0) * 59).round().clamp(0, 59));
   }
 
   @override
@@ -327,33 +662,67 @@ class _MinuteDial extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTapDown: (d) => _hit(d.localPosition, size),
           onPanUpdate: (d) => _hit(d.localPosition, size),
-          child: CustomPaint(size: size, painter: _DialPainter(minute / 59)),
+          child: CustomPaint(
+              size: size, painter: _DialPainter(minute / 59, grove)),
         );
       },
     );
   }
 }
 
+class _SideMark extends StatelessWidget {
+  const _SideMark({required this.label, required this.color});
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Inter',
+            color: color,
+            fontSize: 22,
+            fontWeight: FontWeight.w300,
+            height: 1,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Container(
+          width: 4,
+          height: 4,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+      ],
+    );
+  }
+}
+
 class _DialPainter extends CustomPainter {
-  _DialPainter(this.t);
+  _DialPainter(this.t, this.grove);
   final double t;
+  final bool grove;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.92);
-    final r = size.width * 0.46;
+    final c = Offset(size.width / 2, size.height * 0.94);
+    final r = math.min(size.width * 0.48, size.height * 0.88);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    for (var i = 0; i <= 48; i++) {
-      final a = math.pi - (i / 48) * math.pi;
-      final inner = r - (i % 4 == 0 ? 16 : 10);
-      final on = i / 48 <= t + 0.01;
+    const ticks = 64;
+    for (var i = 0; i <= ticks; i++) {
+      final a = math.pi - (i / ticks) * math.pi;
+      final major = i % 4 == 0;
+      final inner = r - (major ? 14 : 9);
+      final on = i / ticks <= t + 0.01;
       paint
-        ..strokeWidth = i % 4 == 0 ? 2.2 : 1.2
-        ..color = groveOn
+        ..strokeWidth = major ? 1.7 : 1.15
+        ..color = grove
             ? (on ? kGroveDeep : const Color(0x665F8D6A))
-            : (on ? const Color(0xFFF2F2F2) : const Color(0x66FFFFFF));
+            : (on ? const Color(0xE6FFFFFF) : const Color(0x73FFFFFF));
       canvas.drawLine(
         c + Offset(math.cos(a), -math.sin(a)) * inner,
         c + Offset(math.cos(a), -math.sin(a)) * r,
@@ -363,5 +732,32 @@ class _DialPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DialPainter old) => old.t != t;
+  bool shouldRepaint(_DialPainter old) => old.t != t || old.grove != grove;
+}
+
+class _MeshPainter extends CustomPainter {
+  const _MeshPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.6
+      ..color = const Color(0x0FFFFFFF);
+    const step = 28.0;
+    for (var y = -step; y < size.height + step; y += step) {
+      for (var x = -step; x < size.width + step; x += step) {
+        final ox = ((y / step).floor().isOdd) ? step / 2 : 0.0;
+        final p1 = Offset(x + ox, y);
+        final p2 = Offset(x + ox + step, y);
+        final p3 = Offset(x + ox + step / 2, y + step * 0.86);
+        canvas.drawLine(p1, p2, paint);
+        canvas.drawLine(p2, p3, paint);
+        canvas.drawLine(p3, p1, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
