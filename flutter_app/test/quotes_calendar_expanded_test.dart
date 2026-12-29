@@ -1,4 +1,4 @@
-// Expanded Quotes Calendar (Instagram DeCVR68jBEg): opens from the Quotes
+// Expanded Quotes Calendar (Instagram DeCVR68jBEg slide 1): opens from the Quotes
 // page, shows the chosen day, switches day by tap and by swipe, shows that
 // day's quote, closes on the X, an outside tap and back, with no overflow at
 // 390x844 and 360x800.
@@ -57,6 +57,9 @@ Future<void> _open(WidgetTester t, Size size, {double text = 1}) async {
   await _settle(t);
   await t.tap(find.byIcon(Icons.edit_outlined));
   await _settle(t, 16);
+  // The calendar backdrop decodes asynchronously on the first open.
+  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+  await _settle(t, 8);
 }
 
 Future<void> _shot(WidgetTester t, String name) async {
@@ -77,6 +80,11 @@ void main() {
   setUpAll(() async {
     await setUpOfflineGoogleFonts();
     await loadDmSans();
+    await loadTestFont('Outfit', [
+      'assets/google_fonts/Outfit-Light.ttf',
+      'assets/google_fonts/Outfit-Regular.ttf',
+      'assets/google_fonts/Outfit-Medium.ttf',
+    ]);
   });
 
   for (final size in const [Size(390, 844), Size(360, 800)]) {
@@ -127,7 +135,7 @@ void main() {
   testWidgets('outside tap and back close the expanded calendar', (t) async {
     await _open(t, const Size(390, 844));
     expect(find.byKey(const ValueKey('quotes-cal-title')), findsOneWidget);
-    await t.tapAt(const Offset(195, 60));
+    await t.tapAt(const Offset(6, 420));
     await _settle(t, 16);
     expect(find.byKey(const ValueKey('quotes-cal-title')), findsNothing);
 
