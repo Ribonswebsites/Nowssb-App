@@ -7662,6 +7662,101 @@
           }
         ]
       }
+    },
+    {
+      "key": "manama",
+      "word": "MANAMA",
+      "deva": "मनामा",
+      "translit": "",
+      "phonetic": "",
+      "parts": [],
+      "audioMale": "",
+      "audioFemale": "",
+      "organ": "",
+      "origin": "Arabic",
+      "benefit": "",
+      "meaning": "The capital of Bahrain.",
+      "mouthPos": "",
+      "resonance": "",
+      "mistake": "",
+      "tip": "",
+      "categories": [
+        "Words"
+      ],
+      "gender": "both",
+      "time": "any",
+      "price": 99,
+      "img": "",
+      "audio": "asset:assets/words/manama/manama_stage1_music.m4a",
+      "description": "Two stages to listen and practise. Pick a stage in the Player, listen, say it back, and NowssB scores your take. Pass each stage to open the next.",
+      "stages": [
+        {
+          "title": "Stage 1",
+          "deva": "त्मनामा",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/manama/manama_stage1_music.m4a"
+        },
+        {
+          "title": "Stage 2",
+          "deva": "त्म्ळनामा",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/manama/manama_stage2_music.m4a"
+        }
+      ],
+      "practice": {
+        "passMark": 70,
+        "stages": [
+          {
+            "stage": 1,
+            "deva": "त्मनामा",
+            "audio": "assets/words/manama/manama_stage1_clean.m4a",
+            "music": "assets/words/manama/manama_stage1_music.m4a",
+            "reference": "assets/words/manama/manama_stage1_ref_clean.wav",
+            "seconds": 1.8,
+            "musicSeconds": 7.8,
+            "akshara": [
+              [
+                0.38,
+                0.7
+              ],
+              [
+                0.7,
+                0.96
+              ],
+              [
+                0.96,
+                1.27
+              ]
+            ]
+          },
+          {
+            "stage": 2,
+            "deva": "त्म्ळनामा",
+            "audio": "assets/words/manama/manama_stage2_clean.m4a",
+            "music": "assets/words/manama/manama_stage2_music.m4a",
+            "reference": "assets/words/manama/manama_stage2_ref_clean.wav",
+            "seconds": 1.91,
+            "musicSeconds": 7.91,
+            "akshara": [
+              [
+                0.38,
+                0.93
+              ],
+              [
+                0.93,
+                1.15
+              ],
+              [
+                1.15,
+                1.39
+              ]
+            ]
+          }
+        ],
+        "comingSoon": [
+          3
+        ]
+      }
     }
   ]
 }

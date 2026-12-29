@@ -29,6 +29,7 @@ const _expected = <String, List<String>>{
   'armenia': ['ळार्मेनीया', 'ळ्ळार्मेनिया'],
   'azerbaijan': ['ळझरबैजान', 'ळ्ळझरबैजान', 'ळझ्झरबैजान'],
   'bahrain': ['ब्ळहरिन', 'ब्ळ्ळहरिन', 'ब्ळहळिन'],
+  'manama': ['त्मनामा', 'त्म्ळनामा'],
   'baku': ['ब्ळाकु', 'ब्ळ्ळाकु', 'ब्ळाक्ळु'],
 };
 
@@ -74,15 +75,16 @@ void main() {
             'armenia': 'आर्मेनिया',
             'azerbaijan': 'अझरबैजान',
             'baku': 'बाकु',
-            'bahrain': 'बहरिन'
+            'bahrain': 'बहरिन',
+            'manama': 'मनामा'
           }[key]);
       expect(w.price, 99);
       expect(WordVoice.hasVoice(w), isTrue);
       expect(WordVoice.isBundled(w), isTrue);
-      expect(storeCategoryOf(w.word), key == 'baku' ? 'Capitals' : 'Countries');
+      expect(storeCategoryOf(w.word), key == 'baku' || key == 'manama' ? 'Capitals' : 'Countries');
       expect(store.where((e) => e.word.toLowerCase() == key), hasLength(1));
       expect(wordOriginFor(w.word, w.origin).capital,
-          {'armenia': 'Yerevan', 'bahrain': 'Manama'}[key] ?? 'Baku');
+          {'armenia': 'Yerevan', 'bahrain': 'Manama', 'manama': 'Manama'}[key] ?? 'Baku');
     }
     final manat = lib.singleWhere((w) => w.key == 'manat');
     expect(storeCategoryOf(manat.word), 'Currencies');
@@ -97,8 +99,17 @@ void main() {
       final pack = StagePack.forKey(key)!;
       expect(pack.stages.map((s) => s.number),
           [for (var i = 1; i <= entry.value.length; i++) i]);
-      expect(pack.comingSoon,
-          key == 'armenia' ? [3] : isEmpty);
+      expect(
+          pack.comingSoon,
+          key == 'armenia'
+              ? [3]
+              : key == 'manama'
+                  ? [3]
+                  : isEmpty);
+      if (key == 'manama') {
+        final w = _items().singleWhere((w) => w['key'] == 'manama');
+        expect(w['meaning'], 'The capital of Bahrain.');
+      }
       for (var i = 0; i < pack.stages.length; i++) {
         final s = pack.stages[i];
         final base = 'assets/words/$key/${key}_stage${i + 1}';

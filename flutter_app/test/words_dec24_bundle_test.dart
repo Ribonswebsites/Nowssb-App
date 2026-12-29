@@ -6,10 +6,10 @@ import 'package:nowssb/data/word_origin.dart';
 import 'package:nowssb/data/word_posters.dart';
 
 void main() {
-  test('all 60 shipped words in client_words.json have valid stages and audio files kept out of the APK', () {
+  test('all 61 shipped words in client_words.json have valid stages and audio files kept out of the APK', () {
     final doc = jsonDecode(File('assets/content/client_words.json').readAsStringSync()) as Map<String, dynamic>;
     final items = (doc['items'] as List).cast<Map<String, dynamic>>();
-    expect(items.length, 60);
+    expect(items.length, 61);
 
     final pubspec = File('pubspec.yaml').readAsStringSync();
     var totalStages = 0;
@@ -52,7 +52,7 @@ void main() {
         totalStages++;
       }
     }
-    expect(totalStages, 184);
+    expect(totalStages, 186);
   });
 
   test('wordOriginFor resolves newly added countries cleanly', () {

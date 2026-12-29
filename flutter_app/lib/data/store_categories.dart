@@ -28,7 +28,7 @@ const _currencyWords = <String>{
 };
 
 const _capitalWords = <String>{
-  'washington', 'washingtondc', 'abudhabi', 'ashgabat', 'tokyo', 'baku',
+  'washington', 'washingtondc', 'abudhabi', 'ashgabat', 'tokyo', 'baku', 'manama',
   'newdelhi', 'delhi', 'beijing', 'paris', 'rome', 'madrid', 'lisbon',
   'amsterdam', 'pretoria', 'london', 'moscow', 'ottawa', 'berlin', 'athens',
 };

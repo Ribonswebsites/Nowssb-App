@@ -76,6 +76,7 @@ const Map<String, _Place> _byWord = {
   'america': _usa,
   'armenia': _armenia,
   'bahrain': _bahrain,
+  'manama': _bahrain,
   'azerbaijan': _azerbaijan,
   'washington': _usa,
   'aarogya': _indiaSanskrit,
