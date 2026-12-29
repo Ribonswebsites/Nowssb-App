@@ -46,7 +46,7 @@ void main() {
     expect(aura, contains('class PlayerAuraPage'));
     expect(aura, contains('this.film = kPlayerPageFilm'));
     expect(aura, contains('PlayerAuraBackButton('));
-    expect(File('lib/screens/saved_words.dart').readAsStringSync(), contains('PlayerAuraPage('));
+    expect(File('lib/screens/saved_words.dart').readAsStringSync(), contains('Personalized for you'));
     expect(settings, isNot(contains('kPlayerBoxFilm')));
     expect(settings, contains('MUSIC PLAYER'));
     expect(settings, isNot(contains('HeavyGlassPanel')));
