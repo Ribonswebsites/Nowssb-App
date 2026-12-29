@@ -57,6 +57,9 @@ Future<void> _open(WidgetTester t, Size size, {double text = 1}) async {
   await _settle(t);
   await t.tap(find.byIcon(Icons.edit_outlined));
   await _settle(t, 16);
+  // The flowing-glass backdrop decodes asynchronously on the first open.
+  await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+  await _settle(t, 8);
 }
 
 Future<void> _shot(WidgetTester t, String name) async {

@@ -555,20 +555,27 @@ class _QuotesWeekScreenState extends State<QuotesWeekScreen> {
   }
 
   void _openMonth() {
+    precacheImage(
+      const AssetImage('assets/images/quotes_calendar_flow_bg.jpg'),
+      context,
+    );
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Calendar',
       barrierColor: const Color(0x33000000),
-      transitionDuration: const Duration(milliseconds: 320),
+      transitionDuration: const Duration(milliseconds: 380),
       pageBuilder: (_, __, ___) => const _QuoteMonthSheet(),
       transitionBuilder: (_, anim, __, child) {
         final t = Curves.easeOutCubic.transform(anim.value);
         return Opacity(
           opacity: t,
           child: Transform.translate(
-            offset: Offset(0, (1 - t) * 40),
-            child: child,
+            offset: Offset(0, (1 - t) * 28),
+            child: Transform.scale(
+              scale: 0.94 + 0.06 * t,
+              child: child,
+            ),
           ),
         );
       },
@@ -926,11 +933,11 @@ class _WeekQuotesBoxState extends State<_WeekQuotesBox> {
   }
 }
 
-/// Expanded Quotes Calendar, laid out like Instagram DeCVR68jBEg:
-/// a deep teal frosted-glass panel with "Month day" and a ringed close
-/// button, a row of seven weekday names, a full-width date band with the
-/// chosen day in a coral circle, and a pale frosted card that rises over the
-/// lower part of the glass and carries that day's NowssB quote.
+/// Expanded Quotes Calendar, laid out like Instagram DeCVR68jBEg slide 12
+/// (the same week-strip also appears on slides 1 and 10): a floating dark
+/// teal frosted-glass card over a flowing cyan-and-amber photograph,
+/// "Month day" and a ringed close button, seven weekday names, a date band
+/// with the chosen day in a coral circle, and a pale frosted quote card.
 class _QuoteMonthSheet extends StatefulWidget {
   const _QuoteMonthSheet();
 
@@ -949,7 +956,8 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
   ];
   static const _short = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-  static const _coral = Color(0xFFFF5558);
+  static const _coral = Color(0xFFFF4E56);
+  static const _flowBg = 'assets/images/quotes_calendar_flow_bg.jpg';
 
   @override
   void initState() {
@@ -1007,82 +1015,65 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
         : Settings.instance.quoteFor(_selected);
     final id = _dayKey(_selected);
 
-    // Reference card: 1542 px wide on the 3200 px slide. Scale everything
-    // from the panel width so the proportions hold on every phone.
-    final panelW = math.min(size.width - 24, 440.0);
-    final s = panelW / 1542;
-    final top = mq.padding.top + math.max(16.0, size.height * 0.09);
+    final panelW = math.min(size.width - 28, 392.0);
+    final maxH = size.height - mq.padding.top - mq.padding.bottom - 28;
+    final panelH = math.min(maxH, math.max(panelW * 1.46, 520.0));
+    final top = mq.padding.top + math.max(12.0, (size.height - mq.padding.top - mq.padding.bottom - panelH) * 0.38);
 
     return Material(
       type: MaterialType.transparency,
       child: Stack(
         children: [
-          // Outside tap closes.
+          const Positioned.fill(
+            child: ColoredBox(color: Color(0xFF0A4E66)),
+          ),
+          Positioned.fill(
+            child: Image.asset(
+              _flowBg,
+              fit: BoxFit.cover,
+              alignment: const Alignment(0.15, -0.05),
+              filterQuality: FilterQuality.high,
+              gaplessPlayback: true,
+            ),
+          ),
           Positioned.fill(
             child: GestureDetector(
               key: const ValueKey('quotes-cal-scrim'),
               behavior: HitTestBehavior.opaque,
               onTap: () => Navigator.of(context).maybePop(),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xE62A93B4),
-                        Color(0xF00E5A74),
-                        Color(0xF6062F40),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Soft light bloom, lower left, like the reference backdrop.
-          Positioned(
-            left: -size.width * 0.35,
-            bottom: -size.height * 0.05,
-            width: size.width * 1.1,
-            height: size.width * 1.1,
-            child: const IgnorePointer(
-              child: DecoratedBox(
+              child: const DecoratedBox(
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [Color(0x8868D1EE), Color(0x0068D1EE)],
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0x33061C28),
+                      Color(0x14061C28),
+                      Color(0x4004141C),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
           Positioned(
-            top: top,
+            top: top.clamp(mq.padding.top + 8, size.height - panelH - mq.padding.bottom - 8),
             left: (size.width - panelW) / 2,
             width: panelW,
-            bottom: 0,
-            child: _panel(s, panelW, quote, id, size.height - top),
+            height: panelH,
+            child: _panel(panelW, panelH, quote, id),
           ),
         ],
       ),
     );
   }
 
-  Widget _panel(double s, double panelW, String quote, String id, double availH) {
-    final radius = (150 * s + 8).clamp(32.0, 56.0);
-    // Vertical rhythm measured on the reference (px on the 1542-wide card).
-    final titleTop = 150 * s;
-    final weekTop = 440 * s;
-    final bandTop = 512 * s;
-    final bandH = math.max(172 * s, 52.0);
-    final cardTop = 792 * s;
-    final cardInset = 36 * s;
-    final glassH = availH;
-    final cardBottom = math.max(0.0, glassH - 1730 * s);
-
+  Widget _panel(double panelW, double panelH, String quote, String id) {
+    final radius = (panelW * 0.092).clamp(32.0, 42.0);
     final days = [for (var i = -3; i <= 3; i++) _dayOffset(i)];
+    final titleSize = (panelW * 0.062).clamp(22.0, 26.0);
+    final closeD = (panelW * 0.108).clamp(40.0, 46.0);
+    final bandH = (panelH * 0.092).clamp(52.0, 62.0);
 
     return GestureDetector(
       onHorizontalDragEnd: (d) {
@@ -1090,113 +1081,127 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
         if (v < -250) _shift(1);
         if (v > 250) _shift(-1);
       },
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // Glass panel.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: glassH,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(radius),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(radius),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0x590E7E9C),
-                        Color(0x4D1C93B0),
-                        Color(0x402AA6C2),
-                      ],
-                    ),
-                    border: Border.all(color: const Color(0x8CD8F4FA), width: 1.2),
-                  ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x6604141C),
+              blurRadius: 36,
+              offset: Offset(0, 18),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(radius),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(radius),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0x4D1A6A82),
+                    Color(0x3D0E4E64),
+                    Color(0x4712485C),
+                  ],
                 ),
+                border: Border.all(color: const Color(0x8CE7FBFF), width: 1.15),
               ),
-            ),
-          ),
-          // Title + close.
-          Positioned(
-            top: titleTop - 20 * s,
-            left: 112 * s,
-            right: 60 * s,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${_months[_selected.month - 1]} ${_selected.day}',
-                    key: const ValueKey('quotes-cal-title'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _dm(
-                      size: (74 * s).clamp(22.0, 32.0),
-                      weight: FontWeight.w400,
-                      color: const Color(0xFFF2FBFD),
-                    ),
-                  ),
-                ),
-                _closeButton((150 * s).clamp(40.0, 58.0)),
-              ],
-            ),
-          ),
-          // Weekday names.
-          Positioned(
-            top: weekTop,
-            left: 0,
-            right: 0,
-            child: Row(
-              children: [
-                for (final d in days)
-                  Expanded(
-                    child: Text(
-                      _short[d.weekday - 1],
-                      textAlign: TextAlign.center,
-                      style: _dm(
-                        size: 15,
-                        weight: FontWeight.w400,
-                        color: const Color(0xD9EAF7FA),
+              child: Stack(
+                children: [
+                  // Specular rim along the top edge.
+                  const Positioned(
+                    top: 0,
+                    left: 18,
+                    right: 18,
+                    height: 1.4,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Color(0x00FFFFFF),
+                            Color(0xB3FFFFFF),
+                            Color(0x00FFFFFF),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-              ],
-            ),
-          ),
-          // Date band, edge to edge, hairlines top and bottom.
-          Positioned(
-            top: bandTop,
-            left: 0,
-            right: 0,
-            height: bandH,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                color: Color(0x33D8F6FC),
-                border: Border(
-                  top: BorderSide(color: Color(0x59D8F4FA), width: 1),
-                  bottom: BorderSide(color: Color(0x40D8F4FA), width: 1),
-                ),
-              ),
-              child: Row(
-                children: [
-                  for (final d in days) Expanded(child: _dayCell(d, bandH)),
+                  Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(panelW * 0.07, panelH * 0.038, panelW * 0.045, 0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${_months[_selected.month - 1]} ${_selected.day}',
+                                key: const ValueKey('quotes-cal-title'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _dm(
+                                  size: titleSize,
+                                  weight: FontWeight.w400,
+                                  color: const Color(0xFFF4FBFD),
+                                  spacing: -0.2,
+                                ),
+                              ),
+                            ),
+                            _closeButton(closeD),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: panelH * 0.038),
+                      Row(
+                        children: [
+                          for (final d in days)
+                            Expanded(
+                              child: Text(
+                                _short[d.weekday - 1],
+                                textAlign: TextAlign.center,
+                                style: _dm(
+                                  size: 13.5,
+                                  weight: FontWeight.w400,
+                                  color: const Color(0xD9EAF7FA),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      SizedBox(height: panelH * 0.012),
+                      SizedBox(
+                        height: bandH,
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(
+                            color: Color(0x28D8F6FC),
+                            border: Border(
+                              top: BorderSide(color: Color(0x66D8F4FA), width: 1),
+                              bottom: BorderSide(color: Color(0x40D8F4FA), width: 1),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              for (final d in days) Expanded(child: _dayCell(d, bandH)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(panelW * 0.028, panelH * 0.028, panelW * 0.028, panelW * 0.028),
+                          child: _quoteCard(quote, id),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
           ),
-          // Pale frosted quote card overlapping the glass.
-          Positioned(
-            top: cardTop,
-            left: cardInset,
-            right: cardInset,
-            bottom: 0,
-            child: _quoteCard(s, quote, id),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1217,12 +1222,8 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
           height: d,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0x33143F4E), Color(0x220A2E3A)],
-            ),
-            border: Border.all(color: const Color(0x99DDF3F8), width: 1.1),
+            color: const Color(0x22143F4E),
+            border: Border.all(color: const Color(0xB3E7F7FB), width: 1.15),
           ),
           child: CustomPaint(painter: _ThinXPainter()),
         ),
@@ -1232,7 +1233,7 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
 
   Widget _dayCell(DateTime d, double bandH) {
     final on = _dayKey(d) == _dayKey(_selected);
-    final dot = math.min(bandH * 0.66, 42.0);
+    final dot = math.min(bandH * 0.68, 40.0);
     return Semantics(
       button: true,
       selected: on,
@@ -1243,18 +1244,28 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
         onTap: () => _pick(d),
         child: Center(
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
             width: dot,
             height: dot,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: on ? _coral : Colors.transparent,
+              boxShadow: on
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x66FF4E56),
+                        blurRadius: 10,
+                        offset: Offset(0, 2),
+                      ),
+                    ]
+                  : null,
             ),
             child: Text(
               '${d.day}',
               style: _dm(
-                size: (dot * 0.46).clamp(13.0, 19.0),
+                size: (dot * 0.44).clamp(13.0, 17.0),
                 weight: FontWeight.w500,
                 color: Colors.white,
               ),
@@ -1265,30 +1276,30 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
     );
   }
 
-  Widget _quoteCard(double s, String quote, String id) {
+  Widget _quoteCard(String quote, String id) {
     final liked = _likes.contains(id);
     final saved = _saves.contains(id);
-    final r = (118 * s).clamp(26.0, 40.0);
+    const r = 28.0;
     return ClipRRect(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(r)),
+      borderRadius: BorderRadius.circular(r),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(r)),
+            borderRadius: BorderRadius.circular(r),
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color(0xD9EAF6F8),
-                Color(0xE6F4FAFB),
-                Color(0xF2FCFEFE),
+                Color(0xCCF3FBFC),
+                Color(0xD9F7FCFD),
+                Color(0xE6FFFFFF),
               ],
             ),
-            border: Border.all(color: const Color(0xCCFFFFFF), width: 1.2),
+            border: Border.all(color: const Color(0xE6FFFFFF), width: 1.1),
           ),
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(80 * s + 6, 70 * s, 70 * s + 6, 28),
+            padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1298,9 +1309,9 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
                       child: Text(
                         'Quote',
                         style: _dm(
-                          size: (62 * s).clamp(20.0, 26.0),
+                          size: 22,
                           weight: FontWeight.w500,
-                          color: const Color(0xFF1E2326),
+                          color: const Color(0xFF1C2428),
                         ),
                       ),
                     ),
@@ -1314,21 +1325,23 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
                     ),
                   ],
                 ),
-                SizedBox(height: 26 * s + 6),
+                const SizedBox(height: 14),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
+                  duration: const Duration(milliseconds: 240),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
                   child: Text(
                     quote,
                     key: ValueKey('quotes-cal-quote-$id'),
                     style: _dm(
-                      size: 19,
+                      size: 18,
                       weight: FontWeight.w500,
                       height: 1.35,
                       color: const Color(0xFF23292C),
                     ),
                   ),
                 ),
-                SizedBox(height: 26 * s + 10),
+                const SizedBox(height: 16),
                 Row(
                   children: [
                     _pill(liked ? 'Liked' : 'Like', liked, () => _toggle('like'),
@@ -1338,7 +1351,7 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
                         'quotes-cal-save'),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 14),
                 for (var i = -3; i <= 3; i++)
                   if (i != 0) _weekRow(_dayOffset(i)),
               ],
@@ -1361,20 +1374,27 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
       behavior: HitTestBehavior.opaque,
       onTap: () => _pick(d),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 9),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            SizedBox(
-              width: 46,
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFFFFFFFF),
+              ),
               child: Text(
                 '${d.day}',
                 style: _dm(
-                  size: 20,
-                  weight: FontWeight.w500,
+                  size: 14,
+                  weight: FontWeight.w600,
                   color: const Color(0xFF1E2326),
                 ),
               ),
             ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1393,7 +1413,7 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: _dm(
-                      size: 15,
+                      size: 14.5,
                       weight: FontWeight.w500,
                       height: 1.3,
                       color: const Color(0xFF23292C),
@@ -1413,7 +1433,8 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
       key: ValueKey(key),
       behavior: HitTestBehavior.opaque,
       onTap: tap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
         decoration: BoxDecoration(
           color: on ? const Color(0xFF123C4A) : const Color(0xFFFFFFFF),
@@ -1437,11 +1458,11 @@ class _ThinXPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = const Color(0xCCE6F4F7)
-      ..strokeWidth = 1.6
+      ..color = const Color(0xE6F4FBFD)
+      ..strokeWidth = 1.45
       ..strokeCap = StrokeCap.round;
     final c = size.center(Offset.zero);
-    final a = size.width * 0.17;
+    final a = size.width * 0.16;
     canvas.drawLine(c + Offset(-a, -a), c + Offset(a, a), p);
     canvas.drawLine(c + Offset(a, -a), c + Offset(-a, a), p);
   }
