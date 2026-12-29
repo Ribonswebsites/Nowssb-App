@@ -135,7 +135,6 @@ void main() {
         'assets/request/avatar_row_progress.jpg',
         'assets/request/avatar_profile_fallback.jpg',
         'assets/request/flow_backdrop.jpg',
-        'assets/request/centerpiece_poster.webp',
       ]) {
         await precacheImage(AssetImage(asset), t.element(find.byType(MaterialApp)));
       }
