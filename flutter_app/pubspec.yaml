@@ -187,6 +187,8 @@ flutter:
     - assets/images/player_lib_card_teal_pink.jpg
     - assets/images/player_lib_card_teal_rose.jpg
     - assets/images/player_lib_card_teal_magenta.jpg
+    - assets/images/player_lib_bg_navy.jpg
+    - assets/images/player_lib_wave_glow.png
     - assets/player/
     - assets/player_entry/
     - assets/practice/

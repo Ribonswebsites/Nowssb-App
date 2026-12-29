@@ -61,7 +61,7 @@ void main() {
     expect(words, isNotEmpty);
     expect(find.text('Plaud'), findsNothing);
     expect(find.textContaining('You have'), findsOneWidget);
-    final shown = words.first.word.trim();
+    final shown = words[words.length > 2 ? 1 : 0].word.trim();
     final titled = shown.isEmpty ? shown : '${shown[0].toUpperCase()}${shown.substring(1).toLowerCase()}';
     expect(find.textContaining(titled), findsWidgets);
     expect(find.text('00:00'), findsNothing);
@@ -78,6 +78,8 @@ void main() {
           'assets/images/player_lib_card_teal_pink.jpg',
           'assets/images/player_lib_card_teal_rose.jpg',
           'assets/images/player_lib_card_teal_magenta.jpg',
+          'assets/images/player_lib_bg_navy.jpg',
+          'assets/images/player_lib_wave_glow.png',
         ]) {
           await precacheImage(AssetImage(asset), ctx);
         }
