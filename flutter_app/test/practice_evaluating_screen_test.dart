@@ -1,4 +1,4 @@
-// Evaluating screen: Df-CjzkDJOr pendant film, live progress, 5 s hold, then score.
+// Evaluating screen: Df-CjzkDJOr slide 1, waveform fill, 5 s hold, then score.
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -15,7 +15,6 @@ import 'package:nowssb/data/models.dart';
 import 'package:nowssb/features/stage_practice/stage_mic.dart';
 import 'package:nowssb/features/stage_practice/stage_pack.dart';
 import 'package:nowssb/features/stage_practice/stage_progress.dart';
-import 'package:nowssb/media/nwsb_video.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/practice_overlay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -130,7 +129,7 @@ void main() {
     );
   });
 
-  testWidgets('evaluating pendant stays 5 s, then the score appears', (t) async {
+  testWidgets('evaluating slide stays 5 s, then the score appears', (t) async {
     t.view.physicalSize = const Size(780, 1688);
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
@@ -170,18 +169,21 @@ void main() {
     expect(find.byKey(const ValueKey('practice-evaluating-screen')), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-evaluating-headline')), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-evaluating-progress')), findsOneWidget);
-    final film = t.widget<NwsbVideo>(find.byKey(const ValueKey('practice-eval-pendant')));
-    expect(film.asset, 'assets/practice/practice_eval_pendant_loop.mp4');
-    expect(film.poster, 'assets/practice/practice_eval_pendant_still.jpg');
-    await t.runAsync(() => precacheImage(
-          const AssetImage('assets/practice/practice_eval_pendant_still.jpg'),
-          _shotKey.currentContext!,
-        ));
+    expect(find.byKey(const ValueKey('practice-evaluating-waveform')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-eval-pendant')), findsNothing);
+    expect(find.text('0:05'), findsOneWidget);
     await t.pump(const Duration(milliseconds: 80));
     await _shot(t, 'evaluating-start');
 
+    // Waveform is partway through the 5 s fill.
+    for (var i = 0; i < 50; i++) {
+      await _tick(t, 50);
+    }
+    expect(find.byKey(const ValueKey('practice-evaluating-screen')), findsOneWidget);
+    await _shot(t, 'evaluating-2s');
+
     // Still evaluating after 4 s.
-    for (var i = 0; i < 80; i++) {
+    for (var i = 0; i < 30; i++) {
       await _tick(t, 50);
     }
     expect(find.byKey(const ValueKey('practice-evaluating-screen')), findsOneWidget);

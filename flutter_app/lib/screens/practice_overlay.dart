@@ -631,7 +631,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     } catch (_) {
       take = StageTake(unheard, const [], const []);
     }
-    // The evaluating screen stays up for 5 s, matching the pendant film.
+    // The evaluating screen stays up for 5 s while the waveform fills.
     await _holdEvaluating();
     if (!mounted || gen != _gen) {
       _ending = false;
@@ -811,7 +811,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     });
   }
 
-  /// Keep the evaluating film on screen for the rest of the 5 s hold.
+  /// Keep the evaluating screen up for the rest of the 5 s hold.
   /// The timer is cancelled if the sheet closes, so a pending wait cannot
   /// outlive the widget on either iOS or Android.
   Future<void> _holdEvaluating() async {
@@ -1281,9 +1281,10 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   }
 
   /// Evaluating screen, shown right after the take while it is compared with
-  /// the word's recording. Layout from Instagram Df-CjzkDJOr slides 5–7: deep
-  /// navy dotted field, hanging glass pendant with rainbow lens and pink
-  /// capsule (generated 5 s film), large thin percentage on the left.
+  /// the word's recording. Layout from Instagram Df-CjzkDJOr slide 1: navy
+  /// gradient, thin title that fades into blur, meta lines, mint play button,
+  /// pink serrated waveform, chips, and large thin stats. The waveform fills
+  /// across the 5 s hold.
   Widget _evaluatingScreen(BuildContext context) {
     final raw = widget.word.word.trim();
     final name = raw
@@ -1291,152 +1292,228 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         .where((p) => p.isNotEmpty)
         .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
         .join(' ');
-    final shownName = name.isEmpty ? 'your word' : name;
-    final title = _staged
-        ? '${name.isEmpty ? 'Practice' : name} · Stage ${widget.stage!.number}'
-        : (name.isEmpty ? 'Practice' : name);
+    final shownName = name.isEmpty ? 'Practice' : name;
+    final stageNo = widget.stage?.number;
+    final stageTitle = (widget.stage?.title ?? '').trim();
+    final pack = widget.pack ?? StagePack.forWord(widget.word);
+    final stage = widget.stage ??
+        (pack != null && pack.stages.isNotEmpty ? pack.stages.first : null);
+    final fallbackDeva = (pack != null && pack.deva.isNotEmpty)
+        ? pack.deva
+        : (wordDevanagari(widget.word) ?? widget.word.deva);
+    final deva = (stage != null && stage.deva.isNotEmpty) ? stage.deva : fallbackDeva;
+    final topLabel = stageNo == null ? 'Evaluating' : 'Stage $stageNo';
+    final stageSeconds = stage?.seconds;
+    final metaPrimary = stageSeconds == null
+        ? 'Checking your voice'
+        : 'Stage ${stageNo ?? 1} · ${stageSeconds.toStringAsFixed(stageSeconds % 1 == 0 ? 0 : 1)} sec';
+    final metaSecondary = deva.trim().isEmpty ? 'Checking your voice' : deva.trim();
+    final chipA = stageNo == null ? 'Practice' : 'Stage $stageNo';
+    const chipB = 'Evaluating';
+
     return Material(
       key: const ValueKey('practice-evaluating-screen'),
-      color: const Color(0xFF070B18),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const _EvalPendantFilm(),
-          SafeArea(
-            child: LayoutBuilder(builder: (context, box) {
-              final h = box.maxHeight;
-              return Stack(
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                        child: SizedBox(
-                          height: 46,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Semantics(
-                                  button: true,
-                                  label: 'Back',
-                                  child: GestureDetector(
-                                    key: const ValueKey('practice-close'),
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: widget.onClose,
-                                    child: const LiquidGlassSurface(
-                                      radius: 999,
-                                      blur: 24,
-                                      tint: Color(0x6614151A),
-                                      topLeftRim: Color(0x66FFFFFF),
-                                      bottomRightRim: Color(0x3388B8FF),
-                                      child: SizedBox(
-                                        width: 44,
-                                        height: 44,
-                                        child: Icon(Icons.arrow_back_rounded, color: kSottoWhite, size: 19),
-                                      ),
-                                    ),
-                                  ),
+      color: const Color(0xFF0B1220),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF3C5078),
+              Color(0xFF243656),
+              Color(0xFF121C30),
+              Color(0xFF080D18),
+            ],
+            stops: [0, 0.28, 0.68, 1],
+          ),
+        ),
+        child: SafeArea(
+          child: AnimatedBuilder(
+            animation: _evalProgress,
+            builder: (context, _) {
+              final t = _evalProgress.value.clamp(0.0, 1.0);
+              final pct = (t * 100).round().clamp(0, 100);
+              final elapsed = Duration(milliseconds: (t * 5000).round());
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: 52,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Semantics(
+                              button: true,
+                              label: 'Back',
+                              child: GestureDetector(
+                                key: const ValueKey('practice-close'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: widget.onClose,
+                                child: const _EvalGlassCircle(
+                                  child: Icon(Icons.arrow_back_rounded, color: Color(0xF2FFFFFF), size: 20),
                                 ),
                               ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 60),
-                                child: Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontFamily: 'Outfit',
-                                    color: Color(0xCCF6F6F8),
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w300,
-                                    letterSpacing: -0.2,
-                                  ),
+                            ),
+                          ),
+                          Text(
+                            topLabel,
+                            style: const TextStyle(
+                              fontFamily: 'Outfit',
+                              color: Color(0xB3D5DCEC),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w300,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const Align(
+                            alignment: Alignment.centerRight,
+                            child: _EvalGlassCircle(
+                              child: Icon(Icons.graphic_eq_rounded, color: Color(0xE6FFFFFF), size: 18),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _EvalFadeTitle(
+                      key: const ValueKey('practice-evaluating-headline'),
+                      text: shownName,
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                metaPrimary,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: 'Outfit',
+                                  color: Color(0x99C5CEDD),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w300,
+                                  height: 1.25,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                metaSecondary,
+                                key: const ValueKey('practice-evaluating-deva'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0x99C5CEDD),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w300,
+                                  height: 1.25,
+                                  fontFamilyFallback: kDevaFontFallback,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      SizedBox(height: h * 0.018),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: Text(
-                          'Evaluating $shownName...',
-                          key: const ValueKey('practice-evaluating-headline'),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: 'Outfit',
-                            color: Colors.white,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w300,
-                            letterSpacing: -0.8,
-                            height: 1.05,
+                        const SizedBox(width: 12),
+                        Container(
+                          width: 62,
+                          height: 62,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Color(0xFF6FBF96),
+                            boxShadow: [
+                              BoxShadow(color: Color(0x556FBF96), blurRadius: 18, spreadRadius: 1),
+                            ],
                           ),
+                          child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 34),
                         ),
-                      ),
-                      for (final line in _stageDeva(evaluating: true))
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Center(child: line),
-                        ),
-                    ],
-                  ),
-                  // Slide 7: large thin percentage sitting left of the pendant.
-                  Positioned(
-                    left: 22,
-                    top: h * 0.46,
-                    child: AnimatedBuilder(
-                      animation: _evalProgress,
-                      builder: (context, _) {
-                        final pct = (_evalProgress.value * 100).round().clamp(0, 100);
-                        return Row(
-                          key: const ValueKey('practice-evaluating-progress'),
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              '$pct',
-                              style: const TextStyle(
-                                fontFamily: 'Outfit',
-                                color: Colors.white,
-                                fontSize: 78,
-                                fontWeight: FontWeight.w300,
-                                height: 0.9,
-                                letterSpacing: -2.4,
-                                shadows: [
-                                  Shadow(color: Color(0x66FFFFFF), blurRadius: 18),
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10, left: 2),
-                              child: Text(
-                                '%',
-                                style: const TextStyle(
-                                  fontFamily: 'Outfit',
-                                  color: Color(0xE6FFFFFF),
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w300,
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 36),
+                    SizedBox(
+                      key: const ValueKey('practice-evaluating-waveform'),
+                      height: 108,
+                      child: CustomPaint(
+                        painter: _EvalWavePainter(progress: t),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(2, 6, 2, 0),
+                      child: Row(
+                        children: [
+                          Text(
+                            _evalClock(elapsed),
+                            style: const TextStyle(
+                              fontFamily: 'Outfit',
+                              color: Color(0x99C5CEDD),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                          const Spacer(),
+                          const Text(
+                            '0:05',
+                            style: TextStyle(
+                              fontFamily: 'Outfit',
+                              color: Color(0x99C5CEDD),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    Row(
+                      children: [
+                        _EvalChip(chipA),
+                        const SizedBox(width: 8),
+                        Flexible(child: _EvalChip(chipB)),
+                      ],
+                    ),
+                    const SizedBox(height: 28),
+                    Row(
+                      key: const ValueKey('practice-evaluating-progress'),
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const _EvalGlassCircle(
+                          size: 46,
+                          child: Icon(Icons.graphic_eq_rounded, color: Color(0xE6FFFFFF), size: 18),
+                        ),
+                        const SizedBox(width: 18),
+                        _EvalStat(
+                          value: stageNo == null ? '—' : '$stageNo',
+                          label: 'stage',
+                        ),
+                        const SizedBox(width: 28),
+                        _EvalStat(
+                          value: '$pct%',
+                          label: 'progress',
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                  ],
+                ),
               );
-            }),
+            },
           ),
-        ],
+        ),
       ),
     );
+  }
+
+  String _evalClock(Duration d) {
+    final s = d.inSeconds.clamp(0, 5);
+    return '0:0$s';
   }
 
   /// Full-screen Practice page matching Instagram Dg71f7ECDBV Slides 1–6:
@@ -2456,33 +2533,210 @@ class _ActionRow extends StatelessWidget {
 }
 
 
-/// Generated pendant video for the evaluating screen (Df-CjzkDJOr slides 5–7).
-/// Original film: navy LED-dot field, lanyard, rainbow glass lens, pink capsule.
-class _EvalPendantFilm extends StatelessWidget {
-  const _EvalPendantFilm();
+/// Circular glass control used on the evaluating screen.
+class _EvalGlassCircle extends StatelessWidget {
+  const _EvalGlassCircle({required this.child, this.size = 48});
+
+  final Widget child;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: const Color(0x33182030),
+        border: Border.all(color: const Color(0x66FFFFFF), width: 1),
+        boxShadow: const [
+          BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4)),
+        ],
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Large thin title whose right edge dissolves into blur, matching slide 1.
+class _EvalFadeTitle extends StatelessWidget {
+  const _EvalFadeTitle({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = TextStyle(
+      fontFamily: 'Outfit',
+      color: Colors.white,
+      fontSize: 46,
+      fontWeight: FontWeight.w300,
+      height: 1.02,
+      letterSpacing: -1.4,
+    );
+    final label = Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: style);
+    return Align(
+      alignment: Alignment.centerLeft,
       child: Stack(
-        fit: StackFit.expand,
         children: [
-          Image.asset('assets/practice/practice_eval_pendant_still.jpg', fit: BoxFit.cover),
-          const NwsbVideo(
-            key: ValueKey('practice-eval-pendant'),
-            asset: 'assets/practice/practice_eval_pendant_loop.mp4',
-            poster: 'assets/practice/practice_eval_pendant_still.jpg',
-            fit: BoxFit.cover,
-            priority: ClipPriority.feature,
-            loop: true,
-            autoplay: true,
-            showPoster: true,
-            slot: 'practice_overlay.EvalPendant',
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [Colors.white, Colors.white, Color(0x33FFFFFF), Color(0x00FFFFFF)],
+              stops: [0, 0.38, 0.72, 1],
+            ).createShader(rect),
+            child: label,
+          ),
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0xCCFFFFFF), Colors.white],
+              stops: [0, 0.34, 0.68, 1],
+            ).createShader(rect),
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 6),
+              child: label,
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+class _EvalChip extends StatelessWidget {
+  const _EvalChip(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0x55FFFFFF)),
+        color: const Color(0x22101828),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontFamily: 'Outfit',
+          color: Color(0xE6F4F7FB),
+          fontSize: 13,
+          fontWeight: FontWeight.w300,
+        ),
+      ),
+    );
+  }
+}
+
+class _EvalStat extends StatelessWidget {
+  const _EvalStat({required this.value, required this.label});
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: const TextStyle(
+            fontFamily: 'Outfit',
+            color: Colors.white,
+            fontSize: 52,
+            fontWeight: FontWeight.w300,
+            height: 0.95,
+            letterSpacing: -1.6,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'Outfit',
+            color: Color(0x80C5CEDD),
+            fontSize: 12,
+            fontWeight: FontWeight.w300,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Serrated playback wave. The pink fill and playhead travel with [progress].
+class _EvalWavePainter extends CustomPainter {
+  const _EvalWavePainter({required this.progress});
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final mid = size.height * 0.50;
+    final path = Path();
+    const peaks = 36;
+    final step = size.width / peaks;
+    double ampAt(int i) {
+      final wave = 0.62 + 0.38 * math.sin(i * 0.73) * math.sin(i * 0.31 + 0.4);
+      return size.height * (0.16 + 0.26 * wave.abs());
+    }
+    path.moveTo(0, mid - ampAt(0));
+    for (var i = 0; i < peaks; i++) {
+      final x0 = i * step;
+      path.lineTo(x0 + step * 0.5, mid - ampAt(i));
+      path.lineTo(x0 + step, mid - ampAt(i) * 0.18);
+    }
+    for (var i = peaks - 1; i >= 0; i--) {
+      final x0 = i * step;
+      path.lineTo(x0 + step * 0.5, mid + ampAt(i) * 0.92);
+      path.lineTo(x0, mid + ampAt(i) * 0.16);
+    }
+    path.close();
+
+    final rest = Paint()
+      ..style = PaintingStyle.fill
+      ..color = const Color(0xFF3A465C);
+    canvas.drawPath(path, rest);
+
+    final cut = size.width * progress.clamp(0.0, 1.0);
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, 0, cut, size.height));
+    final glow = Paint()
+      ..style = PaintingStyle.fill
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFFF8FCB), Color(0xFFFF4FA0), Color(0xFFFF6BB0)],
+      ).createShader(Offset.zero & size)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    canvas.drawPath(path, glow);
+    final fill = Paint()
+      ..style = PaintingStyle.fill
+      ..shader = const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Color(0xFFFF9AD0), Color(0xFFFF4E9C), Color(0xFFFF78B8)],
+      ).createShader(Offset.zero & size);
+    canvas.drawPath(path, fill);
+    canvas.restore();
+
+    final x = cut.clamp(8.0, size.width - 8.0);
+    final line = Paint()
+      ..color = const Color(0xCCFFFFFF)
+      ..strokeWidth = 1.4;
+    canvas.drawLine(Offset(x, mid - size.height * 0.42), Offset(x, mid + size.height * 0.42), line);
+    canvas.drawCircle(Offset(x, mid), 9, Paint()..color = const Color(0xFFD9DEE8));
+    canvas.drawCircle(Offset(x, mid), 3.2, Paint()..color = const Color(0xFF2A3344));
+  }
+
+  @override
+  bool shouldRepaint(covariant _EvalWavePainter oldDelegate) => oldDelegate.progress != progress;
 }
 
 /// Glowing sphere loop (Dg71f7ECDBV generated orb video). Circular clip on

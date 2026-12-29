@@ -145,7 +145,6 @@ void main() {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 3)));
       await t.pump(const Duration(milliseconds: 50));
     }
-    await t.runAsync(() => precacheImage(const AssetImage('assets/practice/practice_eval_pendant_still.jpg'), _shotKey.currentContext!));
     await t.pump(const Duration(milliseconds: 100));
     await _save(t, '/workspace/practice-reel/v5/after-real-evaluating-1.png');
     await t.pump(const Duration(milliseconds: 600));
