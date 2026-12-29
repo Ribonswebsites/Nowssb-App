@@ -18,6 +18,8 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/app_haptics.dart';
+import '../data/settings.dart';
+import '../theme/grove.dart';
 import '../data/content.dart';
 import '../data/entitlements.dart';
 import '../data/models.dart';
@@ -389,6 +391,13 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Settings.instance,
+      builder: (context, _) => _buildRoutine(context),
+    );
+  }
+
+  Widget _buildRoutine(BuildContext context) {
     final now = DateTime.now();
     final viewedDay = now.add(Duration(days: _dayOffset));
     final nextDay = viewedDay.add(const Duration(days: 1));
@@ -399,9 +408,9 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
     final activeWords = _totalActiveWords;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: groveOn ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: _auroraBg,
+        backgroundColor: groveOn ? const Color(0xFFF7F6F2) : _auroraBg,
         body: LayoutBuilder(
           builder: (context, constraints) {
             final isTablet = constraints.maxWidth >= 600;
@@ -423,6 +432,9 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
+                      if (groveOn)
+                        const ColoredBox(color: Color(0xFFF7F6F2))
+                      else
                       Image.asset(
                         'assets/home/routine_hero_bg.jpg',
                         fit: BoxFit.cover,
@@ -430,7 +442,15 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                         errorBuilder: (_, __, ___) =>
                             const ColoredBox(color: Color(0xFF8A9195)),
                       ),
+                      if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+                      if (groveOn)
+                        const Positioned(
+                          right: -8,
+                          bottom: 36,
+                          child: GrovePlant(asset: kGroveMonstera, size: 118),
+                        ),
                       // Gentle cool mist vignette at very top only; keep lower fluted glass luminous
+                      if (!groveOn)
                       const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -472,13 +492,13 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                                         CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Text(
+                                      Text(
                                         'My routine',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontFamily: _kInter,
-                                          color: Colors.white,
+                                          color: groveOn ? kSculptInk : Colors.white,
                                           fontSize: 25,
                                           fontWeight: FontWeight.w300,
                                           letterSpacing: -0.5,
@@ -497,7 +517,7 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontFamily: _kInter,
-                                          color: Colors.white
+                                          color: (groveOn ? kSculptInk : Colors.white)
                                               .withValues(alpha: 0.80),
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w300,
@@ -530,9 +550,9 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                                 children: [
                                   Text(
                                     '$activeWords',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontFamily: _kInter,
-                                      color: Colors.white,
+                                      color: groveOn ? kSculptInk : Colors.white,
                                       fontSize: 64,
                                       fontWeight: FontWeight.w200,
                                       height: 0.92,
@@ -549,8 +569,8 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                                     'Active\nWords',
                                     style: TextStyle(
                                       fontFamily: _kInter,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.92),
+                                      color: (groveOn ? kSculptInk : Colors.white)
+                                          .withValues(alpha: 0.92),
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.w300,
                                       height: 1.24,
@@ -689,10 +709,12 @@ class _FrostedSwitcherPill extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(24),
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0x489EA4A8), Color(0x325C6268)],
+                      colors: groveOn
+                          ? const [Color(0xFFFFFFFF), Color(0xFFF4F6F3)]
+                          : const [Color(0x489EA4A8), Color(0x325C6268)],
                     ),
                   ),
                   child: Row(
@@ -702,17 +724,17 @@ class _FrostedSwitcherPill extends StatelessWidget {
                         label,
                         style: TextStyle(
                           fontFamily: _kInter,
-                          color: Colors.white.withValues(alpha: 0.76),
+                          color: groveOn ? kSculptInk : Colors.white.withValues(alpha: 0.76),
                           fontSize: 13.5,
                           fontWeight: FontWeight.w300,
                         ),
                       ),
                       const SizedBox(width: 9),
-                      const _NowssbMiniGlyph(size: 16, color: Colors.white),
+                      _NowssbMiniGlyph(size: 16, color: groveOn ? kSculptInk : Colors.white),
                       const SizedBox(width: 7),
                       Icon(Icons.chevron_right_rounded,
                           size: 18,
-                          color: Colors.white.withValues(alpha: 0.92)),
+                          color: groveOn ? kSculptInk : Colors.white.withValues(alpha: 0.92)),
                     ],
                   ),
                 ),
@@ -767,10 +789,12 @@ class _FloatingSummaryRow extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(26),
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0x668C9196), Color(0x4C646970)],
+                          colors: groveOn
+                              ? const [Color(0xFF5F8D6A), Color(0xFF4B7556)]
+                              : const [Color(0x668C9196), Color(0x4C646970)],
                         ),
                       ),
                       child: Row(
@@ -863,10 +887,12 @@ class _FloatingSummaryRow extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(24),
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0x60868B91), Color(0x4A5E636B)],
+                        colors: groveOn
+                            ? const [Color(0xFF5F8D6A), Color(0xFF4B7556)]
+                            : const [Color(0x60868B91), Color(0x4A5E636B)],
                       ),
                     ),
                     child: Center(
@@ -948,8 +974,17 @@ class _AuroraTimelineCard extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           // Deep-navy -> cyan -> magenta-rose aurora mesh backdrop
+          if (groveOn)
+            const Positioned.fill(child: ColoredBox(color: Color(0xFF3E684C)))
+          else
           const Positioned.fill(
               child: CustomPaint(painter: _AuroraTimelinePainter())),
+          if (groveOn)
+            const Positioned(
+              right: -18,
+              top: 28,
+              child: GrovePlant(asset: kGroveSilver, size: 92),
+            ),
 
           // Luminous specular top-curve glass rim matching Slides 2 & 3
           const Positioned.fill(
@@ -1542,6 +1577,13 @@ class _RoutineQuickControlsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Settings.instance,
+      builder: (context, _) => _buildEditor(context),
+    );
+  }
+
+  Widget _buildEditor(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final timeParts = routine.timeLabel.split(' ');
     return Container(
@@ -2403,7 +2445,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const _EditorAtmosphere(),
+            if (groveOn) ...[
+              const ColoredBox(color: Color(0xFFF7F6F2)),
+              const Positioned.fill(child: SculptTreeBackdrop()),
+            ] else
+              const _EditorAtmosphere(),
             SafeArea(
               bottom: false,
               child: Column(
@@ -2441,14 +2487,14 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                         ),
                         const _Heading('Words in order'),
                         _items.isEmpty
-                            ? const _EditorCard(
+                            ? _EditorCard(
                                 child: Padding(
                                 padding: EdgeInsets.symmetric(
                                     vertical: 12, horizontal: 4),
                                 child: Text(
                                     'Tap words in your library below to add them. Drag to change the order.',
                                     style: TextStyle(
-                                        color: _edMuted,
+                                        color: groveOn ? const Color(0xFFEBE5B9) : _edMuted,
                                         fontSize: 14,
                                         height: 1.45)),
                               ))
@@ -2992,7 +3038,9 @@ class _EditorCard extends StatelessWidget {
               padding: padding,
               decoration: BoxDecoration(
                 borderRadius: br,
-                color: glow ? const Color(0xF5FFFFFF) : const Color(0xC7FFFFFF),
+                color: groveOn
+                    ? const Color(0xFF5F8D6A)
+                    : (glow ? const Color(0xF5FFFFFF) : const Color(0xC7FFFFFF)),
               ),
               child: child,
             ),
@@ -3072,7 +3120,9 @@ class _GlassWordTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wash = _washes[index % _washes.length];
+    final wash = groveOn
+        ? const [Color(0xFF5F8D6A), Color(0xFF3E684C)]
+        : _washes[index % _washes.length];
     return Semantics(
       button: true,
       selected: selected,

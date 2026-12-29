@@ -1403,7 +1403,7 @@ class _MeaningTile extends StatelessWidget {
               child: Center(
                 child: LayoutBuilder(builder: (context, c) {
                   final s = (c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight).clamp(40.0, 130.0);
-                  return LiquidGlassOrb(look: look, size: s.toDouble());
+                  return LiquidGlassOrb(look: look, size: s.toDouble(), cutout: true);
                 }),
               ),
             ),

@@ -580,6 +580,7 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                               key: const ValueKey('meaning-store-hero-orb'),
                                               look: kLiquidGlassOrbs[0],
                                               size: heroObjSize,
+                                              cutout: true,
                                             )
                                           : Object3dShadow(
                                         assetPath: kTopPicks3dHeroAsset,
@@ -1006,6 +1007,7 @@ class _TopPick3dCard extends StatelessWidget {
                         key: ValueKey('meaning-store-orb-${look.name}-${item.word.toLowerCase()}'),
                         look: look,
                         size: 98,
+                        cutout: true,
                       )
                     : Object3dShadow(
                   assetPath: item.assetPath,
@@ -1305,6 +1307,7 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                             ? LiquidGlassOrb(
                                 look: liquidGlassOrbAt(_selectedIndex),
                                 size: heroSize,
+                                cutout: true,
                               )
                             : Object3dShadow(
                           key: ValueKey('hero-${current.word}-${current.assetPath}'),
@@ -1371,6 +1374,7 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                               look: liquidGlassOrbAt(railIndices[slot]),
                                               size: (railWidth * 0.62).clamp(52.0, 66.0),
                                               play: false,
+                                              cutout: true,
                                             )
                                           : Object3dShadow(
                                         assetPath: items[railIndices[slot]].assetPath,

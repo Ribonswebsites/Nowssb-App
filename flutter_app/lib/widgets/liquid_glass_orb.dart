@@ -99,6 +99,7 @@ class LiquidGlassOrb extends StatelessWidget {
     required this.look,
     required this.size,
     this.play = true,
+    this.cutout = false,
   });
 
   final LiquidGlassOrbLook look;
@@ -107,8 +108,24 @@ class LiquidGlassOrb extends StatelessWidget {
   /// When false only the still is shown.
   final bool play;
 
+  /// Meaning Store: use the transparent cut-out so the white studio
+  /// background and its square edge are gone.
+  final bool cutout;
+
   @override
   Widget build(BuildContext context) {
+    if (cutout) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: Image.asset(
+          'assets/orbs/liquid_${look.name}_alpha.webp',
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+          gaplessPlayback: true,
+        ),
+      );
+    }
     return SizedBox(
       width: size,
       height: size,

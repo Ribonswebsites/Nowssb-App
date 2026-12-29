@@ -17,6 +17,8 @@ import 'package:video_player/video_player.dart';
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:nowssb/widgets/nowssb_logo.dart';
+import 'package:nowssb/data/settings.dart';
+import 'package:nowssb/theme/grove.dart';
 
 const _paper = Color(0xFFF3F1EC);
 const _ink = Color(0xFF1C1C1C);
@@ -78,15 +80,20 @@ class LoginStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.sizeOf(context).shortestSide >= 600) return _tablet(context);
-    return _phone(context);
+    return ListenableBuilder(
+      listenable: Settings.instance,
+      builder: (context, _) {
+        if (MediaQuery.sizeOf(context).shortestSide >= 600) return _tablet(context);
+        return _phone(context);
+      },
+    );
   }
 
   Widget _phone(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final compact = size.height < 740;
     return ColoredBox(
-      color: _paper,
+      color: groveOn ? const Color(0xFFF7F6F2) : _paper,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -146,7 +153,7 @@ class LoginStage extends StatelessWidget {
     final half = size.width / 2;
     return ColoredBox(
       key: const ValueKey('login-tablet'),
-      color: _paper,
+      color: groveOn ? const Color(0xFFF7F6F2) : _paper,
       child: Row(
         children: [
           SizedBox(
@@ -212,7 +219,7 @@ class LoginStage extends StatelessWidget {
     final formW = math.min(520.0, size.width - 64);
     return ColoredBox(
       key: const ValueKey('login-tablet'),
-      color: _paper,
+      color: groveOn ? const Color(0xFFF7F6F2) : _paper,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -532,12 +539,21 @@ class _WashState extends State<_Wash> with SingleTickerProviderStateMixin {
             fit: StackFit.expand,
             clipBehavior: Clip.none,
             children: [
-              const ColoredBox(color: _paper),
+              ColoredBox(color: groveOn ? const Color(0xFFF7F6F2) : _paper),
+              if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+              if (groveOn) ...[
+                Positioned(left: g ? -20 : -36, top: g ? 24 : -8, child: GrovePlant(asset: kGroveMonstera, size: g ? 220 : 168)),
+                Positioned(right: g ? -10 : -28, top: g ? 100 : 72, child: GrovePlant(asset: kGroveEucalyptus, size: g ? 160 : 124)),
+                Positioned(left: g ? 28 : -8, bottom: g ? -20 : -28, child: GrovePlant(asset: kGroveAloe, size: g ? 190 : 146)),
+                Positioned(right: g ? 70 : 28, bottom: g ? 70 : 36, child: GrovePlant(asset: kGroveSilver, size: g ? 110 : 86)),
+                Positioned(left: g ? 170 : 112, top: g ? 150 : 118, child: GrovePlant(asset: kGroveMaidenhair, size: g ? 78 : 62)),
+              ] else ...[
               orb(0, g ? -50 : -80, null, g ? 20 : -40, null, g ? 300 : 240, 'assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
               orb(1.6, null, g ? -30 : -90, g ? 90 : 60, null, g ? 210 : 168, 'assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
               orb(3.1, g ? 40 : -30, null, null, g ? -50 : -70, g ? 250 : 190, 'assets/images/earn_orb_amber.jpg', 'assets/player_entry/orb_amber_core_loop.mp4'),
               orb(4.4, null, g ? 80 : 36, null, g ? 80 : 40, g ? 120 : 92, 'assets/player_entry/orb_evening.png', 'assets/player/sotto_listening_orb_loop.mp4'),
               orb(5.2, g ? 160 : 108, null, g ? 150 : 118, null, g ? 78 : 64, 'assets/images/update_orb_lavender.png', 'assets/player_entry/orb_evening_loop.mp4'),
+              ],
             ],
           );
         },
@@ -605,13 +621,17 @@ class _HeroOrb extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 28, offset: const Offset(0, 12)),
-        ],
-      ),
-      child: ClipOval(
+      decoration: groveOn
+          ? null
+          : BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 28, offset: const Offset(0, 12)),
+              ],
+            ),
+      child: groveOn
+          ? GrovePlant(asset: kGroveMonstera, size: size)
+          : ClipOval(
         child: Stack(
           fit: StackFit.expand,
           children: [

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../screens/ultra/ultra_nav.dart' show OrbLoopVideo;
+
 /// Every orb is its own real piece of artwork: a studio-rendered 3D sphere
 /// with its own material, internal structure and lighting (obsidian glass,
 /// pearl, sapphire crystal, emerald mineral, plum aurora, amber gold,
@@ -167,10 +169,19 @@ abstract final class OrbSlots {
 
 /// The orb for [variant]. Fills its parent; clip it to a circle outside.
 class UniqueOrb extends StatefulWidget {
-  const UniqueOrb({super.key, required this.variant, this.moving = true});
+  const UniqueOrb({
+    super.key,
+    required this.variant,
+    this.moving = true,
+    this.studio = false,
+  });
 
   final OrbVariant variant;
   final bool moving;
+
+  /// Player keeps the later studio artwork. Every other slot returns to the
+  /// 25 December moving orbs.
+  final bool studio;
 
   /// The artwork asset drawn for [v].
   static String artOf(OrbVariant v) => _art[v]!;
@@ -219,15 +230,23 @@ class _UniqueOrbState extends State<UniqueOrb> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final art = _art[widget.variant]!;
+    final restored = _dec25[widget.variant]!;
+    final art = widget.studio ? _art[widget.variant]! : restored.$1;
     // Slight overscan hides the transparent rim while the orb sways.
     final image = Transform.scale(
       scale: 1.04,
-      child: Image.asset(
-        art,
-        fit: BoxFit.cover,
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE6E6EE)),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            art,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.medium,
+            errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE6E6EE)),
+          ),
+          if (!widget.studio && widget.moving && restored.$2 != null)
+            OrbLoopVideo(asset: restored.$2!),
+        ],
       ),
     );
     final phase = widget.variant.index * 0.7;
@@ -251,3 +270,52 @@ class _UniqueOrbState extends State<UniqueOrb> with SingleTickerProviderStateMix
     );
   }
 }
+
+
+/// 25 December still and loop for each slot: the original luminous orb
+/// that slot was built from, before the later studio artwork.
+const Map<OrbVariant, (String, String?)> _dec25 = {
+  OrbVariant.peachCopper: (_calm, _calmLoop),
+  OrbVariant.lavenderBlue: (_clar, _clarLoop),
+  OrbVariant.tealGold: (_eve, _eveLoop),
+  OrbVariant.obsidianGoldRing: (_ambStill, _ambLoop),
+  OrbVariant.midnightAmber: (_sot, _sotLoop),
+  OrbVariant.roseMagenta: (_calm, _calmLoop),
+  OrbVariant.sapphireCyan: (_clar, _clarLoop),
+  OrbVariant.periwinkleViolet: (_calm, _calmLoop),
+  OrbVariant.coralFlame: (_calm, _calmLoop),
+  OrbVariant.emeraldGold: (_calm, _calmLoop),
+  OrbVariant.indigoAurora: (_eve, _eveLoop),
+  OrbVariant.rubyPlum: (_eve, _eveLoop),
+  OrbVariant.sageMint: (_clar, _clarLoop),
+  OrbVariant.champagnePearl: (_clar, _clarLoop),
+  OrbVariant.bronzeJade: (_clar, _clarLoop),
+  OrbVariant.violetLagoon: (_sot, _sotLoop),
+  OrbVariant.crimsonTide: (_sot, _sotLoop),
+  OrbVariant.aquaBloom: (_eve, _eveLoop),
+  OrbVariant.cobaltSwirl: (_pl, _plLoop),
+  OrbVariant.emberSwirl: (_pl, _plLoop),
+  OrbVariant.jadeSwirl: (_pl, _plLoop),
+  OrbVariant.mossRing: (_ambStill, _ambLoop),
+  OrbVariant.oceanRing: (_ambStill, _ambLoop),
+  OrbVariant.plumRing: (_ambStill, _ambLoop),
+  OrbVariant.roseRing: (_ambStill, _ambLoop),
+  OrbVariant.lilacMist: (_clar, _clarLoop),
+  OrbVariant.apricotGlow: (_eve, _eveLoop),
+  OrbVariant.seaGlass: (_eve, _eveLoop),
+  OrbVariant.mossHorizon: (_sot, _sotLoop),
+  OrbVariant.plumHorizon: (_sot, _sotLoop),
+};
+
+const _calm = 'assets/player_entry/orb_calm.png';
+const _calmLoop = 'assets/player_entry/orb_calm_loop.mp4';
+const _clar = 'assets/player_entry/orb_clarity.png';
+const _clarLoop = 'assets/player_entry/orb_clarity_loop.mp4';
+const _eve = 'assets/player_entry/orb_evening.png';
+const _eveLoop = 'assets/player_entry/orb_evening_loop.mp4';
+const _ambStill = 'assets/images/earn_orb_amber.jpg';
+const _ambLoop = 'assets/player_entry/orb_amber_core_loop.mp4';
+const _sot = 'assets/player/sotto_listening_orb_still.jpg';
+const _sotLoop = 'assets/player/sotto_listening_orb_loop.mp4';
+const _pl = 'assets/player/player_orb_still.jpg';
+const _plLoop = 'assets/player/player_orb_loop.mp4';

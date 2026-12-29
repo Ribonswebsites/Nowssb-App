@@ -20,6 +20,8 @@ import '../practice_player.dart';
 import '../store/cart_pages.dart';
 import '../store/store_actions.dart';
 import '../../widgets/unique_orb.dart';
+import '../../theme/grove.dart';
+import '../../data/settings.dart';
 import 'ultra_kit.dart';
 
 const _orbs = [
@@ -136,6 +138,7 @@ class _UltraBuyPageState extends State<UltraBuyPage> {
         CartBag.instance,
         Entitlements.instance,
         EconomyMirror.instance,
+        Settings.instance,
       ]),
       builder: (context, _) {
         final bag = CartBag.instance;
@@ -152,9 +155,10 @@ class _UltraBuyPageState extends State<UltraBuyPage> {
             : lines.join('\n'));
         return Scaffold(
           key: const ValueKey('ultra-product-detail'),
-          backgroundColor: const Color(0xFFF3F1EE),
+          backgroundColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xFFF3F1EE),
           body: Stack(
             children: [
+              if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
               ListView(
                 padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 76, 20, 28 + bottom),
                 children: [
@@ -497,6 +501,21 @@ class _OrbCluster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (groveOn) {
+      return const SizedBox(
+        height: 150,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              right: 48,
+              child: GrovePlant(asset: kGroveEucalyptus, size: 96),
+            ),
+            GrovePlant(asset: kGroveMonstera, size: 132),
+          ],
+        ),
+      );
+    }
     return const SizedBox(
       height: 150,
       child: Stack(
@@ -553,7 +572,7 @@ class _Glass extends StatelessWidget {
           width: double.infinity,
           padding: padding,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.62),
+            color: groveOn ? const Color(0xFF5F8D6A) : Colors.white.withValues(alpha: 0.62),
             borderRadius: BorderRadius.circular(26),
             border: Border.all(color: Colors.white.withValues(alpha: 0.95)),
           ),
@@ -672,7 +691,9 @@ class _Fact extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          _Orb(asset, size: 42),
+          groveOn
+              ? GrovePlant(asset: sculptPlantAt(asset.index), size: 46)
+              : _Orb(asset, size: 42),
           const SizedBox(height: 8),
           Text(label, style: uText(13, FontWeight.w600), textAlign: TextAlign.center),
         ],
@@ -759,7 +780,9 @@ class _OtherWord extends StatelessWidget {
         width: 108,
         child: Column(
           children: [
-            _Orb(asset, size: 84),
+            groveOn
+                ? GrovePlant(asset: sculptPlantAt(asset.index), size: 84)
+                : _Orb(asset, size: 84),
             const SizedBox(height: 8),
             Text(
               word,

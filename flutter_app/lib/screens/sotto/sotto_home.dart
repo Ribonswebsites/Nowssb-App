@@ -2323,7 +2323,7 @@ class _PlayOrbActionButton extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                UniqueOrb(variant: variant, moving: false),
+                UniqueOrb(variant: variant, moving: false, studio: true),
                 Center(child: child),
               ],
             ),
