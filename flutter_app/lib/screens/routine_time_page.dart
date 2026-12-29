@@ -1,5 +1,5 @@
-/// The routine time page. Dark glass over a red photographic backdrop:
-/// a thin clock, two minute pills, an hour orb, a tick dial, and the
+/// The routine time page. Dark glass over a soft blurred coral backdrop:
+/// a thin clock, two minute pills, a plain hour, a wide tick dial, and the
 /// three session controls.
 library;
 
@@ -64,10 +64,10 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
     final ink = grove ? kGroveInk : Colors.white;
     final muted = grove
         ? kGroveDeep.withValues(alpha: 0.72)
-        : Colors.white.withValues(alpha: 0.42);
+        : Colors.white.withValues(alpha: 0.46);
     return Scaffold(
       backgroundColor:
-          grove ? const Color(0xFFF7F6F2) : const Color(0xFF6A0C14),
+          grove ? const Color(0xFFF7F6F2) : const Color(0xFF14080A),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -88,40 +88,29 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0x73000000),
-                    Color(0x4D000000),
-                    Color(0xB3120306),
-                    Color(0xE60A0204),
+                    Color(0x33000000),
+                    Color(0x14000000),
+                    Color(0x66080506),
+                    Color(0x99040304),
                   ],
-                  stops: [0, 0.28, 0.62, 1],
+                  stops: [0, 0.32, 0.68, 1],
                 ),
               ),
             ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(-0.95, 0.05),
-                  radius: 1.15,
-                  colors: [Color(0x66E23A45), Color(0x00000000)],
-                ),
-              ),
-            ),
-            const Positioned.fill(child: CustomPaint(painter: _MeshPainter())),
           ],
           SafeArea(
+            bottom: false,
             child: LayoutBuilder(
               builder: (context, box) {
                 final compact = box.maxHeight < 700;
-                final clockSize = compact ? 56.0 : 72.0;
-                final dialH = compact ? 148.0 : 210.0;
-                final pillH = compact ? 56.0 : 68.0;
-                final orb = compact ? 64.0 : 78.0;
-                final btn = compact ? 52.0 : 62.0;
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 6, 22, 18),
-                  child: Column(
-                    children: [
-                      SizedBox(
+                final clockSize = compact ? 58.0 : 74.0;
+                final pillH = compact ? 64.0 : 76.0;
+                final dialH = compact ? 248.0 : 318.0;
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 0),
+                      child: SizedBox(
                         height: 44,
                         child: Row(
                           children: [
@@ -151,20 +140,23 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                           ],
                         ),
                       ),
-                      Spacer(flex: compact ? 1 : 2),
-                      Text(
-                        _clock,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          color: ink,
-                          fontSize: clockSize,
-                          fontWeight: FontWeight.w200,
-                          letterSpacing: -1.4,
-                          height: 1,
-                        ),
+                    ),
+                    SizedBox(height: compact ? 18 : 36),
+                    Text(
+                      _clock,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        color: ink,
+                        fontSize: clockSize,
+                        fontWeight: FontWeight.w200,
+                        letterSpacing: -1.6,
+                        height: 1,
                       ),
-                      SizedBox(height: compact ? 10 : 16),
-                      Text(
+                    ),
+                    SizedBox(height: compact ? 10 : 14),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 36),
+                      child: Text(
                         'Set the time your routine starts.\nIt stays on these minutes.\nUse the dial to fine-tune.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -175,8 +167,11 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                           fontWeight: FontWeight.w400,
                         ),
                       ),
-                      SizedBox(height: compact ? 16 : 28),
-                      Row(
+                    ),
+                    SizedBox(height: compact ? 18 : 28),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      child: Row(
                         children: [
                           Expanded(
                             child: _MinPill(
@@ -186,7 +181,7 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                               onTap: () => _shift(-1),
                             ),
                           ),
-                          const SizedBox(width: 14),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: _MinPill(
                               key: const ValueKey('routine-time-plus'),
@@ -197,119 +192,56 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                           ),
                         ],
                       ),
-                      const Spacer(),
-                      Text(
-                        'Hour',
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          color: grove
-                              ? kGroveDeep
-                              : Colors.white.withValues(alpha: 0.92),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
-                        ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      'Hour',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        color: grove
+                            ? kGroveDeep
+                            : Colors.white.withValues(alpha: 0.94),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
                       ),
-                      const SizedBox(height: 10),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 28),
-                        child: Row(
-                          children: [
-                            _SideMark(
-                              label: '${(hour + 23) % 24}',
-                              color: grove
-                                  ? kGroveDeep.withValues(alpha: 0.35)
-                                  : Colors.white.withValues(alpha: 0.22),
-                            ),
-                            const Spacer(),
-                            Column(
-                              children: [
-                                _HourOrb(hour: hour, grove: grove, size: orb),
-                                Icon(
-                                  Icons.arrow_drop_down_rounded,
-                                  size: 18,
-                                  color: grove
-                                      ? kGroveDeep
-                                      : Colors.white.withValues(alpha: 0.9),
-                                ),
-                              ],
-                            ),
-                            const Spacer(),
-                            _SideMark(
-                              label: '${(hour + 1) % 24}',
-                              color: grove
-                                  ? kGroveDeep.withValues(alpha: 0.35)
-                                  : Colors.white.withValues(alpha: 0.22),
-                            ),
-                          ],
-                        ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '$hour',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        color: ink,
+                        fontSize: compact ? 40 : 48,
+                        fontWeight: FontWeight.w300,
+                        height: 1,
                       ),
-                      SizedBox(
-                        height: dialH,
-                        width: double.infinity,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            _MinuteDial(
-                              minute: _minute % 60,
-                              grove: grove,
-                              onMinute: (m) =>
-                                  setState(() => _minute = hour * 60 + m),
-                            ),
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              top: compact ? 48 : 78,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  _ChevronHit(
-                                    key: const ValueKey(
-                                        'routine-time-hour-down'),
-                                    icon: Icons
-                                        .keyboard_double_arrow_left_rounded,
-                                    color: ink,
-                                    onTap: () => _shift(-60),
-                                  ),
-                                  const SizedBox(width: 56),
-                                  _ChevronHit(
-                                    key: const ValueKey('routine-time-hour-up'),
-                                    icon: Icons
-                                        .keyboard_double_arrow_right_rounded,
-                                    color: ink,
-                                    onTap: () => _shift(60),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                    ),
+                    const SizedBox(height: 6),
+                    CustomPaint(
+                      size: const Size(10, 7),
+                      painter: _PointerPainter(
+                        grove ? kGroveDeep : Colors.white,
                       ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _GlassCircle(
-                            key: const ValueKey('routine-time-minus-5'),
-                            size: btn,
-                            onTap: () => _shift(-5),
-                            child: _MusicPlusIcon(color: ink),
-                          ),
-                          _GlassCircle(
-                            key: const ValueKey('routine-time-save'),
-                            size: btn,
-                            onTap: () => Navigator.of(context).pop(_minute),
-                            child: _PlayOutlineIcon(color: ink),
-                          ),
-                          _GlassCircle(
-                            key: const ValueKey('routine-time-plus-5'),
-                            size: btn,
-                            onTap: () => _shift(5),
-                            child: _SessionMarkIcon(color: ink),
-                          ),
-                        ],
+                    ),
+                    SizedBox(
+                      height: dialH,
+                      width: double.infinity,
+                      child: _DialStage(
+                        hour: hour,
+                        minute: _minute % 60,
+                        grove: grove,
+                        ink: ink,
+                        compact: compact,
+                        onMinute: (m) =>
+                            setState(() => _minute = hour * 60 + m),
+                        onHourDown: () => _shift(-60),
+                        onHourUp: () => _shift(60),
+                        onMinus5: () => _shift(-5),
+                        onPlus5: () => _shift(5),
+                        onSave: () => Navigator.of(context).pop(_minute),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -343,7 +275,7 @@ class _NavIcon extends StatelessWidget {
 
 class _MinPill extends StatelessWidget {
   const _MinPill(
-      {super.key, required this.label, required this.onTap, this.height = 68});
+      {super.key, required this.label, required this.onTap, this.height = 76});
   final String label;
   final VoidCallback onTap;
   final double height;
@@ -351,24 +283,35 @@ class _MinPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final grove = groveOn;
+    final radius = height / 2;
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(radius),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
           child: Container(
             height: height,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: grove
-                  ? kGroveSage.withValues(alpha: 0.55)
-                  : Colors.white.withValues(alpha: 0.07),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(radius),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: grove
+                    ? [
+                        kGroveSage.withValues(alpha: 0.62),
+                        kGroveSage.withValues(alpha: 0.42),
+                      ]
+                    : [
+                        Colors.white.withValues(alpha: 0.12),
+                        Colors.white.withValues(alpha: 0.05),
+                      ],
+              ),
               border: Border.all(
                 color: grove
                     ? const Color(0x66EBE5B9)
-                    : Colors.white.withValues(alpha: 0.10),
+                    : Colors.white.withValues(alpha: 0.16),
               ),
             ),
             child: Text(
@@ -376,7 +319,7 @@ class _MinPill extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Inter',
                 color:
-                    grove ? kGroveCream : Colors.white.withValues(alpha: 0.78),
+                    grove ? kGroveCream : Colors.white.withValues(alpha: 0.82),
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
               ),
@@ -388,88 +331,265 @@ class _MinPill extends StatelessWidget {
   }
 }
 
-class _HourOrb extends StatelessWidget {
-  const _HourOrb({required this.hour, required this.grove, this.size = 78});
+class _PointerPainter extends CustomPainter {
+  _PointerPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PointerPainter old) => old.color != color;
+}
+
+/// Bottom stage: a wide tick arc that leaves both screen edges, a curved
+/// frosted pane under that arc, the centre line, rotated neighbour hours,
+/// and the session controls.
+class _DialStage extends StatelessWidget {
+  const _DialStage({
+    required this.hour,
+    required this.minute,
+    required this.grove,
+    required this.ink,
+    required this.compact,
+    required this.onMinute,
+    required this.onHourDown,
+    required this.onHourUp,
+    required this.onMinus5,
+    required this.onPlus5,
+    required this.onSave,
+  });
+
   final int hour;
+  final int minute;
   final bool grove;
-  final double size;
+  final Color ink;
+  final bool compact;
+  final ValueChanged<int> onMinute;
+  final VoidCallback onHourDown;
+  final VoidCallback onHourUp;
+  final VoidCallback onMinus5;
+  final VoidCallback onPlus5;
+  final VoidCallback onSave;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _OrbPainter(grove: grove),
-        child: Center(
-          child: Text(
-            '$hour',
-            style: TextStyle(
-              fontFamily: 'Inter',
-              color: grove ? kGroveInk : Colors.white,
-              fontSize: size * 0.41,
-              fontWeight: FontWeight.w300,
-              height: 1,
+    return LayoutBuilder(builder: (context, box) {
+      final size = Size(box.maxWidth, box.maxHeight);
+      final geo = _ArcGeo(size);
+      final btn = compact ? 54.0 : 62.0;
+      final bottomPad = MediaQuery.paddingOf(context).bottom;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: ClipPath(
+              clipper: _BelowArcClipper(geo),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: grove
+                          ? [
+                              const Color(0x88FFFFFF),
+                              const Color(0xCCF4F1EA),
+                            ]
+                          : [
+                              const Color(0x2EFFFFFF),
+                              const Color(0x3D1A1012),
+                            ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
+          Positioned.fill(
+            child: _MinuteDial(
+              minute: minute,
+              grove: grove,
+              geo: geo,
+              onMinute: onMinute,
+            ),
+          ),
+          _ArcHour(
+            label: '${(hour + 23) % 24}',
+            anchor: Offset(36, geo.yOnArc(36) - 30),
+            angle: -0.58,
+            color: grove
+                ? kGroveDeep.withValues(alpha: 0.42)
+                : Colors.white.withValues(alpha: 0.42),
+          ),
+          _ArcHour(
+            label: '${(hour + 1) % 24}',
+            anchor: Offset(size.width - 36, geo.yOnArc(size.width - 36) - 30),
+            angle: 0.58,
+            color: grove
+                ? kGroveDeep.withValues(alpha: 0.42)
+                : Colors.white.withValues(alpha: 0.42),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: geo.apexY + (compact ? 36 : 52),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _ChevronHit(
+                  key: const ValueKey('routine-time-hour-down'),
+                  mark: '«',
+                  color: ink,
+                  onTap: onHourDown,
+                ),
+                SizedBox(width: compact ? 52 : 68),
+                _ChevronHit(
+                  key: const ValueKey('routine-time-hour-up'),
+                  mark: '»',
+                  color: ink,
+                  onTap: onHourUp,
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 28,
+            right: 28,
+            bottom: 16 + bottomPad,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _GlassCircle(
+                  key: const ValueKey('routine-time-minus-5'),
+                  size: btn,
+                  onTap: onMinus5,
+                  child: _MusicPlusIcon(color: ink),
+                ),
+                _GlassCircle(
+                  key: const ValueKey('routine-time-save'),
+                  size: btn,
+                  onTap: onSave,
+                  child: _PlayOutlineIcon(color: ink),
+                ),
+                _GlassCircle(
+                  key: const ValueKey('routine-time-plus-5'),
+                  size: btn,
+                  onTap: onPlus5,
+                  child: _SessionMarkIcon(color: ink),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+/// Circle whose top sits near the hour pointer and whose sides leave the
+/// screen, matching the reference arc.
+class _ArcGeo {
+  _ArcGeo(this.size)
+      : radius = size.width * 0.64,
+        center = Offset(size.width / 2, size.width * 0.64 + 22);
+
+  final Size size;
+  final double radius;
+  final Offset center;
+
+  double get apexY => center.dy - radius;
+
+  double yOnArc(double x) {
+    final dx = x - center.dx;
+    final inside = radius * radius - dx * dx;
+    if (inside <= 0) return center.dy;
+    return center.dy - math.sqrt(inside);
+  }
+}
+
+class _BelowArcClipper extends CustomClipper<Path> {
+  _BelowArcClipper(this.geo);
+  final _ArcGeo geo;
+
+  @override
+  Path getClip(Size size) {
+    final path = Path()..moveTo(0, size.height);
+    const steps = 48;
+    for (var i = 0; i <= steps; i++) {
+      final x = size.width * i / steps;
+      path.lineTo(x, geo.yOnArc(x).clamp(0.0, size.height));
+    }
+    path.lineTo(size.width, size.height);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(_BelowArcClipper old) =>
+      old.geo.radius != geo.radius || old.geo.center != geo.center;
+}
+
+class _ArcHour extends StatelessWidget {
+  const _ArcHour({
+    required this.label,
+    required this.anchor,
+    required this.angle,
+    required this.color,
+  });
+
+  final String label;
+  final Offset anchor;
+  final double angle;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: anchor.dx - 18,
+      top: anchor.dy - 28,
+      child: Transform.rotate(
+        angle: angle,
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                color: color,
+                fontSize: 22,
+                fontWeight: FontWeight.w300,
+                height: 1,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Container(
+              width: 4,
+              height: 4,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _OrbPainter extends CustomPainter {
-  _OrbPainter({required this.grove});
-  final bool grove;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final r = size.width / 2 - 1.5;
-    final fill = Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(-0.25, -0.35),
-        radius: 0.95,
-        colors: grove
-            ? [const Color(0x66FFFFFF), kGroveSage.withValues(alpha: 0.55)]
-            : [
-                const Color(0x33FFFFFF),
-                const Color(0x22000000),
-                const Color(0x44000000)
-              ],
-      ).createShader(Rect.fromCircle(center: c, radius: r));
-    canvas.drawCircle(c, r, fill);
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
-        ..color = grove
-            ? kGroveDeep.withValues(alpha: 0.45)
-            : Colors.white.withValues(alpha: 0.28),
-    );
-    if (!grove) {
-      final glow = Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0xCCFF7A2A), Color(0x00FF7A2A)],
-        ).createShader(Rect.fromCircle(
-            center: Offset(c.dx, c.dy + r * 0.72), radius: r * 0.42));
-      canvas.drawCircle(Offset(c.dx, c.dy + r * 0.62), r * 0.28, glow);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_OrbPainter old) => old.grove != grove;
-}
-
 class _ChevronHit extends StatelessWidget {
   const _ChevronHit(
       {super.key,
-      required this.icon,
+      required this.mark,
       required this.color,
       required this.onTap});
-  final IconData icon;
+  final String mark;
   final Color color;
   final VoidCallback onTap;
 
@@ -480,8 +600,20 @@ class _ChevronHit extends StatelessWidget {
       onTap: onTap,
       child: SizedBox(
         width: 48,
-        height: 48,
-        child: Icon(icon, color: color.withValues(alpha: 0.92), size: 26),
+        height: 44,
+        child: Center(
+          child: Text(
+            mark,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              color: color.withValues(alpha: 0.94),
+              fontSize: 22,
+              fontWeight: FontWeight.w300,
+              height: 1,
+              letterSpacing: -1,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -501,20 +633,30 @@ class _GlassCircle extends StatelessWidget {
       onTap: onTap,
       child: ClipOval(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Container(
             width: size,
             height: size,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: grove
-                  ? kGroveSage.withValues(alpha: 0.7)
-                  : Colors.white.withValues(alpha: 0.08),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: grove
+                    ? [
+                        kGroveSage.withValues(alpha: 0.78),
+                        kGroveDeep.withValues(alpha: 0.55),
+                      ]
+                    : [
+                        Colors.white.withValues(alpha: 0.14),
+                        Colors.white.withValues(alpha: 0.05),
+                      ],
+              ),
               border: Border.all(
                 color: grove
                     ? const Color(0x66EBE5B9)
-                    : Colors.white.withValues(alpha: 0.12),
+                    : Colors.white.withValues(alpha: 0.16),
               ),
             ),
             child: child,
@@ -638,15 +780,16 @@ class _MinuteDial extends StatelessWidget {
   const _MinuteDial({
     required this.minute,
     required this.grove,
+    required this.geo,
     required this.onMinute,
   });
   final int minute;
   final bool grove;
+  final _ArcGeo geo;
   final ValueChanged<int> onMinute;
 
-  void _hit(Offset local, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.94);
-    final v = local - c;
+  void _hit(Offset local) {
+    final v = local - geo.center;
     var a = math.atan2(-v.dy, v.dx);
     if (a < 0) a = a < -math.pi / 2 ? math.pi : 0;
     final t = (math.pi - a) / math.pi;
@@ -655,109 +798,64 @@ class _MinuteDial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) {
-        final size = Size(box.maxWidth, box.maxHeight);
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => _hit(d.localPosition, size),
-          onPanUpdate: (d) => _hit(d.localPosition, size),
-          child: CustomPaint(
-              size: size, painter: _DialPainter(minute / 59, grove)),
-        );
-      },
-    );
-  }
-}
-
-class _SideMark extends StatelessWidget {
-  const _SideMark({required this.label, required this.color});
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Inter',
-            color: color,
-            fontSize: 22,
-            fontWeight: FontWeight.w300,
-            height: 1,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Container(
-          width: 4,
-          height: 4,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-      ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (d) => _hit(d.localPosition),
+      onPanUpdate: (d) => _hit(d.localPosition),
+      child: CustomPaint(
+        painter: _DialPainter(minute / 59, grove, geo),
+      ),
     );
   }
 }
 
 class _DialPainter extends CustomPainter {
-  _DialPainter(this.t, this.grove);
+  _DialPainter(this.t, this.grove, this.geo);
   final double t;
   final bool grove;
+  final _ArcGeo geo;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.94);
-    final r = math.min(size.width * 0.48, size.height * 0.88);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    const ticks = 64;
+    const ticks = 72;
+    // Sweep a little past a half turn so the arc leaves both screen edges.
+    const start = math.pi + 0.22;
+    const sweep = math.pi + 0.44;
     for (var i = 0; i <= ticks; i++) {
-      final a = math.pi - (i / ticks) * math.pi;
-      final major = i % 4 == 0;
-      final inner = r - (major ? 14 : 9);
+      final a = start - (i / ticks) * sweep;
+      final major = i % 6 == 0;
+      final inner = geo.radius - (major ? 13 : 8);
       final on = i / ticks <= t + 0.01;
       paint
-        ..strokeWidth = major ? 1.7 : 1.15
+        ..strokeWidth = major ? 1.45 : 1.05
         ..color = grove
             ? (on ? kGroveDeep : const Color(0x665F8D6A))
-            : (on ? const Color(0xE6FFFFFF) : const Color(0x73FFFFFF));
+            : (on ? const Color(0xF2FFFFFF) : const Color(0x8CFFFFFF));
       canvas.drawLine(
-        c + Offset(math.cos(a), -math.sin(a)) * inner,
-        c + Offset(math.cos(a), -math.sin(a)) * r,
+        geo.center + Offset(math.cos(a), -math.sin(a)) * inner,
+        geo.center + Offset(math.cos(a), -math.sin(a)) * geo.radius,
         paint,
       );
     }
+
+    // Thin vertical line through the dial, from just under the arc down
+    // toward the play control.
+    final line = Paint()
+      ..color = grove
+          ? kGroveDeep.withValues(alpha: 0.35)
+          : Colors.white.withValues(alpha: 0.28)
+      ..strokeWidth = 1;
+    canvas.drawLine(
+      Offset(geo.center.dx, geo.apexY + 10),
+      Offset(geo.center.dx, size.height - 28),
+      line,
+    );
   }
 
   @override
-  bool shouldRepaint(_DialPainter old) => old.t != t || old.grove != grove;
-}
-
-class _MeshPainter extends CustomPainter {
-  const _MeshPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.6
-      ..color = const Color(0x0FFFFFFF);
-    const step = 28.0;
-    for (var y = -step; y < size.height + step; y += step) {
-      for (var x = -step; x < size.width + step; x += step) {
-        final ox = ((y / step).floor().isOdd) ? step / 2 : 0.0;
-        final p1 = Offset(x + ox, y);
-        final p2 = Offset(x + ox + step, y);
-        final p3 = Offset(x + ox + step / 2, y + step * 0.86);
-        canvas.drawLine(p1, p2, paint);
-        canvas.drawLine(p2, p3, paint);
-        canvas.drawLine(p3, p1, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_DialPainter old) =>
+      old.t != t || old.grove != grove || old.geo.radius != geo.radius;
 }
