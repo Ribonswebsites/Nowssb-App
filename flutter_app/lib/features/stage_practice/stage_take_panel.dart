@@ -146,182 +146,414 @@ class _StageResultPanelState extends State<StageResultPanel> with SingleTickerPr
         : raw.split(RegExp(r'\s+')).map((p) => p.isEmpty ? p : '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}').join(' ');
     final fade = CurvedAnimation(parent: _c, curve: const Interval(.45, 1));
 
-    // Player styling (Ribon, Dec 24): pure black, the Live Practice dial of
-    // crisp radial ticks with a thin luminous score arc, big dot-matrix
-    // score, and a monochrome dark-glass breakdown card.
-    return Column(key: const ValueKey('stage-result'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Center(
-        child: SizedBox(
-          width: 272,
-          height: 272,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    key: const ValueKey('stage-score-ring'),
-                    painter: _ScoreDial(_ease, r.overall / 100),
-                  ),
-                ),
-              ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AnimatedBuilder(
-                    animation: _ease,
-                    builder: (_, __) {
-                      final shown = '${(r.overall * _ease.value).round()}';
-                      return Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SottoDotMatrixText(shown, dotSize: 6.6, dotGap: 3.2, charGap: 10),
-                          // Kept as a real Text (same digits) for the score checks.
-                          Opacity(
-                            opacity: 0,
-                            child: Text(shown, key: const ValueKey('stage-score'), style: const TextStyle(fontSize: 52)),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  const Text('Overall Score',
-                      style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 15, fontWeight: FontWeight.w400, letterSpacing: -0.1)),
-                  const SizedBox(height: 12),
-                  FadeTransition(
-                    opacity: fade,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        color: const Color(0x14FFFFFF),
-                        border: Border.all(color: const Color(0x24FFFFFF), width: 1),
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(
-                          r.passed ? Icons.trending_up_rounded : Icons.replay_rounded,
-                          size: 15,
-                          color: const Color(0xE6FFFFFF),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(word,
-                            key: const ValueKey('stage-verdict'),
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500)),
-                        Text('  ·  Stage ${widget.stage}',
-                            style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 13, fontWeight: FontWeight.w400)),
-                      ]),
-                      ),
-                    ),
-                  ),
-                ],
+    // Dg71f7ECDBV Slide 7 Score bento: 1 wide atmospheric amber-to-navy score
+    // card with dot-matrix numeral + dark liquid-glass pill button, and 2
+    // luminous square metric cards below (cobalt-to-coral & frosted slate)
+    // with dot-matrix numbers and glowing lime delta triangles.
+    return Column(
+      key: const ValueKey('stage-result'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Top wide luminous atmospheric score card (Slide 7: Latest Calm Moment)
+        Container(
+          key: const ValueKey('stage-score-ring'),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x400E1B3A),
+                blurRadius: 28,
+                spreadRadius: -6,
+                offset: Offset(0, 14),
               ),
             ],
           ),
-        ),
-      ),
-      const SizedBox(height: 26),
-      FadeTransition(
-        opacity: fade,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF121216), Color(0xFF0B0B0D)],
-                ),
-                border: Border.all(color: const Color(0x1FFFFFFF), width: 1),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(30),
+            child: CustomPaint(
+              foregroundPainter: const LiquidGlassRimPainter(
+                radius: 30,
+                strokeWidth: 1.25,
+                topLeftColor: Color(0x66FFFFFF),
+                bottomRightColor: Color(0x3884B8FF),
+                midColor: Color(0x18FFFFFF),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: Stack(
                 children: [
+                  // Base midnight-navy to cool slate-blue vertical wash
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0.0, 0.52, 1.0],
+                          colors: [
+                            Color(0xFF4D5D73),
+                            Color(0xFF283A57),
+                            Color(0xFF0E1629),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Warm molten golden-amber atmospheric bloom across top-center
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: Alignment(-0.08, -0.92),
+                          radius: 1.15,
+                          stops: [0.0, 0.45, 0.85, 1.0],
+                          colors: [
+                            Color(0xFFE08E18),
+                            Color(0xCCA86314),
+                            Color(0x334E5E75),
+                            Color(0x00000000),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Soft icy slate highlight on upper-right edge
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: Alignment(0.95, 0.05),
+                          radius: 0.9,
+                          colors: [
+                            Color(0x557E97B4),
+                            Color(0x00000000),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                    padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('THIS TAKE',
-                                  style: TextStyle(
-                                      color: kSottoMuted, fontSize: 11.5, fontWeight: FontWeight.w500, letterSpacing: 1.4)),
-                            const Spacer(),
-                            const SizedBox(width: 10),
-                            Flexible(
-                              fit: FlexFit.loose,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerRight,
-                                child: Text('Stage ${widget.stage}  ·  Pronunciation',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.right,
-                                  style: const TextStyle(color: kSottoMuted, fontSize: 13)),
+                            const Icon(Icons.spa_outlined, color: Color(0xE6FFFFFF), size: 17),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '$title  ·  Stage ${widget.stage}',
+                                key: const ValueKey('stage-result-word'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: -0.2,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(title,
-                            key: const ValueKey('stage-result-word'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.6)),
-                        const SizedBox(height: 20),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Expanded(child: _Metric(value: sounds, label: 'Sounds', align: CrossAxisAlignment.start)),
-                            Expanded(child: _Metric(value: rhythm, label: 'Rhythm', align: CrossAxisAlignment.center)),
-                            Expanded(child: _Metric(value: pitch, label: 'Pitch', align: CrossAxisAlignment.end)),
-                          ],
+                        const SizedBox(height: 16),
+                        AnimatedBuilder(
+                          animation: _ease,
+                          builder: (_, __) {
+                            final shown = '${(r.overall * _ease.value).round()}';
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Stack(
+                                  alignment: Alignment.centerLeft,
+                                  children: [
+                                    SottoDotMatrixText(shown, dotSize: 4.8, dotGap: 2.2, charGap: 7.0),
+                                    // Real Text kept for score assertions.
+                                    Opacity(
+                                      opacity: 0,
+                                      child: Text(shown, key: const ValueKey('stage-score'), style: const TextStyle(fontSize: 40)),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(width: 8),
+                                const Padding(
+                                  padding: EdgeInsets.only(bottom: 3),
+                                  child: Text(
+                                    'SCORE',
+                                    style: TextStyle(
+                                      color: Color(0x99FFFFFF),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      letterSpacing: 0.8,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
-                        const SizedBox(height: 20),
-                        _CompletenessLine(value: completeness / 100, animation: _ease),
-                        const SizedBox(height: 10),
-                        Text('Completeness  $completeness / 100',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: kSottoMuted, fontSize: 12.5, letterSpacing: 0.3)),
+                        const SizedBox(height: 16),
+                        FadeTransition(
+                          opacity: fade,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      word,
+                                      key: const ValueKey('stage-verdict'),
+                                      style: const TextStyle(
+                                        color: Color(0xE6FFFFFF),
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: -0.1,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      r.passed ? 'Passed Stage ${widget.stage}' : 'Completeness $completeness of 100',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Color(0x99D8E2F0),
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (r.score != null) ...[
+                                const SizedBox(width: 12),
+                                Semantics(
+                                  button: true,
+                                  label: 'See what to improve',
+                                  child: GestureDetector(
+                                    key: const ValueKey('stage-improve-btn'),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => openStageChecklist(context, take, title: widget.title),
+                                    child: Container(
+                                      height: 44,
+                                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(999),
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [
+                                            Color(0xCC0A1124),
+                                            Color(0xCC132347),
+                                          ],
+                                        ),
+                                        border: Border.all(color: const Color(0x4D9CC0FF), width: 1),
+                                        boxShadow: const [
+                                          BoxShadow(color: Color(0x44000000), blurRadius: 14, offset: Offset(0, 6)),
+                                        ],
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Text(
+                                        'Details',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                          letterSpacing: -0.1,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  if (r.score != null) ...[
-                    const Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF)),
-                    Semantics(
-                      button: true,
-                      child: GestureDetector(
-                        key: const ValueKey('stage-improve-btn'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => openStageChecklist(context, take, title: widget.title),
-                        child: const Padding(
-                          padding: EdgeInsets.fromLTRB(20, 15, 16, 15),
-                          child: Row(children: [
-                            Expanded(
-                              child: Text('See what to improve',
-                                  style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w500)),
-                            ),
-                            IconlyIcon(Icons.chevron_right_rounded, size: 20, color: Color(0x99FFFFFF)),
-                          ]),
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
-          ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Bottom 2 luminous square bento cards (Slide 7: cobalt-to-coral & frosted slate)
+        FadeTransition(
+          opacity: fade,
+          child: Row(
+            children: [
+              Expanded(
+                child: _SottoScoreSquareCard(
+                  icon: Icons.graphic_eq_rounded,
+                  label: 'Sounds',
+                  value: '$sounds',
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.0, 0.48, 1.0],
+                    colors: [
+                      Color(0xFF1F2B9E),
+                      Color(0xFF6368B8),
+                      Color(0xFFD98B83),
+                    ],
+                  ),
+                  rimGlow: const Color(0xFFD98B83),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _SottoScoreSquareCard(
+                  icon: Icons.multitrack_audio_rounded,
+                  label: 'Rhythm',
+                  value: '$rhythm',
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.0, 0.55, 1.0],
+                    colors: [
+                      Color(0xFF4B525C),
+                      Color(0xFF6A727C),
+                      Color(0xFF969DA6),
+                    ],
+                  ),
+                  rimGlow: const Color(0xFFB8C0CA),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Square luminous score card matching Slide 7 of Dg71f7ECDBV (Stress Level /
+/// Voice Raise): rounded glass square, centered minimal icon + label, dot-matrix
+/// LED value, and glowing lime-yellow delta triangle.
+class _SottoScoreSquareCard extends StatelessWidget {
+  const _SottoScoreSquareCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.gradient,
+    required this.rimGlow,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Gradient gradient;
+  final Color rimGlow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 150,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        boxShadow: [
+          BoxShadow(
+            color: rimGlow.withValues(alpha: 0.22),
+            blurRadius: 22,
+            spreadRadius: -6,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: CustomPaint(
+          foregroundPainter: LiquidGlassRimPainter(
+            radius: 32,
+            strokeWidth: 1.25,
+            topLeftColor: Colors.white.withValues(alpha: 0.55),
+            bottomRightColor: rimGlow.withValues(alpha: 0.45),
+            midColor: Colors.white.withValues(alpha: 0.16),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: gradient),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.35, 1.0],
+                  colors: [
+                    Colors.white.withValues(alpha: 0.16),
+                    Colors.white.withValues(alpha: 0.02),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, color: Colors.white.withValues(alpha: 0.92), size: 20),
+                    const SizedBox(height: 8),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: -0.1,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        SottoDotMatrixText(value, dotSize: 4.0, dotGap: 1.9, charGap: 5.5),
+                        const SizedBox(width: 5),
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 2),
+                          child: _LimeDelta(),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
-    ]);
+    );
   }
+}
+
+class _LimeDelta extends StatelessWidget {
+  const _LimeDelta();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: const Size(7, 6),
+      painter: _LimeDeltaPainter(),
+    );
+  }
+}
+
+class _LimeDeltaPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width / 2, 0)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = const Color(0xFFDDF255));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _Metric extends StatelessWidget {

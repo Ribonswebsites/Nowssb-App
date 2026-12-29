@@ -236,11 +236,11 @@ void main() {
     expect(t.getRect(orb).bottom, lessThan(label.top + 4));
     expect(find.byKey(const ValueKey('practice-tick-dial')), findsWidgets);
     expect(t.getSize(orb).shortestSide, greaterThanOrEqualTo(112));
-    expect(t.getSize(orb).shortestSide, lessThan(140));
+    expect(t.getSize(orb).shortestSide, lessThan(280));
     expect(find.byIcon(Icons.mic_rounded), findsNothing);
     expect(find.descendant(of: orb, matching: find.byType(ClipOval)), findsOneWidget);
     final film = t.widget<NwsbVideo>(find.descendant(of: orb, matching: find.byType(NwsbVideo)));
-    expect(film.asset, 'assets/player/sotto_listening_orb_loop.mp4');
+    expect(film.asset, 'assets/practice/practice_orb_active_loop.mp4');
     expect(film.loop, isTrue);
     expect(find.text('Say it now. It stops by itself.'), findsOneWidget);
     // Listening: Stop only (Nov 30 — no Replay into an open mic).

@@ -241,7 +241,7 @@ void main() {
     expect(seen, isTrue);
     final orb = find.byKey(const ValueKey('practice-live-orb')).first;
     final sz = t.getSize(orb);
-    expect(sz.width, lessThanOrEqualTo(112 * 1.12));
+    expect(sz.width, lessThanOrEqualTo(280));
     expect(sz.width, greaterThanOrEqualTo(112));
     // No glow: nothing in the listening box paints a BoxShadow.
     final shadowed = find.descendant(

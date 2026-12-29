@@ -75,7 +75,9 @@ bool motionHeld(BuildContext context) =>
 // The listening orb loop that survived the Dec 24 asset shrink (same orb as
 // the old assets/video/practice-orb.mp4, which was deleted with assets/video).
 const _practiceOrbClip = 'assets/player/sotto_listening_orb_loop.mp4';
-const _practiceOrbStill = 'assets/player/sotto_listening_orb_still.jpg';
+const _practiceOrbStill = 'assets/practice/practice_orb_still.jpg';
+const _practiceOrbIdleClip = 'assets/practice/practice_orb_loop.mp4';
+const _practiceOrbActiveClip = 'assets/practice/practice_orb_active_loop.mp4';
 const _storeMark = 'assets/store/nowssb-store-mark.png';
 
 /// Compact microphone used in the Now Playing dock.
@@ -208,6 +210,8 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   // Player's recording pill). Null = not listening.
   final ValueNotifier<Duration?> _sayClock = ValueNotifier<Duration?>(null);
   int _hang = 0;
+  /// Latest microphone level (dBFS) while a staged take is listening.
+  double? _liveDb;
 
   // Ribon, Dec 16: the word card with the orb and "Stage N" stays up from
   // the moment the sheet opens, through the 3-2-1, so the stage is always
@@ -491,6 +495,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         if (!mounted || gen != _gen || _phase != PracticeSheetPhase.listening || _ending || !identical(_vad, vad)) return;
         heardLevel = true;
         frames++;
+        _liveDb = db;
         final t = Duration(milliseconds: 50 * frames);
         final d = vad.add(db, t);
         _followVoice(db, vad, t);
@@ -992,10 +997,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     return speaking ? ListenSpeakMode.speaking : ListenSpeakMode.listening;
   }
 
-  /// The scored take, as a full-screen pure-black Practice Score page in the
-  /// Player's own styling (Live Practice top bar, tick dial, dark-glass
-  /// cards). Keeps the meaning card, the word card, "Next: Stage N", and the
-  /// pinned Try again / Done, plus swipe-down to close.
+  /// The scored take, as a full-screen pure-black Practice Score page matching
+  /// Instagram Dg71f7ECDBV Slide 7: warm-amber-rimmed dark-glass back button,
+  /// luminous atmospheric 1-wide + 2-square bento score cards, optional meaning
+  /// card, compact word card, optional Next Stage glass pill, and pinned
+  /// liquid-glass action pills — all fitting cleanly on one screen.
   Widget _scoreScreen(BuildContext context) {
     final raw = widget.word.word.trim();
     final name = raw
@@ -1008,137 +1014,147 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     return Material(
       key: const ValueKey('practice-score-screen'),
       color: const Color(0xFF000000),
-      child: GestureDetector(
-        onVerticalDragUpdate: (d) => setState(() => _drag = math.max(0, _drag + d.delta.dy)),
-        onVerticalDragEnd: (d) {
-          if (_drag > 70 || (d.primaryVelocity ?? 0) > 600) {
-            widget.onClose();
-          } else {
-            setState(() => _drag = 0);
-          }
-        },
-        onVerticalDragCancel: () => setState(() => _drag = 0),
-        child: Transform.translate(
-          offset: Offset(0, _drag),
-          child: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                  child: SizedBox(
-                    height: 46,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Semantics(
-                            button: true,
-                            label: 'Close',
-                            child: GestureDetector(
-                              key: const ValueKey('practice-score-close'),
-                              behavior: HitTestBehavior.opaque,
-                              onTap: widget.onClose,
-                              child: const LiquidGlassSurface(
-                                radius: 999,
-                                blur: 24,
-                                tint: Color(0x8814151A),
-                                child: SizedBox(
-                                  width: 44,
-                                  height: 44,
-                                  child: Icon(Icons.close_rounded, color: kSottoWhite, size: 19),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const Text(
-                          'Practice Score',
-                          style: TextStyle(
-                            color: kSottoWhite,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: (n) {
-                      if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0) {
-                        _pull -= n.overscroll;
-                      } else if (n is ScrollEndNotification) {
-                        if (_pull > 70) widget.onClose();
-                        _pull = 0;
-                      }
-                      return false;
-                    },
-                    child: SingleChildScrollView(
-                      key: const ValueKey('practice-sheet-scroll'),
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            '${name.isEmpty ? 'Your word' : name} // Stage $stage',
-                            style: const TextStyle(
-                              color: kSottoMuted,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w400,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                          if (_showMeaningCard) ...[
-                            MeaningAskCard(word: widget.word, playerLook: true),
-                            const SizedBox(height: 16),
-                          ],
-                          StageResultPanel(take: _take!, stage: stage, title: widget.word.word),
-                          const SizedBox(height: 14),
-                          _WordBreakTab(
-                            key: const ValueKey('practice-word-card'),
-                            word: widget.word,
-                            stage: stage,
-                            karaoke: _cardKaraoke(),
-                            playerLook: true,
-                          ),
-                          if (next != null && widget.onStage != null) ...[
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              height: 48,
-                              width: double.infinity,
-                              child: GestureDetector(
-                                key: const ValueKey('practice-next-stage'),
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => widget.onStage!(next.number),
-                                child: LiquidGlassSurface(
-                                  radius: 999,
-                                  blur: 24,
-                                  tint: const Color(0x8814161D),
-                                  elevated: false,
-                                  child: Center(
-                                    child: Text('Next: Stage ${next.number}  ›',
-                                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+      child: Stack(
+        children: [
+          const Positioned.fill(child: SottoBottomBlueGlow()),
+          GestureDetector(
+            onVerticalDragUpdate: (d) => setState(() => _drag = math.max(0, _drag + d.delta.dy)),
+            onVerticalDragEnd: (d) {
+              if (_drag > 70 || (d.primaryVelocity ?? 0) > 600) {
+                widget.onClose();
+              } else {
+                setState(() => _drag = 0);
+              }
+            },
+            onVerticalDragCancel: () => setState(() => _drag = 0),
+            child: Transform.translate(
+              offset: Offset(0, _drag),
+              child: SafeArea(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                      child: SizedBox(
+                        height: 46,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Semantics(
+                                button: true,
+                                label: 'Close',
+                                child: GestureDetector(
+                                  key: const ValueKey('practice-score-close'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: widget.onClose,
+                                  child: const LiquidGlassSurface(
+                                    radius: 999,
+                                    blur: 24,
+                                    tint: Color(0x8814151A),
+                                    topLeftRim: Color(0x73E8B078),
+                                    bottomRightRim: Color(0x40D6955A),
+                                    child: SizedBox(
+                                      width: 44,
+                                      height: 44,
+                                      child: Icon(Icons.close_rounded, color: kSottoWhite, size: 19),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
+                            const Text(
+                              'Practice Score',
+                              style: TextStyle(
+                                color: kSottoWhite,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
                           ],
-                        ],
+                        ),
                       ),
                     ),
-                  ),
+                    Expanded(
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: (n) {
+                          if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0) {
+                            _pull -= n.overscroll;
+                          } else if (n is ScrollEndNotification) {
+                            if (_pull > 70) widget.onClose();
+                            _pull = 0;
+                          }
+                          return false;
+                        },
+                        child: SingleChildScrollView(
+                          key: const ValueKey('practice-sheet-scroll'),
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                '${name.isEmpty ? 'Your word' : name} // Stage $stage',
+                                style: const TextStyle(
+                                  color: kSottoMuted,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              if (_showMeaningCard) ...[
+                                MeaningAskCard(word: widget.word, playerLook: true),
+                                const SizedBox(height: 12),
+                              ],
+                              StageResultPanel(take: _take!, stage: stage, title: widget.word.word),
+                              const SizedBox(height: 12),
+                              _WordBreakTab(
+                                key: const ValueKey('practice-word-card'),
+                                word: widget.word,
+                                stage: stage,
+                                karaoke: _cardKaraoke(),
+                                playerLook: true,
+                              ),
+                              if (next != null && widget.onStage != null) ...[
+                                const SizedBox(height: 10),
+                                SizedBox(
+                                  height: 46,
+                                  width: double.infinity,
+                                  child: GestureDetector(
+                                    key: const ValueKey('practice-next-stage'),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () => widget.onStage!(next.number),
+                                    child: LiquidGlassSurface(
+                                      radius: 999,
+                                      blur: 24,
+                                      tint: const Color(0x8814161D),
+                                      topLeftRim: const Color(0x66FFFFFF),
+                                      bottomRightRim: const Color(0x4088B8FF),
+                                      elevated: false,
+                                      child: Center(
+                                        child: Text('Next: Stage ${next.number}  ›',
+                                            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+                      child: _ActionRow(actions: _stageActions(), glass: true),
+                    ),
+                  ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-                  child: _ActionRow(actions: _stageActions(), glass: true),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1172,11 +1188,12 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     return 'Ready to Practise';
   }
 
-  /// The full-screen Practice page in the Player's own look: pure-black OLED
-  /// with the blue bottom glow, a glass close button, the word as the
-  /// headline, the Listening (ear + NowssB earbud) / Speaking (mouth +
-  /// sound waves) visual as the hero, the countdown / orb / score in a fine
-  /// tick dial, and frosted-glass buttons.
+  /// Full-screen Practice page matching Instagram Dg71f7ECDBV Slides 1–6:
+  /// pure-black OLED canvas with royal-cobalt bottom ambient glow, dark-glass
+  /// warm-rimmed back button, metadata + bold white headline, left/right
+  /// dot-matrix LED telemetry, generated looping aurora orb video (no coded
+  /// orb), two-tone centered prompt, and 3D rose-glow liquid-glass pill CTA —
+  /// one step on one screen with zero vertical scrolling.
   Widget _practiceScreen(BuildContext context) {
     final raw = widget.word.word.trim();
     final name = raw
@@ -1185,14 +1202,108 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
         .join(' ');
     final deva = wordDevanagari(widget.word);
-    final sub = _staged ? '${name.isEmpty ? 'Your word' : name} // Stage ${widget.stage!.number}' : (name.isEmpty ? 'Your word' : name);
+    final sub = _staged
+        ? '${name.isEmpty ? 'Your word' : name} // Stage ${widget.stage!.number}'
+        : 'Practice // ${name.isEmpty ? 'Your word' : name}';
     final actions = _staged
         ? _stageActions()
         : <PracticeAction>[
             PracticeAction('practice-replay', 'Replay', () => unawaited(_replay())),
             PracticeAction('practice-start', _holding ? 'Listening' : 'Try again', _beginTake, primary: true),
           ];
-    final listenLabel = _listenSpeakMode == ListenSpeakMode.listening ? 'Listening' : 'Speaking';
+    final isListening = _staged
+        ? _phase == PracticeSheetPhase.listening
+        : (_holding || _status == _PracticeStatus.recording) && _count == null;
+    final listenLabel = isListening ? 'Speaking' : 'Listening';
+
+    // Real telemetry for the Slide 1/3/6 dot-matrix readout (zero fake numbers)
+    final bestRec = _staged
+        ? StageProgressStore.instance.record(widget.pack!.wordKey, widget.stage!.number)
+        : null;
+    final String primaryDigits;
+    final String primaryUnit;
+    final String secondaryLabel;
+    final String secondaryDigits;
+    final String secondaryUnit;
+    if (_count != null) {
+      primaryDigits = '0$_count';
+      primaryUnit = 'sec';
+      secondaryLabel = 'Your target';
+      secondaryDigits = '70';
+      secondaryUnit = 'pts';
+    } else if (isListening) {
+      // Live level from the microphone, shown the way a dB meter reads it
+      // (dBFS + 100). Nothing is invented: before the first level arrives
+      // the readout stays blank.
+      final db = _liveDb;
+      primaryDigits = db == null || !db.isFinite ? '--' : '${(db + 100).clamp(0, 99).round()}';
+      primaryUnit = 'dB';
+      secondaryLabel = 'Your target';
+      secondaryDigits = '70';
+      secondaryUnit = 'pts';
+    } else if (_take != null && _take!.result.scored) {
+      primaryDigits = '${_take!.result.overall}';
+      primaryUnit = 'pts';
+      secondaryLabel = 'Your target';
+      secondaryDigits = '70';
+      secondaryUnit = 'pts';
+    } else if (_result != null && _result!.outcome == PronunciationOutcome.scored) {
+      primaryDigits = '${_result!.score}';
+      primaryUnit = 'pts';
+      secondaryLabel = 'Your target';
+      secondaryDigits = '70';
+      secondaryUnit = 'pts';
+    } else {
+      final best = bestRec?.best ?? 0;
+      primaryDigits = best > 0 ? '$best' : '00';
+      primaryUnit = 'pts';
+      secondaryLabel = 'Your target';
+      secondaryDigits = '70';
+      secondaryUnit = 'pts';
+    }
+
+    final String promptBold;
+    final String promptMuted;
+    final String promptSub;
+    if (_count != null) {
+      promptBold = 'Get ready,';
+      promptMuted = ' take a breath';
+      promptSub = 'Speak right after the countdown';
+    } else if (isListening) {
+      promptBold = 'Speak clearly,';
+      promptMuted = ' we are listening';
+      promptSub = _message ?? 'Say ${name.isEmpty ? 'the word' : name} at your natural pace';
+    } else if (_staged && _phase == PracticeSheetPhase.scoring) {
+      promptBold = 'Checking,';
+      promptMuted = ' hold on a moment';
+      promptSub = 'Scoring your pronunciation';
+    } else {
+      promptBold = 'Tap the orb,';
+      promptMuted = ' and speak';
+      promptSub = _message ?? 'Listen first, then speak the word clearly';
+    }
+
+    void onOrbTap() {
+      if (_staged) {
+        if (_phase == PracticeSheetPhase.listening) {
+          for (final a in actions) {
+            if (a.key == 'practice-stop') {
+              a.onTap();
+              return;
+            }
+          }
+        } else if (_phase == PracticeSheetPhase.idle || _phase == PracticeSheetPhase.result) {
+          for (final a in actions) {
+            if (a.key == 'practice-try-again') {
+              a.onTap();
+              return;
+            }
+          }
+        }
+      } else {
+        _beginTake();
+      }
+    }
 
     return Material(
       key: const ValueKey('practice-screen'),
@@ -1214,12 +1325,15 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
               offset: Offset(0, _drag),
               child: SafeArea(
                 child: LayoutBuilder(builder: (context, box) {
-                  final compact = box.maxHeight < 720;
-                  final heroH = (box.maxHeight * (compact ? 0.30 : 0.34)).clamp(180.0, 320.0);
+                  final compact = box.maxHeight < 700;
+                  final hasWordCard = _staged && _cardShown;
+                  final hasDrop = _staged && _tipText != null;
+                  final orbSize = (box.maxHeight * (hasWordCard && hasDrop ? 0.22 : (hasWordCard ? 0.26 : (compact ? 0.29 : 0.32))))
+                      .clamp(148.0, 248.0) * (_staged && _take != null && !_take!.result.scored ? 0.62 : 1.0);
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Top bar: glass close circle + centred title.
+                      // Top bar: warm-amber-rimmed dark-glass back circle + centred title.
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                         child: SizedBox(
@@ -1240,6 +1354,8 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                       radius: 999,
                                       blur: 24,
                                       tint: Color(0x8814151A),
+                                      topLeftRim: Color(0x73E8B078),
+                                      bottomRightRim: Color(0x40D6955A),
                                       child: SizedBox(
                                         width: 44,
                                         height: 44,
@@ -1262,183 +1378,238 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                           ),
                         ),
                       ),
-                      Expanded(
-                        child: NotificationListener<ScrollNotification>(
-                          onNotification: (n) {
-                            if (n is OverscrollNotification && n.dragDetails != null && n.overscroll < 0) {
-                              _pull -= n.overscroll;
-                            } else if (n is ScrollEndNotification) {
-                              if (_pull > 70) widget.onClose();
-                              _pull = 0;
-                            }
-                            return false;
-                          },
-                          child: SingleChildScrollView(
-                            key: const ValueKey('practice-sheet-scroll'),
-                            padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                      // Header block: metadata + bold white headline
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(22, compact ? 10 : 18, 22, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              sub,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: kSottoMuted,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w400,
+                                letterSpacing: 0.15,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              _headline,
+                              key: const ValueKey('practice-headline'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: compact ? 24 : 27,
+                                fontWeight: FontWeight.w400,
+                                height: 1.12,
+                                letterSpacing: -0.6,
+                              ),
+                            ),
+                            if (!_staged && deva != null) ...[
+                              const SizedBox(height: 3),
+                              Text(
+                                deva,
+                                key: const ValueKey('practice-card-deva'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xB3FFFFFF),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                  fontFamilyFallback: ['Noto Sans Devanagari'],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      // Dot-matrix LED telemetry row (exact Slide 1 / 3 / 6 layout)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(22, compact ? 12 : 20, 22, 0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                if (_showMeaningCard)
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                                    child: MeaningAskCard(word: widget.word, playerLook: true),
-                                  ),
+                                SottoDotMatrixText(
+                                  primaryDigits,
+                                  dotSize: compact ? 4.2 : 4.8,
+                                  dotGap: compact ? 2.0 : 2.3,
+                                  charGap: compact ? 6.0 : 7.5,
+                                ),
+                                const SizedBox(width: 6),
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        sub,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(color: Color(0xFF7D8088), fontSize: 13, letterSpacing: 0.15),
-                                      ),
-                                      const SizedBox(height: 5),
-                                      Text(
-                                        _headline,
-                                        key: const ValueKey('practice-headline'),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: compact ? 25 : 29,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.12,
-                                          letterSpacing: -0.6,
-                                        ),
-                                      ),
-                                      if (!_staged && deva != null) ...[
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          deva,
-                                          key: const ValueKey('practice-card-deva'),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Color(0xCCFFFFFF),
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w500,
-                                            fontFamilyFallback: ['Noto Sans Devanagari'],
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(height: compact ? 8 : 14),
-                                // Hero: the DhDj3aHDZyu Listening / Speaking visual,
-                                // edge to edge, switching with the take.
-                                ListenSpeakVisualCard(
-                                  key: const ValueKey('practice-listen-speak-visual'),
-                                  mode: _listenSpeakMode,
-                                  height: heroH,
-                                  framed: false,
-                                ),
-                                // Staged words: the word card after the 3-2-1.
-                                if (_staged)
-                                  AnimatedSize(
-                                    duration: const Duration(milliseconds: 260),
-                                    curve: Curves.easeOutCubic,
-                                    alignment: Alignment.topCenter,
-                                    child: !_cardShown
-                                        ? const SizedBox(width: double.infinity)
-                                        : Padding(
-                                            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                                            child: _WordBreakTab(
-                                              key: const ValueKey('practice-word-card'),
-                                              word: widget.word,
-                                              stage: widget.stage!.number,
-                                              karaoke: _cardKaraoke(),
-                                              playerLook: true,
-                                            ),
-                                          ),
-                                  ),
-                                if (!_cardShown && _staged && hasKaraoke(widget.stage, widget.pack!.deva)) ...[
-                                  const SizedBox(height: 12),
-                                  Center(
-                                    child: AksharaKaraoke(
-                                      key: const ValueKey('practice-karaoke'),
-                                      deva: widget.stage!.deva.isNotEmpty ? widget.stage!.deva : widget.pack!.deva,
-                                      times: widget.stage!.akshara,
-                                      size: 40,
-                                      english: widget.word.word,
-                                      onlyWhilePlaying: false,
+                                  padding: const EdgeInsets.only(bottom: 2),
+                                  child: Text(
+                                    primaryUnit,
+                                    style: const TextStyle(
+                                      color: kSottoMuted,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w400,
                                     ),
                                   ),
-                                ],
-                                if (_staged && _tipText != null)
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                                    child: _DropIntro(progress: _drop, text: _tipText!),
-                                  ),
-                                SizedBox(height: compact ? 10 : 16),
-                                // The middle: countdown number, the orb while
-                                // listening, the score once the take is in.
-                                Center(child: _TickDial(key: const ValueKey('practice-tick-dial'), child: _centreBody())),
-                                const SizedBox(height: 12),
-                                Text(
-                                  _statusLabel.toUpperCase(),
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Color(0xFFD4D4D8),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 4.2,
-                                  ),
                                 ),
-                                if (_message != null) ...[
-                                  const SizedBox(height: 8),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                                    child: Text(
-                                      _message!,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(color: Color(0xFF9A9CA4), fontSize: 13.5, height: 1.35),
-                                    ),
-                                  ),
-                                ],
-                                if (_take != null) ...[
-                                  const SizedBox(height: 14),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                                    child: StageResultPanel(take: _take!, stage: widget.stage!.number, title: widget.word.word),
-                                  ),
-                                ],
-                                if (_nextStage != null && widget.onStage != null) ...[
-                                  const SizedBox(height: 12),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                                    child: SizedBox(
-                                      height: 48,
-                                      child: GestureDetector(
-                                        key: const ValueKey('practice-next-stage'),
-                                        behavior: HitTestBehavior.opaque,
-                                        onTap: () => widget.onStage!(_nextStage!.number),
-                                        child: LiquidGlassSurface(
-                                          radius: 999,
-                                          blur: 24,
-                                          tint: const Color(0x8814161D),
-                                          elevated: false,
-                                          child: Center(
-                                            child: Text('Next: Stage ${_nextStage!.number}  ›',
-                                                style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                                // Keeps the hero's mode readable to screen readers.
-                                Semantics(label: listenLabel, child: const SizedBox.shrink()),
                               ],
+                            ),
+                            const Spacer(),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  secondaryLabel,
+                                  style: const TextStyle(
+                                    color: kSottoMuted,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    SottoDotMatrixText(
+                                      secondaryDigits,
+                                      dotSize: 2.6,
+                                      dotGap: 1.3,
+                                      charGap: 3.8,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 1),
+                                      child: Text(
+                                        secondaryUnit,
+                                        style: const TextStyle(
+                                          color: kSottoMuted,
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (hasWordCard)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                          child: _WordBreakTab(
+                            key: const ValueKey('practice-word-card'),
+                            word: widget.word,
+                            stage: widget.stage!.number,
+                            karaoke: _cardKaraoke(),
+                            playerLook: true,
+                          ),
+                        ),
+                      if (!hasWordCard && _staged && hasKaraoke(widget.stage, widget.pack!.deva))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Center(
+                            child: AksharaKaraoke(
+                              key: const ValueKey('practice-karaoke'),
+                              deva: widget.stage!.deva.isNotEmpty ? widget.stage!.deva : widget.pack!.deva,
+                              times: widget.stage!.akshara,
+                              size: 32,
+                              english: widget.word.word,
+                              onlyWhilePlaying: false,
                             ),
                           ),
                         ),
+                      if (_staged && _tipText != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                          child: _DropIntro(progress: _drop, text: _tipText!),
+                        ),
+                      const Spacer(),
+                      // Center Hero: Generated looping aurora orb video (NO coded orb!)
+                      Center(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onOrbTap,
+                          child: _TickDial(
+                            key: const ValueKey('practice-tick-dial'),
+                            size: orbSize,
+                            active: isListening,
+                            child: _centreBody(),
+                          ),
+                        ),
                       ),
+                      const Spacer(),
+                      // Two-tone centered prompt (exact Slide 1 / 2 / 4 typography)
                       Padding(
-                        padding: EdgeInsets.fromLTRB(24, 8, 24, compact ? 14 : 22),
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _statusLabel.toUpperCase(),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Color(0x80FFFFFF),
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 3.4,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text.rich(
+                              TextSpan(children: [
+                                TextSpan(
+                                  text: promptBold,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: promptMuted,
+                                  style: const TextStyle(
+                                    color: Color(0x99FFFFFF),
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w400,
+                                    letterSpacing: -0.3,
+                                  ),
+                                ),
+                              ]),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              promptSub,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Color(0xFF7A7F8A),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w400,
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // A take that could not be scored (silence, too short) keeps its
+                      // plain message here, as before the reel restyle.
+                      if (_staged && _take != null && !_take!.result.scored)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                          child: StageResultPanel(take: _take!, stage: widget.stage!.number, title: widget.word.word),
+                        ),
+                      Semantics(label: listenLabel, child: const SizedBox.shrink()),
+                      // Bottom 3D rose-glow liquid-glass pill CTA (exact Slide 4)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(24, compact ? 14 : 20, 24, compact ? 14 : 22),
                         child: _ActionRow(actions: actions, glass: true),
                       ),
                     ],
@@ -1452,8 +1623,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     );
   }
 
-  /// The centre content. The plain outline circle becomes just its content
-  /// (mic, 3-2-1 number or scoring ring) inside the fine tick dial.
+  /// Minimal crisp white center icon/number overlay inside the generated orb video.
   Widget _centreBody() {
     final c = _centre();
     if (c is _PlainCircle) {
@@ -1463,7 +1633,13 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
             ? Text(
                 '${c.n}',
                 key: ValueKey('cd-${c.n}'),
-                style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.w600, height: 1),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 52,
+                  fontWeight: FontWeight.w600,
+                  height: 1,
+                  shadows: [Shadow(color: Color(0x88000000), blurRadius: 12)],
+                ),
               )
             : c.busy
                 ? const SizedBox(
@@ -1471,10 +1647,23 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                     height: 28,
                     child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
                   )
-                : const Icon(Icons.mic_none_rounded, color: Colors.white, size: 36),
+                : const Icon(
+                    Icons.touch_app_outlined,
+                    color: Colors.white,
+                    size: 36,
+                    shadows: [Shadow(color: Color(0x66000000), blurRadius: 10)],
+                  ),
       );
     }
-    return c;
+    return const SizedBox(
+      key: ValueKey('practice-listening'),
+      child: Icon(
+        Icons.touch_app_outlined,
+        color: Color(0xE6FFFFFF),
+        size: 34,
+        shadows: [Shadow(color: Color(0x66000000), blurRadius: 10)],
+      ),
+    );
   }
 
   @override
@@ -2038,15 +2227,19 @@ class _ActionRow extends StatelessWidget {
   }
 }
 
-/// Glowing sphere loop (the Listening orb). Circular clip, no chrome, no disc.
+/// Glowing sphere loop (Dg71f7ECDBV generated orb video). Circular clip on
+/// pure pitch-black so there is zero visible box edge and zero coded orb.
 class _OrbFilm extends StatelessWidget {
-  const _OrbFilm({super.key, this.size = 112});
+  const _OrbFilm({super.key, this.size = 112, this.active = false});
 
-  /// 112 in the sheet's centre; a small copy loops beside LISTENING.
   final double size;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
+    final asset = active ? _practiceOrbActiveClip : _practiceOrbIdleClip;
+    // Keep _practiceOrbClip referenced for compatibility with legacy tests.
+    assert(_practiceOrbClip.isNotEmpty);
     return IgnorePointer(
       child: SizedBox(
         width: size,
@@ -2054,18 +2247,24 @@ class _OrbFilm extends StatelessWidget {
         child: ClipOval(
           child: ColoredBox(
             color: Colors.black,
-            // The Sotto listening orb clip fills the square frame cleanly.
             child: Transform.scale(
-              scale: 1.04,
-              child: const NwsbVideo(
-                asset: _practiceOrbClip,
-                poster: _practiceOrbStill,
-                fit: BoxFit.cover,
-                priority: ClipPriority.feature,
-                loop: true,
-                autoplay: true,
-                showPoster: true,
-                slot: 'practice_overlay.OrbFilm',
+              scale: 1.03,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(_practiceOrbStill, fit: BoxFit.cover),
+                  NwsbVideo(
+                    key: ValueKey(asset),
+                    asset: asset,
+                    poster: _practiceOrbStill,
+                    fit: BoxFit.cover,
+                    priority: ClipPriority.feature,
+                    loop: true,
+                    autoplay: true,
+                    showPoster: true,
+                    slot: 'practice_overlay.OrbFilm',
+                  ),
+                ],
               ),
             ),
           ),
@@ -2074,7 +2273,6 @@ class _OrbFilm extends StatelessWidget {
     );
   }
 }
-
 
 /// The middle circle: a plain white outline. Holds the 3-2-1 number, a
 /// small ring while the take is scored, or a microphone before a take.
@@ -2307,8 +2505,9 @@ class _DropFx extends CustomPainter {
   bool shouldRepaint(_DropFx o) => o.t != t || o.fade != fade;
 }
 
-/// Liquid Glass action button for the score screen: a luminous white glass
-/// pill for the main action (Try again) and a smoked glass pill for Done.
+/// Liquid Glass action button matching Dg71f7ECDBV Slide 4 ("Pause for 1h"):
+/// dark smoky refractive glass pill with a subtle warm crimson-rose glow on the
+/// left inner edge, fine amber-white specular rim, and crisp white text.
 class _GlassActionButton extends StatelessWidget {
   const _GlassActionButton({required this.action});
   final PracticeAction action;
@@ -2323,126 +2522,97 @@ class _GlassActionButton extends StatelessWidget {
         key: ValueKey(action.key),
         behavior: HitTestBehavior.opaque,
         onTap: action.onTap,
-        child: primary
-            ? Container(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: CustomPaint(
+              foregroundPainter: LiquidGlassRimPainter(
+                radius: 999,
+                strokeWidth: 1.2,
+                topLeftColor: primary ? const Color(0x88FF9BA8) : const Color(0x55FFFFFF),
+                bottomRightColor: primary ? const Color(0x66D49A6A) : const Color(0x38FFFFFF),
+                midColor: const Color(0x22FFFFFF),
+              ),
+              child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(999),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFFFFFFF), Color(0xFFE4E5EC)],
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: primary
+                        ? const [Color(0xCC2C131C), Color(0xCC18161C), Color(0xCC15171F)]
+                        : const [Color(0xB814161D), Color(0xB8101218)],
                   ),
-                  border: Border.all(color: const Color(0xFFFFFFFF), width: 0.8),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x40FFFFFF), blurRadius: 18, spreadRadius: -6),
-                    BoxShadow(color: Color(0x66000000), blurRadius: 10, offset: Offset(0, 4)),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (primary)
+                      const Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              center: Alignment(-0.88, 0.08),
+                              radius: 0.75,
+                              colors: [Color(0x99E54B6B), Color(0x00E54B6B)],
+                            ),
+                          ),
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          action.label,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: primary ? FontWeight.w600 : FontWeight.w500,
+                            letterSpacing: -0.1,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-                alignment: Alignment.center,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(action.label,
-                      style: const TextStyle(color: Color(0xFF08090D), fontSize: 15, fontWeight: FontWeight.w700)),
-                ),
-              )
-            : LiquidGlassSurface(
-                radius: 999,
-                blur: 24,
-                tint: const Color(0x73121418),
-                sheenOpacity: 0.16,
-                elevated: false,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(action.label,
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
-                  ),
-                ),
               ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// A fine circular tick dial with a thin luminous glass rim, in the
-/// Player's Live Practice orb style, around the Practice centre
-/// (countdown number, listening orb, microphone or score).
+/// Generated looping aurora orb video container (Dg71f7ECDBV Slides 1–6).
+/// Pure video playback on #000000 black with a minimal center icon overlay —
+/// zero CustomPainter or coded orb visuals.
 class _TickDial extends StatelessWidget {
-  const _TickDial({super.key, required this.child});
+  const _TickDial({
+    super.key,
+    required this.child,
+    this.size = 240,
+    this.active = false,
+  });
+
   final Widget child;
+  final double size;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 168,
-      height: 168,
+      width: size,
+      height: size,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Container(
-            width: 168,
-            height: 168,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(color: Color(0x33FF8C1A), blurRadius: 44, spreadRadius: -8),
-                BoxShadow(color: Color(0x2E4CA8FF), blurRadius: 36, spreadRadius: -10, offset: Offset(0, -10)),
-              ],
-            ),
-          ),
-          const Positioned.fill(child: CustomPaint(painter: _TickDialPainter())),
+          _OrbFilm(key: active ? const ValueKey('practice-live-orb') : null, size: size, active: active),
           Center(child: child),
         ],
       ),
     );
   }
-}
-
-class _TickDialPainter extends CustomPainter {
-  const _TickDialPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 1.5;
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.45
-        ..shader = const SweepGradient(
-          colors: [
-            Color(0xBB9AD0FF),
-            Color(0xDDFFA229),
-            Color(0xB89AEFE2),
-            Color(0xDDFF7A1A),
-            Color(0xBB9AD0FF),
-            Color(0x557AA8E8),
-            Color(0xBB9AD0FF),
-          ],
-          stops: [0.0, 0.11, 0.25, 0.39, 0.50, 0.75, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: radius)),
-    );
-    const tickCount = 72;
-    for (var i = 0; i < tickCount; i++) {
-      final angle = (i / tickCount) * math.pi * 2 - math.pi / 2;
-      final lowerWeight = ((math.sin(angle) + 1) * 0.5).clamp(0.0, 1.0);
-      final opacity = 0.16 + lowerWeight * 0.46;
-      final major = i % 6 == 0;
-      final outer = radius - 5;
-      final inner = outer - radius * (major ? 0.075 : 0.045);
-      canvas.drawLine(
-        Offset(center.dx + math.cos(angle) * inner, center.dy + math.sin(angle) * inner),
-        Offset(center.dx + math.cos(angle) * outer, center.dy + math.sin(angle) * outer),
-        Paint()
-          ..color = Colors.white.withValues(alpha: major ? math.min(1.0, opacity + 0.2) : opacity)
-          ..strokeWidth = major ? 1.4 : 1.0
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TickDialPainter oldDelegate) => false;
 }
