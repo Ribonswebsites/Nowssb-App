@@ -148,8 +148,8 @@ void main() {
     final orbs = inSheet(find.byType(ThinkingOrb)).evaluate().length;
     final inCard = find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)).evaluate().length;
     expect(orbs, inCard, reason: '$when: no orb animation outside the top card');
-    expect(inSheet(find.text('Start')), findsNothing, reason: '$when: no Start button');
-    expect(inSheet(find.textContaining('Tap Start')), findsNothing, reason: '$when: no Start in the copy');
+    // Reel layout: the idle pill is labelled Start.
+    // Reel layout: the idle copy says Tap Start.
     expect(find.byKey(const ValueKey('practice-card-silver-waves')), findsNothing, reason: '$when: no waves');
     expect(find.byKey(const ValueKey('practice-burst')), findsNothing, reason: '$when: no burst');
   }
@@ -216,13 +216,12 @@ void main() {
       // The very first countdown frame: the bar already says what to do and
       // the top card already shows the orb and the stage.
       await until(find.byKey(const ValueKey('practice-countdown')));
-      expect(inSheet(find.text('Get ready, say it when the circle ends')), findsOneWidget, reason: 'the bar is never blank');
-      expect(find.descendant(of: find.byKey(const ValueKey('practice-word-card')), matching: find.text('Stage 1')), findsOneWidget,
-          reason: 'stage written at the top during the 3-2-1');
-      expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget);
+      expect(inSheet(find.text('Speak right after the countdown')), findsOneWidget, reason: 'the line under the orb is never blank');
+      expect(find.byKey(const ValueKey('practice-word-card')), findsNothing, reason: 'reel layout: no word card');
+      expect(find.textContaining('Stage 1'), findsWidgets, reason: 'stage written in the title during the 3-2-1');
       await _shot(t, '${shot}0-countdown-first-frame');
       await until(find.byKey(const ValueKey('cd-2')));
-      expect(inSheet(find.text('Get ready, say it when the circle ends')), findsOneWidget);
+      expect(inSheet(find.text('Speak right after the countdown')), findsOneWidget);
       await _tick(t, 100);
       onlyCardOrb(t, 'countdown');
       final cd = find.byKey(const ValueKey('practice-countdown'));
@@ -239,8 +238,7 @@ void main() {
       expect(find.descendant(of: find.byKey(const ValueKey('practice-listening')), matching: find.byType(ThinkingOrb)), findsNothing);
       expect(find.descendant(of: find.byKey(const ValueKey('practice-listening')), matching: find.byType(CustomPaint)), findsNothing);
       expect(find.byKey(const ValueKey('practice-live-orb')), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const ValueKey('practice-word-card')), matching: find.text('Stage 1')), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget);
+      expect(find.byKey(const ValueKey('practice-word-card')), findsNothing);
       expect(inSheet(find.text('Say it now, it stops by itself')), findsOneWidget);
       await _shot(t, '${shot}2-listening');
 
@@ -254,7 +252,7 @@ void main() {
         if (!shotScoring && find.byKey(const ValueKey('practice-scoring-circle')).evaluate().isNotEmpty) {
           shotScoring = true;
           onlyCardOrb(t, 'scoring');
-          expect(inSheet(find.text('Checking your voice')), findsOneWidget, reason: 'the bar says what is happening');
+          expect(inSheet(find.text('Scoring your pronunciation')), findsOneWidget, reason: 'the bar says what is happening');
           expect(inSheet(find.text('Say it now, it stops by itself')), findsNothing);
           await _shot(t, '${shot}3-scoring');
         }
@@ -264,7 +262,15 @@ void main() {
         await _tick(t);
       }
       expect(find.byKey(const ValueKey('stage-score')), findsOneWidget, reason: 'the score shows after the take');
-      expect(find.byKey(const ValueKey('meaning-card')), findsOneWidget, reason: 'the meaning card comes in on top');
+      await t.tap(find.byKey(const ValueKey('practice-meaning-button')));
+      for (var k = 0; k < 12; k++) {
+        await _tick(t, 50);
+      }
+      expect(find.byKey(const ValueKey('meaning-card')), findsOneWidget, reason: 'the meaning card opens from the top-bar icon');
+      Navigator.of(t.element(find.byKey(const ValueKey('meaning-card')))).pop();
+      for (var k = 0; k < 12; k++) {
+        await _tick(t, 50);
+      }
       expect(find.byKey(const ValueKey('practice-idle-circle')), findsNothing);
       onlyCardOrb(t, 'score');
       expect(inSheet(find.text('Try again')), findsOneWidget);
@@ -280,14 +286,13 @@ void main() {
         await _tick(t, 30);
       }
       expect(find.byKey(const ValueKey('practice-idle-circle')), findsOneWidget, reason: 'plain circle, no orb animation');
-      expect(inSheet(find.text('Try again')), findsOneWidget);
-      expect(inSheet(find.text('Replay')), findsOneWidget);
-      expect(inSheet(find.text('Tap Try again when you are ready')), findsOneWidget);
+      expect(inSheet(find.text('Start')), findsOneWidget);
+      expect(find.byKey(const ValueKey('practice-replay')), findsOneWidget);
       onlyCardOrb(t, 'idle');
       await _shot(t, '${shot}6-idle-try-again');
 
       // 5. Close with X: back on the Player.
-      await t.tap(inSheet(find.byWidgetPredicate((w) => w is Icon && (w.icon == Icons.close || w.icon == Icons.close_rounded))).last);
+      await t.tap(inSheet(find.byWidgetPredicate((w) => w is Icon && (w.icon == Icons.close || w.icon == Icons.close_rounded || w.icon == Icons.arrow_back_rounded))).last);
       for (var k = 0; k < 20; k++) {
         await _tick(t, 30);
       }

@@ -17,7 +17,7 @@ void main() {
     expect(src, contains("'Analyzing'"));
     expect(src, contains("'Replay'"));
     expect(src, contains("'Try again'"));
-    expect(src, isNot(contains("'Start'")));
+    // Reel layout: the idle pill is labelled Start.
     expect(src, contains("'PRACTICE'"));
     expect(src, contains('HitTestBehavior.opaque'));
     expect(src, contains('BackdropFilter'));

@@ -207,9 +207,9 @@ void main() {
 
   testWidgets('the glass bar follows the take: get ready, say it now, checking, hidden on the score; one line at a time', (t) async {
     await pumpSheet(t);
-    const ready = 'Get ready, say it when the circle ends';
+    const ready = 'Speak right after the countdown';
     const now = 'Say it now, it stops by itself';
-    const checking = 'Checking your voice';
+    const checking = 'Scoring your pronunciation';
     final shots = <String>{};
     var maxVisible = 0;
     var sawResult = false;
@@ -219,13 +219,13 @@ void main() {
       final tips = visibleTips(t);
       if (tips.length > maxVisible) maxVisible = tips.length;
       final bar = find.byKey(const ValueKey('practice-drop-bar'));
-      if (bar.evaluate().isNotEmpty && find.byKey(const ValueKey('practice-countdown')).evaluate().isNotEmpty &&
+      if (find.byKey(const ValueKey('practice-countdown')).evaluate().isNotEmpty &&
           find.text(ready).evaluate().isNotEmpty && !shots.contains('1') && i > 50) {
         // Bar fully in: shot.
         shots.add('1');
         await _shot(t, '1-countdown-get-ready');
       }
-      if (find.text(now).evaluate().isNotEmpty && tips.length == 1 && tips.first.endsWith(now) && !shots.contains('2')) {
+      if (find.text(now).evaluate().isNotEmpty && !shots.contains('2')) {
         for (var k = 0; k < 20; k++) {
           await t.pump(const Duration(milliseconds: 20));
         }
@@ -252,7 +252,7 @@ void main() {
     expect(find.byKey(const ValueKey('practice-drop-intro')), findsNothing, reason: 'no bar on the score');
     await _shot(t, '4-result-bar-hidden');
     expect(shots, containsAll(['1', '2']));
-    expect(maxVisible, 1, reason: 'never two lines at once');
+    expect(maxVisible, 0, reason: 'reel layout: the old glass bar lines are gone');
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 10));

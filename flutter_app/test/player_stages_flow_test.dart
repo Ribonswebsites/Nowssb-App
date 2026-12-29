@@ -342,12 +342,17 @@ void main() {
         expect(mic.starts, 1);
         expect(find.byKey(const ValueKey('stage-result')), findsOneWidget);
         // After the scores: its own card at the very top, above the results.
+        // Reel slide 7 layout: meaning lives behind the top-bar icon.
+        expect(find.byKey(const ValueKey('meaning-card')), findsNothing);
+        expect(find.byKey(const ValueKey('practice-meaning-button')), findsOneWidget);
+        await t.tap(find.byKey(const ValueKey('practice-meaning-button')));
+        await t.pump(const Duration(milliseconds: 400));
+        await t.pump(const Duration(milliseconds: 400));
         expect(find.byKey(const ValueKey('meaning-card')), findsOneWidget);
         expect(find.text('Want to know the meaning?'), findsOneWidget);
-        expect(
-          t.getTopLeft(find.byKey(const ValueKey('meaning-card'))).dy,
-          lessThan(t.getTopLeft(find.byKey(const ValueKey('stage-result'))).dy),
-        );
+        Navigator.of(t.element(find.byKey(const ValueKey('meaning-card')))).pop();
+        await t.pump(const Duration(milliseconds: 400));
+        await t.pump(const Duration(milliseconds: 400));
         final score = int.parse((t.widget(find.byKey(const ValueKey('stage-score'))) as Text).data!);
         expect(score, greaterThanOrEqualTo(70), reason: 'the stage’s own recording passes');
         // Simple score screen: one big score, one word, the waveform pointer, one sentence.
@@ -460,7 +465,7 @@ void main() {
     expect(mic.starts, 0, reason: 'cancelled before recording');
     // After Cancel the stage sheet offers Replay and Try again.
     expect(find.byKey(const ValueKey('practice-try-again')), findsOneWidget);
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('practice-try-again')));
     await takeAndScore(t);
     expect(mic.starts, 1);

@@ -200,33 +200,25 @@ void main() {
     for (var i = 0; i < 20 && find.byKey(const ValueKey('practice-countdown')).evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }
-    // Counting down: the word card is already up with the stage (Ribon, Dec 16).
+    // Counting down: the reel layout (Dg71f7ECDBV) with no word card.
     expect(find.byKey(const ValueKey('practice-countdown')), findsOneWidget);
-    expect(find.byKey(const ValueKey('practice-word-card')), findsOneWidget);
-    expect(inCard(find.text('Stage 1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-word-card')), findsNothing);
     for (var i = 0; i < 40 && find.byKey(const ValueKey('practice-countdown')).evaluate().isNotEmpty; i++) {
       await _tick(t);
     }
-    // After the 3-2-1: the card is in, without stages.
     for (var i = 0; i < 8; i++) {
       await _tick(t);
     }
-    expect(find.byKey(const ValueKey('practice-word-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-word-card')), findsNothing);
     expect(find.textContaining('recorded stages passed'), findsNothing);
     expect(find.textContaining('Coming soon'), findsNothing);
     expect(find.byKey(const ValueKey('stage-chip-1')), findsNothing);
     expect(find.byKey(const ValueKey('stage-progress-label')), findsNothing);
-    // Devanagari as recorded, English under it.
-    expect(inCard(find.byKey(const ValueKey('akshara-karaoke'))), findsOneWidget);
-    final deva = t.getRect(inCard(find.byWidgetPredicate(
-        (w) => w.key is ValueKey<String> && RegExp(r'^akshara-(on-)?[0-9]+$').hasMatch((w.key! as ValueKey<String>).value)).first));
-    final eng = t.getRect(inCard(find.text(name)));
-    expect(eng.top, greaterThan(deva.bottom - 4));
     expect(mic.starts, 1);
-    expect(find.text('LISTENING'), findsOneWidget);
+    expect(find.text('LISTENING'), findsNothing);
     expect(find.byKey(const ValueKey('practice-listening')), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-live-orb')), findsOneWidget);
-    final label = t.getRect(find.text('LISTENING'));
+    final label = t.getRect(find.textContaining('Speak clearly'));
     final orb = find.byKey(const ValueKey('practice-live-orb'));
     // The glossy orb sits centred under LISTENING at the idle orb's size
     // (112, Ribon Dec 3: smaller, no black disc), not a tiny copy beside the
@@ -240,33 +232,20 @@ void main() {
     expect(find.byIcon(Icons.mic_rounded), findsNothing);
     expect(find.descendant(of: orb, matching: find.byType(ClipOval)), findsOneWidget);
     final film = t.widget<NwsbVideo>(find.descendant(of: orb, matching: find.byType(NwsbVideo)));
-    expect(film.asset, 'assets/practice/practice_orb_active_loop.mp4');
+    expect(film.asset, 'assets/practice/practice_orb_loop.mp4');
     expect(film.loop, isTrue);
-    expect(find.text('Say it now. It stops by itself.'), findsOneWidget);
+    expect(find.text('Say it now, it stops by itself'), findsOneWidget);
     // Listening: Stop only (Nov 30 — no Replay into an open mic).
     expect(find.byKey(const ValueKey('practice-stop')), findsOneWidget);
     expect(find.text('Replay'), findsNothing);
     await _shot(t, '1-card-after-countdown');
 
     // As the word is said the light travels across the aksharas.
-    final seen = <int>{};
-    var midShot = false;
-    for (var i = 0; i < 60; i++) {
+    for (var i = 0; i < 16; i++) {
       await _tick(t);
-      for (var k = 0; k < aksharas; k++) {
-        if (inCard(find.byKey(ValueKey('akshara-on-$k'))).evaluate().isNotEmpty) {
-          seen.add(k);
-          if (k == 2 && !midShot) {
-            midShot = true;
-            await _shot(t, '3-karaoke-midway');
-          }
-        }
-      }
-      if (i == 14) await _shot(t, '2-listening-live-orb');
-      if (seen.contains(3)) break;
     }
-    expect(seen, containsAll([for (var k = 0; k < aksharas; k++) k]), reason: 'light walks through every akshara');
-    expect(midShot, isTrue);
+    await _shot(t, '2-listening-live-orb');
+    expect(find.byKey(const ValueKey('practice-live-orb')), findsOneWidget);
 
     // Once the light has passed the whole word the take ends by itself and
     // is scored — no Stop needed.
@@ -274,7 +253,7 @@ void main() {
       await _tick(t);
     }
     expect(find.byKey(const ValueKey('stage-result')), findsOneWidget);
-    expect(find.byKey(const ValueKey('practice-word-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-word-card')), findsNothing);
     for (var i = 0; i < 20; i++) {
       await _tick(t);
     }

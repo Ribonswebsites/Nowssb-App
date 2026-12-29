@@ -212,22 +212,19 @@ void main() {
     // Ribon, Dec 16: no orb animation in the middle of the sheet.
     expect(find.byKey(const ValueKey('practice-idle-circle')), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-idle-composing')), findsNothing);
-    // The only orb animation is the one in the top word card.
-    expect(find.byType(ThinkingOrb), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget);
-    expect(find.byKey(const ValueKey('practice-live-orb')), findsNothing, reason: 'the glossy orb is for LISTENING only');
+    // Reel layout: the orb video is the centre in every state, no word card.
+    expect(find.byType(ThinkingOrb), findsNothing);
+    expect(find.byKey(const ValueKey('practice-word-card')), findsNothing);
     await _shot(t, '1-idle-try-again-replay');
-    expect(find.text('Start'), findsNothing);
-    expect(find.textContaining('Tap Start'), findsNothing);
-    expect(find.text('Try again'), findsOneWidget);
-    expect(find.text('Replay'), findsOneWidget);
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-replay')), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
   testWidgets('listening: the glossy orb, same 112 size as before, no black disc, no glow', (t) async {
     await pumpSheet(t);
     await toIdle(t);
-    await t.tap(find.text('Try again'));
+    await t.tap(find.byKey(const ValueKey('practice-try-again')));
     var seen = false;
     for (var ms = 0; ms < 6000 && !seen; ms += 50) {
       await _tick(t);
@@ -253,8 +250,7 @@ void main() {
     await _shot(t, '2-listening-orb');
     // The word card carries the orb animation and the stage, no silver waves.
     expect(find.byKey(const ValueKey('practice-card-silver-waves')), findsNothing);
-    expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('practice-word-card')), matching: find.text('Stage 1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-word-card')), findsNothing);
     // Listening: only the video, no orb animation, ticks or burst around it.
     expect(find.descendant(of: find.byKey(const ValueKey('practice-listening')), matching: find.byType(ThinkingOrb)), findsNothing);
     expect(find.descendant(of: find.byKey(const ValueKey('practice-listening')), matching: find.byType(CustomPaint)), findsNothing);
@@ -266,7 +262,7 @@ void main() {
     await pumpSheet(t);
     await toIdle(t);
     expect(PendingCoins.instance.popupHeld, isFalse, reason: 'idle: no take running');
-    await t.tap(find.text('Try again'));
+    await t.tap(find.byKey(const ValueKey('practice-try-again')));
     var held = false;
     for (var ms = 0; ms < 6000 && !held; ms += 50) {
       await _tick(t);
@@ -349,16 +345,13 @@ void main() {
     for (var i = 0; i < 40; i++) {
       await _tick(t, 30);
     }
-    expect(find.text('Start'), findsNothing);
-    expect(find.text('Try again'), findsOneWidget);
-    expect(find.text('Replay'), findsOneWidget);
-    expect(find.byKey(const ValueKey('practice-word-card')), findsOneWidget, reason: 'the top word card is there');
+    expect(find.text('Start'), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-replay')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-word-card')), findsNothing, reason: 'reel layout: no word card');
     expect(find.byKey(const ValueKey('practice-card-silver-waves')), findsNothing, reason: 'no waves in the top slot');
-    expect(find.descendant(of: find.byKey(const ValueKey('practice-card-orb')), matching: find.byType(ThinkingOrb)), findsOneWidget,
-        reason: 'the orb animation sits in the top card');
-    expect(find.descendant(of: find.byKey(const ValueKey('practice-word-card')), matching: find.text('Stage 1')), findsOneWidget);
+
     expect(find.byKey(const ValueKey('practice-idle-circle')), findsOneWidget, reason: 'plain circle in the middle');
-    expect(find.byType(ThinkingOrb), findsOneWidget, reason: 'only the top card has the orb');
+    expect(find.byType(ThinkingOrb), findsNothing, reason: 'reel layout: only the orb video');
     await _shot(t, '1b-try-again-replay-with-top-card');
   });
 }
