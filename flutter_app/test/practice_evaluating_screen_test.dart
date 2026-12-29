@@ -107,6 +107,7 @@ void main() {
     await loadMaterialIcons();
     await loadDevanagari();
     await loadTestFont('Outfit', [
+      'assets/google_fonts/Outfit-ExtraLight.ttf',
       'assets/google_fonts/Outfit-Light.ttf',
       'assets/google_fonts/Outfit-Regular.ttf',
     ]);

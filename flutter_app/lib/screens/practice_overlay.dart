@@ -1324,7 +1324,28 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
             stops: [0, 0.32, 0.7, 1],
           ),
         ),
-        child: AnimatedBuilder(
+        child: Stack(
+          children: [
+            const Positioned(
+              right: -70,
+              top: -36,
+              child: IgnorePointer(
+                child: SizedBox(
+                  width: 260,
+                  height: 260,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [Color(0x668EBAF0), Color(0x228EBAF0), Color(0x00000000)],
+                        stops: [0, 0.42, 1],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            AnimatedBuilder(
           animation: _evalProgress,
           builder: (context, _) {
             final t = _evalProgress.value.clamp(0.0, 1.0);
@@ -1497,6 +1518,8 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
               ),
             );
           },
+            ),
+          ],
         ),
       ),
     );
@@ -2558,10 +2581,10 @@ class _EvalFadeTitle extends StatelessWidget {
     const style = TextStyle(
       fontFamily: 'Outfit',
       color: Color(0xF2FFFFFF),
-      fontSize: 44,
-      fontWeight: FontWeight.w300,
-      height: 1.05,
-      letterSpacing: -1.2,
+      fontSize: 54,
+      fontWeight: FontWeight.w200,
+      height: 1.02,
+      letterSpacing: -1.4,
     );
     final label = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2570,32 +2593,35 @@ class _EvalFadeTitle extends StatelessWidget {
           Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
       ],
     );
-    return Stack(
-      children: [
-        ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (rect) => const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [Colors.white, Colors.white, Color(0x66FFFFFF), Color(0x00FFFFFF)],
-            stops: [0, 0.42, 0.74, 1],
-          ).createShader(rect),
-          child: label,
-        ),
-        ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (rect) => const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0xB3FFFFFF), Colors.white],
-            stops: [0, 0.36, 0.7, 1],
-          ).createShader(rect),
-          child: ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 7, sigmaY: 5),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 8, 18, 10),
+      child: Stack(
+        children: [
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [Colors.white, Colors.white, Color(0x55FFFFFF), Color(0x00FFFFFF)],
+              stops: [0, 0.46, 0.78, 1],
+            ).createShader(rect),
             child: label,
           ),
-        ),
-      ],
+          ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => const LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0x99FFFFFF), Color(0x00FFFFFF)],
+              stops: [0, 0.4, 0.72, 1],
+            ).createShader(rect),
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 5.5, sigmaY: 4.5),
+              child: label,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -2644,10 +2670,10 @@ class _EvalStat extends StatelessWidget {
             style: const TextStyle(
               fontFamily: 'Outfit',
               color: Color(0xF2FFFFFF),
-              fontSize: 54,
-              fontWeight: FontWeight.w300,
-              height: 0.95,
-              letterSpacing: -1.8,
+              fontSize: 68,
+              fontWeight: FontWeight.w200,
+              height: 0.92,
+              letterSpacing: -2.2,
             ),
           ),
         ),
@@ -2694,90 +2720,91 @@ class _EvalBlurBase extends StatelessWidget {
   }
 }
 
-/// Rounded lens-shaped playback segments. The pink fill and glass playhead
-/// travel with [progress].
+/// Touching vesica shapes in one band. The played part is one continuous
+/// magenta-to-coral gradient; the playhead travels with [progress].
 class _EvalWavePainter extends CustomPainter {
   const _EvalWavePainter({required this.progress});
   final double progress;
 
+  Path _vesica(double cx, double cy, double w, double h) {
+    final path = Path()..moveTo(cx, cy - h / 2);
+    path.quadraticBezierTo(cx + w * 0.52, cy - h * 0.18, cx + w / 2, cy);
+    path.quadraticBezierTo(cx + w * 0.52, cy + h * 0.18, cx, cy + h / 2);
+    path.quadraticBezierTo(cx - w * 0.52, cy + h * 0.18, cx - w / 2, cy);
+    path.quadraticBezierTo(cx - w * 0.52, cy - h * 0.18, cx, cy - h / 2);
+    path.close();
+    return path;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final mid = size.height * 0.5;
-    const count = 40;
+    const count = 24;
     final step = size.width / count;
     final cut = size.width * progress.clamp(0.0, 1.0);
+    final band = size.height * 0.78;
 
-    double ampAt(int i) {
-      final t = i / (count - 1);
-      final envelope = 0.38 + 0.62 * math.sin(t * math.pi);
-      final wobble = 0.72 + 0.28 * math.sin(i * 0.85 + 0.3);
-      return size.height * 0.40 * envelope * wobble;
+    double heightAt(int i) {
+      final edge = math.min(i, count - 1 - i);
+      final taper = edge >= 3 ? 1.0 : 0.62 + edge * 0.13;
+      return band * taper;
     }
 
-    Rect lensRect(int i) {
+    Path shapeAt(int i) {
       final cx = (i + 0.5) * step;
-      return Rect.fromCenter(
-        center: Offset(cx, mid),
-        width: step * 0.58,
-        height: ampAt(i) * 2,
-      );
+      return _vesica(cx, mid, step * 1.02, heightAt(i));
     }
 
-    void drawLenses(Paint paint) {
-      for (var i = 0; i < count; i++) {
-        final rect = lensRect(i);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(rect, Radius.circular(rect.width / 2)),
-          paint,
-        );
-      }
+    final grey = Paint()..color = const Color(0x663D4C62);
+    for (var i = 0; i < count; i++) {
+      canvas.drawPath(shapeAt(i), grey);
     }
 
-    drawLenses(Paint()..color = const Color(0x5538485C));
-
+    final played = Path();
+    for (var i = 0; i < count; i++) {
+      played.addPath(shapeAt(i), Offset.zero);
+    }
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, 0, cut, size.height));
-    drawLenses(
+    canvas.save();
+    canvas.clipPath(played);
+    final waveRect = Rect.fromLTWH(0, mid - band / 2, size.width, band);
+    canvas.drawRect(
+      waveRect,
       Paint()
-        ..color = const Color(0x66FF7A9A)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFF4EAE), Color(0xFFFF6A88), Color(0xFFFF8A58)],
+        ).createShader(waveRect),
     );
-    for (var i = 0; i < count; i++) {
-      final rect = lensRect(i);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(rect.width / 2)),
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFC0D4), Color(0xFFFF7AA8), Color(0xFFFF8F86)],
-          ).createShader(rect),
-      );
-    }
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(cut * 0.55, mid), width: math.max(cut * 0.9, 40), height: band * 0.55),
+      Paint()
+        ..color = const Color(0xAAFFD0E4)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
+    );
+    canvas.restore();
     canvas.restore();
 
-    final x = cut.clamp(10.0, size.width - 10.0);
+    final x = cut.clamp(8.0, size.width - 8.0);
     canvas.drawLine(
-      Offset(x, mid - size.height * 0.38),
-      Offset(x, mid + size.height * 0.38),
+      Offset(x, mid - band * 0.62),
+      Offset(x, mid + band * 0.62),
       Paint()
-        ..color = const Color(0x66FFFFFF)
-        ..strokeWidth = 1,
+        ..color = const Color(0xCCFFFFFF)
+        ..strokeWidth = 1.1,
     );
+    canvas.drawCircle(Offset(x, mid), 7.5, Paint()..color = const Color(0x55FFFFFF));
     canvas.drawCircle(
       Offset(x, mid),
-      8.5,
-      Paint()..color = const Color(0x33FFFFFF),
-    );
-    canvas.drawCircle(
-      Offset(x, mid),
-      8.5,
+      7.5,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = const Color(0x99FFFFFF),
+        ..color = const Color(0xAAFFFFFF),
     );
-    canvas.drawCircle(Offset(x, mid), 2.4, Paint()..color = const Color(0xE6FFFFFF));
+    canvas.drawCircle(Offset(x, mid), 2.2, Paint()..color = Colors.white);
   }
 
   @override
