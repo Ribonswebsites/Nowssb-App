@@ -3,6 +3,16 @@
 Sources of the media bundled into the Flutter app. Add a row before bundling
 anything new. Code/animation licences are in `../ATTRIBUTIONS.md`.
 
+## Library (Saved Words) — `assets/library/` (Dec 29, 2026)
+
+Original images generated for NowssB. No third-party source, no creator footage, logos, or watermarks.
+
+| File | Notes |
+|---|---|
+| `classic-studio.jpg` | Seamless cool-gray studio cyclorama for the Classic Library canvas. JPEG so iOS and Android decode it with the same Flutter image pipeline. |
+| `grove-studio.jpg` | Original sage botanical studio (fern, moss, potted succulent) for the Grove Library canvas. JPEG for iOS and Android. |
+| `token-butter.jpg`, `token-blue.jpg`, `token-glass.jpg`, `token-sage.jpg`, `token-cream.jpg`, `token-charcoal.jpg` | Unmarked studio objects used as word-card art. JPEG for iOS and Android. |
+
 | Asset | Source | Notes |
 |---|---|---|
 | `flutter_video/signature_words.mp4` | Supplied by Ribon Patil (NowssB owner), Oct 23 2026 | Signature Store "Words & Meanings" door. Re-encoded 960×540, H.264, muted, ~2.7 MB |
