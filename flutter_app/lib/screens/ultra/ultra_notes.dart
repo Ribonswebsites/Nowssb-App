@@ -1254,8 +1254,8 @@ class UltraNotesSectionCard extends StatefulWidget {
 class _NoteCardLook {
   const _NoteCardLook({
     required this.id,
-    required this.top,
-    required this.bottom,
+    required this.fill,
+    required this.stops,
     required this.glow,
     required this.title,
     required this.subtitle,
@@ -1264,8 +1264,8 @@ class _NoteCardLook {
   });
 
   final String id;
-  final Color top;
-  final Color bottom;
+  final List<Color> fill;
+  final List<double> stops;
   final Color glow;
   final Color title;
   final Color subtitle;
@@ -1274,47 +1274,47 @@ class _NoteCardLook {
 }
 
 const _noteLooks = <_NoteCardLook>[
-  // lilacMist → orb_clarity: silver-lilac glass.
+  // lilacMist → orb_clarity: pearl highlight into silver-lilac glass.
   _NoteCardLook(
     id: 'plan',
-    top: Color(0xFFE4E7F6),
-    bottom: Color(0xFFB7BEDC),
+    fill: [Color(0xFFFCFCFF), Color(0xFFE7EAF8), Color(0xFFC4CAE6), Color(0xFF8E97C4)],
+    stops: [0.0, 0.32, 0.68, 1.0],
     glow: Color(0xFF8E97C4),
     title: Color(0xFF24283F),
     subtitle: Color(0xFF3C4260),
     art: 'assets/notes_3d/note_plan_3d.webp',
     enterInk: Color(0xFF24283F),
   ),
-  // apricotGlow → orb_evening: teal with a gold rim.
+  // apricotGlow → orb_evening: bright teal into deep teal, gold rim.
   _NoteCardLook(
     id: 'image',
-    top: Color(0xFF3EBEB0),
-    bottom: Color(0xFF1B7F78),
+    fill: [Color(0xFF7BE6D8), Color(0xFF2AADA3), Color(0xFF187F78), Color(0xFFC9A45A)],
+    stops: [0.0, 0.38, 0.78, 1.0],
     glow: Color(0xFFC9A45A),
     title: Colors.white,
-    subtitle: Color(0xF2FFFFFF),
+    subtitle: Color(0xF5FFFFFF),
     art: 'assets/notes_3d/note_image_3d.webp',
     enterInk: Color(0xFF145E59),
   ),
   // seaGlass → same evening orb as Image Notes.
   _NoteCardLook(
     id: 'reflect',
-    top: Color(0xFF34B0A4),
-    bottom: Color(0xFF176F6A),
+    fill: [Color(0xFF62D9CC), Color(0xFF1F9A90), Color(0xFF146E68), Color(0xFFC4A056)],
+    stops: [0.0, 0.38, 0.78, 1.0],
     glow: Color(0xFFD4B06A),
     title: Colors.white,
-    subtitle: Color(0xF2FFFFFF),
+    subtitle: Color(0xF5FFFFFF),
     art: 'assets/notes_3d/note_reflect_3d.webp',
     enterInk: Color(0xFF145E59),
   ),
-  // mossHorizon → sotto listening orb: navy with an amber horizon.
+  // mossHorizon → sotto listening orb: navy, cyan band, amber horizon.
   _NoteCardLook(
     id: 'evening',
-    top: Color(0xFF24345C),
-    bottom: Color(0xFF10182E),
+    fill: [Color(0xFF24386A), Color(0xFF1A5278), Color(0xFF17344C), Color(0xFFE08A2A)],
+    stops: [0.0, 0.36, 0.74, 1.0],
     glow: Color(0xFFE08A2A),
     title: Colors.white,
-    subtitle: Color(0xF2FFFFFF),
+    subtitle: Color(0xF5FFFFFF),
     art: 'assets/notes_3d/note_evening_3d.webp',
     enterInk: Color(0xFF1A2748),
   ),
@@ -1352,7 +1352,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
             key: const ValueKey('ultra-notes-section'),
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: SizedBox(
-              height: 132,
+              height: 220,
               child: _NoteOrbCard(
                 title: 'My Notes',
                 subtitle: 'Tap to write the first one.',
@@ -1376,7 +1376,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 1.02,
+              childAspectRatio: 0.62,
             ),
             itemBuilder: (context, i) {
               final note = notes[i];
@@ -1468,136 +1468,165 @@ class _NoteOrbCard extends StatelessWidget {
     final lightCard = look.title.computeLuminance() < 0.5;
     return GestureDetector(
       onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [look.top, look.bottom],
-                ),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.1),
-                boxShadow: [
-                  BoxShadow(
-                    color: look.glow.withValues(alpha: 0.28),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wideArt = look.id == 'reflect';
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.46), width: 1.1),
                   ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            right: 6,
-            top: 46,
-            width: 58,
-            height: 58,
-            child: Image.asset(
-              look.art,
-              key: ValueKey('note-card-3d-${look.id}'),
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
-          ),
-          Positioned(
-            left: -10,
-            top: 0,
-            bottom: 0,
-            child: Center(
-              child: Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: look.glow.withValues(alpha: 0.45),
-                      blurRadius: 16,
-                      offset: const Offset(6, 4),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(21),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: const Alignment(-0.85, -1),
+                              end: const Alignment(0.95, 1.05),
+                              colors: look.fill,
+                              stops: look.stops,
+                            ),
+                          ),
+                        ),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              center: const Alignment(-0.72, -0.88),
+                              radius: 1.18,
+                              colors: [
+                                Colors.white.withValues(alpha: lightCard ? 0.58 : 0.20),
+                                Colors.white.withValues(alpha: 0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-                child: ClipOval(
-                  child: Stack(
-                    fit: StackFit.expand,
+              ),
+              Positioned(
+                left: -10,
+                top: 46,
+                child: Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: look.glow.withValues(alpha: 0.38),
+                        blurRadius: 14,
+                        offset: const Offset(4, 3),
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: UniqueOrb(variant: variant),
+                  ),
+                ),
+              ),
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.1,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      UniqueOrb(variant: variant),
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: look.title,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
+                          letterSpacing: -0.2,
+                          shadows: lightCard
+                              ? null
+                              : const [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
+                        ),
+                      ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            final maxH = (box.maxHeight - 4).clamp(0.0, box.maxHeight);
+                            final artW = wideArt
+                                ? box.maxWidth * 1.22
+                                : maxH.clamp(0.0, box.maxWidth * 0.76);
+                            final artH = wideArt
+                                ? (artW * 0.50).clamp(0.0, maxH)
+                                : artW;
+                            return Align(
+                              alignment: wideArt
+                                  ? const Alignment(1.05, 0)
+                                  : const Alignment(0.92, 0),
+                              child: SizedBox(
+                                width: artW,
+                                height: artH,
+                                child: Image.asset(
+                                  look.art,
+                                  key: ValueKey('note-card-3d-${look.id}'),
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.high,
+                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        subtitle,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: look.subtitle,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          height: 1.28,
+                          shadows: lightCard
+                              ? null
+                              : const [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
+                        ),
+                      ),
+                      const SizedBox(height: 34),
                     ],
                   ),
                 ),
               ),
-            ),
-          ),
-          MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.1,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(54, 12, 10, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: look.title,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      height: 1.15,
-                      letterSpacing: -0.2,
-                      shadows: lightCard
-                          ? null
-                          : const [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
+              Positioned(
+                right: 10,
+                bottom: 10,
+                child: Material(
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  elevation: 1.5,
+                  shadowColor: const Color(0x33000000),
+                  child: InkWell(
+                    key: ValueKey('note-card-enter-${look.id}'),
+                    customBorder: const CircleBorder(),
+                    onTap: onTap,
+                    child: SizedBox(
+                      width: 30,
+                      height: 30,
+                      child: Icon(Icons.arrow_outward_rounded, size: 16, color: look.enterInk),
                     ),
                   ),
-                  const Spacer(),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 34, bottom: 4),
-                    child: Text(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: look.subtitle,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        height: 1.25,
-                        shadows: lightCard
-                            ? null
-                            : const [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            right: 8,
-            bottom: 8,
-            child: Material(
-              color: Colors.white,
-              shape: const CircleBorder(),
-              elevation: 1.5,
-              shadowColor: const Color(0x33000000),
-              child: InkWell(
-                key: ValueKey('note-card-enter-${look.id}'),
-                customBorder: const CircleBorder(),
-                onTap: onTap,
-                child: SizedBox(
-                  width: 30,
-                  height: 30,
-                  child: Icon(Icons.arrow_outward_rounded, size: 16, color: look.enterInk),
                 ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

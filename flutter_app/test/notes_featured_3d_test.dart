@@ -114,7 +114,7 @@ Future<void> _frameNotesAndFeatured(WidgetTester t) async {
   await t.scrollUntilVisible(section, 140, scrollable: find.byType(Scrollable).first);
   await _settle(t);
   final y = t.getTopLeft(section).dy;
-  await t.drag(find.byType(Scrollable).first, Offset(0, -(y - 64)));
+  await t.drag(find.byType(Scrollable).first, Offset(0, -(y - 108)));
   await _settle(t);
 }
 
@@ -174,14 +174,18 @@ void main() {
         expect(find.byKey(ValueKey('note-card-3d-$n')), findsOneWidget, reason: n);
         expect(find.byKey(ValueKey('note-card-enter-$n')), findsOneWidget, reason: n);
       }
-      expect(find.byKey(const ValueKey('featured-3d-feat_copper')), findsOneWidget);
-      expect(find.byKey(const ValueKey('featured-3d-feat_indigo')), findsOneWidget);
       for (final title in _noteTitles) {
         expect(find.text(title), findsOneWidget, reason: title);
       }
-      expect(find.text('Practise'), findsWidgets);
       expect(t.takeException(), isNull);
       await _capture(t, vp.$4);
+      final featured = find.byKey(const ValueKey('featured-3d-feat_copper'));
+      await t.scrollUntilVisible(featured, 80, scrollable: find.byType(Scrollable).first);
+      await _settle(t);
+      expect(featured, findsOneWidget);
+      expect(find.byKey(const ValueKey('featured-3d-feat_indigo')), findsOneWidget);
+      expect(find.text('Practise'), findsWidgets);
+      expect(t.takeException(), isNull);
     });
   }
 
@@ -225,12 +229,21 @@ void main() {
     final log = _PushLog();
     await _pumpPage(t, const UltraHome(), observers: [log]);
     await _frameNotesAndFeatured(t);
+    await t.scrollUntilVisible(
+      find.byKey(const ValueKey('ultra-featured')),
+      80,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _settle(t);
     final cards = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('featured-card-'));
     final words = [for (final e in cards.evaluate()) (e.widget.key! as ValueKey<String>).value.substring('featured-card-'.length)];
     expect(words.length, greaterThanOrEqualTo(2));
     expect(words.toSet().length, words.length, reason: 'no repeated Featured word');
     for (final word in words.take(2)) {
       final card = find.byKey(ValueKey('featured-card-$word'));
+      await t.scrollUntilVisible(card, 80, scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(card);
+      await _settle(t, 4);
       final n0 = log.pushed.length;
       await t.tapAt(t.getTopLeft(card) + const Offset(30, 30));
       await t.pump();
@@ -241,7 +254,11 @@ void main() {
       log.pushed.last.navigator!.pop();
       await _settle(t, 8);
       final n1 = log.pushed.length;
-      await t.tap(find.byKey(ValueKey('featured-practise-$word')));
+      final practise = find.byKey(ValueKey('featured-practise-$word'));
+      await t.scrollUntilVisible(practise, 80, scrollable: find.byType(Scrollable).first);
+      await t.ensureVisible(practise);
+      await _settle(t, 4);
+      await t.tap(practise);
       await t.pump();
       expect(log.pushed.length, n1 + 1);
       final player = _built(t, log.pushed.last);
