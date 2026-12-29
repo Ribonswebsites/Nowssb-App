@@ -434,13 +434,14 @@ class _NavShellState extends State<NavShell> {
       enabled: on,
       child: Offstage(
         offstage: !on,
-        // Keyed by the look so every tab rebuilds as that look's own page
-        // the moment Settings → Themes changes it (no Classic page left
-        // behind under the Ultra Simple nav).
+        // Keyed by the look and the Grove/Classic skin so every tab
+        // rebuilds as that theme's own page the moment Settings → Themes
+        // changes it (no Grove page left behind under Classic, or the reverse).
         child: NavClearance(
             height: clearance,
             child: KeyedSubtree(
-                key: ValueKey('tab-$index-${Settings.instance.homeLook}'),
+                key: ValueKey(
+                    'tab-$index-${Settings.instance.homeLook}-${Settings.instance.topPicksSkin}'),
                 child: child)),
       ),
     );

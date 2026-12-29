@@ -18,6 +18,7 @@ import 'fashion_bg_dim.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/theme_rebuild.dart';
 import 'quotes_remote.dart';
 
 /// The name saved on Profile (`nowssb_name`). Home reads this for "Hello, name!".
@@ -143,6 +144,10 @@ class Settings extends ChangeNotifier {
   bool _fashionHome = false;
   /// Sage Top Picks skin on the Ultra home. Off keeps the plain white home.
   bool _topPicksSkin = false;
+
+  /// Bumped on every Grove ↔ Classic write so a [load] that started earlier
+  /// cannot put a stale disk value back over the choice the user just made.
+  int _skinEpoch = 0;
   int _fashionVideo = 1;
   int _fashionImage = -1;
   int _backgroundTransition = 0;
@@ -240,7 +245,12 @@ class Settings extends ChangeNotifier {
   Future<void> setTopPicksSkin(bool on) async {
     if (_topPicksSkin == on) return;
     _topPicksSkin = on;
+    _skinEpoch++;
     notifyListeners();
+    // Most of the tree reads the theme as a global getter and is `const`,
+    // so notifying listeners is not enough: every mounted element has to
+    // rebuild on this frame or Grove stays on screen after Classic is picked.
+    rebuildThemedApp();
     await _save('nwsb_top_picks_skin', on);
   }
 
@@ -362,11 +372,16 @@ class Settings extends ChangeNotifier {
   }
 
   Future<void> load() async {
+    final skinEpoch = _skinEpoch;
+    final skinBefore = _topPicksSkin;
     await FashionBgDim.instance.load();
     try {
       final p = await SharedPreferences.getInstance();
       _fashionHome = false;
-      _topPicksSkin = p.getBool('nwsb_top_picks_skin') ?? true;
+      // A theme tap that landed while this load was reading disk wins.
+      if (skinEpoch == _skinEpoch) {
+        _topPicksSkin = p.getBool('nwsb_top_picks_skin') ?? true;
+      }
       _fashionVideo = 0;
       _fashionImage = -1;
       _homeBgVideo = 0;
@@ -424,6 +439,7 @@ class Settings extends ChangeNotifier {
       }
       await p.setBool(_kLaunched, true);
       notifyListeners();
+      if (skinBefore != _topPicksSkin) rebuildThemedApp();
     } catch (_) {
       // A platform that refuses storage is not a reason to fail to start.
       // The defaults are the safe ones: still backgrounds, pale home.
