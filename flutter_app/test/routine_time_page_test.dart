@@ -72,6 +72,10 @@ void main() {
     expect(find.text('+1 min'), findsOneWidget);
     expect(find.text('Hour'), findsOneWidget);
     expect(find.text('7'), findsWidgets);
+    expect(find.text('6'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
+    expect(find.text('«'), findsOneWidget);
+    expect(find.text('»'), findsOneWidget);
 
     await _shot(t, 'routine_time_0700');
 
