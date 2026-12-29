@@ -16,7 +16,9 @@ import 'package:video_player/video_player.dart';
 
 import '../../data/app_haptics.dart';
 import '../../data/word_voice.dart';
+import '../../features/stage_practice/akshara_karaoke.dart';
 import '../../features/stage_practice/stage_mic.dart';
+import '../../features/stage_practice/stage_pack.dart';
 import 'sotto_kit.dart';
 
 const kSottoListeningOrbVideoAsset =
@@ -30,6 +32,8 @@ class SottoLivePracticeScreen extends StatefulWidget {
     this.wordTitle,
     this.stageLabel,
     this.deva,
+    this.stage,
+    this.fallbackDeva = '',
     this.onOpenPlayer,
     this.onBack,
     this.bottomInset = 0,
@@ -39,6 +43,8 @@ class SottoLivePracticeScreen extends StatefulWidget {
   final String? wordTitle;
   final String? stageLabel;
   final String? deva;
+  final PackStage? stage;
+  final String fallbackDeva;
   final VoidCallback? onOpenPlayer;
 
   /// Inside the Player's tab suite, Back returns to the Player tab.
@@ -365,6 +371,26 @@ class _SottoLivePracticeScreenState extends State<SottoLivePracticeScreen>
                           ),
                         ),
                         const SizedBox(height: 5),
+                        if (widget.stage != null &&
+                            (widget.stage!.deva.isNotEmpty ||
+                                widget.fallbackDeva.isNotEmpty)) ...[
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: StageDevaLine(
+                              key: const ValueKey('sotto-live-stage-deva'),
+                              stage: widget.stage,
+                              fallback: widget.fallbackDeva,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w400,
+                                height: 1.2,
+                                fontFamilyFallback: kDevaFontFallback,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                         Text(
                           headline,
                           key: const ValueKey('sotto-live-headline'),
@@ -378,7 +404,8 @@ class _SottoLivePracticeScreenState extends State<SottoLivePracticeScreen>
                             letterSpacing: -0.6,
                           ),
                         ),
-                        if (widget.deva != null &&
+                        if (widget.stage == null &&
+                            widget.deva != null &&
                             widget.deva!.trim().isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(

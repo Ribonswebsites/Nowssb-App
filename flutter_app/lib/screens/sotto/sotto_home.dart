@@ -22,6 +22,8 @@ import '../../data/content.dart';
 import '../../data/models.dart';
 import '../../data/practice_progress.dart';
 import '../../data/settings.dart';
+import '../../features/stage_practice/akshara_karaoke.dart';
+import '../../features/stage_practice/stage_pack.dart';
 import '../../media/nwsb_video.dart';
 import '../../media/video_pool.dart' show ClipPriority;
 import '../../shell/nav_shell.dart' show NavClearance, NavScope;
@@ -190,6 +192,16 @@ class _SottoHomeState extends State<SottoHome>
     return lib.isNotEmpty ? lib.first : null;
   }
 
+  PackStage? _liveStage() {
+    final w = _resolvedWord();
+    final pack = w == null ? null : StagePack.forWord(w);
+    if (pack == null) return null;
+    for (final s in pack.stages) {
+      if (s.number == _activeStage) return s;
+    }
+    return null;
+  }
+
   String _bedName() {
     final s = Settings.instance;
     if (!s.stageMusic) return 'Voice only';
@@ -230,6 +242,10 @@ class _SottoHomeState extends State<SottoHome>
     _push(
       SottoLivePracticeScreen(
         wordTitle: wordTitle,
+        stage: _liveStage(),
+        fallbackDeva: _resolvedWord() == null
+            ? ''
+            : (wordDevanagari(_resolvedWord()!) ?? ''),
         onOpenPlayer: () {
           Navigator.of(context).pop();
           _openPlayer();
@@ -1406,7 +1422,29 @@ class _PlayerWordBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deva = word == null ? null : wordDevanagari(word!);
+    final w = word;
+    final pack = w == null ? null : StagePack.forWord(w);
+    PackStage? selected;
+    if (pack != null) {
+      for (final s in pack.stages) {
+        if (s.number == stage) selected = s;
+      }
+    }
+    final deva = w == null
+        ? null
+        : (selected != null && selected.deva.isNotEmpty
+            ? selected.deva
+            : wordDevanagari(w));
+    final devaStyle = TextStyle(
+      color: const Color(0xFFF4F4F6),
+      fontSize: compact ? 20 : 23,
+      fontWeight: FontWeight.w600,
+      height: 1.15,
+      fontFamilyFallback: const [
+        'Noto Sans Devanagari',
+        'NotoSansDevanagari',
+      ],
+    );
     final syllables = _syllables;
     final english = wordName.trim().toUpperCase();
     return Column(
@@ -1437,21 +1475,19 @@ class _PlayerWordBlock extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                if (deva != null && deva.isNotEmpty)
+                if (deva != null && deva.isNotEmpty && selected != null)
+                  StageDevaLine(
+                    key: const ValueKey('player-home-deva'),
+                    stage: selected,
+                    fallback: wordDevanagari(w!) ?? '',
+                    style: devaStyle,
+                  )
+                else if (deva != null && deva.isNotEmpty)
                   Text(
                     deva,
                     key: const ValueKey('player-home-deva'),
                     maxLines: 1,
-                    style: TextStyle(
-                      color: const Color(0xFFF4F4F6),
-                      fontSize: compact ? 20 : 23,
-                      fontWeight: FontWeight.w600,
-                      height: 1.15,
-                      fontFamilyFallback: const [
-                        'Noto Sans Devanagari',
-                        'NotoSansDevanagari',
-                      ],
-                    ),
+                    style: devaStyle,
                   ),
                 if (deva != null && deva.isNotEmpty && syllables.isNotEmpty)
                   const Padding(

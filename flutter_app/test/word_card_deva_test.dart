@@ -63,7 +63,17 @@ void main() {
         clientWordItems());
     final america = ContentStore.instance.library.firstWhere((w) => w.key == 'america');
     await pumpCard(t, america);
-    titleOverDeva(t, 'America', 'ळमेरिका');
+    final head = find.byKey(const ValueKey('practice-headline'));
+    final line = find.byKey(const ValueKey('practice-deva'));
+    expect(line, findsOneWidget);
+    expect(
+      t.widgetList<Text>(find.descendant(of: line, matching: find.byType(Text)))
+          .map((e) => e.data ?? '')
+          .join(),
+      'ळमेरिका',
+    );
+    expect(t.getTopLeft(line).dy, greaterThan(t.getTopLeft(head).dy),
+        reason: 'Devanagari under the English headline');
   });
 
   testWidgets('no Devanagari: title only, the line is empty, no pills', (t) async {

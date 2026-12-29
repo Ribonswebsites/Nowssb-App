@@ -184,7 +184,15 @@ void main() {
           'pack=${StagePack.forWord(words.first) != null}');
       if (find.byKey(const ValueKey('player-home-deva')).evaluate().isNotEmpty) {
         // ignore: avoid_print
-        print('DEVA ${tester.widget<Text>(find.byKey(const ValueKey('player-home-deva'))).data}');
+        final f = find.byKey(const ValueKey('player-home-deva'));
+        final devaWidget = tester.widget(f);
+        print('DEVA ' +
+            (devaWidget is Text
+                ? devaWidget.data ?? ''
+                : tester
+                    .widgetList<Text>(find.descendant(of: f, matching: find.byType(Text)))
+                    .map((t) => t.data ?? '')
+                    .join()));
       }
       await _shot(tester, spec.$2);
     });

@@ -92,3 +92,23 @@ Future<void> loadInter() async {
   }
   if (loaded) await l.load();
 }
+
+/// Bundled Devanagari font, under both family names the app uses.
+Future<void> loadDevanagari() async {
+  for (final family in const ['Noto Sans Devanagari', 'NotoSansDevanagari']) {
+    final l = FontLoader(family);
+    var loaded = false;
+    for (final p in const [
+      'assets/fonts/NotoSansDevanagari-Light.ttf',
+      'assets/fonts/NotoSansDevanagari-Regular.ttf',
+      'assets/fonts/NotoSansDevanagari-SemiBold.ttf',
+    ]) {
+      final f = File(p);
+      if (f.existsSync()) {
+        l.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+        loaded = true;
+      }
+    }
+    if (loaded) await l.load();
+  }
+}

@@ -48,6 +48,7 @@ import '../data/today_ritual.dart';
 import '../data/day_part.dart';
 import '../features/routine/routine_store.dart';
 import 'select_level.dart';
+import '../data/word_devanagari.dart';
 export '../data/word_devanagari.dart' show wordDevanagari;
 import 'player_intro.dart';
 import 'player_pre_entry_screen.dart';
@@ -1414,6 +1415,19 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   /// The reference's first screen: top bar, the dotted field taking the
   /// free height, then title, quote pill and the Listening / orb / Learned
   /// row near the bottom edge (as on slide 2). Short screens just stack.
+  Widget _tabletTitle() => Text(
+        _prettyTitle(_word.word),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Color(0xFFF4F4F5),
+          fontSize: 28,
+          fontWeight: FontWeight.w800,
+          height: 1.1,
+          letterSpacing: -0.6,
+        ),
+      );
+
   Widget _firstScreen(double height, List<Widget> kids) {
     if (height < 560 || kids.length < 3) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: kids);
@@ -1626,18 +1640,27 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
-                                  child: Text(
-                                    _prettyTitle(_word.word),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Color(0xFFF4F4F5),
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.1,
-                                      letterSpacing: -0.6,
-                                    ),
-                                  ),
+                                  child: _packStage == null
+                                      ? _tabletTitle()
+                                      : Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            _tabletTitle(),
+                                            StageDevaLine(
+                                              key: const ValueKey('player-tablet-stage-deva'),
+                                              stage: _packStage,
+                                              fallback: wordDevanagari(_word) ?? '',
+                                              style: const TextStyle(
+                                                color: kSottoInk,
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w400,
+                                                height: 1.2,
+                                                fontFamilyFallback: kDevaFontFallback,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                 ),
                                 GestureDetector(
                                   onTap: _toggleLike,
@@ -1812,6 +1835,21 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: kSottoInk, fontSize: 36, fontWeight: FontWeight.w500, height: 1.06, letterSpacing: -0.8),
                                   ),
+                                  if (_packStage != null &&
+                                      (_packStage!.deva.isNotEmpty ||
+                                          (wordDevanagari(_word) ?? '').isNotEmpty))
+                                    StageDevaLine(
+                                      key: const ValueKey('player-stage-deva'),
+                                      stage: _packStage,
+                                      fallback: wordDevanagari(_word) ?? '',
+                                      style: const TextStyle(
+                                        color: kSottoInk,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w400,
+                                        height: 1.2,
+                                        fontFamilyFallback: kDevaFontFallback,
+                                      ),
+                                    ),
                                   Text(
                                     'Normal Voice',
                                     key: const ValueKey('player-title-sub'),
@@ -1989,6 +2027,8 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
                         onMinimize: () => unawaited(_minimizeToPill()),
                       ),
                     2 => SottoLivePracticeScreen(
+                          stage: _packStage,
+                          fallbackDeva: wordDevanagari(_word) ?? '',
                         wordTitle: _prettyTitle(_word.word),
                         bottomInset: 0,
                         onBack: () => _selectSuiteTab(1),

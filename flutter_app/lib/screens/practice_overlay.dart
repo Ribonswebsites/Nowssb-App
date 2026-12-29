@@ -918,6 +918,35 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     );
   }
 
+  /// The stage's client spelling under the headline, lit in step with the audio.
+  List<Widget> _stageDeva({bool evaluating = false, bool compact = false}) {
+    final pack = widget.pack ?? StagePack.forWord(widget.word);
+    final stage = widget.stage ??
+        (pack != null && pack.stages.isNotEmpty ? pack.stages.first : null);
+    if (stage == null) return const [];
+    final fallback = (pack != null && pack.deva.isNotEmpty)
+        ? pack.deva
+        : (wordDevanagari(widget.word) ?? '');
+    if (stage.deva.isEmpty && fallback.isEmpty) return const [];
+    return [
+      const SizedBox(height: 4),
+      StageDevaLine(
+        key: ValueKey(evaluating ? 'practice-evaluating-deva' : 'practice-deva'),
+        stage: stage,
+        fallback: fallback,
+        voiceClock: _staged ? _sayClock : null,
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: compact ? 18 : 20,
+          fontWeight: evaluating ? FontWeight.w300 : FontWeight.w400,
+          height: 1.2,
+          letterSpacing: 0,
+          fontFamilyFallback: kDevaFontFallback,
+        ),
+      ),
+    ];
+  }
+
   /// The buttons for the phase, and only those: Cancel while counting down
   /// (and while the mic opens), Stop while listening, nothing while
   /// scoring, Try again and Done on the score.
@@ -1333,6 +1362,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                       ),
                     ),
                   ),
+                  for (final line in _stageDeva(evaluating: true))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Center(child: line),
+                    ),
                   const Spacer(),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -1609,6 +1643,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                 letterSpacing: -0.6,
                               ),
                             ),
+                            ..._stageDeva(compact: compact),
                           ],
                         ),
                       ),
