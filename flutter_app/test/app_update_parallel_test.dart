@@ -3,10 +3,12 @@
 // the remainder on several connections when a prefix is already saved, and
 // falls back to one stream when the server ignores Range.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/app_update.dart';
 
@@ -133,17 +135,103 @@ void main() {
     expect(await segments(part), isEmpty);
   });
 
+  test('a drop near the end keeps lane bytes and the next attempt finishes', () async {
+    var cuts = 0;
+    await server.close(force: true);
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) async {
+      final range = request.headers.value(HttpHeaders.rangeHeader);
+      final res = request.response;
+      final m = RegExp(r'bytes=(\d+)-(\d*)').firstMatch(range ?? '');
+      if (m == null) {
+        res.contentLength = payload.length;
+        res.add(payload);
+        await res.close();
+        return;
+      }
+      final start = int.parse(m.group(1)!);
+      final end = m.group(2)!.isEmpty ? payload.length - 1 : int.parse(m.group(2)!);
+      res.statusCode = HttpStatus.partialContent;
+      res.headers.set(HttpHeaders.contentRangeHeader, 'bytes $start-$end/${payload.length}');
+      final slice = payload.sublist(start, end + 1);
+      if (slice.length > 40 * 1024) {
+        cuts++;
+        res.contentLength = slice.length;
+        final socket = await res.detachSocket();
+        socket.add(slice.sublist(0, slice.length - 16 * 1024));
+        await socket.flush();
+        socket.destroy();
+        return;
+      }
+      res.add(slice);
+      await res.close();
+    });
+
+    final part = File('${dir.path}/tail.apk.part');
+    await expectLater(fetch(part, <int>[]).run(), throwsA(anything));
+    expect(await part.exists() ? await part.length() : 0, 0);
+    final saved = await NwsbApkFetch.bytesSaved(part);
+    expect(saved, greaterThan(payload.length * 3 ~/ 4));
+    expect(cuts, greaterThan(0));
+    await fetch(part, <int>[]).run();
+    expect(await part.readAsBytes(), payload);
+    expect(await NwsbApkFetch.bytesSaved(part), payload.length);
+  });
+
+  test('a lane that stalls after the last byte still joins in the same attempt', () async {
+    await server.close(force: true);
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) async {
+      final range = request.headers.value(HttpHeaders.rangeHeader);
+      final res = request.response;
+      final m = RegExp(r'bytes=(\d+)-(\d*)').firstMatch(range ?? '');
+      final start = m == null ? 0 : int.parse(m.group(1)!);
+      final end = m == null || m.group(2)!.isEmpty ? payload.length - 1 : int.parse(m.group(2)!);
+      if (m != null) {
+        res.statusCode = HttpStatus.partialContent;
+        res.headers.set(HttpHeaders.contentRangeHeader, 'bytes $start-$end/${payload.length}');
+      }
+      res.contentLength = end - start + 1;
+      res.add(payload.sublist(start, end + 1));
+      await res.flush();
+      await Future<void>.delayed(const Duration(seconds: 3));
+      try {
+        await res.close();
+      } catch (_) {}
+    });
+
+    final part = File('${dir.path}/hang.apk.part');
+    final seen = <int>[];
+    await fetch(part, seen).run();
+    expect(await part.readAsBytes(), payload);
+    expect(seen.last, payload.length);
+  });
+
   test('the real published APK downloads on four connections with the manifest hash', () async {
+    final client = HttpClient();
+    late Map<String, dynamic> manifest;
+    try {
+      final request = await client.getUrl(Uri.parse(
+        'https://github.com/Ribonswebsites/Nowssb-App/releases/download/nowssb-flutter-android/NowssB-Flutter-update.json',
+      ));
+      final response = await request.close();
+      manifest = jsonDecode(await utf8.decodeStream(response)) as Map<String, dynamic>;
+    } finally {
+      client.close(force: true);
+    }
+    final size = manifest['apkSize'] as int;
+    final sha = '${manifest['apkSha256']}'.toLowerCase();
     final part = File('${dir.path}/real.apk.part');
     final sw = Stopwatch()..start();
     await NwsbApkFetch(
-      url: Uri.parse('https://nowssb.com/download/flutter.apk'),
+      url: Uri.parse('${manifest['apkUrl']}'),
       part: part,
-      expectedSize: 130464459,
+      expectedSize: size,
       lanes: 4,
     ).run();
     // ignore: avoid_print
     print('real 4-lane download ${sw.elapsedMilliseconds} ms, ${await part.length()} bytes');
-    expect(await part.length(), 130464459);
+    expect(await part.length(), size);
+    expect((await sha256.bind(part.openRead()).first).toString(), sha);
   }, timeout: const Timeout(Duration(minutes: 4)));
 }
