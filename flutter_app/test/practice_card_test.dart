@@ -249,7 +249,7 @@ void main() {
 
     // Once the light has passed the whole word the take ends by itself and
     // is scored — no Stop needed.
-    for (var i = 0; i < 200 && find.byKey(const ValueKey('stage-result')).evaluate().isEmpty; i++) {
+    for (var i = 0; i < 360 && find.byKey(const ValueKey('stage-result')).evaluate().isEmpty; i++) {
       await _tick(t);
     }
     expect(find.byKey(const ValueKey('stage-result')), findsOneWidget);
@@ -306,7 +306,7 @@ void main() {
 
   testWidgets('no cut-off at 360 px and 1.3x across the take', (t) async {
     await pumpSheet(t, scale: 1.3);
-    for (var i = 0; i < 120; i++) {
+    for (var i = 0; i < 240; i++) {
       await _tick(t);
     }
     expect(t.takeException(), isNull);

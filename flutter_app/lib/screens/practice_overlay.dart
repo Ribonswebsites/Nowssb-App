@@ -184,10 +184,13 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   AudioRecorder get _recorder => _recorderInst ??= AudioRecorder();
   late final AnimationController _entry;
   late final AnimationController _spin;
+  late final AnimationController _evalProgress;
   late final CurvedAnimation _open;
   late final CurvedAnimation _punch;
 
   Timer? _clock;
+  Timer? _evalHold;
+  Completer<void>? _evalHoldDone;
   String? _takePath;
   bool _holding = false;
   // Client reference takes (WAV bytes). null = still loading.
@@ -239,7 +242,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   /// the scrolling sheet.
   /// When scoring started, so the evaluating screen has a minimum time.
   DateTime? _evalStarted;
-  static const _evalMin = Duration(milliseconds: 1800);
+  static const _evalMin = Duration(seconds: 5);
 
   bool get _evaluating => _staged
       ? _phase == PracticeSheetPhase.scoring
@@ -261,6 +264,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       vsync: this,
       duration: const Duration(milliseconds: 180),
     );
+    _evalProgress = AnimationController(vsync: this, duration: _evalMin);
     _open = CurvedAnimation(parent: _entry, curve: Curves.easeOutCubic);
     _punch = CurvedAnimation(parent: _spin, curve: Curves.easeOutCubic);
     _entry.addStatusListener((status) {
@@ -321,6 +325,9 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     _gen++;
     _clock?.cancel();
     _countTimer?.cancel();
+    _evalHold?.cancel();
+    final hold = _evalHoldDone;
+    if (hold != null && !hold.isCompleted) hold.complete();
     unawaited(_finishCapture().whenComplete(() => _recorderInst?.dispose()));
     if (_mic != null) {
       // The shared mic's cancel runs after any start still in flight.
@@ -331,6 +338,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     _punch.dispose();
     _entry.dispose();
     _spin.dispose();
+    _evalProgress.dispose();
     _sayClock.dispose();
     _drop.dispose();
     PendingCoins.instance.releasePopup(this);
@@ -590,6 +598,9 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       _holding = false;
       _status = _PracticeStatus.processing;
       _evalStarted = DateTime.now();
+      _evalProgress
+        ..reset()
+        ..forward();
       _setPhase(PracticeSheetPhase.scoring);
     });
     final unheard = AttemptResult(
@@ -620,9 +631,8 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     } catch (_) {
       take = StageTake(unheard, const [], const []);
     }
-    // The evaluating screen stays up at least 1.8 s so it never just flashes.
-    final evalLeft = _evalMin - DateTime.now().difference(_evalStarted ?? DateTime.now());
-    if (evalLeft > Duration.zero) await Future<void>.delayed(evalLeft);
+    // The evaluating screen stays up for 5 s, matching the pendant film.
+    await _holdEvaluating();
     if (!mounted || gen != _gen) {
       _ending = false;
       return;
@@ -769,6 +779,9 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     setState(() {
       _holding = false;
       _evalStarted = DateTime.now();
+      _evalProgress
+        ..reset()
+        ..forward();
       _status = _PracticeStatus.processing;
     });
     PronunciationResult result;
@@ -788,8 +801,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
             .then((_) {}, onError: (_) {}));
       }
     }
-    final evalLeft = _evalMin - DateTime.now().difference(_evalStarted ?? DateTime.now());
-    if (evalLeft > Duration.zero) await Future<void>.delayed(evalLeft);
+    await _holdEvaluating();
     if (!mounted) return;
     setState(() {
       _result = result;
@@ -797,6 +809,22 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
           ? _PracticeStatus.complete
           : _PracticeStatus.results;
     });
+  }
+
+  /// Keep the evaluating film on screen for the rest of the 5 s hold.
+  /// The timer is cancelled if the sheet closes, so a pending wait cannot
+  /// outlive the widget on either iOS or Android.
+  Future<void> _holdEvaluating() async {
+    final started = _evalStarted ?? DateTime.now();
+    final evalLeft = _evalMin - DateTime.now().difference(started);
+    if (evalLeft <= Duration.zero) return;
+    final done = Completer<void>();
+    _evalHoldDone = done;
+    _evalHold?.cancel();
+    _evalHold = Timer(evalLeft, () {
+      if (!done.isCompleted) done.complete();
+    });
+    await done.future;
   }
 
   Future<void> _finishCapture() async {
@@ -1253,9 +1281,9 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   }
 
   /// Evaluating screen, shown right after the take while it is compared with
-  /// the word's recording. Built from Instagram Df-CjzkDJOr slides 5–7: deep
-  /// navy dotted backdrop, the pendant with its rainbow-rimmed glass lens and
-  /// glowing pink capsule (generated video), thin headline typography.
+  /// the word's recording. Layout from Instagram Df-CjzkDJOr slides 5–7: deep
+  /// navy dotted field, hanging glass pendant with rainbow lens and pink
+  /// capsule (generated 5 s film), large thin percentage on the left.
   Widget _evaluatingScreen(BuildContext context) {
     final raw = widget.word.word.trim();
     final name = raw
@@ -1273,121 +1301,135 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // The generated pendant video carries the dotted navy backdrop.
           const _EvalPendantFilm(),
           SafeArea(
             child: LayoutBuilder(builder: (context, box) {
               final h = box.maxHeight;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              return Stack(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                    child: SizedBox(
-                      height: 46,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Semantics(
-                              button: true,
-                              label: 'Back',
-                              child: GestureDetector(
-                                key: const ValueKey('practice-close'),
-                                behavior: HitTestBehavior.opaque,
-                                onTap: widget.onClose,
-                                child: const LiquidGlassSurface(
-                                  radius: 999,
-                                  blur: 24,
-                                  tint: Color(0x6614151A),
-                                  topLeftRim: Color(0x66FFFFFF),
-                                  bottomRightRim: Color(0x3388B8FF),
-                                  child: SizedBox(
-                                    width: 44,
-                                    height: 44,
-                                    child: Icon(Icons.arrow_back_rounded, color: kSottoWhite, size: 19),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                        child: SizedBox(
+                          height: 46,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Semantics(
+                                  button: true,
+                                  label: 'Back',
+                                  child: GestureDetector(
+                                    key: const ValueKey('practice-close'),
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: widget.onClose,
+                                    child: const LiquidGlassSurface(
+                                      radius: 999,
+                                      blur: 24,
+                                      tint: Color(0x6614151A),
+                                      topLeftRim: Color(0x66FFFFFF),
+                                      bottomRightRim: Color(0x3388B8FF),
+                                      child: SizedBox(
+                                        width: 44,
+                                        height: 44,
+                                        child: Icon(Icons.arrow_back_rounded, color: kSottoWhite, size: 19),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 60),
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontFamily: 'Outfit',
+                                    color: Color(0xCCF6F6F8),
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w300,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 60),
-                            child: Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      SizedBox(height: h * 0.018),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Text(
+                          'Evaluating $shownName...',
+                          key: const ValueKey('practice-evaluating-headline'),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Outfit',
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w300,
+                            letterSpacing: -0.8,
+                            height: 1.05,
+                          ),
+                        ),
+                      ),
+                      for (final line in _stageDeva(evaluating: true))
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Center(child: line),
+                        ),
+                    ],
+                  ),
+                  // Slide 7: large thin percentage sitting left of the pendant.
+                  Positioned(
+                    left: 22,
+                    top: h * 0.46,
+                    child: AnimatedBuilder(
+                      animation: _evalProgress,
+                      builder: (context, _) {
+                        final pct = (_evalProgress.value * 100).round().clamp(0, 100);
+                        return Row(
+                          key: const ValueKey('practice-evaluating-progress'),
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              '$pct',
                               style: const TextStyle(
-                                color: kSottoWhite,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                                letterSpacing: -0.2,
+                                fontFamily: 'Outfit',
+                                color: Colors.white,
+                                fontSize: 78,
+                                fontWeight: FontWeight.w300,
+                                height: 0.9,
+                                letterSpacing: -2.4,
+                                shadows: [
+                                  Shadow(color: Color(0x66FFFFFF), blurRadius: 18),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10, left: 2),
+                              child: Text(
+                                '%',
+                                style: const TextStyle(
+                                  fontFamily: 'Outfit',
+                                  color: Color(0xE6FFFFFF),
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w300,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
-                  SizedBox(height: h * 0.03),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 28),
-                    child: Text(
-                      'Comparing with the recording',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Color(0x99C9D3EA),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      'Evaluating $shownName...',
-                      key: const ValueKey('practice-evaluating-headline'),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 32,
-                        fontWeight: FontWeight.w300,
-                        letterSpacing: -0.6,
-                        height: 1.1,
-                      ),
-                    ),
-                  ),
-                  for (final line in _stageDeva(evaluating: true))
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Center(child: line),
-                    ),
-                  const Spacer(),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    child: Text(
-                      'Checking what you said against $shownName',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Color(0xCCFFFFFF),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Sounds and rhythm, one moment',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0x80C9D3EA), fontSize: 12.5),
-                  ),
-                  SizedBox(height: h * 0.06),
                 ],
               );
             }),
@@ -2415,6 +2457,7 @@ class _ActionRow extends StatelessWidget {
 
 
 /// Generated pendant video for the evaluating screen (Df-CjzkDJOr slides 5–7).
+/// Original film: navy LED-dot field, lanyard, rainbow glass lens, pink capsule.
 class _EvalPendantFilm extends StatelessWidget {
   const _EvalPendantFilm();
 
