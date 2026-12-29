@@ -8,8 +8,12 @@
 /// rest have no way to be done yet, so they are left out).
 library;
 
+import 'dart:ui' as ui;
+
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
+import 'coins_style.dart';
+import '../../screens/nwsb_sign_in_sheet.dart';
 import '../../theme/grove.dart';
 import '../../shell/tablet.dart' show isTablet, TabletTiles;
 
@@ -33,8 +37,9 @@ import '../social/echo_wall_screen.dart';
 import '../earn/earn_start.dart' show EarnIntro;
 
 const _coinAsset = 'assets/store/nowssb-store-mark.png';
-const _dim = Color(0xB3FFFFFF);
-const _faint = Color(0x8CFFFFFF);
+Color get _dim => coinsSubtext;
+Color get _faint => coinsSubtext;
+Color get _fg => coinsText;
 const _ink = Color(0xFF0B0B10);
 
 class CoinsScreen extends StatefulWidget {
@@ -58,29 +63,172 @@ class _CoinsScreenState extends State<CoinsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return EconomyPage(
-      title: 'Coins',
-      showBalance: false,
+    return CoinsPage(
       header: const CoinsHeader(),
       child: ListenableBuilder(
         listenable: Listenable.merge([EconomyMirror.instance, FxBook.instance, PendingCoins.instance]),
         builder: (context, _) {
           final m = EconomyMirror.instance;
           if (m.uid == null) {
-            return Center(
-              child: EconomyMessage(title: 'Sign in to see your coins', body: 'Coins are kept on your account, so they follow you to any phone.', onLight: groveOn),
-            );
+            return _CoinsSignedOut(onSignIn: _signIn);
           }
-          final s = m.summary;
-          if (s['today'] is! Map) return const EconomySkeleton();
+          final summary = m.summary;
+          if (summary['today'] is! Map) return const _CoinsLoading();
           return RefreshIndicator(
             onRefresh: m.refresh,
-            child: CoinsBody(summary: s),
+            color: groveOn ? kGroveDeep : const Color(0xFF073544),
+            backgroundColor: Colors.white,
+            child: CoinsBody(summary: summary),
           );
         },
       ),
     );
   }
+
+  bool _signingIn = false;
+
+  Future<void> _signIn() async {
+    if (_signingIn) return;
+    _signingIn = true;
+    try {
+      final ok = await NwsbSignInPage.open(context);
+      if (ok && mounted) {
+        await EconomyMirror.instance.refresh();
+        setState(() {});
+      }
+    } finally {
+      _signingIn = false;
+    }
+  }
+}
+
+class _CoinsSignedOut extends StatelessWidget {
+  const _CoinsSignedOut({required this.onSignIn});
+  final VoidCallback onSignIn;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final compact = box.maxHeight < 650;
+        final scene = compact ? 170.0 : (box.maxHeight * 0.34).clamp(210.0, 280.0);
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, compact ? 8 : 16, 20, 24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: (box.maxHeight - (compact ? 32 : 40)).clamp(0.0, double.infinity)),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    CoinsHeroScene(height: scene),
+                    SizedBox(height: compact ? 16 : 24),
+                    CoinsGlass(
+                      margin: EdgeInsets.zero,
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                      photo: groveOn ? CoinsPhotos.emerald : CoinsPhotos.ocean,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text('Sign in to see your coins', textAlign: TextAlign.center,
+                              style: TextStyle(color: _fg, fontSize: 25, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.4)),
+                          const SizedBox(height: 10),
+                          Text('Coins are kept on your account, so they follow you to any phone.', textAlign: TextAlign.center,
+                              style: TextStyle(color: _dim, fontSize: 15, height: 1.45)),
+                          const SizedBox(height: 22),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              key: const Key('coins-sign-in'),
+                              onPressed: onSignIn,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: groveOn ? kGroveInk : _ink,
+                                minimumSize: const Size.fromHeight(52),
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                                shape: StadiumBorder(side: groveOn ? const BorderSide(color: Color(0x665F8D6A)) : BorderSide.none),
+                                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w800),
+                              ),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                NowssbIcon('login', size: 20, color: groveOn ? kGroveInk : _ink),
+                                const SizedBox(width: 10),
+                                Flexible(child: Text('Sign in', style: TextStyle(color: groveOn ? kGroveInk : _ink, fontSize: 16, fontWeight: FontWeight.w800))),
+                              ]),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (final (i, item) in [
+                        ('Earn', groveOn ? CoinsPhotos.leaves : CoinsPhotos.breath),
+                        ('Collect', groveOn ? CoinsPhotos.forest : CoinsPhotos.sunrise),
+                        ('Spend', groveOn ? CoinsPhotos.sunlit : CoinsPhotos.blue),
+                      ].indexed) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        Expanded(
+                          child: Container(
+                            height: 92 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0.0, 40.0),
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20)),
+                            foregroundDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: const Color(0xCCFFFFFF)),
+                            ),
+                            child: Stack(fit: StackFit.expand, children: [
+                              Image.asset(item.$2, fit: BoxFit.cover, cacheWidth: 350),
+                              const DecoratedBox(decoration: BoxDecoration(
+                                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                                  colors: [Color(0x00000000), Color(0xCC031B26)], stops: [0.2, 1]),
+                              )),
+                              Align(
+                                alignment: Alignment.bottomLeft,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(10),
+                                  child: Text(item.$1, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+                                ),
+                              ),
+                            ]),
+                          ),
+                        ),
+                      ],
+                    ]),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      });
+}
+
+class _CoinsLoading extends StatelessWidget {
+  const _CoinsLoading();
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        padding: const EdgeInsets.only(top: 8, bottom: 24),
+        children: [
+          CoinsGlass(
+            photo: groveOn ? CoinsPhotos.emerald : CoinsPhotos.orange,
+            padding: const EdgeInsets.all(24),
+            child: Column(children: [
+              const CoinsOrb(size: 132),
+              const SizedBox(height: 22),
+              Text('Loading your coins', textAlign: TextAlign.center,
+                  style: TextStyle(color: _fg, fontSize: 22, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              Text('Your balance and recent activity will appear here.', textAlign: TextAlign.center,
+                  style: TextStyle(color: _dim, fontSize: 14, height: 1.4)),
+              const SizedBox(height: 22),
+              KitActionPill('Refresh', key: const Key('coins-refresh'), icon: Icons.refresh_rounded,
+                  onTap: () => EconomyMirror.instance.refresh()),
+            ]),
+          ),
+        ],
+      );
 }
 
 /// Back, title and the "?" that opens the simple how-to.
@@ -116,15 +264,20 @@ class _RoundGlass extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: groveOn ? kGroveSage : const Color(0x1FFFFFFF),
-              shape: BoxShape.circle,
-              border: Border.all(color: groveOn ? const Color(0x66EBE5B9) : const Color(0x33FFFFFF)),
+          child: ClipOval(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: groveOn ? kGroveDeep : const Color(0x66031F30),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xD9FFFFFF)),
+                ),
+                child: IconlyIcon(icon, size: 18, color: groveOn ? kGroveCream : Colors.white),
+              ),
             ),
-            child: IconlyIcon(icon, size: 18, color: groveOn ? kGroveCream : Colors.white),
           ),
         ),
       );
@@ -162,18 +315,27 @@ class _HowToSheet extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
                 const SizedBox(height: 2),
-                Text(body, style: const TextStyle(color: _dim, fontSize: 13, height: 1.35)),
+                Text(body, style: const TextStyle(color: Color(0xFFF0F6FA), fontSize: 13, height: 1.35)),
               ]),
             ),
           ]),
         );
-    return Container(
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Container(
       key: const Key('coins-howto-sheet'),
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
-      decoration: const BoxDecoration(
-        color: Color(0xF2101014),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        border: Border(top: BorderSide(color: Color(0x33FFFFFF))),
+      decoration: BoxDecoration(
+        color: groveOn ? const Color(0xFF234C35) : const Color(0xFF073544),
+        image: DecorationImage(
+          image: ResizeImage(AssetImage(groveOn ? CoinsPhotos.emerald : CoinsPhotos.ocean), width: 800),
+          fit: BoxFit.cover,
+          colorFilter: ColorFilter.mode(groveOn ? const Color(0xDD234C35) : const Color(0xDD073544), BlendMode.srcOver),
+        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+        border: const Border(top: BorderSide(color: Color(0xD9FFFFFF))),
       ),
       padding: EdgeInsets.fromLTRB(20, 10, 20, 16 + bottom),
       // When the steps are taller than the sheet (large text, small phone)
@@ -195,7 +357,7 @@ class _HowToSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Row(children: [
-            ClipOval(child: Image.asset(_coinAsset, width: 44, height: 44, fit: BoxFit.cover, cacheWidth: 132)),
+            ClipOval(child: Image.asset(groveOn ? CoinsPhotos.sunlit : CoinsPhotos.orange, width: 44, height: 44, fit: BoxFit.cover, cacheWidth: 132)),
             const SizedBox(width: 12),
             const Expanded(child: Text('How coins work', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800))),
           ]),
@@ -207,6 +369,8 @@ class _HowToSheet extends StatelessWidget {
           const SizedBox(height: 14),
           KitActionPill('Got it', key: const Key('coins-howto-close'), onTap: () => Navigator.of(context).maybePop()),
         ]),
+        ),
+      ),
         ),
       ),
     );
@@ -252,24 +416,37 @@ void _openProfile(BuildContext c) {
 }
 
 final Map<String, _EarnSpec> _earnSpecs = {
-  'open': _EarnSpec('Daily check-in', 'Open NowssB once a day. Your coins are offered as soon as you open the app.', 'assets/store/nowssb-store-mark.png', 'Collect',
+  'open': _EarnSpec('Daily check-in', 'Open NowssB once a day. Your coins are offered as soon as you open the app.', CoinsPhotos.sunrise, 'Collect',
       (c) => reportEarn('open')),
-  'ring_listen': _EarnSpec('Listen to a word', 'Play any word in Practice and let it finish to the end.', 'assets/store/nowssb-store-mark.png', 'Do it',
+  'ring_listen': _EarnSpec('Listen to a word', 'Play any word in Practice and let it finish to the end.', CoinsPhotos.ocean, 'Do it',
       (c) => NwsbLinks.tab(c, 1)),
-  'ring_say': _EarnSpec('Say a word aloud', 'In the player tap Practice, then say the word after the 3-2-1.', 'assets/store/nowssb-store-mark.png', 'Do it',
+  'ring_say': const _EarnSpec('Say a word aloud', 'In the player tap Practice, then say the word after the 3-2-1.', CoinsPhotos.breath, 'Do it',
       _openTodaysWord),
-  'word_of_day': _EarnSpec('Word of the day', 'Play today\u2019s word to the end.', 'assets/store/nowssb-store-mark.png', 'Do it', _openTodaysWord),
-  'pronounce80': _EarnSpec('Score 80 or more', 'Say a word in Practice and get a score of 80+. Counts up to 5 times a day.', 'assets/store/nowssb-store-mark.png', 'Do it',
+  'word_of_day': const _EarnSpec('Word of the day', 'Play today\u2019s word to the end.', CoinsPhotos.dusk, 'Do it', _openTodaysWord),
+  'pronounce80': const _EarnSpec('Score 80 or more', 'Say a word in Practice and get a score of 80+. Counts up to 5 times a day.', CoinsPhotos.orange, 'Do it',
       _openTodaysWord),
-  'quote': _EarnSpec('Today\u2019s quote', 'Open today\u2019s quote and tap Like or Save.', 'assets/store/nowssb-store-mark.png', 'Do it',
+  'quote': _EarnSpec('Today\u2019s quote', 'Open today\u2019s quote and tap Like or Save.', CoinsPhotos.pink, 'Do it',
       (c) => NwsbLinks.push(c, const QuotesWeekScreen())),
-  'first_share': _EarnSpec('Share a word', 'Open a word in the Store and share it with a friend.', 'assets/store/nowssb-store-mark.png', 'Do it',
+  'first_share': _EarnSpec('Share a word', 'Open a word in the Store and share it with a friend.', CoinsPhotos.blue, 'Do it',
       (c) => NwsbLinks.tab(c, 3)),
-  'profile_complete': _EarnSpec('Complete your profile', 'Add your name and a photo.', 'assets/store/nowssb-store-mark.png', 'Do it', _openProfile),
-  'reminders_on': _EarnSpec('Turn on reminders', 'Let NowssB remind you to practise. Tap Do it: if reminders are already on, collect straight away.', 'assets/store/nowssb-store-mark.png', 'Do it',
+  'profile_complete': const _EarnSpec('Complete your profile', 'Add your name and a photo.', CoinsPhotos.sunlit, 'Do it', _openProfile),
+  'reminders_on': const _EarnSpec('Turn on reminders', 'Let NowssB remind you to practise. Tap Do it: if reminders are already on, collect straight away.', CoinsPhotos.mist, 'Do it',
       _remindersOn),
-  'echo_first_post': _EarnSpec('First Echo Wall post', 'Write your first post on the Echo Wall.', 'assets/store/nowssb-store-mark.png', 'Do it',
+  'echo_first_post': _EarnSpec('First Echo Wall post', 'Write your first post on the Echo Wall.', CoinsPhotos.forest, 'Do it',
       (c) => NwsbLinks.push(c, const EchoWallScreen())),
+};
+
+const _groveEarnPhotos = <String, String>{
+  'open': CoinsPhotos.sunlit,
+  'ring_listen': CoinsPhotos.forest,
+  'ring_say': CoinsPhotos.breath,
+  'word_of_day': CoinsPhotos.leaves,
+  'pronounce80': CoinsPhotos.emerald,
+  'quote': CoinsPhotos.pink,
+  'first_share': CoinsPhotos.ocean,
+  'profile_complete': CoinsPhotos.sunlit,
+  'reminders_on': CoinsPhotos.mist,
+  'echo_first_post': CoinsPhotos.emerald,
 };
 
 /// The page content for one server summary (split out so tests can render it).
@@ -387,13 +564,14 @@ class _CoinsBodyState extends State<CoinsBody> {
         _howItWorks(waiting.isNotEmpty),
         _spend(),
         LuckyDrawGate(
-          child: KitPane(
+          child: CoinsPane(
             eyebrow: 'Free to enter',
             title: 'Daily lucky draw',
-            mark: NwsbMarks.gift,
+            icon: 'gift',
+            photo: groveOn ? CoinsPhotos.sunlit : CoinsPhotos.pink,
             child: Column(children: [
               _PictureCard(
-                image: 'assets/store/nowssb-store-mark.png',
+                image: groveOn ? CoinsPhotos.sunlit : CoinsPhotos.pink,
                 title: 'Enter today\u2019s draw',
                 body: 'Free to enter. Winners are picked at random.',
                 button: 'Enter',
@@ -411,24 +589,26 @@ class _CoinsBodyState extends State<CoinsBody> {
         ),
         KeyedSubtree(
           key: _earnKey,
-          child: KitPane(
+          child: CoinsPane(
             key: const ValueKey('coins-earn'),
             eyebrow: 'Earn coins today',
             title: 'Things to do',
-            mark: NwsbMarks.features,
+            icon: 'headphones',
+            photo: groveOn ? CoinsPhotos.leaves : CoinsPhotos.blue,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final a in daily) _earnCard(a),
-              if (daily.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('No coin activities are switched on today.', style: TextStyle(color: _dim))),
+              if (daily.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text('No coin activities are switched on today.', style: TextStyle(color: _dim))),
             ]),
           ),
         ),
         if (_ladder.isNotEmpty) _timeCard(),
         if (once.isNotEmpty)
-          KitPane(
+          CoinsPane(
             key: const ValueKey('coins-once'),
             eyebrow: 'Once only',
             title: 'Bonus coins',
-            mark: NwsbMarks.rewards,
+            icon: 'trophy',
+            photo: groveOn ? CoinsPhotos.sunlit : CoinsPhotos.red,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final a in once) _earnCard(a)]),
           ),
         KeyedSubtree(key: _historyKey, child: _history()),
@@ -444,52 +624,65 @@ class _CoinsBodyState extends State<CoinsBody> {
     final left = (cap - earned).clamp(0, cap);
     final fx = FxBook.instance;
     final pr = _perRupee;
-    return GlassWrap(
+    return CoinsGlass(
       key: const ValueKey('coins-hero'),
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+      photo: groveOn ? CoinsPhotos.emerald : CoinsPhotos.blue,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: Container(
-              width: 92,
-              height: 92,
-              color: const Color(0xFF0A0A0D),
-              padding: const EdgeInsets.all(8),
-              child: Image.asset(_coinAsset, fit: BoxFit.contain, cacheWidth: 240),
+        LayoutBuilder(builder: (context, box) {
+          final details = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('IN YOUR WALLET', style: kKitEyebrow.copyWith(color: _dim)),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text('$_coins', style: TextStyle(color: _fg, fontSize: 42, fontWeight: FontWeight.w800, height: 1.05)),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('IN YOUR WALLET', style: kKitEyebrow),
-              const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text('$_coins', style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w800, height: 1.05)),
-              ),
-              Text('coins', style: const TextStyle(color: _dim, fontSize: 13)),
-              if (pr != null) ...[
-                const SizedBox(height: 6),
-                Text('Worth up to ${fx.formatPrice((_coins / pr).floor(), whole: true)} off in the Store',
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              ],
-            ]),
-          ),
-        ]),
+            Text('coins', style: TextStyle(color: _dim, fontSize: 13)),
+            if (pr != null) ...[
+              const SizedBox(height: 6),
+              Text('Worth up to ${fx.formatPrice((_coins / pr).floor(), whole: true)} off in the Store',
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: _fg, fontSize: 13, fontWeight: FontWeight.w600)),
+            ],
+          ]);
+          final size = box.maxWidth < 290 ? 108.0 : 136.0;
+          return Row(children: [
+            Expanded(child: details),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: size + 12,
+              height: size + 16,
+              child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Transform.rotate(
+                    angle: 0.14,
+                    child: CoinsPhoto(image: groveOn ? CoinsPhotos.sunlit : CoinsPhotos.pink,
+                        width: size * 0.56, height: size * 0.74, radius: 16),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  bottom: 0,
+                  child: CoinsOrb(size: size),
+                ),
+              ]),
+            ),
+          ]);
+        }),
         if (pr != null) ...[
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x22FFFFFF))),
+            decoration: BoxDecoration(color: coinsFill, borderRadius: BorderRadius.circular(12), border: Border.all(color: coinsLine)),
             child: Row(children: [
-              const IconlyIcon(Icons.swap_horiz_rounded, size: 16, color: Colors.white),
+              IconlyIcon(Icons.swap_horiz_rounded, size: 16, color: _fg),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('${pr.round()} coins = ${fx.formatPrice(1, whole: true)} off \u00b7 used at Store checkout',
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _dim, fontSize: 12.5)),
+                    maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: _dim, fontSize: 12.5)),
               ),
             ]),
           ),
@@ -497,7 +690,9 @@ class _CoinsBodyState extends State<CoinsBody> {
         const SizedBox(height: 14),
         LayoutBuilder(builder: (context, box) {
           final spend = KitActionPill('Spend coins', key: const Key('coins-spend'), icon: Icons.storefront_rounded, onTap: _openStore);
-          final earn = KitActionPill('Earn more', key: const Key('coins-earn-more'), icon: Icons.south_rounded, primary: false, onTap: () => _scrollTo(_earnKey));
+          final Widget earn = groveOn
+            ? _CoinsGroveAction('Earn more', key: const Key('coins-earn-more'), onTap: () => _scrollTo(_earnKey))
+            : KitActionPill('Earn more', key: const Key('coins-earn-more'), icon: Icons.south_rounded, primary: false, onTap: () => _scrollTo(_earnKey));
           // Side by side when both labels fit; stacked on narrow phones or large text.
           if (box.maxWidth < MediaQuery.textScalerOf(context).scale(280)) {
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [spend, const SizedBox(height: 10), earn]);
@@ -506,9 +701,9 @@ class _CoinsBodyState extends State<CoinsBody> {
         }),
         if (cap > 0) ...[
           const SizedBox(height: 16),
-          Text('Earned today $earned of $cap', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          Text('Earned today $earned of $cap', style: TextStyle(color: _fg, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
-          Text(left > 0 ? 'You can still earn $left coins today' : 'Today\u2019s limit reached. More tomorrow.', style: const TextStyle(color: _dim, fontSize: 12.5)),
+          Text(left > 0 ? 'You can still earn $left coins today' : 'Today\u2019s limit reached. More tomorrow.', style: TextStyle(color: _dim, fontSize: 12.5)),
           const SizedBox(height: 8),
           _bar(earned / cap),
         ],
@@ -519,17 +714,18 @@ class _CoinsBodyState extends State<CoinsBody> {
   /// Coins earned but not collected yet: one tap opens the Collect card.
   Widget _waiting(List<PendingEarn> items) {
     final total = items.fold(0, (s, e) => s + e.coins);
-    return KitPane(
+    return CoinsPane(
       key: const ValueKey('coins-waiting'),
       eyebrow: 'Ready for you',
       title: 'Waiting to collect',
-      mark: NwsbMarks.rewards,
+      icon: 'gift',
+            photo: groveOn ? CoinsPhotos.sunlit : CoinsPhotos.orange,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final e in items)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 7),
             child: Row(children: [
-              Expanded(child: Text(e.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+              Expanded(child: Text(e.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: _fg, fontWeight: FontWeight.w600))),
               _CoinAmount(e.coins),
             ]),
           ),
@@ -545,7 +741,7 @@ class _CoinsBodyState extends State<CoinsBody> {
     final steps = [
       _StepCard(
         n: '1',
-        image: 'assets/store/nowssb-store-mark.png',
+        image: groveOn ? CoinsPhotos.leaves : CoinsPhotos.breath,
         title: 'Earn',
         body: 'Practise words, do the word of the day and more.',
         button: 'See what to do',
@@ -553,8 +749,7 @@ class _CoinsBodyState extends State<CoinsBody> {
       ),
       _StepCard(
         n: '2',
-        image: _coinAsset,
-        contain: true,
+        image: groveOn ? CoinsPhotos.forest : CoinsPhotos.sunrise,
         title: 'Collect',
         body: 'Tap Collect on the card that pops up. Coins land here.',
         button: hasWaiting ? 'Collect now' : 'See my coins',
@@ -562,18 +757,19 @@ class _CoinsBodyState extends State<CoinsBody> {
       ),
       _StepCard(
         n: '3',
-        image: 'assets/store/nowssb-store-mark.png',
+        image: groveOn ? CoinsPhotos.sunlit : CoinsPhotos.blue,
         title: 'Spend',
         body: 'In the Store coins come off the price at checkout.',
         button: 'Open the Store',
         onTap: _openStore,
       ),
     ];
-    return KitPane(
+    return CoinsPane(
       key: const ValueKey('coins-how'),
       eyebrow: 'Three steps',
       title: 'How coins work',
-      mark: NwsbMarks.earn,
+      icon: 'sun',
+            photo: groveOn ? CoinsPhotos.forest : CoinsPhotos.sunrise,
       padding: const EdgeInsets.fromLTRB(14, 16, 0, 14),
       child: SizedBox(
         // Grows with the phone's text size so no step text is cut off.
@@ -597,15 +793,16 @@ class _CoinsBodyState extends State<CoinsBody> {
     final bands = (cart['coinCapBands'] as List? ?? const []).whereType<Map>().map((b) => (b['pct'] as num?)?.toInt() ?? 0).toList();
     final withCoupon = bands.isEmpty ? null : bands.reduce((a, b) => a > b ? a : b);
     final pct = 'Up to $noCoupon% off${withCoupon != null && withCoupon > noCoupon ? ' ($withCoupon% with a coupon)' : ''}.';
-    return KitPane(
+    return CoinsPane(
       key: const ValueKey('coins-spend-pane'),
       eyebrow: 'Use them',
       title: 'Spend your coins',
-      mark: NwsbMarks.bag,
+      icon: 'store',
+            photo: groveOn ? CoinsPhotos.sunlit : CoinsPhotos.pink,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _PictureCard(
           key: const Key('spend-store'),
-          image: 'assets/store/nowssb-store-mark.png',
+          image: groveOn ? CoinsPhotos.sunlit : CoinsPhotos.blue,
           title: 'Store discount',
           body: '$pct Coins come off at checkout by themselves.',
           button: 'Open Store',
@@ -613,7 +810,7 @@ class _CoinsBodyState extends State<CoinsBody> {
         ),
         _PictureCard(
           key: const Key('spend-meanings'),
-          image: 'assets/store/nowssb-store-mark.png',
+          image: groveOn ? CoinsPhotos.forest : CoinsPhotos.mist,
           alignment: const Alignment(0, 0.82),
           title: 'Meanings',
           body: 'Use coins on a word\u2019s full meaning.',
@@ -622,14 +819,14 @@ class _CoinsBodyState extends State<CoinsBody> {
         ),
         _PictureCard(
           key: const Key('spend-ebooks'),
-          image: 'assets/store/nowssb-store-mark.png',
+          image: groveOn ? CoinsPhotos.emerald : CoinsPhotos.dusk,
           title: 'eBooks',
           body: 'Use coins on any NowssB eBook.',
           button: 'Open',
           onTap: () => NwsbLinks.ebooks(context),
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
           child: Text('Coins are not money: they can\u2019t be cashed out or sent, and expire after a long time without opening the app.',
               style: TextStyle(color: _faint, fontSize: 11.5, height: 1.35)),
         ),
@@ -655,7 +852,7 @@ class _CoinsBodyState extends State<CoinsBody> {
     final waitingHere = PendingCoins.instance.items.any((e) => e.action == id);
     return _PictureCard(
       key: Key('earn-$id'),
-      image: spec.image,
+      image: groveOn ? _groveEarnPhotos[id] ?? CoinsPhotos.leaves : spec.image,
       title: spec.title,
       body: spec.how,
       coins: coins,
@@ -675,14 +872,15 @@ class _CoinsBodyState extends State<CoinsBody> {
 
   Widget _timeCard() {
     final now = (_today['minutes'] as num?)?.toInt() ?? 0;
-    return KitPane(
+    return CoinsPane(
       key: const ValueKey('coins-time'),
       eyebrow: 'Minutes add up',
       title: 'Time in the app',
-      mark: NwsbMarks.hourglass,
+      icon: 'hourglass',
+            photo: groveOn ? CoinsPhotos.emerald : CoinsPhotos.forest,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _PictureCard(
-          image: 'assets/store/nowssb-store-mark.png',
+          image: groveOn ? CoinsPhotos.leaves : CoinsPhotos.forest,
           title: 'You\u2019ve spent $now min today',
           body: 'Stay in NowssB (practise, listen, read) and collect coins at each step.',
           button: 'Keep practising',
@@ -708,14 +906,14 @@ class _CoinsBodyState extends State<CoinsBody> {
         await EconomyMirror.instance.refresh();
       });
     } else {
-      trailing = Text('${mins - now} min to go', style: const TextStyle(color: _faint, fontSize: 12));
+      trailing = Text('${mins - now} min to go', style: TextStyle(color: _faint, fontSize: 12));
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(children: [
-        IconlyIcon(claimed ? Icons.check_circle_rounded : Icons.timer_outlined, size: 18, color: claimed ? Colors.white : _dim),
+        IconlyIcon(claimed ? Icons.check_circle_rounded : Icons.timer_outlined, size: 18, color: claimed ? _fg : _dim),
         const SizedBox(width: 10),
-        Expanded(child: Text('$mins minutes', overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+        Expanded(child: Text('$mins minutes', overflow: TextOverflow.ellipsis, style: TextStyle(color: _fg, fontWeight: FontWeight.w600))),
         _CoinAmount(coins),
         const SizedBox(width: 10),
         trailing,
@@ -727,14 +925,15 @@ class _CoinsBodyState extends State<CoinsBody> {
 
   Widget _history() {
     final rows = [for (final r in (widget.summary['recentCoins'] as List? ?? const [])) if (r is Map && ((r['delta'] as num?) ?? 0) != 0) r];
-    return KitPane(
+    return CoinsPane(
       key: const ValueKey('coins-history'),
       eyebrow: 'Your latest coins',
       title: 'Where your coins came from',
-      mark: NwsbMarks.trending,
+      icon: 'history',
+            photo: groveOn ? CoinsPhotos.leaves : CoinsPhotos.ocean,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (rows.isEmpty)
-          const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Text('Coins you earn and spend will be listed here.', style: TextStyle(color: _dim))),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text('Coins you earn and spend will be listed here.', style: TextStyle(color: _dim))),
         for (final r in rows)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -742,15 +941,15 @@ class _CoinsBodyState extends State<CoinsBody> {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(color: const Color(0x14FFFFFF), shape: BoxShape.circle, border: Border.all(color: const Color(0x22FFFFFF))),
-                child: IconlyIcon(((r['delta'] as num?) ?? 0) > 0 ? Icons.add_rounded : Icons.remove_rounded, size: 18, color: Colors.white),
+                decoration: BoxDecoration(color: coinsFill, shape: BoxShape.circle, border: Border.all(color: coinsLine)),
+                child: IconlyIcon(((r['delta'] as num?) ?? 0) > 0 ? Icons.add_rounded : Icons.remove_rounded, size: 18, color: _fg),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(CoinsBody.reasonLabel('${r['reason'] ?? ''}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                  Text(CoinsBody.reasonLabel('${r['reason'] ?? ''}'), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: _fg, fontWeight: FontWeight.w600)),
                   if (CoinsBody.when((r['at'] as num?)?.toInt() ?? 0).isNotEmpty)
-                    Text(CoinsBody.when((r['at'] as num?)?.toInt() ?? 0), style: const TextStyle(color: _faint, fontSize: 11.5)),
+                    Text(CoinsBody.when((r['at'] as num?)?.toInt() ?? 0), style: TextStyle(color: _faint, fontSize: 11.5)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -763,7 +962,7 @@ class _CoinsBodyState extends State<CoinsBody> {
 
   static Widget _bar(double v) => ClipRRect(
         borderRadius: BorderRadius.circular(99),
-        child: LinearProgressIndicator(value: v.clamp(0.0, 1.0), minHeight: 4, color: Colors.white, backgroundColor: const Color(0x33FFFFFF)),
+        child: LinearProgressIndicator(value: v.clamp(0.0, 1.0), minHeight: 4, color: _fg, backgroundColor: coinsLine),
       );
 }
 
@@ -778,7 +977,7 @@ class _CoinAmount extends StatelessWidget {
         ClipOval(child: Image.asset(_coinAsset, width: 16, height: 16, fit: BoxFit.cover, cacheWidth: 48)),
         const SizedBox(width: 4),
         Text(coins < 0 ? '\u2212${-coins}' : '+$coins',
-            style: TextStyle(color: coins < 0 && signed ? _dim : Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
+            style: TextStyle(color: coins < 0 && signed ? _dim : _fg, fontWeight: FontWeight.w800, fontSize: 14)),
       ]);
 }
 
@@ -788,9 +987,9 @@ class _DoneTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        const IconlyIcon(Icons.check_circle_rounded, size: 16, color: Colors.white),
+        IconlyIcon(Icons.check_circle_rounded, size: 16, color: _fg),
         const SizedBox(width: 4),
-        Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5)),
+        Text(label, style: TextStyle(color: _fg, fontWeight: FontWeight.w700, fontSize: 12.5)),
       ]);
 }
 
@@ -822,10 +1021,10 @@ class _SmallButton extends StatelessWidget {
                   child: Text(label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: primary ? _ink : Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                      style: TextStyle(color: primary ? _ink : _fg, fontWeight: FontWeight.w800, fontSize: 13)),
                 ),
                 const SizedBox(width: 4),
-                IconlyIcon(Icons.arrow_forward_rounded, size: 15, color: primary ? _ink : Colors.white),
+                IconlyIcon(Icons.arrow_forward_rounded, size: 15, color: primary ? _ink : _fg),
               ]),
             ),
           ),
@@ -870,19 +1069,25 @@ class _PictureCard extends StatelessWidget {
         height: 64,
         child: image != null
             ? Image.asset(image!, fit: BoxFit.cover, alignment: alignment, cacheWidth: 200, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF15151A)))
-            : DecoratedBox(
-                decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1C1C22), Color(0xFF0A0A0D)])),
-                child: Center(child: IconlyIcon(icon ?? Icons.circle, size: 24, color: Colors.white)),
-              ),
+            : Stack(fit: StackFit.expand, children: [
+                Image.asset(groveOn ? CoinsPhotos.emerald : CoinsPhotos.orange, fit: BoxFit.cover, cacheWidth: 200),
+                const ColoredBox(color: Color(0x59031F2B)),
+                const Center(child: NowssbIcon('trophy', size: 24, color: Colors.white)),
+              ]),
       ),
     );
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0x0FFFFFFF),
+        color: coinsFill,
+        image: DecorationImage(
+          image: ResizeImage(AssetImage(image ?? CoinsPhotos.orange), width: 300),
+          fit: BoxFit.cover,
+          opacity: groveOn ? 0.10 : 0.20,
+        ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x1FFFFFFF)),
+        border: Border.all(color: coinsLine),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Opacity(opacity: done ? 0.55 : 1, child: art),
@@ -890,11 +1095,11 @@ class _PictureCard extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15))),
+              Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: _fg, fontWeight: FontWeight.w700, fontSize: 15))),
               if (coins != null) ...[const SizedBox(width: 6), _CoinAmount(coins!)],
             ]),
             const SizedBox(height: 3),
-            Text(body, style: const TextStyle(color: _dim, fontSize: 12.5, height: 1.3)),
+            Text(body, style: TextStyle(color: _dim, fontSize: 12.5, height: 1.3)),
             if (progress != null) ...[
               const SizedBox(height: 8),
               _CoinsBodyState._bar(progress!),
@@ -902,7 +1107,7 @@ class _PictureCard extends StatelessWidget {
             const SizedBox(height: 8),
             LayoutBuilder(
               builder: (context, box) => Row(children: [
-                Expanded(child: Text(count ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _faint, fontSize: 11.5))),
+                Expanded(child: Text(count ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: _faint, fontSize: 11.5))),
                 if (done)
                   const _DoneTag('Done')
                 else
@@ -936,10 +1141,10 @@ class _StepCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 210,
         decoration: BoxDecoration(
-          color: const Color(0x0FFFFFFF),
+          color: coinsFill,
           borderRadius: BorderRadius.circular(20),
         ),
-        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0x1FFFFFFF)),),
+        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: coinsLine),),
         clipBehavior: Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(
@@ -971,13 +1176,40 @@ class _StepCard extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17)),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: _fg, fontWeight: FontWeight.w800, fontSize: 17)),
                 const SizedBox(height: 4),
-                Expanded(child: Text(body, style: const TextStyle(color: _dim, fontSize: 12.5, height: 1.3))),
+                Expanded(child: Text(body, style: TextStyle(color: _dim, fontSize: 12.5, height: 1.3))),
                 _SmallButton(button, onTap: onTap),
               ]),
             ),
           ),
         ]),
+      );
+}
+
+class _CoinsGroveAction extends StatelessWidget {
+  const _CoinsGroveAction(this.label, {super.key, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 46,
+        child: OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: kGroveInk,
+            backgroundColor: const Color(0x80FFFFFF),
+            side: const BorderSide(color: kGroveDeep),
+            shape: const StadiumBorder(),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const IconlyIcon(Icons.south_rounded, size: 18, color: kGroveInk),
+            const SizedBox(width: 8),
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: kGroveInk, fontWeight: FontWeight.w800, fontSize: 14.5))),
+          ]),
+        ),
       );
 }

@@ -498,7 +498,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
                             style: _hubText(
                               14,
                               weight: FontWeight.w300,
-                              color: const Color(0xFFB0B4B1),
+                              color: groveOn ? const Color(0xFFB0B4B1) : const Color(0xFF454D49),
                             ),
                           ),
                         ),
@@ -747,7 +747,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
           style: _hubText(
             14,
             weight: selected ? FontWeight.w400 : FontWeight.w300,
-            color: selected ? _ink : const Color(0xFFB0B4B1),
+            color: selected ? _ink : (groveOn ? const Color(0xFFB0B4B1) : const Color(0xFF454D49)),
           ),
         ),
       ),
@@ -1597,7 +1597,7 @@ class _DhfAuroraTaskCard extends StatelessWidget {
                               headerName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: _cardText(15, weight: FontWeight.w400),
+                              style: _cardText(15, weight: groveOn ? FontWeight.w400 : FontWeight.w500, color: (!groveOn && (tone == _AuroraTone.amberMoss || tone == _AuroraTone.rosePeach)) ? const Color(0xFF2B2115) : Colors.white),
                             ),
                             Text(
                               headerRole,
@@ -1605,7 +1605,7 @@ class _DhfAuroraTaskCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: _cardText(
                                 12,
-                                color: Colors.white.withValues(alpha: 0.78),
+                                color: (!groveOn && (tone == _AuroraTone.amberMoss || tone == _AuroraTone.rosePeach)) ? const Color(0xFF2B2115) : (groveOn ? Colors.white.withValues(alpha: 0.78) : Colors.white),
                               ),
                             ),
                           ],
@@ -1688,7 +1688,8 @@ class _DhfAuroraTaskCard extends StatelessWidget {
                     'Status',
                     style: _cardText(
                       11.5,
-                      color: Colors.white.withValues(alpha: 0.72),
+                      weight: groveOn ? FontWeight.w300 : FontWeight.w500,
+                      color: (!groveOn && (tone == _AuroraTone.amberMoss || tone == _AuroraTone.rosePeach)) ? const Color(0xFF2B2115) : (groveOn ? Colors.white.withValues(alpha: 0.72) : Colors.white),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -1715,7 +1716,7 @@ class _DhfAuroraTaskCard extends StatelessWidget {
                                   statusLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: _cardText(14, weight: FontWeight.w300),
+                                  style: _cardText(14, weight: FontWeight.w300, color: (!groveOn && (tone == _AuroraTone.amberMoss || tone == _AuroraTone.rosePeach)) ? const Color(0xFF2B2115) : Colors.white),
                                 ),
                               ),
                               const NowssbIcon(
