@@ -15,7 +15,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../data/nowssb_notes.dart';
 import '../../data/settings.dart';
 import '../../theme/grove.dart';
-import '../../widgets/unique_orb.dart';
 import 'ultra_nav.dart';
 
 // ── Typography & Palette ────────────────────────────────────────────────────
@@ -1249,76 +1248,30 @@ class UltraNotesSectionCard extends StatefulWidget {
   State<UltraNotesSectionCard> createState() => _UltraNotesSectionCardState();
 }
 
-/// Card fills sampled from each Home notes orb, so the card and the orb
-/// read as one colour. Order matches [OrbSlots.notes] / the seed notes.
-class _NoteCardLook {
-  const _NoteCardLook({
-    required this.id,
-    required this.fill,
-    required this.stops,
-    required this.glow,
-    required this.title,
-    required this.subtitle,
-    required this.art,
-    required this.enterInk,
-  });
-
-  final String id;
-  final List<Color> fill;
-  final List<double> stops;
-  final Color glow;
-  final Color title;
-  final Color subtitle;
-  final String art;
-  final Color enterInk;
-}
-
-const _noteLooks = <_NoteCardLook>[
-  // lilacMist → orb_clarity: pearl highlight into silver-lilac glass.
-  _NoteCardLook(
-    id: 'plan',
-    fill: [Color(0xFFFCFCFF), Color(0xFFE7EAF8), Color(0xFFC4CAE6), Color(0xFF8E97C4)],
-    stops: [0.0, 0.32, 0.68, 1.0],
-    glow: Color(0xFF8E97C4),
-    title: Color(0xFF24283F),
-    subtitle: Color(0xFF3C4260),
-    art: 'assets/notes_3d/note_plan_3d.webp',
-    enterInk: Color(0xFF24283F),
-  ),
-  // apricotGlow → orb_evening: bright teal into deep teal, gold rim.
-  _NoteCardLook(
-    id: 'image',
-    fill: [Color(0xFF7BE6D8), Color(0xFF2AADA3), Color(0xFF187F78), Color(0xFFC9A45A)],
-    stops: [0.0, 0.38, 0.78, 1.0],
-    glow: Color(0xFFC9A45A),
-    title: Colors.white,
-    subtitle: Color(0xF5FFFFFF),
-    art: 'assets/notes_3d/note_image_3d.webp',
-    enterInk: Color(0xFF145E59),
-  ),
-  // seaGlass → same evening orb as Image Notes.
-  _NoteCardLook(
-    id: 'reflect',
-    fill: [Color(0xFF62D9CC), Color(0xFF1F9A90), Color(0xFF146E68), Color(0xFFC4A056)],
-    stops: [0.0, 0.38, 0.78, 1.0],
-    glow: Color(0xFFD4B06A),
-    title: Colors.white,
-    subtitle: Color(0xF5FFFFFF),
-    art: 'assets/notes_3d/note_reflect_3d.webp',
-    enterInk: Color(0xFF145E59),
-  ),
-  // mossHorizon → sotto listening orb: navy, cyan band, amber horizon.
-  _NoteCardLook(
-    id: 'evening',
-    fill: [Color(0xFF24386A), Color(0xFF1A5278), Color(0xFF17344C), Color(0xFFE08A2A)],
-    stops: [0.0, 0.36, 0.74, 1.0],
-    glow: Color(0xFFE08A2A),
-    title: Colors.white,
-    subtitle: Color(0xF5FFFFFF),
-    art: 'assets/notes_3d/note_evening_3d.webp',
-    enterInk: Color(0xFF1A2748),
-  ),
+/// Classic Home notes orbs and glass tints from the compact pastel cards
+/// in c751e855, before the card videos and the later orb swap.
+const _noteOrbs = <(String, String)>[
+  ('assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
+  ('assets/player_entry/orb_evening.png', 'assets/player_entry/orb_evening_loop.mp4'),
+  ('assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
+  ('assets/images/earn_orb_amber.jpg', 'assets/player_entry/orb_amber_core_loop.mp4'),
 ];
+
+const _noteTints = <Color>[
+  Color(0xFFE7A08A),
+  Color(0xFF2E9A90),
+  Color(0xFF7A6CC4),
+  Color(0xFFE0A15A),
+];
+
+const _noteArt = <String>[
+  'assets/notes_3d/note_plan_3d.webp',
+  'assets/notes_3d/note_image_3d.webp',
+  'assets/notes_3d/note_reflect_3d.webp',
+  'assets/notes_3d/note_evening_3d.webp',
+];
+
+const _noteIds = <String>['plan', 'image', 'reflect', 'evening'];
 
 class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
   @override
@@ -1347,17 +1300,22 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
       listenable: Listenable.merge([NotesStore.instance, Settings.instance]),
       builder: (context, _) {
         final notes = NotesStore.instance.notes.take(4).toList();
+        const groveTints = <Color>[kGroveSage, kGroveDeep, Color(0xFF7C9A62), Color(0xFF2F5C45)];
+        final tints = groveOn ? groveTints : _noteTints;
         if (notes.isEmpty) {
           return Padding(
             key: const ValueKey('ultra-notes-section'),
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: SizedBox(
-              height: 220,
+              height: 132,
               child: _NoteOrbCard(
                 title: 'My Notes',
                 subtitle: 'Tap to write the first one.',
-                variant: OrbSlots.notes.first,
-                look: _noteLooks.first,
+                orb: _noteOrbs.first.$1,
+                loop: _noteOrbs.first.$2,
+                tint: tints.first,
+                art: _noteArt.first,
+                artId: _noteIds.first,
                 plant: groveOn ? kGrovePlants[0] : null,
                 onTap: widget.onOpenPage,
               ),
@@ -1376,7 +1334,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
               crossAxisCount: 2,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 0.62,
+              childAspectRatio: 1.48,
             ),
             itemBuilder: (context, i) {
               final note = notes[i];
@@ -1386,8 +1344,11 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                 subtitle: note.checklist.isNotEmpty
                     ? note.checklist.first.text
                     : note.body,
-                variant: OrbSlots.notes[i % OrbSlots.notes.length],
-                look: _noteLooks[i % _noteLooks.length],
+                orb: _noteOrbs[i % _noteOrbs.length].$1,
+                loop: _noteOrbs[i % _noteOrbs.length].$2,
+                tint: tints[i % tints.length],
+                art: _noteArt[i % _noteArt.length],
+                artId: _noteIds[i % _noteIds.length],
                 plant: groveOn ? kGrovePlants[i % kGrovePlants.length] : null,
                 onTap: () => _openFace(note),
               );
@@ -1404,16 +1365,22 @@ class _NoteOrbCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    required this.variant,
-    required this.look,
+    required this.orb,
+    required this.loop,
+    required this.tint,
+    required this.art,
+    required this.artId,
     this.plant,
     required this.onTap,
   });
 
   final String title;
   final String subtitle;
-  final OrbVariant variant;
-  final _NoteCardLook look;
+  final String orb;
+  final String loop;
+  final Color tint;
+  final String art;
+  final String artId;
   final String? plant;
   final VoidCallback onTap;
 
@@ -1465,168 +1432,164 @@ class _NoteOrbCard extends StatelessWidget {
         ),
       );
     }
-    final lightCard = look.title.computeLuminance() < 0.5;
     return GestureDetector(
       onTap: onTap,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final wideArt = look.id == 'reflect';
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.46), width: 1.1),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(21),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: const Alignment(-0.85, -1),
-                              end: const Alignment(0.95, 1.05),
-                              colors: look.fill,
-                              stops: look.stops,
-                            ),
-                          ),
-                        ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: RadialGradient(
-                              center: const Alignment(-0.72, -0.88),
-                              radius: 1.18,
-                              colors: [
-                                Colors.white.withValues(alpha: lightCard ? 0.58 : 0.20),
-                                Colors.white.withValues(alpha: 0),
-                              ],
-                            ),
-                          ),
-                        ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white.withValues(alpha: 0.62),
+                        tint.withValues(alpha: 0.46),
+                        tint.withValues(alpha: 0.28),
                       ],
                     ),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.1),
                   ),
                 ),
               ),
-              Positioned(
-                left: -10,
-                top: 46,
-                child: Container(
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: look.glow.withValues(alpha: 0.38),
-                        blurRadius: 14,
-                        offset: const Offset(4, 3),
-                      ),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: UniqueOrb(variant: variant),
-                  ),
+            ),
+          ),
+          Positioned(
+            left: -10,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: tint.withValues(alpha: 0.45),
+                      blurRadius: 16,
+                      offset: const Offset(6, 4),
+                    ),
+                  ],
                 ),
-              ),
-              MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 1.1,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                child: ClipOval(
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: look.title,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          height: 1.15,
-                          letterSpacing: -0.2,
-                          shadows: lightCard
-                              ? null
-                              : const [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
-                        ),
+                      Image.asset(
+                        orb,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => ColoredBox(color: tint),
                       ),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, box) {
-                            final maxH = (box.maxHeight - 4).clamp(0.0, box.maxHeight);
-                            final artW = wideArt
-                                ? box.maxWidth * 1.22
-                                : maxH.clamp(0.0, box.maxWidth * 0.76);
-                            final artH = wideArt
-                                ? (artW * 0.50).clamp(0.0, maxH)
-                                : artW;
-                            return Align(
-                              alignment: wideArt
-                                  ? const Alignment(1.05, 0)
-                                  : const Alignment(0.92, 0),
-                              child: SizedBox(
-                                width: artW,
-                                height: artH,
-                                child: Image.asset(
-                                  look.art,
-                                  key: ValueKey('note-card-3d-${look.id}'),
-                                  fit: BoxFit.contain,
-                                  filterQuality: FilterQuality.high,
-                                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        subtitle,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: look.subtitle,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                          height: 1.28,
-                          shadows: lightCard
-                              ? null
-                              : const [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
-                        ),
-                      ),
-                      const SizedBox(height: 34),
+                      OrbLoopVideo(asset: loop),
                     ],
                   ),
                 ),
               ),
-              Positioned(
-                right: 10,
-                bottom: 10,
-                child: Material(
-                  color: Colors.white,
-                  shape: const CircleBorder(),
-                  elevation: 1.5,
-                  shadowColor: const Color(0x33000000),
-                  child: InkWell(
-                    key: ValueKey('note-card-enter-${look.id}'),
-                    customBorder: const CircleBorder(),
-                    onTap: onTap,
-                    child: SizedBox(
-                      width: 30,
-                      height: 30,
-                      child: Icon(Icons.arrow_outward_rounded, size: 16, color: look.enterInk),
+            ),
+          ),
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.05,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(64, 10, 10, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      height: 1.15,
+                      letterSpacing: -0.2,
                     ),
                   ),
-                ),
+                  const Spacer(),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xF2FFFFFF),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          );
-        },
+            ),
+          ),
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Title stays on the top edge and the subtitle on the bottom
+                // edge, matching the compact pastel cards. The 3D still and
+                // enter button sit in the open gap between those two bands.
+                const titleBand = 46.0;
+                const subtitleBand = 42.0;
+                const gapTop = titleBand;
+                final gapBottom = constraints.maxHeight - subtitleBand;
+                final gap = (gapBottom - gapTop).clamp(14.0, 32.0);
+                final artSize = (gap - 1).clamp(14.0, 26.0);
+                final btnSize = (artSize - 2).clamp(14.0, 20.0);
+                final top = gapTop + ((gapBottom - gapTop) - artSize) / 2;
+                return Stack(
+                  children: [
+                    Positioned(
+                      right: 6,
+                      top: top,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Image.asset(
+                            art,
+                            key: ValueKey('note-card-3d-$artId'),
+                            width: artSize,
+                            height: artSize,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
+                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          ),
+                          const SizedBox(width: 4),
+                          Material(
+                            color: Colors.white,
+                            shape: const CircleBorder(),
+                            elevation: 1,
+                            shadowColor: const Color(0x33000000),
+                            child: InkWell(
+                              key: ValueKey('note-card-enter-$artId'),
+                              customBorder: const CircleBorder(),
+                              onTap: onTap,
+                              child: SizedBox(
+                                width: btnSize,
+                                height: btnSize,
+                                child: Icon(
+                                  Icons.arrow_outward_rounded,
+                                  size: btnSize * 0.55,
+                                  color: const Color(0xFF2C3348),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
