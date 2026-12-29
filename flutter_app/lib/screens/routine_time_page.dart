@@ -88,15 +88,54 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0x33000000),
-                    Color(0x14000000),
-                    Color(0x66080506),
-                    Color(0x99040304),
+                    Color(0x99000000),
+                    Color(0xA6000000),
+                    Color(0xC7120306),
+                    Color(0xF00A0204),
                   ],
-                  stops: [0, 0.32, 0.68, 1],
+                  stops: [0, 0.28, 0.62, 1],
                 ),
               ),
             ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(-1.15, 0.05),
+                  radius: 0.72,
+                  colors: [Color(0x73E23A45), Color(0x00E23A45)],
+                ),
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(1.18, -0.72),
+                  radius: 0.7,
+                  colors: [Color(0x80E23A45), Color(0x00E23A45)],
+                ),
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(1.2, 0.55),
+                  radius: 0.55,
+                  colors: [Color(0x66C4323C), Color(0x00C4323C)],
+                ),
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0, 0.78),
+                  radius: 0.85,
+                  colors: [Color(0xF2080405), Color(0x00080405)],
+                ),
+              ),
+            ),
+            // Same triangle lattice as the first Time rebuild, drawn over the
+            // backdrop and under the glass so the lines stay visible.
+            const Positioned.fill(child: CustomPaint(painter: _MeshPainter())),
           ],
           SafeArea(
             bottom: false,
@@ -148,7 +187,7 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                         fontFamily: 'Inter',
                         color: ink,
                         fontSize: clockSize,
-                        fontWeight: FontWeight.w200,
+                        fontWeight: FontWeight.w300,
                         letterSpacing: -1.6,
                         height: 1,
                       ),
@@ -300,18 +339,13 @@ class _MinPill extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: grove
                     ? [
-                        kGroveSage.withValues(alpha: 0.62),
-                        kGroveSage.withValues(alpha: 0.42),
+                        kGroveSage.withValues(alpha: 0.55),
+                        kGroveSage.withValues(alpha: 0.32),
                       ]
                     : [
-                        Colors.white.withValues(alpha: 0.12),
-                        Colors.white.withValues(alpha: 0.05),
+                        Colors.white.withValues(alpha: 0.08),
+                        Colors.white.withValues(alpha: 0.03),
                       ],
-              ),
-              border: Border.all(
-                color: grove
-                    ? const Color(0x66EBE5B9)
-                    : Colors.white.withValues(alpha: 0.16),
               ),
             ),
             child: Text(
@@ -384,33 +418,20 @@ class _DialStage extends StatelessWidget {
     return LayoutBuilder(builder: (context, box) {
       final size = Size(box.maxWidth, box.maxHeight);
       final geo = _ArcGeo(size);
-      final btn = compact ? 54.0 : 62.0;
+      final btn = compact ? 52.0 : 58.0;
       final bottomPad = MediaQuery.paddingOf(context).bottom;
       return Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
+            child: CustomPaint(painter: _GlassDiscPainter(geo, grove)),
+          ),
+          Positioned.fill(
             child: ClipPath(
-              clipper: _BelowArcClipper(geo),
+              clipper: _GlassDiscClipper(geo),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: grove
-                          ? [
-                              const Color(0x88FFFFFF),
-                              const Color(0xCCF4F1EA),
-                            ]
-                          : [
-                              const Color(0x2EFFFFFF),
-                              const Color(0x3D1A1012),
-                            ],
-                    ),
-                  ),
-                ),
+                filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+                child: const ColoredBox(color: Color(0x1AFFFFFF)),
               ),
             ),
           ),
@@ -424,19 +445,19 @@ class _DialStage extends StatelessWidget {
           ),
           _ArcHour(
             label: '${(hour + 23) % 24}',
-            anchor: Offset(36, geo.yOnArc(36) - 30),
+            anchor: Offset(58, geo.yOnArc(58) - 28),
             angle: -0.58,
             color: grove
-                ? kGroveDeep.withValues(alpha: 0.42)
-                : Colors.white.withValues(alpha: 0.42),
+                ? kGroveDeep.withValues(alpha: 0.32)
+                : Colors.white.withValues(alpha: 0.28),
           ),
           _ArcHour(
             label: '${(hour + 1) % 24}',
-            anchor: Offset(size.width - 36, geo.yOnArc(size.width - 36) - 30),
+            anchor: Offset(size.width - 58, geo.yOnArc(size.width - 58) - 28),
             angle: 0.58,
             color: grove
-                ? kGroveDeep.withValues(alpha: 0.42)
-                : Colors.white.withValues(alpha: 0.42),
+                ? kGroveDeep.withValues(alpha: 0.32)
+                : Colors.white.withValues(alpha: 0.28),
           ),
           Positioned(
             left: 0,
@@ -495,18 +516,24 @@ class _DialStage extends StatelessWidget {
   }
 }
 
-/// Circle whose top sits near the hour pointer and whose sides leave the
-/// screen, matching the reference arc.
+/// Nearly a semicircle. Ticks sit on [radius]; the glass disc is concentric
+/// and inset by a gap of about two tick lengths.
 class _ArcGeo {
   _ArcGeo(this.size)
-      : radius = size.width * 0.64,
-        center = Offset(size.width / 2, size.width * 0.64 + 22);
+      : radius = size.width * 0.54,
+        tickLen = 9,
+        gap = 17,
+        center = Offset(size.width / 2, size.width * 0.54 + 18);
 
   final Size size;
   final double radius;
+  final double tickLen;
+  final double gap;
   final Offset center;
 
+  double get glassRadius => radius - tickLen - gap;
   double get apexY => center.dy - radius;
+  double get glassApexY => center.dy - glassRadius;
 
   double yOnArc(double x) {
     final dx = x - center.dx;
@@ -516,26 +543,61 @@ class _ArcGeo {
   }
 }
 
-class _BelowArcClipper extends CustomClipper<Path> {
-  _BelowArcClipper(this.geo);
+class _GlassDiscClipper extends CustomClipper<Path> {
+  _GlassDiscClipper(this.geo);
   final _ArcGeo geo;
 
   @override
   Path getClip(Size size) {
-    final path = Path()..moveTo(0, size.height);
-    const steps = 48;
-    for (var i = 0; i <= steps; i++) {
-      final x = size.width * i / steps;
-      path.lineTo(x, geo.yOnArc(x).clamp(0.0, size.height));
-    }
-    path.lineTo(size.width, size.height);
-    path.close();
-    return path;
+    // One circle, continuing off the bottom. No flat shelf past the arc.
+    return Path()
+      ..addOval(Rect.fromCircle(center: geo.center, radius: geo.glassRadius));
   }
 
   @override
-  bool shouldReclip(_BelowArcClipper old) =>
-      old.geo.radius != geo.radius || old.geo.center != geo.center;
+  bool shouldReclip(_GlassDiscClipper old) =>
+      old.geo.glassRadius != geo.glassRadius || old.geo.center != geo.center;
+}
+
+/// Soft warm disc with no hard rim, so the edge glow stays visible beside it.
+class _GlassDiscPainter extends CustomPainter {
+  _GlassDiscPainter(this.geo, this.grove);
+  final _ArcGeo geo;
+  final bool grove;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromCircle(center: geo.center, radius: geo.glassRadius);
+    final paint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0, -0.15),
+        colors: grove
+            ? [const Color(0xE6F7F6F2), const Color(0x99F4F1EA)]
+            : [
+                const Color(0x24F3E4E2),
+                const Color(0x18E8D4D0),
+                const Color(0x10FFFFFF),
+              ],
+        stops: grove ? const [0.7, 1] : const [0.0, 0.72, 1],
+      ).createShader(rect);
+    canvas.drawCircle(geo.center, geo.glassRadius, paint);
+    // Faint highlight along the top rim only.
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..shader = SweepGradient(
+        startAngle: math.pi,
+        endAngle: math.pi * 2,
+        colors: grove
+            ? [const Color(0x00FFFFFF), const Color(0x66FFFFFF), const Color(0x00FFFFFF)]
+            : [const Color(0x00FFFFFF), const Color(0x33FFFFFF), const Color(0x00FFFFFF)],
+      ).createShader(rect);
+    canvas.drawArc(rect.deflate(0.6), math.pi * 1.08, math.pi * 0.84, false, rim);
+  }
+
+  @override
+  bool shouldRepaint(_GlassDiscPainter old) =>
+      old.grove != grove || old.geo.glassRadius != geo.glassRadius;
 }
 
 class _ArcHour extends StatelessWidget {
@@ -554,8 +616,8 @@ class _ArcHour extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      left: anchor.dx - 18,
-      top: anchor.dy - 28,
+      left: anchor.dx - 22,
+      top: anchor.dy - 32,
       child: Transform.rotate(
         angle: angle,
         child: Column(
@@ -565,7 +627,7 @@ class _ArcHour extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Inter',
                 color: color,
-                fontSize: 22,
+                fontSize: 28,
                 fontWeight: FontWeight.w300,
                 height: 1,
               ),
@@ -645,18 +707,13 @@ class _GlassCircle extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: grove
                     ? [
-                        kGroveSage.withValues(alpha: 0.78),
-                        kGroveDeep.withValues(alpha: 0.55),
+                        kGroveSage.withValues(alpha: 0.62),
+                        kGroveDeep.withValues(alpha: 0.40),
                       ]
                     : [
-                        Colors.white.withValues(alpha: 0.14),
-                        Colors.white.withValues(alpha: 0.05),
+                        Colors.white.withValues(alpha: 0.10),
+                        Colors.white.withValues(alpha: 0.035),
                       ],
-              ),
-              border: Border.all(
-                color: grove
-                    ? const Color(0x66EBE5B9)
-                    : Colors.white.withValues(alpha: 0.16),
               ),
             ),
             child: child,
@@ -820,20 +877,20 @@ class _DialPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    const ticks = 72;
-    // Sweep a little past a half turn so the arc leaves both screen edges.
-    const start = math.pi + 0.22;
-    const sweep = math.pi + 0.44;
+    const ticks = 56;
+    // A half turn, slightly past the sides so the arc stays round and still
+    // reaches both screen edges.
+    const start = math.pi + 0.08;
+    const sweep = math.pi + 0.16;
     for (var i = 0; i <= ticks; i++) {
       final a = start - (i / ticks) * sweep;
-      final major = i % 6 == 0;
-      final inner = geo.radius - (major ? 13 : 8);
+      final inner = geo.radius - geo.tickLen;
       final on = i / ticks <= t + 0.01;
       paint
-        ..strokeWidth = major ? 1.45 : 1.05
+        ..strokeWidth = 1.15
         ..color = grove
             ? (on ? kGroveDeep : const Color(0x665F8D6A))
-            : (on ? const Color(0xF2FFFFFF) : const Color(0x8CFFFFFF));
+            : (on ? const Color(0xF2FFFFFF) : const Color(0x99FFFFFF));
       canvas.drawLine(
         geo.center + Offset(math.cos(a), -math.sin(a)) * inner,
         geo.center + Offset(math.cos(a), -math.sin(a)) * geo.radius,
@@ -841,21 +898,46 @@ class _DialPainter extends CustomPainter {
       );
     }
 
-    // Thin vertical line through the dial, from just under the arc down
-    // toward the play control.
-    final line = Paint()
+    // Faint dotted line from the top of the glass disc down the dial.
+    final dot = Paint()
       ..color = grove
-          ? kGroveDeep.withValues(alpha: 0.35)
-          : Colors.white.withValues(alpha: 0.28)
-      ..strokeWidth = 1;
-    canvas.drawLine(
-      Offset(geo.center.dx, geo.apexY + 10),
-      Offset(geo.center.dx, size.height - 28),
-      line,
-    );
+          ? kGroveDeep.withValues(alpha: 0.28)
+          : Colors.white.withValues(alpha: 0.22);
+    for (var y = geo.glassApexY + 4; y < size.height - 36; y += 7) {
+      canvas.drawCircle(Offset(geo.center.dx, y), 0.9, dot);
+    }
   }
 
   @override
   bool shouldRepaint(_DialPainter old) =>
       old.t != t || old.grove != grove || old.geo.radius != geo.radius;
+}
+
+/// Triangle lattice from the first Time rebuild. Same step, stroke, and
+/// line colour, so the pattern reads the way it did on that screen.
+class _MeshPainter extends CustomPainter {
+  const _MeshPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.6
+      ..color = const Color(0x0FFFFFFF);
+    const step = 28.0;
+    for (var y = -step; y < size.height + step; y += step) {
+      for (var x = -step; x < size.width + step; x += step) {
+        final ox = ((y / step).floor().isOdd) ? step / 2 : 0.0;
+        final p1 = Offset(x + ox, y);
+        final p2 = Offset(x + ox + step, y);
+        final p3 = Offset(x + ox + step / 2, y + step * 0.86);
+        canvas.drawLine(p1, p2, paint);
+        canvas.drawLine(p2, p3, paint);
+        canvas.drawLine(p3, p1, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
