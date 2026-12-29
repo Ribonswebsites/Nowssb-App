@@ -10,24 +10,25 @@ import '../../data/models.dart';
 import '../practice_player.dart';
 import '../word_detail.dart';
 import 'ultra_kit.dart';
-import '../../widgets/unique_orb.dart';
 import '../../theme/grove.dart';
 import '../../widgets/top_picks_3d_pages.dart' show TopPicks3dPalette;
 import 'ultra_nav.dart';
 
-const _libVariants = [
-  OrbVariant.rubyPlum,
-  OrbVariant.sageMint,
-  OrbVariant.champagnePearl,
-  OrbVariant.bronzeJade,
-  OrbVariant.oceanRing,
-  OrbVariant.aquaBloom,
-  OrbVariant.cobaltSwirl,
-  OrbVariant.emberSwirl,
-  OrbVariant.jadeSwirl,
-  OrbVariant.lilacMist,
-  OrbVariant.apricotGlow,
-  OrbVariant.seaGlass,
+/// Row orbs from the Library rebuild in 40963744. Those stills were already
+/// in the app on 25 December 2026; the tab itself had no orbs that day.
+const libraryDec25Orbs = [
+  'assets/player_entry/orb_evening.png',
+  'assets/player_entry/orb_calm.png',
+  'assets/player_entry/orb_clarity.png',
+  'assets/images/update_orb_lavender.png',
+  'assets/images/update_orb_coral.png',
+  'assets/images/earn_orb_amber.jpg',
+];
+
+const libraryDec25BgOrbs = [
+  'assets/player_entry/orb_evening.png',
+  'assets/player_entry/orb_calm.png',
+  'assets/images/update_orb_lavender.png',
 ];
 
 class UltraLibrary extends StatefulWidget {
@@ -93,17 +94,17 @@ class _UltraLibraryState extends State<UltraLibrary> {
           if (!groveOn) Positioned(
             right: -40,
             top: 20,
-            child: IgnorePointer(child: SizedBox(key: const ValueKey('library-bg-orb-silver'), width: 250, height: 250, child: Image.asset('assets/images/player_home_orb.png', fit: BoxFit.contain))),
+            child: IgnorePointer(child: SizedBox(key: const ValueKey('library-bg-orb-silver'), width: 250, height: 250, child: Image.asset(libraryDec25BgOrbs[0], fit: BoxFit.contain))),
           ),
           if (!groveOn) Positioned(
             left: -50,
             top: 40,
-            child: IgnorePointer(child: SizedBox(key: const ValueKey('library-bg-orb-rose'), width: 210, height: 210, child: Image.asset('assets/images/player_home_orb.png', fit: BoxFit.contain))),
+            child: IgnorePointer(child: SizedBox(key: const ValueKey('library-bg-orb-rose'), width: 210, height: 210, child: Image.asset(libraryDec25BgOrbs[1], fit: BoxFit.contain))),
           ),
           if (!groveOn) Positioned(
             right: -30,
             top: 340,
-            child: IgnorePointer(child: SizedBox(key: const ValueKey('library-bg-orb-indigo'), width: 230, height: 230, child: Image.asset('assets/images/player_home_orb.png', fit: BoxFit.contain))),
+            child: IgnorePointer(child: SizedBox(key: const ValueKey('library-bg-orb-indigo'), width: 230, height: 230, child: Image.asset(libraryDec25BgOrbs[2], fit: BoxFit.contain))),
           ),
           ListView(
         padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, (widget.embedded ? 108 : 28) + bottom),
@@ -208,7 +209,7 @@ class _UltraLibraryState extends State<UltraLibrary> {
                   _WordGlass(
                     word: shown[i],
                     slot: i,
-                    variant: _libVariants[i % _libVariants.length],
+                    orb: libraryDec25Orbs[i % libraryDec25Orbs.length],
                     onOpen: () => _push(WordDetail(word: shown[i])),
                     onPlay: () => _push(PracticePlayerScreen(
                       words: [shown[i]],
@@ -225,40 +226,18 @@ class _UltraLibraryState extends State<UltraLibrary> {
   }
 }
 
-class _LibraryOrb extends StatelessWidget {
-  const _LibraryOrb(this.variant, this.size);
-  final OrbVariant variant;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: ClipOval(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            UniqueOrb(variant: variant),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _WordGlass extends StatelessWidget {
   const _WordGlass({
     required this.word,
     this.slot = 0,
-    required this.variant,
+    required this.orb,
     required this.onOpen,
     required this.onPlay,
   });
 
   final Word word;
   final int slot;
-  final OrbVariant variant;
+  final String orb;
   final VoidCallback onOpen;
   final VoidCallback onPlay;
 
@@ -294,10 +273,16 @@ class _WordGlass extends StatelessWidget {
       child: Row(
         children: [
           ClipOval(
-            child: SizedBox(
+            child: Image.asset(
+              orb,
+              key: ValueKey('library-row-orb-$slot'),
               width: 54,
               height: 54,
-              child: UniqueOrb(variant: variant),
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const ColoredBox(
+                color: Color(0xFFD8D0E8),
+                child: SizedBox(width: 54, height: 54),
+              ),
             ),
           ),
           const SizedBox(width: 12),
