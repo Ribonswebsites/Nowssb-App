@@ -568,4 +568,4 @@ Served to `google_fonts` from the bundle so app text never depends on a fonts.gs
 | `intro_guide/player-4-background.jpg` | Existing bundled `images/quotes_dusk_bg.jpg` | Cropped and desaturated for the one-time intro guide |
 | `intro_guide/player-4-capsule.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Portrait crop for the intro headline |
 | `intro_guide/player-4-slider.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Square portrait crop for the intro slider |
-| `images/quotes_calendar_flow_bg.jpg` | Original image generated for NowssB (Grok Bot image generation, Dec 29 2026); flowing cyan glass with a warm amber bloom. No third-party source, no logos, no people. | Quotes calendar backdrop behind the frosted week card |
+| `images/quotes_calendar_flow_bg.jpg` | Original image generated for NowssB (Grok Bot image generation, Dec 29 2026); soft sky-blue curved form, pale grey-white space, and a warm orange glow. No third-party source, no logos, no people. | Quotes calendar backdrop behind the frosted week card |
