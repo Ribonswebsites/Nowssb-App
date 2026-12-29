@@ -199,12 +199,28 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
     return 'You have $n word${n == 1 ? '' : 's'}\nacross ${_chip == 'All' ? 'the library' : _chip}.';
   }
 
-  String _clockLabel(List<Word> words) {
+  String _clockLabel(Word? selected) {
     final session = PlaybackSession.instance;
     if (session.playing && session.word != null) return 'Playing';
     final mins = PracticeProgress.instance.totalMinutes;
-    if (mins > 0) return PracticeProgress.instance.timeLabel;
-    return '${words.length} words';
+    if (mins > 0) {
+      final h = mins ~/ 60;
+      final m = mins % 60;
+      return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+    }
+    var hold = 0.0;
+    for (final part in selected?.parts ?? const <WordPart>[]) {
+      hold += part.hold;
+    }
+    if (hold > 0) {
+      final total = hold.round().clamp(1, 59 * 60);
+      final m = (total ~/ 60).toString().padLeft(2, '0');
+      final s = (total % 60).toString().padLeft(2, '0');
+      return '$m:$s';
+    }
+    final streak = PracticeProgress.instance.streak;
+    if (streak > 0) return '$streak day${streak == 1 ? '' : 's'}';
+    return 'Ready';
   }
 
   @override
@@ -231,8 +247,8 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                   colors: [
                     Color(0xFF6E8FB4),
                     Color(0xFF2C4A70),
-                    Color(0xFF122038),
-                    Color(0xFF07090F),
+                    Color(0xFF0E1A2E),
+                    Color(0xFF04060A),
                   ],
                   stops: [0, 0.28, 0.62, 1],
                 ),
@@ -280,7 +296,7 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                                     const Icon(Icons.access_time_filled, size: 16, color: Colors.white),
                                     const SizedBox(width: 7),
                                     Text(
-                                      _clockLabel(words),
+                                      _clockLabel(selected),
                                       style: const TextStyle(
                                         fontFamily: _kSans,
                                         color: Colors.white,
@@ -300,9 +316,9 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                             ],
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(height: 28),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+                          padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
                           child: SizedBox(
                             width: width * 0.60,
                             child: Text(
@@ -320,7 +336,7 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(18, 0, 8, 8),
                           child: SizedBox(
-                            height: 196,
+                            height: 246,
                             child: Row(
                               children: [
                                 Row(
@@ -353,12 +369,14 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                             ),
                           ),
                         ),
-                        _CardStack(
-                          words: words,
-                          index: _index,
-                          onSelect: (i) => _select(i, words.length),
-                          onPlay: () => _play(words),
-                          onOpen: selected == null ? null : () => _openWord(selected),
+                        Expanded(
+                          child: _CardStack(
+                            words: words,
+                            index: _index,
+                            onSelect: (i) => _select(i, words.length),
+                            onPlay: () => _play(words),
+                            onOpen: selected == null ? null : () => _openWord(selected),
+                          ),
                         ),
                       ],
                     ),
@@ -435,12 +453,13 @@ class _WordWheel extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         SizedBox(
-          width: 132,
+          width: 128,
           child: ListWheelScrollView.useDelegate(
             controller: controller,
-            itemExtent: 92,
-            diameterRatio: 1.35,
-            perspective: 0.0024,
+            itemExtent: 108,
+            diameterRatio: 1.55,
+            perspective: 0.002,
+            clipBehavior: Clip.hardEdge,
             physics: const FixedExtentScrollPhysics(),
             onSelectedItemChanged: onSelected,
             childDelegate: ListWheelChildBuilderDelegate(
@@ -451,43 +470,30 @@ class _WordWheel extends StatelessWidget {
                 final style = TextStyle(
                   fontFamily: _kSans,
                   fontWeight: FontWeight.w200,
-                  fontSize: selected ? 118 : 92,
-                  height: 0.9,
-                  letterSpacing: -2,
-                  color: Colors.white.withValues(alpha: selected ? 0.96 : 0.26),
+                  fontSize: selected ? 112 : 88,
+                  height: 1,
+                  letterSpacing: -1.5,
+                  color: Colors.white.withValues(alpha: selected ? 0.96 : 0.34),
                 );
+                final text = Text(digits, style: style);
                 if (!selected) {
                   return Center(
                     child: ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                      child: Text(digits, style: style),
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 4.5, sigmaY: 4.5),
+                      child: text,
                     ),
                   );
                 }
                 return Center(
-                  child: SizedBox(
-                    height: 118,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Text(digits, style: style),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: 52,
-                          child: ClipRect(
-                            child: ImageFiltered(
-                              imageFilter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 8),
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                child: Text(digits, style: style),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (rect) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                      stops: [0, 0.58, 1],
+                    ).createShader(rect),
+                    child: text,
                   ),
                 );
               },
@@ -529,11 +535,10 @@ class _CardStack extends StatelessWidget {
     final word = words[index];
     final art = _kCardArts[index % _kCardArts.length];
     final title = _titleCase(word.word);
-    final second = word.meaning.trim().isEmpty ? _titleCase(word.deva.isEmpty ? 'Listen' : word.deva) : _titleCase(word.meaning.split(RegExp(r'[.!]')).first);
-    final meta = word.origin.isNotEmpty ? word.origin : (word.organ.isNotEmpty ? word.organ : 'NowssB');
-    return SizedBox(
-      height: 312,
-      child: GestureDetector(
+    final category = word.categories.isNotEmpty
+        ? word.categories.first
+        : (word.origin.isNotEmpty ? word.origin : 'Library');
+    return GestureDetector(
         onHorizontalDragEnd: (d) {
           final v = d.primaryVelocity ?? 0;
           if (v < -80 && index < words.length - 1) onSelect(index + 1);
@@ -565,13 +570,14 @@ class _CardStack extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(art, fit: BoxFit.cover, alignment: Alignment.bottomCenter),
+                    Image.asset(art, fit: BoxFit.cover, alignment: const Alignment(0.35, 0.15)),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x22081420), Color(0x00081420), Color(0x66081420)],
+                          colors: [Color(0x99081420), Color(0x33081420), Color(0x00081420), Color(0x77081420)],
+                          stops: [0, 0.28, 0.55, 1],
                         ),
                       ),
                     ),
@@ -584,21 +590,21 @@ class _CardStack extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               SizedBox(
-                                width: 210,
+                                width: 230,
                                 child: ShaderMask(
                                   blendMode: BlendMode.dstIn,
                                   shaderCallback: (rect) => const LinearGradient(
                                     colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                                    stops: [0, 0.62, 1],
+                                    stops: [0, 0.72, 1],
                                   ).createShader(rect),
                                   child: Text(
-                                    '$title\n$second',
+                                    title,
                                     maxLines: 2,
-                                    overflow: TextOverflow.clip,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontFamily: _kSans,
                                       color: Colors.white,
-                                      fontSize: 32,
+                                      fontSize: 36,
                                       height: 1.02,
                                       fontWeight: FontWeight.w200,
                                     ),
@@ -629,7 +635,7 @@ class _CardStack extends StatelessWidget {
                           SizedBox(
                             width: 150,
                             child: Text(
-                              meta,
+                              category,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -668,7 +674,6 @@ class _CardStack extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -827,17 +832,17 @@ class _LensGlowPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cy = size.height * 0.72;
     final mid = size.width / 2;
-    for (var i = -7; i <= 7; i++) {
-      final x = mid + i * 11.0;
-            final h = 16.0 + (7 - i.abs()) * 3.2;
-            final rect = Rect.fromCenter(center: Offset(x, cy), width: 12, height: h);
-      final paint = Paint()
-        ..shader = RadialGradient(
-          colors: [
-            const Color(0xFFFF8A78).withValues(alpha: 0.85 - i.abs() * 0.08),
-            const Color(0x00FF8A78),
-          ],
-        ).createShader(rect);
+    for (var i = -10; i <= 10; i++) {
+      final x = mid + i * 12.0;
+            final h = 22.0 + (7 - i.abs()) * 4.0;
+            final rect = Rect.fromCenter(center: Offset(x, cy), width: 16, height: h);
+            final paint = Paint()
+              ..shader = RadialGradient(
+                colors: [
+                  const Color(0xFFFF8A78).withValues(alpha: (0.95 - i.abs() * 0.07).clamp(0.2, 0.95)),
+                  const Color(0x00FF8A78),
+                ],
+              ).createShader(rect);
       canvas.drawOval(rect, paint);
     }
   }

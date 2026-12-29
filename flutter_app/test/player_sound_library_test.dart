@@ -65,6 +65,8 @@ void main() {
     final titled = shown.isEmpty ? shown : '${shown[0].toUpperCase()}${shown.substring(1).toLowerCase()}';
     expect(find.textContaining(titled), findsWidgets);
     expect(find.text('00:00'), findsNothing);
+    expect(find.text('63 words'), findsNothing);
+    expect(find.textContaining('A Sanskrit'), findsNothing);
     expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
     expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
     expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
