@@ -97,6 +97,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  shaders:
+    - shaders/request_orb.frag
 
   # Bundled (SIL OFL) for the Home quotes cards; no runtime font download.
   fonts:

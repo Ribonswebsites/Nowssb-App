@@ -36,6 +36,7 @@ import '../../features/economy/economy_api.dart';
 import '../../features/economy/play_billing.dart';
 import '../nwsb_sign_in_sheet.dart';
 import '../poster/poster_kit.dart' show inr;
+import 'request_flow_orb.dart';
 
 void openRequestWords(BuildContext context) {
   Navigator.of(
@@ -867,7 +868,13 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
         fit: StackFit.expand,
         children: [
           const _Df7Backdrop(),
-          const _FlowCenterpiece(),
+          RequestFlowOrb(
+            word: _word,
+            notes: _notes,
+            kind: _kind,
+            step: _step,
+            hasError: _error != null,
+          ),
           SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -1918,28 +1925,6 @@ class _Df7Backdrop extends StatelessWidget {
         ),
         const ColoredBox(color: Color(0x33040A16)),
       ],
-    );
-  }
-}
-
-class _FlowCenterpiece extends StatelessWidget {
-  const _FlowCenterpiece();
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Align(
-        alignment: const Alignment(0.06, -0.42),
-        child: Image.asset(
-          WidgetsBinding.instance.runtimeType.toString().contains('Test')
-              ? 'assets/request/centerpiece_poster.webp'
-              : 'assets/request/centerpiece_loop.webp',
-          height: MediaQuery.sizeOf(context).height * 0.52,
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.high,
-          gaplessPlayback: true,
-        ),
-      ),
     );
   }
 }
