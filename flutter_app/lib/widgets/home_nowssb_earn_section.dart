@@ -6,9 +6,7 @@ import '../features/economy/economy_api.dart';
 import '../features/economy/money.dart';
 import '../screens/ultra/ultra_kit.dart' show U, uText;
 import '../theme/grove.dart';
-import 'fast_contact_glass.dart';
 import 'nwsb_icon.dart' show NwsbIcon, NwsbMarks;
-import '../features/earn/earn_v2_subpages.dart' show EarnDotMatrixText;
 
 /// Opens the same NowssB Earn page as the Home "Earn" shortcut, including
 /// the first-open Earn setup prompt (EarningsScreen wraps EarnRegisterGate).
@@ -131,7 +129,7 @@ class _EarnCardRow extends StatelessWidget {
       // Two cards across with the next one peeking in, like the reference row.
       final cardW = ((c.maxWidth - 40 - 12) / 2).clamp(140.0, 220.0);
       final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
-      final cardH = cardW * 1.22 + (scale - 1) * 90;
+      final cardH = cardW * 1.06 + (scale - 1) * 90;
       return SizedBox(
         key: const ValueKey('home-nowssb-earn-card'),
         height: cardH,
@@ -172,137 +170,65 @@ class _EarnFeatureCard extends StatelessWidget {
   final _EarnCardData data;
   final bool grove;
 
-  static const _bubbleTints = <String, List<Color>>{
-    'Cash': [Color(0xFF2F6BFF), Color(0xFF1E2A4A), Color(0xFF3E7BFA)],
-    'Coins': [Color(0xFFE0A23A), Color(0xFF4A3516), Color(0xFFF2C46B)],
-    'Your team': [Color(0xFF8B5CF6), Color(0xFF2C2150), Color(0xFFB79CFF)],
-    'Words sold': [Color(0xFF14B8A6), Color(0xFF123B38), Color(0xFF5EEAD4)],
-  };
-
   @override
   Widget build(BuildContext context) {
-    final tints = _bubbleTints[data.title] ??
-        const [Color(0xFF3A3D45), Color(0xFF1C1D22), Color(0xFF5A5E68)];
-    // Split a currency symbol off the value so the digits can use the
-    // reference's dotted digital type.
-    final m = RegExp(r'^([^0-9]*)([0-9][0-9.,]*)(.*)$').firstMatch(data.value);
-    final prefix = m?.group(1) ?? '';
-    final digits = m?.group(2) ?? data.value;
-    final suffix = m?.group(3) ?? '';
-    final dotted = m != null && RegExp(r'^[0-9.]+$').hasMatch(digits);
+    final fill = grove ? kGroveSage : Colors.white;
+    final border = grove ? const Color(0x66EBE5B9) : const Color(0xFFE3E3E6);
+    final chip = grove ? const Color(0x33EBE5B9) : const Color(0xFFF3F3F4);
+    final iconColor = grove ? kGroveCream : const Color(0xFF3A3A40);
+    final titleColor = grove ? kGroveCream : const Color(0xFF4A4A50);
+    final lineColor = grove ? const Color(0xCCEBE5B9) : const Color(0xFFA3A3A8);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => openNowssbEarnPage(context),
-      child: FastContactGlass(
-        radius: 32,
-        rim: 6,
-        padding: const EdgeInsets.fromLTRB(14, 13, 12, 12),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: border, width: 1),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(color: chip, shape: BoxShape.circle),
+              child: Center(
+                child: NwsbIcon(data.icon,
+                    size: 18, color: iconColor, strokeWidth: 1.5),
+              ),
+            ),
+            const Spacer(),
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    child: Text(
-                      data.title,
+                Flexible(
+                  child: Text(data.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: uText(14.5, FontWeight.w500,
-                          color: Colors.white, spacing: -0.1),
-                    ),
-                  ),
+                      style: uText(15, FontWeight.w500,
+                          color: titleColor, spacing: -0.1)),
                 ),
                 const SizedBox(width: 6),
-                const FastContactPill(label: 'Open'),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (prefix.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 3),
-                    child: Text(prefix.trim(),
-                        style: uText(15, FontWeight.w400,
-                            color: const Color(0xB3FFFFFF))),
-                  ),
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: dotted
-                        ? EarnDotMatrixText(
-                            digits,
-                            dotRadius: 1.7,
-                            spacing: 4.6,
-                            charGap: 6,
-                            color: const Color(0xF2FFFFFF),
-                          )
-                        : Text(digits,
-                            style: uText(24, FontWeight.w300,
-                                color: Colors.white)),
+                    child: Text(data.value,
+                        maxLines: 1,
+                        style: uText(15, FontWeight.w600, color: titleColor)),
                   ),
                 ),
-                if (suffix.trim().isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 3),
-                    child: Text(suffix.trim(),
-                        style: uText(13, FontWeight.w400,
-                            color: const Color(0xB3FFFFFF))),
-                  ),
               ],
             ),
-            const Spacer(),
-            SizedBox(
-              height: 40,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: 0,
-                    bottom: 4,
-                    child: FastContactBubble(
-                      size: 26,
-                      tint: tints[1],
-                      child: const SizedBox.shrink(),
-                    ),
-                  ),
-                  Positioned(
-                    left: 16,
-                    bottom: 0,
-                    child: FastContactBubble(
-                      size: 38,
-                      tint: tints[0],
-                      glow: tints[2],
-                      child: NwsbIcon(data.icon,
-                          size: 17, color: Colors.white, strokeWidth: 1.6),
-                    ),
-                  ),
-                  Positioned(
-                    left: 46,
-                    bottom: 7,
-                    child: FastContactBubble(
-                      size: 22,
-                      tint: tints[2],
-                      child: const SizedBox.shrink(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              data.line,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: uText(11, FontWeight.w400,
-                  color: const Color(0xA6FFFFFF), height: 1.3),
-            ),
+            const SizedBox(height: 8),
+            Text(data.line,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: uText(12, FontWeight.w400, color: lineColor, height: 1.35)),
           ],
         ),
       ),

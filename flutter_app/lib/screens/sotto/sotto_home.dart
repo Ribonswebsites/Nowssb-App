@@ -42,7 +42,6 @@ import '../store/ebooks_store.dart';
 import '../store/meaning_store.dart';
 import '../store/request_words.dart';
 import '../store/word_atelier.dart';
-import 'player_quick_tab.dart';
 import 'sotto_kit.dart';
 import '../player_dycp_kit.dart' show PrismLoopVideo;
 import '../practice_overlay.dart' show PracticeLabSheet;
@@ -129,7 +128,7 @@ class SottoHome extends StatefulWidget {
 }
 
 class _SottoHomeState extends State<SottoHome>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   final ScrollController _scroll = ScrollController();
   final GlobalKey _optionsKey = GlobalKey();
   late final AnimationController _pulse;
@@ -141,8 +140,6 @@ class _SottoHomeState extends State<SottoHome>
   bool _localLiked = false;
   int _localStage = 1;
   double _localVolume = 1.0;
-  late final AnimationController _quick;
-  bool _quickOpen = false;
 
   @override
   void initState() {
@@ -157,13 +154,6 @@ class _SottoHomeState extends State<SottoHome>
       vsync: this,
       duration: const Duration(milliseconds: 3600),
     )..repeat();
-    _quick = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 340),
-      reverseDuration: const Duration(milliseconds: 240),
-    )..addStatusListener((_) {
-        if (mounted) setState(() {});
-      });
   }
 
   @override
@@ -180,7 +170,6 @@ class _SottoHomeState extends State<SottoHome>
   @override
   void dispose() {
     _pulse.dispose();
-    _quick.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -651,68 +640,6 @@ class _SottoHomeState extends State<SottoHome>
     );
   }
 
-  void _openQuickTab() {
-    AppHaptics.selection();
-    setState(() => _quickOpen = true);
-    _quick.forward();
-  }
-
-  void _closeQuickTab() {
-    if (!_quickOpen) return;
-    setState(() => _quickOpen = false);
-    _quick.reverse();
-  }
-
-  List<PlayerQuickOption> _quickOptions() => [
-        PlayerQuickOption(
-          id: 'loop',
-          label: 'Loop',
-          icon: Icons.repeat_rounded,
-          tint: const Color(0xFF3E7BFA),
-          active: _isLoop,
-          onTap: _toggleLoop,
-        ),
-        PlayerQuickOption(
-          id: 'shuffle',
-          label: 'Shuffle',
-          icon: Icons.shuffle_rounded,
-          tint: const Color(0xFF8B5CF6),
-          active: _isShuffle,
-          onTap: _toggleShuffle,
-        ),
-        PlayerQuickOption(
-          id: 'routine',
-          label: 'Routine',
-          icon: Icons.event_repeat_rounded,
-          tint: const Color(0xFF14B8A6),
-          onTap: _openRoutine,
-        ),
-        PlayerQuickOption(
-          id: 'sounds',
-          label: 'Sounds',
-          icon: Icons.library_music_rounded,
-          tint: const Color(0xFFE0A23A),
-          onTap: _openSoundLibrary,
-        ),
-        PlayerQuickOption(
-          id: 'stage',
-          label: 'Stage',
-          icon: Icons.tune_rounded,
-          tint: const Color(0xFFEF6C4A),
-          onTap: _openDycpStageSound,
-        ),
-        PlayerQuickOption(
-          id: 'meaning',
-          label: 'Meaning',
-          icon: Icons.menu_book_rounded,
-          tint: const Color(0xFF5B6CFF),
-          onTap: () {
-            final w = _resolvedWord();
-            _openDycpMeaning(w != null ? w.word : 'Konnichiwa');
-          },
-        ),
-      ];
-
   void _openHeaderMenuSheet() {
     AppHaptics.selection();
     showModalBottomSheet<void>(
@@ -776,12 +703,7 @@ class _SottoHomeState extends State<SottoHome>
     final navClear = NavClearance.of(context);
     final bottomPad = math.max(widget.bottomInset, navClear);
 
-    return PopScope(
-      canPop: !_quickOpen,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _closeQuickTab();
-      },
-      child: ColoredBox(
+    return ColoredBox(
       key: const ValueKey('sotto-home'),
       color: kSottoBg,
       child: SafeArea(
@@ -1143,16 +1065,6 @@ class _SottoHomeState extends State<SottoHome>
                                     ),
                                         ),
                                         Positioned(
-                                          left: 0,
-                                          child: PlayerQuickButton(
-                                            key: const ValueKey(
-                                              'player-home-quick',
-                                            ),
-                                            compact: isCompact,
-                                            onTap: _openQuickTab,
-                                          ),
-                                        ),
-                                        Positioned(
                                           right: 0,
                                           child: _ReplayButton(
                                             key: const ValueKey(
@@ -1389,15 +1301,6 @@ class _SottoHomeState extends State<SottoHome>
                                 ],
                               ),
                             ),
-                            if (_quickOpen || _quick.isAnimating)
-                              Positioned.fill(
-                                child: PlayerQuickTab(
-                                  animation: _quick,
-                                  statusLabel: _isPlaying ? 'Playing' : 'Ready',
-                                  onClose: _closeQuickTab,
-                                  options: _quickOptions(),
-                                ),
-                              ),
                           ],
                         ),
                       );
@@ -1405,7 +1308,6 @@ class _SottoHomeState extends State<SottoHome>
             );
           },
         ),
-      ),
       ),
     );
   }
