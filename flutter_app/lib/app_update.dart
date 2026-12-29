@@ -372,7 +372,10 @@ class NwsbUpdater extends ChangeNotifier {
       var failures = 0;
       var damaged = 0;
       while (true) {
-        final before = await _length(part);
+        // Parallel downloads keep unfinished bytes in segment files beside
+        // [part]. Counting only [part] made a retry look like a restart from
+        // 0% and treated real progress as "no progress".
+        final before = await NwsbApkFetch.bytesSaved(part);
         try {
           _received = before;
           _setPhase(
@@ -442,19 +445,19 @@ class NwsbUpdater extends ChangeNotifier {
           }
           failures++;
         } catch (_) {
-          final after = await _length(part);
+          final after = await NwsbApkFetch.bytesSaved(part);
           failures = after > before ? 0 : failures + 1;
         }
         if (failures >= _maxFailuresWithoutProgress) {
           _setPhase(
             NwsbUpdatePhase.failed,
-            'The connection keeps dropping. ${_mb(await _length(part))} is saved — tap Try again to continue.',
+            'The connection keeps dropping. ${_mb(await NwsbApkFetch.bytesSaved(part))} is saved — tap Try again to continue.',
           );
           return;
         }
         final wait = Duration(milliseconds: math.min(1200, 200 * (failures + 1)));
         _retryAt = DateTime.now().add(wait);
-        final kept = await _length(part);
+        final kept = await NwsbApkFetch.bytesSaved(part);
         _received = kept;
         _setPhase(
           NwsbUpdatePhase.retrying,
@@ -717,6 +720,22 @@ class NwsbApkFetch {
 
   void abort() => _client?.close(force: true);
 
+  /// Bytes already on disk for this download: the joined prefix in [part]
+  /// plus any lane files (`<part>.seg…`) that have not been joined yet.
+  static Future<int> bytesSaved(File part) async {
+    var saved = await part.exists() ? await part.length() : 0;
+    try {
+      await for (final entity in part.parent.list()) {
+        if (entity is File && entity.path.startsWith('${part.path}.seg')) {
+          saved += await entity.length();
+        }
+      }
+    } catch (_) {}
+    return saved;
+  }
+
+  static Uint8List _copyChunk(List<int> chunk) => Uint8List.fromList(chunk);
+
   Future<void> run() async {
     final size = expectedSize;
     var offset = await part.exists() ? await part.length() : 0;
@@ -896,18 +915,26 @@ class NwsbApkFetch {
               final buffer = BytesBuilder(copy: false);
               var got = have[i];
               try {
-                // A lane that goes quiet is abandoned after [stallTimeout];
-                // its bytes stay in the segment file for the next attempt.
-                await for (final chunk in response.timeout(stallTimeout)) {
-                  var data = chunk;
-                  final room = want - got;
-                  if (room <= 0) break;
-                  if (data.length > room) data = data.sublist(0, room);
-                  buffer.add(data);
-                  got += data.length;
-                  received += data.length;
-                  if (buffer.length >= _writeBufferBytes) sink.add(buffer.takeBytes());
-                  onProgress?.call(received, size);
+                try {
+                  // A lane that goes quiet is abandoned after [stallTimeout];
+                  // its bytes stay in the segment file for the next attempt.
+                  await for (final chunk in response.timeout(stallTimeout)) {
+                    var data = chunk;
+                    final room = want - got;
+                    if (room <= 0) break;
+                    if (data.length > room) data = data.sublist(0, room);
+                    // dart:io hands out views of a reused socket buffer.
+                    buffer.add(_copyChunk(data));
+                    got += data.length;
+                    received += data.length;
+                    if (buffer.length >= _writeBufferBytes) sink.add(buffer.takeBytes());
+                    onProgress?.call(received, size);
+                  }
+                } catch (e) {
+                  // The last byte can arrive and then the socket stalls or
+                  // closes badly. A complete lane is kept; the next attempt
+                  // joins it instead of starting over.
+                  if (got < want) rethrow;
                 }
               } finally {
                 if (buffer.length > 0) sink.add(buffer.takeBytes());
@@ -926,14 +953,18 @@ class NwsbApkFetch {
         }
         throw rangeFailure!;
       }
-      if (errors.isNotEmpty) {
-        final gone = errors.whereType<_Gone>();
-        if (gone.isNotEmpty) throw const _Gone();
-        throw errors.first;
-      }
+      final gone = errors.whereType<_Gone>();
+      if (gone.isNotEmpty) throw const _Gone();
+      var complete = true;
       for (var i = 0; i < count; i++) {
         final len = await segs[i].exists() ? await segs[i].length() : 0;
-        if (len != segWant(i)) throw HttpException('Short segment $i: $len of ${segWant(i)}');
+        if (len != segWant(i)) complete = false;
+      }
+      // A late socket error after every lane is on disk must not skip the
+      // join: that left the phone retrying from the empty .part file.
+      if (!complete) {
+        if (errors.isNotEmpty) throw errors.first;
+        throw const HttpException('Download incomplete');
       }
       if (base > 0 && (!await part.exists() || await part.length() != base)) {
         throw const HttpException('Saved prefix changed during the download');
@@ -977,21 +1008,26 @@ class NwsbApkFetch {
     final sink = part.openWrite(mode: append ? FileMode.append : FileMode.write);
     final buffer = BytesBuilder(copy: false);
     try {
-      // A socket that goes silent without closing used to freeze the download.
-      await for (final chunk in response.timeout(stallTimeout)) {
-        var data = chunk;
-        if (left > 0) {
-          if (data.length <= left) {
-            left -= data.length;
-            continue;
+      try {
+        // A socket that goes silent without closing used to freeze the download.
+        await for (final chunk in response.timeout(stallTimeout)) {
+          var data = chunk;
+          if (left > 0) {
+            if (data.length <= left) {
+              left -= data.length;
+              continue;
+            }
+            data = data.sublist(left);
+            left = 0;
           }
-          data = data.sublist(left);
-          left = 0;
+          buffer.add(_copyChunk(data));
+          received += data.length;
+          if (buffer.length >= _writeBufferBytes) sink.add(buffer.takeBytes());
+          onProgress?.call(received, total);
         }
-        buffer.add(data);
-        received += data.length;
-        if (buffer.length >= _writeBufferBytes) sink.add(buffer.takeBytes());
-        onProgress?.call(received, total);
+      } catch (e) {
+        final done = size > 0 && received >= size && left == 0;
+        if (!done) rethrow;
       }
       if (buffer.length > 0) sink.add(buffer.takeBytes());
       await sink.flush();
