@@ -14,6 +14,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -29,7 +30,6 @@ import '../../media/video_pool.dart' show ClipPriority;
 import '../../shell/nav_shell.dart' show NavClearance, NavScope;
 import '../../widgets/home_menu_drawer.dart';
 import '../../widgets/nwsb_icon.dart';
-import '../../widgets/unique_orb.dart';
 import '../app_settings.dart';
 import '../daily_tasks.dart';
 import '../music_picker_sheet.dart';
@@ -1174,11 +1174,14 @@ class _SottoHomeState extends State<SottoHome>
                                             size: bigCircle,
                                             semanticLabel: 'Practice',
                                             onTap: _openPractice,
-                                            variant: OrbVariant.lavenderBlue,
-                                            child: Icon(
-                                              Icons.mic_none_rounded,
-                                              color: Colors.white,
-                                              size: bigCircle * 0.44,
+                                            child: SvgPicture.asset(
+                                              'assets/icons/microphone.svg',
+                                              width: bigCircle * 0.42,
+                                              height: bigCircle * 0.42,
+                                              colorFilter: const ColorFilter.mode(
+                                                Colors.white,
+                                                BlendMode.srcIn,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -1197,7 +1200,6 @@ class _SottoHomeState extends State<SottoHome>
                                               AppHaptics.selection();
                                               widget.onOpenQueue?.call();
                                             },
-                                            variant: OrbVariant.tealGold,
                                             child: NwsbIcon(
                                               NwsbMarks.features,
                                               size: bigCircle * 0.40,
@@ -1218,7 +1220,6 @@ class _SottoHomeState extends State<SottoHome>
                                             size: smallCircle,
                                             semanticLabel: 'Stage and sound',
                                             onTap: _openDycpStageSound,
-                                            variant: OrbVariant.peachCopper,
                                             child: NwsbIcon(
                                               NwsbMarks.sliders,
                                               size: smallCircle * 0.46,
@@ -1240,7 +1241,6 @@ class _SottoHomeState extends State<SottoHome>
                                             semanticLabel: 'Meaning',
                                             onTap: () =>
                                                 _openDycpMeaning(wordName),
-                                            variant: OrbVariant.obsidianGoldRing,
                                             child: NwsbIcon(
                                               NwsbMarks.book,
                                               size: smallCircle * 0.46,
@@ -2320,14 +2320,12 @@ class _PlayOrbActionButton extends StatelessWidget {
     required this.size,
     required this.semanticLabel,
     required this.onTap,
-    required this.variant,
     required this.child,
   });
 
   final double size;
   final String semanticLabel;
   final VoidCallback onTap;
-  final OrbVariant variant;
   final Widget child;
 
   @override
@@ -2359,7 +2357,12 @@ class _PlayOrbActionButton extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                UniqueOrb(variant: variant, moving: false, studio: true),
+                // 25 December orb: the same copper player_home_orb as the
+                // centre Play button (Ribon, Dec 29).
+                Image.asset(
+                  'assets/images/player_home_orb.png',
+                  fit: BoxFit.cover,
+                ),
                 Center(child: child),
               ],
             ),

@@ -19,6 +19,18 @@ import '../../media/video_pool.dart';
 
 const _kMuted = Color(0x99FFFFFF);
 
+/// The Practice Score page orb (Ribon, Dec 29): the circular rainbow-rim glass
+/// lens from the first pendant image of Instagram Df-CjzkDJOr, with the score
+/// drawn inside it. To switch the score page to the 25 December orb instead,
+/// set [kScoreOrbUsesDec25] to true.
+const bool kScoreOrbUsesDec25 = false;
+const _scoreOrbStill = kScoreOrbUsesDec25
+    ? 'assets/images/player_home_orb.png'
+    : 'assets/practice/practice_score_lens_orb_still.jpg';
+const _scoreOrbLoop = kScoreOrbUsesDec25
+    ? 'assets/images/player_home_orb.png'
+    : 'assets/practice/practice_score_lens_orb_loop.mp4';
+
 /// Stage 1 → 2 → 3: passed, the one in play, open, and not recorded yet.
 class StageProgressStrip extends StatelessWidget {
   const StageProgressStrip({super.key, required this.pack, required this.current, this.admin = false});
@@ -148,54 +160,29 @@ class _StageResultPanelState extends State<StageResultPanel> with SingleTickerPr
         : raw.split(RegExp(r'\s+')).map((p) => p.isEmpty ? p : '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}').join(' ');
     final fade = CurvedAnimation(parent: _c, curve: const Interval(.45, 1));
 
-    // Practice Score body: the generated aurora orb video is the centrepiece,
-    // framed by the Player's thin radial tick dial, with the dotted score
-    // above it and the Sounds / Rhythm dotted readouts either side below,
-    // like the Player's own readouts. Details opens the checklist.
+    // Brand-new Practice Score body: the generated rainbow-rim glass lens orb video is big
+    // and centred, with the dotted score and % drawn inside the orb itself.
+    // Below: the word, the verdict, Sounds / Rhythm dotted readouts and
+    // Details (opens the checklist). Player look: dark, dotted digits.
     final verdictLine = r.passed ? 'Passed Stage ${widget.stage}' : 'Completeness $completeness of 100';
     return LayoutBuilder(
       key: const ValueKey('stage-result'),
       builder: (context, box) {
         final h = box.maxHeight.isFinite ? box.maxHeight : 560.0;
         final w = box.maxWidth;
-        final orb = math.min(w * 0.62, h * 0.46).clamp(150.0, 270.0);
-        final dial = orb * 1.22;
+        final orb = math.min(w * 0.80, h * 0.52).clamp(190.0, 330.0);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 4),
-            // Big dotted score, like the Player's dotted percentage.
+            const Spacer(flex: 2),
             Center(
               key: const ValueKey('stage-score-ring'),
-              child: AnimatedBuilder(
-                animation: _ease,
-                builder: (context, _) {
-                  final shown = (r.overall * _ease.value).round();
-                  return Row(
-                                        mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      SottoDotMatrixText('$shown', key: const ValueKey('stage-score'), dotSize: 6.2, dotGap: 3.0, charGap: 9.0),
-                      const SizedBox(width: 6),
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 2),
-                        child: Text('%', style: TextStyle(color: kSottoMuted, fontSize: 15, fontWeight: FontWeight.w400)),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 10),
-            // Orb centrepiece inside the Player-style tick dial.
-            Center(
               child: SizedBox(
-                width: dial,
-                height: dial,
+                width: orb,
+                height: orb,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    CustomPaint(size: Size.square(dial), painter: _PlayerTickRingPainter()),
                     ClipOval(
                       child: SizedBox(
                         width: orb,
@@ -205,11 +192,11 @@ class _StageResultPanelState extends State<StageResultPanel> with SingleTickerPr
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              Image.asset('assets/practice/practice_aurora_orb_still.jpg', fit: BoxFit.cover),
+                              Image.asset(_scoreOrbStill, fit: BoxFit.cover),
                               const NwsbVideo(
                                 key: ValueKey('practice-score-orb'),
-                                asset: 'assets/practice/practice_aurora_orb_loop.mp4',
-                                poster: 'assets/practice/practice_aurora_orb_still.jpg',
+                                asset: _scoreOrbLoop,
+                                poster: _scoreOrbStill,
                                 fit: BoxFit.cover,
                                 priority: ClipPriority.feature,
                                 loop: true,
@@ -221,6 +208,51 @@ class _StageResultPanelState extends State<StageResultPanel> with SingleTickerPr
                           ),
                         ),
                       ),
+                    ),
+                    // Soft dark glass disc so the digits stay readable on the bright core.
+                    Container(
+                      width: orb * 0.62,
+                      height: orb * 0.62,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [Color(0x99000000), Color(0x66000000), Color(0x00000000)],
+                          stops: [0.0, 0.7, 1.0],
+                        ),
+                      ),
+                    ),
+                    AnimatedBuilder(
+                      animation: _ease,
+                      builder: (context, _) {
+                        final shown = (r.overall * _ease.value).round();
+                        final dot = orb / 46;
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            SottoDotMatrixText(
+                              '$shown',
+                              key: const ValueKey('stage-score'),
+                              dotSize: dot,
+                              dotGap: dot * 0.48,
+                              charGap: dot * 1.45,
+                            ),
+                            SizedBox(width: dot * 1.2),
+                            Padding(
+                              padding: EdgeInsets.only(bottom: dot * 0.4),
+                              child: Text(
+                                '%',
+                                style: TextStyle(
+                                  color: const Color(0xE6FFFFFF),
+                                  fontSize: orb * 0.075,
+                                  fontWeight: FontWeight.w400,
+                                  shadows: const [Shadow(color: Color(0xAA000000), blurRadius: 8)],
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -340,41 +372,6 @@ class _PlayerReadout extends StatelessWidget {
   }
 }
 
-/// Thin radial tick ring around the score orb, in the Player dial style.
-class _PlayerTickRingPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final outer = size.width / 2 - 1;
-    const n = 72;
-    for (var i = 0; i < n; i++) {
-      final a = -math.pi / 2 + i * 2 * math.pi / n;
-      final long = i % 6 == 0;
-      final len = long ? 9.0 : 5.0;
-      final p = Paint()
-        ..color = long ? const Color(0x99FFFFFF) : const Color(0x40FFFFFF)
-        ..strokeWidth = long ? 1.4 : 1.0
-        ..strokeCap = StrokeCap.round;
-      final dir = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(c + dir * (outer - len), c + dir * outer, p);
-    }
-    canvas.drawCircle(
-      c,
-      outer - 16,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = const Color(0x26FFFFFF),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _PlayerTickRingPainter oldDelegate) => false;
-}
-
-/// Square luminous score card matching Slide 7 of Dg71f7ECDBV (Stress Level /
-/// Voice Raise): rounded glass square, centered minimal icon + label, dot-matrix
-/// LED value, and glowing lime-yellow delta triangle.
 class _SottoScoreSquareCard extends StatelessWidget {
   const _SottoScoreSquareCard({
     required this.icon,

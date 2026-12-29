@@ -75,8 +75,8 @@ bool motionHeld(BuildContext context) =>
 // The listening orb loop that survived the Dec 24 asset shrink (same orb as
 // the old assets/video/practice-orb.mp4, which was deleted with assets/video).
 const _practiceOrbClip = 'assets/player/sotto_listening_orb_loop.mp4';
-const _practiceOrbStill = 'assets/practice/practice_aurora_orb_still.jpg';
-const _practiceOrbIdleClip = 'assets/practice/practice_aurora_orb_loop.mp4';
+const _practiceOrbStill = 'assets/practice/practice_orb_still.jpg';
+const _practiceOrbIdleClip = 'assets/practice/practice_orb_loop.mp4';
 const _practiceOrbActiveClip = 'assets/practice/practice_orb_active_loop.mp4';
 const _storeMark = 'assets/store/nowssb-store-mark.png';
 

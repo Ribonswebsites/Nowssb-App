@@ -14,7 +14,6 @@ import '../../widgets/unique_orb.dart';
 import '../../theme/grove.dart';
 import '../../widgets/top_picks_3d_pages.dart' show TopPicks3dPalette;
 import 'ultra_nav.dart';
-import '../../widgets/liquid_glass_orb.dart';
 
 const _libVariants = [
   OrbVariant.rubyPlum,
@@ -94,17 +93,17 @@ class _UltraLibraryState extends State<UltraLibrary> {
           if (!groveOn) Positioned(
             right: -40,
             top: 20,
-            child: IgnorePointer(child: LiquidGlassOrb(key: ValueKey('library-bg-orb-silver'), look: kLiquidGlassOrbs[0], size: 250)),
+            child: IgnorePointer(child: SizedBox(key: const ValueKey('library-bg-orb-silver'), width: 250, height: 250, child: Image.asset('assets/images/player_home_orb.png', fit: BoxFit.contain))),
           ),
           if (!groveOn) Positioned(
             left: -50,
             top: 40,
-            child: IgnorePointer(child: LiquidGlassOrb(key: ValueKey('library-bg-orb-rose'), look: kLiquidGlassOrbs[1], size: 210)),
+            child: IgnorePointer(child: SizedBox(key: const ValueKey('library-bg-orb-rose'), width: 210, height: 210, child: Image.asset('assets/images/player_home_orb.png', fit: BoxFit.contain))),
           ),
           if (!groveOn) Positioned(
             right: -30,
             top: 340,
-            child: IgnorePointer(child: LiquidGlassOrb(key: ValueKey('library-bg-orb-indigo'), look: kLiquidGlassOrbs[2], size: 230)),
+            child: IgnorePointer(child: SizedBox(key: const ValueKey('library-bg-orb-indigo'), width: 230, height: 230, child: Image.asset('assets/images/player_home_orb.png', fit: BoxFit.contain))),
           ),
           ListView(
         padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, (widget.embedded ? 108 : 28) + bottom),
