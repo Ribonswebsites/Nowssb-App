@@ -108,7 +108,8 @@ Future<void> _saveShot(WidgetTester t, String fileName) async {
 
 Future<void> _pumpFrames(WidgetTester t, int n) async {
   for (var i = 0; i < n; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
+    await t
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
     await t.pump(const Duration(milliseconds: 80));
   }
 }
@@ -149,7 +150,9 @@ void main() {
     WordVoice.debugPlay = null;
   });
 
-  testWidgets('Player Home v2 renders Slide 4 hero and full options deck + captures PNGs', (tester) async {
+  testWidgets(
+      'Player Home v2 renders Slide 4 hero and full options deck + captures PNGs',
+      (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -195,9 +198,12 @@ void main() {
     expect(find.byKey(const ValueKey('player-home-pct')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-home-orb')), findsOneWidget);
     // Dec 28: one screen — four prism orbs, no options deck below.
-    for (final k in ['practice', 'stage', 'library', 'meaning']) {
+    for (final k in ['how', 'stage', 'library', 'meaning']) {
       expect(find.byKey(ValueKey('player-home-orb-$k')), findsOneWidget);
     }
+    expect(find.byKey(const ValueKey('player-home-quick')), findsOneWidget);
+    expect(find.text('Replay'), findsNothing);
+    expect(find.byKey(const ValueKey('player-home-info')), findsNothing);
     expect(find.byKey(const ValueKey('player-home-settings')), findsOneWidget);
     expect(find.byKey(const ValueKey('player-home-status')), findsOneWidget);
     expect(find.byType(SingleChildScrollView), findsNothing);
@@ -213,18 +219,23 @@ void main() {
     // Stage & Sound orb: stage dial and the seven sound beds.
     await tester.tap(find.byKey(const ValueKey('player-home-orb-stage')));
     await _pumpFrames(tester, 6);
-    expect(find.byKey(const ValueKey('player-stage-sound-sheet')), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('player-stage-sound-next')));
+    expect(
+        find.byKey(const ValueKey('player-stage-sound-sheet')), findsOneWidget);
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('player-stage-sound-next')));
     await _pumpFrames(tester, 2);
     await tester.tap(find.byKey(const ValueKey('player-stage-sound-next')));
     await _pumpFrames(tester, 2);
     expect(stage, 2);
     for (final b in kMusicBeds) {
-      expect(find.byKey(ValueKey('player-stage-sound-bed-${b.id}')), findsOneWidget);
+      expect(find.byKey(ValueKey('player-stage-sound-bed-${b.id}')),
+          findsOneWidget);
     }
-    await tester.ensureVisible(find.byKey(const ValueKey('player-stage-sound-bed-bansuri')));
+    await tester.ensureVisible(
+        find.byKey(const ValueKey('player-stage-sound-bed-bansuri')));
     await _pumpFrames(tester, 2);
-    await tester.tap(find.byKey(const ValueKey('player-stage-sound-bed-bansuri')));
+    await tester
+        .tap(find.byKey(const ValueKey('player-stage-sound-bed-bansuri')));
     await _pumpFrames(tester, 2);
     expect(Settings.instance.stageBed, 'bansuri');
     expect(tester.takeException(), isNull);
@@ -236,7 +247,9 @@ void main() {
     (390.0, 844.0, 1.0),
     (1024.0, 768.0, 1.0),
   ]) {
-    testWidgets('Player Home v2 zero overflow at ${w.toInt()}x${h.toInt()} @${scale}x', (tester) async {
+    testWidgets(
+        'Player Home v2 zero overflow at ${w.toInt()}x${h.toInt()} @${scale}x',
+        (tester) async {
       tester.view.physicalSize = Size(w, h);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -260,7 +273,8 @@ void main() {
     });
   }
 
-  testWidgets('PracticePlayerScreen wires live state into SottoHome tab', (tester) async {
+  testWidgets('PracticePlayerScreen wires live state into SottoHome tab',
+      (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);

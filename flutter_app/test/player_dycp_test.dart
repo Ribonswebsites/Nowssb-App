@@ -68,16 +68,20 @@ Future<void> _loadFonts() async {
   }
 
   await family('Outfit', [
-    for (final w in ['Light', 'Regular', 'Medium', 'SemiBold', 'Bold']) 'assets/google_fonts/Outfit-$w.ttf',
+    for (final w in ['Light', 'Regular', 'Medium', 'SemiBold', 'Bold'])
+      'assets/google_fonts/Outfit-$w.ttf',
   ]);
   await family('DM Sans', [
-    for (final w in ['Regular', 'Medium', 'Bold']) 'assets/google_fonts/DMSans-$w.ttf',
+    for (final w in ['Regular', 'Medium', 'Bold'])
+      'assets/google_fonts/DMSans-$w.ttf',
   ]);
   await family('Roboto', [
     for (final w in ['Regular', 'Medium', 'Bold'])
       '/home/box/flutter/bin/cache/artifacts/material_fonts/Roboto-$w.ttf',
   ]);
-  await family('MaterialIcons', ['/home/box/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+  await family('MaterialIcons', [
+    '/home/box/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'
+  ]);
 }
 
 Widget _wrap(Widget child, {double textScale = 1.0}) {
@@ -87,7 +91,8 @@ Widget _wrap(Widget child, {double textScale = 1.0}) {
       textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'DM Sans'),
     ),
     builder: (context, w) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
       child: RepaintBoundary(key: _shotKey, child: w!),
     ),
     home: NavScope(go: (_) {}, child: child),
@@ -96,7 +101,8 @@ Widget _wrap(Widget child, {double textScale = 1.0}) {
 
 Future<void> _shot(WidgetTester t, String name) async {
   await t.runAsync(() async {
-    final b = _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final b =
+        _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final img = await b.toImage(pixelRatio: 2.0);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     Directory(_outDir).createSync(recursive: true);
@@ -106,7 +112,8 @@ Future<void> _shot(WidgetTester t, String name) async {
 
 Future<void> _frames(WidgetTester t, int n) async {
   for (var i = 0; i < n; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    await t
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 80));
   }
 }
@@ -131,7 +138,8 @@ void main() {
     await setUpOfflineGoogleFonts();
     await _loadFonts();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('flutter_tts'), (_) async => 1);
+        .setMockMethodCallHandler(
+            const MethodChannel('flutter_tts'), (_) async => 1);
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
   });
@@ -181,11 +189,17 @@ void main() {
     (const Size(390, 844), 1.0, 'player_home_390.png'),
     (const Size(360, 800), 1.3, 'player_home_360_1.3x.png'),
   ]) {
-    testWidgets('Player Home is one screen: no dock, no scroll, 4 orbs (' + spec.$3 + ')', (tester) async {
+    testWidgets(
+        'Player Home is one screen: no dock, no scroll, 4 orbs (' +
+            spec.$3 +
+            ')', (tester) async {
       _size(tester, spec.$1);
       var settings = 0, how = 0, queue = 0;
       await tester.pumpWidget(_wrap(
-        home(onSettings: () => settings++, onHow: () => how++, onQueue: () => queue++),
+        home(
+            onSettings: () => settings++,
+            onHow: () => how++,
+            onQueue: () => queue++),
         textScale: spec.$2,
       ));
       await _frames(tester, 10);
@@ -194,13 +208,14 @@ void main() {
       expect(find.text('NOW PLAYING'), findsNothing);
       expect(find.text('EXPLORE NOWSSB'), findsNothing);
       expect(find.byKey(const ValueKey('player-suite-dock')), findsNothing);
-      for (final k in ['practice', 'stage', 'library', 'meaning']) {
+      for (final k in ['how', 'stage', 'library', 'meaning']) {
         expect(find.byKey(ValueKey('player-home-orb-$k')), findsOneWidget);
       }
-      expect(find.byKey(const ValueKey('player-home-hero-video')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('player-home-hero-video')), findsOneWidget);
       await _shot(tester, spec.$3);
       await tester.tap(find.byKey(const ValueKey('player-home-settings')));
-      await tester.tap(find.byKey(const ValueKey('player-home-info')));
+      await tester.tap(find.byKey(const ValueKey('player-home-orb-how')));
       await tester.tap(find.byKey(const ValueKey('player-home-orb-library')));
       await tester.pump();
       expect([settings, how, queue], [1, 1, 1]);
@@ -208,7 +223,8 @@ void main() {
       // Orb 2: Stage & Sound sheet.
       await tester.tap(find.byKey(const ValueKey('player-home-orb-stage')));
       await _frames(tester, 6);
-      expect(find.byKey(const ValueKey('player-stage-sound-sheet')), findsOneWidget);
+      expect(find.byKey(const ValueKey('player-stage-sound-sheet')),
+          findsOneWidget);
       expect(tester.takeException(), isNull);
       if (spec.$2 == 1.0) await _shot(tester, 'player_stage_sound_390.png');
       await tester.tap(find.byKey(const ValueKey('player-stage-sound-vol-up')));
@@ -216,12 +232,14 @@ void main() {
       expect(find.text('90%'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('player-stage-sound-handle')));
       await _frames(tester, 6);
-      expect(find.byKey(const ValueKey('player-stage-sound-sheet')), findsNothing);
+      expect(
+          find.byKey(const ValueKey('player-stage-sound-sheet')), findsNothing);
 
       // Orb 4: Meaning sheet.
       await tester.tap(find.byKey(const ValueKey('player-home-orb-meaning')));
       await _frames(tester, 6);
-      expect(find.byKey(const ValueKey('player-meaning-sheet')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('player-meaning-sheet')), findsOneWidget);
       expect(find.text('Fire, transformation — a Sanskrit word'), findsNothing);
       expect(find.text('A word to listen to and say.'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -269,10 +287,12 @@ void main() {
       ));
       await tester.tap(find.byKey(const ValueKey('open')));
       await _frames(tester, 10);
-      expect(find.byKey(const ValueKey('routine-upnext-sheet')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('routine-upnext-sheet')), findsOneWidget);
       expect(tester.takeException(), isNull);
       await _shot(tester, spec.$3);
-      await tester.ensureVisible(find.byKey(const ValueKey('routine-upnext-row-0')));
+      await tester
+          .ensureVisible(find.byKey(const ValueKey('routine-upnext-row-0')));
       await tester.tap(find.byKey(const ValueKey('routine-upnext-row-0')));
       expect(played?.key, 'pitta');
     });
@@ -311,16 +331,19 @@ void main() {
       expect(tester.takeException(), isNull);
       await _shot(tester, spec.$3);
       if (spec.$2 != 1.0) {
-        await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -2000));
+        await tester.drag(
+            find.byType(SingleChildScrollView), const Offset(0, -2000));
         await _frames(tester, 4);
         expect(tester.takeException(), isNull);
         await _shot(tester, 'player_settings_360_1.3x_bottom.png');
         return;
       }
-      await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -2000));
+      await tester.drag(
+          find.byType(SingleChildScrollView), const Offset(0, -2000));
       await _frames(tester, 4);
       await _shot(tester, 'player_settings_390_bottom.png');
-      await tester.drag(find.byType(SingleChildScrollView), const Offset(0, 4000));
+      await tester.drag(
+          find.byType(SingleChildScrollView), const Offset(0, 4000));
       await _frames(tester, 2);
 
       Future<void> tapKey(String k) async {
@@ -354,7 +377,8 @@ void main() {
       expect(Settings.instance.playerCaptions, isFalse);
       final h = AppHaptics.soundOn;
       await tapKey('player-suite-haptics');
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
       expect(AppHaptics.soundOn, !h);
       await tapKey('player-suite-stage');
       expect(stages, 1);
@@ -364,15 +388,18 @@ void main() {
     });
   }
 
-  testWidgets('PracticePlayerScreen: opens on Home, no dock, Listening & Practising heroes', (tester) async {
+  testWidgets(
+      'PracticePlayerScreen: opens on Home, no dock, Listening & Practising heroes',
+      (tester) async {
     _size(tester, const Size(390, 844));
     await tester.pumpWidget(_wrap(
-      PracticePlayerScreen(words: words, title: 'Daily Practice', showIntro: false),
+      PracticePlayerScreen(
+          words: words, title: 'Daily Practice', showIntro: false),
     ));
     await _frames(tester, 8);
     expect(find.byKey(const ValueKey('player-suite-dock')), findsNothing);
     expect(find.byKey(const ValueKey('player-home-title')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('player-home-info')));
+    await tester.tap(find.byKey(const ValueKey('player-home-orb-how')));
     await _frames(tester, 10);
     expect(find.byKey(const ValueKey('hero-ear')), findsOneWidget);
     expect(tester.takeException(), isNull);

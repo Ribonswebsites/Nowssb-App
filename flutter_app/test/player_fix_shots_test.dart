@@ -30,7 +30,6 @@ import 'support/shot_dir.dart';
 import 'support/word_take_audio.dart';
 import 'support/test_fonts.dart';
 
-
 List<double> _levels(Uint8List wav) {
   final d = ByteData.sublistView(wav);
   final out = <double>[];
@@ -61,13 +60,16 @@ class _Mic implements StageMic {
   Future<void> start(String name, void Function(double dbfs) level) async {
     final lv = [for (var i = 0; i < 8; i++) -65.0, ..._levels(take)];
     var i = 0;
-    _feed = Timer.periodic(const Duration(milliseconds: 50), (_) => level(i < lv.length ? lv[i++] : -65));
+    _feed = Timer.periodic(const Duration(milliseconds: 50),
+        (_) => level(i < lv.length ? lv[i++] : -65));
   }
+
   @override
   Future<Uint8List?> stop() async {
     _feed?.cancel();
     return take;
   }
+
   @override
   Future<void> cancel() async => _feed?.cancel();
   @override
@@ -79,7 +81,8 @@ final _shotKey = GlobalKey();
 
 Future<void> _shot(WidgetTester t, String name) async {
   await t.runAsync(() async {
-    final b = _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final b =
+        _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final img = await b.toImage(pixelRatio: 2.0);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     Directory(_out).createSync(recursive: true);
@@ -89,7 +92,8 @@ Future<void> _shot(WidgetTester t, String name) async {
 
 Future<void> _frames(WidgetTester t, int n) async {
   for (var i = 0; i < n; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    await t
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 80));
   }
 }
@@ -104,7 +108,8 @@ void main() {
       '/usr/share/fonts/truetype/sand-box/google/Noto Sans Devanagari/NotoSansDevanagari-VariableFont_wdth,wght.ttf',
     ]);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('flutter_tts'), (_) async => 1);
+        .setMockMethodCallHandler(
+            const MethodChannel('flutter_tts'), (_) async => 1);
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
   });
@@ -154,77 +159,68 @@ void main() {
       await tester.runAsync(() => ContentStore.instance.start());
       final lib = ContentStore.instance.library;
       final ananda = lib.where((w) => w.key == 'ananda').toList();
-      final words = ananda.isNotEmpty ? [ananda.first, ...lib.where((w) => w.key != 'ananda')] : lib;
+      final words = ananda.isNotEmpty
+          ? [ananda.first, ...lib.where((w) => w.key != 'ananda')]
+          : lib;
       await tester.pumpWidget(app(
-        PracticePlayerScreen(words: words, title: 'Daily Practice', showIntro: false),
+        PracticePlayerScreen(
+            words: words, title: 'Daily Practice', showIntro: false),
       ));
       await _frames(tester, 10);
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const ValueKey('player-home-info')), findsOneWidget);
-      expect(find.byKey(const ValueKey('player-home-settings')), findsOneWidget);
-      final info = tester.getRect(find.byKey(const ValueKey('player-home-info')));
-      final gear = tester.getRect(find.byKey(const ValueKey('player-home-settings')));
-      expect(info.right, lessThanOrEqualTo(gear.left));
-      expect(find.byKey(const ValueKey('player-home-orb-practice')), findsOneWidget);
-      expect(find.byKey(const ValueKey('player-home-replay')), findsOneWidget);
-      expect(find.byKey(const ValueKey('player-home-word')), findsOneWidget);
-      expect(find.byKey(const ValueKey('player-home-stage')), findsOneWidget);
-      // Nothing spills past the screen.
-      for (final k in ['player-home-word', 'player-home-stage', 'player-home-replay', 'player-home-info']) {
+      expect(
+          find.byKey(const ValueKey('player-home-settings')), findsOneWidget);
+      expect(find.byKey(const ValueKey('player-home-info')), findsNothing);
+      expect(find.byKey(const ValueKey('player-home-orb-how')), findsOneWidget);
+      expect(find.byKey(const ValueKey('player-home-replay')), findsNothing);
+      expect(find.text('Replay'), findsNothing);
+      expect(find.byKey(const ValueKey('player-home-word')), findsNothing);
+      expect(find.byKey(const ValueKey('player-home-quick')), findsOneWidget);
+      final status = tester.widget<Text>(
+        find.byKey(const ValueKey('player-home-status-line')),
+      );
+      expect(status.data, contains('// Stage'));
+      expect(status.style?.fontSize, 12.5);
+      for (final k in [
+        'player-home-status-line',
+        'player-home-quick',
+        'player-home-settings',
+      ]) {
         final r = tester.getRect(find.byKey(ValueKey(k)));
         expect(r.left, greaterThanOrEqualTo(-0.5), reason: k);
         expect(r.right, lessThanOrEqualTo(spec.$1.width + 0.5), reason: k);
         expect(r.bottom, lessThanOrEqualTo(spec.$1.height + 0.5), reason: k);
       }
-      final w = tester.widget<Text>(find.byKey(const ValueKey('player-home-word')));
-      // ignore: avoid_print
-      print('WORD ${spec.$2}: ${w.data} deva=${find.byKey(const ValueKey('player-home-deva')).evaluate().length} '
-          'syll=${find.byKey(const ValueKey('player-home-syllables')).evaluate().isEmpty ? '-' : tester.widget<Text>(find.byKey(const ValueKey('player-home-syllables'))).data} '
-          'stage=${tester.widget<Text>(find.descendant(of: find.byKey(const ValueKey('player-home-stage')), matching: find.byType(Text))).data} '
-          'pack=${StagePack.forWord(words.first) != null}');
-      if (find.byKey(const ValueKey('player-home-deva')).evaluate().isNotEmpty) {
-        // ignore: avoid_print
-        final f = find.byKey(const ValueKey('player-home-deva'));
-        final devaWidget = tester.widget(f);
-        print('DEVA ' +
-            (devaWidget is Text
-                ? devaWidget.data ?? ''
-                : tester
-                    .widgetList<Text>(find.descendant(of: f, matching: find.byType(Text)))
-                    .map((t) => t.data ?? '')
-                    .join()));
-      }
       await _shot(tester, spec.$2);
     });
   }
 
-  testWidgets('Practice orb opens the recording + score practice, Replay replays', (tester) async {
+  testWidgets(
+      'Practice orb opens the recording + score practice, Replay replays',
+      (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.runAsync(() => ContentStore.instance.start());
     final lib = ContentStore.instance.library;
     final ananda = lib.where((w) => w.key == 'ananda').toList();
-    final words = ananda.isNotEmpty ? [ananda.first, ...lib.where((w) => w.key != 'ananda')] : lib;
+    final words = ananda.isNotEmpty
+        ? [ananda.first, ...lib.where((w) => w.key != 'ananda')]
+        : lib;
     await tester.pumpWidget(app(
-      PracticePlayerScreen(words: words, title: 'Daily Practice', showIntro: false),
+      PracticePlayerScreen(
+          words: words, title: 'Daily Practice', showIntro: false),
     ));
     await _frames(tester, 10);
 
-    WordVoice.debugPlayed.clear();
-    await tester.tap(find.byKey(const ValueKey('player-home-replay')));
-    await _frames(tester, 6);
-    // ignore: avoid_print
-    print('REPLAY played: ${WordVoice.debugPlayed}');
-    expect(WordVoice.debugPlayed, isNotEmpty);
-    // ignore: avoid_print
-    print('AFTER REPLAY: ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((s) => s != null).toList()}');
-    await _shot(tester, 'after_replay.png');
-
-    print('practice orb rect: ${tester.getRect(find.byKey(const ValueKey('player-home-orb-practice')))} homes=${find.byKey(const ValueKey('sotto-home')).evaluate().length}');
-    await tester.tap(find.byKey(const ValueKey('player-home-orb-practice')), warnIfMissed: true);
+    await tester.tap(find.byKey(const ValueKey('player-home-orb-how')));
+    await _frames(tester, 10);
+    final practiceBtn = find.byType(PracticeDockOrb);
+    await tester.ensureVisible(practiceBtn);
+    await tester.tap(practiceBtn);
     await _frames(tester, 12);
-    print('AFTER PRACTICE TAP: ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((s) => s != null).toList()}');
+    print(
+        'AFTER PRACTICE TAP: ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((s) => s != null).toList()}');
     await _shot(tester, 'after_practice_tap.png');
     if (find.textContaining('Help us improve').evaluate().isNotEmpty) {
       await tester.tapAt(const Offset(195, 120));
@@ -237,8 +233,10 @@ void main() {
       await _frames(tester, 1);
     }
     // ignore: avoid_print
-    print('PRACTICE texts: ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((s) => s != null).toList()}');
-    print('replay buttons: ${find.byKey(const ValueKey('practice-replay')).evaluate().length}');
+    print(
+        'PRACTICE texts: ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((s) => s != null).toList()}');
+    print(
+        'replay buttons: ${find.byKey(const ValueKey('practice-replay')).evaluate().length}');
     await _shot(tester, 'player_practice_after_390.png');
     tester.takeException();
   });
@@ -250,15 +248,22 @@ void main() {
     await tester.runAsync(() => ContentStore.instance.start());
     final lib = ContentStore.instance.library;
     final ananda = lib.where((w) => w.key == 'ananda').toList();
-    final words = ananda.isNotEmpty ? [ananda.first, ...lib.where((w) => w.key != 'ananda')] : lib;
+    final words = ananda.isNotEmpty
+        ? [ananda.first, ...lib.where((w) => w.key != 'ananda')]
+        : lib;
     final mic = _Mic(readWordTake('assets/words/ananda/ananda_stage1_ref.wav'));
     PracticeLabSheet.debugMic = () => mic;
     addTearDown(() => PracticeLabSheet.debugMic = null);
     await tester.pumpWidget(app(
-      PracticePlayerScreen(words: words, title: 'Daily Practice', showIntro: false),
+      PracticePlayerScreen(
+          words: words, title: 'Daily Practice', showIntro: false),
     ));
     await _frames(tester, 10);
-    await tester.tap(find.byKey(const ValueKey('player-home-orb-practice')));
+    await tester.tap(find.byKey(const ValueKey('player-home-orb-how')));
+    await _frames(tester, 10);
+    final practiceBtn = find.byType(PracticeDockOrb);
+    await tester.ensureVisible(practiceBtn);
+    await tester.tap(practiceBtn);
     await _frames(tester, 12);
     if (find.textContaining('Help us improve').evaluate().isNotEmpty) {
       await tester.tapAt(const Offset(195, 120));
@@ -275,7 +280,10 @@ void main() {
     for (var i = 0; i < 260; i++) {
       await _frames(tester, 1);
       if (find.byKey(const ValueKey('stage-result')).evaluate().isNotEmpty ||
-          find.byKey(const ValueKey('practice-score-screen')).evaluate().isNotEmpty) {
+          find
+              .byKey(const ValueKey('practice-score-screen'))
+              .evaluate()
+              .isNotEmpty) {
         scored = true;
         if (i > 20) break;
       }
@@ -284,7 +292,8 @@ void main() {
       await _frames(tester, 1);
     }
     // ignore: avoid_print
-    print('SCORE scored=$scored texts: ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((s) => s != null).toList()}');
+    print(
+        'SCORE scored=$scored texts: ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((s) => s != null).toList()}');
     await _shot(tester, 'player_practice_score_390.png');
     expect(scored, isTrue);
     tester.takeException();

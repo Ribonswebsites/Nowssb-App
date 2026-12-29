@@ -9,6 +9,7 @@ import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/entitlements.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/practice_player.dart';
+import 'package:nowssb/screens/sotto/sotto_home.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,7 +24,8 @@ final _shotKey = GlobalKey();
 
 Future<void> _shot(WidgetTester t, String name) async {
   await t.runAsync(() async {
-    final b = _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final b =
+        _shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final img = await b.toImage(pixelRatio: 2.0);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     Directory(_out).createSync(recursive: true);
@@ -33,7 +35,8 @@ Future<void> _shot(WidgetTester t, String name) async {
 
 Future<void> _frames(WidgetTester t, int n) async {
   for (var i = 0; i < n; i++) {
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    await t
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
     await t.pump(const Duration(milliseconds: 80));
   }
 }
@@ -49,7 +52,8 @@ void main() {
       'assets/fonts/NotoSansDevanagari-Regular.ttf',
     ]);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(const MethodChannel('flutter_tts'), (_) async => 1);
+        .setMockMethodCallHandler(
+            const MethodChannel('flutter_tts'), (_) async => 1);
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
   });
@@ -89,23 +93,36 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.runAsync(() => ContentStore.instance.start());
       final lib = ContentStore.instance.library;
-      await tester.pumpWidget(app(
-        PracticePlayerScreen(words: lib, title: 'Daily Practice', showIntro: false),
-      ));
+      // Phone Player opens on Home. Tablet uses the dashboard, so pump
+      // SottoHome directly to check the same Quick tab on a wide screen.
+      if (spec.$2 == 'tablet') {
+        await tester.pumpWidget(app(SottoHome(
+          currentWord: lib.isEmpty ? null : lib.first,
+          learnedPercent: 78,
+        )));
+      } else {
+        await tester.pumpWidget(app(
+          PracticePlayerScreen(
+              words: lib, title: 'Daily Practice', showIntro: false),
+        ));
+      }
       await _frames(tester, 10);
       await _shot(tester, 'player_${spec.$2}.png');
-      final bar = find.byKey(const ValueKey('player-home-more-bar'));
-      if (bar.evaluate().isEmpty) {
-        // ignore: avoid_print
-        print('NO MORE BAR at ${spec.$2}');
-        return;
-      }
-      await tester.tap(bar, warnIfMissed: false);
+      final quick = find.byKey(const ValueKey('player-home-quick'));
+      expect(quick, findsOneWidget);
+      await tester.tap(quick);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await _frames(tester, 4);
       expect(find.byKey(const ValueKey('player-quick-tab')), findsOneWidget);
-      for (final l in ['Loop', 'Shuffle', 'Sounds', 'Stage', 'Meaning', 'Routine']) {
+      for (final l in [
+        'Loop',
+        'Shuffle',
+        'Sounds',
+        'Stage',
+        'Meaning',
+        'Routine'
+      ]) {
         expect(find.text(l), findsOneWidget, reason: l);
       }
       await _shot(tester, 'quick_${spec.$2}.png');
@@ -120,7 +137,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       await _frames(tester, 6);
       // ignore: avoid_print
-      print('AFTER SOUNDS ${spec.$2}: quickOpen=${find.byKey(const ValueKey('player-quick-tab')).evaluate().length} texts=${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).whereType<String>().take(40).toList()}');
+      print(
+          'AFTER SOUNDS ${spec.$2}: quickOpen=${find.byKey(const ValueKey('player-quick-tab')).evaluate().length} texts=${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).whereType<String>().take(40).toList()}');
       await _shot(tester, 'after_sounds_${spec.$2}.png');
       expect(tester.takeException(), isNull);
     });
@@ -132,11 +150,14 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.runAsync(() => ContentStore.instance.start());
     await tester.pumpWidget(app(
-      PracticePlayerScreen(words: ContentStore.instance.library, title: 'Daily Practice', showIntro: false),
+      PracticePlayerScreen(
+          words: ContentStore.instance.library,
+          title: 'Daily Practice',
+          showIntro: false),
     ));
     await _frames(tester, 10);
-    final bar = find.byKey(const ValueKey('player-home-more-bar'));
-    await tester.tap(bar, warnIfMissed: false);
+    final quick = find.byKey(const ValueKey('player-home-quick'));
+    await tester.tap(quick);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('player-quick-tab')), findsOneWidget);
@@ -145,7 +166,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const ValueKey('player-quick-tab')), findsNothing);
-    await tester.tap(bar, warnIfMissed: false);
+    await tester.tap(quick);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('player-quick-tab')), findsOneWidget);
