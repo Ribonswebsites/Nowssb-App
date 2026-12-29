@@ -157,6 +157,23 @@ void main() {
       expect(find.text('2 of 2'), findsOneWidget);
       expect(find.textContaining('hypothesis offered for testing'),
           findsOneWidget);
+      final secondOrbs = t
+          .widgetList<Image>(find.descendant(
+            of: find.byKey(const ValueKey('store-terms-orb')),
+            matching: find.byType(Image),
+          ))
+          .map((image) => (image.image as AssetImage).assetName)
+          .toList();
+      expect(
+        secondOrbs,
+        grove
+            ? isEmpty
+            : equals(['assets/subscribe_notice/notice_ocean_orb_still.jpg']),
+      );
+      if (grove) {
+        expect(find.byKey(const ValueKey('store-terms-grove-plants')),
+            findsOneWidget);
+      }
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('nwsb_terms_subscription'), isNull);
 
