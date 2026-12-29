@@ -15,6 +15,7 @@ import 'package:nowssb/data/models.dart';
 import 'package:nowssb/features/stage_practice/stage_mic.dart';
 import 'package:nowssb/features/stage_practice/stage_pack.dart';
 import 'package:nowssb/features/stage_practice/stage_progress.dart';
+import 'package:nowssb/media/nwsb_video.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/practice_overlay.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -172,8 +173,18 @@ void main() {
     expect(find.byKey(const ValueKey('practice-evaluating-headline')), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-evaluating-progress')), findsOneWidget);
     expect(find.byKey(const ValueKey('practice-evaluating-waveform')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-evaluating-transcript')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practice-evaluating-date')), findsOneWidget);
+    final film = t.widget<NwsbVideo>(find.byKey(const ValueKey('practice-eval-waveform-video')));
+    expect(film.asset, 'assets/practice/practice_eval_waveform.mp4');
+    expect(film.poster, 'assets/practice/practice_eval_waveform_poster.png');
+    expect(film.loop, isFalse);
     expect(find.byKey(const ValueKey('practice-eval-pendant')), findsNothing);
     expect(find.text('0:05'), findsOneWidget);
+    await t.runAsync(() => precacheImage(
+          const AssetImage('assets/practice/practice_eval_waveform_poster.png'),
+          _shotKey.currentContext!,
+        ));
     await t.pump(const Duration(milliseconds: 80));
     await _shot(t, 'evaluating-start');
 
