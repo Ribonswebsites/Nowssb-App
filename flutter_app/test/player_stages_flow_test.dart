@@ -9,6 +9,7 @@
 //    passing opens the next stage.
 // Every shipped recording (America 1–2, Ram Ram 1–3, Washington 1–2) is
 // played and scored through the sheet.
+import 'package:nowssb/screens/sotto/sotto_kit.dart' show SottoDotMatrixText;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -353,13 +354,13 @@ void main() {
         Navigator.of(t.element(find.byKey(const ValueKey('meaning-card')))).pop();
         await t.pump(const Duration(milliseconds: 400));
         await t.pump(const Duration(milliseconds: 400));
-        final score = int.parse((t.widget(find.byKey(const ValueKey('stage-score'))) as Text).data!);
+        final score = int.parse((t.widget(find.byKey(const ValueKey('stage-score'))) as SottoDotMatrixText).text!);
         expect(score, greaterThanOrEqualTo(70), reason: 'the stage’s own recording passes');
         // Simple score screen: one big score, one word, the waveform pointer, one sentence.
         expect(find.byKey(const ValueKey('stage-verdict')), findsOneWidget);
         expect(find.byKey(const ValueKey('stage-sub-sounds')), findsNothing);
         expect(find.textContaining('You need'), findsNothing);
-        expect(find.textContaining('%'), findsNothing);
+        expect(find.text('%'), findsOneWidget, reason: 'Player-style dotted score shows its % unit');
         expect(find.byKey(const ValueKey('stage-score-ring')), findsOneWidget);
         expect(find.byKey(const ValueKey('stage-checklist')), findsNothing, reason: 'its own page, opened on request');
         await t.tap(find.byKey(const ValueKey('stage-improve-btn')));
@@ -386,7 +387,7 @@ void main() {
   testWidgets('America stage 1 said as Ram Ram: Try again, a pointer and one plain sentence', (t) async {
     await pumpSheet(t, _lib('america'), 1, FakeMic(_ramRam3()));
     await takeAndScore(t);
-    final score = int.parse((t.widget(find.byKey(const ValueKey('stage-score'))) as Text).data!);
+    final score = int.parse((t.widget(find.byKey(const ValueKey('stage-score'))) as SottoDotMatrixText).text!);
     expect(score, lessThan(70));
     expect(find.byKey(const ValueKey('stage-fix-0')), findsNothing);
     expect((t.widget(find.byKey(const ValueKey('stage-verdict'))) as Text).data, 'Try again');

@@ -260,8 +260,9 @@ void main() {
                               style: TextStyle(color: kSottoMuted, fontSize: 12.5, letterSpacing: 0.2),
                             ),
                             const SizedBox(height: 16),
-                            StageResultPanel(take: take, stage: 1, title: 'Ananda'),
-                            const Spacer(),
+                            Expanded(
+                              child: StageResultPanel(take: take, stage: 1, title: 'Ananda'),
+                            ),
                           ],
                         ),
                       ),

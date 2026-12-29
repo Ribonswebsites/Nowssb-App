@@ -8,6 +8,7 @@
 // moment, and starting while another take is still open fails. Before the
 // fix every sheet made its own recorder and closed it without waiting, so
 // the next sheet's start ran into the old one.
+import 'package:nowssb/screens/sotto/sotto_kit.dart' show SottoDotMatrixText;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -639,9 +640,9 @@ void main() {
     }
     expect(t.takeException(), isNull);
     await shot(t, '6-score-try-again-done');
-    final score = t.widget<Text>(find.byKey(const ValueKey('stage-score')));
+    final score = t.widget<SottoDotMatrixText>(find.byKey(const ValueKey('stage-score')));
     // ignore: avoid_print
-    print('shown score for the teacher\'s other take: ${score.data}');
+    print('shown score for the teacher\'s other take: ${score.text}');
     await closeSheet(t);
   });
 

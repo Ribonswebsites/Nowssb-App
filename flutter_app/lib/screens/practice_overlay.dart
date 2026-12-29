@@ -75,8 +75,8 @@ bool motionHeld(BuildContext context) =>
 // The listening orb loop that survived the Dec 24 asset shrink (same orb as
 // the old assets/video/practice-orb.mp4, which was deleted with assets/video).
 const _practiceOrbClip = 'assets/player/sotto_listening_orb_loop.mp4';
-const _practiceOrbStill = 'assets/practice/practice_orb_still.jpg';
-const _practiceOrbIdleClip = 'assets/practice/practice_orb_loop.mp4';
+const _practiceOrbStill = 'assets/practice/practice_aurora_orb_still.jpg';
+const _practiceOrbIdleClip = 'assets/practice/practice_aurora_orb_loop.mp4';
 const _practiceOrbActiveClip = 'assets/practice/practice_orb_active_loop.mp4';
 const _storeMark = 'assets/store/nowssb-store-mark.png';
 
@@ -237,6 +237,14 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
 
   /// The scored result is showing: its Try again / Done are pinned below
   /// the scrolling sheet.
+  /// When scoring started, so the evaluating screen has a minimum time.
+  DateTime? _evalStarted;
+  static const _evalMin = Duration(milliseconds: 1800);
+
+  bool get _evaluating => _staged
+      ? _phase == PracticeSheetPhase.scoring
+      : _status == _PracticeStatus.processing;
+
   bool get _pinScoreActions => _staged && _take != null && _take!.result.scored;
 
   @override
@@ -581,6 +589,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     setState(() {
       _holding = false;
       _status = _PracticeStatus.processing;
+      _evalStarted = DateTime.now();
       _setPhase(PracticeSheetPhase.scoring);
     });
     final unheard = AttemptResult(
@@ -611,6 +620,9 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     } catch (_) {
       take = StageTake(unheard, const [], const []);
     }
+    // The evaluating screen stays up at least 1.8 s so it never just flashes.
+    final evalLeft = _evalMin - DateTime.now().difference(_evalStarted ?? DateTime.now());
+    if (evalLeft > Duration.zero) await Future<void>.delayed(evalLeft);
     if (!mounted || gen != _gen) {
       _ending = false;
       return;
@@ -756,6 +768,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     if (!mounted) return;
     setState(() {
       _holding = false;
+      _evalStarted = DateTime.now();
       _status = _PracticeStatus.processing;
     });
     PronunciationResult result;
@@ -775,6 +788,8 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
             .then((_) {}, onError: (_) {}));
       }
     }
+    final evalLeft = _evalMin - DateTime.now().difference(_evalStarted ?? DateTime.now());
+    if (evalLeft > Duration.zero) await Future<void>.delayed(evalLeft);
     if (!mounted) return;
     setState(() {
       _result = result;
@@ -1130,9 +1145,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                               ),
                             ),
                             const SizedBox(height: 14),
-                            StageResultPanel(take: _take!, stage: stage, title: widget.word.word),
+                            Expanded(
+                              child: StageResultPanel(take: _take!, stage: stage, title: widget.word.word),
+                            ),
                             if (next != null && widget.onStage != null) ...[
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 8),
                               Center(
                                 child: _ReelPill(
                                   action: PracticeAction(
@@ -1145,7 +1162,6 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                 ),
                               ),
                             ],
-                            const Spacer(),
                           ],
                         ),
                       ),
@@ -1205,6 +1221,146 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     if (_status == _PracticeStatus.processing || _status == _PracticeStatus.practicing) return 'Checking Your Voice...';
     if (_noReference) return 'Voice Guide Unavailable';
     return 'Ready to Practise';
+  }
+
+  /// Evaluating screen, shown right after the take while it is compared with
+  /// the word's recording. Built from Instagram Df-CjzkDJOr slides 5–7: deep
+  /// navy dotted backdrop, the pendant with its rainbow-rimmed glass lens and
+  /// glowing pink capsule (generated video), thin headline typography.
+  Widget _evaluatingScreen(BuildContext context) {
+    final raw = widget.word.word.trim();
+    final name = raw
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
+        .join(' ');
+    final shownName = name.isEmpty ? 'your word' : name;
+    final title = _staged
+        ? '${name.isEmpty ? 'Practice' : name} · Stage ${widget.stage!.number}'
+        : (name.isEmpty ? 'Practice' : name);
+    return Material(
+      key: const ValueKey('practice-evaluating-screen'),
+      color: const Color(0xFF070B18),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // The generated pendant video carries the dotted navy backdrop.
+          const _EvalPendantFilm(),
+          SafeArea(
+            child: LayoutBuilder(builder: (context, box) {
+              final h = box.maxHeight;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    child: SizedBox(
+                      height: 46,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Semantics(
+                              button: true,
+                              label: 'Back',
+                              child: GestureDetector(
+                                key: const ValueKey('practice-close'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: widget.onClose,
+                                child: const LiquidGlassSurface(
+                                  radius: 999,
+                                  blur: 24,
+                                  tint: Color(0x6614151A),
+                                  topLeftRim: Color(0x66FFFFFF),
+                                  bottomRightRim: Color(0x3388B8FF),
+                                  child: SizedBox(
+                                    width: 44,
+                                    height: 44,
+                                    child: Icon(Icons.arrow_back_rounded, color: kSottoWhite, size: 19),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 60),
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: kSottoWhite,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: h * 0.03),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 28),
+                    child: Text(
+                      'Comparing with the recording',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Color(0x99C9D3EA),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      'Evaluating $shownName...',
+                      key: const ValueKey('practice-evaluating-headline'),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w300,
+                        letterSpacing: -0.6,
+                        height: 1.1,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    child: Text(
+                      'Checking what you said against $shownName',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Color(0xCCFFFFFF),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Sounds and rhythm, one moment',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0x80C9D3EA), fontSize: 12.5),
+                  ),
+                  SizedBox(height: h * 0.06),
+                ],
+              );
+            }),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Full-screen Practice page matching Instagram Dg71f7ECDBV Slides 1–6:
@@ -1664,6 +1820,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
   Widget build(BuildContext context) {
     assert(widget.video.isNotEmpty || widget.video.isEmpty);
     if (_pinScoreActions) return _scoreScreen(context);
+    if (_evaluating) return _evaluatingScreen(context);
     return _practiceScreen(context);
   }
 }
@@ -2217,6 +2374,35 @@ class _ActionRow extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+
+/// Generated pendant video for the evaluating screen (Df-CjzkDJOr slides 5–7).
+class _EvalPendantFilm extends StatelessWidget {
+  const _EvalPendantFilm();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/practice/practice_eval_pendant_still.jpg', fit: BoxFit.cover),
+          const NwsbVideo(
+            key: ValueKey('practice-eval-pendant'),
+            asset: 'assets/practice/practice_eval_pendant_loop.mp4',
+            poster: 'assets/practice/practice_eval_pendant_still.jpg',
+            fit: BoxFit.cover,
+            priority: ClipPriority.feature,
+            loop: true,
+            autoplay: true,
+            showPoster: true,
+            slot: 'practice_overlay.EvalPendant',
+          ),
+        ],
+      ),
     );
   }
 }
