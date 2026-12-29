@@ -57,6 +57,7 @@ import 'player_dycp_sheets.dart' show showDycpSheet, PlayerDycpLibrarySheet, Pla
 import 'sotto/sotto_home.dart';
 import 'sotto/sotto_live_practice.dart';
 import 'player_guide.dart';
+import 'intro_guide.dart';
 import 'practice_overlay.dart';
 import '../widgets/pronunciation_survey.dart';
 import '../data/settings.dart';
@@ -1462,6 +1463,19 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       );
     }
 
+    if (!_guideDone) {
+      // First open: one-time intro in the RideMate guide style.
+      // PlayerGuideScreen remains the Settings replay of the older walkthrough.
+      return IntroGuideScreen(
+        pages: kPlayerGuidePages,
+        seenKey: kPlayerGuideSeenKey,
+        onDone: () {
+          _cachedGuideSeen = true;
+          setState(() => _guideDone = true);
+        },
+      );
+    }
+
     // Pre-entry hub shown before entering the Player (replaces legacy PlayerIntroScreen).
     if (!_introDone) {
       return PlayerPreEntryScreen(
@@ -1503,13 +1517,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
           _rewardPlayerOpen();
         },
       );
-    }
-
-    if (!_guideDone) {
-      return PlayerGuideScreen(onDone: () {
-        _cachedGuideSeen = true;
-        setState(() => _guideDone = true);
-      });
     }
 
     final theme = _theme;

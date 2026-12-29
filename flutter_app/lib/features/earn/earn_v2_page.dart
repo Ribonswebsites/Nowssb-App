@@ -15,6 +15,7 @@ import 'dart:ui' as ui;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../screens/intro_guide.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/earn_wallet.dart';
@@ -228,7 +229,8 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    return EarnGuideGate(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         key: const ValueKey('nowssb-earn-v2'),
@@ -327,6 +329,7 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
           ],
         ),
       ),
+    ),
     );
   }
 
