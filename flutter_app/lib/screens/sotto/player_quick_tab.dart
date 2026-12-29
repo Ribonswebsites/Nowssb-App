@@ -1,7 +1,10 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../media/nwsb_video.dart';
+import '../../media/video_pool.dart' show ClipPriority;
 
 /// Lets the Player's own back handling close an open quick tab first.
 class PlayerQuickTabBack {
@@ -16,26 +19,26 @@ class PlayerQuickPetal {
   const PlayerQuickPetal({
     required this.id,
     required this.label,
-    required this.iconAsset,
+    required this.icon,
     required this.onTap,
     this.active = false,
   });
 
   final String id;
   final String label;
-  final String iconAsset;
+  final PlayerQuickIcon icon;
   final VoidCallback onTap;
 
   /// Loop / Shuffle light their petal up, like the bright petal in the reel.
   final bool active;
 }
 
-/// Player quick tab, laid out like the frosted petal flower in
-/// Instagram DZfncEBDKKn (slides 1–3): six glass petals around a soft
-/// white centre glow, over a pale blue silk photograph.
-///
-/// Geometry is traced from slide 1 (2160 x 2880) and scaled to the screen
-/// width, so the petals keep the reel's proportions on every phone.
+enum PlayerQuickIcon { loop, shuffle, sounds, stage, meaning, routine }
+
+/// Player quick tab matching Instagram DZfncEBDKKn slides 1–3:
+/// six frosted glass petals around a soft white centre glow, over a
+/// pale blue silk film. Labels from the stress-app mock are adapted
+/// to this player (Loop, Shuffle, Sounds, Stage, Meaning, Routine).
 class PlayerQuickTab extends StatelessWidget {
   const PlayerQuickTab({
     super.key,
@@ -63,14 +66,12 @@ class PlayerQuickTab extends StatelessWidget {
         builder: (context, c) {
           final w = c.maxWidth;
           final h = c.maxHeight;
-          // Scale by width; on short / wide screens fit the flower height too.
-          var s = w / _refW * 1.18;
-          final flowerH = 1900 * s;
-          if (flowerH > h * 0.92) s = h * 0.92 / 1900;
+          var s = w / _refW * 1.12;
+          final flowerH = 1880 * s;
+          if (flowerH > h * 0.90) s = h * 0.90 / 1880;
           final dx = (w - _refW * s) / 2;
-          // Centre the flower vertically on tall screens.
           final flowerTop = 560 * s;
-          final flowerBottom = 2380 * s;
+          final flowerBottom = 2360 * s;
           final dy = (h - (flowerBottom - flowerTop)) / 2 - flowerTop;
 
           Offset map(Offset p) => Offset(dx + p.dx * s, dy + p.dy * s);
@@ -81,21 +82,20 @@ class PlayerQuickTab extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                ImageFiltered(
-                  imageFilter: ui.ImageFilter.blur(sigmaX: 3.5, sigmaY: 3.5),
-                  child: Image.asset(
-                    'assets/images/player_quick_tab_silk.jpg',
-                    fit: BoxFit.cover,
-                    alignment: const Alignment(0.05, -0.1),
-                  ),
+                const NwsbVideo(
+                  key: ValueKey('player-quick-tab-video'),
+                  asset: 'assets/flutter_video/player_quick_tab_loop.mp4',
+                  poster: 'assets/images/player_quick_tab_bg.jpg',
+                  fit: BoxFit.cover,
+                  alignment: Alignment(0.04, -0.08),
+                  priority: ClipPriority.feature,
                 ),
-                // Soft cool wash so the glass reads like the reel.
                 const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0x1AFFFFFF), Color(0x335E8FB5)],
+                      colors: [Color(0x14FFFFFF), Color(0x2E6E97B8)],
                     ),
                   ),
                 ),
@@ -105,20 +105,24 @@ class PlayerQuickTab extends StatelessWidget {
                     shape: _shapes[i],
                     scale: s,
                     map: map,
-                    animation: curved,
+                    animation: animation,
                     index: i,
                   ),
-                // Centre glow.
                 Builder(builder: (_) {
-                  final g = map(const Offset(1080, 1450));
-                  final r = 150 * s;
+                  final g = map(const Offset(1036, 1464));
+                  final r = 168 * s;
                   return Positioned(
-                    left: g.dx - r * 2.2,
-                    top: g.dy - r * 2.2,
-                    width: r * 4.4,
-                    height: r * 4.4,
+                    left: g.dx - r * 2.4,
+                    top: g.dy - r * 2.4,
+                    width: r * 4.8,
+                    height: r * 4.8,
                     child: IgnorePointer(
-                      child: CustomPaint(painter: _GlowPainter()),
+                      child: AnimatedBuilder(
+                        animation: animation,
+                        builder: (context, _) => CustomPaint(
+                          painter: _GlowPainter(pulse: animation.value),
+                        ),
+                      ),
                     ),
                   );
                 }),
@@ -140,153 +144,149 @@ class _PetalShape {
     this.dark = false,
   });
 
-  /// Outline in slide-1 pixels, clockwise, smoothed.
   final List<Offset> points;
   final Offset icon;
   final Offset label;
-
-  /// The reel's bright frosted petal (upper right).
   final bool bright;
-
-  /// The reel's top petal sits over the darker neck shadow.
   final bool dark;
 }
 
-// Traced from slide 1 (2160 x 2880).
+// Traced from slide 1 (2160 x 2880) of Instagram DZfncEBDKKn.
 const _shapes = <_PetalShape>[
-  // Top petal (rounded triangle, point down toward the glow).
   _PetalShape(
     bright: false,
     dark: true,
     icon: Offset(1322, 905),
-    label: Offset(1322, 1010),
+    label: Offset(1322, 1018),
     points: [
-      Offset(1090, 760),
-      Offset(1130, 640),
-      Offset(1240, 600),
-      Offset(1400, 640),
-      Offset(1540, 760),
-      Offset(1600, 920),
-      Offset(1560, 1080),
-      Offset(1450, 1210),
-      Offset(1330, 1280),
-      Offset(1230, 1230),
-      Offset(1140, 1100),
-      Offset(1080, 930),
+      Offset(1120, 790),
+      Offset(1165, 655),
+      Offset(1288, 598),
+      Offset(1455, 628),
+      Offset(1588, 742),
+      Offset(1648, 905),
+      Offset(1595, 1075),
+      Offset(1472, 1228),
+      Offset(1338, 1318),
+      Offset(1210, 1248),
+      Offset(1118, 1095),
+      Offset(1072, 930),
     ],
   ),
-  // Upper-right bright petal.
   _PetalShape(
     bright: true,
     icon: Offset(1655, 1215),
-    label: Offset(1655, 1315),
+    label: Offset(1655, 1322),
     points: [
-      Offset(1560, 960),
-      Offset(1700, 940),
-      Offset(1810, 1010),
-      Offset(1890, 1140),
-      Offset(1900, 1290),
-      Offset(1840, 1400),
-      Offset(1700, 1460),
-      Offset(1540, 1450),
-      Offset(1450, 1370),
-      Offset(1430, 1230),
-      Offset(1470, 1070),
+      Offset(1548, 978),
+      Offset(1692, 928),
+      Offset(1838, 992),
+      Offset(1928, 1135),
+      Offset(1938, 1305),
+      Offset(1855, 1438),
+      Offset(1698, 1498),
+      Offset(1535, 1462),
+      Offset(1438, 1355),
+      Offset(1418, 1205),
+      Offset(1462, 1062),
     ],
   ),
-  // Right petal.
   _PetalShape(
     bright: false,
     icon: Offset(1680, 1640),
-    label: Offset(1680, 1750),
+    label: Offset(1680, 1758),
     points: [
-      Offset(1450, 1490),
-      Offset(1560, 1455),
-      Offset(1760, 1470),
-      Offset(1900, 1540),
-      Offset(1980, 1660),
-      Offset(1980, 1810),
-      Offset(1900, 1940),
-      Offset(1770, 2010),
-      Offset(1640, 1990),
-      Offset(1530, 1890),
-      Offset(1460, 1740),
-      Offset(1430, 1600),
+      Offset(1468, 1488),
+      Offset(1605, 1442),
+      Offset(1795, 1468),
+      Offset(1948, 1555),
+      Offset(2018, 1695),
+      Offset(1995, 1855),
+      Offset(1888, 1978),
+      Offset(1735, 2038),
+      Offset(1590, 1995),
+      Offset(1488, 1868),
+      Offset(1438, 1710),
+      Offset(1422, 1572),
     ],
   ),
-  // Lower-right petal.
   _PetalShape(
     bright: false,
     icon: Offset(1300, 1985),
-    label: Offset(1300, 2090),
+    label: Offset(1300, 2098),
     points: [
-      Offset(1100, 1790),
-      Offset(1240, 1770),
-      Offset(1420, 1800),
-      Offset(1550, 1880),
-      Offset(1610, 1990),
-      Offset(1580, 2120),
-      Offset(1460, 2230),
-      Offset(1300, 2300),
-      Offset(1160, 2280),
-      Offset(1070, 2180),
-      Offset(1045, 2020),
-      Offset(1060, 1880),
+      Offset(1118, 1788),
+      Offset(1275, 1755),
+      Offset(1455, 1798),
+      Offset(1588, 1905),
+      Offset(1635, 2035),
+      Offset(1572, 2168),
+      Offset(1435, 2275),
+      Offset(1275, 2328),
+      Offset(1135, 2288),
+      Offset(1048, 2165),
+      Offset(1028, 2005),
+      Offset(1055, 1868),
     ],
   ),
-  // Lower-left petal.
   _PetalShape(
     bright: false,
     icon: Offset(850, 1985),
-    label: Offset(850, 2090),
+    label: Offset(850, 2098),
     points: [
-      Offset(1050, 1790),
-      Offset(910, 1770),
-      Offset(730, 1790),
-      Offset(590, 1850),
-      Offset(510, 1950),
-      Offset(520, 2080),
-      Offset(630, 2200),
-      Offset(800, 2290),
-      Offset(950, 2290),
-      Offset(1040, 2190),
-      Offset(1080, 2030),
-      Offset(1080, 1880),
+      Offset(1042, 1788),
+      Offset(885, 1755),
+      Offset(705, 1795),
+      Offset(555, 1888),
+      Offset(488, 2015),
+      Offset(512, 2155),
+      Offset(645, 2268),
+      Offset(815, 2325),
+      Offset(975, 2295),
+      Offset(1072, 2175),
+      Offset(1105, 2015),
+      Offset(1092, 1868),
     ],
   ),
-  // Left petal.
   _PetalShape(
     bright: false,
     icon: Offset(520, 1620),
-    label: Offset(520, 1730),
+    label: Offset(520, 1738),
     points: [
-      Offset(720, 1420),
-      Offset(560, 1390),
-      Offset(400, 1420),
-      Offset(290, 1500),
-      Offset(240, 1620),
-      Offset(260, 1760),
-      Offset(360, 1880),
-      Offset(500, 1950),
-      Offset(640, 1930),
-      Offset(750, 1830),
-      Offset(810, 1680),
-      Offset(800, 1530),
+      Offset(745, 1410),
+      Offset(575, 1368),
+      Offset(395, 1410),
+      Offset(268, 1515),
+      Offset(218, 1655),
+      Offset(248, 1805),
+      Offset(365, 1925),
+      Offset(525, 1988),
+      Offset(675, 1955),
+      Offset(785, 1835),
+      Offset(838, 1675),
+      Offset(818, 1510),
     ],
   ),
 ];
 
 Path _smoothClosed(List<Offset> pts) {
+  // Keep the traced petal outline. Midpoint smoothing was rounding every
+  // petal into a circle; a short corner radius keeps the glass edges soft.
   final path = Path();
   final n = pts.length;
-  Offset mid(Offset a, Offset b) => Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
-  final start = mid(pts[n - 1], pts[0]);
-  path.moveTo(start.dx, start.dy);
+  const corner = 0.28;
+  Offset lerp(Offset a, Offset b, double t) =>
+      Offset(a.dx + (b.dx - a.dx) * t, a.dy + (b.dy - a.dy) * t);
+  final first = lerp(pts[n - 1], pts[0], 1 - corner);
+  path.moveTo(first.dx, first.dy);
   for (var i = 0; i < n; i++) {
+    final prev = pts[(i - 1 + n) % n];
     final p = pts[i];
     final next = pts[(i + 1) % n];
-    final m = mid(p, next);
-    path.quadraticBezierTo(p.dx, p.dy, m.dx, m.dy);
+    final enter = lerp(p, prev, corner);
+    final leave = lerp(p, next, corner);
+    path.lineTo(enter.dx, enter.dy);
+    path.quadraticBezierTo(p.dx, p.dy, leave.dx, leave.dy);
   }
   path.close();
   return path;
@@ -317,55 +317,64 @@ class _PetalView extends StatelessWidget {
     final bright = petal.active || shape.bright;
     final iconC = map(shape.icon);
     final labelC = map(shape.label);
-    final iconSize = 118 * scale;
-    final fontSize = 92 * scale;
-    final ink = bright ? Colors.white : const Color(0xD9FFFFFF);
+    final iconSize = 108 * scale;
+    final fontSize = math.max(11.0, 78 * scale);
+    final ink = bright ? const Color(0xF2FFFFFF) : const Color(0xD9FFFFFF);
+    final start = (index * 0.07).clamp(0.0, 0.42);
+    final bloom = CurvedAnimation(
+      parent: animation,
+      curve: Interval(start, 1, curve: Curves.easeOutCubic),
+      reverseCurve: Interval(0, 1 - start, curve: Curves.easeInCubic),
+    );
 
     return Positioned.fromRect(
       rect: bounds,
-      child: ScaleTransition(
-        scale: Tween<double>(begin: 0.86, end: 1).animate(animation),
-        child: GestureDetector(
-          behavior: HitTestBehavior.deferToChild,
-          onTap: petal.onTap,
-          child: ClipPath(
-            clipper: _PathClipper(local),
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: CustomPaint(
-                painter: _PetalPainter(local, bright: bright, dark: shape.dark),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(
-                      left: iconC.dx - bounds.left - iconSize / 2,
-                      top: iconC.dy - bounds.top - iconSize / 2,
-                      width: iconSize,
-                      height: iconSize,
-                      child: SvgPicture.asset(
-                        petal.iconAsset,
-                        colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
-                      ),
-                    ),
-                    Positioned(
-                      left: labelC.dx - bounds.left - bounds.width / 2,
-                      top: labelC.dy - bounds.top - fontSize * 0.62,
-                      width: bounds.width,
-                      child: Text(
-                        petal.label,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontFamily: 'Outfit',
-                          fontWeight: FontWeight.w300,
-                          fontSize: fontSize,
-                          height: 1.2,
-                          color: ink,
-                          letterSpacing: -0.5 * scale * 3,
+      child: FadeTransition(
+        opacity: bloom,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.78, end: 1).animate(bloom),
+          child: GestureDetector(
+            behavior: HitTestBehavior.deferToChild,
+            onTap: petal.onTap,
+            child: ClipPath(
+              clipper: _PathClipper(local),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                child: CustomPaint(
+                  painter:
+                      _PetalPainter(local, bright: bright, dark: shape.dark),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        left: iconC.dx - bounds.left - iconSize / 2,
+                        top: iconC.dy - bounds.top - iconSize / 2,
+                        width: iconSize,
+                        height: iconSize,
+                        child: CustomPaint(
+                          painter: _QuickIconPainter(petal.icon, ink),
                         ),
                       ),
-                    ),
-                  ],
+                      Positioned(
+                        left: labelC.dx - bounds.left - bounds.width / 2,
+                        top: labelC.dy - bounds.top - fontSize * 0.55,
+                        width: bounds.width,
+                        child: Text(
+                          petal.label,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.w300,
+                            fontSize: fontSize,
+                            height: 1.15,
+                            color: ink,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -401,7 +410,7 @@ class _PetalPainter extends CustomPainter {
           ..shader = const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xF2FFF4EC), Color(0xD9F3E6E2), Color(0xBFD9E2EA)],
+            colors: [Color(0xF5FFF7F1), Color(0xE0F4E8E2), Color(0xC9D7E3EC)],
           ).createShader(rect),
       );
     } else if (dark) {
@@ -411,7 +420,7 @@ class _PetalPainter extends CustomPainter {
           ..shader = const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0x8C6B4A44), Color(0x8060403C), Color(0x66705050)],
+            colors: [Color(0x996B4A44), Color(0x8A60403C), Color(0x73705050)],
           ).createShader(rect),
       );
     } else {
@@ -422,40 +431,38 @@ class _PetalPainter extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Colors.white.withValues(alpha: 0.30),
-              const Color(0xFFBFD6E6).withValues(alpha: 0.22),
-              const Color(0xFF8FB4CE).withValues(alpha: 0.26),
+              Colors.white.withValues(alpha: 0.34),
+              const Color(0xFFBFD6E6).withValues(alpha: 0.24),
+              const Color(0xFF8FB4CE).withValues(alpha: 0.28),
             ],
           ).createShader(rect),
       );
     }
-    // Luminous rim.
     canvas.save();
     canvas.clipPath(path);
     canvas.drawPath(
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = bright ? 4 : 2.2
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2)
+        ..strokeWidth = bright ? 3.4 : 2.0
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.1)
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.white.withValues(alpha: bright ? 0.85 : 0.42),
-            Colors.white.withValues(alpha: 0.25),
-            Colors.white.withValues(alpha: bright ? 0.7 : 0.38),
+            Colors.white.withValues(alpha: bright ? 0.92 : 0.48),
+            Colors.white.withValues(alpha: 0.22),
+            Colors.white.withValues(alpha: bright ? 0.74 : 0.40),
           ],
         ).createShader(rect),
     );
-    // Inner soft sheen along the top edge.
     canvas.drawPath(
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 22
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14)
-        ..color = Colors.white.withValues(alpha: bright ? 0.45 : 0.18),
+        ..strokeWidth = 26
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16)
+        ..color = Colors.white.withValues(alpha: bright ? 0.42 : 0.16),
     );
     canvas.restore();
   }
@@ -466,28 +473,129 @@ class _PetalPainter extends CustomPainter {
 }
 
 class _GlowPainter extends CustomPainter {
+  _GlowPainter({required this.pulse});
+  final double pulse;
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
-    final r = size.width / 2;
+    final r = size.width / 2 * (0.92 + 0.08 * pulse);
     canvas.drawCircle(
       c,
       r,
       Paint()
         ..shader = ui.Gradient.radial(c, r, const [
           Color(0xFFFFFFFF),
-          Color(0xCCFFFFFF),
-          Color(0x66EAF4FF),
+          Color(0xE6FFFFFF),
+          Color(0x73EAF4FF),
           Color(0x00FFFFFF),
         ], const [
           0.0,
-          0.18,
-          0.42,
+          0.16,
+          0.40,
           1.0,
         ]),
     );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _GlowPainter oldDelegate) =>
+      oldDelegate.pulse != pulse;
+}
+
+/// Thin white line icons in the same weight as the reference petals.
+class _QuickIconPainter extends CustomPainter {
+  _QuickIconPainter(this.icon, this.color);
+  final PlayerQuickIcon icon;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(1.4, size.width * 0.055)
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final c = size.center(Offset.zero);
+    final r = size.width * 0.32;
+    switch (icon) {
+      case PlayerQuickIcon.loop:
+        canvas.drawArc(
+          Rect.fromCircle(center: c, radius: r),
+          -0.4,
+          4.4,
+          false,
+          p,
+        );
+        final tip = Offset(c.dx + r * 0.78, c.dy - r * 0.62);
+        canvas.drawLine(tip, tip + Offset(-r * 0.38, -r * 0.08), p);
+        canvas.drawLine(tip, tip + Offset(-r * 0.08, r * 0.38), p);
+      case PlayerQuickIcon.shuffle:
+        final a = Path()
+          ..moveTo(c.dx - r, c.dy - r * 0.45)
+          ..cubicTo(c.dx - r * 0.2, c.dy - r * 0.45, c.dx + r * 0.1,
+              c.dy + r * 0.45, c.dx + r, c.dy + r * 0.45);
+        final b = Path()
+          ..moveTo(c.dx - r, c.dy + r * 0.45)
+          ..cubicTo(c.dx - r * 0.2, c.dy + r * 0.45, c.dx + r * 0.1,
+              c.dy - r * 0.45, c.dx + r, c.dy - r * 0.45);
+        canvas.drawPath(a, p);
+        canvas.drawPath(b, p);
+        canvas.drawLine(Offset(c.dx + r * 0.62, c.dy - r * 0.72),
+            Offset(c.dx + r, c.dy - r * 0.45), p);
+        canvas.drawLine(Offset(c.dx + r * 0.62, c.dy - r * 0.18),
+            Offset(c.dx + r, c.dy - r * 0.45), p);
+        canvas.drawLine(Offset(c.dx + r * 0.62, c.dy + r * 0.18),
+            Offset(c.dx + r, c.dy + r * 0.45), p);
+        canvas.drawLine(Offset(c.dx + r * 0.62, c.dy + r * 0.72),
+            Offset(c.dx + r, c.dy + r * 0.45), p);
+      case PlayerQuickIcon.sounds:
+        canvas.drawLine(Offset(c.dx - r * 0.15, c.dy + r * 0.7),
+            Offset(c.dx - r * 0.15, c.dy - r * 0.55), p);
+        canvas.drawCircle(Offset(c.dx - r * 0.42, c.dy + r * 0.7), r * 0.28, p);
+        canvas.drawLine(Offset(c.dx - r * 0.15, c.dy - r * 0.55),
+            Offset(c.dx + r * 0.7, c.dy - r * 0.85), p);
+        canvas.drawLine(Offset(c.dx + r * 0.7, c.dy - r * 0.85),
+            Offset(c.dx + r * 0.7, c.dy + r * 0.35), p);
+        canvas.drawCircle(
+            Offset(c.dx + r * 0.42, c.dy + r * 0.35), r * 0.28, p);
+      case PlayerQuickIcon.stage:
+        for (final dx in [-0.55, 0.0, 0.55]) {
+          final h = dx == 0 ? r * 1.15 : r * 0.72;
+          canvas.drawLine(
+            Offset(c.dx + dx * r, c.dy + h),
+            Offset(c.dx + dx * r, c.dy - h),
+            p,
+          );
+        }
+      case PlayerQuickIcon.meaning:
+        final book = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: c, width: r * 1.7, height: r * 1.9),
+          Radius.circular(r * 0.18),
+        );
+        canvas.drawRRect(book, p);
+        canvas.drawLine(
+            Offset(c.dx, c.dy - r * 0.95), Offset(c.dx, c.dy + r * 0.95), p);
+      case PlayerQuickIcon.routine:
+        final rect = RRect.fromRectAndRadius(
+          Rect.fromCenter(
+              center: c.translate(0, r * 0.08),
+              width: r * 1.8,
+              height: r * 1.7),
+          Radius.circular(r * 0.22),
+        );
+        canvas.drawRRect(rect, p);
+        canvas.drawLine(Offset(c.dx - r * 0.9, c.dy - r * 0.28),
+            Offset(c.dx + r * 0.9, c.dy - r * 0.28), p);
+        canvas.drawLine(Offset(c.dx - r * 0.4, c.dy - r * 0.95),
+            Offset(c.dx - r * 0.4, c.dy - r * 0.55), p);
+        canvas.drawLine(Offset(c.dx + r * 0.4, c.dy - r * 0.95),
+            Offset(c.dx + r * 0.4, c.dy - r * 0.55), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _QuickIconPainter oldDelegate) =>
+      oldDelegate.icon != icon || oldDelegate.color != color;
 }
