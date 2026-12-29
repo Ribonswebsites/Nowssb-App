@@ -16,6 +16,8 @@ Original images generated for NowssB. No third-party source, no creator footage,
 | Asset | Source | Notes |
 |---|---|---|
 | `flutter_video/signature_words.mp4` | Supplied by Ribon Patil (NowssB owner), Oct 23 2026 | Signature Store "Words & Meanings" door. Re-encoded 960×540, H.264, muted, ~2.7 MB |
+| `practice/practice_eval_waveform.mp4` | Supplied with the evaluating-screen feedback, Dec 29 2026 | 5 s evaluating waveform. Re-encoded 1080×300, H.264 Main 3.1, yuv420p, muted, faststart, for iOS and Android |
+| `practice/practice_eval_waveform_poster.png` | Supplied with the evaluating-screen feedback, Dec 29 2026 | Still used while the waveform film opens and in screenshots |
 | `tv/home-words-tv.mp4` | Supplied by Ribon Patil (NowssB owner), Oct 2026 | Home TV card "Words & meanings" clip |
 | NowssB coin / NowssB store mark art | NowssB original brand art | Keep the original coin image |
 | `video/*.mp4` and `*-poster.webp` | NowssB project videos (shared with the website, `../assets/video`) | Many are generated "grok_video" clips made for NowssB |
