@@ -9,7 +9,7 @@ library;
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' show ImageFilter, TileMode;
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -1308,41 +1308,61 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         .map((c) => c.trim())
         .where((c) => c.isNotEmpty)
         .firstOrNull;
-    final transcript = _evalTranscriptLines(stage);
+    final transcript = _evalTranscriptLines(pack, stage);
 
     return Material(
       key: const ValueKey('practice-evaluating-screen'),
-      color: const Color(0xFF121D31),
+      color: const Color(0xFF05070C),
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
             colors: [
-              Color(0xFF1C314C),
+              Color(0xFF3A5C80),
+              Color(0xFF1C3554),
               Color(0xFF121D31),
-              Color(0xFF0C1422),
-              Color(0xFF070B12),
+              Color(0xFF0A1018),
+              Color(0xFF05070C),
             ],
-            stops: [0, 0.38, 0.74, 1],
+            stops: [0, 0.18, 0.40, 0.68, 1],
           ),
         ),
         child: Stack(
           children: [
-            const Positioned(
-              right: -120,
-              top: -80,
+            const Positioned.fill(
               child: IgnorePointer(
-                child: SizedBox(
-                  width: 420,
-                  height: 420,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [Color(0x887EA8D4), Color(0x337EA8D4), Color(0x00000000)],
-                        stops: [0, 0.38, 1],
-                      ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment(1.15, -1.05),
+                      end: Alignment(-0.55, 0.42),
+                      colors: [
+                        Color(0x997EA8D4),
+                        Color(0x447EA8D4),
+                        Color(0x147EA8D4),
+                        Color(0x00000000),
+                      ],
+                      stops: [0, 0.22, 0.48, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x0005070C),
+                        Color(0x0005070C),
+                        Color(0x6605070C),
+                        Color(0xCC05070C),
+                      ],
+                      stops: [0, 0.52, 0.76, 1],
                     ),
                   ),
                 ),
@@ -1356,7 +1376,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                 final elapsed = Duration(milliseconds: (t * 5000).round());
                 final inset = MediaQuery.paddingOf(context);
                 return Padding(
-                  padding: EdgeInsets.fromLTRB(22, inset.top + 8, 22, inset.bottom + 8),
+                  padding: EdgeInsets.fromLTRB(22, inset.top + 8, 22, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -1399,7 +1419,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 10),
                       _EvalFadeTitle(
                         key: const ValueKey('practice-evaluating-headline'),
                         lines: ['Evaluating', shownName],
@@ -1457,10 +1477,26 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                           ),
                         ],
                       ),
-                      const SizedBox(height: 22),
-                      const _EvalWaveFilm(),
+                      const SizedBox(height: 20),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final wide = constraints.maxWidth + 28;
+                          return SizedBox(
+                            height: 140,
+                            child: OverflowBox(
+                              maxWidth: wide,
+                              maxHeight: 140,
+                              child: SizedBox(
+                                width: wide,
+                                height: 140,
+                                child: const _EvalWaveFilm(),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(2, 4, 2, 0),
+                        padding: const EdgeInsets.fromLTRB(2, 6, 2, 0),
                         child: Row(
                           children: [
                             Text(
@@ -1485,7 +1521,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 22),
                       Row(
                         children: [
                           const _EvalChip('Evaluating'),
@@ -1495,7 +1531,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                           ],
                         ],
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 24),
                       Row(
                         key: const ValueKey('practice-evaluating-progress'),
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -1515,7 +1551,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 20),
                       Expanded(
                         child: _EvalTranscript(lines: transcript, progress: t),
                       ),
@@ -1536,31 +1572,38 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     return '${days[now.weekday - 1]}, ${months[now.month - 1]} ${now.day}';
   }
 
-  List<(String, String, String)> _evalTranscriptLines(PackStage? stage) {
+  List<(String, String, String)> _evalTranscriptLines(StagePack? pack, PackStage? stage) {
     final bits = <String>[
       widget.word.meaning.trim(),
       ...widget.word.meanings.map((m) => m.trim()),
       widget.word.description.trim(),
       (stage?.text ?? '').trim(),
+      ...?pack?.stages.map((s) => s.text.trim()),
       widget.word.origin.trim().isEmpty ? '' : 'Origin ${widget.word.origin.trim()}',
     ].where((s) => s.isNotEmpty).toList();
-    final source = bits.isEmpty ? 'Checking this take against the word recording.' : bits.join(' ');
+    final seen = <String>{};
+    final unique = <String>[
+      for (final bit in bits)
+        if (seen.add(bit.toLowerCase())) bit,
+    ];
+    final source = unique.isEmpty ? 'Checking this take against the word recording.' : unique.join(' ');
     var parts = source
         .split(RegExp(r'(?<=[.!?])\s+'))
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
         .toList();
-    if (parts.length < 2) {
+    if (parts.length < 4) {
       final words = source.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
-      final chunk = math.max(1, (words.length / 3).ceil());
+      final chunk = math.max(1, (words.length / 6).ceil());
       parts = [
-        for (var i = 0; i < 3 && i * chunk < words.length; i++)
+        for (var i = 0; i < 6 && i * chunk < words.length; i++)
           words.skip(i * chunk).take(chunk).join(' '),
       ];
     }
-    const labels = ['Meaning', 'Note', 'Stage'];
+    const labels = ['Meaning', 'Note', 'Stage', 'Listen', 'Practise', 'Next'];
     return [
-      for (var i = 0; i < parts.length && i < 3; i++) (labels[i], '0:0${i + 1}', parts[i]),
+      for (var i = 0; i < parts.length && i < 5; i++)
+        (labels[i], '0:0${i + 1}', parts[i]),
     ];
   }
 
@@ -2676,45 +2719,90 @@ class _EvalFadeTitle extends StatelessWidget {
       color: Color(0xF2FFFFFF),
       fontSize: 54,
       fontWeight: FontWeight.w200,
-      height: 1.02,
+      height: 1.12,
       letterSpacing: -1.4,
     );
     final label = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final line in lines)
-          Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+          Text(line, maxLines: 1, overflow: TextOverflow.visible, style: style),
       ],
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 8, 18, 10),
-      child: Stack(
-        children: [
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
+      child: _EvalProgressiveBlur(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        padding: const EdgeInsets.fromLTRB(4, 4, 22, 10),
+        fadeRight: true,
+        child: label,
+      ),
+    );
+  }
+}
+
+/// Stacked blur layers with gradient masks and padding so the blur has no
+/// rectangular edge. [fadeRight] also dissolves the title toward the right.
+class _EvalProgressiveBlur extends StatelessWidget {
+  const _EvalProgressiveBlur({
+    required this.child,
+    required this.begin,
+    required this.end,
+    this.padding = const EdgeInsets.all(16),
+    this.fadeRight = false,
+  });
+
+  final Widget child;
+  final Alignment begin;
+  final Alignment end;
+  final EdgeInsets padding;
+  final bool fadeRight;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget content = Padding(padding: padding, child: child);
+    if (fadeRight) {
+      content = ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [
+            Colors.white,
+            Colors.white,
+            Color(0xCCFFFFFF),
+            Color(0x66FFFFFF),
+            Color(0x00FFFFFF),
+          ],
+          stops: [0, 0.52, 0.74, 0.9, 1],
+        ).createShader(rect),
+        child: content,
+      );
+    }
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        content,
+        for (final layer in const [(0.22, 1.3), (0.40, 2.6), (0.58, 4.2), (0.74, 6.4)])
           ShaderMask(
             blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            colors: [Colors.white, Colors.white, Color(0x88FFFFFF), Color(0x22FFFFFF), Color(0x00FFFFFF)],
-            stops: [0, 0.5, 0.74, 0.9, 1],
-            ).createShader(rect),
-            child: label,
-          ),
-          ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0x88FFFFFF), Color(0x33FFFFFF), Color(0x00FFFFFF)],
-              stops: [0, 0.46, 0.7, 0.88, 1],
+            shaderCallback: (rect) => LinearGradient(
+              begin: begin,
+              end: end,
+              colors: const [Color(0x00FFFFFF), Color(0x00FFFFFF), Colors.white],
+              stops: [0, layer.$1, 1],
             ).createShader(rect),
             child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 5.5, sigmaY: 4.5),
-              child: label,
+              imageFilter: ImageFilter.blur(
+                sigmaX: layer.$2,
+                sigmaY: layer.$2,
+                tileMode: TileMode.decal,
+              ),
+              child: content,
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -2757,7 +2845,10 @@ class _EvalStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _EvalBlurBase(
+        _EvalProgressiveBlur(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          padding: const EdgeInsets.fromLTRB(8, 4, 12, 12),
           child: Text(
             value,
             style: const TextStyle(
@@ -2785,37 +2876,10 @@ class _EvalStat extends StatelessWidget {
   }
 }
 
-/// Progressive blur that grows toward the base of a thin stat.
-class _EvalBlurBase extends StatelessWidget {
-  const _EvalBlurBase({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        child,
-        for (final layer in const [(0.42, 1.2), (0.62, 2.4), (0.78, 4.0)])
-          ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: const [Color(0x00FFFFFF), Color(0x00FFFFFF), Colors.white],
-              stops: [0, layer.$1, 1],
-            ).createShader(rect),
-            child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: layer.$2, sigmaY: layer.$2),
-              child: child,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 /// The attached 5 s waveform film. Plays once, poster used until it starts
-/// and in tests. Edges feather into the #121D31 screen so no rectangle shows.
+/// and in tests. Scaled so the band spans nearly the full content width and
+/// is about 30% taller than the previous 108 px plate. Edges feather into
+/// the screen so no rectangle shows.
 class _EvalWaveFilm extends StatelessWidget {
   const _EvalWaveFilm();
 
@@ -2826,37 +2890,54 @@ class _EvalWaveFilm extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       key: const ValueKey('practice-evaluating-waveform'),
-      height: 108,
+      height: 140,
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
         shaderCallback: (rect) => const LinearGradient(
-          colors: [Color(0x00000000), Color(0xFF000000), Color(0xFF000000), Color(0x00000000)],
-          stops: [0, 0.08, 0.92, 1],
+          colors: [
+            Color(0x00000000),
+            Color(0x33000000),
+            Color(0xFF000000),
+            Color(0xFF000000),
+            Color(0x33000000),
+            Color(0x00000000),
+          ],
+          stops: [0, 0.03, 0.10, 0.90, 0.97, 1],
         ).createShader(rect),
         child: ShaderMask(
           blendMode: BlendMode.dstIn,
           shaderCallback: (rect) => const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0x00000000), Color(0xFF000000), Color(0xFF000000), Color(0x00000000)],
-            stops: [0, 0.16, 0.84, 1],
-          ).createShader(rect),
-          child: const Stack(
-            fit: StackFit.expand,
-            children: [
-              ColoredBox(color: Color(0xFF121D31)),
-              NwsbVideo(
-                key: ValueKey('practice-eval-waveform-video'),
-                asset: asset,
-                poster: poster,
-                fit: BoxFit.fitWidth,
-                priority: ClipPriority.feature,
-                loop: false,
-                autoplay: true,
-                showPoster: true,
-                slot: 'practice_overlay.EvalWave',
-              ),
+            colors: [
+              Color(0x00000000),
+              Color(0x33000000),
+              Color(0xFF000000),
+              Color(0xFF000000),
+              Color(0x33000000),
+              Color(0x00000000),
             ],
+            stops: [0, 0.08, 0.30, 0.70, 0.92, 1],
+          ).createShader(rect),
+          child: const ColorFiltered(
+            // Drop the solid #121D31 plate so only the wave and playhead remain.
+            colorFilter: ColorFilter.matrix(<double>[
+              1, 0, 0, 0, 0,
+              0, 1, 0, 0, 0,
+              0, 0, 1, 0, 0,
+              3.2, 2.3, 1.7, 0, -205,
+            ]),
+            child: NwsbVideo(
+              key: ValueKey('practice-eval-waveform-video'),
+              asset: asset,
+              poster: poster,
+              fit: BoxFit.cover,
+              priority: ClipPriority.feature,
+              loop: false,
+              autoplay: true,
+              showPoster: true,
+              slot: 'practice_overlay.EvalWave',
+            ),
           ),
         ),
       ),
@@ -2864,8 +2945,8 @@ class _EvalWaveFilm extends StatelessWidget {
   }
 }
 
-/// Transcript lines that reveal during the hold, then fade and blur downward
-/// under a soft frosted glass wash, matching the lower area of slide 1.
+/// Transcript lines that reveal during the hold and fill down to the bottom
+/// edge, each line more blurred and faded than the one above it.
 class _EvalTranscript extends StatelessWidget {
   const _EvalTranscript({required this.lines, required this.progress});
 
@@ -2874,76 +2955,75 @@ class _EvalTranscript extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: Stack(
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (rect) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.white, Colors.white, Color(0x99FFFFFF), Color(0x33FFFFFF), Color(0x00FFFFFF)],
+        stops: [0, 0.28, 0.58, 0.82, 1],
+      ).createShader(rect),
+      child: Column(
+        key: const ValueKey('practice-evaluating-transcript'),
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ShaderMask(
-            blendMode: BlendMode.dstIn,
-            shaderCallback: (rect) => const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.white, Colors.white, Color(0x66FFFFFF), Color(0x00FFFFFF)],
-              stops: [0, 0.35, 0.72, 1],
-            ).createShader(rect),
-            child: Column(
-              key: const ValueKey('practice-evaluating-transcript'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < lines.length; i++)
-                  Opacity(
-                    opacity: ((progress - i * 0.18) / 0.22).clamp(0.0, 1.0),
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${lines[i].$1}  ${lines[i].$2} - ',
-                              style: const TextStyle(color: Color(0x99E7EDF6)),
-                            ),
-                            TextSpan(
-                              text: lines[i].$3,
-                              style: const TextStyle(color: Color(0x80C5CEDD)),
-                            ),
-                          ],
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'Outfit',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w300,
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+          for (var i = 0; i < lines.length; i++) ...[
+            if (i > 0) const Spacer(),
+            _EvalTranscriptLine(
+              line: lines[i],
+              opacity: ((progress + 0.1 - i * 0.12) / 0.2).clamp(0.0, 1.0),
+              blur: i * 1.15,
             ),
+          ],
+          const SizedBox(height: 10),
+        ],
+      ),
+    );
+  }
+}
+
+class _EvalTranscriptLine extends StatelessWidget {
+  const _EvalTranscriptLine({
+    required this.line,
+    required this.opacity,
+    required this.blur,
+  });
+
+  final (String, String, String) line;
+  final double opacity;
+  final double blur;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '${line.$1}  ${line.$2} - ',
+            style: const TextStyle(color: Color(0x99E7EDF6)),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 72,
-            child: IgnorePointer(
-              child: ClipRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 10),
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x00121D31), Color(0x99101828), Color(0xE6070B12)],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          TextSpan(
+            text: line.$3,
+            style: const TextStyle(color: Color(0x80C5CEDD)),
           ),
         ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontFamily: 'Outfit',
+        fontSize: 14,
+        fontWeight: FontWeight.w300,
+        height: 1.35,
+      ),
+    );
+    final faded = Opacity(opacity: opacity, child: text);
+    if (blur <= 0.05) return faded;
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur * 0.85, tileMode: TileMode.decal),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+        child: faded,
       ),
     );
   }
