@@ -286,22 +286,42 @@ class _PostCard extends StatelessWidget {
   }
 
   Future<void> _comment(BuildContext context) async {
-    final controller = TextEditingController();
     final text = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: NwsbColors.plate,
-        title: const EditableLabel('echo_wall_screen.PostCard', 'Comment', style: TextStyle(color: Colors.white)),
-        content: TextField(controller: controller, style: const TextStyle(color: Colors.white)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const EditableLabel('echo_wall_screen.PostCard', 'Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const EditableLabel('echo_wall_screen.PostCard', 'Send')),
-        ],
-      ),
+      builder: (context) => const _CommentDialog(),
     );
-    controller.dispose();
     if (text == null || text.isEmpty || !context.mounted) return;
     await runPrivate(context, () => EconomyApi.call('commentOnPost', {'postId': doc.id, 'text': text}));
+  }
+}
+
+class _CommentDialog extends StatefulWidget {
+  const _CommentDialog();
+
+  @override
+  State<_CommentDialog> createState() => _CommentDialogState();
+}
+
+class _CommentDialogState extends State<_CommentDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: NwsbColors.plate,
+      title: const EditableLabel('echo_wall_screen.PostCard', 'Comment', style: TextStyle(color: Colors.white)),
+      content: TextField(controller: _controller, style: const TextStyle(color: Colors.white)),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const EditableLabel('echo_wall_screen.PostCard', 'Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, _controller.text.trim()), child: const EditableLabel('echo_wall_screen.PostCard', 'Send')),
+      ],
+    );
   }
 }
 

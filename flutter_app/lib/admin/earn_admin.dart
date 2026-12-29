@@ -134,19 +134,11 @@ class _PayoutsState extends State<_Payouts> {
     String note = '';
     String utr = '';
     if (decision == 'paid') {
-      final c = TextEditingController();
       final r = await showDialog<String>(
         context: context,
         builder: (ctx) => Theme(
           data: adminTheme(),
-          child: AlertDialog(
-            title: Text('Paid ${usd(p['amountBase'] as num? ?? 0)} to ${p['upi'] ?? 'UPI'}?', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
-            content: TextField(controller: c, autofocus: true, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'UPI reference (UTR)')),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-              FilledButton(style: FilledButton.styleFrom(backgroundColor: kGold, foregroundColor: kInk), onPressed: () => c.text.trim().isEmpty ? null : Navigator.pop(ctx, c.text.trim()), child: const Text('Mark paid')),
-            ],
-          ),
+          child: _UtrDialog(amount: p['amountBase'] as num? ?? 0, upi: '${p['upi'] ?? 'UPI'}'),
         ),
       );
       if (r == null) return;
@@ -623,5 +615,40 @@ class _EconomySettingsState extends State<_EconomySettings> {
       const SizedBox(height: 14),
       GoldButton('Save config/economy', icon: Icons.save_rounded, busy: _busy, onTap: _save),
     ]);
+  }
+}
+
+class _UtrDialog extends StatefulWidget {
+  const _UtrDialog({required this.amount, required this.upi});
+  final num amount;
+  final String upi;
+
+  @override
+  State<_UtrDialog> createState() => _UtrDialogState();
+}
+
+class _UtrDialogState extends State<_UtrDialog> {
+  final _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Paid ${usd(widget.amount)} to ${widget.upi}?', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+      content: TextField(controller: _c, autofocus: true, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'UPI reference (UTR)')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: kGold, foregroundColor: kInk),
+          onPressed: () => _c.text.trim().isEmpty ? null : Navigator.pop(context, _c.text.trim()),
+          child: const Text('Mark paid'),
+        ),
+      ],
+    );
   }
 }

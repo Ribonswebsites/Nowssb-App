@@ -59,6 +59,29 @@ void main() {
     await Settings.instance.load();
   });
 
+  testWidgets('Grove Profile tab opens with a saved name, photo, and keyboard inset', (t) async {
+    SharedPreferences.setMockInitialValues({
+      'nwsb_terms_hub': '1',
+      'nwsb_top_picks_skin': true,
+      'nowssb_name': 'Asha Rahman',
+      'nwsb_photo_path': 'assets/avatars/figurine_glasses.webp',
+      'nowssb_reminder': '07:30',
+    });
+    await Settings.instance.load();
+    await Settings.instance.setTopPicksSkin(true);
+    await _pump(t, const NavShell());
+    t.view.viewInsets = const FakeViewPadding(bottom: 280);
+    await t.pump();
+    await t.tap(find.text('Profile').last);
+    for (var i = 0; i < 16; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+      expect(t.takeException(), isNull);
+    }
+    expect(find.text('Asha Rahman'), findsWidgets);
+    t.view.resetViewInsets();
+    await _close(t);
+  });
+
   for (final sculpt in [false, true]) {
     final theme = sculpt ? 'Sculpt' : 'Classic';
 
