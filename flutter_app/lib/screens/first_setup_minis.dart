@@ -4,6 +4,7 @@
 /// image, never word posters.
 library;
 
+import '../theme/grove.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -523,7 +524,10 @@ class MiniHomeScreen extends StatelessWidget {
     Widget orbLabel(OrbVariant v, String label, {Color color = ink}) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _orb(v, 30),
+            if (sage)
+              GroveOrbReplacement(size: 30, slot: v.index)
+            else
+              _orb(v, 30),
             const SizedBox(height: 3),
             Text(label, style: _t(6.5, FontWeight.w600, color)),
           ],
@@ -638,7 +642,10 @@ class MiniHomeScreen extends StatelessWidget {
                         : Border.all(color: const Color(0xFFE6E6EA), width: 0.6),
                   ),
                   child: Row(children: [
-                    _orb(OrbVariant.midnightAmber, 26),
+                    if (sage)
+                      const GroveOrbReplacement(size: 26, slot: 2)
+                    else
+                      _orb(OrbVariant.midnightAmber, 26),
                     const SizedBox(width: 7),
                     Expanded(
                       child: Column(
@@ -744,8 +751,13 @@ class MiniHomeScreen extends StatelessWidget {
                   (OrbVariant.emeraldGold, 'Profile', Icons.person_outline_rounded),
                 ])
                   Column(mainAxisSize: MainAxisSize.min, children: [
-                    _orb(v, 16,
-                        child: Icon(icon, size: 8, color: Colors.white)),
+                    if (sage)
+                      GroveGlassDisc(
+                          size: 16,
+                          child: Icon(icon, size: 8, color: Colors.white))
+                    else
+                      _orb(v, 16,
+                          child: Icon(icon, size: 8, color: Colors.white)),
                     const SizedBox(height: 1.5),
                     Text(label, style: _t(4.8, FontWeight.w600, ink)),
                   ]),

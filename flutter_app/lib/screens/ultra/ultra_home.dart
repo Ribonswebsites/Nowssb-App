@@ -1106,10 +1106,13 @@ class _DailyCard extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Transform.scale(
-                  scale: 1.7,
-                  child: const UniqueOrb(variant: OrbVariant.plumRing),
-                ),
+                if (groveOn)
+                  const GroveOrbReplacement(slot: 5, plant: kGroveMonstera)
+                else
+                  Transform.scale(
+                    scale: 1.7,
+                    child: const UniqueOrb(variant: OrbVariant.plumRing),
+                  ),
                 const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -1207,6 +1210,9 @@ class _RoutineCard extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  if (groveOn)
+                    const GroveOrbReplacement(size: 72, slot: 8)
+                  else
                   ClipOval(
                     child: SizedBox(
                       width: 72,
@@ -1214,7 +1220,7 @@ class _RoutineCard extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          const UniqueOrb(variant: OrbVariant.roseRing),
+                            const UniqueOrb(variant: OrbVariant.roseRing),
                         ],
                       ),
                     ),

@@ -4,6 +4,7 @@
 /// quiet "Skip for now".
 library;
 
+import '../../theme/grove.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
@@ -254,7 +255,9 @@ class _SetupOrb extends StatelessWidget {
   final String asset;
   final double size;
   @override
-  Widget build(BuildContext context) => Image.asset(asset, width: size, height: size, fit: BoxFit.cover);
+  Widget build(BuildContext context) => groveOn
+      ? GroveOrbReplacement(size: size, seedSlot: asset)
+      : Image.asset(asset, width: size, height: size, fit: BoxFit.cover);
 }
 
 /// One title line. Dark ink on the milky banner.

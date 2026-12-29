@@ -4,6 +4,7 @@
 /// leads through to [NotificationsSettingsPage].
 library;
 
+import '../../theme/grove.dart';
 import '../shell/tablet.dart';
 import 'dart:ui' as ui;
 
@@ -413,10 +414,13 @@ class _KindIcon extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              type == 'coins' ? 'assets/images/update_orb_coral.png' : 'assets/player_entry/orb_evening.png',
-              fit: BoxFit.cover,
-            ),
+            if (groveOn)
+              const GroveGlassDisc(size: 38)
+            else
+              Image.asset(
+                type == 'coins' ? 'assets/images/update_orb_coral.png' : 'assets/player_entry/orb_evening.png',
+                fit: BoxFit.cover,
+              ),
             Center(child: child),
           ],
         ),

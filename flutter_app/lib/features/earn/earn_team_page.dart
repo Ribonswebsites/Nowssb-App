@@ -1,3 +1,4 @@
+import '../../theme/grove.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -1290,7 +1291,9 @@ class _Avatar extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipOval(
+      child: groveOn
+          ? GroveOrbReplacement(seedSlot: name, size: size)
+          : ClipOval(
         child: Image.asset(
           asset,
           fit: BoxFit.cover,

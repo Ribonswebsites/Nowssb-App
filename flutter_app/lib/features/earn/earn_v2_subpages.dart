@@ -12,6 +12,7 @@
 ///    glass referral code/copy/share card + glossy orb perk cards).
 library;
 
+import '../../theme/grove.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -1371,7 +1372,9 @@ class _OrbTierCard extends StatelessWidget {
                                   stops: [0.0, 0.58, 0.96],
                                 ).createShader(r),
                                 blendMode: BlendMode.dstIn,
-                                child: Image.asset(
+                                child: groveOn
+                                  ? GroveOrbReplacement(seedSlot: label, size: 72)
+                                  : Image.asset(
                                   asset,
                                   fit: BoxFit.contain,
                                   colorBlendMode: BlendMode.screen,
@@ -1383,6 +1386,8 @@ class _OrbTierCard extends StatelessWidget {
                                 ),
                               ),
                             )
+                          : groveOn
+                          ? GroveOrbReplacement(seedSlot: label, size: 72)
                           : Image.asset(
                               asset,
                               fit: BoxFit.contain,

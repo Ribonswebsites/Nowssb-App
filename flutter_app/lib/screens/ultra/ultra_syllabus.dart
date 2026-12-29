@@ -447,7 +447,10 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                                               child: Stack(
                                                 fit: StackFit.expand,
                                                 children: [
-                                                  UniqueOrb(variant: _orbFor(s)),
+                                                  if (groveOn)
+                                                    GroveOrbReplacement(slot: _slots.indexOf(s))
+                                                  else
+                                                    UniqueOrb(variant: _orbFor(s)),
                                                 ],
                                               ),
                                             ),
@@ -676,7 +679,10 @@ class _CourseCard extends StatelessWidget {
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  UniqueOrb(variant: variant),
+                                  if (groveOn)
+                                    const GroveOrbReplacement(slot: 3)
+                                  else
+                                    UniqueOrb(variant: variant),
                                 ],
                               ),
                             ),
@@ -1242,9 +1248,11 @@ class _TimelineSlot extends StatelessWidget {
                             SizedBox(
                               width: 34,
                               height: 34,
-                              child: ClipOval(
-                                child: UniqueOrb(variant: _orbFor(slot), moving: false),
-                              ),
+                              child: groveOn
+                                  ? GroveOrbReplacement(slot: _slots.indexOf(slot), size: 34)
+                                  : ClipOval(
+                                      child: UniqueOrb(variant: _orbFor(slot), moving: false),
+                                    ),
                             ),
                         ],
                       ),

@@ -11,6 +11,7 @@
 /// store and profile. No health or benefit claims.
 library;
 
+import '../theme/grove.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -134,7 +135,9 @@ class _Orb extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipOval(child: UniqueOrb(variant: variant)),
+      child: groveOn
+          ? GroveOrbReplacement(size: size, slot: variant.index)
+          : ClipOval(child: UniqueOrb(variant: variant)),
     );
   }
 }
@@ -1368,6 +1371,7 @@ class _MeaningTile extends StatelessWidget {
               child: Center(
                 child: LayoutBuilder(builder: (context, c) {
                   final s = (c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight).clamp(40.0, 130.0);
+                  if (groveOn) return GroveOrbReplacement(size: s.toDouble(), slot: 2);
                   return LiquidGlassOrb(look: look, size: s.toDouble(), cutout: true);
                 }),
               ),

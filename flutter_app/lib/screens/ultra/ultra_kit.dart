@@ -801,7 +801,9 @@ class URow extends StatelessWidget {
         child: Row(
           children: [
             if (image != null)
-              MarkOrb(mark: mark ?? NwsbMarks.word, seed: title, size: 46)
+              sculpt
+                  ? GroveOrbReplacement(seedSlot: title, size: 46)
+                  : MarkOrb(mark: mark ?? NwsbMarks.word, seed: title, size: 46)
             else if (icon != null && (trailing == null || fullText))
               Container(
                 width: 40,
@@ -868,7 +870,9 @@ class URow extends StatelessWidget {
         child: Row(
           children: [
             if (image != null)
-              MarkOrb(mark: mark ?? NwsbMarks.word, seed: title, size: 54)
+              groveOn
+                  ? GroveOrbReplacement(seedSlot: title, size: 54)
+                  : MarkOrb(mark: mark ?? NwsbMarks.word, seed: title, size: 54)
             else if (icon != null)
               Container(
                 width: 44,

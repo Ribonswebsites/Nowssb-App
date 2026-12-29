@@ -12,6 +12,7 @@
 /// Zero placeholder copy, zero health-claim words, 100% real NowssB actions.
 library;
 
+import '../theme/grove.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -1775,6 +1776,7 @@ class _MiniAssetCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (groveOn) return GroveOrbReplacement(size: 20, seedSlot: asset);
     return ClipOval(
       child: Image.asset(
         asset,

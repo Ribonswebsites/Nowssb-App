@@ -6,6 +6,7 @@
 /// plain-language release notes and the three-control action row.
 library;
 
+import '../theme/grove.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -505,7 +506,10 @@ class _Orb extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(asset, fit: BoxFit.contain, filterQuality: FilterQuality.high),
+          if (groveOn)
+            GroveOrbReplacement(seedSlot: label, size: size)
+          else
+            Image.asset(asset, fit: BoxFit.contain, filterQuality: FilterQuality.high),
           Align(
             alignment: const Alignment(0, -0.08),
             child: NwsbIcon(mark, size: size * 0.28, color: Colors.white),
@@ -1362,7 +1366,10 @@ class _SheetOrb extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            ClipOval(child: SizedBox(width: 54, height: 54, child: UniqueOrb(variant: variant))),
+            if (groveOn)
+              GroveOrbReplacement(size: 54, slot: variant.index)
+            else
+              ClipOval(child: SizedBox(width: 54, height: 54, child: UniqueOrb(variant: variant))),
             NwsbIcon(mark, size: 24, color: Colors.white),
           ],
         ),
@@ -1577,7 +1584,9 @@ class _StepRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          MarkOrb(mark: mark, seed: title, size: 36),
+          groveOn
+              ? GroveOrbReplacement(seedSlot: title, size: 36)
+              : MarkOrb(mark: mark, seed: title, size: 36),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

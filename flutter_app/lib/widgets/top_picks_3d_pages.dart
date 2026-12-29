@@ -5,6 +5,7 @@
 /// and the animated curved inverted-notch white thumbnail rail.
 library;
 
+import '../theme/grove.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -576,12 +577,14 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                       top: _searchOpen ? 82 : 46,
                                       right: (w * 0.05).clamp(12.0, 38.0),
                                       child: widget.liquidGlass
-                                          ? LiquidGlassOrb(
+                                          ? (groveOn
+                                              ? GroveOrbReplacement(size: heroObjSize, slot: 1)
+                                              : LiquidGlassOrb(
                                               key: const ValueKey('meaning-store-hero-orb'),
                                               look: kLiquidGlassOrbs[0],
                                               size: heroObjSize,
                                               cutout: true,
-                                            )
+                                            ))
                                           : Object3dShadow(
                                         assetPath: kTopPicks3dHeroAsset,
                                         size: heroObjSize,
@@ -1003,12 +1006,14 @@ class _TopPick3dCard extends StatelessWidget {
               top: 12,
               child: IgnorePointer(
                 child: liquidGlass
-                    ? LiquidGlassOrb(
+                    ? (groveOn
+                        ? GroveOrbReplacement(seedSlot: item.word, size: 98)
+                        : LiquidGlassOrb(
                         key: ValueKey('meaning-store-orb-${look.name}-${item.word.toLowerCase()}'),
                         look: look,
                         size: 98,
                         cutout: true,
-                      )
+                      ))
                     : Object3dShadow(
                   assetPath: item.assetPath,
                   size: 98,
@@ -1304,11 +1309,13 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                           ),
                         ),
                         child: widget.liquidGlass
-                            ? LiquidGlassOrb(
+                            ? (groveOn
+                                ? GroveOrbReplacement(slot: _selectedIndex, size: heroSize)
+                                : LiquidGlassOrb(
                                 look: liquidGlassOrbAt(_selectedIndex),
                                 size: heroSize,
                                 cutout: true,
-                              )
+                              ))
                             : Object3dShadow(
                           key: ValueKey('hero-${current.word}-${current.assetPath}'),
                           assetPath: current.assetPath,
@@ -1370,12 +1377,14 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                       duration: const Duration(milliseconds: 220),
                                       curve: Curves.easeOutCubic,
                                       child: widget.liquidGlass
-                                          ? LiquidGlassOrb(
+                                          ? (groveOn
+                                              ? GroveOrbReplacement(slot: railIndices[slot], size: (railWidth * 0.62).clamp(52.0, 66.0))
+                                              : LiquidGlassOrb(
                                               look: liquidGlassOrbAt(railIndices[slot]),
                                               size: (railWidth * 0.62).clamp(52.0, 66.0),
                                               play: false,
                                               cutout: true,
-                                            )
+                                            ))
                                           : Object3dShadow(
                                         assetPath: items[railIndices[slot]].assetPath,
                                         size: (railWidth * 0.62).clamp(52.0, 66.0),

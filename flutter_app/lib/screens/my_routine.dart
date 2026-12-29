@@ -2705,8 +2705,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                           padding: const EdgeInsets.fromLTRB(4, 24, 4, 12),
                           child: Row(
                             children: [
-                              const MarkOrb(
-                                  mark: NwsbMarks.word, seed: 'library', size: 32),
+                              groveOn
+                                  ? const GroveOrbReplacement(size: 32, slot: 1)
+                                  : const MarkOrb(
+                                      mark: NwsbMarks.word, seed: 'library', size: 32),
                               const SizedBox(width: 10),
                               const Text('Your library',
                                   style: TextStyle(
@@ -3281,7 +3283,9 @@ class _GlassWordTile extends StatelessWidget {
                     const Spacer(),
                     Center(
                       child: index.isEven
-                          ? MarkOrb(mark: NwsbMarks.word, seed: word, size: 54)
+                          ? (groveOn
+                              ? GroveOrbReplacement(seedSlot: word, size: 54)
+                              : MarkOrb(mark: NwsbMarks.word, seed: word, size: 54))
                           : const _TileRings(),
                     ),
                     const Spacer(),
@@ -3408,7 +3412,9 @@ class _PhotoWordChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  MarkOrb(mark: NwsbMarks.word, seed: label, size: 22),
+                  groveOn
+                      ? GroveOrbReplacement(seedSlot: label, size: 22)
+                      : MarkOrb(mark: NwsbMarks.word, seed: label, size: 22),
                   const SizedBox(width: 8),
                   if (selected) ...[
                     const Icon(Icons.check_rounded,
@@ -3473,7 +3479,10 @@ class _EditorCircleButton extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset(orb, fit: BoxFit.cover),
+                        if (groveOn)
+                          const GroveGlassDisc(size: 44)
+                        else
+                          Image.asset(orb, fit: BoxFit.cover),
                         Center(
                           child: IconlyIcon(icon, size: 20, color: Colors.white),
                         ),
@@ -3637,7 +3646,10 @@ class RoutineIconBox extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset('assets/player_entry/orb_evening.png', fit: BoxFit.cover),
+            if (groveOn)
+              const GroveGlassDisc(size: 40)
+            else
+              Image.asset('assets/player_entry/orb_evening.png', fit: BoxFit.cover),
             Center(child: NwsbIcon(mark, size: 16, color: Colors.white)),
           ],
         ),
@@ -3667,7 +3679,10 @@ class RoutineActionRow extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
+                if (groveOn)
+                  const GroveGlassDisc(size: 44)
+                else
+                  Image.asset('assets/player_entry/orb_clarity.png', fit: BoxFit.cover),
                 Center(child: NwsbIcon(mark, size: 18, color: Colors.white)),
               ],
             ),

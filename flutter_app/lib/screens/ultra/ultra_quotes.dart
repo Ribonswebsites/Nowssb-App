@@ -479,7 +479,9 @@ class _QuoteMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      MarkOrb(mark: NwsbMarks.quote, seed: 'quote', size: size);
+      groveOn
+          ? GroveOrbReplacement(size: size, slot: 4)
+          : MarkOrb(mark: NwsbMarks.quote, seed: 'quote', size: size);
 }
 
 /// Frosted liquid-glass circle button.
@@ -531,8 +533,10 @@ class _GlassCircle extends StatelessWidget {
                                 ? Colors.white.withValues(alpha: 0.08)
                                 : Colors.white.withValues(alpha: 0.14),
                     image: orb
-                        ? const DecorationImage(
-                            image: AssetImage('assets/player_entry/orb_evening.png'),
+                        ? DecorationImage(
+                            image: AssetImage(groveOn
+                                ? kGroveMoss
+                                : 'assets/player_entry/orb_evening.png'),
                             fit: BoxFit.cover,
                           )
                         : null,

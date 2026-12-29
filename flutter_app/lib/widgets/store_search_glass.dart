@@ -1,3 +1,4 @@
+import '../theme/grove.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -155,7 +156,9 @@ class _SuggestionRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Row(
             children: [
-              MarkOrb(mark: NwsbMarks.word, seed: item.word, size: 46),
+              groveOn
+                  ? GroveOrbReplacement(seedSlot: item.word, size: 46)
+                  : MarkOrb(mark: NwsbMarks.word, seed: item.word, size: 46),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

@@ -4,6 +4,7 @@
 /// player in the bottom-right corner.
 library;
 
+import '../theme/grove.dart';
 import 'package:flutter/material.dart';
 
 import '../data/app_haptics.dart';
@@ -460,7 +461,9 @@ class _SideRow extends StatelessWidget {
                 SizedBox(
                   width: 24,
                   height: 24,
-                  child: ClipOval(child: UniqueOrb(variant: orb, moving: false)),
+                  child: groveOn
+                      ? GroveOrbReplacement(size: 24, slot: orb.index)
+                      : ClipOval(child: UniqueOrb(variant: orb, moving: false)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(

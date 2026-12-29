@@ -13,6 +13,7 @@
 /// tablets use it as the frame's sidebar / rail (tablet_frame.dart).
 library;
 
+import '../theme/grove.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -1279,7 +1280,10 @@ class _Tile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(_orbs[i], fit: BoxFit.cover),
+            if (groveOn)
+              GroveOrbReplacement(slot: i, size: size)
+            else
+              Image.asset(_orbs[i], fit: BoxFit.cover),
             Center(child: IconlyIcon(_tileIcons[i], color: Colors.white, size: size * 0.42)),
           ],
         ),
@@ -1380,11 +1384,16 @@ class _Vinyl extends StatelessWidget {
           width: size,
           height: size,
           child: art.isEmpty
-              ? Image.asset('assets/images/update_orb_coral.png', fit: BoxFit.cover)
+              ? (groveOn
+                  ? GroveOrbReplacement(size: size, slot: 6)
+                  : Image.asset('assets/images/update_orb_coral.png', fit: BoxFit.cover))
               : Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset('assets/images/update_orb_lavender.png', fit: BoxFit.cover),
+                    if (groveOn)
+                      GroveOrbReplacement(size: size, slot: 7)
+                    else
+                      Image.asset('assets/images/update_orb_lavender.png', fit: BoxFit.cover),
                     Center(
                       child: ClipOval(
                         child: SizedBox(

@@ -729,7 +729,10 @@ class _CloseDisc extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset('assets/player_entry/orb_calm.png', fit: BoxFit.cover),
+                if (groveOn)
+                  const GroveGlassDisc(size: 42)
+                else
+                  Image.asset('assets/player_entry/orb_calm.png', fit: BoxFit.cover),
                 const Center(child: Icon(Icons.close_rounded, size: 18, color: Colors.white)),
               ],
             ),

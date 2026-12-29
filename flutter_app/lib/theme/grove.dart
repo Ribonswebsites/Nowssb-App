@@ -449,3 +449,82 @@ class GroveCornerFoliage extends StatelessWidget {
     );
   }
 }
+
+/// Grove stand-in for a Classic orb. Grove never shows an orb: this draws a
+/// studio plant of the same size, with [overlay] (the orb's own icon) on top
+/// when the orb carried one. Fills its parent when [size] is null.
+class GroveOrbReplacement extends StatelessWidget {
+  const GroveOrbReplacement({
+    super.key,
+    this.size,
+    this.slot = 0,
+    this.seedSlot,
+    this.plant,
+    this.overlay,
+  });
+
+  final double? size;
+  final int slot;
+
+  /// Picks the plant from a name, so the same word keeps the same plant.
+  final String? seedSlot;
+  final String? plant;
+  final Widget? overlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final art = plant ?? (seedSlot != null ? sculptPlantFor(seedSlot!) : sculptPlantAt(slot));
+    return LayoutBuilder(builder: (context, c) {
+      final s = size ??
+          (c.hasBoundedWidth && c.hasBoundedHeight
+              ? (c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight)
+              : 64.0);
+      return SizedBox(
+        width: size ?? (c.hasBoundedWidth ? c.maxWidth : s),
+        height: size ?? (c.hasBoundedHeight ? c.maxHeight : s),
+        child: Stack(
+          alignment: Alignment.center,
+          fit: StackFit.expand,
+          children: [
+            Center(child: GrovePlant(asset: art, size: s * 0.96)),
+            if (overlay != null) Center(child: overlay),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+/// Grove stand-in for a small orb button that carries an icon: a sage
+/// liquid-glass disc with a cream rim, same size as the orb it replaces.
+class GroveGlassDisc extends StatelessWidget {
+  const GroveGlassDisc({super.key, required this.size, this.child});
+
+  final double size;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF6E9A78), Color(0xFF3E684C)],
+        ),
+        border: Border.all(color: const Color(0xB3EBE5B9), width: 1.1),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF102416).withValues(alpha: 0.22),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: child == null ? null : Center(child: child),
+    );
+  }
+}
