@@ -443,12 +443,33 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                             const ColoredBox(color: Color(0xFF8A9195)),
                       ),
                       if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
-                      if (groveOn)
+                      if (groveOn) ...[
                         const Positioned(
-                          right: -8,
-                          bottom: 36,
-                          child: GrovePlant(asset: kGroveMonstera, size: 118),
+                          right: -18,
+                          top: 54,
+                          child: GrovePlant(asset: kGroveMonstera, size: 168),
                         ),
+                        const Positioned(
+                          right: 78,
+                          top: 8,
+                          child: GrovePlant(asset: kGroveEucalyptus, size: 92),
+                        ),
+                        const Positioned(
+                          left: -36,
+                          bottom: 8,
+                          child: GrovePlant(asset: kGroveAloe, size: 118),
+                        ),
+                        const Positioned(
+                          right: -10,
+                          bottom: 18,
+                          child: GrovePlant(asset: kGroveSilver, size: 104),
+                        ),
+                        const Positioned(
+                          left: 96,
+                          bottom: -8,
+                          child: GrovePlant(asset: kGroveMaidenhair, size: 70),
+                        ),
+                      ],
                       // Gentle cool mist vignette at very top only; keep lower fluted glass luminous
                       if (!groveOn)
                       const DecoratedBox(
@@ -768,7 +789,7 @@ class _FloatingSummaryRow extends StatelessWidget {
     final title = r?.name ?? 'Create your routine';
     final rightLabel = r == null ? '+ Add' : r.timeLabel;
 
-    return SizedBox(
+    final row = SizedBox(
       height: 78,
       child: Row(
         children: [
@@ -919,6 +940,23 @@ class _FloatingSummaryRow extends StatelessWidget {
         ],
       ),
     );
+    if (!groveOn) return row;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        row,
+        const Positioned(
+          left: -28,
+          bottom: -26,
+          child: IgnorePointer(child: GrovePlant(asset: kGroveBush, size: 54)),
+        ),
+        const Positioned(
+          right: -14,
+          top: -16,
+          child: IgnorePointer(child: GrovePlant(asset: kGroveRosette, size: 48)),
+        ),
+      ],
+    );
   }
 }
 
@@ -979,12 +1017,28 @@ class _AuroraTimelineCard extends StatelessWidget {
           else
           const Positioned.fill(
               child: CustomPaint(painter: _AuroraTimelinePainter())),
-          if (groveOn)
+          if (groveOn) ...[
             const Positioned(
-              right: -18,
-              top: 28,
-              child: GrovePlant(asset: kGroveSilver, size: 92),
+              right: -36,
+              top: 118,
+              child: GrovePlant(asset: kGroveMonstera, size: 92),
             ),
+            const Positioned(
+              left: -26,
+              bottom: 54,
+              child: GrovePlant(asset: kGroveAloe, size: 108),
+            ),
+            const Positioned(
+              right: -16,
+              bottom: 62,
+              child: GrovePlant(asset: kGroveEucalyptus, size: 96),
+            ),
+            const Positioned(
+              left: -34,
+              top: 132,
+              child: GrovePlant(asset: kGroveSilver, size: 70),
+            ),
+          ],
 
           // Luminous specular top-curve glass rim matching Slides 2 & 3
           const Positioned.fill(
@@ -1077,6 +1131,28 @@ class _AuroraTimelineCard extends StatelessWidget {
               ),
             ],
           ),
+          if (groveOn) ...[
+            const Positioned(
+              right: -28,
+              top: 8,
+              child: IgnorePointer(child: GrovePlant(asset: kGroveMonstera, size: 78)),
+            ),
+            const Positioned(
+              left: -30,
+              bottom: 78,
+              child: IgnorePointer(child: GrovePlant(asset: kGroveAloe, size: 86)),
+            ),
+            const Positioned(
+              right: -22,
+              bottom: 86,
+              child: IgnorePointer(child: GrovePlant(asset: kGroveEucalyptus, size: 74)),
+            ),
+            const Positioned(
+              left: -28,
+              top: 168,
+              child: IgnorePointer(child: GrovePlant(asset: kGroveSilver, size: 46)),
+            ),
+          ],
         ],
       ),
     );
@@ -1287,12 +1363,13 @@ class _TimelinePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final groveViolet = groveOn && style == _PillStyle.electricViolet;
     final bg = switch (style) {
       _PillStyle.frostedDark => const Color(0x40324460),
       _PillStyle.frostedLight => Colors.white.withValues(alpha: 0.24),
       _PillStyle.hatched => const Color(0x2A1A223C),
       _PillStyle.frostedRose => const Color(0x8AF04E88),
-      _PillStyle.electricViolet => _electricViolet,
+      _PillStyle.electricViolet => groveOn ? kGroveCream : _electricViolet,
     };
 
     Widget inner = CustomPaint(
@@ -1312,7 +1389,7 @@ class _TimelinePill extends StatelessWidget {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(20),
-          gradient: style == _PillStyle.electricViolet
+          gradient: style == _PillStyle.electricViolet && !groveOn
               ? const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -1320,11 +1397,13 @@ class _TimelinePill extends StatelessWidget {
                 )
               : null,
           boxShadow: style == _PillStyle.electricViolet
-              ? const [
+              ? [
                   BoxShadow(
-                      color: Color(0x6E7D4CFF),
+                      color: groveOn
+                          ? const Color(0x553E684C)
+                          : const Color(0x6E7D4CFF),
                       blurRadius: 18,
-                      offset: Offset(0, 4))
+                      offset: const Offset(0, 4))
                 ]
               : null,
         ),
@@ -1332,8 +1411,8 @@ class _TimelinePill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (done) ...[
-              const Icon(Icons.check_circle_rounded,
-                  size: 14, color: Colors.white),
+              Icon(Icons.check_circle_rounded,
+                  size: 14, color: groveViolet ? kGroveDeep : Colors.white),
               const SizedBox(width: 6),
             ],
             Flexible(
@@ -1343,8 +1422,10 @@ class _TimelinePill extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: _kInter,
-                  color: Colors.white.withValues(
-                      alpha: style == _PillStyle.electricViolet ? 0.99 : 0.92),
+                  color: groveViolet
+                      ? kGroveDeep
+                      : Colors.white.withValues(
+                          alpha: style == _PillStyle.electricViolet ? 0.99 : 0.92),
                   fontSize: 13,
                   fontWeight: style == _PillStyle.electricViolet
                       ? FontWeight.w400
@@ -2448,6 +2529,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
             if (groveOn) ...[
               const ColoredBox(color: Color(0xFFF7F6F2)),
               const Positioned.fill(child: SculptTreeBackdrop()),
+              const Positioned.fill(child: GroveCornerFoliage()),
             ] else
               const _EditorAtmosphere(),
             SafeArea(
@@ -3022,7 +3104,7 @@ class _EditorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final br = BorderRadius.circular(radius);
-    return DecoratedBox(
+    final card = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: br,
         boxShadow: _edCardShadow,
@@ -3047,6 +3129,23 @@ class _EditorCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (!groveOn) return card;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        card,
+        const Positioned(
+          left: -18,
+          bottom: -16,
+          child: IgnorePointer(child: GrovePlant(asset: kGroveBush, size: 58)),
+        ),
+        const Positioned(
+          right: -16,
+          top: -14,
+          child: IgnorePointer(child: GrovePlant(asset: kGroveJade, size: 46)),
+        ),
+      ],
     );
   }
 }
@@ -3123,7 +3222,7 @@ class _GlassWordTile extends StatelessWidget {
     final wash = groveOn
         ? const [Color(0xFF5F8D6A), Color(0xFF3E684C)]
         : _washes[index % _washes.length];
-    return Semantics(
+    final tile = Semantics(
       button: true,
       selected: selected,
       child: GestureDetector(
@@ -3221,6 +3320,20 @@ class _GlassWordTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (!groveOn) return tile;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        tile,
+        Positioned(
+          left: -10,
+          bottom: 36,
+          child: IgnorePointer(
+            child: GrovePlant(asset: sculptPlantAt(index), size: 54),
+          ),
+        ),
+      ],
     );
   }
 }

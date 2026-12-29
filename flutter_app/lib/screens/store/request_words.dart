@@ -25,6 +25,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
+import '../../data/settings.dart';
+import '../../theme/grove.dart';
 import '../../data/firebase.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_requests.dart';
@@ -402,8 +404,12 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
 
     return Scaffold(
       key: const ValueKey('request-words-page'),
-      backgroundColor: _alabaster,
-      body: SafeArea(
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : _alabaster,
+      body: Stack(
+        children: [
+          if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+          if (groveOn) const Positioned.fill(child: GroveCornerFoliage()),
+          SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 460),
@@ -510,6 +516,8 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
             ),
           ),
         ),
+          ),
+        ],
       ),
     );
   }

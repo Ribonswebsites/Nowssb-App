@@ -12,6 +12,7 @@ import '../../widgets/nwsb_coin_fly.dart';
 import '../../widgets/nwsb_icon.dart';
 import '../../widgets/program_shelf.dart';
 import '../../theme/tokens.dart';
+import '../../theme/grove.dart';
 import 'economy_api.dart';
 import 'money.dart';
 import 'reward_fx.dart';
@@ -54,8 +55,12 @@ class EconomyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F7),
-      body: SafeArea(
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xFFF7F7F7),
+      body: Stack(
+        children: [
+          if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+          if (groveOn) const Positioned.fill(child: GroveCornerFoliage()),
+          SafeArea(
         child: Column(
           children: [
             Padding(
@@ -117,6 +122,8 @@ class EconomyPage extends StatelessWidget {
             if (goodToKnow != null) _GoodToKnowBar(goodToKnow!, line: goodToKnowLine),
           ],
         ),
+          ),
+        ],
       ),
     );
   }

@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../admin/layout/page_block.dart';
 import '../admin/template/editable.dart';
 import '../data/content.dart';
+import '../data/settings.dart';
+import '../theme/grove.dart';
 import '../data/models.dart';
 import '../data/word_art.dart';
 import 'player_settings.dart';
@@ -204,7 +206,7 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
           ),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: groveOn ? kGroveSage : Colors.white,
               borderRadius: BorderRadius.circular(28),
               boxShadow: const [
                 BoxShadow(
@@ -219,12 +221,12 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
               children: [
                 for (var i = 0; i < words.length; i++) ...[
                   if (i > 0)
-                    const Divider(
+                    Divider(
                       height: 1,
                       thickness: 1,
                       indent: 80,
                       endIndent: 18,
-                      color: Color(0xFFF0F0F3),
+                      color: groveOn ? const Color(0x33EBE5B9) : Color(0xFFF0F0F3),
                     ),
                   _wordRow(
                     words[i],
@@ -269,7 +271,7 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                       style: uText(
                         16,
                         FontWeight.w700,
-                        color: const Color(0xFF111111),
+                        color: groveOn ? kGroveCream : const Color(0xFF111111),
                         spacing: -0.2,
                       ),
                     ),
@@ -281,7 +283,7 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
                       style: uText(
                         11,
                         FontWeight.w600,
-                        color: const Color(0xFF77777F),
+                        color: groveOn ? kGroveCream : const Color(0xFF77777F),
                         spacing: 1.0,
                       ),
                     ),
@@ -319,8 +321,12 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
         : 'Saved words';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F7),
-      body: SafeArea(
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xFFF7F7F7),
+      body: Stack(
+        children: [
+          if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+          if (groveOn) const Positioned.fill(child: GroveCornerFoliage()),
+          SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -536,6 +542,8 @@ class _SavedWordsScreenState extends State<SavedWordsScreen> {
               ),
           ],
         ),
+      ),
+        ],
       ),
     );
   }

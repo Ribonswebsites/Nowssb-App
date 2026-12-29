@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/app_haptics.dart';
+import '../data/settings.dart';
+import '../theme/grove.dart';
 import '../data/practice_progress.dart';
 import '../features/routine/routine_store.dart';
 
@@ -66,6 +68,13 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Settings.instance,
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     final r = _selected;
     final weeklyMins = r == null
@@ -77,15 +86,22 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
     final totalMins = _progress.totalMinutes;
     final dailyAvg = r?.totalMinutes ?? (totalSessions == 0 ? 0 : (totalMins / math.max(1, totalSessions)).round());
     final heroGrowth = consistency > 0 ? '+$consistency%' : '+${math.min(100, math.max(12, weeklyMins))}%';
+    final ink = groveOn ? kGroveInk : Colors.white;
+    final soft = groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.68);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: groveOn ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0A1130),
+        backgroundColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xFF0A1130),
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const Positioned.fill(child: CustomPaint(painter: _InsightsAuraPainter())),
+            if (groveOn) ...[
+              const Positioned.fill(child: ColoredBox(color: Color(0xFFF7F6F2))),
+              const Positioned.fill(child: SculptTreeBackdrop()),
+              const Positioned.fill(child: GroveCornerFoliage()),
+            ] else
+              const Positioned.fill(child: CustomPaint(painter: _InsightsAuraPainter())),
             SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -102,12 +118,12 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                               children: [
                                 _GlassCircleBtn(
                                   key: const ValueKey('insights-back'),
-                                  fill: Colors.white.withValues(alpha: 0.14),
+                                  fill: groveOn ? kGroveSage : Colors.white.withValues(alpha: 0.14),
                                   icon: Icons.arrow_back_rounded,
-                                  iconColor: Colors.white,
+                                  iconColor: groveOn ? kGroveCream : Colors.white,
                                   onTap: () => Navigator.of(context).maybePop(),
                                 ),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'Practice Insights',
                                     textAlign: TextAlign.center,
@@ -115,7 +131,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
-                                      color: Colors.white,
+                                      color: ink,
                                       fontSize: 17,
                                       fontWeight: FontWeight.w400,
                                       letterSpacing: -0.2,
@@ -142,7 +158,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                         'CONSISTENCY',
                                         style: TextStyle(
                                           fontFamily: 'Inter',
-                                          color: Colors.white.withValues(alpha: 0.68),
+                                          color: soft,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w400,
                                           letterSpacing: 0.6,
@@ -155,9 +171,9 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                         children: [
                                           Text(
                                             '$consistency',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontFamily: 'Inter',
-                                              color: Colors.white,
+                                              color: ink,
                                               fontSize: 28,
                                               fontWeight: FontWeight.w300,
                                               letterSpacing: -0.8,
@@ -168,7 +184,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                             '%',
                                             style: TextStyle(
                                               fontFamily: 'Inter',
-                                              color: Colors.white.withValues(alpha: 0.72),
+                                              color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.72),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w300,
                                             ),
@@ -183,11 +199,11 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                   height: 46,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: Colors.white.withValues(alpha: 0.14),
-                                    border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1),
+                                    color: groveOn ? kGroveSage : Colors.white.withValues(alpha: 0.14),
+                                    border: Border.all(color: groveOn ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.45), width: 1),
                                   ),
-                                  child: const Center(
-                                    child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
+                                  child: Center(
+                                    child: Icon(Icons.auto_awesome_rounded, color: groveOn ? kGroveCream : Colors.white, size: 18),
                                   ),
                                 ),
                                 Expanded(
@@ -198,7 +214,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                         'STREAK',
                                         style: TextStyle(
                                           fontFamily: 'Inter',
-                                          color: Colors.white.withValues(alpha: 0.68),
+                                          color: soft,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w400,
                                           letterSpacing: 0.6,
@@ -212,9 +228,9 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                         children: [
                                           Text(
                                             '$streak',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontFamily: 'Inter',
-                                              color: Colors.white,
+                                              color: ink,
                                               fontSize: 28,
                                               fontWeight: FontWeight.w300,
                                               letterSpacing: -0.8,
@@ -225,7 +241,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                             'd',
                                             style: TextStyle(
                                               fontFamily: 'Inter',
-                                              color: Colors.white.withValues(alpha: 0.72),
+                                              color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.72),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w300,
                                             ),
@@ -240,9 +256,9 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                             const SizedBox(height: 22),
                             Text(
                               heroGrowth,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'Inter',
-                                color: Colors.white,
+                                color: ink,
                                 fontSize: 44,
                                 fontWeight: FontWeight.w200,
                                 letterSpacing: 2.2,
@@ -256,7 +272,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
-                                  const Positioned.fill(child: CustomPaint(painter: _DottedArcsPainter())),
+                                  Positioned.fill(child: CustomPaint(painter: _DottedArcsPainter(grove: groveOn))),
                                   if (_cardVisible)
                                     Transform.rotate(
                                       angle: -0.025,
@@ -328,7 +344,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                               'Monthly Progress',
                               style: TextStyle(
                                 fontFamily: 'Inter',
-                                color: Colors.white.withValues(alpha: 0.86),
+                                color: groveOn ? kGroveInk : Colors.white.withValues(alpha: 0.86),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w300,
                               ),
@@ -344,7 +360,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                         'DAILY AVG',
                                         style: TextStyle(
                                           fontFamily: 'Inter',
-                                          color: Colors.white.withValues(alpha: 0.65),
+                                          color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.65),
                                           fontSize: 11,
                                           fontWeight: FontWeight.w400,
                                           letterSpacing: 0.5,
@@ -353,9 +369,9 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                       const SizedBox(height: 3),
                                       Text(
                                         '${dailyAvg}m',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontFamily: 'Inter',
-                                          color: Colors.white,
+                                          color: ink,
                                           fontSize: 28,
                                           fontWeight: FontWeight.w300,
                                           letterSpacing: -0.6,
@@ -366,13 +382,13 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                 ),
                                 Column(
                                   children: [
-                                    Icon(Icons.more_horiz_rounded, color: Colors.white.withValues(alpha: 0.9), size: 22),
+                                    Icon(Icons.more_horiz_rounded, color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.9), size: 22),
                                     const SizedBox(height: 6),
                                     Text(
                                       '$totalSessions sessions',
                                       style: TextStyle(
                                         fontFamily: 'Inter',
-                                        color: Colors.white.withValues(alpha: 0.72),
+                                        color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.72),
                                         fontSize: 12,
                                         fontWeight: FontWeight.w300,
                                       ),
@@ -387,7 +403,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                         'TOTAL MIN',
                                         style: TextStyle(
                                           fontFamily: 'Inter',
-                                          color: Colors.white.withValues(alpha: 0.65),
+                                          color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.65),
                                           fontSize: 11,
                                           fontWeight: FontWeight.w400,
                                           letterSpacing: 0.5,
@@ -396,9 +412,9 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                       const SizedBox(height: 3),
                                       Text(
                                         '${totalMins}m',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontFamily: 'Inter',
-                                          color: Colors.white,
+                                          color: ink,
                                           fontSize: 28,
                                           fontWeight: FontWeight.w300,
                                           letterSpacing: -0.6,
@@ -419,7 +435,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 7),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(34),
-                                    color: Colors.white.withValues(alpha: 0.16),
+                                    color: groveOn ? kGroveSage : Colors.white.withValues(alpha: 0.16),
                                   ),
                                   child: Row(
                                     children: [
@@ -455,7 +471,7 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: 14),
-                                      Icon(Icons.apps_rounded, color: Colors.white.withValues(alpha: 0.85), size: 20),
+                                      Icon(Icons.apps_rounded, color: groveOn ? kGroveCream : Colors.white.withValues(alpha: 0.85), size: 20),
                                       const SizedBox(width: 14),
                                       GestureDetector(
                                         onTap: () => Navigator.of(context).maybePop(),
@@ -565,15 +581,16 @@ class _InsightsAuraPainter extends CustomPainter {
 }
 
 class _DottedArcsPainter extends CustomPainter {
-  const _DottedArcsPainter();
+  const _DottedArcsPainter({this.grove = false});
+  final bool grove;
 
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = Colors.white.withValues(alpha: 0.34)
+      ..color = grove ? kGroveSage.withValues(alpha: 0.45) : Colors.white.withValues(alpha: 0.34)
       ..strokeWidth = 1.1
       ..style = PaintingStyle.stroke;
-    final dot = Paint()..color = Colors.white.withValues(alpha: 0.9);
+    final dot = Paint()..color = grove ? kGroveDeep : Colors.white.withValues(alpha: 0.9);
     for (final shift in [-0.14, 0.0, 0.14]) {
       final path = Path()
         ..moveTo(size.width * (0.14 + shift), size.height * 0.66)
@@ -595,5 +612,5 @@ class _DottedArcsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DottedArcsPainter old) => false;
+  bool shouldRepaint(_DottedArcsPainter old) => old.grove != grove;
 }

@@ -6,6 +6,8 @@ import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/cart_bag.dart';
+import '../../data/settings.dart';
+import '../../theme/grove.dart';
 import '../../data/entitlements.dart';
 import '../../data/store_prices.dart';
 import '../poster/poster_kit.dart' show inr;
@@ -19,8 +21,12 @@ class UltraCartPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const ValueKey('ultra-cart-page'),
-      backgroundColor: U.bg,
-      body: SafeArea(
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : U.bg,
+      body: Stack(
+        children: [
+          if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+          if (groveOn) const Positioned.fill(child: GroveCornerFoliage()),
+          SafeArea(
         bottom: false,
         child: ListenableBuilder(
           listenable: Listenable.merge(
@@ -92,6 +98,8 @@ class UltraCartPage extends StatelessWidget {
             );
           },
         ),
+          ),
+        ],
       ),
     );
   }
@@ -104,8 +112,12 @@ class UltraWishlistPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const ValueKey('ultra-wishlist-page'),
-      backgroundColor: U.bg,
-      body: SafeArea(
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : U.bg,
+      body: Stack(
+        children: [
+          if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+          if (groveOn) const Positioned.fill(child: GroveCornerFoliage()),
+          SafeArea(
         bottom: false,
         child: ListenableBuilder(
           listenable: CartBag.instance,
@@ -169,6 +181,8 @@ class UltraWishlistPage extends StatelessWidget {
             );
           },
         ),
+          ),
+        ],
       ),
     );
   }
@@ -188,7 +202,7 @@ class _BlackPill extends StatelessWidget {
         height: 54,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: U.chipInk,
+          color: groveOn ? kGroveSage : U.chipInk,
           borderRadius: BorderRadius.circular(27),
         ),
         child: Text(label,

@@ -8,6 +8,9 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/settings.dart';
+import '../theme/grove.dart';
+
 /// Opens the glass time page. Returns minutes from midnight, or null.
 Future<int?> openRoutineTimePage(BuildContext context, int minuteOfDay) {
   return Navigator.of(context).push<int>(
@@ -45,21 +48,35 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Settings.instance,
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final hour = _minute ~/ 60;
+    final ink = groveOn ? kGroveInk : Colors.white;
+    final muted = groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.55);
     return Scaffold(
-      backgroundColor: const Color(0xFF8E1224),
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xFF8E1224),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0, -0.15),
-                radius: 1.05,
-                colors: [Color(0xFFE23A45), Color(0xFF9B1524), Color(0xFF4A0610)],
+          if (groveOn) ...[
+            const ColoredBox(color: Color(0xFFF7F6F2)),
+            const SculptTreeBackdrop(),
+            const Positioned.fill(child: GroveCornerFoliage()),
+          ] else
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0, -0.15),
+                  radius: 1.05,
+                  colors: [Color(0xFFE23A45), Color(0xFF9B1524), Color(0xFF4A0610)],
+                ),
               ),
             ),
-          ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
@@ -71,12 +88,12 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                         icon: Icons.chevron_left_rounded,
                         onTap: () => Navigator.of(context).pop(),
                       ),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Time',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: ink,
                             fontSize: 17,
                             fontWeight: FontWeight.w500,
                             letterSpacing: -0.2,
@@ -92,8 +109,8 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                   const Spacer(),
                   Text(
                     _clock,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: ink,
                       fontSize: 76,
                       fontWeight: FontWeight.w300,
                       letterSpacing: -2,
@@ -105,7 +122,7 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                     'Set the time your routine starts.\nIt stays on these minutes.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.55),
+                      color: muted,
                       fontSize: 13,
                       height: 1.35,
                       fontWeight: FontWeight.w400,
@@ -123,7 +140,7 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                   Text(
                     'Hour',
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.72),
+                      color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.72),
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
@@ -131,8 +148,8 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                   const SizedBox(height: 6),
                   Text(
                     '$hour',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: ink,
                       fontSize: 42,
                       fontWeight: FontWeight.w400,
                       height: 1,
@@ -143,7 +160,7 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                     width: 5,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: groveOn ? kGroveDeep : Colors.white.withValues(alpha: 0.8),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -227,14 +244,14 @@ class _MinPill extends StatelessWidget {
             height: 64,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.28),
+              color: groveOn ? kGroveSage : Colors.black.withValues(alpha: 0.28),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+              border: Border.all(color: groveOn ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.08)),
             ),
             child: Text(
               label,
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.72),
+                color: groveOn ? kGroveCream : Colors.white.withValues(alpha: 0.72),
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
@@ -271,12 +288,14 @@ class _GlassDot extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: filled
-                  ? Colors.white.withValues(alpha: 0.16)
-                  : Colors.black.withValues(alpha: 0.28),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              color: groveOn
+                  ? (filled ? kGroveDeep : kGroveSage)
+                  : filled
+                      ? Colors.white.withValues(alpha: 0.16)
+                      : Colors.black.withValues(alpha: 0.28),
+              border: Border.all(color: groveOn ? const Color(0x66EBE5B9) : Colors.white.withValues(alpha: 0.1)),
             ),
-            child: Icon(icon, color: Colors.white, size: size * 0.42),
+            child: Icon(icon, color: groveOn ? kGroveCream : Colors.white, size: size * 0.42),
           ),
         ),
       ),
@@ -332,7 +351,9 @@ class _DialPainter extends CustomPainter {
       final on = i / 48 <= t + 0.01;
       paint
         ..strokeWidth = i % 4 == 0 ? 2.2 : 1.2
-        ..color = on ? const Color(0xFFF2F2F2) : const Color(0x66FFFFFF);
+        ..color = groveOn
+            ? (on ? kGroveDeep : const Color(0x665F8D6A))
+            : (on ? const Color(0xFFF2F2F2) : const Color(0x66FFFFFF));
       canvas.drawLine(
         c + Offset(math.cos(a), -math.sin(a)) * inner,
         c + Offset(math.cos(a), -math.sin(a)) * r,

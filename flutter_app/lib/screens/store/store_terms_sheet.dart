@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../admin/template/editable.dart';
+import '../../theme/grove.dart';
 
 Future<void> askStoreTerms(
   BuildContext context, {
@@ -25,7 +26,7 @@ Future<void> askStoreTerms(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Store terms',
-    barrierColor: const Color(0xF008080A),
+    barrierColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xF008080A),
     transitionDuration: const Duration(milliseconds: 260),
     pageBuilder: (context, _, __) => TabletSheet(child: _StoreTermsSheet(head: head)),
   );
@@ -91,9 +92,11 @@ class _StoreTermsSheet extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
         child: ColoredBox(
-          color: const Color(0xF508080A),
+          color: groveOn ? const Color(0xFFF7F6F2) : const Color(0xF508080A),
           child: Stack(
             children: [
+              if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+              if (groveOn) const Positioned.fill(child: GroveCornerFoliage()),
               ListView(
                 padding: EdgeInsets.fromLTRB(20, pad.top + 72, 20, pad.bottom + 24),
                 children: [
@@ -101,8 +104,8 @@ class _StoreTermsSheet extends StatelessWidget {
                   Text(
                     head.toUpperCase(),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: groveOn ? kGroveInk : Colors.white,
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
                       height: 1.12,
@@ -110,40 +113,40 @@ class _StoreTermsSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const EditableLabel('store_terms_sheet.StoreTermsSheet',
+                  EditableLabel('store_terms_sheet.StoreTermsSheet',
                     'Read this before you buy. Agreeing records that you have.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(0x8CFFFFFF),
+                      color: groveOn ? kGroveDeep : Color(0x8CFFFFFF),
                       fontSize: 14,
                       height: 1.5,
                     ),
                   ),
                   const SizedBox(height: 22),
-                  const EditableLabel('store_terms_sheet.StoreTermsSheet',
+                  EditableLabel('store_terms_sheet.StoreTermsSheet',
                     'RESEARCH PROPOSAL',
                     style: TextStyle(
-                      color: Color(0x99FFFFFF),
+                      color: groveOn ? kGroveDeep : Color(0x99FFFFFF),
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 3.2,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const EditableLabel('store_terms_sheet.StoreTermsSheet',
+                  EditableLabel('store_terms_sheet.StoreTermsSheet',
                     'Natural-Origin Word Science (NOWS): a framework for exploring the origin of human language.',
                     style: TextStyle(
-                      color: Color(0xEBFFFFFF),
+                      color: groveOn ? kGroveInk : Color(0xEBFFFFFF),
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       height: 1.45,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const EditableLabel('store_terms_sheet.StoreTermsSheet',
+                  EditableLabel('store_terms_sheet.StoreTermsSheet',
                     'This store describes words and meanings by their sounds, under a hypothesis offered for testing. It is not an established finding of historical linguistics. Purchases unlock written work produced under that framework.',
                     style: TextStyle(
-                      color: Color(0x9EFFFFFF),
+                      color: groveOn ? kGroveDeep : Color(0x9EFFFFFF),
                       fontSize: 13,
                       height: 1.75,
                       fontWeight: FontWeight.w300,
@@ -198,7 +201,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: filled ? Colors.white : Colors.transparent,
+      color: filled ? (groveOn ? kGroveSage : Colors.white) : Colors.transparent,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
@@ -209,12 +212,14 @@ class _Pill extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            border: filled ? null : Border.all(color: const Color(0x55FFFFFF)),
+            border: filled ? null : Border.all(color: groveOn ? kGroveSage : const Color(0x55FFFFFF)),
           ),
           child: EditableLabel('store_terms_sheet.Pill',
             label,
             style: TextStyle(
-              color: filled ? const Color(0xFF0B0B0B) : Colors.white,
+              color: filled
+                  ? (groveOn ? kGroveCream : const Color(0xFF0B0B0B))
+                  : (groveOn ? kGroveInk : Colors.white),
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),

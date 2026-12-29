@@ -10,6 +10,7 @@ library;
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
+import '../../theme/grove.dart';
 import '../../shell/tablet.dart' show isTablet, TabletTiles;
 
 import '../../data/content.dart';
@@ -66,8 +67,8 @@ class _CoinsScreenState extends State<CoinsScreen> {
         builder: (context, _) {
           final m = EconomyMirror.instance;
           if (m.uid == null) {
-            return const Center(
-              child: EconomyMessage(title: 'Sign in to see your coins', body: 'Coins are kept on your account, so they follow you to any phone.'),
+            return Center(
+              child: EconomyMessage(title: 'Sign in to see your coins', body: 'Coins are kept on your account, so they follow you to any phone.', onLight: groveOn),
             );
           }
           final s = m.summary;
@@ -90,8 +91,8 @@ class CoinsHeader extends StatelessWidget {
   Widget build(BuildContext context) => Row(children: [
         _RoundGlass(icon: Icons.arrow_back, label: 'Back', onTap: () => Navigator.of(context).maybePop()),
         const SizedBox(width: 12),
-        const Expanded(
-          child: Text('Coins', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+        Expanded(
+          child: Text('Coins', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: groveOn ? kGroveInk : Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
         ),
         _RoundGlass(
           key: const Key('coins-help'),
@@ -119,11 +120,11 @@ class _RoundGlass extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0x1FFFFFFF),
+              color: groveOn ? kGroveSage : const Color(0x1FFFFFFF),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0x33FFFFFF)),
+              border: Border.all(color: groveOn ? const Color(0x66EBE5B9) : const Color(0x33FFFFFF)),
             ),
-            child: IconlyIcon(icon, size: 18, color: Colors.white),
+            child: IconlyIcon(icon, size: 18, color: groveOn ? kGroveCream : Colors.white),
           ),
         ),
       );

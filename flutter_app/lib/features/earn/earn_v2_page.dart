@@ -19,6 +19,8 @@ import '../../screens/intro_guide.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/earn_wallet.dart';
+import '../../data/settings.dart';
+import '../../theme/grove.dart';
 import '../../data/firebase.dart';
 import '../../screens/nwsb_sign_in_sheet.dart';
 import '../../widgets/nwsb_icon.dart';
@@ -234,10 +236,15 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         key: const ValueKey('nowssb-earn-v2'),
-        backgroundColor: _kBg,
+        backgroundColor: groveOn ? const Color(0xFFF7F6F2) : _kBg,
         body: Stack(
           children: [
-            const Positioned.fill(child: _EmberBackdrop()),
+            if (groveOn) ...[
+              const Positioned.fill(child: ColoredBox(color: Color(0xFFF7F6F2))),
+              const Positioned.fill(child: SculptTreeBackdrop()),
+              const Positioned.fill(child: GroveCornerFoliage()),
+            ] else
+              const Positioned.fill(child: _EmberBackdrop()),
             SafeArea(
               bottom: false,
               child: ListenableBuilder(
@@ -622,7 +629,9 @@ BoxDecoration _glassDecoration(_Tint tint, double radius) {
     gradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: ember
+      colors: groveOn
+          ? const [kGroveSage, kGroveDeep]
+          : ember
           ? [
               const Color(0xFFF2592F).withValues(alpha: 0.66),
               const Color(0xFFB72E18).withValues(alpha: 0.52)
@@ -778,8 +787,8 @@ class _TopTabs extends StatelessWidget {
                 duration: const Duration(milliseconds: 180),
                 style: _t(36,
                     c: i == activeIndex
-                        ? _kText
-                        : _kText.withValues(alpha: 0.34),
+                        ? (groveOn ? kGroveInk : _kText)
+                        : (groveOn ? kGroveDeep.withValues(alpha: 0.55) : _kText.withValues(alpha: 0.34)),
                     h: 1.1,
                     ls: -0.9),
                 child: Text(labels[i]),
@@ -941,7 +950,9 @@ class _LifetimeNodeCard extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
+                colors: groveOn
+                    ? const [kGroveSage, kGroveDeep, Color(0xFF4B7556)]
+                    : [
                   const Color(0xFFC8401F).withValues(alpha: 0.86),
                   const Color(0xFF8E2C16).withValues(alpha: 0.82),
                   const Color(0xFFD9733E).withValues(alpha: 0.80),

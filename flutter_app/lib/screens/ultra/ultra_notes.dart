@@ -13,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/nowssb_notes.dart';
+import '../../data/settings.dart';
 import '../../theme/grove.dart';
 import '../../widgets/card_loop_video.dart';
 import '../../widgets/unique_orb.dart';
@@ -98,7 +99,18 @@ class _Atmosphere extends StatelessWidget {
   final List<_Bokeh> bokeh;
 
   @override
-  Widget build(BuildContext context) => Stack(
+  Widget build(BuildContext context) {
+    if (groveOn) {
+      return const Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: Color(0xFFF7F6F2)),
+          SculptTreeBackdrop(),
+          GroveCornerFoliage(),
+        ],
+      );
+    }
+    return Stack(
         fit: StackFit.expand,
         children: [
           DecoratedBox(
@@ -114,6 +126,7 @@ class _Atmosphere extends StatelessWidget {
           CustomPaint(painter: _BokehPainter(bokeh)),
         ],
       );
+  }
 }
 
 class _Bokeh {
@@ -211,10 +224,14 @@ class _GlassBox extends StatelessWidget {
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              color: gradient == null ? tint : null,
-              gradient: gradient,
+              color: groveOn
+                  ? kGroveSage
+                  : (gradient == null ? tint : null),
+              gradient: groveOn ? null : gradient,
               borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: borderColor, width: 1),
+              border: Border.all(
+                  color: groveOn ? const Color(0x66EBE5B9) : borderColor,
+                  width: 1),
             ),
             child: child,
           ),
@@ -282,13 +299,18 @@ class _GlassCircleButton extends StatelessWidget {
                   height: size,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: tint,
-                    border: Border.all(color: borderColor, width: 1),
+                    color: groveOn ? kGroveSage : tint,
+                    border: Border.all(
+                        color: groveOn ? const Color(0x66EBE5B9) : borderColor,
+                        width: 1),
                   ),
                   alignment: Alignment.center,
                   child: Icon(icon,
                       size: iconSize,
-                      color: iconColor ?? Colors.white.withValues(alpha: 0.92)),
+                      color: iconColor ??
+                          (groveOn
+                              ? kGroveCream
+                              : Colors.white.withValues(alpha: 0.92))),
                 ),
               ),
             ),
@@ -1139,19 +1161,26 @@ class _WideAtmosphericNoteCard extends StatelessWidget {
               children: [
                 // Luminous icy sky-blue atmosphere: deep steel blue at the
                 // left, pale icy blue-white toward the right.
-                const Positioned.fill(
+                Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
-                        colors: [
-                          Color(0xFF3D6E8C),
-                          Color(0xFF6C95BA),
-                          Color(0xFFA9C7DE),
-                          Color(0xFFB8D2E8),
-                        ],
-                        stops: [0.0, 0.35, 0.75, 1.0],
+                        colors: groveOn
+                            ? const [
+                                kGroveDeep,
+                                kGroveSage,
+                                Color(0xFF7C9A62),
+                                Color(0xFF5F8D6A),
+                              ]
+                            : const [
+                                Color(0xFF3D6E8C),
+                                Color(0xFF6C95BA),
+                                Color(0xFFA9C7DE),
+                                Color(0xFFB8D2E8),
+                              ],
+                        stops: const [0.0, 0.35, 0.75, 1.0],
                       ),
                     ),
                   ),
@@ -1252,7 +1281,7 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: NotesStore.instance,
+      listenable: Listenable.merge([NotesStore.instance, Settings.instance]),
       builder: (context, _) {
         final notes = NotesStore.instance.notes.take(4).toList();
         const groveTints = <Color>[kGroveSage, kGroveDeep, Color(0xFF7C9A62), Color(0xFF2F5C45)];
@@ -1843,9 +1872,9 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
     final canPop = Navigator.of(context).canPop();
     return Scaffold(
       key: const ValueKey('ultra-notes-page'),
-      backgroundColor: _kObsidian,
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : _kObsidian,
       body: ListenableBuilder(
-        listenable: NotesStore.instance,
+        listenable: Listenable.merge([NotesStore.instance, Settings.instance]),
         builder: (context, _) {
           final visible =
               NotesStore.instance.filtered(filter: _filter, query: _search);
@@ -1978,15 +2007,25 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                                   height: 46,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: const Color(0x1FFFFFFF),
+                                    color: groveOn
+                                        ? kGroveSage
+                                        : const Color(0x1FFFFFFF),
                                     border: Border.all(
-                                        color: const Color(0x2BFFFFFF)),
+                                        color: groveOn
+                                            ? const Color(0x66EBE5B9)
+                                            : const Color(0x2BFFFFFF)),
                                   ),
                                   alignment: Alignment.center,
                                   child: _listMode
-                                      ? const Icon(Icons.grid_view_rounded,
-                                          size: 18, color: Colors.white)
-                                      : const _FourDots(),
+                                      ? Icon(Icons.grid_view_rounded,
+                                          size: 18,
+                                          color: groveOn
+                                              ? kGroveCream
+                                              : Colors.white)
+                                      : _FourDots(
+                                          color: groveOn
+                                              ? kGroveCream
+                                              : Colors.white),
                                 ),
                               ),
                             ),
@@ -2002,7 +2041,7 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                           'My Notes',
                           style: _outfit(64,
                               weight: FontWeight.w300,
-                              color: _kHeaderInk,
+                              color: groveOn ? kGroveInk : _kHeaderInk,
                               height: 1.02,
                               spacing: -0.5),
                         ),
@@ -2020,15 +2059,17 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                                 text: '$dayStr ',
                                 style: _outfit(14,
                                     weight: FontWeight.w600,
-                                    color:
-                                        Colors.white.withValues(alpha: 0.78)),
+                                    color: groveOn
+                                        ? kGroveInk
+                                        : Colors.white.withValues(alpha: 0.78)),
                               ),
                               TextSpan(
                                 text: monthStr,
                                 style: _outfit(14,
                                     weight: FontWeight.w300,
-                                    color:
-                                        Colors.white.withValues(alpha: 0.62)),
+                                    color: groveOn
+                                        ? kGroveDeep
+                                        : Colors.white.withValues(alpha: 0.62)),
                               ),
                             ],
                           ),
@@ -2493,15 +2534,15 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: NotesStore.instance,
+      listenable: Listenable.merge([NotesStore.instance, Settings.instance]),
       builder: (context, _) {
         final note = NotesStore.instance.byId(widget.noteId);
         if (note == null) {
           return Scaffold(
-            backgroundColor: _kObsidian,
+            backgroundColor: groveOn ? const Color(0xFFF7F6F2) : _kObsidian,
             body: Center(
               child: Text('Note removed',
-                  style: _outfit(16, color: Colors.white70)),
+                  style: _outfit(16, color: groveOn ? kGroveInk : Colors.white70)),
             ),
           );
         }
@@ -2516,7 +2557,7 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
 
         return Scaffold(
           key: const ValueKey('ultra-note-detail-page'),
-          backgroundColor: _kObsidian,
+          backgroundColor: groveOn ? const Color(0xFFF7F6F2) : _kObsidian,
           body: Stack(
             children: [
               Positioned.fill(
@@ -2627,8 +2668,10 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
                                 style: _outfit(
                                   46,
                                   weight: FontWeight.w300,
-                                  color: const Color(0xFFA9C2B0)
-                                      .withValues(alpha: 0.92),
+                                  color: groveOn
+                                      ? kGroveInk
+                                      : const Color(0xFFA9C2B0)
+                                          .withValues(alpha: 0.92),
                                   height: 1.04,
                                   spacing: -0.6,
                                 ),
@@ -2661,7 +2704,9 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
                           style: _outfit(
                             note.fontSize < 15 ? 15 : note.fontSize,
                             weight: note.fontWeight,
-                            color: Colors.white.withValues(alpha: 0.94),
+                            color: groveOn
+                                ? kGroveInk
+                                : Colors.white.withValues(alpha: 0.94),
                             height: 1.42,
                           ),
                         ),
@@ -2677,18 +2722,23 @@ class _UltraNoteDetailPageState extends State<UltraNoteDetailPage> {
                           Container(
                             width: 7,
                             height: 7,
-                            decoration: const BoxDecoration(
-                                color: Colors.white, shape: BoxShape.circle),
+                            decoration: BoxDecoration(
+                                color: groveOn ? kGroveInk : Colors.white,
+                                shape: BoxShape.circle),
                           ),
                           Container(
                               width: 1.6,
                               height: 22,
-                              color: Colors.white.withValues(alpha: 0.9)),
+                              color: groveOn
+                                  ? kGroveInk
+                                  : Colors.white.withValues(alpha: 0.9)),
                           const SizedBox(width: 6),
                           Text(
                             'Tap here to continue...',
                             style: _outfit(16,
-                                color: Colors.white.withValues(alpha: 0.42)),
+                                color: groveOn
+                                    ? kGroveDeep
+                                    : Colors.white.withValues(alpha: 0.42)),
                           ),
                         ],
                       ),
@@ -3030,8 +3080,11 @@ class _EditorToolbarPill extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(999),
-              color: Colors.white.withValues(alpha: 0.06),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+              color: groveOn ? kGroveSage : Colors.white.withValues(alpha: 0.06),
+              border: Border.all(
+                  color: groveOn
+                      ? const Color(0x66EBE5B9)
+                      : Colors.white.withValues(alpha: 0.12)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -3191,7 +3244,8 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
     final sizes = <double>[_fontSize - 1, _fontSize, _fontSize + 1];
     return Scaffold(
       key: const ValueKey('ultra-note-editor-page'),
-      backgroundColor: const Color(0xFF070808),
+      backgroundColor:
+          groveOn ? const Color(0xFFF7F6F2) : const Color(0xFF070808),
       resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
@@ -3329,12 +3383,16 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
                           focusNode: _titleFocus,
                           style: _outfit(24,
                               weight: FontWeight.w300,
-                              color: Colors.white.withValues(alpha: 0.92)),
+                              color: groveOn
+                                  ? kGroveInk
+                                  : Colors.white.withValues(alpha: 0.92)),
                           decoration: InputDecoration(
                             hintText: 'Note title...',
                             hintStyle: _outfit(24,
                                 weight: FontWeight.w300,
-                                color: Colors.white.withValues(alpha: 0.30)),
+                                color: groveOn
+                                    ? kGroveDeep
+                                    : Colors.white.withValues(alpha: 0.30)),
                             border: InputBorder.none,
                             isDense: true,
                           ),
@@ -3358,9 +3416,11 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
                               maxLines: null,
                               minLines: 4,
                               textAlign: _textAlign,
-                              cursorColor: Colors.white,
+                              cursorColor: groveOn ? kGroveInk : Colors.white,
                               style: _outfit(_fontSize + 1,
-                                  weight: _fontWeight, height: 1.38),
+                                  weight: _fontWeight,
+                                  height: 1.38,
+                                  color: groveOn ? kGroveInk : Colors.white),
                               decoration: const InputDecoration(
                                 hintText: '',
                                 border: InputBorder.none,
@@ -3395,7 +3455,9 @@ class _UltraNoteEditorPageState extends State<UltraNoteEditorPage> {
                       Text(
                         'Tap here to continue...',
                         style: _outfit(17,
-                            color: Colors.white.withValues(alpha: 0.40)),
+                            color: groveOn
+                                ? kGroveDeep
+                                : Colors.white.withValues(alpha: 0.40)),
                       ),
                     ],
                   ),

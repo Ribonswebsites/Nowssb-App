@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import '../theme/grove.dart';
 
 import '../theme/tokens.dart';
 import '../widgets/glass_wrap.dart';
@@ -210,8 +211,12 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   Widget _ultraPlans(BuildContext context) {
     return Scaffold(
       key: const ValueKey('ultra-plans'),
-      backgroundColor: U.bg,
-      body: SafeArea(
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : U.bg,
+      body: Stack(
+        children: [
+          if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+          if (groveOn) const Positioned.fill(child: GroveCornerFoliage()),
+          SafeArea(
         bottom: false,
         child: ListenableBuilder(
           listenable: PlaySubscriptions.instance,
@@ -370,6 +375,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             );
           },
         ),
+          ),
+        ],
       ),
     );
   }
@@ -380,6 +387,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           fit: StackFit.expand,
           children: [
             // No background video (Ribon, Dec 18): a plain dark background.
+            if (groveOn) ...[
+              const Positioned.fill(child: ColoredBox(color: Color(0xFFF7F6F2))),
+              const Positioned.fill(child: SculptTreeBackdrop()),
+              const Positioned.fill(child: GroveCornerFoliage()),
+            ] else ...[
             const Positioned.fill(child: ColoredBox(color: Color(0xFF060C18))),
             const Positioned.fill(
               child: DecoratedBox(
@@ -396,22 +408,23 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 ),
               ),
             ),
+            ],
             SafeArea(
               child: CustomScrollView(slivers: [
                 SliverAppBar(
                   pinned: true,
                   // Near-opaque so plan headings scrolling under the pinned
                   // title don't print on top of it.
-                  backgroundColor: const Color(0xF2060C18),
+                  backgroundColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xF2060C18),
                   surfaceTintColor: Colors.transparent,
                   leading: IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const IconlyIcon(Icons.arrow_back_rounded,
-                        color: Colors.white),
+                    icon: IconlyIcon(Icons.arrow_back_rounded,
+                        color: groveOn ? kGroveInk : Colors.white),
                   ),
-                  title: const EditableLabel('subscription.SubscriptionScreen', 'Subscription',
+                  title: EditableLabel('subscription.SubscriptionScreen', 'Subscription',
                       style: TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.w800)),
+                          color: groveOn ? kGroveInk : Colors.white, fontWeight: FontWeight.w800)),
                   centerTitle: true,
                 ),
                 // Server-driven order (Admin → UI Editor); bundled order by default.

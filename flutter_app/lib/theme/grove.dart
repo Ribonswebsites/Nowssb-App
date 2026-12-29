@@ -395,3 +395,57 @@ class SculptStoreCard extends StatelessWidget {
     );
   }
 }
+
+/// Corner clusters of the same studio plants used on Grove Login, the Sound
+/// Library rows and the Word page. IgnorePointer, and kept to the edges so
+/// titles and controls stay clear.
+class GroveCornerFoliage extends StatelessWidget {
+  const GroveCornerFoliage({super.key, this.dense = true});
+
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: LayoutBuilder(builder: (context, c) {
+        final w = c.maxWidth.isFinite ? c.maxWidth : 390.0;
+        final h = c.maxHeight.isFinite ? c.maxHeight : 844.0;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              right: -w * 0.28,
+              top: -36,
+              child: Opacity(
+                opacity: 0.88,
+                child: Image.asset(kGroveTreeBackdrop, width: w * 0.52, fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              ),
+            ),
+            Positioned(
+              left: -w * 0.42,
+              bottom: -h * 0.02,
+              child: Opacity(
+                opacity: 0.55,
+                child: Transform.flip(
+                  flipX: true,
+                  child: Image.asset(kGroveTreeBackdrop, width: w * 0.7, fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                ),
+              ),
+            ),
+            const Positioned(left: -62, top: -28, child: GrovePlant(asset: kGroveMonstera, size: 118)),
+            const Positioned(right: -48, top: 150, child: GrovePlant(asset: kGroveEucalyptus, size: 92)),
+            const Positioned(left: -22, bottom: 24, child: GrovePlant(asset: kGroveAloe, size: 124)),
+            const Positioned(right: -16, bottom: 72, child: GrovePlant(asset: kGroveSilver, size: 96)),
+            if (dense) ...[
+              const Positioned(left: -18, top: 250, child: GrovePlant(asset: kGroveMaidenhair, size: 64)),
+              const Positioned(right: 64, bottom: -10, child: GrovePlant(asset: kGroveJade, size: 78)),
+              const Positioned(left: -42, top: 280, child: GrovePlant(asset: kGroveCalathea, size: 58)),
+            ],
+          ],
+        );
+      }),
+    );
+  }
+}

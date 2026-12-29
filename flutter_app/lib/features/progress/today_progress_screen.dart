@@ -22,6 +22,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/app_haptics.dart';
+import '../../data/settings.dart';
+import '../../theme/grove.dart';
 import '../../data/content.dart';
 import '../../data/firebase.dart';
 import '../../data/photo_cutout.dart';
@@ -167,7 +169,42 @@ class CqPalette {
     ],
   );
 
-  static CqPalette forLook(ProgressLook l) => l == ProgressLook.glass ? glassLook : clinic;
+  static const groveLook = CqPalette(
+    look: ProgressLook.clinic,
+    pageTop: Color(0xFFF7F6F2),
+    pageBottom: Color(0xFFF7F6F2),
+    heroTop: kGroveSage,
+    heroBottom: kGroveDeep,
+    navy: kGroveInk,
+    grey: kGroveDeep,
+    teal: kGroveDeep,
+    aqua: Color(0xFFD7E6D4),
+    selFg: kGroveDeep,
+    pill: Color(0xFFE7EFE4),
+    tile: Color(0xFFF3F6F1),
+    tick: Color(0xFFB7CDB6),
+    lit: kGroveDeep,
+    bar: Color(0xFFD7E6D4),
+    button: kGroveDeep,
+    buttonFg: kGroveCream,
+    line: Color(0xFFD5E2D2),
+    card: Colors.white,
+    round: Colors.white,
+    edge: null,
+    sheet: Color(0xFFF7F6F2),
+    barrier: Color(0x66173024),
+    neo: [
+      BoxShadow(color: Color(0xE6FFFFFF), offset: Offset(-4, -4), blurRadius: 12),
+      BoxShadow(color: Color(0x1F173024), offset: Offset(6, 8), blurRadius: 20),
+    ],
+    neoSm: [
+      BoxShadow(color: Color(0xF2FFFFFF), offset: Offset(-2, -2), blurRadius: 6),
+      BoxShadow(color: Color(0x26173024), offset: Offset(3, 4), blurRadius: 10),
+    ],
+  );
+
+  static CqPalette forLook(ProgressLook l) =>
+      groveOn ? groveLook : (l == ProgressLook.glass ? glassLook : clinic);
 
   static CqPalette of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<CqScope>()?.palette ?? clinic;
 
@@ -217,11 +254,17 @@ class _TodayProgressScreenState extends State<TodayProgressScreen> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: CqPalette.of(context).pageBottom,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [CqPalette.of(context).pageTop, CqPalette.of(context).pageBottom]),
-        ),
-        child: SafeArea(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [CqPalette.of(context).pageTop, CqPalette.of(context).pageBottom]),
+            ),
+          ),
+          if (groveOn) const SculptTreeBackdrop(),
+          if (groveOn) const GroveCornerFoliage(),
+          SafeArea(
           bottom: false,
           child: Center(
             child: ConstrainedBox(
@@ -240,7 +283,8 @@ class _TodayProgressScreenState extends State<TodayProgressScreen> {
               ]),
             ),
           ),
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -19,6 +19,7 @@ library;
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
+import '../theme/grove.dart';
 
 import 'app_backdrop.dart';
 import 'glass_wrap.dart';
@@ -526,8 +527,13 @@ class KitPage extends StatelessWidget {
       children: children,
     );
     return Scaffold(
-      backgroundColor: const Color(0xFF07070C),
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xFF07070C),
       body: Stack(fit: StackFit.expand, children: [
+        if (groveOn) ...[
+          const Positioned.fill(child: ColoredBox(color: Color(0xFFF7F6F2))),
+          const Positioned.fill(child: SculptTreeBackdrop()),
+          const Positioned.fill(child: GroveCornerFoliage()),
+        ] else ...[
         const Positioned.fill(child: AppBackdrop()),
         const Positioned.fill(
           child: IgnorePointer(
@@ -542,6 +548,7 @@ class KitPage extends StatelessWidget {
             ),
           ),
         ),
+        ],
         SafeArea(
           child: Column(children: [
             Padding(
@@ -554,12 +561,12 @@ class KitPage extends StatelessWidget {
                     Text(eyebrow.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 10.5, letterSpacing: 2.4, fontWeight: FontWeight.w700)),
+                        style: TextStyle(color: groveOn ? kGroveDeep : const Color(0xB3FFFFFF), fontSize: 10.5, letterSpacing: 2.4, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text(title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.5)),
+                        style: TextStyle(color: groveOn ? kGroveInk : Colors.white, fontSize: 26, fontWeight: FontWeight.w800, height: 1.15, letterSpacing: -0.5)),
                   ]),
                 ),
                 if (trailing != null) trailing!,

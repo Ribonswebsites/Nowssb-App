@@ -5,6 +5,8 @@ import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/secure_downloads.dart';
+import '../../data/settings.dart';
+import '../../theme/grove.dart';
 
 class DownloadsScreen extends StatelessWidget {
   const DownloadsScreen({super.key});
@@ -15,43 +17,62 @@ class DownloadsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final dl = SecureDownloads.instance;
     dl.load();
+    return ListenableBuilder(
+      listenable: Settings.instance,
+      builder: (context, _) => _page(context, dl),
+    );
+  }
+
+  Widget _page(BuildContext context, SecureDownloads dl) {
+    final ink = groveOn ? kGroveInk : Colors.white;
+    final soft = groveOn ? kGroveInk : Colors.white70;
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: const Text('Downloads')),
-      body: ListenableBuilder(
+      backgroundColor: groveOn ? const Color(0xFFF7F6F2) : Colors.black,
+      appBar: AppBar(
+          backgroundColor: groveOn ? const Color(0xFFF7F6F2) : Colors.black,
+          foregroundColor: ink,
+          title: const Text('Downloads')),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (groveOn) const SculptTreeBackdrop(),
+          if (groveOn) const GroveCornerFoliage(),
+          ListenableBuilder(
         listenable: dl,
         builder: (context, _) {
           final items = dl.items;
           if (items.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text('Nothing downloaded yet. Tap Download on a word or a session to keep it for offline use.',
-                    textAlign: TextAlign.center, style: TextStyle(color: Colors.white70)),
+                    textAlign: TextAlign.center, style: TextStyle(color: soft)),
               ),
             );
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: items.length,
-            separatorBuilder: (_, __) => const Divider(color: Colors.white12),
+            separatorBuilder: (_, __) => Divider(color: groveOn ? const Color(0x335F8D6A) : Colors.white12),
             itemBuilder: (_, i) {
               final it = items[i];
               return ListTile(
                 key: ValueKey('dl-row-${it.id}'),
-                leading: IconlyIcon(it.kind == 'word' ? Icons.record_voice_over_rounded : Icons.graphic_eq_rounded, color: Colors.white),
-                title: Text(it.title, style: const TextStyle(color: Colors.white)),
+                leading: IconlyIcon(it.kind == 'word' ? Icons.record_voice_over_rounded : Icons.graphic_eq_rounded, color: ink),
+                title: Text(it.title, style: TextStyle(color: ink)),
                 subtitle: Text('${it.kind == 'word' ? 'Word' : 'Session'} · ${_size(it.bytes)} · encrypted',
-                    style: const TextStyle(color: Colors.white54)),
+                    style: TextStyle(color: groveOn ? kGroveDeep : Colors.white54)),
                 trailing: IconButton(
                   tooltip: 'Remove download',
-                  icon: const IconlyIcon(Icons.delete_outline_rounded, color: Colors.white70),
+                  icon: IconlyIcon(Icons.delete_outline_rounded, color: soft),
                   onPressed: () => dl.remove(it.id),
                 ),
               );
             },
           );
         },
+      ),
+        ],
       ),
     );
   }
