@@ -44,6 +44,7 @@ import '../store/ebooks_store.dart';
 import '../store/meaning_store.dart';
 import '../store/request_words.dart';
 import '../store/word_atelier.dart';
+import 'player_quick_tab.dart';
 import 'sotto_kit.dart';
 import '../player_dycp_kit.dart' show PrismLoopVideo;
 import '../practice_overlay.dart' show PracticeLabSheet;
@@ -130,7 +131,7 @@ class SottoHome extends StatefulWidget {
 }
 
 class _SottoHomeState extends State<SottoHome>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final ScrollController _scroll = ScrollController();
   final GlobalKey _optionsKey = GlobalKey();
   late final AnimationController _pulse;
@@ -142,6 +143,8 @@ class _SottoHomeState extends State<SottoHome>
   bool _localLiked = false;
   int _localStage = 1;
   double _localVolume = 1.0;
+  late final AnimationController _quick;
+  bool _quickOpen = false;
 
   @override
   void initState() {
@@ -156,7 +159,79 @@ class _SottoHomeState extends State<SottoHome>
       vsync: this,
       duration: const Duration(milliseconds: 3600),
     )..repeat();
+    PlayerQuickTabBack.closeIfOpen = _closeQuickTabFromBack;
+    _quick = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+      reverseDuration: const Duration(milliseconds: 220),
+    )..addStatusListener((_) {
+        if (mounted) setState(() {});
+      });
   }
+
+  void _openQuickTab() {
+    AppHaptics.selection();
+    setState(() => _quickOpen = true);
+    _quick.forward();
+  }
+
+  bool _closeQuickTabFromBack() {
+    if (!_quickOpen) return false;
+    _closeQuickTab();
+    return true;
+  }
+
+  void _closeQuickTab() {
+    if (!_quickOpen) return;
+    setState(() => _quickOpen = false);
+    _quick.reverse();
+  }
+
+  void _quickRun(VoidCallback action) {
+    _closeQuickTab();
+    action();
+  }
+
+  List<PlayerQuickPetal> _quickPetals(String wordName) => [
+        PlayerQuickPetal(
+          id: 'loop',
+          label: 'Loop',
+          iconAsset: 'assets/ui_svgs/repeat.svg',
+          active: _isLoop,
+          onTap: _toggleLoop,
+        ),
+        PlayerQuickPetal(
+          id: 'shuffle',
+          label: 'Shuffle',
+          iconAsset: 'assets/ui_svgs/shuffle.svg',
+          active: _isShuffle,
+          onTap: _toggleShuffle,
+        ),
+        PlayerQuickPetal(
+          id: 'sounds',
+          label: 'Sounds',
+          iconAsset: 'assets/ui_svgs/music.svg',
+          onTap: () => _quickRun(_openSoundLibrary),
+        ),
+        PlayerQuickPetal(
+          id: 'stage',
+          label: 'Stage',
+          iconAsset: 'assets/ui_svgs/equalizer.svg',
+          onTap: () => _quickRun(_openDycpStageSound),
+        ),
+        PlayerQuickPetal(
+          id: 'meaning',
+          label: 'Meaning',
+          iconAsset: 'assets/ui_svgs/book.svg',
+          onTap: () => _quickRun(() => _openDycpMeaning(wordName)),
+        ),
+        PlayerQuickPetal(
+          id: 'routine',
+          label: 'Routine',
+          iconAsset: 'assets/ui_svgs/calendar.svg',
+          onTap: () => _quickRun(_openRoutine),
+        ),
+      ];
 
   @override
   void didUpdateWidget(covariant SottoHome oldWidget) {
@@ -172,6 +247,10 @@ class _SottoHomeState extends State<SottoHome>
   @override
   void dispose() {
     _pulse.dispose();
+    if (PlayerQuickTabBack.closeIfOpen == _closeQuickTabFromBack) {
+      PlayerQuickTabBack.closeIfOpen = null;
+    }
+    _quick.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -719,6 +798,30 @@ class _SottoHomeState extends State<SottoHome>
     final navClear = NavClearance.of(context);
     final bottomPad = math.max(widget.bottomInset, navClear);
 
+    return PopScope(
+      canPop: !_quickOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _closeQuickTab();
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _buildHome(context, navClear, bottomPad),
+          if (_quickOpen || !_quick.isDismissed)
+            Positioned.fill(
+              child: PlayerQuickTab(
+                key: const ValueKey('player-quick-tab'),
+                animation: _quick,
+                onClose: _closeQuickTab,
+                petals: _quickPetals(_resolvedWord()?.word ?? 'Konnichiwa'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHome(BuildContext context, double navClear, double bottomPad) {
     return ColoredBox(
       key: const ValueKey('sotto-home'),
       color: kSottoBg,
@@ -1110,7 +1213,10 @@ class _SottoHomeState extends State<SottoHome>
                                       alignment: Alignment.center,
                                       children: [
                                         // Center vertical hairline + up arrow + white bar
-                                        SizedBox(
+                                        GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: _openQuickTab,
+                                          child: SizedBox(
                                           key: const ValueKey(
                                             'player-home-more-bar',
                                           ),
@@ -1159,6 +1265,7 @@ class _SottoHomeState extends State<SottoHome>
                                               ),
                                             ],
                                           ),
+                                        ),
                                         ),
 
                                         // Upper-left: Practice (record your

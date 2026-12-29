@@ -55,6 +55,7 @@ import 'player_pre_entry_screen.dart';
 import 'player_sotto.dart';
 import 'player_suite.dart';
 import 'player_dycp_sheets.dart' show showDycpSheet, PlayerDycpLibrarySheet, PlayerDycpMeaningSheet;
+import 'sotto/player_quick_tab.dart';
 import 'sotto/sotto_home.dart';
 import 'sotto/sotto_live_practice.dart';
 import 'player_guide.dart';
@@ -1539,6 +1540,8 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       canPop: false,
       onPopInvoked: (didPop) {
         if (didPop) return;
+        // An open Player quick tab closes first; the Player stays open.
+        if (PlayerQuickTabBack.closeIfOpen?.call() ?? false) return;
         // Phone: back from Listening, Live or Settings returns to the
         // Player Home; back on Home closes to the mini player.
         if (!isTablet(context) && _suiteTab != 1) {
