@@ -77,6 +77,13 @@ void main() {
     expect(find.text('All Earnings'), findsOneWidget);
     expect(find.byKey(const ValueKey('earn-lifetime-orb')), findsOneWidget);
     expect(find.text('Lifetime'), findsOneWidget);
+    final filterBottom =
+        t.getBottomLeft(find.byKey(const ValueKey('earn-v2-filter-pill'))).dy;
+    final lifetimeTop =
+        t.getTopLeft(find.byKey(const ValueKey('earn-lifetime-orb'))).dy;
+    expect(lifetimeTop, greaterThan(filterBottom + 8),
+        reason: 'Lifetime card must sit clear of the filter bar');
+    expect(find.byKey(const ValueKey('earn-dec25-canvas')), findsOneWidget);
 
     await t.scrollUntilVisible(
       find.byKey(const ValueKey('earn-card-payout')),
@@ -127,7 +134,7 @@ void main() {
 
   testWidgets('Earn cards screenshot', (t) async {
     if (_out.isEmpty) return;
-    t.view.physicalSize = const Size(390, 980);
+    t.view.physicalSize = const Size(390, 1100);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(

@@ -274,31 +274,39 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                             children: [
                               Positioned.fill(
                                 child: ListView(
-                                  padding: EdgeInsets.fromLTRB(16, 10, 16, 88),
+                                  padding: const EdgeInsets.fromLTRB(0, 10, 0, 88),
                                   children: [
-                                    _TopTabs(
-                                      activeIndex: _tabIndex,
-                                      onSelect: (i) =>
-                                          setState(() => _tabIndex = i),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      child: _TopTabs(
+                                        activeIndex: _tabIndex,
+                                        onSelect: (i) =>
+                                            setState(() => _tabIndex = i),
+                                      ),
                                     ),
                                     const SizedBox(height: 18),
-                                    _FilterRow(
-                                      label: _tabIndex == 1
-                                          ? 'Earn Score'
-                                          : _activeFilterLabel(),
-                                      sub: _tabIndex == 1
-                                          ? 'Rank targets'
-                                          : _tabIndex == 2
-                                              ? 'Tap to filter'
-                                              : 'Tap to filter',
-                                      onFilterTap: _tabIndex == 1
-                                          ? () => _push(
-                                              const EarnTargetsDetailPage())
-                                          : _openFilterSheet,
-                                      onCloseTap: () =>
-                                          Navigator.of(context).maybePop(),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      child: _FilterRow(
+                                        label: _tabIndex == 1
+                                            ? 'Earn Score'
+                                            : _activeFilterLabel(),
+                                        sub: _tabIndex == 1
+                                            ? 'Rank targets'
+                                            : _tabIndex == 2
+                                                ? 'Tap to filter'
+                                                : 'Tap to filter',
+                                        onFilterTap: _tabIndex == 1
+                                            ? () => _push(
+                                                const EarnTargetsDetailPage())
+                                            : _openFilterSheet,
+                                        onCloseTap: () =>
+                                            Navigator.of(context).maybePop(),
+                                      ),
                                     ),
-                                    const SizedBox(height: 8),
+                                    // Room for the Lifetime card shadow so it
+                                    // does not paint over the filter bar.
+                                    const SizedBox(height: 16),
                                     if (_tabIndex == 0)
                                       _buildEarnBody(context,
                                           w: w,
@@ -306,22 +314,32 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                                           target: target,
                                           ratePct: ratePct)
                                     else if (_tabIndex == 1)
-                                      EarnScoreDashboardView(
-                                        w: w,
-                                        ratePct: ratePct,
-                                        darkBackdrop: true,
-                                        onOpenReferral: () => _push(
-                                            const EarnReferralDetailPage()),
-                                        onOpenPayout: _openPayoutDetail,
-                                        onOpenTargets: () => _push(
-                                            const EarnTargetsDetailPage()),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                        child: EarnScoreDashboardView(
+                                          w: w,
+                                          ratePct: ratePct,
+                                          darkBackdrop: true,
+                                          onOpenReferral: () => _push(
+                                              const EarnReferralDetailPage()),
+                                          onOpenPayout: _openPayoutDetail,
+                                          onOpenTargets: () => _push(
+                                              const EarnTargetsDetailPage()),
+                                        ),
                                       )
                                     else
-                                      _buildRecordsBody(context, w),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                        child: _buildRecordsBody(context, w),
+                                      ),
                                     // Register card sits BELOW the Earn content,
                                     // never above the Earn / Score / Records header,
                                     // and only while not signed up for NowssB Earn.
-                                    EarnRegisterBelow(dark: true),
+                                    if (_tabIndex != 0)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 16),
+                                        child: EarnRegisterBelow(dark: true),
+                                      ),
                                   ],
                                 ),
                               ),
@@ -413,75 +431,83 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _LifetimeNodeCard(w: w, sold: sold, target: target),
-        const SizedBox(height: 16),
-        // Soft handoff from the current Lifetime card into the 25 Dec cards.
-        Container(
-          height: 1,
-          margin: const EdgeInsets.symmetric(horizontal: 28),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Colors.white.withValues(alpha: 0),
-                Colors.white.withValues(alpha: groveOn ? 0.0 : 0.28),
-                Colors.white.withValues(alpha: 0),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        ...rows,
-        const SizedBox(height: 24),
-        _SoftActionCard(
-          key: const ValueKey('earn-v2-referral-bar'),
-          title: 'Your referral link',
-          subtitle: w.code.isNotEmpty
-              ? 'Code ${w.code} · Friends get a discount, you earn commission on word sales'
-              : 'Share your link to earn commission when friends buy words',
-          actions: [
-            _MiniActionPill(
-              key: const ValueKey('earn-v2-copy-link'),
-              icon: Icons.copy_rounded,
-              label: 'Copy link',
-              onTap: () => _copyReferral(w),
-            ),
-            _MiniActionPill(
-              key: const ValueKey('earn-v2-share-link'),
-              icon: Icons.ios_share_rounded,
-              label: 'Share',
-              filled: true,
-              onTap: () => shareEarnInvite(context),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        _SoftActionCard(
-          key: const ValueKey('earn-v2-team-bar'),
-          title: 'Team & payout details',
-          subtitle:
-              '${w.sellerTier} · ${w.teamCount} team member${w.teamCount == 1 ? '' : 's'} · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
-          actions: [
-            _MiniActionPill(
-              key: const ValueKey('earn-v2-open-team'),
-              icon: Icons.group_outlined,
-              label: 'Your team',
-              onTap: () => EarnTeamPage.open(context),
-            ),
-            _MiniActionPill(
-              key: const ValueKey('earn-v2-open-bank'),
-              icon: Icons.account_balance_outlined,
-              label: 'Bank details',
-              onTap: () => PayoutDetailsPage.open(context),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text(
-            'Commission is paid only on completed word purchases by other people. Earnings are not guaranteed.',
-            key: const ValueKey('earn-disclaimer'),
-            style: _t(11.5, c: _kFaint, h: 1.4, ls: 0),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: _LifetimeNodeCard(w: w, sold: sold, target: target),
+        ),
+        const SizedBox(height: 20),
+        // 25 Dec canvas behind the restored cards and everything under them.
+        Container(
+          key: const ValueKey('earn-dec25-canvas'),
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+          decoration: const BoxDecoration(
+            color: Color(0xFFECECEC),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...rows,
+              const SizedBox(height: 24),
+              _SoftActionCard(
+                key: const ValueKey('earn-v2-referral-bar'),
+                title: 'Your referral link',
+                subtitle: w.code.isNotEmpty
+                    ? 'Code ${w.code} · Friends get a discount, you earn commission on word sales'
+                    : 'Share your link to earn commission when friends buy words',
+                actions: [
+                  _MiniActionPill(
+                    key: const ValueKey('earn-v2-copy-link'),
+                    icon: Icons.copy_rounded,
+                    label: 'Copy link',
+                    onTap: () => _copyReferral(w),
+                  ),
+                  _MiniActionPill(
+                    key: const ValueKey('earn-v2-share-link'),
+                    icon: Icons.ios_share_rounded,
+                    label: 'Share',
+                    filled: true,
+                    onTap: () => shareEarnInvite(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _SoftActionCard(
+                key: const ValueKey('earn-v2-team-bar'),
+                title: 'Team & payout details',
+                subtitle:
+                    '${w.sellerTier} · ${w.teamCount} team member${w.teamCount == 1 ? '' : 's'} · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
+                actions: [
+                  _MiniActionPill(
+                    key: const ValueKey('earn-v2-open-team'),
+                    icon: Icons.group_outlined,
+                    label: 'Your team',
+                    onTap: () => EarnTeamPage.open(context),
+                  ),
+                  _MiniActionPill(
+                    key: const ValueKey('earn-v2-open-bank'),
+                    icon: Icons.account_balance_outlined,
+                    label: 'Bank details',
+                    onTap: () => PayoutDetailsPage.open(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  'Commission is paid only on completed word purchases by other people. Earnings are not guaranteed.',
+                  key: ValueKey('earn-disclaimer'),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF7A7A7A),
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const EarnRegisterBelow(dark: false),
+            ],
           ),
         ),
       ],
@@ -2060,7 +2086,7 @@ class _BentoMetricCard extends StatelessWidget {
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Material(
-          color: Colors.white.withValues(alpha: 0.58),
+          color: Colors.white.withValues(alpha: 0.92),
           child: InkWell(
             key: spec.key,
             onTap: spec.onTap,
@@ -2189,7 +2215,7 @@ class _SoftActionCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.58),
+            color: Colors.white.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(28),
             border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
           ),
