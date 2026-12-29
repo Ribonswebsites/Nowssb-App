@@ -16,6 +16,7 @@ import 'package:nowssb/features/earn/earn_v2_page.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fonts_settle.dart';
 import 'support/home_render.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
@@ -158,14 +159,15 @@ void main() {
     expect(t.getTopLeft(card).dy, greaterThan(t.getBottomLeft(find.byKey(const ValueKey('earn-disclaimer'))).dy - 1));
     expect(t.getTopLeft(card).dy, greaterThan(t.getBottomLeft(find.byKey(const ValueKey('earn-v2-tab-earn'))).dy));
     expect(find.text('Register'), findsOneWidget);
-    // Real phone height: not at the top; scroll to the bottom to find it.
+    // Real phone height: the card stays below the Earn content, never at the top.
     await _mount(t);
-    expect(card, findsNothing, reason: 'Register card must not sit at the top');
     await t.drag(find.byType(ListView).first, const Offset(0, -3000));
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(card, findsOneWidget);
+    expect(t.getTopLeft(card).dy,
+        greaterThan(t.getBottomLeft(find.byKey(const ValueKey('earn-lifetime-orb'))).dy));
     expect(t.takeException(), isNull);
     await _shot(t, 'earn_da8e_unregistered_bottom');
 
@@ -175,5 +177,6 @@ void main() {
     EarnRegisterState.instance.notifyListeners();
     await t.pump(const Duration(milliseconds: 200));
     expect(card, findsNothing);
+    await letFontsLand(t);
   });
 }

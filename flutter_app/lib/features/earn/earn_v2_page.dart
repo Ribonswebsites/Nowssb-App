@@ -251,6 +251,7 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                 listenable: Listenable.merge([
                   EconomyMirror.instance,
                   EarnWallet.instance,
+                  Settings.instance,
                 ]),
                 builder: (context, _) {
                   final w = EconomyMirror.instance;
@@ -273,31 +274,39 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                             children: [
                               Positioned.fill(
                                 child: ListView(
-                                  padding: EdgeInsets.fromLTRB(16, 10, 16, 88),
+                                  padding: const EdgeInsets.fromLTRB(0, 10, 0, 88),
                                   children: [
-                                    _TopTabs(
-                                      activeIndex: _tabIndex,
-                                      onSelect: (i) =>
-                                          setState(() => _tabIndex = i),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      child: _TopTabs(
+                                        activeIndex: _tabIndex,
+                                        onSelect: (i) =>
+                                            setState(() => _tabIndex = i),
+                                      ),
                                     ),
                                     const SizedBox(height: 18),
-                                    _FilterRow(
-                                      label: _tabIndex == 1
-                                          ? 'Earn Score'
-                                          : _activeFilterLabel(),
-                                      sub: _tabIndex == 1
-                                          ? 'Rank targets'
-                                          : _tabIndex == 2
-                                              ? 'Tap to filter'
-                                              : 'Tap to filter',
-                                      onFilterTap: _tabIndex == 1
-                                          ? () => _push(
-                                              const EarnTargetsDetailPage())
-                                          : _openFilterSheet,
-                                      onCloseTap: () =>
-                                          Navigator.of(context).maybePop(),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      child: _FilterRow(
+                                        label: _tabIndex == 1
+                                            ? 'Earn Score'
+                                            : _activeFilterLabel(),
+                                        sub: _tabIndex == 1
+                                            ? 'Rank targets'
+                                            : _tabIndex == 2
+                                                ? 'Tap to filter'
+                                                : 'Tap to filter',
+                                        onFilterTap: _tabIndex == 1
+                                            ? () => _push(
+                                                const EarnTargetsDetailPage())
+                                            : _openFilterSheet,
+                                        onCloseTap: () =>
+                                            Navigator.of(context).maybePop(),
+                                      ),
                                     ),
-                                    const SizedBox(height: 8),
+                                    // Room for the Lifetime card shadow so it
+                                    // does not paint over the filter bar.
+                                    const SizedBox(height: 16),
                                     if (_tabIndex == 0)
                                       _buildEarnBody(context,
                                           w: w,
@@ -305,22 +314,32 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
                                           target: target,
                                           ratePct: ratePct)
                                     else if (_tabIndex == 1)
-                                      EarnScoreDashboardView(
-                                        w: w,
-                                        ratePct: ratePct,
-                                        darkBackdrop: true,
-                                        onOpenReferral: () => _push(
-                                            const EarnReferralDetailPage()),
-                                        onOpenPayout: _openPayoutDetail,
-                                        onOpenTargets: () => _push(
-                                            const EarnTargetsDetailPage()),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                        child: EarnScoreDashboardView(
+                                          w: w,
+                                          ratePct: ratePct,
+                                          darkBackdrop: true,
+                                          onOpenReferral: () => _push(
+                                              const EarnReferralDetailPage()),
+                                          onOpenPayout: _openPayoutDetail,
+                                          onOpenTargets: () => _push(
+                                              const EarnTargetsDetailPage()),
+                                        ),
                                       )
                                     else
-                                      _buildRecordsBody(context, w),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                        child: _buildRecordsBody(context, w),
+                                      ),
                                     // Register card sits BELOW the Earn content,
                                     // never above the Earn / Score / Records header,
                                     // and only while not signed up for NowssB Earn.
-                                    EarnRegisterBelow(dark: true),
+                                    if (_tabIndex != 0)
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 16),
+                                        child: EarnRegisterBelow(dark: true),
+                                      ),
                                   ],
                                 ),
                               ),
@@ -347,43 +366,43 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
     required int target,
     required int ratePct,
   }) {
-    final allCards = <_TileSpec>[
-      _TileSpec(
+    final allCards = <_BentoMetricSpec>[
+      _BentoMetricSpec(
         key: const ValueKey('earn-card-sales'),
         group: 'sales',
-        marks: const [NwsbMarks.word, NwsbMarks.trending],
+        orb: 'assets/player_entry/orb_calm.png',
+        mark: NwsbMarks.word,
+        badge: ratePct > 0 ? '$ratePct% rate' : '$sold sold',
         title: 'Word Sales\nRates',
-        sub: ratePct > 0 ? '$ratePct% rate' : '$sold sold',
-        checked: w.unitsSold > 0,
         onTap: () => _push(const EarnSalesDetailPage()),
       ),
-      _TileSpec(
+      _BentoMetricSpec(
         key: const ValueKey('earn-card-target'),
         group: 'promotion',
-        marks: const [NwsbMarks.crown, NwsbMarks.stages],
+        orb: 'assets/player_entry/orb_clarity.png',
+        mark: NwsbMarks.crown,
+        badge: '$sold/$target',
         title: 'Target &\nRank',
-        sub: '$sold/$target',
-        checked: sold >= target,
         onTap: () => _push(const EarnTargetsDetailPage()),
       ),
-      _TileSpec(
+      _BentoMetricSpec(
         key: const ValueKey('earn-card-referral'),
         group: 'referrals',
-        marks: const [NwsbMarks.people, NwsbMarks.connectPair],
+        orb: 'assets/player_entry/orb_evening.png',
+        mark: NwsbMarks.people,
+        badge: w.code.isNotEmpty ? w.code : 'Share',
         title: 'Referral\nLink',
-        sub: w.code.isNotEmpty ? w.code : 'Share',
-        checked: w.code.isNotEmpty,
         onTap: () => _push(const EarnReferralDetailPage()),
       ),
-      _TileSpec(
+      _BentoMetricSpec(
         key: const ValueKey('earn-card-payout'),
         group: 'referrals',
-        marks: const [NwsbMarks.piggy, NwsbMarks.earn],
-        title: 'Payout\nAccount',
-        sub: w.payoutRail.isNotEmpty
+        orb: 'assets/images/earn_orb_amber.jpg',
+        mark: NwsbMarks.piggy,
+        badge: w.payoutRail.isNotEmpty
             ? FxBook.instance.formatCents(w.cash)
             : 'Setup',
-        checked: w.payoutRail.isNotEmpty,
+        title: 'Payout\nAccount',
         onTap: _openPayoutDetail,
       ),
     ];
@@ -396,15 +415,14 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
     for (var i = 0; i < visible.length; i += 2) {
       final left = visible[i];
       final right = i + 1 < visible.length ? visible[i + 1] : null;
-      // Previous bento rhythm: 10pt gaps between the tall radius-32 boxes.
       if (i > 0) rows.add(const SizedBox(height: 10));
       rows.add(Row(
         children: [
-          Expanded(child: _PrevBentoCard(spec: left)),
+          Expanded(child: _BentoMetricCard(spec: left)),
           const SizedBox(width: 10),
           Expanded(
               child: right != null
-                  ? _PrevBentoCard(spec: right)
+                  ? _BentoMetricCard(spec: right)
                   : const SizedBox.shrink()),
         ],
       ));
@@ -413,60 +431,83 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _LifetimeNodeCard(w: w, sold: sold, target: target),
-        const SizedBox(height: 12),
-        ...rows,
-        const SizedBox(height: 24),
-        _PrevSoftActionCard(
-          key: const ValueKey('earn-v2-referral-bar'),
-          title: 'Your referral link',
-          subtitle: w.code.isNotEmpty
-              ? 'Code ${w.code} · Friends get a discount, you earn commission on word sales'
-              : 'Share your link to earn commission when friends buy words',
-          actions: [
-            _PrevMiniPill(
-              key: const ValueKey('earn-v2-copy-link'),
-              icon: Icons.copy_rounded,
-              label: 'Copy link',
-              onTap: () => _copyReferral(w),
-            ),
-            _PrevMiniPill(
-              key: const ValueKey('earn-v2-share-link'),
-              icon: Icons.ios_share_rounded,
-              label: 'Share',
-              filled: true,
-              onTap: () => shareEarnInvite(context),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        _PrevSoftActionCard(
-          key: const ValueKey('earn-v2-team-bar'),
-          title: 'Team & payout details',
-          subtitle:
-              '${w.sellerTier} · ${w.teamCount} team member${w.teamCount == 1 ? '' : 's'} · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
-          actions: [
-            _PrevMiniPill(
-              key: const ValueKey('earn-v2-open-team'),
-              icon: Icons.group_outlined,
-              label: 'Your team',
-              onTap: () => EarnTeamPage.open(context),
-            ),
-            _PrevMiniPill(
-              key: const ValueKey('earn-v2-open-bank'),
-              icon: Icons.account_balance_outlined,
-              label: 'Bank details',
-              onTap: () => PayoutDetailsPage.open(context),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Text(
-            'Commission is paid only on completed word purchases by other people. Earnings are not guaranteed.',
-            key: const ValueKey('earn-disclaimer'),
-            style: _t(11.5, c: _kFaint, h: 1.4, ls: 0),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: _LifetimeNodeCard(w: w, sold: sold, target: target),
+        ),
+        const SizedBox(height: 20),
+        // 25 Dec canvas behind the restored cards and everything under them.
+        Container(
+          key: const ValueKey('earn-dec25-canvas'),
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+          decoration: const BoxDecoration(
+            color: Color(0xFFECECEC),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...rows,
+              const SizedBox(height: 24),
+              _SoftActionCard(
+                key: const ValueKey('earn-v2-referral-bar'),
+                title: 'Your referral link',
+                subtitle: w.code.isNotEmpty
+                    ? 'Code ${w.code} · Friends get a discount, you earn commission on word sales'
+                    : 'Share your link to earn commission when friends buy words',
+                actions: [
+                  _MiniActionPill(
+                    key: const ValueKey('earn-v2-copy-link'),
+                    icon: Icons.copy_rounded,
+                    label: 'Copy link',
+                    onTap: () => _copyReferral(w),
+                  ),
+                  _MiniActionPill(
+                    key: const ValueKey('earn-v2-share-link'),
+                    icon: Icons.ios_share_rounded,
+                    label: 'Share',
+                    filled: true,
+                    onTap: () => shareEarnInvite(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              _SoftActionCard(
+                key: const ValueKey('earn-v2-team-bar'),
+                title: 'Team & payout details',
+                subtitle:
+                    '${w.sellerTier} · ${w.teamCount} team member${w.teamCount == 1 ? '' : 's'} · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
+                actions: [
+                  _MiniActionPill(
+                    key: const ValueKey('earn-v2-open-team'),
+                    icon: Icons.group_outlined,
+                    label: 'Your team',
+                    onTap: () => EarnTeamPage.open(context),
+                  ),
+                  _MiniActionPill(
+                    key: const ValueKey('earn-v2-open-bank'),
+                    icon: Icons.account_balance_outlined,
+                    label: 'Bank details',
+                    onTap: () => PayoutDetailsPage.open(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  'Commission is paid only on completed word purchases by other people. Earnings are not guaranteed.',
+                  key: ValueKey('earn-disclaimer'),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF7A7A7A),
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const EarnRegisterBelow(dark: false),
+            ],
           ),
         ),
       ],
@@ -2012,47 +2053,212 @@ class _PrevBentoCard extends StatelessWidget {
   }
 }
 
-/// Previous radius-28 soft action card (referral link, team & payout).
-class _PrevSoftActionCard extends StatelessWidget {
-  const _PrevSoftActionCard(
-      {super.key,
-      required this.title,
-      required this.subtitle,
-      required this.actions});
+/// 25 Dec 2026 Earn card (`9a871aba`): milky glass, orb with a mark, badge.
+class _BentoMetricSpec {
+  const _BentoMetricSpec({
+    required this.key,
+    required this.group,
+    required this.orb,
+    required this.mark,
+    required this.badge,
+    required this.title,
+    required this.onTap,
+  });
+
+  final Key key;
+  final String group;
+  final String orb;
+  final String mark;
+  final String badge;
   final String title;
-  final String subtitle;
-  final List<Widget> actions;
+  final VoidCallback onTap;
+}
+
+class _BentoMetricCard extends StatelessWidget {
+  const _BentoMetricCard({required this.spec});
+
+  final _BentoMetricSpec spec;
 
   @override
   Widget build(BuildContext context) {
-    return _Glass(
-      tint: _Tint.smoke,
-      radius: 28,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: _t(16.5, w: FontWeight.w500, ls: -0.3)),
-            const SizedBox(height: 4),
-            Text(subtitle, style: _t(12.5, c: _kSub, h: 1.35, ls: 0)),
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, children: actions),
-          ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(32),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.92),
+          child: InkWell(
+            key: spec.key,
+            onTap: spec.onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 234),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.16),
+                              blurRadius: 12,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.asset(
+                                spec.orb,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) =>
+                                    const ColoredBox(color: Color(0xFFE8E8EE)),
+                              ),
+                              Center(
+                                child: NwsbIcon(spec.mark,
+                                    size: 20,
+                                    color: Colors.white,
+                                    strokeWidth: 1.6),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.55),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.85),
+                                width: 0.85,
+                              ),
+                            ),
+                            child: Text(
+                              spec.badge,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w300,
+                                color: Color(0xFF888888),
+                                letterSpacing: -0.1,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 66),
+                  Text(
+                    spec.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w300,
+                      height: 1.18,
+                      letterSpacing: -0.5,
+                      color: Color(0xFF2B2B2B),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Previous mini action pill: white filled primary, smoked outline otherwise.
-class _PrevMiniPill extends StatelessWidget {
-  const _PrevMiniPill(
-      {super.key,
-      required this.icon,
-      required this.label,
-      required this.onTap,
-      this.filled = false});
+/// 25 Dec 2026 referral / team card.
+class _SoftActionCard extends StatelessWidget {
+  const _SoftActionCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.actions,
+  });
+
+  final String title;
+  final String subtitle;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.92),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: -0.3,
+                  color: Color(0xFF262626),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: Color(0xFF6B6B6B),
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, runSpacing: 8, children: actions),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniActionPill extends StatelessWidget {
+  const _MiniActionPill({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.filled = false,
+  });
+
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -2060,11 +2266,8 @@ class _PrevMiniPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = filled ? const Color(0xFF111111) : _kText;
     return Material(
-      color: filled
-          ? const Color(0xFFF4F1EC)
-          : Colors.white.withValues(alpha: 0.08),
+      color: filled ? const Color(0xFF1D1D1D) : Colors.white,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -2075,19 +2278,24 @@ class _PrevMiniPill extends StatelessWidget {
               ? null
               : BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                  border: Border.all(color: const Color(0xFFE4E4E4)),
                 ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 15, color: fg),
-                const SizedBox(width: 6),
-                Text(label, style: _t(13, w: FontWeight.w500, c: fg, ls: 0)),
-              ],
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon,
+                  size: 15,
+                  color: filled ? Colors.white : const Color(0xFF262626)),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: filled ? Colors.white : const Color(0xFF1D1D1D),
+                ),
+              ),
+            ],
           ),
         ),
       ),
