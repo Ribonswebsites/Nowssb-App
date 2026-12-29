@@ -7688,7 +7688,7 @@
       "price": 99,
       "img": "",
       "audio": "asset:assets/words/manama/manama_stage1_music.m4a",
-      "description": "Two stages to listen and practise. Pick a stage in the Player, listen, say it back, and NowssB scores your take. Pass each stage to open the next.",
+      "description": "Three stages to listen and practise. Pick a stage in the Player, listen, say it back, and NowssB scores your take. Pass each stage to open the next.",
       "stages": [
         {
           "title": "Stage 1",
@@ -7701,6 +7701,12 @@
           "deva": "त्म्ळनामा",
           "text": "Listen to the word, then say it back. Pass this stage to open the next.",
           "audio": "asset:assets/words/manama/manama_stage2_music.m4a"
+        },
+        {
+          "title": "Stage 3",
+          "deva": "म्ळन्ळामा",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/manama/manama_stage3_music.m4a"
         }
       ],
       "practice": {
@@ -7751,10 +7757,30 @@
                 1.39
               ]
             ]
+          },
+          {
+            "stage": 3,
+            "deva": "म्ळन्ळामा",
+            "audio": "assets/words/manama/manama_stage3_clean.m4a",
+            "music": "assets/words/manama/manama_stage3_music.m4a",
+            "reference": "assets/words/manama/manama_stage3_ref_clean.wav",
+            "seconds": 2.38,
+            "musicSeconds": 8.38,
+            "akshara": [
+              [
+                0.36,
+                0.92
+              ],
+              [
+                0.92,
+                1.29
+              ],
+              [
+                1.29,
+                1.84
+              ]
+            ]
           }
-        ],
-        "comingSoon": [
-          3
         ]
       }
     }

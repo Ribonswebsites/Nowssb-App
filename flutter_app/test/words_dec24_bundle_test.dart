@@ -52,7 +52,7 @@ void main() {
         totalStages++;
       }
     }
-    expect(totalStages, 186);
+    expect(totalStages, 187);
   });
 
   test('wordOriginFor resolves newly added countries cleanly', () {

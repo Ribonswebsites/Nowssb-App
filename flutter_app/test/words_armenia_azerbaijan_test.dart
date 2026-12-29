@@ -29,7 +29,7 @@ const _expected = <String, List<String>>{
   'armenia': ['ळार्मेनीया', 'ळ्ळार्मेनिया'],
   'azerbaijan': ['ळझरबैजान', 'ळ्ळझरबैजान', 'ळझ्झरबैजान'],
   'bahrain': ['ब्ळहरिन', 'ब्ळ्ळहरिन', 'ब्ळहळिन'],
-  'manama': ['त्मनामा', 'त्म्ळनामा'],
+  'manama': ['त्मनामा', 'त्म्ळनामा', 'म्ळन्ळामा'],
   'baku': ['ब्ळाकु', 'ब्ळ्ळाकु', 'ब्ळाक्ळु'],
 };
 
@@ -104,7 +104,7 @@ void main() {
           key == 'armenia'
               ? [3]
               : key == 'manama'
-                  ? [3]
+                  ? isEmpty
                   : isEmpty);
       if (key == 'manama') {
         final w = _items().singleWhere((w) => w['key'] == 'manama');
