@@ -341,7 +341,7 @@ class _PronunciationSurveySheetState extends State<PronunciationSurveySheet>
       duration: Duration(milliseconds: 360 + delay),
       curve: Curves.easeOutBack,
       builder: (context, value, child) => Opacity(
-        opacity: value,
+        opacity: value.clamp(0.0, 1.0),
         child: Transform.scale(scale: .92 + value * .08, child: child),
       ),
       child: Padding(

@@ -88,29 +88,10 @@ class _QuotesAdminScreenState extends State<QuotesAdminScreen> {
       if (picked == null || !mounted) return;
     }
     final key = day ?? quoteDayKey(picked!);
-    final c = TextEditingController(text: _byDate[key] ?? '');
     final out = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: kAdminPanel,
-        title: Text(key, style: const TextStyle(color: Colors.white)),
-        content: TextField(
-          controller: c,
-          autofocus: true,
-          minLines: 2,
-          maxLines: 5,
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(hintText: 'The line for that day'),
-        ),
-        actions: [
-          if (day != null)
-            TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text('Remove')),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('OK')),
-        ],
-      ),
+      builder: (ctx) => _QuoteLineDialog(dayKey: key, initial: _byDate[key] ?? '', canRemove: day != null),
     );
-    c.dispose();
     if (out == null) return;
     setState(() {
       if (out.isEmpty) {
@@ -188,6 +169,54 @@ class _QuotesAdminScreenState extends State<QuotesAdminScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _QuoteLineDialog extends StatefulWidget {
+  const _QuoteLineDialog({required this.dayKey, required this.initial, required this.canRemove});
+  final String dayKey;
+  final String initial;
+  final bool canRemove;
+
+  @override
+  State<_QuoteLineDialog> createState() => _QuoteLineDialogState();
+}
+
+class _QuoteLineDialogState extends State<_QuoteLineDialog> {
+  late final TextEditingController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = TextEditingController(text: widget.initial);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: kAdminPanel,
+      title: Text(widget.dayKey, style: const TextStyle(color: Colors.white)),
+      content: TextField(
+        controller: _c,
+        autofocus: true,
+        minLines: 2,
+        maxLines: 5,
+        style: const TextStyle(color: Colors.white),
+        decoration: const InputDecoration(hintText: 'The line for that day'),
+      ),
+      actions: [
+        if (widget.canRemove)
+          TextButton(onPressed: () => Navigator.pop(context, ''), child: const Text('Remove')),
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(context, _c.text.trim()), child: const Text('OK')),
+      ],
     );
   }
 }

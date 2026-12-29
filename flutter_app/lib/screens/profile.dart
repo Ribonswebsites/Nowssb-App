@@ -162,6 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     PracticeProgress.instance.removeListener(_onLiveProgress);
     _nameController.dispose();
     _toastEntry?.remove();
+    _toastEntry = null;
     super.dispose();
   }
 
@@ -231,7 +232,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     overlay.insert(_toastEntry!);
     final mine = _toastEntry;
     Future.delayed(const Duration(milliseconds: 1800), () {
-      if (_toastEntry != mine) return;
+      if (!mounted || _toastEntry != mine) return;
       _toastEntry?.remove();
       _toastEntry = null;
     });
@@ -239,95 +240,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _editName() async {
     AppHaptics.selection();
-    final controller = TextEditingController(text: _nameController.text);
     final result = await showDialog<String>(
       context: context,
       barrierDismissible: true,
       barrierColor: const Color(0x66000000),
-      builder: (ctx) => Dialog(
-        backgroundColor: _bg,
-          shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: _border),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Edit name',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: _ink,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                autofocus: true,
-                maxLength: 32,
-                style: const TextStyle(color: _ink, fontSize: 16),
-                decoration: InputDecoration(
-                  hintText: 'Your name',
-                  hintStyle: const TextStyle(color: _inkFaint),
-                  filled: true,
-                  fillColor: _surface,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: _border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: _border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: _ink, width: 1.4),
-                  ),
-                ),
-                textInputAction: TextInputAction.done,
-                textCapitalization: TextCapitalization.words,
-                onSubmitted: (_) => Navigator.pop(ctx, controller.text),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text(
-                      'Cancel',
-                      style: TextStyle(
-                        color: _inkMuted,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(ctx, controller.text),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _ink,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    child: const Text('Save'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+      builder: (ctx) => _EditNameDialog(initialName: _nameController.text),
     );
-    controller.dispose();
     if (result == null || !mounted) return;
     final value = result.trim().isEmpty ? 'Practitioner' : result.trim();
     _nameController.text = value;
@@ -2129,6 +2047,118 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       );
+}
+
+/// Name editor for Profile. Owns its controller for the life of the route.
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: _bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: _border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Edit name',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: _ink,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              maxLength: 32,
+              style: const TextStyle(color: _ink, fontSize: 16),
+              decoration: InputDecoration(
+                hintText: 'Your name',
+                hintStyle: const TextStyle(color: _inkFaint),
+                filled: true,
+                fillColor: _surface,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: _border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: _border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: _ink, width: 1.4),
+                ),
+              ),
+              textInputAction: TextInputAction.done,
+              textCapitalization: TextCapitalization.words,
+              onSubmitted: (_) => Navigator.pop(context, _controller.text),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(
+                      color: _inkMuted,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, _controller.text),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _ink,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                  child: const Text('Save'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class ToggleSwitch extends StatelessWidget {

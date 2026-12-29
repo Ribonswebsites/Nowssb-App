@@ -588,31 +588,54 @@ Future<Map<String, dynamic>?> runAdmin(BuildContext context, String action, Map<
 }
 
 /// Asks for a reason (and optional confirmation copy). Null = cancelled.
-Future<String?> askReason(BuildContext context, String title, {String hint = 'Reason (kept in the audit log)', bool required = true, String yes = 'Confirm'}) async {
-  final c = TextEditingController();
-  final r = await showDialog<String>(
+Future<String?> askReason(BuildContext context, String title, {String hint = 'Reason (kept in the audit log)', bool required = true, String yes = 'Confirm'}) {
+  return showDialog<String>(
     context: context,
     builder: (ctx) => Theme(
       data: adminTheme(),
-      child: AlertDialog(
-        title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-        content: TextField(controller: c, autofocus: true, maxLines: 3, minLines: 1, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: hint)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: kGold, foregroundColor: kInk),
-            onPressed: () {
-              if (required && c.text.trim().isEmpty) return;
-              Navigator.pop(ctx, c.text.trim());
-            },
-            child: Text(yes),
-          ),
-        ],
-      ),
+      child: _ReasonDialog(title: title, hint: hint, required: required, yes: yes),
     ),
   );
-  c.dispose();
-  return r;
+}
+
+class _ReasonDialog extends StatefulWidget {
+  const _ReasonDialog({required this.title, required this.hint, required this.required, required this.yes});
+  final String title;
+  final String hint;
+  final bool required;
+  final String yes;
+
+  @override
+  State<_ReasonDialog> createState() => _ReasonDialogState();
+}
+
+class _ReasonDialogState extends State<_ReasonDialog> {
+  final _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+      content: TextField(controller: _c, autofocus: true, maxLines: 3, minLines: 1, style: const TextStyle(color: Colors.white), decoration: InputDecoration(hintText: widget.hint)),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: kGold, foregroundColor: kInk),
+          onPressed: () {
+            if (widget.required && _c.text.trim().isEmpty) return;
+            Navigator.pop(context, _c.text.trim());
+          },
+          child: Text(widget.yes),
+        ),
+      ],
+    );
+  }
 }
 
 String fmtNum(num? v) {
