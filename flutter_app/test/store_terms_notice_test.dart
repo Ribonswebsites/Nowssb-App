@@ -140,23 +140,53 @@ void main() {
           orbImages.any((image) =>
               image.image is AssetImage &&
               (image.image as AssetImage).assetName ==
-                  'assets/subscribe_notice/notice_orb_still.jpg'),
+                  'assets/subscribe_notice/classic_step1_hero.webp'),
           isTrue,
         );
         expect(
           orbImages.any((image) =>
               image.image is AssetImage &&
-              (image.image as AssetImage)
-                  .assetName
-                  .contains('sotto_listening')),
+              ((image.image as AssetImage).assetName.contains('notice_orb') ||
+                  (image.image as AssetImage)
+                      .assetName
+                      .contains('sotto_listening'))),
           isFalse,
         );
       }
 
+      expect(find.text('Read it'), findsOneWidget);
+      expect(find.textContaining('Natural-Origin Word Science'), findsNothing);
+      await t.tap(find.byKey(const ValueKey('store-terms-read-0')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('store-terms-read-page')), findsOneWidget);
+      expect(find.textContaining('Natural-Origin Word Science'), findsOneWidget);
+      expect(
+        find.text('This store describes words and their meanings by their sounds.'),
+        findsOneWidget,
+      );
+      expect(find.text('I Agree · Continue'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('store-terms-read-back')));
+      await t.pumpAndSettle();
+      expect(find.text('1 of 2'), findsOneWidget);
+
       await _next(t);
       expect(find.text('2 of 2'), findsOneWidget);
+      expect(find.text('Read it'), findsOneWidget);
+      expect(find.textContaining('hypothesis offered for testing'), findsNothing);
+      await t.tap(find.byKey(const ValueKey('store-terms-read-1')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('store-terms-read-page')), findsOneWidget);
       expect(find.textContaining('hypothesis offered for testing'),
           findsOneWidget);
+      expect(
+        find.text(
+            'Your purchase unlocks writing based on this idea. Agreeing saves that you have read this notice.'),
+        findsOneWidget,
+      );
+      expect(find.text('I Agree · Continue'), findsWidgets);
+      await t.tap(find.byKey(const ValueKey('store-terms-read-back')));
+      await t.pumpAndSettle();
+      expect(find.text('2 of 2'), findsOneWidget);
       final secondOrbs = t
           .widgetList<Image>(find.descendant(
             of: find.byKey(const ValueKey('store-terms-orb')),
@@ -168,7 +198,7 @@ void main() {
         secondOrbs,
         grove
             ? isEmpty
-            : equals(['assets/subscribe_notice/notice_ocean_orb_still.jpg']),
+            : equals(['assets/subscribe_notice/classic_step2_hero.webp']),
       );
       if (grove) {
         expect(find.byKey(const ValueKey('store-terms-grove-plants')),
@@ -189,7 +219,9 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('2 of 2'), findsOneWidget);
 
-      await t.tap(find.text('I Agree · Continue'));
+      await t.tap(find.byKey(const ValueKey('store-terms-read-1')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('store-terms-read-agree')));
       await t.pumpAndSettle();
       expect(prefs.getString('nwsb_terms_subscription'), '1');
       expect(find.text('Store content'), findsOneWidget);
@@ -280,6 +312,7 @@ void main() {
         expect(t.takeException(), isNull);
         expect(find.text('I Agree · Continue').hitTestable(), findsOneWidget);
         expect(find.text('Not Now').hitTestable(), findsOneWidget);
+        expect(find.text('Read it').hitTestable(), findsOneWidget);
       });
     }
   }
@@ -315,8 +348,16 @@ void main() {
       await _open(t);
       final theme = grove ? 'grove' : 'classic';
       await save('subscription-$theme-1');
+      await t.tap(find.byKey(const ValueKey('store-terms-read-0')));
+      await t.pumpAndSettle();
+      await save('subscription-$theme-1-read');
+      await t.tap(find.byKey(const ValueKey('store-terms-read-back')));
+      await t.pumpAndSettle();
       await _next(t);
       await save('subscription-$theme-2');
+      await t.tap(find.byKey(const ValueKey('store-terms-read-1')));
+      await t.pumpAndSettle();
+      await save('subscription-$theme-2-read');
     }
 
     await Settings.instance.setTopPicksSkin(false);
