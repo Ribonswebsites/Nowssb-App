@@ -66,6 +66,10 @@ void main() {
     await t.pump(const Duration(milliseconds: 300));
 
     expect(find.byKey(const ValueKey('request-flow-orb')), findsOneWidget);
+    expect(
+      find.image(const AssetImage(RequestFlowOrb.stillAsset)),
+      findsOneWidget,
+    );
 
     await t.tap(find.byKey(const ValueKey('request-flow-orb')));
     await t.pump();

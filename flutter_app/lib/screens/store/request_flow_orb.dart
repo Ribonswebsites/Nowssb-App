@@ -1,9 +1,9 @@
-/// Live Request-flow orb.
+/// Request-flow hero orb.
 ///
-/// Drawn in Flutter, so the rim stays anti-aliased at any phone size.
-/// Light inside the glass and the iridescent ring keep moving, and the
-/// orb reacts when it is tapped, when a word is typed, and when the
-/// request moves to the next step.
+/// The pearl-and-gold loop plays on its own, with the studio black keyed
+/// out so the petals sit on the navy canvas. The still is shown until the
+/// loop is ready, and it stays up if the decoder cannot start. Tapping,
+/// typing, and Continue each play a short reaction around the orb.
 library;
 
 import 'dart:async';
@@ -12,6 +12,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../data/app_haptics.dart';
 
@@ -31,6 +32,9 @@ class RequestFlowOrb extends StatefulWidget {
   final int step;
   final bool hasError;
 
+  static const loopAsset = 'assets/request/request_orb_loop.mp4';
+  static const stillAsset = 'assets/request/request_orb_still.webp';
+
   /// Widget tests freeze the loop so [WidgetTester.pumpAndSettle] can finish.
   /// A capture test can turn motion back on.
   @visibleForTesting
@@ -47,16 +51,19 @@ class RequestFlowOrb extends StatefulWidget {
 class _RequestFlowOrbState extends State<RequestFlowOrb>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
-  ui.FragmentShader? _shader;
+  VideoPlayerController? _video;
+  ui.FragmentShader? _keyShader;
   Duration _elapsed = Duration.zero;
   double _tapAge = 99;
   double _typeAge = 99;
   double _surgeAge = 99;
   int _typed = 0;
+  bool _videoReady = false;
 
-  bool get _quiet =>
-      !RequestFlowOrb.debugAnimateInTests &&
+  bool get _inTest =>
       WidgetsBinding.instance.runtimeType.toString().contains('Test');
+
+  bool get _quiet => !RequestFlowOrb.debugAnimateInTests && _inTest;
 
   @override
   void initState() {
@@ -66,18 +73,40 @@ class _RequestFlowOrbState extends State<RequestFlowOrb>
     widget.notes.addListener(_onText);
     _ticker = createTicker(_onTick);
     if (!_quiet) _ticker.start();
-    unawaited(_loadShader());
+    if (!_inTest) {
+      unawaited(_startLoop());
+    }
   }
 
-  Future<void> _loadShader() async {
+  Future<void> _startLoop() async {
+    VideoPlayerController? controller;
     try {
       final program = await ui.FragmentProgram.fromAsset(
-        'shaders/request_orb.frag',
+        'shaders/request_orb_key.frag',
       );
       if (!mounted) return;
-      setState(() => _shader = program.fragmentShader());
+      _keyShader = program.fragmentShader();
+
+      controller = VideoPlayerController.asset(
+        RequestFlowOrb.loopAsset,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+      await controller.initialize();
+      await controller.setLooping(true);
+      await controller.setVolume(0);
+      await controller.play();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      controller.addListener(_onVideo);
+      setState(() {
+        _video = controller;
+        _videoReady = controller!.value.isInitialized;
+      });
     } catch (_) {
-      // The painted fallback stays up if the shader cannot load.
+      await controller?.dispose();
+      // The keyed still stays up when the loop or the key cannot start.
     }
   }
 
@@ -113,7 +142,11 @@ class _RequestFlowOrbState extends State<RequestFlowOrb>
     widget.word.removeListener(_onText);
     widget.notes.removeListener(_onText);
     _ticker.dispose();
-    _shader?.dispose();
+    _keyShader?.dispose();
+    final video = _video;
+    _video = null;
+    video?.removeListener(_onVideo);
+    unawaited(video?.dispose() ?? Future<void>.value());
     super.dispose();
   }
 
@@ -135,7 +168,18 @@ class _RequestFlowOrbState extends State<RequestFlowOrb>
     _tapAge += dt;
     _typeAge += dt;
     _surgeAge += dt;
-    setState(() {});
+    if (_tapAge < 1.2 || _typeAge < 1.2 || _surgeAge < 1.2) {
+      setState(() {});
+    }
+  }
+
+  void _onVideo() {
+    final video = _video;
+    if (video == null || !mounted) return;
+    final ready = video.value.isInitialized && !video.value.size.isEmpty;
+    if (ready != _videoReady) {
+      setState(() => _videoReady = ready);
+    }
   }
 
   void _onTap() {
@@ -148,15 +192,18 @@ class _RequestFlowOrbState extends State<RequestFlowOrb>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final diameter = math.min(size.width * 0.62, size.height * 0.34).clamp(
-      196.0,
-      268.0,
+    final diameter = math.min(size.width * 0.78, size.height * 0.40).clamp(
+      248.0,
+      328.0,
     );
-    final energy = (_textLength / 10).clamp(0.0, 1.0);
-    final time = _quiet ? 1.35 : _elapsed.inMicroseconds / 1e6;
+    final tap = _quiet ? 0.0 : (1 - (_tapAge / 0.7)).clamp(0.0, 1.0);
+    final typed = _quiet ? 0.0 : (1 - (_typeAge / 0.55)).clamp(0.0, 1.0);
+    final surge = _quiet ? 0.0 : (1 - (_surgeAge / 0.9)).clamp(0.0, 1.0);
+    final energy = (_textLength / 12).clamp(0.0, 1.0);
+    final scale = 1 + tap * 0.035 + surge * 0.028 + typed * 0.012;
 
     return Align(
-      alignment: const Alignment(0.02, -0.18),
+      alignment: const Alignment(0, -0.06),
       child: GestureDetector(
         key: const ValueKey('request-flow-orb'),
         behavior: HitTestBehavior.opaque,
@@ -164,295 +211,175 @@ class _RequestFlowOrbState extends State<RequestFlowOrb>
         child: SizedBox(
           width: diameter,
           height: diameter,
-          child: CustomPaint(
-            painter: _RequestOrbPainter(
-              shader: _shader,
-              time: time,
-              energy: energy,
-              kind: widget.kind,
-              step: widget.step,
-              hasError: widget.hasError,
-              tap: _quiet ? 0 : (1 - (_tapAge / 0.7)).clamp(0.0, 1.0),
-              typed: _quiet ? 0 : (1 - (_typeAge / 0.55)).clamp(0.0, 1.0),
-              surge: _quiet ? 0 : (1 - (_surgeAge / 0.85)).clamp(0.0, 1.0),
+          child: Transform.scale(
+            scale: scale,
+            child: Stack(
+              fit: StackFit.expand,
+              clipBehavior: Clip.none,
+              children: [
+                CustomPaint(
+                  painter: _OrbReactionPainter(
+                    tap: tap,
+                    typed: typed,
+                    surge: surge,
+                    energy: energy,
+                    step: widget.step,
+                    hasError: widget.hasError,
+                    behind: true,
+                  ),
+                ),
+                _orbPicture(),
+                CustomPaint(
+                  painter: _OrbReactionPainter(
+                    tap: tap,
+                    typed: typed,
+                    surge: surge,
+                    energy: energy,
+                    step: widget.step,
+                    hasError: widget.hasError,
+                    behind: false,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+
+  Widget _orbPicture() {
+    final still = Image.asset(
+      RequestFlowOrb.stillAsset,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      gaplessPlayback: true,
+    );
+    final video = _video;
+    final shader = _keyShader;
+    if (!_videoReady || video == null || shader == null) return still;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        shader.setFloat(0, constraints.maxWidth);
+        shader.setFloat(1, constraints.maxHeight);
+        final picture = video.value.size.isEmpty
+            ? VideoPlayer(video)
+            : FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: video.value.size.width,
+                  height: video.value.size.height,
+                  child: VideoPlayer(video),
+                ),
+              );
+        if (!ui.ImageFilter.isShaderFilterSupported) return still;
+        try {
+          return ImageFiltered(
+            imageFilter: ui.ImageFilter.shader(shader),
+            child: picture,
+          );
+        } catch (_) {
+          return still;
+        }
+      },
+    );
+  }
 }
 
-class _RequestOrbPainter extends CustomPainter {
-  _RequestOrbPainter({
-    required this.shader,
-    required this.time,
-    required this.energy,
-    required this.kind,
-    required this.step,
-    required this.hasError,
+class _OrbReactionPainter extends CustomPainter {
+  _OrbReactionPainter({
     required this.tap,
     required this.typed,
     required this.surge,
+    required this.energy,
+    required this.step,
+    required this.hasError,
+    required this.behind,
   });
 
-  final ui.FragmentShader? shader;
-  final double time;
-  final double energy;
-  final String kind;
-  final int step;
-  final bool hasError;
   final double tap;
   final double typed;
   final double surge;
+  final double energy;
+  final int step;
+  final bool hasError;
+  final bool behind;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final loaded = shader;
-    if (loaded != null) {
-      loaded
-        ..setFloat(0, size.width)
-        ..setFloat(1, size.height)
-        ..setFloat(2, time)
-        ..setFloat(3, energy)
-        ..setFloat(4, tap)
-        ..setFloat(5, typed)
-        ..setFloat(6, surge)
-        ..setFloat(7, kind == 'meaning' ? 1 : 0)
-        ..setFloat(8, step.toDouble())
-        ..setFloat(9, hasError ? 1 : 0);
-      canvas.drawRect(Offset.zero & size, Paint()..shader = loaded);
+    final center = Offset(size.width / 2, size.height / 2);
+    // The petals reach about 45% of the frame, so rings sit outside them.
+    final radius = size.shortestSide * 0.50;
+    final review = step >= 2;
+    final glow = hasError
+        ? const Color(0xFFFF8AA0)
+        : review
+        ? const Color(0xFF8FE0C8)
+        : const Color(0xFFFFE2B0);
+
+    if (behind) {
+      final bloom = radius * (1.18 + energy * 0.06 + tap * 0.05 + surge * 0.08);
+      canvas.drawCircle(
+        center,
+        bloom,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            center,
+            bloom,
+            [
+              glow.withValues(
+                alpha: 0.16 + energy * 0.10 + tap * 0.28 + surge * 0.24,
+              ),
+              glow.withValues(alpha: 0.05),
+              const Color(0x00000000),
+            ],
+            const [0.42, 0.72, 1],
+          ),
+      );
       return;
     }
 
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.shortestSide * 0.46;
-    final meaning = kind == 'meaning';
-    final review = step >= 2;
-    final sent = step >= 3;
-
-    final warm = hasError
-        ? const Color(0xFFFF6B8A)
-        : review
-        ? const Color(0xFF4BC4B2)
-        : meaning
-        ? const Color(0xFF7C8CFF)
-        : const Color(0xFFFF6A86);
-    final cool = review
-        ? const Color(0xFF78D3A8)
-        : meaning
-        ? const Color(0xFF5AD0FF)
-        : const Color(0xFF6EA8FF);
-
-    final speed = 1.0 + energy * 0.85 + typed * 0.6 + surge * 1.1;
-    final spin = time * speed;
-
-    // Soft bloom behind the glass.
-    final bloomR = radius * (1.28 + tap * 0.08 + surge * 0.06);
-    canvas.drawCircle(
-      center,
-      bloomR,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          center,
-          bloomR,
-          [
-            warm.withValues(alpha: 0.34 + energy * 0.16 + tap * 0.18),
-            cool.withValues(alpha: 0.10),
-            const Color(0x00000000),
-          ],
-          const [0.42, 0.72, 1],
-        ),
-    );
-
-    // Polished rim. The circle edge is anti-aliased by the canvas.
-    final rim = Rect.fromCircle(center: center, radius: radius);
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          rim.topLeft,
-          rim.bottomRight,
-          const [
-            Color(0xFFF7F4EE),
-            Color(0xFFB7B3AE),
-            Color(0xFF6E7278),
-            Color(0xFFE7E2DA),
-          ],
-          const [0, 0.38, 0.72, 1],
-        ),
-    );
-
-    // Moving iridescent ring, inset from the rim so both edges stay clean.
-    final ringR = radius * 0.86;
-    canvas.drawCircle(
-      center,
-      ringR,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = radius * 0.145
-        ..isAntiAlias = true
-        ..shader = ui.Gradient.sweep(
-          center,
-          const [
-            Color(0xFF7AF0FF),
-            Color(0xFF7C6CFF),
-            Color(0xFFFF6AD5),
-            Color(0xFFFFC46A),
-            Color(0xFF7CFFB2),
-            Color(0xFF7AF0FF),
-          ],
-          const [0, 0.2, 0.42, 0.62, 0.82, 1],
-          TileMode.clamp,
-          spin * 1.15,
-          spin * 1.15 + math.pi * 2,
-        ),
-    );
-
-    // Inner glass.
-    final glassR = radius * 0.74;
-    final glass = Rect.fromCircle(center: center, radius: glassR);
-    canvas.drawCircle(
-      center,
-      glassR,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          center.translate(-glassR * 0.22, -glassR * 0.28),
-          glassR * 1.25,
-          const [Color(0xFF1A2438), Color(0xFF070B14), Color(0xFF02040A)],
-          const [0, 0.55, 1],
-        ),
-    );
-
-    canvas.save();
-    canvas.clipPath(Path()..addOval(glass));
-
-    // Flowing light inside the orb.
-    final blobs = <(double, double, double, Color)>[
-      (0.00, 0.55, 0.42, warm),
-      (1.70, 0.72, 0.36, cool),
-      (3.10, 0.48, 0.34, const Color(0xFFFFD27A)),
-      (4.60, 0.64, 0.30, const Color(0xFFE7F7FF)),
-    ];
-    for (final blob in blobs) {
-      final phase = blob.$1;
-      final orbit = glassR * blob.$2;
-      final blobR = glassR * blob.$3 * (1 + energy * 0.12 + surge * 0.08);
-      final p = center +
-          Offset(
-            math.cos(spin * 0.9 + phase) * orbit * 0.55,
-            math.sin(spin * 1.15 + phase * 1.3) * orbit * 0.42,
-          );
-      canvas.drawCircle(
-        p,
-        blobR,
-        Paint()
-          ..blendMode = BlendMode.plus
-          ..shader = ui.Gradient.radial(
-            p,
-            blobR,
-            [
-              blob.$4.withValues(alpha: 0.55 + energy * 0.2 + typed * 0.15),
-              blob.$4.withValues(alpha: 0),
-            ],
-          ),
-      );
-    }
-
-    // A bright ribbon that travels across the glass.
-    final ribbon = Paint()
-      ..blendMode = BlendMode.plus
-      ..shader = ui.Gradient.linear(
-        center.translate(-glassR, math.sin(spin) * glassR * 0.4),
-        center.translate(glassR, math.cos(spin * 0.8) * glassR * 0.4),
-        [
-          const Color(0x00FFFFFF),
-          Colors.white.withValues(alpha: 0.22 + energy * 0.12),
-          const Color(0x00FFFFFF),
-        ],
-        const [0.28, 0.5, 0.72],
-      );
-    canvas.drawRect(glass, ribbon);
-    canvas.restore();
-
-    // Specular highlight, drifting slowly.
-    final spec = center.translate(
-      -glassR * 0.28 + math.sin(spin * 0.35) * glassR * 0.06,
-      -glassR * 0.34,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: spec,
-        width: glassR * 0.62,
-        height: glassR * 0.28,
-      ),
-      Paint()
-        ..shader = ui.Gradient.radial(
-          spec,
-          glassR * 0.34,
-          [
-            Colors.white.withValues(alpha: 0.55),
-            Colors.white.withValues(alpha: 0),
-          ],
-        ),
-    );
-
-    _paintMark(canvas, center, glassR, sent ? 0.95 : 0.88);
-
-    // Tap ripple and continue surge.
     if (tap > 0) {
       canvas.drawCircle(
         center,
-        radius * (0.72 + (1 - tap) * 0.42),
+        radius * (1.0 + (1 - tap) * 0.16),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.2
-          ..color = Colors.white.withValues(alpha: 0.55 * tap),
+          ..color = const Color(0xFFFFF4DC).withValues(alpha: 0.82 * tap),
+      );
+    }
+    if (typed > 0) {
+      canvas.drawCircle(
+        center,
+        radius * (1.04 + (1 - typed) * 0.06),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = glow.withValues(alpha: 0.42 * typed),
       );
     }
     if (surge > 0) {
       canvas.drawCircle(
         center,
-        radius * (0.9 + (1 - surge) * 0.28),
+        radius * (1.06 + (1 - surge) * 0.12),
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = warm.withValues(alpha: 0.7 * surge),
+          ..strokeWidth = 2.0
+          ..color = glow.withValues(alpha: 0.7 * surge),
       );
-    }
-  }
-
-  void _paintMark(Canvas canvas, Offset center, double glassR, double alpha) {
-    final barW = glassR * 0.075;
-    final barH = glassR * 0.42;
-    final gap = glassR * 0.13;
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: alpha)
-      ..isAntiAlias = true;
-    for (var i = -1; i <= 1; i++) {
-      final rect = RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: center.translate(i * gap, glassR * 0.02),
-          width: barW,
-          height: barH,
-        ),
-        Radius.circular(barW),
-      );
-      canvas.drawRRect(rect, paint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _RequestOrbPainter oldDelegate) {
-    return oldDelegate.shader != shader ||
-        oldDelegate.time != time ||
+  bool shouldRepaint(covariant _OrbReactionPainter oldDelegate) {
+    return oldDelegate.tap != tap ||
+        oldDelegate.typed != typed ||
+        oldDelegate.surge != surge ||
         oldDelegate.energy != energy ||
-        oldDelegate.kind != kind ||
         oldDelegate.step != step ||
         oldDelegate.hasError != hasError ||
-        oldDelegate.tap != tap ||
-        oldDelegate.typed != typed ||
-        oldDelegate.surge != surge;
+        oldDelegate.behind != behind;
   }
 }
