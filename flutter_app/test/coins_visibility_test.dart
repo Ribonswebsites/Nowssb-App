@@ -9,6 +9,7 @@ import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/features/coins/coins_screen.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
 import 'package:nowssb/screens/nwsb_sign_in_sheet.dart';
+import 'package:nowssb/screens/ultra/ultra_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/home_render.dart';
@@ -227,6 +228,13 @@ void main() {
           });
         }
 
+        // Both themes use the plain Settings layout, without orbs or photos.
+        expect(
+            find.byWidgetPredicate(
+                (w) => w.runtimeType.toString().contains('Orb')),
+            findsNothing);
+        expect(t.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
+            Colors.white);
         await shot('top');
         if (state == 'signed-in') {
           for (final (k, name) in [
@@ -270,7 +278,7 @@ void main() {
           }
           expect(find.text('Sign in to see your coins'), findsOneWidget);
         }
-        await t.tap(find.bySemanticsLabel('Back').last);
+        await t.tap(find.byTooltip('Back').last);
         for (var i = 0; i < 6; i++) {
           await t.pump(const Duration(milliseconds: 120));
         }
@@ -305,10 +313,11 @@ void main() {
         home: const CoinsScreen(),
       ));
       await t.pump(const Duration(milliseconds: 300));
-      expect(find.byType(BackdropFilter), findsWidgets);
+      expect(find.byType(BackdropFilter), findsNothing);
+      expect(t.widget<UTopBar>(find.byType(UTopBar)).title, 'Coins');
       final title = t.widget<Text>(find.text('Sign in to see your coins'));
-      expect(
-          title.style!.color, grove ? const Color(0xFF173024) : Colors.white);
+      expect(title.style!.color,
+          grove ? const Color(0xFFF4F1DC) : const Color(0xFF17171C));
       await t.ensureVisible(find.byKey(const Key('coins-sign-in')));
       await t.pump(const Duration(milliseconds: 100));
       await t.tap(find.byKey(const Key('coins-sign-in')));

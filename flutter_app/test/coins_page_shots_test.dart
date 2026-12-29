@@ -101,9 +101,12 @@ void main() {
       await shot(t, key, '1-top$tag');
       await goTo(t, 'coins-how');
       await shot(t, key, '2-how-it-works$tag');
-      await t.drag(find.text('Earn').first, const Offset(-400, 0));
+      expect(find.text('Earn'), findsOneWidget);
+      expect(find.text('Collect'), findsWidgets);
+      expect(find.text('Spend'), findsOneWidget);
+      await t.ensureVisible(find.text('Spend'));
       await t.pumpAndSettle();
-      expect(find.text('Open the Store'), findsOneWidget);
+      expect(find.text('In the Store coins come off the price at checkout.'), findsOneWidget);
       await shot(t, key, '2b-how-it-works-step3$tag');
       await goTo(t, 'coins-spend-pane');
       await shot(t, key, '3-spend$tag');

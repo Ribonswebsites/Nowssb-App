@@ -764,6 +764,9 @@ class URow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.dark = false,
+    this.titleWidget,
+    this.supplement,
+    this.fullText = false,
   });
 
   final String title;
@@ -776,11 +779,21 @@ class URow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool dark;
 
+  /// Optional content used by rows that need to show their full description.
+  final Widget? titleWidget;
+  final Widget? supplement;
+  final bool fullText;
+
   @override
   Widget build(BuildContext context) {
     final sculpt = !dark && groveOn;
-    final ink = dark ? Colors.white : (sculpt ? TopPicks3dPalette.creamSoft : U.ink);
-    final muted = dark ? U.darkMuted : (sculpt ? Colors.white.withValues(alpha: 0.78) : U.muted);
+    final ink =
+        dark ? Colors.white : (sculpt ? TopPicks3dPalette.creamSoft : U.ink);
+    final muted = dark
+        ? U.darkMuted
+        : (sculpt
+            ? Colors.white.withValues(alpha: fullText ? 1 : 0.78)
+            : (fullText ? const Color(0xFF55555E) : U.muted));
     if (sculpt) {
       return SculptRowCard(
         plant: sculptPlantFor(title),
@@ -789,7 +802,7 @@ class URow extends StatelessWidget {
           children: [
             if (image != null)
               MarkOrb(mark: mark ?? NwsbMarks.word, seed: title, size: 46)
-            else if (icon != null && trailing == null)
+            else if (icon != null && (trailing == null || fullText))
               Container(
                 width: 40,
                 height: 40,
@@ -797,25 +810,32 @@ class URow extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: IconlyIcon(icon, size: 20, color: TopPicks3dPalette.cream),
+                child:
+                    IconlyIcon(icon, size: 20, color: TopPicks3dPalette.cream),
               ),
-            if (image != null || (icon != null && trailing == null)) const SizedBox(width: 12),
+            if (image != null ||
+                (icon != null && (trailing == null || fullText)))
+              const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: uText(16, FontWeight.w600, color: ink, spacing: -0.2)),
+                  titleWidget ??
+                      Text(title,
+                          maxLines: fullText ? null : 2,
+                          overflow: fullText ? null : TextOverflow.ellipsis,
+                          style: uText(16, FontWeight.w600,
+                              color: ink, spacing: -0.2)),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(subtitle!,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: uText(12.5, FontWeight.w500, color: muted, height: 1.3)),
+                        maxLines: fullText ? null : 3,
+                        overflow: fullText ? null : TextOverflow.ellipsis,
+                        style: uText(12.5, FontWeight.w500,
+                            color: muted, height: 1.3)),
                   ],
+                  if (supplement != null) supplement!,
                 ],
               ),
             ),
@@ -832,7 +852,8 @@ class URow extends StatelessWidget {
               const SizedBox(width: 10),
               SculptActionTile(
                 size: 40,
-                child: Icon(Icons.chevron_right_rounded, color: TopPicks3dPalette.ink, size: 22),
+                child: Icon(Icons.chevron_right_rounded,
+                    color: TopPicks3dPalette.ink, size: 22),
               ),
             ],
           ],
@@ -863,22 +884,27 @@ class URow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: uText(15.5, FontWeight.w600, color: ink)),
+                  titleWidget ??
+                      Text(title,
+                          maxLines: fullText ? null : 1,
+                          overflow: fullText ? null : TextOverflow.ellipsis,
+                          style: uText(15.5, FontWeight.w600, color: ink)),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(subtitle!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: uText(12.5, FontWeight.w500, color: muted, height: 1.3)),
+                        maxLines: fullText ? null : 2,
+                        overflow: fullText ? null : TextOverflow.ellipsis,
+                        style: uText(12.5, FontWeight.w500,
+                            color: muted, height: 1.3)),
                   ],
+                  if (supplement != null) supplement!,
                 ],
               ),
             ),
-            if (trailing != null) ...[const SizedBox(width: 10), trailing!]
-            else if (onTap != null)
+            if (trailing != null) ...[
+              const SizedBox(width: 10),
+              trailing!
+            ] else if (onTap != null)
               IconlyIcon(Icons.chevron_right_rounded, color: muted),
           ],
         ),
