@@ -23,6 +23,10 @@ void main() {
     SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1', 'nwsb_player_guide_seen': true});
     await setUpHomeRender();
     await loadInter();
+    await loadTestFont('Outfit', [
+      'assets/google_fonts/Outfit-ExtraLight.ttf',
+      'assets/google_fonts/Outfit-Light.ttf',
+    ]);
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -57,7 +61,10 @@ void main() {
     expect(words, isNotEmpty);
     expect(find.text('Plaud'), findsNothing);
     expect(find.textContaining('You have'), findsOneWidget);
-    expect(find.text(words.first.word), findsWidgets);
+    final shown = words.first.word.trim();
+    final titled = shown.isEmpty ? shown : '${shown[0].toUpperCase()}${shown.substring(1).toLowerCase()}';
+    expect(find.textContaining(titled), findsWidgets);
+    expect(find.text('00:00'), findsNothing);
     expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
     expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
     expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);

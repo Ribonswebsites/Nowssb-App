@@ -1,8 +1,8 @@
 /// Player-sheet Sound Library.
 ///
-/// Layout from Instagram Df-CjzkDJOr slide 10: dark navy gradient, dotted
-/// wordmark, glass pills, summary line, two round glass buttons, a thin
-/// vertical wheel with blurred neighbours, and stacked photo cards.
+/// Layout from Instagram Df-CjzkDJOr slide 10: steel-blue light from the top
+/// right, dotted wordmark, glass pills, summary line, two round glass buttons,
+/// a thin vertical wheel with blurred neighbours, and stacked photo cards.
 /// The main Library tab still uses [SoundLibraryScreen].
 library;
 
@@ -26,6 +26,8 @@ const _kCardArts = <String>[
   'assets/images/player_lib_card_teal_rose.jpg',
   'assets/images/player_lib_card_teal_magenta.jpg',
 ];
+
+const _kSans = 'Outfit';
 
 class AuraSoundLibraryScreen extends StatefulWidget {
   const AuraSoundLibraryScreen({super.key});
@@ -143,30 +145,30 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
-              child: Text('Library filter', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500)),
+              child: Text('Library filter', style: TextStyle(fontFamily: _kSans, color: Colors.white, fontSize: 16, fontWeight: FontWeight.w400)),
             ),
             for (final c in chips)
               ListTile(
-                title: Text(c, style: const TextStyle(color: Colors.white)),
+                title: Text(c, style: const TextStyle(fontFamily: _kSans, color: Colors.white)),
                 trailing: c == _chip ? const Icon(Icons.check, color: Colors.white70) : null,
                 onTap: () => Navigator.pop(ctx, c),
               ),
             ListTile(
-              title: const Text('Open Store', style: TextStyle(color: Colors.white70)),
+              title: const Text('Open Store', style: TextStyle(fontFamily: _kSans, color: Colors.white70)),
               onTap: () {
                 Navigator.pop(ctx);
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StoreScreen()));
               },
             ),
             ListTile(
-              title: const Text('Practice', style: TextStyle(color: Colors.white70)),
+              title: const Text('Practice', style: TextStyle(fontFamily: _kSans, color: Colors.white70)),
               onTap: () {
                 Navigator.pop(ctx);
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PracticeScreen()));
               },
             ),
             ListTile(
-              title: const Text('Full library list', style: TextStyle(color: Colors.white70)),
+              title: const Text('Full library list', style: TextStyle(fontFamily: _kSans, color: Colors.white70)),
               onTap: () {
                 Navigator.pop(ctx);
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoundLibraryScreen()));
@@ -191,19 +193,18 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
       final h = mins ~/ 60;
       final m = mins % 60;
       final time = h > 0 ? '$h h ${m.toString().padLeft(2, '0')} min' : '$m min';
-      return 'You practiced $time across $unique.';
+      return 'You practiced $time\nacross $unique.';
     }
     final n = words.length;
-    return 'You have $n word${n == 1 ? '' : 's'} across ${_chip == 'All' ? 'the library' : _chip}.';
+    return 'You have $n word${n == 1 ? '' : 's'}\nacross ${_chip == 'All' ? 'the library' : _chip}.';
   }
 
-  String _clockLabel() {
+  String _clockLabel(List<Word> words) {
     final session = PlaybackSession.instance;
     if (session.playing && session.word != null) return 'Playing';
     final mins = PracticeProgress.instance.totalMinutes;
-    final h = (mins ~/ 60).toString().padLeft(2, '0');
-    final m = (mins % 60).toString().padLeft(2, '0');
-    return '$h:$m';
+    if (mins > 0) return PracticeProgress.instance.timeLabel;
+    return '${words.length} words';
   }
 
   @override
@@ -213,137 +214,169 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
     if (_index >= words.length) _index = words.isEmpty ? 0 : words.length - 1;
     final chips = _chips(all);
     final selected = words.isEmpty ? null : words[_index];
+    final width = MediaQuery.sizeOf(context).width;
 
     return Material(
       color: Colors.transparent,
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF070B16),
-                Color(0xFF12203A),
-                Color(0xFF1B3156),
-                Color(0xFF0C1628),
-              ],
-              stops: [0, 0.38, 0.68, 1],
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [
+                    Color(0xFF6E8FB4),
+                    Color(0xFF2C4A70),
+                    Color(0xFF122038),
+                    Color(0xFF07090F),
+                  ],
+                  stops: [0, 0.28, 0.62, 1],
+                ),
+              ),
             ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: words.isEmpty
-                ? _EmptyLibrary(onFilter: () => _pickFilter(chips))
-                : Column(
-                    children: [
-                      const SizedBox(height: 10),
-                      Container(
-                        width: 42,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 16, 18, 0),
-                        child: Row(
-                          children: [
-                            const _PixelWordmark('NowssB'),
-                            const Spacer(),
-                            _GlassPill(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.schedule_rounded, size: 15, color: Colors.white.withValues(alpha: 0.9)),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    _clockLabel(),
-                                    style: const TextStyle(
-                                      fontFamily: 'Inter',
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w300,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            _GlassCircle(
-                              size: 42,
-                              onTap: () => showNotificationsSheet(context),
-                              child: Icon(Icons.notifications_none_rounded, size: 18, color: Colors.white.withValues(alpha: 0.92)),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            _summary(words),
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              color: Colors.white.withValues(alpha: 0.88),
-                              fontSize: 22,
-                              height: 1.25,
-                              fontWeight: FontWeight.w300,
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0.92, -0.95),
+                  radius: 1.15,
+                  colors: [Color(0xCC9BB6D4), Color(0x553A5C82), Color(0x0007090F)],
+                  stops: [0, 0.42, 1],
+                ),
+              ),
+            ),
+            SafeArea(
+              top: false,
+              bottom: false,
+              child: words.isEmpty
+                  ? _EmptyLibrary(onFilter: () => _pickFilter(chips))
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 10),
+                        Center(
+                          child: Container(
+                            width: 42,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(99),
                             ),
                           ),
                         ),
-                      ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 8, 10, 0),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 18, 18, 0),
                           child: Row(
                             children: [
-                              Row(
-                                children: [
-                                  _GlassCircle(
-                                    size: 62,
-                                    onTap: selected == null ? null : () => _play(words),
-                                    child: Icon(Icons.mic_none_rounded, color: Colors.white.withValues(alpha: 0.92)),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  _GlassCircle(
-                                    size: 62,
-                                    onTap: () => _pickFilter(chips),
-                                    child: Icon(Icons.sell_outlined, color: Colors.white.withValues(alpha: 0.92)),
-                                  ),
-                                ],
+                              const _PixelWordmark('NowssB'),
+                              const Spacer(),
+                              _GlassPill(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.access_time_filled, size: 16, color: Colors.white),
+                                    const SizedBox(width: 7),
+                                    Text(
+                                      _clockLabel(words),
+                                      style: const TextStyle(
+                                        fontFamily: _kSans,
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w300,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               const SizedBox(width: 8),
-                              Expanded(
-                                child: _WordWheel(
-                                  controller: _wheel,
-                                  words: words,
-                                  index: _index,
-                                  chip: _chip,
-                                  onSelected: (i) => setState(() => _index = i),
-                                ),
+                              _GlassCircle(
+                                size: 50,
+                                onTap: () => showNotificationsSheet(context),
+                                child: Icon(Icons.notifications_none_rounded, size: 18, color: Colors.white.withValues(alpha: 0.92)),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      _CardStack(
-                        words: words,
-                        index: _index,
-                        onSelect: (i) => _select(i, words.length),
-                        onPlay: () => _play(words),
-                        onOpen: selected == null ? null : () => _openWord(selected),
-                      ),
-                    ],
-                  ),
-          ),
+                        const Spacer(),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+                          child: SizedBox(
+                            width: width * 0.60,
+                            child: Text(
+                              _summary(words),
+                              style: TextStyle(
+                                fontFamily: _kSans,
+                                color: Colors.white.withValues(alpha: 0.62),
+                                fontSize: 16,
+                                height: 1.28,
+                                fontWeight: FontWeight.w300,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 0, 8, 8),
+                          child: SizedBox(
+                            height: 196,
+                            child: Row(
+                              children: [
+                                Row(
+                                  children: [
+                                    _GlassCircle(
+                                      size: 74,
+                                      faint: true,
+                                      onTap: selected == null ? null : () => _play(words),
+                                      child: Icon(Icons.mic_none_rounded, size: 22, color: Colors.white.withValues(alpha: 0.88)),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    _GlassCircle(
+                                      size: 74,
+                                      faint: true,
+                                      onTap: () => _pickFilter(chips),
+                                      child: Icon(Icons.sell_outlined, size: 20, color: Colors.white.withValues(alpha: 0.88)),
+                                    ),
+                                  ],
+                                ),
+                                Expanded(
+                                  child: _WordWheel(
+                                    controller: _wheel,
+                                    words: words,
+                                    index: _index,
+                                    chip: _chip,
+                                    onSelected: (i) => setState(() => _index = i),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        _CardStack(
+                          words: words,
+                          index: _index,
+                          onSelect: (i) => _select(i, words.length),
+                          onPlay: () => _play(words),
+                          onOpen: selected == null ? null : () => _openWord(selected),
+                        ),
+                      ],
+                    ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+String _titleCase(String raw) {
+  return raw
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
+      .join(' ');
 }
 
 class _EmptyLibrary extends StatelessWidget {
@@ -358,7 +391,7 @@ class _EmptyLibrary extends StatelessWidget {
         children: [
           const _PixelWordmark('NowssB'),
           const SizedBox(height: 16),
-          Text('Nothing in this filter yet.', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontFamily: 'Inter')),
+          Text('Nothing in this filter yet.', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontFamily: _kSans)),
           const SizedBox(height: 12),
           TextButton(onPressed: onFilter, child: const Text('Choose another filter')),
         ],
@@ -388,64 +421,89 @@ class _WordWheel extends StatelessWidget {
         ? (words[index].categories.isEmpty ? 'All' : words[index].categories.first)
         : chip;
     final short = label.length <= 3 ? label : label.substring(0, 3);
-    return Stack(
-      alignment: Alignment.center,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        ListWheelScrollView.useDelegate(
-          controller: controller,
-          itemExtent: 86,
-          diameterRatio: 1.45,
-          perspective: 0.0028,
-          physics: const FixedExtentScrollPhysics(),
-          onSelectedItemChanged: onSelected,
-          childDelegate: ListWheelChildBuilderDelegate(
-            childCount: words.length,
-            builder: (context, i) {
-              final dist = (i - index).abs();
-              final selected = dist == 0;
-              final child = Text(
-                '${i + 1}',
-                style: TextStyle(
-                  fontFamily: 'Inter',
+        Text(
+          short,
+          style: TextStyle(
+            fontFamily: _kSans,
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 13,
+            fontWeight: FontWeight.w300,
+          ),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 132,
+          child: ListWheelScrollView.useDelegate(
+            controller: controller,
+            itemExtent: 92,
+            diameterRatio: 1.35,
+            perspective: 0.0024,
+            physics: const FixedExtentScrollPhysics(),
+            onSelectedItemChanged: onSelected,
+            childDelegate: ListWheelChildBuilderDelegate(
+              childCount: words.length,
+              builder: (context, i) {
+                final selected = i == index;
+                final digits = (i + 1).toString().padLeft(2, '0');
+                final style = TextStyle(
+                  fontFamily: _kSans,
                   fontWeight: FontWeight.w200,
-                  fontSize: selected ? 108 : 86,
-                  height: 1,
-                  color: Colors.white.withValues(alpha: selected ? 0.96 : 0.28),
-                ),
-              );
-              if (selected) return Center(child: child);
-              return Center(
-                child: ImageFiltered(
-                  imageFilter: ui.ImageFilter.blur(sigmaX: 5.5, sigmaY: 5.5),
-                  child: child,
-                ),
-              );
-            },
-          ),
-        ),
-        Positioned(
-          left: 8,
-          child: Text(
-            short,
-            style: TextStyle(
-              fontFamily: 'Inter',
-              color: Colors.white.withValues(alpha: 0.55),
-              fontSize: 13,
-              fontWeight: FontWeight.w300,
+                  fontSize: selected ? 118 : 92,
+                  height: 0.9,
+                  letterSpacing: -2,
+                  color: Colors.white.withValues(alpha: selected ? 0.96 : 0.26),
+                );
+                if (!selected) {
+                  return Center(
+                    child: ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                      child: Text(digits, style: style),
+                    ),
+                  );
+                }
+                return Center(
+                  child: SizedBox(
+                    height: 118,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Text(digits, style: style),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: 52,
+                          child: ClipRect(
+                            child: ImageFiltered(
+                              imageFilter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 8),
+                              child: Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Text(digits, style: style),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ),
-        Positioned(
-          right: 6,
-          child: Container(
-            width: 5,
-            height: 28,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
-            ),
+        const SizedBox(width: 4),
+        Container(
+          width: 4,
+          height: 26,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
           ),
         ),
+        const SizedBox(width: 8),
       ],
     );
   }
@@ -470,81 +528,87 @@ class _CardStack extends StatelessWidget {
   Widget build(BuildContext context) {
     final word = words[index];
     final art = _kCardArts[index % _kCardArts.length];
-    final metaBits = <String>[
-      if (word.origin.isNotEmpty) word.origin else if (word.organ.isNotEmpty) word.organ else 'NowssB',
-      if (word.meaning.isNotEmpty) word.meaning,
-    ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-      child: SizedBox(
-        height: 268,
-        child: GestureDetector(
-          onHorizontalDragEnd: (d) {
-            final v = d.primaryVelocity ?? 0;
-            if (v < -80 && index < words.length - 1) onSelect(index + 1);
-            if (v > 80 && index > 0) onSelect(index - 1);
-          },
-          onTap: onOpen,
-          child: Stack(
-            alignment: Alignment.bottomCenter,
-            children: [
-              const Positioned(
-                left: 34,
-                right: 34,
-                top: 0,
-                child: _BackCard(opacity: 0.34),
-              ),
-              const Positioned(
-                left: 18,
-                right: 18,
-                top: 10,
-                child: _BackCard(opacity: 0.5),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 22,
-                bottom: 0,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(32),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ImageFiltered(
-                        imageFilter: ui.ImageFilter.blur(sigmaX: 0.6, sigmaY: 0.6),
-                        child: Image.asset(art, fit: BoxFit.cover, alignment: Alignment.centerRight),
-                      ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x33081420), Color(0x00081420), Color(0x99081420)],
-                          ),
+    final title = _titleCase(word.word);
+    final second = word.meaning.trim().isEmpty ? _titleCase(word.deva.isEmpty ? 'Listen' : word.deva) : _titleCase(word.meaning.split(RegExp(r'[.!]')).first);
+    final meta = word.origin.isNotEmpty ? word.origin : (word.organ.isNotEmpty ? word.organ : 'NowssB');
+    return SizedBox(
+      height: 312,
+      child: GestureDetector(
+        onHorizontalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          if (v < -80 && index < words.length - 1) onSelect(index + 1);
+          if (v > 80 && index > 0) onSelect(index - 1);
+        },
+        onTap: onOpen,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            const Positioned(
+              left: 42,
+              right: 42,
+              top: 0,
+              child: _BackCard(opacity: 0.38),
+            ),
+            const Positioned(
+              left: 24,
+              right: 24,
+              top: 12,
+              child: _BackCard(opacity: 0.55),
+            ),
+            Positioned(
+              left: 10,
+              right: 10,
+              top: 26,
+              bottom: 0,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(art, fit: BoxFit.cover, alignment: Alignment.bottomCenter),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x22081420), Color(0x00081420), Color(0x66081420)],
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 20, 16, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 210,
+                                child: ShaderMask(
+                                  blendMode: BlendMode.dstIn,
+                                  shaderCallback: (rect) => const LinearGradient(
+                                    colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                                    stops: [0, 0.62, 1],
+                                  ).createShader(rect),
                                   child: Text(
-                                    word.word,
+                                    '$title\n$second',
                                     maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+                                    overflow: TextOverflow.clip,
                                     style: const TextStyle(
-                                      fontFamily: 'Inter',
+                                      fontFamily: _kSans,
                                       color: Colors.white,
-                                      fontSize: 30,
-                                      height: 1.05,
-                                      fontWeight: FontWeight.w300,
+                                      fontSize: 32,
+                                      height: 1.02,
+                                      fontWeight: FontWeight.w200,
                                     ),
                                   ),
                                 ),
-                                Row(
+                              ),
+                              const Spacer(),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Row(
                                   children: [
                                     for (var d = 0; d < 3; d++)
                                       Container(
@@ -558,45 +622,51 @@ class _CardStack extends StatelessWidget {
                                       ),
                                   ],
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              metaBits.join(' · '),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: 150,
+                            child: Text(
+                              meta,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: Colors.white.withValues(alpha: 0.62),
+                                fontFamily: _kSans,
+                                color: Colors.white.withValues(alpha: 0.58),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w300,
                               ),
                             ),
-                            const Spacer(),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 58,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Positioned.fill(child: CustomPaint(painter: _WavePainter())),
-                                  _GlassCircle(
-                                    size: 54,
+                          ),
+                          const Spacer(),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 78,
+                            child: Stack(
+                              alignment: Alignment.bottomCenter,
+                              children: [
+                                const Positioned.fill(child: CustomPaint(painter: _LensGlowPainter())),
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: _GlassCircle(
+                                    size: 56,
                                     onTap: onPlay,
                                     child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 30),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -610,11 +680,11 @@ class _BackCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 210,
+      height: 250,
       decoration: BoxDecoration(
-        color: const Color(0xFF17304F).withValues(alpha: opacity),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        color: const Color(0xFF1A3354).withValues(alpha: opacity),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
       ),
     );
   }
@@ -627,17 +697,26 @@ class _GlassPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(26),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
-          height: 42,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+            color: Colors.white.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withValues(alpha: 0.28),
+                Colors.white.withValues(alpha: 0.04),
+              ],
+            ),
           ),
+          alignment: Alignment.center,
           child: child,
         ),
       ),
@@ -646,10 +725,11 @@ class _GlassPill extends StatelessWidget {
 }
 
 class _GlassCircle extends StatelessWidget {
-  const _GlassCircle({required this.size, required this.child, this.onTap});
+  const _GlassCircle({required this.size, required this.child, this.onTap, this.faint = false});
   final double size;
   final Widget child;
   final VoidCallback? onTap;
+  final bool faint;
 
   @override
   Widget build(BuildContext context) {
@@ -664,8 +744,16 @@ class _GlassCircle extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.08),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+              color: Colors.white.withValues(alpha: 0.06),
+              border: Border.all(color: Colors.white.withValues(alpha: faint ? 0.16 : 0.28)),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withValues(alpha: faint ? 0.16 : 0.34),
+                  Colors.white.withValues(alpha: 0.03),
+                ],
+              ),
             ),
             child: child,
           ),
@@ -732,21 +820,26 @@ class _PixelPainter extends CustomPainter {
   bool shouldRepaint(covariant _PixelPainter oldDelegate) => oldDelegate.text != text;
 }
 
-class _WavePainter extends CustomPainter {
+class _LensGlowPainter extends CustomPainter {
+  const _LensGlowPainter();
+
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..shader = const LinearGradient(colors: [Color(0x00FF7AA8), Color(0xCCFF8FB4), Color(0x00FF7AA8)])
-          .createShader(Offset.zero & size)
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    final path = Path()..moveTo(0, size.height * 0.55);
-    for (var x = 0.0; x <= size.width; x += 6) {
-      final y = size.height * 0.55 + (x % 18 < 9 ? -7 : 6) * (0.4 + (x / size.width));
-      path.lineTo(x, y);
+    final cy = size.height * 0.72;
+    final mid = size.width / 2;
+    for (var i = -7; i <= 7; i++) {
+      final x = mid + i * 11.0;
+            final h = 16.0 + (7 - i.abs()) * 3.2;
+            final rect = Rect.fromCenter(center: Offset(x, cy), width: 12, height: h);
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFFF8A78).withValues(alpha: 0.85 - i.abs() * 0.08),
+            const Color(0x00FF8A78),
+          ],
+        ).createShader(rect);
+      canvas.drawOval(rect, paint);
     }
-    canvas.drawPath(path, paint);
   }
 
   @override
