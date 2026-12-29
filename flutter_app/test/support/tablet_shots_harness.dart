@@ -22,7 +22,6 @@ import 'package:nowssb/theme/theme.dart';
 import 'package:nowssb/widgets/faint_film.dart';
 import 'package:nowssb/widgets/home_menu_drawer.dart';
 import 'package:nowssb/screens/reader/reader_book.dart';
-import 'package:nowssb/features/progress/today_progress_screen.dart';
 import 'package:nowssb/screens/sound_library.dart';
 import 'package:nowssb/features/account/payout_details_page.dart';
 import 'package:nowssb/features/account/complete_profile_page.dart';
@@ -30,7 +29,6 @@ import 'package:nowssb/features/circle/circle_screen.dart';
 import 'package:nowssb/features/draw/lucky_draw_screen.dart';
 import 'package:nowssb/screens/profile.dart';
 import 'package:nowssb/screens/store/product_detail.dart';
-import 'package:nowssb/features/downloads/downloads_screen.dart';
 import '../back_screens.g.dart';
 import '../fake_video_platform.dart';
 import 'home_render.dart';
@@ -217,12 +215,10 @@ void tabletShots(List<String> sizes) {
           words: ContentStore.instance.library.take(6).toList(), title: 'Morning Ritual', showIntro: false),
       'WordDetail': () => WordDetail(word: ContentStore.instance.library.first),
       'ReaderBookScreen': () => const ReaderBookScreen(kind: ReaderKind.ebook),
-      'TodayProgressScreen': () => const TodayProgressScreen(),
       'SoundCategoryScreen': () => const SoundCategoryScreen(category: 'Healing'),
       'PayoutDetailsPage': () => const PayoutDetailsPage(),
       'EarnTabsPage': () => const EarnTabsPage(initialTab: 'earn'),
       'LuckyDrawScreen': () => const LuckyDrawScreen(),
-      'DownloadsScreen': () => const DownloadsScreen(),
       'YourDetailsPage': () => const YourDetailsPage(uid: 'tablet-shots'),
       'WordPage': () => const StoreProductPage(
           kind: 'Natural Origin',

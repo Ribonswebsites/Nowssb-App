@@ -130,9 +130,9 @@ class _SettingsAdminScreenState extends State<SettingsAdminScreen> {
                   const SizedBox(height: 8),
                   TextField(controller: _updateMsg, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Message (optional)')),
                   const SizedBox(height: 8),
-                  TextField(controller: _updateUrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Download page (optional, default nowssb.com)')),
+                  TextField(controller: _updateUrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Update page (optional, default nowssb.com)')),
                   const SizedBox(height: 12),
-                  GoldButton('Save force update', icon: Icons.system_update_rounded, busy: _busy == 'update', onTap: () async {
+                  GoldButton('Save force update', icon: Icons.refresh_rounded, busy: _busy == 'update', onTap: () async {
                     final n = int.tryParse(_minBuild.text.trim()) ?? 0;
                     if (n > NwsbAppUpdate.currentBuild) {
                       final ok = await confirmAction(context, 'Force builds below $n to update?', 'This phone is build ${NwsbAppUpdate.currentBuild}, so it will be asked too (admins included).', yes: 'Force update');

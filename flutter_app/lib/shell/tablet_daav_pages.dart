@@ -32,7 +32,6 @@ import '../screens/store/product_detail.dart' show openMeaningDetail;
 import '../screens/store/request_words.dart';
 import '../screens/ultra/ultra_streak.dart'
     show UltraStreakPage, kStreakHeroAsset, streakPhaseLabel;
-import '../screens/weather/weather_screen.dart';
 import '../screens/word_detail.dart';
 import '../widgets/home_nowssb_earn_section.dart';
 import '../widgets/liquid_glass_orb.dart';
@@ -251,7 +250,7 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
     return Material(color: Colors.transparent, child: body);
   }
 
-  Widget _routinePair({required bool column}) {
+  Widget _routinePair() {
     final a = _RoutineGlassCard(
       title: 'My routine',
       subtitle: 'Morning, afternoon, evening, night',
@@ -259,25 +258,7 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
       action: Icons.add_rounded,
       onTap: () => _push(const MyRoutineScreen()),
     );
-    final b = _RoutineGlassCard(
-      title: 'Weather routine',
-      subtitle: 'Routine and words for today',
-      variant: OrbVariant.sapphireCyan,
-      action: Icons.chevron_right_rounded,
-      onTap: () => _push(const WeatherScreen()),
-    );
-    if (column) {
-      return Column(children: [
-        Expanded(child: a),
-        const SizedBox(height: 12),
-        Expanded(child: b),
-      ]);
-    }
-    return Row(children: [
-      Expanded(child: a),
-      const SizedBox(width: 14),
-      Expanded(child: b),
-    ]);
+    return a;
   }
 
   // Home
@@ -313,7 +294,7 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
               const SizedBox(width: 14),
               Expanded(flex: 5, child: streak),
               const SizedBox(width: 14),
-              Expanded(flex: 4, child: _routinePair(column: true)),
+              Expanded(flex: 4, child: _routinePair()),
             ],
           ),
         );
@@ -331,7 +312,7 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
             ),
           ),
           const SizedBox(height: 14),
-          SizedBox(height: 120, child: _routinePair(column: false)),
+          SizedBox(height: 120, child: _routinePair()),
         ]);
       } else {
         features = Column(children: [
@@ -347,17 +328,6 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
               variant: OrbVariant.roseRing,
               action: Icons.add_rounded,
               onTap: () => _push(const MyRoutineScreen()),
-            ),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 104,
-            child: _RoutineGlassCard(
-              title: 'Weather routine',
-              subtitle: 'Routine and words for today',
-              variant: OrbVariant.sapphireCyan,
-              action: Icons.chevron_right_rounded,
-              onTap: () => _push(const WeatherScreen()),
             ),
           ),
         ]);
@@ -778,13 +748,6 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
                 onTap: () => _push(const MyRoutineScreen()),
               ),
               _RoutineGlassCard(
-                title: 'Weather routine',
-                subtitle: 'Routine and words for today',
-                variant: OrbVariant.sapphireCyan,
-                action: Icons.chevron_right_rounded,
-                onTap: () => _push(const WeatherScreen()),
-              ),
-              _RoutineGlassCard(
                 title: 'NowssB Earn',
                 subtitle: 'Balance, coins and invites',
                 variant: OrbSlots.homeEarn,
@@ -805,14 +768,16 @@ class _TabletDaavPagesState extends State<TabletDaavPages> {
               ]);
             }
             return Column(children: [
-              for (var r = 0; r < 2; r++) ...[
+              for (var r = 0; r < (tiles.length + 1) ~/ 2; r++) ...[
                 if (r > 0) const SizedBox(height: 14),
                 SizedBox(
                   height: 112,
                   child: Row(children: [
                     Expanded(child: tiles[r * 2]),
-                    const SizedBox(width: 14),
-                    Expanded(child: tiles[r * 2 + 1]),
+                    if (r * 2 + 1 < tiles.length) ...[
+                      const SizedBox(width: 14),
+                      Expanded(child: tiles[r * 2 + 1]),
+                    ],
                   ]),
                 ),
               ],

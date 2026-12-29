@@ -500,7 +500,7 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "installApk" -> {
                         val file = File(call.argument<String>("path") ?: "")
-                        if (!file.exists()) { result.error("MISSING_APK", "Downloaded APK is missing", null); return@setMethodCallHandler }
+                        if (!file.exists()) { result.error("MISSING_APK", "Update APK is missing", null); return@setMethodCallHandler }
                         // Only the app's own downloaded update can be handed out, never any other file.
                         val updates = File(filesDir, "updates").canonicalPath + File.separator
                         if (!file.canonicalPath.startsWith(updates) || !file.name.endsWith(".apk")) { result.error("NOT_AN_UPDATE", "Only app updates can be installed", null); return@setMethodCallHandler }
@@ -521,12 +521,12 @@ class MainActivity : FlutterActivity() {
                         Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
                     )
                     "startDownloadService" -> {
-                        result.success(UpdateDownloadService.start(this, call.argument<String>("text") ?: "Downloading update"))
+                        result.success(UpdateDownloadService.start(this, call.argument<String>("text") ?: "Getting update"))
                     }
                     "updateDownloadProgress" -> {
                         UpdateDownloadService.progress(
                             this,
-                            call.argument<String>("text") ?: "Downloading update",
+                            call.argument<String>("text") ?: "Getting update",
                             call.argument<Int>("percent") ?: -1,
                         )
                         result.success(null)
@@ -585,7 +585,7 @@ class UpdateDownloadService : Service() {
             if (manager.getNotificationChannel(CHANNEL_ID) != null) return
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "App updates", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Progress of NowssB update downloads"
+                    description = "Progress of NowssB app updates"
                     setShowBadge(false)
                 }
             )
@@ -659,7 +659,7 @@ class UpdateDownloadService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notification = build(this, intent?.getStringExtra(EXTRA_TEXT) ?: "Downloading update", -1)
+        val notification = build(this, intent?.getStringExtra(EXTRA_TEXT) ?: "Getting update", -1)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)

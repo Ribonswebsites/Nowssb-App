@@ -110,7 +110,6 @@ void main() {
             art: (_) => 'assets/store/nowssb-store-mark.png',
             onPlay: (_) {},
             onOpen: (_) {},
-            onDownload: () {},
             player: p,
           ),
         ),

@@ -1,6 +1,5 @@
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'ultra/ultra_profile.dart';
-import 'weather/weather_screen.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 import 'dart:convert';
 import '../theme/fashion_trending.dart';
@@ -34,7 +33,6 @@ import '../features/account/profile_avatar_page.dart';
 import '../features/account/payout_details_page.dart';
 import '../features/economy/economy_api.dart';
 import '../features/economy/money.dart';
-import '../features/notifications/inbox_screen.dart';
 import '../features/notifications/notif_prefs.dart';
 import '../features/notifications/notif_scheduler.dart';
 import '../features/programs/program_router.dart';
@@ -1092,16 +1090,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   _topIconButton(
-                    icon: Icons.notifications_none_rounded,
-                    tooltip: 'Inbox',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const InboxScreen(),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  _topIconButton(
                     icon: Icons.settings_outlined,
                     tooltip: 'Settings',
                     onTap: () => Navigator.of(context).push(
@@ -1415,20 +1403,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Icons.bookmark_border_rounded,
         () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const SavedWordsScreen()),
-        ),
-      ),
-      (
-        'Inbox',
-        Icons.mail_outline_rounded,
-        () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const InboxScreen()),
-        ),
-      ),
-      (
-        'Weather',
-        Icons.cloud_outlined,
-        () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const WeatherScreen()),
         ),
       ),
       (

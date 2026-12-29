@@ -5,7 +5,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../features/notifications/inbox_screen.dart';
 import '../features/programs/program_router.dart';
 import '../screens/daily_tasks.dart';
 import '../screens/personal_coach.dart';
@@ -29,7 +28,6 @@ abstract final class NwsbLinks {
   static void requestWord(BuildContext context) => push(context, const RequestWordsScreen());
   static void cart(BuildContext context) => push(context, const CartPage());
   static void wishlist(BuildContext context) => push(context, const WishlistPage());
-  static void activity(BuildContext context) => push(context, const InboxScreen());
   static void coach(BuildContext context) => push(context, const PersonalCoachScreen());
   static void saved(BuildContext context) => push(context, const SavedWordsScreen());
   static void tasks(BuildContext context) => push(context, const DailyTasksPage());

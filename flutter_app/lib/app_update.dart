@@ -340,12 +340,12 @@ class NwsbUpdater extends ChangeNotifier {
     _total = 0;
     _speed = 0;
     _speedAt = null;
-    _setPhase(NwsbUpdatePhase.downloading, 'Preparing the download…');
-    await _startService('Downloading NowssB update');
+    _setPhase(NwsbUpdatePhase.downloading, 'Preparing the update…');
+    await _startService('Getting NowssB update');
     try {
       final apk = await _pickApk(update);
       if (apk == null) {
-        _setPhase(NwsbUpdatePhase.failed, 'No update file for this phone. Download it from nowssb.com instead.');
+        _setPhase(NwsbUpdatePhase.failed, 'No update file for this phone. Install it from nowssb.com instead.');
         return;
       }
       final dir = Directory('${(await getApplicationSupportDirectory()).path}/updates');
@@ -377,12 +377,12 @@ class NwsbUpdater extends ChangeNotifier {
           _received = before;
           _setPhase(
             NwsbUpdatePhase.downloading,
-            before > 0 ? 'Resuming from ${_mb(before)}…' : 'Downloading the update…',
+            before > 0 ? 'Resuming from ${_mb(before)}…' : 'Getting the update…',
           );
           await _fetch(apk, part);
           final length = await _length(part);
           if (apk.sha256.isNotEmpty && apk.size > 0 && length >= apk.size) {
-            _setPhase(NwsbUpdatePhase.verifying, 'Checking the downloaded file…');
+            _setPhase(NwsbUpdatePhase.verifying, 'Checking the update file…');
             final digest = await _sha256(part.path);
             if (digest == apk.sha256) {
               if (await done.exists()) await done.delete();
@@ -393,7 +393,7 @@ class NwsbUpdater extends ChangeNotifier {
             await part.delete();
             damaged++;
             if (damaged >= 2) {
-              _setPhase(NwsbUpdatePhase.failed, 'The download arrived damaged twice. Tap Try again.');
+              _setPhase(NwsbUpdatePhase.failed, 'The update arrived damaged twice. Tap Try again.');
               return;
             }
             continue;
@@ -405,13 +405,13 @@ class NwsbUpdater extends ChangeNotifier {
             throw HttpException('Size mismatch: $length of ${apk.size} bytes');
           }
           if (apk.sha256.isNotEmpty) {
-            _setPhase(NwsbUpdatePhase.verifying, 'Checking the downloaded file…');
+            _setPhase(NwsbUpdatePhase.verifying, 'Checking the update file…');
             final digest = await _sha256(part.path);
             if (digest != apk.sha256) {
               await part.delete();
               damaged++;
               if (damaged >= 2) {
-                _setPhase(NwsbUpdatePhase.failed, 'The download arrived damaged twice. Tap Try again.');
+                _setPhase(NwsbUpdatePhase.failed, 'The update arrived damaged twice. Tap Try again.');
                 return;
               }
               continue;
@@ -464,7 +464,7 @@ class NwsbUpdater extends ChangeNotifier {
         _retryAt = null;
       }
     } catch (_) {
-      _setPhase(NwsbUpdatePhase.failed, 'Update download failed. Tap Try again.');
+      _setPhase(NwsbUpdatePhase.failed, 'Could not get the update. Tap Try again.');
     } finally {
       await _stopService();
     }
@@ -540,7 +540,7 @@ class NwsbUpdater extends ChangeNotifier {
     _apk = file;
     _apkBuild = update.build;
     _received = _total = file.lengthSync();
-    _setPhase(NwsbUpdatePhase.ready, 'Update downloaded. Tap Install to finish.');
+    _setPhase(NwsbUpdatePhase.ready, 'Update ready. Tap Install to finish.');
     // The user asked for this download; open the installer as soon as it is
     // done if they are looking at the app. Only once per file, so backing
     // out of the installer does not throw them straight back into it.
@@ -559,7 +559,7 @@ class NwsbUpdater extends ChangeNotifier {
           _apkBuild = update.build;
           _received = _total = await entity.length();
           _autoInstallDone = true;
-          _setPhase(NwsbUpdatePhase.ready, 'Update downloaded. Tap Install to finish.');
+          _setPhase(NwsbUpdatePhase.ready, 'Update ready. Tap Install to finish.');
           return;
         }
       }
@@ -658,7 +658,7 @@ class NwsbUpdater extends ChangeNotifier {
         'text': _phase == NwsbUpdatePhase.retrying
             ? 'Connection interrupted — retrying'
             : _phase == NwsbUpdatePhase.verifying
-                ? 'Checking the download…'
+                ? 'Checking the update…'
                 : '$sizeLabel${p == null ? '' : ' · ${(p * 100).floor()}%'}',
       });
     } catch (_) {}
@@ -678,7 +678,7 @@ class NwsbUpdater extends ChangeNotifier {
     try {
       await _channel.invokeMethod<void>('stopDownloadService', {
         'doneText': wasStarted && _phase == NwsbUpdatePhase.ready && !_foreground
-            ? 'Update downloaded — tap to install'
+            ? 'Update ready — tap to install'
             : null,
       });
     } catch (_) {}

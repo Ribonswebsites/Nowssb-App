@@ -165,9 +165,10 @@ void main() {
     // 6. Quick Access: Saved tile is present and tappable.
     expect(find.text('Saved'), findsOneWidget);
 
-    // 7. Quick Access: Settings and Inbox tiles are present.
+    // 7. Quick Access: Settings is present and the removed Inbox is gone.
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('Inbox'), findsOneWidget);
+    expect(find.text('Inbox'), findsNothing);
+    expect(find.byTooltip('Inbox'), findsNothing);
 
     // 8. Daily Reminder time picker opens and closes cleanly.
     await t.tap(find.text('07:00'));

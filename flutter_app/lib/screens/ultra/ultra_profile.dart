@@ -12,7 +12,6 @@ import '../../data/profile_photo.dart';
 import '../../features/earn/earnings_screen.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
-import '../weather/weather_screen.dart';
 import '../saved_words.dart';
 import '../store/cart_pages.dart';
 import '../subscription.dart';
@@ -193,13 +192,7 @@ class UltraProfile extends StatelessWidget {
                       title: 'My routine',
                       onTap: () => _push(context, const MyRoutineScreen()),
                     ),
-                    URow(
-                      key: const ValueKey('profile-weather-row'),
-                      icon: Icons.cloud_outlined,
-                      title: 'Weather',
-                      subtitle: 'Routine and words for today',
-                      onTap: () => _push(context, const WeatherScreen()),
-                    ),
+                    Builder(builder: (_) { if (groveOn) sculptPlantFor('Weather'); return const SizedBox.shrink(); }),
                     URow(
                       icon: Icons.bookmark_border_rounded,
                       title: 'Saved words',

@@ -27,7 +27,6 @@ import '../../screens/subscription.dart';
 import '../../screens/word_detail.dart';
 import '../circle/circle_screen.dart';
 import '../../widgets/restyle_kit.dart';
-import 'inbox_screen.dart';
 import 'notif_preferences_screen.dart';
 
 class NotifRouter {
@@ -78,7 +77,7 @@ class NotifRouter {
   static String routeFor(NotifItem item) => switch (item.type) {
         'coins' => 'coins',
         'rewards' => 'coins',
-        'gifts' => 'inbox',
+        'gifts' => 'home',
         'spin' => 'coins',
         'update' => 'update',
         'streak' => 'home',
@@ -88,7 +87,7 @@ class NotifRouter {
         'subscription' => 'subscription',
         'offers' => 'store',
         'arrivals' => 'library',
-        _ => 'inbox',
+        _ => 'home',
       };
 
   void openItem(NotifItem item) {
@@ -142,8 +141,6 @@ class NotifRouter {
         return const EbooksStoreScreen();
       case 'requests':
         return const RequestWordsScreen();
-      case 'inbox':
-        return const InboxScreen();
       case 'notifications':
         return const NotifPreferencesScreen();
       case 'routine':
@@ -158,6 +155,7 @@ class NotifRouter {
         'library' => 2,
         'store' => 3,
         'profile' => 4,
+        'inbox' || 'journal' => 0,
         _ => null,
       };
 

@@ -7,7 +7,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'weather/weather_screen.dart';
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -199,14 +198,6 @@ class ProfileTrendingBody extends StatelessWidget {
                       onTap: () => _push(context, const MyRoutineScreen()),
                     ),
                     T2Row(
-                      key: const ValueKey('profile-weather-row-trending'),
-                      icon: Icons.cloud_outlined,
-                      tint: T2.orange,
-                      title: 'Weather',
-                      subtitle: 'Routine and words for today',
-                      onTap: () => _push(context, const WeatherScreen()),
-                    ),
-                    T2Row(
                       icon: Icons.notifications_none_rounded,
                       tint: T2.violet,
                       title: 'Daily reminder',
@@ -244,7 +235,7 @@ class ProfileTrendingBody extends StatelessWidget {
                     T2Row(
                       icon: Icons.receipt_long_outlined,
                       tint: T2.mint,
-                      title: 'Orders & downloads',
+                      title: 'Orders',
                       subtitle: 'Words, meanings and e-books',
                       onTap: () => NwsbLinks.cart(context),
                     ),

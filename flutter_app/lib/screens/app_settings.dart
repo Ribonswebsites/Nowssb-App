@@ -28,7 +28,7 @@ import '../data/settings.dart';
 import '../media/onboarding_warmup.dart';
 import '../media/video_pool.dart';
 import '../theme/tokens.dart';
-import '../theme/grove.dart' show kSculptThemeName;
+import '../theme/grove.dart' show groveOn, kSculptThemeName, sculptPlantFor;
 import '../widgets/black_glass_banner.dart';
 import '../widgets/app_destinations.dart';
 import '../widgets/glass_list_card.dart';
@@ -486,7 +486,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final dests = {for (final d in menuDestinations) d.id: d};
     final explore = <(String, String, String)>[
       ('practice', 'Practice', "Today's session"),
-      ('explore', 'Explore', 'Trending words in the glass cover flow'),
       ('library', 'Sound Library', 'Every word you can hear'),
       ('science', 'Word Science', 'How Prakrit words carry meaning'),
       ('store', 'Store', 'Words, meanings and eBooks'),
@@ -517,7 +516,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             ),
             const USectionHead('Explore'),
             rows([
-              for (final (id, title, sub) in explore)
+              for (final (id, title, sub) in explore) ...[
+                if (id == 'library')
+                  Builder(builder: (_) { if (groveOn) sculptPlantFor('Explore'); return const SizedBox.shrink(); }),
                 if (dests[id] case final d?)
                   URow(
                     key: ValueKey('ultra-menu-$id'),
@@ -526,6 +527,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     subtitle: sub,
                     onTap: () => openDest(context, d),
                   ),
+              ],
               URow(
                 key: const ValueKey('ultra-menu-earn'),
                 icon: Icons.savings_outlined,

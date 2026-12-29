@@ -9,7 +9,6 @@ import 'package:nowssb/features/progress/progress_center.dart';
 import 'package:nowssb/features/progress/progress_popup.dart';
 import 'package:nowssb/features/progress/progress_sources.dart';
 import 'package:nowssb/features/progress/quests_screen.dart';
-import 'package:nowssb/features/progress/today_progress_screen.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/daily_tasks.dart';
 import 'package:nowssb/screens/fashion/sections_top.dart';
@@ -219,28 +218,12 @@ void main() {
     expect(c.popup.value?.kind, ProgressKind.tasks);
   });
 
-  testWidgets('View all opens My progress; its stats and buttons work', (t) async {
+  testWidgets('Progress pop-up has no link to the removed Progress page', (t) async {
     await _mount(t, home, h: 1400);
     await _openPanel(t);
-    await t.tap(find.byKey(const ValueKey('progress-view-all')));
-    await _settle(t);
-    expect(find.byType(TodayProgressScreen), findsOneWidget);
-    expect(find.textContaining('0 of 5 done today'), findsOneWidget);
-    for (final k in ['streak', 'words', 'coins']) {
-      expect(find.byKey(ValueKey('progress-stat-$k')), findsOneWidget);
-    }
-    await t.tap(find.byKey(const ValueKey('progress-practice')));
-    await _settle(t);
-    expect(_tabs, [1]);
-    await t.tap(find.byKey(const ValueKey('progress-tasks')));
-    await _settle(t);
-    expect(find.byType(DailyTasksPage), findsOneWidget);
-    t.state<NavigatorState>(find.byType(Navigator).first).pop();
-    await _settle(t);
-    await t.ensureVisible(find.byKey(const ValueKey('progress-stat-coins')));
-    await t.tap(find.byKey(const ValueKey('progress-stat-coins')));
-    await _settle(t);
-    expect(find.byType(CoinsScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('progress-view-all')), findsNothing);
+    expect(find.text('View all'), findsNothing);
+    expect(find.byType(ProgressPanel), findsOneWidget);
   });
 
   testWidgets('Quests list real quests and only finished ones can be claimed', (t) async {

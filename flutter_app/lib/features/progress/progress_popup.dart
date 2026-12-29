@@ -16,7 +16,6 @@ import '../../widgets/nwsb_coin_fly.dart';
 import 'progress_center.dart';
 import 'progress_kit.dart' show GoalMarks;
 import 'progress_sources.dart';
-import 'today_progress_screen.dart';
 import '../../widgets/nwsb_icon.dart';
 import 'package:nowssb/data/app_haptics.dart';
 
@@ -437,13 +436,10 @@ class _ProgressPillButtonState extends State<ProgressPillButton> with SingleTick
 /// Glass sheet: notification-glance header + Quick Access style grid of
 /// black tiles, each with its own bar.
 class ProgressPanel extends StatelessWidget {
-  const ProgressPanel({super.key, this.center, this.look = ProgressLook.clinic});
+  const ProgressPanel({super.key, this.center});
   final ProgressCenter? center;
 
-  /// The look View all opens My progress in, from the home that opened this.
-  final ProgressLook look;
-
-  static Future<void> open(BuildContext context, {ProgressLook look = ProgressLook.clinic}) {
+  static Future<void> open(BuildContext context) {
     ProgressSources.instance.sync();
     unawaited(ProgressSources.instance.refresh());
     return showGeneralDialog<void>(
@@ -455,7 +451,7 @@ class ProgressPanel extends StatelessWidget {
       pageBuilder: (ctx, _, __) => SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
-          child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: ProgressPanel(look: look)),
+          child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: const ProgressPanel()),
         ),
       ),
       transitionBuilder: (ctx, a, _, child) => SlideTransition(
@@ -490,11 +486,6 @@ class ProgressPanel extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: _ink.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xB3FFFFFF))),
                   ),
-                  _ViewAll(onTap: () {
-                    final nav = Navigator.of(context);
-                    if (ModalRoute.of(context) is PopupRoute) nav.pop();
-                    nav.push(MaterialPageRoute<void>(builder: (_) => TodayProgressScreen(look: look)));
-                  }),
                 ]),
               ),
               GridView(
@@ -512,6 +503,14 @@ class ProgressPanel extends StatelessWidget {
     );
   }
 }
+
+String _goalMark(ProgressKind k) => switch (k) {
+      ProgressKind.tasks => GoalMarks.tasks,
+      ProgressKind.routine => GoalMarks.practice,
+      ProgressKind.coins => GoalMarks.coins,
+      ProgressKind.quest => GoalMarks.quest,
+      ProgressKind.checkin => GoalMarks.checkin,
+    };
 
 class _Tile extends StatefulWidget {
   const _Tile({required this.item, required this.onTap});
@@ -548,7 +547,7 @@ class _TileState extends State<_Tile> {
             decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x1FFFFFFF))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Row(children: [
-                NwsbIcon(goalMark(item.kind), size: 20, color: item.complete ? NwsbColors.goldLight : Colors.white),
+                NwsbIcon(_goalMark(item.kind), size: 20, color: item.complete ? NwsbColors.goldLight : Colors.white),
                 const SizedBox(width: 8),
                 Expanded(child: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _ink.copyWith(fontSize: 12.5, fontWeight: FontWeight.w700))),
                 const IconlyIcon(Icons.chevron_right_rounded, size: 16, color: Color(0x80FFFFFF)),
@@ -575,42 +574,13 @@ class _TileState extends State<_Tile> {
   }
 }
 
-class _ViewAll extends StatelessWidget {
-  const _ViewAll({required this.onTap});
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Material(
-        color: NwsbColors.goldLight,
-        shape: const StadiumBorder(),
-        child: InkWell(
-          key: const ValueKey('progress-view-all'),
-          customBorder: const StadiumBorder(),
-          onTap: () {
-            AppHaptics.selection();
-            onTap();
-          },
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 9, 6),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('View all', style: _ink.copyWith(color: Colors.black, fontSize: 11.5, fontWeight: FontWeight.w800)),
-              const SizedBox(width: 2),
-              const IconlyIcon(Icons.chevron_right_rounded, size: 16, color: Colors.black),
-            ]),
-          ),
-        ),
-      );
-}
-
 /// "Today 0/5" — the button that opens the Progress pop-up. [light] is the
 /// raised white neumorphic pill of the normal home; otherwise it is the
 /// Zen home's dark glass (GlassWrap tokens). Presses in on touch.
 class TodayProgressButton extends StatefulWidget {
-  const TodayProgressButton({super.key, this.light = true, this.compact = false, this.center, this.look = ProgressLook.clinic});
+  const TodayProgressButton({super.key, this.light = true, this.compact = false, this.center});
   final bool light;
 
-  /// The look My progress opens in: the Fashion home passes
-  /// [ProgressLook.glass], the simple home keeps the CliniQ copy.
-  final ProgressLook look;
 
   /// Stacked tile (mark over "Today" over the count) for tight spots such
   /// as the right side of the Zen home's Begin Your Healing Path banner.
@@ -707,7 +677,7 @@ class _TodayProgressButtonState extends State<TodayProgressButton> {
             onTapUp: (_) => _set(false),
             onTap: () {
               AppHaptics.medium();
-              ProgressPanel.open(context, look: widget.look);
+              ProgressPanel.open(context);
             },
             child: AnimatedScale(scale: _down ? 0.94 : 1, duration: const Duration(milliseconds: 110), child: glass),
           ),

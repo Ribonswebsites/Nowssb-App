@@ -175,7 +175,7 @@ const kFstSteps = <FstStep>[
     goTab: 2,
     lead: 'Where a meaning card gives the answer, an eBook gives the working.',
     points: [
-      ('Yours to keep', 'Bought once, read offline, kept in your library.'),
+      ('Yours to keep', 'Bought once, kept in your library.'),
       ('Linked through', 'Every word in them opens in the player.'),
     ],
   ),

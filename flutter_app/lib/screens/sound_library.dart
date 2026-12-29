@@ -16,7 +16,6 @@ import '../theme/fashion_trending.dart';
 import 'fashion_v2/library_trending_v2.dart';
 import '../data/settings.dart';
 import '../shell/tablet.dart' show TabletAspectRatio, TabletScope;
-import '../features/downloads/downloads_screen.dart';
 import '../data/word_voice.dart';
 import 'dart:async';
 
@@ -478,7 +477,6 @@ class _SlmFeed extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _libraryLead(pool),
-                          const DownloadsEntry(onlyWhenAny: true),
                         ],
                       ),
                     ),

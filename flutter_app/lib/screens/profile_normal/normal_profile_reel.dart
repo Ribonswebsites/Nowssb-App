@@ -15,7 +15,6 @@ import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../weather/weather_screen.dart';
 
 import '../../data/app_haptics.dart';
 import '../../data/profile_photo.dart';
@@ -1681,14 +1680,6 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
             label: 'Daily Reminder',
             value: widget.reminderText,
             onTap: widget.onPickReminder,
-          ),
-          _divider(),
-          _prefNavRow(
-            label: 'Weather',
-            value: 'Routine for today',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const WeatherScreen()),
-            ),
           ),
           _divider(),
           _prefNavRow(

@@ -12,14 +12,12 @@ import '../screens/app_settings.dart';
 import '../screens/my_routine.dart';
 import '../screens/notifications_sheet.dart';
 import '../screens/practice_player.dart';
-import '../screens/weather/weather_screen.dart';
 import 'nav_shell.dart';
 import '../data/playback_session.dart';
 import '../screens/mini_expand_page.dart';
 import '../widgets/mini_player_pill.dart';
 import '../widgets/nowssb_logo.dart';
 import '../widgets/unique_orb.dart';
-import '../screens/explore_concepts.dart';
 import 'tablet_daav_pages.dart';
 import 'tablet_frame.dart' show TabletShellGate;
 
@@ -139,8 +137,6 @@ class TabletDbLiqShell extends StatelessWidget {
                     activeTab: activeTab,
                     onTab: _goTab,
                     onRoutine: () => _push(const MyRoutineScreen()),
-                    onWeather: () => _push(const WeatherScreen()),
-                    onExplore: () => _push(const ExploreConceptsPage()),
                     onSettings: _onBottomLeftTap,
                     onPlayer: _openPlayer,
                   ),
@@ -299,8 +295,6 @@ class _DaavSidebar extends StatelessWidget {
     required this.activeTab,
     required this.onTab,
     required this.onRoutine,
-    required this.onWeather,
-    required this.onExplore,
     required this.onSettings,
     required this.onPlayer,
   });
@@ -308,8 +302,6 @@ class _DaavSidebar extends StatelessWidget {
   final int activeTab;
   final void Function(int tab) onTab;
   final VoidCallback onRoutine;
-  final VoidCallback onWeather;
-  final VoidCallback onExplore;
   final VoidCallback onSettings;
   final VoidCallback onPlayer;
 
@@ -399,22 +391,6 @@ class _DaavSidebar extends StatelessWidget {
                       label: 'My routine',
                       active: false,
                       onTap: onRoutine,
-                    ),
-                    _SideRow(
-                      id: 'weather',
-                      icon: Icons.wb_cloudy_outlined,
-                      orb: OrbVariant.sapphireCyan,
-                      label: 'Weather',
-                      active: false,
-                      onTap: onWeather,
-                    ),
-                    _SideRow(
-                      id: 'explore',
-                      icon: Icons.explore_outlined,
-                      orb: OrbVariant.indigoAurora,
-                      label: 'Explore',
-                      active: false,
-                      onTap: onExplore,
                     ),
                     _SideRow(
                       id: 'player',

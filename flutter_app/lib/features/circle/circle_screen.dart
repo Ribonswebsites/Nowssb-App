@@ -1165,7 +1165,7 @@ class _LinkCard extends StatelessWidget {
         const SizedBox(height: 10),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 4),
-          child: Text('Friends who download or join with your link get a discount on their first words. When they buy, you earn commission.',
+          child: Text('Friends who install the app or join with your link get a discount on their first words. When they buy, you earn commission.',
               style: TextStyle(color: _soft, fontSize: 12.5, height: 1.4)),
         ),
       ],

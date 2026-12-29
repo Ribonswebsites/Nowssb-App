@@ -69,7 +69,6 @@ class CurrentlyPlayingAlbum extends StatelessWidget {
           art: art,
           onPlay: onPlay,
           onOpen: onOpen,
-          onDownload: () => _saveOffline(context),
         ),
         const SizedBox(height: 18),
               Padding(
@@ -212,31 +211,6 @@ class CurrentlyPlayingAlbum extends StatelessWidget {
     );
   }
 
-  /// Keeps every recording in this list on the phone (WordVoice's cache),
-  /// so the session plays without a connection.
-  Future<void> _saveOffline(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final withVoice = words.where(WordVoice.isRemote).toList();
-    if (withVoice.isEmpty) {
-      messenger.showSnackBar(const SnackBar(
-        content: EditableLabel('currently_playing_album.CurrentlyPlayingAlbum', 'These words use the built-in voice, which already works offline.'),
-        behavior: SnackBarBehavior.floating,
-      ));
-      return;
-    }
-    messenger.showSnackBar(SnackBar(
-      content: Text('Saving ${withVoice.length} recordings for offline…'),
-      behavior: SnackBarBehavior.floating,
-    ));
-    for (final w in withVoice) {
-      await WordVoice.prefetch(w);
-    }
-    messenger.showSnackBar(const SnackBar(
-      content: EditableLabel('currently_playing_album.CurrentlyPlayingAlbum', 'Saved. This session now plays offline.'),
-      behavior: SnackBarBehavior.floating,
-    ));
-  }
-
   Widget _round(IconData icon, {required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
@@ -320,7 +294,7 @@ const String _kSlot = 'currently_playing_album.CurrentlyPlayingAlbum';
 /// The whole Currently Playing block in ONE glass wrapper: NOWSSB mark and
 /// label on top, the artwork on the LEFT, and on the RIGHT the eyebrow,
 /// title, subtitle, progress and the previous / play-pause / next controls,
-/// with the download / save / chat / more actions along the bottom.
+/// with the save / chat / more actions along the bottom.
 ///
 /// Wired to the real [PlaybackSession] through [SlTransport]. With a live
 /// session the buttons drive it; with none, play starts the session on the
@@ -335,7 +309,6 @@ class CurrentlyPlayingHero extends StatefulWidget {
     required this.art,
     required this.onPlay,
     required this.onOpen,
-    required this.onDownload,
     this.player,
   });
 
@@ -343,7 +316,6 @@ class CurrentlyPlayingHero extends StatefulWidget {
   final String Function(String) art;
   final ValueChanged<Word> onPlay;
   final ValueChanged<Word> onOpen;
-  final VoidCallback onDownload;
   final SlTransport? player;
 
   @override
@@ -587,8 +559,6 @@ class _CurrentlyPlayingHeroState extends State<CurrentlyPlayingHero>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _glassButton(const ValueKey('cp-hero-download'),
-                  Icons.download_outlined, 'Save offline', widget.onDownload),
               _glassButton(const ValueKey('cp-hero-save'),
                   Icons.bookmark_border, 'Save', () => widget.onOpen(w)),
               _glassButton(const ValueKey('cp-hero-chat'),

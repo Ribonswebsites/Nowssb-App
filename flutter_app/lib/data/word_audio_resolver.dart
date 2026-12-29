@@ -323,7 +323,7 @@ class WordAudioResolver {
     }
 
     throw WordAudioUnavailableException(
-      'Connect to the internet once to load this word’s audio, then it plays offline.',
+      'Connect to the internet to play this word’s audio.',
       norm,
     );
   }

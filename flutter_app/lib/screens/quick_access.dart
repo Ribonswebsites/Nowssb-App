@@ -78,13 +78,6 @@ const quickAccessFeatures = <Map<String, String>>[
         'https://nowssb.com/assets/store/nowssb-store-mark.png'
   },
   {
-    // Journal = account activity (the one inbox: replies, purchases,
-    // rewards, messages) — same target as the Profile Journal shortcut.
-    'id': 'journal',
-    'label': 'Journal',
-    'img': 'asset:assets/store/nowssb-store-mark.png'
-  },
-  {
     'id': 'settings',
     'label': 'Settings',
     'img':

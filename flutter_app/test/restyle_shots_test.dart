@@ -26,7 +26,6 @@ import 'package:nowssb/widgets/app_backdrop.dart';
 import 'package:nowssb/features/draw/lucky_draw_screen.dart';
 import 'package:nowssb/features/earn/earnings_screen.dart';
 import 'package:nowssb/data/notifications.dart';
-import 'package:nowssb/features/notifications/inbox_screen.dart';
 import 'package:nowssb/features/notifications/notif_preferences_screen.dart';
 import 'package:nowssb/features/notifications/notif_router.dart';
 import 'package:nowssb/screens/notifications_sheet.dart';
@@ -193,7 +192,6 @@ Map<String, Widget Function()> _pages() {
     },
     'profile': () => const ProfileScreen(),
     'saved_words': () => const SavedWordsScreen(),
-    'inbox_journal': () => const InboxScreen(),
     'latest_update': () => const LatestUpdatePage(),
     'notif_sheet': () => _overBackdrop(const _LoadNotifs(child: NotificationsSheet())),
     'quick_access': () => const QuickAccessScreen(),

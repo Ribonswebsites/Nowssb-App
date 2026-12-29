@@ -138,7 +138,7 @@ class NotifCategories {
     channelId: 'nowssb',
     channelName: 'Messages from NowssB',
     importance: Importance.high,
-    defaultRoute: 'inbox',
+    defaultRoute: 'home',
     group: 'Account',
   );
   static const offers = NotifCategory(

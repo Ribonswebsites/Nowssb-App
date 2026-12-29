@@ -39,7 +39,6 @@ import '../screens/store/normal_store/normal_store_theme.dart';
 import '../screens/app_settings.dart';
 import '../screens/store/cart_pages.dart';
 import '../screens/store/meaning_store.dart';
-import '../features/notifications/inbox_screen.dart';
 import '../features/notifications/notif_router.dart';
 import '../widgets/pool_hud.dart';
 import '../widgets/mini_player_pill.dart';
@@ -379,7 +378,6 @@ class _NavShellState extends State<NavShell> {
       'img':
           'https://nowssb.com/assets/store/nowssb-store-mark.png'
     },
-    'journal': {'label': 'Journal', 'img': 'asset:assets/store/nowssb-store-mark.png'},
     'settings': {
       'label': 'Settings',
       'img':
@@ -407,7 +405,6 @@ class _NavShellState extends State<NavShell> {
     }
     // Shortcuts with their own page open it; anything else opens Settings.
     final Widget? page = switch (id) {
-      'journal' => const InboxScreen(),
       'cart' => const CartPage(),
       'wishlist' => const WishlistPage(),
       'settings' => const AppSettingsScreen(),

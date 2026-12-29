@@ -562,17 +562,17 @@ class _GlassCard extends StatelessWidget {
       case NwsbUpdatePhase.idle:
         title = 'Ready to Update';
       case NwsbUpdatePhase.downloading:
-        title = 'Downloading…';
+        title = 'Getting update…';
       case NwsbUpdatePhase.retrying:
         title = 'Reconnecting…';
       case NwsbUpdatePhase.verifying:
-        title = 'Checking Download';
+        title = 'Checking Update';
       case NwsbUpdatePhase.ready:
         title = 'Ready to Install';
       case NwsbUpdatePhase.installing:
         title = 'Installing…';
       case NwsbUpdatePhase.failed:
-        title = 'Download Paused';
+        title = 'Update Paused';
     }
 
     return DecoratedBox(
@@ -736,20 +736,20 @@ class _CardContent extends StatelessWidget {
             : 'A newer NowssB is ready for you,\nwith improvements and fixes.';
       case NwsbUpdatePhase.downloading:
         return total > 0
-            ? '${_mb(source.received)} of ${_mb(total)} downloaded.\nKeep NowssB open for a moment.'
-            : 'Downloading the latest NowssB.\nKeep NowssB open for a moment.';
+            ? '${_mb(source.received)} of ${_mb(total)} received.\nKeep NowssB open for a moment.'
+            : 'Getting the latest NowssB.\nKeep NowssB open for a moment.';
       case NwsbUpdatePhase.retrying:
         return 'The connection dropped.\nRetrying automatically…';
       case NwsbUpdatePhase.verifying:
-        return 'Download finished.\nMaking sure everything arrived safely.';
+        return 'Update received.\nMaking sure everything arrived safely.';
       case NwsbUpdatePhase.ready:
-        return 'The update is downloaded.\nTap Install Now to finish.';
+        return 'The update is ready.\nTap Install Now to finish.';
       case NwsbUpdatePhase.installing:
         return 'Approve the install prompt\nto finish updating NowssB.';
       case NwsbUpdatePhase.failed:
         final msg = source.message.trim();
         if (msg.isNotEmpty) return msg;
-        return total > 0 ? 'Paused at $pct%. Tap Try Again to resume.' : 'The download stopped. Tap Try Again to resume.';
+        return total > 0 ? 'Paused at $pct%. Tap Try Again to resume.' : 'The update stopped. Tap Try Again to resume.';
     }
   }
 
@@ -1119,7 +1119,7 @@ class _ActionRow extends StatelessWidget {
       case NwsbUpdatePhase.retrying:
       case NwsbUpdatePhase.verifying:
         if (requiredUpdate) {
-          cta = 'Downloading…';
+          cta = 'Getting update…';
           ctaKey = const ValueKey('update-busy-button');
           ctaAction = null;
         } else {
@@ -1397,23 +1397,23 @@ class _DetailsSheet extends StatelessWidget {
         switch (phase) {
           case NwsbUpdatePhase.idle:
             dlState = _StepState.pending;
-            dlSub = 'Ready to download';
+            dlSub = 'Ready to get update';
           case NwsbUpdatePhase.downloading:
             dlState = _StepState.active;
-            dlSub = total > 0 ? '${_mb(source.received)} of ${_mb(total)}' : 'Downloading…';
+            dlSub = total > 0 ? '${_mb(source.received)} of ${_mb(total)}' : 'Getting update…';
           case NwsbUpdatePhase.retrying:
             dlState = _StepState.active;
             dlSub = 'Connection lost — retrying automatically';
           case NwsbUpdatePhase.verifying:
             dlState = _StepState.active;
-            dlSub = 'Checking the download';
+            dlSub = 'Checking the update';
           case NwsbUpdatePhase.failed:
             dlState = _StepState.paused;
             dlSub = 'Paused — tap Try Again to resume';
           case NwsbUpdatePhase.ready:
           case NwsbUpdatePhase.installing:
             dlState = _StepState.done;
-            dlSub = 'Downloaded & verified';
+            dlSub = 'Received & verified';
         }
 
         final _StepState inState;
@@ -1427,7 +1427,7 @@ class _DetailsSheet extends StatelessWidget {
             inSub = 'Approve the install prompt to finish';
           default:
             inState = _StepState.pending;
-            inSub = 'Starts automatically after download';
+            inSub = 'Starts automatically once the update is ready';
         }
 
         final notes = source.notes.trim();
@@ -1483,7 +1483,7 @@ class _DetailsSheet extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(
                         notes.isEmpty
-                            ? 'Bugs are fixed, and the update downloads faster. Playback is smoother.'
+                            ? 'Bugs are fixed, and the update arrives faster. Playback is smoother.'
                             : notes,
                         style: _sans(14.5, color: _kMuted, weight: FontWeight.w400, height: 1.45),
                       ),
@@ -1501,7 +1501,7 @@ class _DetailsSheet extends StatelessWidget {
                       _StepRow(
                         key: const ValueKey('update-step-download'),
                         mark: NwsbMarks.update,
-                        title: downloaded ? 'Download complete' : 'Download update',
+                        title: downloaded ? 'Update received' : 'Get update',
                         subtitle: dlSub,
                         state: dlState,
                       ),

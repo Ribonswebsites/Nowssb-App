@@ -89,7 +89,7 @@ class _UpdateBanner extends StatelessWidget {
                 final String label;
                 switch (updater.phase) {
                   case NwsbUpdatePhase.downloading:
-                    label = p == null ? 'Downloading update…' : 'Downloading update · ${(p * 100).floor()}%';
+                    label = p == null ? 'Getting update…' : 'Getting update · ${(p * 100).floor()}%';
                   case NwsbUpdatePhase.retrying:
                     label = 'Update paused — reconnecting…';
                   case NwsbUpdatePhase.verifying:

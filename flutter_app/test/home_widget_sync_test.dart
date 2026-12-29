@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/home_widget_sync.dart';
 import 'package:nowssb/data/models.dart';
+import 'package:nowssb/data/settings.dart';
 
 Word _w(String word, {num price = 0, String meaning = '', String deva = ''}) => Word(
       key: word.toLowerCase(),
@@ -73,11 +74,12 @@ void main() {
     expect(HomeWidgetSync.qualifiedName, 'com.nowssb.nowssb.NowssbHomeWidget');
   });
 
-  test('quick access offers a Journal shortcut that opens the inbox', () {
+  test('quick access no longer offers the removed Journal shortcut', () {
     final qa = File('lib/screens/quick_access.dart').readAsStringSync();
     final nav = File('lib/shell/nav_shell.dart').readAsStringSync();
-    expect(qa, contains("'id': 'journal'"));
-    expect(nav, contains("'journal' => const InboxScreen()"));
+    expect(qa, isNot(contains("'id': 'journal'")));
+    expect(nav, isNot(contains("'journal'")));
+    expect(Settings.deadNavSlots, contains('journal'));
     expect(File('assets/store/nowssb-store-mark.png').existsSync(), isTrue);
   });
 }

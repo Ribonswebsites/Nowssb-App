@@ -4,7 +4,6 @@ import 'package:nowssb/features/bazaar/bazaar_screen.dart';
 import 'package:nowssb/features/circle/circle_screen.dart';
 import 'package:nowssb/features/coins/coins_screen.dart';
 import 'package:nowssb/features/earn/earnings_screen.dart';
-import 'package:nowssb/features/notifications/inbox_screen.dart';
 import 'package:nowssb/features/notifications/notif_preferences_screen.dart';
 import 'package:nowssb/features/notifications/notif_router.dart';
 import 'package:nowssb/features/programs/earn_program.dart';
@@ -61,7 +60,6 @@ final btScreens = <String, Widget Function()>{
   'EchoWallScreen': () => const EchoWallScreen(),
   'FashStore': () => const FashStore(),
   'FashionPlusScreen': () => const FashionPlusScreen(),
-  'InboxScreen': () => const InboxScreen(),
   'LatestUpdatePage': () => const LatestUpdatePage(),
   'LibraryScreen': () => const LibraryScreen(),
   'MeaningStoreScreen': () => const MeaningStoreScreen(),

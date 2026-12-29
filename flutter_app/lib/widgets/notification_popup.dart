@@ -551,7 +551,7 @@ class NotifCategoryBadge extends StatelessWidget {
     'routine': 'calendar',
     'streak': 'fire',
     'coins': 'coin',
-    'update': 'download',
+    'update': 'refresh',
     'offers': 'tag',
     'subscription': 'medal',
     'orders': 'bag',

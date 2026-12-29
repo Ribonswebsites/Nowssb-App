@@ -256,7 +256,7 @@ void main() {
     await _settle(t);
     expect(source.downloadCalls, 1);
     expect(find.byKey(const ValueKey('update-dual-dial')), findsOneWidget);
-    expect(find.text('Downloading…'), findsOneWidget);
+    expect(find.text('Getting update…'), findsOneWidget);
     expect(find.bySemanticsLabel('0%'), findsOneWidget);
     expect(find.text('Continue in Background'), findsOneWidget);
 
@@ -318,10 +318,10 @@ void main() {
   });
 
   testWidgets('Paused download shows the reason and Try Again restarts it', (t) async {
-    final source = _FakeUpdateSource()..setFailed('Download interrupted. Tap Try Again.');
+    final source = _FakeUpdateSource()..setFailed('Update interrupted. Tap Try Again.');
     await _pumpScreen(t, source);
-    expect(find.text('Download Paused'), findsOneWidget);
-    expect(find.text('Download interrupted. Tap Try Again.'), findsOneWidget);
+    expect(find.text('Update Paused'), findsOneWidget);
+    expect(find.text('Update interrupted. Tap Try Again.'), findsOneWidget);
     expect(find.text('Try Again'), findsOneWidget);
     await _capture(t, 'built-update-paused.png');
 
@@ -373,7 +373,7 @@ void main() {
     source.setDownloading(progress: 0.3, receivedBytes: 10, totalBytes: 100);
     await _settle(t);
     expect(find.text('Continue in Background'), findsNothing);
-    expect(find.text('Downloading…'), findsWidgets);
+    expect(find.text('Getting update…'), findsWidgets);
     expect(find.byKey(const ValueKey('update-dismiss-button')), findsNothing);
     expect(t.takeException(), isNull);
   });

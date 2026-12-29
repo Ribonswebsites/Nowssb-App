@@ -12,7 +12,6 @@ import 'package:nowssb/features/economy/economy_api.dart';
 import 'package:nowssb/features/progress/progress_center.dart';
 import 'package:nowssb/features/progress/progress_popup.dart';
 import 'package:nowssb/features/progress/progress_sources.dart';
-import 'package:nowssb/features/progress/today_progress_screen.dart';
 import 'package:nowssb/data/word_backgrounds.dart';
 import 'package:nowssb/data/word_photos.dart';
 import 'package:nowssb/media/nwsb_video.dart';
@@ -154,29 +153,6 @@ void main() {
     expect(find.byKey(const ValueKey('mind-week')), findsOneWidget);
     expect(find.byKey(const ValueKey('mind-strip')), findsOneWidget);
     expect(find.text('Practice once to see this'), findsNothing);
-  });
-
-  testWidgets('My progress stays simple: the mind rows live on Profile only', (t) async {
-    t.view.physicalSize = const Size(390, 2600);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    SharedPreferences.setMockInitialValues({});
-    ProgressCenter.instance.reset();
-    DailyCheckIn.instance.debugReset();
-    DailyCheckIn.debugClaim = null;
-    EconomyMirror.instance.summary = const {};
-    ProgressRoutes.goTab = (_, __) {};
-    await DailyTasks.publish();
-    PracticeProgress.instance.debugSetSessionsForTest({});
-    ProgressSources.instance.sync();
-    await t.runAsync(() => ContentStore.instance.start().timeout(const Duration(seconds: 5), onTimeout: () {}));
-    await t.pumpWidget(const MaterialApp(
-      home: Scaffold(backgroundColor: Colors.black, body: SingleChildScrollView(child: TodayProgressBody())),
-    ));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('progress-mind-rows')), findsNothing);
-    expect(t.takeException(), isNull);
   });
 
   test('word page backgrounds use own photos, never the five rejected ones, and fall back to default art', () {

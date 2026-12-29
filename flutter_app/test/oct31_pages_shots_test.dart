@@ -16,7 +16,6 @@ import 'package:nowssb/theme/theme.dart';
 import 'package:nowssb/features/coins/coins_screen.dart';
 import 'package:nowssb/features/draw/lucky_draw_screen.dart';
 import 'package:nowssb/features/earn/earnings_screen.dart';
-import 'package:nowssb/features/notifications/inbox_screen.dart';
 import 'package:nowssb/features/notifications/notif_preferences_screen.dart';
 import 'package:nowssb/features/programs/earn_program.dart';
 import 'package:nowssb/features/programs/reference_program.dart';
@@ -94,7 +93,6 @@ Map<String, Widget Function()> _pages() {
     'draw': () => const LuckyDrawScreen(),
     'profile': () => const ProfileScreen(),
     'saved_words': () => const SavedWordsScreen(),
-    'inbox_journal': () => const InboxScreen(),
     'quick_access': () => const QuickAccessScreen(),
     'practice': () => const PracticeScreen(),
     'library': () => const LibraryScreen(),

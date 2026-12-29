@@ -148,23 +148,13 @@ void main() {
     await _settle(t, 6);
     await _shot(t, '04_popup_after_checkin');
 
-    // 4 · Today's progress page (from View all).
-    await t.tap(find.byKey(const ValueKey('progress-view-all')));
-    await _settle(t, 12);
-    await _shot(t, '05_today_progress_page_top');
-    final s = t.state<ScrollableState>(find.byType(Scrollable).hitTestable().first);
-    s.position.jumpTo(s.position.maxScrollExtent);
-    await _settle(t, 4);
-    await _shot(t, '06_today_progress_page_end');
-
-    // 5 · each destination, opened from its card on the page.
-    s.position.jumpTo(0);
-    await _settle(t, 4);
+    // 4 · Destinations still open from the Progress pop-up tiles.
     Future<void> openFrom(String kind, String name) async {
-      final f = find.byKey(ValueKey('today-goal-$kind'));
-      await t.ensureVisible(f);
-      await _settle(t, 2);
-      await t.tap(f);
+      await _app(t, under);
+      await t.tap(find.byKey(const ValueKey('today-progress-button')));
+      await _settle(t, 6);
+      final tile = find.byKey(ValueKey('progress-tile-$kind'));
+      await t.tap(tile);
       await _settle(t, 14);
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
       await _settle(t, 4);

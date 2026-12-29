@@ -207,7 +207,7 @@ class ForceUpdateScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppControl.instance;
-    return _Cover(icon: Icons.system_update_rounded, color: _gold, children: [
+    return _Cover(icon: Icons.refresh_rounded, color: _gold, children: [
       const EditableLabel('app_control_layer.ForceUpdateScreen', 'Update NowssB', style: _h, textAlign: TextAlign.center),
       const SizedBox(height: 10),
       c.updateMessage.isNotEmpty

@@ -14,11 +14,9 @@ import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/practice_progress.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
-import 'package:nowssb/features/progress/my_progress_kit.dart';
 import 'package:nowssb/features/progress/progress_center.dart';
 import 'package:nowssb/features/progress/progress_popup.dart';
 import 'package:nowssb/features/progress/progress_sources.dart';
-import 'package:nowssb/features/progress/today_progress_screen.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/daily_tasks.dart';
 import 'package:nowssb/screens/profile_mind.dart';
@@ -194,58 +192,6 @@ void main() {
     ));
     await _settle(t, 10);
     await _shot(t, '03_profile_mind_rows');
-
-    // My progress with the same rows and some practice.
-    ProgressCenter.instance.reset();
-    ProgressRoutes.goTab = (_, __) {};
-    EconomyMirror.instance.summary = const {};
-    await DailyTasks.publish();
-    final lib = ContentStore.instance.library;
-    final now = DateTime.now();
-    final s = <String, Map<String, dynamic>>{};
-    void add(int daysAgo, int hour, int i, int secs) {
-      if (lib.length <= i) return;
-      final d = DateTime(now.year, now.month, now.day - daysAgo, hour, 10);
-      final k = dayKey(d);
-      s['${k}_${lib[i].word}'] = {
-        'date': k,
-        'word': lib[i].word,
-        'completedAt': d.toIso8601String(),
-        'durationSec': secs,
-      };
-    }
-    add(0, 7, 0, 240);
-    add(0, 19, 1, 180);
-    add(1, 9, 2, 300);
-    add(2, 21, 3, 200);
-    if (s.isEmpty) s.addAll(_seed().cast<String, Map<String, dynamic>>());
-    PracticeProgress.instance.debugSetSessionsForTest(s);
-    ProgressSources.instance.sync();
-    await t.pumpWidget(const SizedBox());
-    await t.pump();
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1;
-    await t.pumpWidget(RepaintBoundary(
-      key: _key,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'DM Sans', brightness: Brightness.dark),
-        builder: (c, child) => Stack(children: [
-          const Positioned.fill(child: ColoredBox(color: Colors.black)),
-          const Positioned.fill(child: FaintFilm()),
-          child ?? const SizedBox(),
-        ]),
-        home: const TodayProgressScreen(),
-      ),
-    ));
-    await _settle(t, 12);
-    // Scroll the mind rows into view.
-    final rows = find.byKey(const ValueKey('progress-mind-rows'));
-    if (rows.evaluate().isNotEmpty) {
-      await t.ensureVisible(rows);
-      await _settle(t, 6);
-    }
-    await _shot(t, '04_progress_mind_rows');
 
     // Also a 360 word-page top, to confirm the store mark still fits.
     await openWord(w: 360, h: 800);

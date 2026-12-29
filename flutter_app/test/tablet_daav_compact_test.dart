@@ -161,7 +161,8 @@ void main() {
       expect(find.byKey(const ValueKey('tablet-icon-rail')), findsOneWidget);
       expect(find.byKey(const ValueKey('tablet-top-nav')), findsOneWidget);
       expect(find.byType(NowssBLogo), findsWidgets);
-      expect(find.byKey(const ValueKey('tablet-side-explore')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tablet-side-explore')), findsNothing);
+      expect(find.byKey(const ValueKey('tablet-side-weather')), findsNothing);
       expect(find.byType(MiniPlayerPill), findsOneWidget);
       final mini = t.getRect(find.byKey(const ValueKey('mini-player-stack')));
       expect(mini.width, lessThanOrEqualTo(62));
