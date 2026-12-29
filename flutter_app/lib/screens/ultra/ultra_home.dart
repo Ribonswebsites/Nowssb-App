@@ -26,6 +26,7 @@ import '../../shell/nav_shell.dart';
 import '../../widgets/card_loop_video.dart';
 import '../../widgets/unique_orb.dart';
 import '../../widgets/home_nowssb_earn_section.dart';
+import '../quotes_live.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
 import '../notifications_sheet.dart';
@@ -246,9 +247,9 @@ class _UltraHomeState extends State<UltraHome> {
                 ),
                 USectionHead('Your streak', onSeeAll: () => _push(const UltraStreakPage())),
                 UltraStreakCard(onTap: () => _push(const UltraStreakPage())),
-                USectionHead('Quotes', seeAll: 'See all', onSeeAll: () => _push(const UltraQuotesPage())),
+                USectionHead('Quotes', seeAll: 'See all', onSeeAll: () => _push(const UltraQuotesPage()), extra: 'Calendar', onExtra: () => openNowssbQuoteCalendar(context)),
                 UltraQuotesCard(key: ValueKey('quotes-${Settings.instance.topPicksSkin}')),
-                USectionHead('My Notes', seeAll: 'See all', onSeeAll: () => _push(const UltraNotesPage())),
+                USectionHead('My Notes', seeAll: 'See all', onSeeAll: () => _push(const UltraNotesPage()), extra: 'Calendar', onExtra: () => _push(const NotesCalendarPage())),
                 UltraNotesSectionCard(onOpenPage: () => _push(const UltraNotesPage())),
                 const HomeNowssbEarnSection(),
                 USectionHead('Featured', onSeeAll: () => _go(2)),
@@ -435,6 +436,38 @@ class _UltraHomeState extends State<UltraHome> {
                             sub: 'Coins, referrals and rewards',
                             cta: 'Open Earn',
                             onTap: () => _push(const EarningsScreen()),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: _InfoCard(
+                            key: const ValueKey('ultra-notes-calendar'),
+                            icon: Icons.calendar_month_outlined,
+                            title: 'Notes calendar',
+                            sub: 'See every note by the day',
+                            cta: 'Open calendar',
+                            onTap: () => _push(const NotesCalendarPage()),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _InfoCard(
+                            key: const ValueKey('ultra-quote-calendar'),
+                            icon: Icons.event_outlined,
+                            title: 'Quote calendar',
+                            sub: 'Which day, which quote',
+                            cta: 'Open calendar',
+                            onTap: () => openNowssbQuoteCalendar(context),
                           ),
                         ),
                       ],

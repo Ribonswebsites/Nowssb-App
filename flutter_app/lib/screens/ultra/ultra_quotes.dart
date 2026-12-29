@@ -31,6 +31,7 @@ import 'package:flutter/services.dart';
 import '../../data/nowssb_quotes.dart';
 import '../../theme/grove.dart';
 import '../../widgets/nwsb_icon.dart';
+import '../quotes_live.dart';
 import 'ultra_kit.dart';
 
 const String kQuotesSunsetAsset = 'assets/images/quotes_sunset_bg.jpg';
@@ -1177,6 +1178,14 @@ class _UltraQuotesPageState extends State<UltraQuotesPage> with _SavedListener {
                             ),
                           ),
                         ),
+                        _GlassCircle(
+                          key: const ValueKey('quotes-open-calendar-btn'),
+                          icon: Icons.calendar_month_outlined,
+                          tooltip: 'Quote calendar',
+                          dark: true,
+                          onTap: () => openNowssbQuoteCalendar(context),
+                        ),
+                        const SizedBox(width: 8),
                         _GlassCircle(
                           key: const ValueKey('quotes-open-search-btn'),
                           icon: Icons.search_rounded,

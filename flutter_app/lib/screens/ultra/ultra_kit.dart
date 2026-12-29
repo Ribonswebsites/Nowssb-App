@@ -343,10 +343,14 @@ class UChipRow extends StatelessWidget {
 
 /// Section heading with an optional grey "See all" on the right.
 class USectionHead extends StatelessWidget {
-  const USectionHead(this.title, {super.key, this.onSeeAll, this.seeAll = 'See all'});
+  const USectionHead(this.title, {super.key, this.onSeeAll, this.seeAll = 'See all', this.extra, this.onExtra});
   final String title;
   final VoidCallback? onSeeAll;
   final String seeAll;
+
+  /// A second action, shown before [seeAll]. Used for Calendar next to See all.
+  final String? extra;
+  final VoidCallback? onExtra;
 
   @override
   Widget build(BuildContext context) {
@@ -360,6 +364,15 @@ class USectionHead extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: uText(18, FontWeight.w700, spacing: -0.2)),
           ),
+          if (onExtra != null && extra != null)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onExtra,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                child: Text(extra!, style: uText(14, FontWeight.w700, color: U.ink)),
+              ),
+            ),
           if (onSeeAll != null)
             GestureDetector(
               behavior: HitTestBehavior.opaque,

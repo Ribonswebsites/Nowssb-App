@@ -486,6 +486,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final dests = {for (final d in menuDestinations) d.id: d};
     final explore = <(String, String, String)>[
       ('practice', 'Practice', "Today's session"),
+      ('notes', 'My Notes', 'Plans, pictures and reflections'),
+      ('notes-calendar', 'Notes calendar', 'See notes by the day'),
+      ('quotes', 'Quotes', 'Today and the ones you saved'),
+      ('quote-calendar', 'Quote calendar', 'Which day, which quote'),
       ('library', 'Sound Library', 'Every word you can hear'),
       ('science', 'Word Science', 'How Prakrit words carry meaning'),
       ('store', 'Store', 'Words, meanings and eBooks'),

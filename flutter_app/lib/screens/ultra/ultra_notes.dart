@@ -1241,6 +1241,20 @@ class _WideAtmosphericNoteCard extends StatelessWidget {
 
 // ── Home Section Card (Ultra Simple Home) ───────────────────────────────────
 
+/// Each home card and each "Open" row uses this. Plan, pictures, reflection
+/// and the evening ritual stay on their own page.
+Widget pageForNote(NowssbNote note) {
+  return switch (note.kind) {
+    NoteKind.plan => const UltraNotesPage(key: ValueKey('note-page-hub')),
+    NoteKind.image => UltraNoteDetailPage(
+        key: const ValueKey('note-page-canvas'), noteId: note.id),
+    NoteKind.lecture => UltraNoteEditorPage(
+        key: const ValueKey('note-page-editor'), existing: note),
+    NoteKind.reflection =>
+      const UltraNotesPage(key: ValueKey('note-page-list'), initialListMode: true),
+  };
+}
+
 /// Embedded "My Notes" bento section rendered on [UltraHome].
 class UltraNotesSectionCard extends StatefulWidget {
   const UltraNotesSectionCard({super.key, required this.onOpenPage});
@@ -1269,13 +1283,9 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
   /// reflection opens the focused editor and the evening ritual opens the
   /// list view.
   void _openFace(NowssbNote note) {
-    final Widget page = switch (note.kind) {
-      NoteKind.plan => const UltraNotesPage(key: ValueKey('note-page-hub')),
-      NoteKind.image => UltraNoteDetailPage(key: const ValueKey('note-page-canvas'), noteId: note.id),
-      NoteKind.lecture => UltraNoteEditorPage(key: const ValueKey('note-page-editor'), existing: note),
-      NoteKind.reflection => const UltraNotesPage(key: ValueKey('note-page-list'), initialListMode: true),
-    };
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => pageForNote(note)),
+    );
   }
 
   @override
@@ -1393,9 +1403,18 @@ class _NoteOrbCard extends StatelessWidget {
                       const Spacer(),
                       Text(
                         subtitle,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Color(0xCCEBE5B9), fontSize: 12, height: 1.25),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Open',
+                        style: TextStyle(
+                          color: kGroveCream,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ],
                   ),
@@ -1513,7 +1532,7 @@ class _NoteOrbCard extends StatelessWidget {
                   flex: 4,
                   child: Text(
                   subtitle,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Color(0xF2FFFFFF),
@@ -1523,6 +1542,16 @@ class _NoteOrbCard extends StatelessWidget {
                     shadows: [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
                   ),
                 ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Open',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    shadows: [Shadow(color: Color(0x59000000), blurRadius: 6)],
+                  ),
                 ),
               ],
             ),
@@ -1599,6 +1628,97 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
     if (created != null && mounted) {
       _openDetail(created);
     }
+  }
+
+  void _openCalendar() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const NotesCalendarPage()),
+    );
+  }
+
+  void _openPagesSheet(List<NowssbNote> notes) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE4E4E7),
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 14, 20, 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Pages inside NowssB',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A1A1E),
+                  ),
+                ),
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final note in notes)
+                    ListTile(
+                      key: ValueKey('notes-page-option-${note.id}'),
+                      title: Text(
+                        note.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1A1A1E),
+                        ),
+                      ),
+                      subtitle: Text(
+                        note.kind.label,
+                        style: const TextStyle(color: Color(0xFF6B7280)),
+                      ),
+                      trailing: const Text(
+                        'Open',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF1A1A1E),
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => pageForNote(note)),
+                        );
+                      },
+                    ),
+                  if (notes.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'No pages yet. Tap + to write the first one.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _openFilterSheet() {
@@ -1988,6 +2108,24 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                           ),
                         ),
                         const Spacer(),
+                        _GlassCircleButton(
+                          key: const ValueKey('notes-open-pages'),
+                          icon: Icons.menu_rounded,
+                          size: 46,
+                          iconSize: 20,
+                          tooltip: 'Pages inside NowssB',
+                          onTap: () => _openPagesSheet(NotesStore.instance.notes),
+                        ),
+                        const SizedBox(width: 8),
+                        _GlassCircleButton(
+                          key: const ValueKey('notes-open-calendar'),
+                          icon: Icons.calendar_month_outlined,
+                          size: 46,
+                          iconSize: 20,
+                          tooltip: 'Notes calendar',
+                          onTap: _openCalendar,
+                        ),
+                        const SizedBox(width: 8),
                         GestureDetector(
                           key: const ValueKey('notes-layout-toggle'),
                           behavior: HitTestBehavior.opaque,
@@ -2052,7 +2190,11 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                       alignment: Alignment.centerRight,
                       child: Padding(
                         padding: const EdgeInsets.only(right: 14),
-                        child: Text.rich(
+                        child: GestureDetector(
+                          key: const ValueKey('notes-date-calendar'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _openCalendar,
+                          child: Text.rich(
                           TextSpan(
                             children: [
                               TextSpan(
@@ -2071,8 +2213,17 @@ class _UltraNotesPageState extends State<UltraNotesPage> {
                                         ? kGroveDeep
                                         : Colors.white.withValues(alpha: 0.62)),
                               ),
+                              TextSpan(
+                                text: '  ·  Calendar',
+                                style: _outfit(14,
+                                    weight: FontWeight.w700,
+                                    color: groveOn
+                                        ? kGroveInk
+                                        : Colors.white),
+                              ),
                             ],
                           ),
+                        ),
                         ),
                       ),
                     ),
@@ -3609,4 +3760,301 @@ class _FormatCell extends StatelessWidget {
           child: child,
         ),
       );
+}
+
+/// Month view of NowssB notes. Every day that has a note can be opened,
+/// and every note page has an Open button.
+class NotesCalendarPage extends StatefulWidget {
+  const NotesCalendarPage({super.key});
+
+  @override
+  State<NotesCalendarPage> createState() => _NotesCalendarPageState();
+}
+
+class _NotesCalendarPageState extends State<NotesCalendarPage> {
+  late DateTime _month;
+  late DateTime _day;
+
+  static const _months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+  static const _week = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _month = DateTime(now.year, now.month);
+    _day = DateTime(now.year, now.month, now.day);
+    NotesStore.instance.load();
+  }
+
+  bool _same(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  void _open(NowssbNote note) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => pageForNote(note)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: const ValueKey('notes-calendar-page'),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: NotesStore.instance,
+          builder: (context, _) {
+            final notes = NotesStore.instance.notes;
+            final onDay = notes.where((n) {
+              final c = n.createdAt.toLocal();
+              final u = n.updatedAt.toLocal();
+              return _same(c, _day) || _same(u, _day);
+            }).toList();
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              children: [
+                Row(
+                  children: [
+                    _plainCircle(
+                      Icons.chevron_left_rounded,
+                      'Back',
+                      () => Navigator.of(context).maybePop(),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Notes calendar',
+                        style: TextStyle(
+                          color: Color(0xFF1A1A1E),
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    _plainCircle(Icons.chevron_left_rounded, 'Previous month', () {
+                      setState(() => _month = DateTime(_month.year, _month.month - 1));
+                    }),
+                    Expanded(
+                      child: Text(
+                        '${_months[_month.month - 1]} ${_month.year}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xFF1A1A1E),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    _plainCircle(Icons.chevron_right_rounded, 'Next month', () {
+                      setState(() => _month = DateTime(_month.year, _month.month + 1));
+                    }),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    for (final d in _week)
+                      Expanded(
+                        child: Text(
+                          d,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFF8A8F98),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                _monthGrid(notes),
+                const SizedBox(height: 22),
+                Text(
+                  'On ${_day.day} ${_months[_day.month - 1]}',
+                  style: const TextStyle(
+                    color: Color(0xFF1A1A1E),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (onDay.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      'No note on this day.',
+                      style: TextStyle(color: Color(0xFF6B7280)),
+                    ),
+                  )
+                else
+                  for (final note in onDay) _noteRow(note),
+                const SizedBox(height: 18),
+                const Text(
+                  'Pages inside NowssB',
+                  style: TextStyle(
+                    color: Color(0xFF1A1A1E),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Every note is its own page. Open is the way in.',
+                  style: TextStyle(color: Color(0xFF6B7280), fontSize: 13),
+                ),
+                const SizedBox(height: 8),
+                for (final note in notes) _noteRow(note),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _monthGrid(List<NowssbNote> notes) {
+    final first = DateTime(_month.year, _month.month, 1);
+    final count = DateUtils.getDaysInMonth(_month.year, _month.month);
+    final lead = first.weekday - 1;
+    final rows = ((lead + count) / 7).ceil();
+    final marked = <int>{
+      for (final n in notes)
+        if (n.createdAt.toLocal().year == _month.year &&
+            n.createdAt.toLocal().month == _month.month)
+          n.createdAt.toLocal().day,
+      for (final n in notes)
+        if (n.updatedAt.toLocal().year == _month.year &&
+            n.updatedAt.toLocal().month == _month.month)
+          n.updatedAt.toLocal().day,
+    };
+    return Column(
+      children: [
+        for (var r = 0; r < rows; r++)
+          Row(
+            children: [
+              for (var c = 0; c < 7; c++)
+                Expanded(child: _dayCell(r * 7 + c - lead, count, marked)),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _dayCell(int index, int count, Set<int> marked) {
+    if (index < 0 || index >= count) return const SizedBox(height: 42);
+    final day = index + 1;
+    final date = DateTime(_month.year, _month.month, day);
+    final on = _same(date, _day);
+    final has = marked.contains(day);
+    return GestureDetector(
+      key: ValueKey('notes-cal-$day'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() => _day = date),
+      child: SizedBox(
+        height: 42,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? const Color(0xFF1A1A1E) : Colors.transparent,
+                shape: BoxShape.circle,
+              ),
+              child: Text(
+                '$day',
+                style: TextStyle(
+                  color: on ? Colors.white : const Color(0xFF1A1A1E),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Container(
+              width: 4,
+              height: 4,
+              decoration: BoxDecoration(
+                color: has
+                    ? (on ? const Color(0xFF1A1A1E) : const Color(0xFF7A6CC4))
+                    : Colors.transparent,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _noteRow(NowssbNote note) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE6E6EA)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    note.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF1A1A1E),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    note.kind.label,
+                    style: const TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
+              key: ValueKey('notes-cal-open-${note.id}'),
+              onPressed: () => _open(note),
+              child: const Text(
+                'Open',
+                style: TextStyle(
+                  color: Color(0xFF1A1A1E),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _plainCircle(IconData icon, String tip, VoidCallback onTap) {
+    return IconButton(
+      tooltip: tip,
+      onPressed: onTap,
+      icon: Icon(icon, color: const Color(0xFF1A1A1E)),
+    );
+  }
 }

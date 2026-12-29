@@ -35,6 +35,7 @@ import 'practice.dart';
 import 'sound_library.dart';
 import 'store.dart';
 import 'subscription.dart';
+import 'ultra/ultra_notes.dart';
 import '../admin/layout/layout_sections.dart';
 import '../admin/template/editable.dart';
 
@@ -554,33 +555,7 @@ class _QuotesWeekScreenState extends State<QuotesWeekScreen> {
     );
   }
 
-  void _openMonth() {
-    precacheImage(
-      const AssetImage('assets/images/quotes_calendar_flow_bg.jpg'),
-      context,
-    );
-    showGeneralDialog<void>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Calendar',
-      barrierColor: const Color(0x33000000),
-      transitionDuration: const Duration(milliseconds: 380),
-      pageBuilder: (_, __, ___) => const _QuoteMonthSheet(),
-      transitionBuilder: (_, anim, __, child) {
-        final t = Curves.easeOutCubic.transform(anim.value);
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, (1 - t) * 28),
-            child: Transform.scale(
-              scale: 0.94 + 0.06 * t,
-              child: child,
-            ),
-          ),
-        );
-      },
-    );
-  }
+  void _openMonth() => openNowssbQuoteCalendar(context);
 
   void _openCalendar() => _openMonth();
 
@@ -933,6 +908,43 @@ class _WeekQuotesBoxState extends State<_WeekQuotesBox> {
   }
 }
 
+/// Full-screen NowssB quote calendar (Your month).
+class NowssbQuoteCalendarPage extends StatelessWidget {
+  const NowssbQuoteCalendarPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _QuoteMonthSheet();
+}
+
+/// Opens the quote calendar from home, the menu, or the quotes page.
+void openNowssbQuoteCalendar(BuildContext context) {
+  precacheImage(
+    const AssetImage('assets/images/quotes_calendar_flow_bg.jpg'),
+    context,
+  );
+  showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Calendar',
+    barrierColor: const Color(0x33000000),
+    transitionDuration: const Duration(milliseconds: 380),
+    pageBuilder: (_, __, ___) => const NowssbQuoteCalendarPage(),
+    transitionBuilder: (_, anim, __, child) {
+      final t = Curves.easeOutCubic.transform(anim.value);
+      return Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, (1 - t) * 28),
+          child: Transform.scale(
+            scale: 0.94 + 0.06 * t,
+            child: child,
+          ),
+        ),
+      );
+    },
+  );
+}
+
 /// Expanded Quotes Calendar, laid out like Instagram DeCVR68jBEg slide 1
 /// (the phone screen): a NowssB header with a frosted round button, then a
 /// tall airy glass card over a sky-blue curve and a soft orange glow.
@@ -1007,6 +1019,91 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
   void _close() {
     AppHaptics.selection();
     Navigator.of(context).maybePop();
+  }
+
+  void _openInsidePages() {
+    AppHaptics.selection();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        void go(Widget page) {
+          Navigator.of(ctx).pop();
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => page),
+          );
+        }
+
+        Widget row(IconData icon, String title, String sub, VoidCallback onTap) {
+          return ListTile(
+            leading: Icon(icon, color: const Color(0xFF1A1A1E)),
+            title: Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1A1A1E),
+              ),
+            ),
+            subtitle: Text(sub),
+            trailing: const Text(
+              'Open',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF1A1A1E),
+              ),
+            ),
+            onTap: onTap,
+          );
+        }
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE4E4E7),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 14, 20, 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Pages inside NowssB',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1A1A1E),
+                    ),
+                  ),
+                ),
+              ),
+              row(Icons.calendar_month_outlined, 'Notes calendar',
+                  'See notes by the day you wrote them',
+                  () => go(const NotesCalendarPage())),
+              row(Icons.edit_note_rounded, 'My Notes',
+                  'Plans, pictures, reflections',
+                  () => go(const UltraNotesPage())),
+              row(Icons.self_improvement_rounded, 'Practice',
+                  "Today's session", () => go(const PracticeScreen())),
+              row(Icons.graphic_eq_rounded, 'Sound library',
+                  'Tones and frequencies', () => go(const SoundLibraryScreen())),
+              row(Icons.shopping_bag_outlined, 'Store',
+                  'Words, meanings and eBooks', () => go(const StoreScreen())),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -1085,10 +1182,11 @@ class _QuoteMonthSheetState extends State<_QuoteMonthSheet> {
         const Spacer(),
         Semantics(
           button: true,
-          label: 'Close',
+          label: 'Pages inside NowssB',
           child: GestureDetector(
+            key: const ValueKey('quotes-cal-pages'),
             behavior: HitTestBehavior.opaque,
-            onTap: _close,
+            onTap: _openInsidePages,
             child: ClipOval(
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
