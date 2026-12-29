@@ -147,23 +147,32 @@ void main() {
     await NotesStore.instance.load(now: fixedDay);
   });
 
-  test('3D card clips are bundled: pubspec lists assets/cards and every clip has an mp4 and a still', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/cards/'));
-    for (final n in ['note_peach', 'note_teal', 'note_lavender', 'note_amber', 'feat_copper', 'feat_indigo', 'feat_plum', 'feat_teal']) {
+  test('Featured clips and My Notes 3D stills are bundled', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, contains('- assets/cards/'));
+    expect(pubspec, contains('- assets/notes_3d/'));
+    for (final n in ['feat_copper', 'feat_indigo', 'feat_plum', 'feat_teal']) {
       for (final ext in ['mp4', 'jpg']) {
         final f = File('assets/cards/${n}_3d.$ext');
         expect(f.existsSync(), isTrue, reason: f.path);
         expect(f.lengthSync(), lessThan(400 * 1024), reason: '${f.path} stays small');
       }
     }
+    for (final n in ['note_plan_3d', 'note_image_3d', 'note_reflect_3d', 'note_evening_3d']) {
+      final f = File('assets/notes_3d/$n.webp');
+      expect(f.existsSync(), isTrue, reason: f.path);
+      expect(f.lengthSync(), greaterThan(20 * 1024), reason: '${f.path} is a real render');
+      expect(f.lengthSync(), lessThan(400 * 1024), reason: '${f.path} stays small');
+    }
   });
 
   for (final vp in const [(390.0, 844.0, 1.0, 'home_notes_featured_390.png'), (360.0, 800.0, 1.3, 'home_notes_featured_360_1.3x.png')]) {
-    testWidgets('My Notes and Featured show their 3D clips cleanly at ${vp.$1.toInt()}x${vp.$2.toInt()} @${vp.$3}x', (t) async {
+    testWidgets('My Notes and Featured show their 3D art cleanly at ${vp.$1.toInt()}x${vp.$2.toInt()} @${vp.$3}x', (t) async {
       await _pumpPage(t, const UltraHome(), width: vp.$1, height: vp.$2, textScale: vp.$3);
       await _frameNotesAndFeatured(t);
-      for (final n in ['note_peach', 'note_teal', 'note_lavender', 'note_amber']) {
+      for (final n in ['plan', 'image', 'reflect', 'evening']) {
         expect(find.byKey(ValueKey('note-card-3d-$n')), findsOneWidget, reason: n);
+        expect(find.byKey(ValueKey('note-card-enter-$n')), findsOneWidget, reason: n);
       }
       expect(find.byKey(const ValueKey('featured-3d-feat_copper')), findsOneWidget);
       expect(find.byKey(const ValueKey('featured-3d-feat_indigo')), findsOneWidget);
@@ -195,6 +204,21 @@ void main() {
       await _settle(t, 8);
     }
     expect(seen.length, 4);
+  });
+
+  testWidgets('Each My Notes enter button opens the same page as its card', (t) async {
+    await _pumpPage(t, const UltraHome());
+    await _frameNotesAndFeatured(t);
+    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+    const ids = ['plan', 'image', 'reflect', 'evening'];
+    for (var i = 0; i < 4; i++) {
+      await t.tap(find.byKey(ValueKey('note-card-enter-${ids[i]}')));
+      await _settle(t, 8);
+      expect(find.byKey(ValueKey(_notePageKeys[i])), findsOneWidget, reason: ids[i]);
+      expect(t.takeException(), isNull);
+      nav.pop();
+      await _settle(t, 8);
+    }
   });
 
   testWidgets('Each Featured card and its Practise button open that word', (t) async {
