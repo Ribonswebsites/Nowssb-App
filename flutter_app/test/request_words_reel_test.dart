@@ -58,7 +58,7 @@ void main() {
     await setUpHomeRender();
     await loadRoboto();
     await setUpOfflineGoogleFonts();
-    for (final name in const ['Outfit', 'DM Sans']) {
+    for (final name in const ['Outfit', 'DM Sans', 'Inter']) {
       final l = FontLoader(name);
       var any = false;
       for (final w in const [
@@ -68,9 +68,12 @@ void main() {
         'SemiBold',
         'Bold',
       ]) {
-        final file = File(
+        var file = File(
           'assets/google_fonts/${name.replaceAll(' ', '')}-$w.ttf',
         );
+        if (!file.existsSync()) {
+          file = File('assets/fonts/${name.replaceAll(' ', '')}-$w.ttf');
+        }
         if (file.existsSync()) {
           l.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
           any = true;
@@ -121,6 +124,22 @@ void main() {
 
   Future<void> shot(WidgetTester t, String name) async {
     if (_out.isEmpty) return;
+    await t.runAsync(() async {
+      for (final asset in const [
+        'assets/request/avatar_word_header.jpg',
+        'assets/request/avatar_word_status.jpg',
+        'assets/request/avatar_meaning_header.jpg',
+        'assets/request/avatar_meaning_status.jpg',
+        'assets/request/avatar_row_meaning.jpg',
+        'assets/request/avatar_row_delivered.jpg',
+        'assets/request/avatar_row_progress.jpg',
+        'assets/request/avatar_profile_fallback.jpg',
+        'assets/request/flow_backdrop.jpg',
+        'assets/request/centerpiece_poster.webp',
+      ]) {
+        await precacheImage(AssetImage(asset), t.element(find.byType(MaterialApp)));
+      }
+    });
     await t.pumpAndSettle();
     final boundary =
         _capKey.currentContext!.findRenderObject() as RenderRepaintBoundary;

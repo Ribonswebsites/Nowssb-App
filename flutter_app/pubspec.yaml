@@ -197,6 +197,7 @@ flutter:
     - assets/store_bg/
     # Atmospheric imagery for My Notes section & pages.
     - assets/notes/
+    - assets/request/
     # 3D glass loops for the My Notes and Featured cards.
     - assets/cards/
     # Moss stacked mini player loop from Instagram DWmR_wUAvmN.
