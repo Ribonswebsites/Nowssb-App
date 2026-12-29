@@ -88,10 +88,10 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0x22000000),
-                    Color(0x00000000),
-                    Color(0x66080506),
-                    Color(0xB3040304),
+                    Color(0x99000000),
+                    Color(0xA6000000),
+                    Color(0xC7120306),
+                    Color(0xF00A0204),
                   ],
                   stops: [0, 0.28, 0.62, 1],
                 ),
@@ -100,27 +100,36 @@ class _RoutineTimePageState extends State<RoutineTimePage> {
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: RadialGradient(
-                  center: Alignment(-1.05, 0.15),
-                  radius: 0.95,
-                  colors: [Color(0xCCFF3B45), Color(0x00FF3B45)],
-                ),
-              ),
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(1.08, 0.42),
-                  radius: 0.9,
-                  colors: [Color(0xB3FF4A52), Color(0x00FF4A52)],
-                ),
-              ),
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0, 0.92),
+                  center: Alignment(-1.15, 0.05),
                   radius: 0.72,
-                  colors: [Color(0xE6080405), Color(0x00080405)],
+                  colors: [Color(0x73E23A45), Color(0x00E23A45)],
+                ),
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(1.18, -0.72),
+                  radius: 0.7,
+                  colors: [Color(0x80E23A45), Color(0x00E23A45)],
+                ),
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(1.2, 0.55),
+                  radius: 0.55,
+                  colors: [Color(0x66C4323C), Color(0x00C4323C)],
+                ),
+              ),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0, 0.78),
+                  radius: 0.85,
+                  colors: [Color(0xF2080405), Color(0x00080405)],
                 ),
               ),
             ),
@@ -409,7 +418,7 @@ class _DialStage extends StatelessWidget {
     return LayoutBuilder(builder: (context, box) {
       final size = Size(box.maxWidth, box.maxHeight);
       final geo = _ArcGeo(size);
-      final btn = compact ? 46.0 : 52.0;
+      final btn = compact ? 52.0 : 58.0;
       final bottomPad = MediaQuery.paddingOf(context).bottom;
       return Stack(
         clipBehavior: Clip.none,
@@ -422,7 +431,7 @@ class _DialStage extends StatelessWidget {
               clipper: _GlassDiscClipper(geo),
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
-                child: const ColoredBox(color: Color(0x6612080A)),
+                child: const ColoredBox(color: Color(0x1AFFFFFF)),
               ),
             ),
           ),
@@ -436,7 +445,7 @@ class _DialStage extends StatelessWidget {
           ),
           _ArcHour(
             label: '${(hour + 23) % 24}',
-            anchor: Offset(36, geo.yOnArc(36) - 30),
+            anchor: Offset(58, geo.yOnArc(58) - 28),
             angle: -0.58,
             color: grove
                 ? kGroveDeep.withValues(alpha: 0.32)
@@ -444,7 +453,7 @@ class _DialStage extends StatelessWidget {
           ),
           _ArcHour(
             label: '${(hour + 1) % 24}',
-            anchor: Offset(size.width - 36, geo.yOnArc(size.width - 36) - 30),
+            anchor: Offset(size.width - 58, geo.yOnArc(size.width - 58) - 28),
             angle: 0.58,
             color: grove
                 ? kGroveDeep.withValues(alpha: 0.32)
@@ -532,14 +541,6 @@ class _ArcGeo {
     if (inside <= 0) return center.dy;
     return center.dy - math.sqrt(inside);
   }
-
-  double yOnGlass(double x) {
-    final dx = x - center.dx;
-    final r = glassRadius;
-    final inside = r * r - dx * dx;
-    if (inside <= 0) return center.dy;
-    return center.dy - math.sqrt(inside);
-  }
 }
 
 class _GlassDiscClipper extends CustomClipper<Path> {
@@ -548,15 +549,9 @@ class _GlassDiscClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
-    final path = Path()..moveTo(0, size.height);
-    const steps = 56;
-    for (var i = 0; i <= steps; i++) {
-      final x = size.width * i / steps;
-      path.lineTo(x, geo.yOnGlass(x).clamp(0.0, size.height));
-    }
-    path.lineTo(size.width, size.height);
-    path.close();
-    return path;
+    // One circle, continuing off the bottom. No flat shelf past the arc.
+    return Path()
+      ..addOval(Rect.fromCircle(center: geo.center, radius: geo.glassRadius));
   }
 
   @override
@@ -572,18 +567,32 @@ class _GlassDiscPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromCircle(center: geo.center, radius: geo.glassRadius + 10);
+    final rect = Rect.fromCircle(center: geo.center, radius: geo.glassRadius);
     final paint = Paint()
       ..shader = RadialGradient(
+        center: const Alignment(0, -0.15),
         colors: grove
-            ? [const Color(0xCCF7F6F2), const Color(0x00F7F6F2)]
-            : [const Color(0xB31A0C0E), const Color(0x66140A0C), const Color(0x00140A0C)],
-        stops: grove ? const [0.72, 1] : const [0.62, 0.86, 1],
+            ? [const Color(0xE6F7F6F2), const Color(0x99F4F1EA)]
+            : [
+                const Color(0x24F3E4E2),
+                const Color(0x18E8D4D0),
+                const Color(0x10FFFFFF),
+              ],
+        stops: grove ? const [0.7, 1] : const [0.0, 0.72, 1],
       ).createShader(rect);
-    canvas.save();
-    canvas.clipRect(Rect.fromLTWH(0, geo.glassApexY - 8, size.width, size.height));
-    canvas.drawCircle(geo.center, geo.glassRadius + 8, paint);
-    canvas.restore();
+    canvas.drawCircle(geo.center, geo.glassRadius, paint);
+    // Faint highlight along the top rim only.
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..shader = SweepGradient(
+        startAngle: math.pi,
+        endAngle: math.pi * 2,
+        colors: grove
+            ? [const Color(0x00FFFFFF), const Color(0x66FFFFFF), const Color(0x00FFFFFF)]
+            : [const Color(0x00FFFFFF), const Color(0x33FFFFFF), const Color(0x00FFFFFF)],
+      ).createShader(rect);
+    canvas.drawArc(rect.deflate(0.6), math.pi * 1.08, math.pi * 0.84, false, rim);
   }
 
   @override
