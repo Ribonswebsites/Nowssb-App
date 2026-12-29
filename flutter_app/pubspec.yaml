@@ -131,6 +131,8 @@ flutter:
           style: italic
     - family: Outfit
       fonts:
+        - asset: assets/google_fonts/Outfit-ExtraLight.ttf
+          weight: 200
         - asset: assets/google_fonts/Outfit-Light.ttf
           weight: 300
         - asset: assets/google_fonts/Outfit-Regular.ttf

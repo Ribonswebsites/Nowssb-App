@@ -535,7 +535,7 @@ All cropped to 4:5 and re-encoded as 720 px WebP. Authors and licences are liste
 | Asset | Source | Licence |
 |---|---|---|
 | `google_fonts/DMSans-Light.ttf`, `DMSans-Regular.ttf`, `DMSans-Medium.ttf`, `DMSans-SemiBold.ttf`, `DMSans-Bold.ttf`, `DMSans-ExtraBold.ttf` | DM Sans by Colophon Foundry, Jonny Pinhorn and Indian Type Foundry, Google Fonts (`google/fonts` repo, `ofl/dmsans`), static instances of the variable font at optical size 14 (`fonts.google.com/specimen/DM+Sans`) | SIL Open Font License 1.1 (`google_fonts/OFL-DMSans.txt`) |
-| `google_fonts/Outfit-Regular.ttf`, `Outfit-Medium.ttf`, `Outfit-SemiBold.ttf`, `Outfit-Bold.ttf` | Outfit by Rodrigo Fuenzalida and The Outfit Project Authors, Google Fonts (`ofl/outfit`), static instances of the variable font | SIL Open Font License 1.1 (`google_fonts/OFL-Outfit.txt`) |
+| `google_fonts/Outfit-ExtraLight.ttf`, `Outfit-Light.ttf`, `Outfit-Regular.ttf`, `Outfit-Medium.ttf`, `Outfit-SemiBold.ttf`, `Outfit-Bold.ttf` | Outfit by Rodrigo Fuenzalida and The Outfit Project Authors, Google Fonts (`ofl/outfit`), static instances of the variable font | SIL Open Font License 1.1 (`google_fonts/OFL-Outfit.txt`) |
 | `google_fonts/Lora-Regular.ttf`, `Lora-Medium.ttf`, `Lora-SemiBold.ttf`, `Lora-Bold.ttf` | Lora by Cyreal, Google Fonts (`ofl/lora`), static instances of the variable font | SIL Open Font License 1.1 (`google_fonts/OFL-Lora.txt`) |
 
 Served to `google_fonts` from the bundle so app text never depends on a fonts.gstatic.com download.
