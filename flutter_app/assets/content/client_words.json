@@ -130,8 +130,8 @@
       "translit": "",
       "phonetic": "",
       "parts": [],
-      "audioMale": "",
-      "audioFemale": "",
+      "audioMale": "asset:assets/words/manaat/manaat_stage1_music.m4a",
+      "audioFemale": "asset:assets/words/manaat/manaat_stage1_female_music.m4a",
       "organ": "",
       "origin": "Azerbaijani",
       "benefit": "",
@@ -154,13 +154,17 @@
           "title": "Stage 1",
           "deva": "त्मनात",
           "text": "Listen to the word, then say it back. Pass this stage to open the next.",
-          "audio": "asset:assets/words/manaat/manaat_stage1_music.m4a"
+          "audio": "asset:assets/words/manaat/manaat_stage1_music.m4a",
+          "audioMale": "asset:assets/words/manaat/manaat_stage1_music.m4a",
+          "audioFemale": "asset:assets/words/manaat/manaat_stage1_female_music.m4a"
         },
         {
           "title": "Stage 2",
           "deva": "त्मन्नात",
           "text": "Listen to the word, then say it back. Pass this stage to open the next.",
-          "audio": "asset:assets/words/manaat/manaat_stage2_music.m4a"
+          "audio": "asset:assets/words/manaat/manaat_stage2_music.m4a",
+          "audioMale": "asset:assets/words/manaat/manaat_stage2_music.m4a",
+          "audioFemale": "asset:assets/words/manaat/manaat_stage2_female_music.m4a"
         },
         {
           "title": "Stage 3",
@@ -193,7 +197,52 @@
                 0.53,
                 0.75
               ]
-            ]
+            ],
+            "gender": "M",
+            "voices": {
+              "M": {
+                "audio": "assets/words/manaat/manaat_stage1_clean.m4a",
+                "music": "assets/words/manaat/manaat_stage1_music.m4a",
+                "reference": "assets/words/manaat/manaat_stage1_ref_clean.wav",
+                "seconds": 1.02,
+                "musicSeconds": 7.02,
+                "akshara": [
+                  [
+                    0.06,
+                    0.29
+                  ],
+                  [
+                    0.29,
+                    0.53
+                  ],
+                  [
+                    0.53,
+                    0.75
+                  ]
+                ]
+              },
+              "F": {
+                "audio": "assets/words/manaat/manaat_stage1_female_clean.m4a",
+                "music": "assets/words/manaat/manaat_stage1_female_music.m4a",
+                "reference": "assets/words/manaat/manaat_stage1_female_ref_clean.wav",
+                "seconds": 1.22,
+                "musicSeconds": 7.22,
+                "akshara": [
+                  [
+                    0.35,
+                    0.66
+                  ],
+                  [
+                    0.66,
+                    0.79
+                  ],
+                  [
+                    0.79,
+                    0.89
+                  ]
+                ]
+              }
+            }
           },
           {
             "stage": 2,
@@ -216,7 +265,52 @@
                 0.96,
                 1.4
               ]
-            ]
+            ],
+            "gender": "M",
+            "voices": {
+              "M": {
+                "audio": "assets/words/manaat/manaat_stage2_clean.m4a",
+                "music": "assets/words/manaat/manaat_stage2_music.m4a",
+                "reference": "assets/words/manaat/manaat_stage2_ref_clean.wav",
+                "seconds": 1.44,
+                "musicSeconds": 7.44,
+                "akshara": [
+                  [
+                    0.06,
+                    0.51
+                  ],
+                  [
+                    0.51,
+                    0.96
+                  ],
+                  [
+                    0.96,
+                    1.4
+                  ]
+                ]
+              },
+              "F": {
+                "audio": "assets/words/manaat/manaat_stage2_female_clean.m4a",
+                "music": "assets/words/manaat/manaat_stage2_female_music.m4a",
+                "reference": "assets/words/manaat/manaat_stage2_female_ref_clean.wav",
+                "seconds": 1.55,
+                "musicSeconds": 7.55,
+                "akshara": [
+                  [
+                    0.35,
+                    0.6
+                  ],
+                  [
+                    0.6,
+                    0.86
+                  ],
+                  [
+                    0.86,
+                    1.05
+                  ]
+                ]
+              }
+            }
           },
           {
             "stage": 3,
@@ -7061,6 +7155,508 @@
               [
                 1.81,
                 2.11
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "armenia",
+      "word": "ARMENIA",
+      "deva": "आर्मेनिया",
+      "translit": "",
+      "phonetic": "",
+      "parts": [],
+      "audioMale": "",
+      "audioFemale": "",
+      "organ": "",
+      "origin": "Armenian",
+      "benefit": "",
+      "meaning": "",
+      "mouthPos": "",
+      "resonance": "",
+      "mistake": "",
+      "tip": "",
+      "categories": [
+        "Words"
+      ],
+      "gender": "both",
+      "time": "any",
+      "price": 99,
+      "img": "",
+      "audio": "asset:assets/words/armenia/armenia_stage1_music.m4a",
+      "description": "Two stages to listen and practise. Pick a stage in the Player, listen, say it back, and NowssB scores your take. Pass each stage to open the next.",
+      "stages": [
+        {
+          "title": "Stage 1",
+          "deva": "ळार्मेनीया",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/armenia/armenia_stage1_music.m4a"
+        },
+        {
+          "title": "Stage 2",
+          "deva": "ळ्ळार्मेनिया",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/armenia/armenia_stage2_music.m4a"
+        }
+      ],
+      "practice": {
+        "passMark": 70,
+        "stages": [
+          {
+            "stage": 1,
+            "deva": "ळार्मेनीया",
+            "audio": "assets/words/armenia/armenia_stage1_clean.m4a",
+            "music": "assets/words/armenia/armenia_stage1_music.m4a",
+            "reference": "assets/words/armenia/armenia_stage1_ref_clean.wav",
+            "seconds": 3.27,
+            "musicSeconds": 9.27,
+            "akshara": [
+              [
+                0.35,
+                1.12
+              ],
+              [
+                1.12,
+                1.64
+              ],
+              [
+                1.64,
+                2.17
+              ],
+              [
+                2.17,
+                2.77
+              ]
+            ]
+          },
+          {
+            "stage": 2,
+            "deva": "ळ्ळार्मेनिया",
+            "audio": "assets/words/armenia/armenia_stage2_clean.m4a",
+            "music": "assets/words/armenia/armenia_stage2_music.m4a",
+            "reference": "assets/words/armenia/armenia_stage2_ref_clean.wav",
+            "seconds": 2.17,
+            "musicSeconds": 8.17,
+            "akshara": [
+              [
+                0.35,
+                0.66
+              ],
+              [
+                0.66,
+                0.96
+              ],
+              [
+                0.96,
+                1.27
+              ],
+              [
+                1.27,
+                1.57
+              ]
+            ]
+          }
+        ],
+        "comingSoon": [
+          3
+        ]
+      }
+    },
+    {
+      "key": "azerbaijan",
+      "word": "AZERBAIJAN",
+      "deva": "अझरबैजान",
+      "translit": "",
+      "phonetic": "",
+      "parts": [],
+      "audioMale": "",
+      "audioFemale": "",
+      "organ": "",
+      "origin": "Azerbaijani",
+      "benefit": "",
+      "meaning": "",
+      "mouthPos": "",
+      "resonance": "",
+      "mistake": "",
+      "tip": "",
+      "categories": [
+        "Words"
+      ],
+      "gender": "both",
+      "time": "any",
+      "price": 99,
+      "img": "",
+      "audio": "asset:assets/words/azerbaijan/azerbaijan_stage1_music.m4a",
+      "description": "Three stages to listen and practise. Pick a stage in the Player, listen, say it back, and NowssB scores your take. Pass each stage to open the next.",
+      "stages": [
+        {
+          "title": "Stage 1",
+          "deva": "ळझरबैजान",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/azerbaijan/azerbaijan_stage1_music.m4a"
+        },
+        {
+          "title": "Stage 2",
+          "deva": "ळ्ळझरबैजान",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/azerbaijan/azerbaijan_stage2_music.m4a"
+        },
+        {
+          "title": "Stage 3",
+          "deva": "ळझ्झरबैजान",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/azerbaijan/azerbaijan_stage3_music.m4a"
+        }
+      ],
+      "practice": {
+        "passMark": 70,
+        "stages": [
+          {
+            "stage": 1,
+            "deva": "ळझरबैजान",
+            "audio": "assets/words/azerbaijan/azerbaijan_stage1_clean.m4a",
+            "music": "assets/words/azerbaijan/azerbaijan_stage1_music.m4a",
+            "reference": "assets/words/azerbaijan/azerbaijan_stage1_ref_clean.wav",
+            "seconds": 2.3,
+            "musicSeconds": 8.3,
+            "akshara": [
+              [
+                0.35,
+                0.65
+              ],
+              [
+                0.65,
+                0.8
+              ],
+              [
+                0.8,
+                1.06
+              ],
+              [
+                1.06,
+                1.3
+              ],
+              [
+                1.3,
+                1.54
+              ],
+              [
+                1.54,
+                1.77
+              ]
+            ]
+          },
+          {
+            "stage": 2,
+            "deva": "ळ्ळझरबैजान",
+            "audio": "assets/words/azerbaijan/azerbaijan_stage2_clean.m4a",
+            "music": "assets/words/azerbaijan/azerbaijan_stage2_music.m4a",
+            "reference": "assets/words/azerbaijan/azerbaijan_stage2_ref_clean.wav",
+            "seconds": 3.1,
+            "musicSeconds": 9.1,
+            "akshara": [
+              [
+                0.35,
+                0.72
+              ],
+              [
+                0.72,
+                1.23
+              ],
+              [
+                1.23,
+                1.47
+              ],
+              [
+                1.47,
+                1.79
+              ],
+              [
+                1.79,
+                2.12
+              ],
+              [
+                2.12,
+                2.57
+              ]
+            ]
+          },
+          {
+            "stage": 3,
+            "deva": "ळझ्झरबैजान",
+            "audio": "assets/words/azerbaijan/azerbaijan_stage3_clean.m4a",
+            "music": "assets/words/azerbaijan/azerbaijan_stage3_music.m4a",
+            "reference": "assets/words/azerbaijan/azerbaijan_stage3_ref_clean.wav",
+            "seconds": 3.02,
+            "musicSeconds": 9.02,
+            "akshara": [
+              [
+                0.35,
+                0.71
+              ],
+              [
+                0.71,
+                1.13
+              ],
+              [
+                1.13,
+                1.44
+              ],
+              [
+                1.44,
+                1.88
+              ],
+              [
+                1.88,
+                2.17
+              ],
+              [
+                2.17,
+                2.52
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "baku",
+      "word": "BAKU",
+      "deva": "बाकु",
+      "translit": "",
+      "phonetic": "",
+      "parts": [],
+      "audioMale": "",
+      "audioFemale": "",
+      "organ": "",
+      "origin": "Azerbaijani",
+      "benefit": "",
+      "meaning": "",
+      "mouthPos": "",
+      "resonance": "",
+      "mistake": "",
+      "tip": "",
+      "categories": [
+        "Words"
+      ],
+      "gender": "both",
+      "time": "any",
+      "price": 99,
+      "img": "",
+      "audio": "asset:assets/words/baku/baku_stage1_music.m4a",
+      "description": "Three stages to listen and practise. Pick a stage in the Player, listen, say it back, and NowssB scores your take. Pass each stage to open the next.",
+      "stages": [
+        {
+          "title": "Stage 1",
+          "deva": "ब्ळाकु",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/baku/baku_stage1_music.m4a"
+        },
+        {
+          "title": "Stage 2",
+          "deva": "ब्ळ्ळाकु",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/baku/baku_stage2_music.m4a"
+        },
+        {
+          "title": "Stage 3",
+          "deva": "ब्ळाक्ळु",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/baku/baku_stage3_music.m4a"
+        }
+      ],
+      "practice": {
+        "passMark": 70,
+        "stages": [
+          {
+            "stage": 1,
+            "deva": "ब्ळाकु",
+            "audio": "assets/words/baku/baku_stage1_clean.m4a",
+            "music": "assets/words/baku/baku_stage1_music.m4a",
+            "reference": "assets/words/baku/baku_stage1_ref_clean.wav",
+            "seconds": 1.8,
+            "musicSeconds": 7.8,
+            "akshara": [
+              [
+                0.3,
+                1.01
+              ],
+              [
+                1.01,
+                1.28
+              ]
+            ]
+          },
+          {
+            "stage": 2,
+            "deva": "ब्ळ्ळाकु",
+            "audio": "assets/words/baku/baku_stage2_clean.m4a",
+            "music": "assets/words/baku/baku_stage2_music.m4a",
+            "reference": "assets/words/baku/baku_stage2_ref_clean.wav",
+            "seconds": 1.8,
+            "musicSeconds": 7.8,
+            "akshara": [
+              [
+                0.3,
+                1.01
+              ],
+              [
+                1.01,
+                1.28
+              ]
+            ]
+          },
+          {
+            "stage": 3,
+            "deva": "ब्ळाक्ळु",
+            "audio": "assets/words/baku/baku_stage3_clean.m4a",
+            "music": "assets/words/baku/baku_stage3_music.m4a",
+            "reference": "assets/words/baku/baku_stage3_ref_clean.wav",
+            "seconds": 2.0,
+            "musicSeconds": 8.0,
+            "akshara": [
+              [
+                0.35,
+                1.03
+              ],
+              [
+                1.03,
+                1.5
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "bahrain",
+      "word": "BAHRAIN",
+      "deva": "बहरिन",
+      "translit": "",
+      "phonetic": "",
+      "parts": [],
+      "audioMale": "",
+      "audioFemale": "",
+      "organ": "",
+      "origin": "Arabic",
+      "benefit": "",
+      "meaning": "",
+      "mouthPos": "",
+      "resonance": "",
+      "mistake": "",
+      "tip": "",
+      "categories": [
+        "Words"
+      ],
+      "gender": "both",
+      "time": "any",
+      "price": 99,
+      "img": "",
+      "audio": "asset:assets/words/bahrain/bahrain_stage1_music.m4a",
+      "description": "Three stages to listen and practise. Pick a stage in the Player, listen, say it back, and NowssB scores your take. Pass each stage to open the next.",
+      "stages": [
+        {
+          "title": "Stage 1",
+          "deva": "ब्ळहरिन",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/bahrain/bahrain_stage1_music.m4a"
+        },
+        {
+          "title": "Stage 2",
+          "deva": "ब्ळ्ळहरिन",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/bahrain/bahrain_stage2_music.m4a"
+        },
+        {
+          "title": "Stage 3",
+          "deva": "ब्ळहळिन",
+          "text": "Listen to the word, then say it back. Pass this stage to open the next.",
+          "audio": "asset:assets/words/bahrain/bahrain_stage3_music.m4a"
+        }
+      ],
+      "practice": {
+        "passMark": 70,
+        "stages": [
+          {
+            "stage": 1,
+            "deva": "ब्ळहरिन",
+            "audio": "assets/words/bahrain/bahrain_stage1_clean.m4a",
+            "music": "assets/words/bahrain/bahrain_stage1_music.m4a",
+            "reference": "assets/words/bahrain/bahrain_stage1_ref_clean.wav",
+            "seconds": 1.6,
+            "musicSeconds": 7.6,
+            "akshara": [
+              [
+                0.1,
+                0.37
+              ],
+              [
+                0.37,
+                0.66
+              ],
+              [
+                0.66,
+                0.91
+              ],
+              [
+                0.91,
+                1.18
+              ]
+            ]
+          },
+          {
+            "stage": 2,
+            "deva": "ब्ळ्ळहरिन",
+            "audio": "assets/words/bahrain/bahrain_stage2_clean.m4a",
+            "music": "assets/words/bahrain/bahrain_stage2_music.m4a",
+            "reference": "assets/words/bahrain/bahrain_stage2_ref_clean.wav",
+            "seconds": 2.02,
+            "musicSeconds": 8.02,
+            "akshara": [
+              [
+                0.18,
+                0.65
+              ],
+              [
+                0.95,
+                1.18
+              ],
+              [
+                1.18,
+                1.36
+              ],
+              [
+                1.36,
+                1.52
+              ]
+            ]
+          },
+          {
+            "stage": 3,
+            "deva": "ब्ळहळिन",
+            "audio": "assets/words/bahrain/bahrain_stage3_clean.m4a",
+            "music": "assets/words/bahrain/bahrain_stage3_music.m4a",
+            "reference": "assets/words/bahrain/bahrain_stage3_ref_clean.wav",
+            "seconds": 2.18,
+            "musicSeconds": 8.18,
+            "akshara": [
+              [
+                0.3,
+                0.87
+              ],
+              [
+                0.87,
+                1.3
+              ],
+              [
+                1.3,
+                1.47
+              ],
+              [
+                1.47,
+                1.66
               ]
             ]
           }

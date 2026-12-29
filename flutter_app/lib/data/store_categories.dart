@@ -15,7 +15,7 @@ const kStoreCategoryFilters = <String>[
 ];
 
 const _countryWords = <String>{
-  'america', 'turkmenistan', 'india', 'japan', 'azerbaijan', 'china',
+  'america', 'armenia', 'bahrain', 'turkmenistan', 'india', 'japan', 'azerbaijan', 'china',
   'france', 'italy', 'spain', 'portugal', 'netherlands', 'southafrica',
   'unitedstates', 'usa', 'uae', 'russia', 'canada', 'germany', 'greece',
 };

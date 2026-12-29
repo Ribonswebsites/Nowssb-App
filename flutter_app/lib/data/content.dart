@@ -343,8 +343,9 @@ class ContentStore extends ChangeNotifier {
         translit: w.translit.isNotEmpty ? w.translit : cw.translit,
         phonetic: w.phonetic.isNotEmpty ? w.phonetic : cw.phonetic,
         parts: w.parts.isNotEmpty ? w.parts : cw.parts,
-        audioMale: w.audioMale,
-        audioFemale: w.audioFemale,
+        audioMale: cw.audioMale.isNotEmpty ? cw.audioMale : w.audioMale,
+        audioFemale:
+            cw.audioFemale.isNotEmpty ? cw.audioFemale : w.audioFemale,
         organ: w.organ,
         origin: w.origin.isNotEmpty ? w.origin : cw.origin,
         benefit: w.benefit,

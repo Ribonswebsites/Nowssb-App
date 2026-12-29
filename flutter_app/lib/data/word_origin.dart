@@ -48,11 +48,13 @@ const _germany = _Place('Germany', 'Berlin', 'Euro (EUR)', 'German', 51.1, 10.4)
 const _norway = _Place('Norway', 'Oslo', 'Norwegian Krone (NOK)', 'Norwegian', 61.5, 9.0);
 const _netherlands = _Place('Netherlands', 'Amsterdam', 'Euro (EUR)', 'Dutch', 52.2, 5.3);
 const _spain = _Place('Spain', 'Madrid', 'Euro (EUR)', 'Spanish', 40.2, -3.7);
+const _bahrain = _Place('Bahrain', 'Manama', 'Bahraini Dinar (BHD)', 'Arabic', 26.0667, 50.5577);
 const _saudi = _Place('Saudi Arabia', 'Riyadh', 'Saudi Riyal (SAR)', 'Arabic', 24.0, 45.0);
 const _scotland = _Place('Scotland', 'Edinburgh', 'Pound Sterling (GBP)', 'Scottish Gaelic', 56.8, -4.2);
 const _canada = _Place('Canada', 'Ottawa', 'Canadian Dollar (CAD)', 'Ojibwe', 50.0, -90.0);
 const _russia = _Place('Russia', 'Moscow', 'Russian Ruble (RUB)', 'Tungusic', 60.0, 100.0);
 const _azerbaijan = _Place('Azerbaijan', 'Baku', 'Azerbaijani Manat (AZN)', 'Azerbaijani', 40.4093, 49.8671);
+const _armenia = _Place('Armenia', 'Yerevan', 'Armenian Dram (AMD)', 'Armenian', 40.0691, 45.0382);
 const _eurasia = _Place('Eurasia', 'Eurasian Steppe', 'Various', 'Proto-Indo-European', 48.0, 50.0);
 const _portugal = _Place('Portugal', 'Lisbon', 'Euro (EUR)', 'Portuguese', 39.4, -8.2);
 const _china = _Place('China', 'Beijing', 'Chinese Yuan (CNY)', 'Chinese', 35.9, 104.2);
@@ -72,6 +74,9 @@ const Map<String, _Place> _byWord = {
   'ragazzo': _italy,
   'abudhabi': _uae,
   'america': _usa,
+  'armenia': _armenia,
+  'bahrain': _bahrain,
+  'azerbaijan': _azerbaijan,
   'washington': _usa,
   'aarogya': _indiaSanskrit,
   'prana': _indiaSanskrit,
@@ -110,6 +115,7 @@ const Map<String, _Place> _byWord = {
   'more': _southAfrica,
   'turkmenistan': _turkmenistan,
   'ashgabat': _turkmenistan,
+  'baku': _azerbaijan,
   'turkmenistanmanat': _turkmenistan,
   'adios': _spain,
   'amigos': _spain,
@@ -135,6 +141,7 @@ const Map<String, _Place> _byWord = {
 const Map<String, _Place> _byLanguage = {
   'japanese': _japan,
   'azerbaijani': _azerbaijan,
+  'armenian': _armenia,
   'sanskrit': _indiaSanskrit,
   'hindi': _indiaHindi,
   'italian': _italy,
