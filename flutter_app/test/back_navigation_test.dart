@@ -51,6 +51,11 @@ void main() {
     final nav = GlobalKey<NavigatorState>();
     await t.pumpWidget(MaterialApp(navigatorKey: nav, home: const NavShell()));
     await _settle(t, 15);
+    final termsNext = find.byKey(const ValueKey('store-terms-next'));
+    if (termsNext.evaluate().isNotEmpty) {
+      await t.tap(termsNext.first);
+      await _settle(t, 8);
+    }
     final agree = find.text('I Agree · Continue');
     if (agree.evaluate().isNotEmpty) {
       await t.tap(agree.first, warnIfMissed: false);
@@ -152,6 +157,11 @@ void main() {
           home: NavScope(go: (_) {}, child: const Scaffold(body: Text('UNDER')))));
       nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => e.value()));
       await _settle(t, 15);
+      final termsNext = find.byKey(const ValueKey('store-terms-next'));
+      if (termsNext.evaluate().isNotEmpty) {
+        await t.tap(termsNext.first);
+        await _settle(t, 8);
+      }
       final agree = find.text('I Agree · Continue');
       if (agree.evaluate().isNotEmpty) {
         await t.tap(agree.first, warnIfMissed: false);

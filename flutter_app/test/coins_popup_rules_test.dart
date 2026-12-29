@@ -130,6 +130,11 @@ void main() {
       home: const NavShell(),
     ));
     await _settle(t, 14);
+    final termsNext = find.byKey(const ValueKey('store-terms-next'));
+    if (termsNext.evaluate().isNotEmpty) {
+      await t.tap(termsNext.first);
+      await _settle(t, 8);
+    }
     final agree = find.text('I Agree · Continue');
     if (agree.evaluate().isNotEmpty) {
       await t.tap(agree.first, warnIfMissed: false);

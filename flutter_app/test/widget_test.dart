@@ -109,14 +109,13 @@ void main() {
         // (store_terms_sheet.dart). It is a deliberate modal over the whole
         // shell, nav included; a real user agrees (or taps Not Now) first.
         await tester.pump(const Duration(milliseconds: 400));
-        final sheet = find.ancestor(
-            of: find.text('RESEARCH PROPOSAL'),
-            matching: find.byType(Scrollable));
-        expect(sheet, findsOneWidget, reason: 'Store terms sheet');
-        final agree = find.text('I Agree · Continue');
-        await tester.dragUntilVisible(
-            agree, sheet.first, const Offset(0, -200));
+        expect(find.text('A research proposal'), findsOneWidget,
+            reason: 'Store terms sheet');
+        await tester.tap(find.byKey(const ValueKey('store-terms-next')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
         await tester.pump(const Duration(milliseconds: 50));
+        final agree = find.text('I Agree · Continue');
         await tester.tap(agree);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));

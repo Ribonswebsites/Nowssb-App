@@ -227,6 +227,9 @@ void main() {
     await _pumpPage(t, const WordAtelierScreen(), width: 390, height: 844);
     await t.pump(const Duration(milliseconds: 350));
 
+    expect(find.text('1 of 2'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('store-terms-next')));
+    await t.pumpAndSettle();
     expect(find.text('I Agree · Continue'), findsOneWidget);
     // No Image widgets inside the terms sheet
     expect(

@@ -144,6 +144,11 @@ Future<GlobalKey<NavigatorState>> _app(WidgetTester t, Size s, {bool adminFab = 
           ])),
       home: const NavShell()));
   await _settle(t, 15);
+  final termsNext = find.byKey(const ValueKey('store-terms-next'));
+  if (termsNext.evaluate().isNotEmpty) {
+    await t.tap(termsNext.first);
+    await _settle(t, 8);
+  }
   final agree = find.text('I Agree · Continue');
   if (agree.evaluate().isNotEmpty) {
     await t.tap(agree.first, warnIfMissed: false);
