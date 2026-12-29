@@ -1936,6 +1936,7 @@ class _FlowCenterpiece extends StatelessWidget {
               : 'assets/request/centerpiece_loop.webp',
           height: MediaQuery.sizeOf(context).height * 0.52,
           fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
           gaplessPlayback: true,
         ),
       ),
