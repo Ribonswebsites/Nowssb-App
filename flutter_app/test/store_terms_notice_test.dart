@@ -124,6 +124,34 @@ void main() {
       expect(find.text('SUBSCRIBE'), findsOneWidget);
       expect(find.text('I Agree · Continue'), findsNothing);
       expect(find.byType(BackdropFilter), findsWidgets);
+      if (grove) {
+        expect(find.byKey(const ValueKey('store-terms-orb')), findsNothing);
+        expect(find.byKey(const ValueKey('store-terms-grove-plants')),
+            findsOneWidget);
+      } else {
+        expect(find.byKey(const ValueKey('store-terms-orb')), findsOneWidget);
+        expect(find.byKey(const ValueKey('store-terms-grove-plants')),
+            findsNothing);
+        final orbImages = t.widgetList<Image>(find.descendant(
+          of: find.byKey(const ValueKey('store-terms-orb')),
+          matching: find.byType(Image),
+        ));
+        expect(
+          orbImages.any((image) =>
+              image.image is AssetImage &&
+              (image.image as AssetImage).assetName ==
+                  'assets/subscribe_notice/notice_orb_still.jpg'),
+          isTrue,
+        );
+        expect(
+          orbImages.any((image) =>
+              image.image is AssetImage &&
+              (image.image as AssetImage)
+                  .assetName
+                  .contains('sotto_listening')),
+          isFalse,
+        );
+      }
 
       await _next(t);
       expect(find.text('2 of 2'), findsOneWidget);

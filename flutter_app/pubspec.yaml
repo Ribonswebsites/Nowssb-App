@@ -205,6 +205,7 @@ flutter:
     - assets/flip_brand/
     # Word Store liquid glass box backgrounds (text-free, moody 3:4).
     - assets/store_bg/
+    - assets/subscribe_notice/
     # Atmospheric imagery for My Notes section & pages.
     - assets/notes/
     - assets/request/

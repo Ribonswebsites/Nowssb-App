@@ -232,9 +232,11 @@ class _StoreTermsSheetState extends State<_StoreTermsSheet> {
                             '${_index + 1} of 2',
                             style: TextStyle(
                               fontFamily: 'Inter',
-                              fontWeight: FontWeight.w400,
                               fontSize: 15 * scale,
-                              color: accent,
+                              color: grove
+                                  ? const Color(0xFF10281C)
+                                  : const Color(0xFF2B2115),
+                              fontWeight: FontWeight.w500,
                               letterSpacing: 0.2,
                             ),
                           ),
@@ -360,15 +362,17 @@ class _StoreTermsSheetState extends State<_StoreTermsSheet> {
                 alignment: Alignment.center,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: const EditableLabel(
+                child: EditableLabel(
                   'store_terms_sheet.Pill',
                   'Not Now',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Inter',
-                    color: Colors.white,
+                    color: grove
+                        ? const Color(0xFF10281C)
+                        : const Color(0xFF2B2115),
                     fontSize: 16,
-                    fontWeight: FontWeight.w400,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -525,19 +529,21 @@ class _Slide extends StatelessWidget {
       color: const Color(0xFFF7F7F7),
       shadows: const [Shadow(color: Color(0x55000000), blurRadius: 14)],
     );
+    final ink = grove ? const Color(0xFF10281C) : const Color(0xFF2B2115);
     final body = TextStyle(
       fontFamily: 'Inter',
       fontWeight: FontWeight.w400,
-      fontSize: compact ? 13.5 : 15 * scale,
-      height: 1.4,
-      color: Colors.white,
+      fontSize: compact ? 14.5 : 16 * scale,
+      height: 1.38,
+      letterSpacing: -0.1,
+      color: ink,
     );
     final label = TextStyle(
       fontFamily: 'Inter',
       fontWeight: FontWeight.w500,
-      fontSize: 13 * scale,
-      letterSpacing: 0.3,
-      color: accent,
+      fontSize: 14 * scale,
+      letterSpacing: 0.1,
+      color: ink,
     );
     const slot = 'store_terms_sheet.StoreTermsSheet';
 
@@ -613,7 +619,9 @@ class _Slide extends StatelessWidget {
                         'Natural-Origin Word Science (NOWS) explores where human language came from.',
                         style: body.copyWith(
                           fontWeight: FontWeight.w500,
-                          fontSize: compact ? 15 : 16.5 * scale,
+                          fontSize: compact ? 16 : 18 * scale,
+                          height: 1.28,
+                          letterSpacing: -0.3,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -658,7 +666,7 @@ class _Slide extends StatelessWidget {
               children: [
                 SizedBox(
                   height: c.maxHeight < 300 ? 90 : 130,
-                  child: _CopperOrb(grove: grove, maxSize: 110),
+                  child: _NoticeHero(grove: grove, index: index, maxSize: 110),
                 ),
                 Padding(
                   padding: EdgeInsets.only(left: 6 * scale),
@@ -676,8 +684,9 @@ class _Slide extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: compact ? 6 : 12),
-                child: _CopperOrb(
+                child: _NoticeHero(
                   grove: grove,
+                  index: index,
                   maxSize: math.max(orbSize, compact ? 120.0 : 180.0),
                 ),
               ),
@@ -695,50 +704,40 @@ class _Slide extends StatelessWidget {
   }
 }
 
-class _CopperOrb extends StatelessWidget {
-  const _CopperOrb({required this.grove, required this.maxSize});
+class _NoticeHero extends StatelessWidget {
+  const _NoticeHero({
+    required this.grove,
+    required this.index,
+    required this.maxSize,
+  });
   final bool grove;
+  final int index;
   final double maxSize;
 
   @override
   Widget build(BuildContext context) {
+    if (grove) return _GroveBotanical(index: index, maxSize: maxSize);
     return LayoutBuilder(
       builder: (context, c) {
-        final d = math.min(
-          maxSize,
-          math.min(c.maxWidth, c.maxHeight),
-        );
+        final d = math.min(maxSize, math.min(c.maxWidth, c.maxHeight));
         return Center(
           child: ExcludeSemantics(
             child: Container(
               key: const ValueKey('store-terms-orb'),
               width: d,
               height: d,
-              padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0x88FFFFFF),
-                    Color(0x18FFFFFF),
-                    Color(0x55FFFFFF),
-                  ],
-                ),
-                border: Border.all(color: const Color(0xB3FFFFFF), width: 1),
                 boxShadow: [
                   BoxShadow(
-                    color: grove
-                        ? const Color(0x66D9B77A)
-                        : const Color(0x77F0A45E),
-                    blurRadius: 48,
-                    spreadRadius: 4,
+                    color: const Color(0xFFF0A45E).withValues(alpha: 0.55),
+                    blurRadius: 46,
+                    spreadRadius: 2,
                   ),
                   const BoxShadow(
-                    color: Color(0x66000000),
-                    blurRadius: 24,
-                    offset: Offset(0, 16),
+                    color: Color(0x55000000),
+                    blurRadius: 22,
+                    offset: Offset(0, 14),
                   ),
                 ],
               ),
@@ -747,15 +746,77 @@ class _CopperOrb extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     Image.asset(
-                      'assets/player/sotto_listening_orb_still.jpg',
+                      'assets/subscribe_notice/notice_orb_still.jpg',
                       fit: BoxFit.cover,
                     ),
                     const OrbLoopVideo(
-                      asset: 'assets/player/sotto_listening_orb_loop.mp4',
+                      asset: 'assets/subscribe_notice/notice_orb_loop.mp4',
                     ),
                   ],
                 ),
               ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Grove hero: the theme's own plants, never an orb.
+class _GroveBotanical extends StatelessWidget {
+  const _GroveBotanical({required this.index, required this.maxSize});
+  final int index;
+  final double maxSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final d = math.min(maxSize, math.min(c.maxWidth, c.maxHeight));
+        final plants = index == 0
+            ? const [
+                (kGroveTreeBackdrop, 0.00, 0.02, 0.92, 0.0),
+                (kGroveMonstera, -0.28, 0.18, 0.62, -0.18),
+                (kGroveJade, 0.22, 0.28, 0.58, 0.12),
+                (kGroveEucalyptus, -0.02, -0.16, 0.48, 0.05),
+                (kGroveAloe, 0.30, -0.02, 0.42, 0.22),
+              ]
+            : const [
+                (kGroveTreeBackdrop, 0.02, 0.00, 0.90, 0.0),
+                (kGroveCalathea, -0.26, 0.16, 0.60, -0.1),
+                (kGroveMaidenhair, 0.18, 0.22, 0.62, 0.08),
+                (kGroveOlive, -0.04, -0.14, 0.46, -0.04),
+                (kGroveSilver, 0.32, 0.02, 0.40, 0.16),
+              ];
+        return Center(
+          child: SizedBox(
+            key: const ValueKey('store-terms-grove-plants'),
+            width: d * 1.15,
+            height: d,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                for (final plant in plants)
+                  Transform.translate(
+                    offset: Offset(plant.$2 * d, plant.$3 * d),
+                    child: Transform.rotate(
+                      angle: plant.$5,
+                      child: plant.$1 == kGroveTreeBackdrop
+                          ? Opacity(
+                              opacity: 0.92,
+                              child: Image.asset(
+                                plant.$1,
+                                width: d * plant.$4,
+                                fit: BoxFit.contain,
+                                excludeFromSemantics: true,
+                              ),
+                            )
+                          : GrovePlant(asset: plant.$1, size: d * plant.$4),
+                    ),
+                  ),
+              ],
             ),
           ),
         );
@@ -784,10 +845,15 @@ class _CardLabel extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: grove ? const Color(0x554E8A5D) : const Color(0x33FFFFFF),
-            border: Border.all(color: const Color(0x99FFFFFF), width: 1),
+            color: Colors.white.withValues(alpha: 0.42),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.72), width: 1),
           ),
-          child: NowssbIcon(icon, size: 17, color: Colors.white),
+          child: NowssbIcon(
+            icon,
+            size: 17,
+            color: grove ? const Color(0xFF173024) : const Color(0xFF2B2115),
+          ),
         ),
         const SizedBox(width: 10),
         Expanded(child: child),
@@ -812,48 +878,110 @@ class _Glass extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: br,
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x38000000),
+            color: Colors.black.withValues(alpha: 0.12),
             blurRadius: 22,
-            offset: Offset(0, 10),
+            offset: const Offset(0, 10),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: br,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: CustomPaint(
+            painter: _AuroraGlassPainter(grove: grove),
             foregroundPainter: _GlassRim(radius),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: br,
-                color:
-                    grove ? const Color(0x59164930) : const Color(0x33102028),
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: br,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    stops: [0, 0.42, 1],
-                    colors: [
-                      Color(0x4DFFFFFF),
-                      Color(0x1AFFFFFF),
-                      Color(0x30FFFFFF),
-                    ],
-                  ),
-                ),
-                child: child,
-              ),
-            ),
+            child: child,
           ),
         ),
       ),
     );
   }
+}
+
+/// Request-hub aurora glass, recoloured for this notice:
+/// warm amber in Classic, sage green in Grove.
+class _AuroraGlassPainter extends CustomPainter {
+  const _AuroraGlassPainter({required this.grove});
+  final bool grove;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    if (grove) {
+      canvas.drawRect(rect, Paint()..color = const Color(0xFFD7E8C8));
+      _blob(canvas, size, const Offset(0.18, -0.04), 0.62,
+          const Color(0xFFF4F7E4), 0.92);
+      _blob(canvas, size, const Offset(0.92, 0.04), 0.50,
+          const Color(0xFFC5DDB0), 0.80);
+      _blob(canvas, size, const Offset(0.48, 0.42), 0.46,
+          const Color(0xFF7EAE78), 0.55);
+      _blob(canvas, size, const Offset(0.08, 0.62), 0.40,
+          const Color(0xFFE7F0D4), 0.70);
+      _blob(canvas, size, const Offset(0.78, 0.78), 0.46,
+          const Color(0xFF5F8D6A), 0.42);
+      _blob(canvas, size, const Offset(0.42, 0.86), 0.38,
+          const Color(0xFFF7FBEF), 0.62);
+      _blob(canvas, size, const Offset(1.02, 1.02), 0.42,
+          const Color(0xFF3E684C), 0.28);
+    } else {
+      canvas.drawRect(rect, Paint()..color = const Color(0xFFE8C98A));
+      _blob(canvas, size, const Offset(0.18, -0.04), 0.58,
+          const Color(0xFFF6E2B0), 0.95);
+      _blob(canvas, size, const Offset(0.94, 0.02), 0.50,
+          const Color(0xFFF0C888), 0.86);
+      _blob(canvas, size, const Offset(0.46, 0.40), 0.42,
+          const Color(0xFFD9A24A), 0.55);
+      _blob(canvas, size, const Offset(0.06, 0.58), 0.40,
+          const Color(0xFFE8B86A), 0.62);
+      _blob(canvas, size, const Offset(0.52, 0.74), 0.44,
+          const Color(0xFFE08A48), 0.48);
+      _blob(canvas, size, const Offset(0.40, 0.88), 0.36,
+          const Color(0xFFFFF1D2), 0.70);
+      _blob(canvas, size, const Offset(0.90, 0.98), 0.42,
+          const Color(0xFFE07A4E), 0.46);
+    }
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.28),
+            Colors.white.withValues(alpha: 0.04),
+            Colors.white.withValues(alpha: 0.16),
+          ],
+        ).createShader(rect),
+    );
+  }
+
+  void _blob(
+    Canvas canvas,
+    Size size,
+    Offset relCenter,
+    double relRadius,
+    Color color,
+    double opacity,
+  ) {
+    final center =
+        Offset(size.width * relCenter.dx, size.height * relCenter.dy);
+    final radius = math.max(size.width, size.height) * relRadius;
+    final paint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          color.withValues(alpha: opacity),
+          color.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _AuroraGlassPainter oldDelegate) =>
+      oldDelegate.grove != grove;
 }
 
 class _GlassRim extends CustomPainter {
@@ -971,7 +1099,10 @@ class _RoundButton extends StatelessWidget {
           width: size,
           height: size,
           child: Center(
-            child: NowssbIcon(icon, size: 22, color: Colors.white),
+            child: NowssbIcon(icon,
+                size: 22,
+                color:
+                    grove ? const Color(0xFF10281C) : const Color(0xFF2B2115)),
           ),
         ),
       ),
@@ -1109,7 +1240,7 @@ class _NextControlState extends State<_NextControl> {
                     Positioned(
                       left: knob + 8,
                       right: 18,
-                      child: const Row(
+                      child: Row(
                         children: [
                           Expanded(
                             child: Text(
@@ -1117,16 +1248,21 @@ class _NextControlState extends State<_NextControl> {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: 'Inter',
-                                fontWeight: FontWeight.w400,
-                                fontSize: 20,
-                                color: Colors.white,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 18,
+                                letterSpacing: -0.2,
+                                color: widget.grove
+                                    ? const Color(0xFF10281C)
+                                    : const Color(0xFF2B2115),
                               ),
                             ),
                           ),
                           NowssbIcon(
                             'double_chevron_right',
                             size: 22,
-                            color: Colors.white,
+                            color: widget.grove
+                                ? const Color(0xFF10281C)
+                                : const Color(0xFF2B2115),
                           ),
                         ],
                       ),
