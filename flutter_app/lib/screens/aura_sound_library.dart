@@ -3,8 +3,8 @@
 /// Layout from Instagram Df-CjzkDJOr slides 10 and 8: deep navy with a
 /// steel-blue bloom, dotted wordmark, liquid-glass header controls, a thin
 /// rolling numeral, stacked hero cards, then collection cards and a floating
-/// glass nav. Image slots are constants so the portraits can be swapped
-/// without touching layout. The main Library tab still uses [SoundLibraryScreen].
+/// glass nav. Hero and strip art is each word's own picture. The main Library
+/// tab still uses [SoundLibraryScreen].
 library;
 
 import 'dart:math' as math;
@@ -17,6 +17,11 @@ import '../data/content.dart';
 import '../data/models.dart';
 import '../data/playback_session.dart';
 import '../data/practice_progress.dart';
+import '../data/word_art.dart';
+import '../data/word_photos.dart';
+import '../data/word_posters.dart';
+import '../widgets/liquid_glass_store_word_box.dart' show kStoreBoxBackgrounds;
+import '../widgets/word_poster_art.dart';
 import 'notifications_sheet.dart';
 import 'practice.dart';
 import 'practice_player.dart';
@@ -24,28 +29,32 @@ import 'sound_library.dart';
 import 'store/request_words.dart';
 import 'word_detail.dart';
 
-/// Swappable hero portraits. Close, hazy, motion-blurred chest-up stills.
-const kPlayerLibHeroArts = <String>[
-  'assets/images/player_lib_hero_coral.jpg',
-  'assets/images/player_lib_hero_pink.jpg',
-  'assets/images/player_lib_hero_magenta.jpg',
-];
-
-/// Swappable collage stills for the lower collection cards.
-const kPlayerLibCollageArts = <String>[
-  'assets/images/player_lib_collage_a.jpg',
-  'assets/images/player_lib_collage_b.jpg',
-  'assets/images/player_lib_collage_c.jpg',
-  'assets/images/player_lib_collage_d.jpg',
-  'assets/images/player_lib_collage_e.jpg',
-  'assets/images/player_lib_collage_f.jpg',
-];
-
-const kPlayerLibBg = 'assets/images/player_lib_bg_navy.jpg';
-
 const _kSans = 'Outfit';
 const _kMint = Color(0xFF7ED9C4);
-const _kNavy = Color(0xFF07101C);
+const _kNavy = Color(0xFF050910);
+
+bool _usableWordImage(String? path) {
+  final src = path?.trim() ?? '';
+  if (src.isEmpty) return false;
+  if (src.endsWith('nowssb-store-mark.png')) return false;
+  return true;
+}
+
+/// The picture the rest of the app already shows for [word].
+/// A shared store-mark placeholder is not treated as that word's art.
+String? playerLibWordImage(Word word) {
+  final uploaded = WordArt.instance.imageOf(word.word);
+  if (_usableWordImage(uploaded)) return uploaded!.trim();
+  if (_usableWordImage(word.img)) return word.img.trim();
+  final poster = wordPosterFor(word.word);
+  if (_usableWordImage(poster) && !isLivePoster(poster!)) return poster.trim();
+  final photo = wordPhotoFor(word.word);
+  if (_usableWordImage(photo)) return photo!.trim();
+  return null;
+}
+
+/// Photograph the Store card already uses for [word] when no unique file is bundled.
+String playerLibWordFallback(Word word) => kStoreBoxBackgrounds[storeMoodIndexFor(word.word)];
 
 class AuraSoundLibraryScreen extends StatefulWidget {
   const AuraSoundLibraryScreen({super.key});
@@ -69,6 +78,7 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
     ContentStore.instance.addListener(_onData);
     PracticeProgress.instance.addListener(_onData);
     PlaybackSession.instance.addListener(_onData);
+    WordArt.instance.addListener(_onData);
   }
 
   @override
@@ -76,6 +86,7 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
     ContentStore.instance.removeListener(_onData);
     PracticeProgress.instance.removeListener(_onData);
     PlaybackSession.instance.removeListener(_onData);
+    WordArt.instance.removeListener(_onData);
     _wheel.dispose();
     _scroll.dispose();
     super.dispose();
@@ -132,6 +143,16 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
       default:
         return all.where((w) => w.categories.contains(_chip)).toList();
     }
+  }
+
+  List<Word> _stripWords(List<Word> all, String filter) {
+    final pool = switch (filter) {
+      'All' => all,
+      'My Words' => _chosen(all),
+      _ => all.where((w) => w.categories.contains(filter)).toList(),
+    };
+    if (pool.isEmpty) return all.take(3).toList();
+    return pool.take(3).toList();
   }
 
   List<_Collection> _collections(List<Word> all) {
@@ -345,11 +366,15 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
           children: [
             const ColoredBox(color: _kNavy),
             const Positioned.fill(
-              child: Image(
-                image: AssetImage(kPlayerLibBg),
-                fit: BoxFit.cover,
-                alignment: Alignment.topRight,
-                filterQuality: FilterQuality.medium,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF0C1A2C), Color(0xFF07111C), Color(0xFF050910)],
+                    stops: [0, 0.42, 1],
+                  ),
+                ),
               ),
             ),
             const Positioned.fill(
@@ -358,7 +383,7 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                   gradient: RadialGradient(
                     center: Alignment(0.86, -0.92),
                     radius: 1.05,
-                    colors: [Color(0x669BB6D4), Color(0x223A5C82), Color(0x0007090F)],
+                    colors: [Color(0x889BB6D4), Color(0x333A5C82), Color(0x00050910)],
                     stops: [0, 0.46, 1],
                   ),
                 ),
@@ -398,11 +423,11 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                                     const Spacer(),
                                     _LiquidGlass(
                                       key: const Key('player-lib-clock'),
-                                      radius: 22,
+                                      radius: 26,
                                       onTap: _onClock,
-                                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
                                       child: SizedBox(
-                                        height: 50,
+                                        height: 62,
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -424,15 +449,15 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                                     const SizedBox(width: 8),
                                     _LiquidGlass(
                                       key: const Key('player-lib-bell'),
-                                      radius: 18,
+                                      radius: 22,
                                       onTap: () {
                                         AppHaptics.light();
                                         showNotificationsSheet(context);
                                       },
                                       child: SizedBox(
-                                        width: 50,
-                                        height: 50,
-                                        child: Icon(Icons.notifications_none_rounded, size: 20, color: Colors.white.withValues(alpha: 0.94)),
+                                        width: 62,
+                                        height: 62,
+                                        child: Icon(Icons.notifications_none_rounded, size: 24, color: Colors.white.withValues(alpha: 0.94)),
                                       ),
                                     ),
                                   ],
@@ -459,30 +484,30 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(18, 0, 10, 0),
                                 child: SizedBox(
-                                  height: 268,
+                                  height: 292,
                                   child: Row(
                                     children: [
                                       _LiquidGlass(
                                         key: const Key('player-lib-mic'),
-                                        radius: 36,
+                                        radius: 32,
                                         faint: true,
                                         onTap: selected == null ? null : () => _play(words),
                                         child: SizedBox(
-                                          width: 72,
-                                          height: 72,
-                                          child: Icon(Icons.mic_none_rounded, size: 22, color: Colors.white.withValues(alpha: 0.9)),
+                                          width: 82,
+                                          height: 82,
+                                          child: Icon(Icons.mic_none_rounded, size: 28, color: Colors.white.withValues(alpha: 0.94)),
                                         ),
                                       ),
                                       const SizedBox(width: 12),
                                       _LiquidGlass(
                                         key: const Key('player-lib-filter'),
-                                        radius: 36,
+                                        radius: 32,
                                         faint: true,
                                         onTap: () => _pickFilter(chips),
                                         child: SizedBox(
-                                          width: 72,
-                                          height: 72,
-                                          child: Icon(Icons.sell_outlined, size: 20, color: Colors.white.withValues(alpha: 0.9)),
+                                          width: 82,
+                                          height: 82,
+                                          child: Icon(Icons.sell_outlined, size: 26, color: Colors.white.withValues(alpha: 0.94)),
                                         ),
                                       ),
                                       Expanded(
@@ -490,7 +515,6 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                                           controller: _wheel,
                                           words: words,
                                           index: _index,
-                                          chip: _chip,
                                           onSelected: (i) => setState(() => _index = i),
                                         ),
                                       ),
@@ -498,7 +522,7 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                                   ),
                                 ),
                               ),
-                              SizedBox(height: height * 0.18),
+                              SizedBox(height: height * 0.22),
                               _CardStack(
                                 words: words,
                                 index: _index,
@@ -522,9 +546,9 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                               ),
                               const SizedBox(height: 16),
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+                                padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
                                 child: SizedBox(
-                                  height: 236,
+                                  height: 312,
                                   child: Stack(
                                     clipBehavior: Clip.none,
                                     children: [
@@ -540,11 +564,7 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                                               Expanded(
                                                 child: _CollectionCard(
                                                   collection: collections[i],
-                                                  arts: [
-                                                    kPlayerLibCollageArts[(i * 3) % kPlayerLibCollageArts.length],
-                                                    kPlayerLibCollageArts[(i * 3 + 1) % kPlayerLibCollageArts.length],
-                                                    kPlayerLibCollageArts[(i * 3 + 2) % kPlayerLibCollageArts.length],
-                                                  ],
+                                                  words: _stripWords(all, collections[i].filter),
                                                   onTap: () {
                                                     _applyFilter(collections[i].filter);
                                                     _scrollTop();
@@ -556,9 +576,9 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                                         ),
                                       ),
                                       Positioned(
-                                        left: 0,
-                                        right: 0,
-                                        bottom: 52,
+                                        left: 2,
+                                        right: 2,
+                                        bottom: 78,
                                         child: _LibraryNav(
                                           onHome: () {
                                             _applyFilter('All');
@@ -647,40 +667,23 @@ class _WordWheel extends StatelessWidget {
     required this.controller,
     required this.words,
     required this.index,
-    required this.chip,
     required this.onSelected,
   });
 
   final FixedExtentScrollController controller;
   final List<Word> words;
   final int index;
-  final String chip;
   final ValueChanged<int> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    final label = chip == 'All'
-        ? (words[index].categories.isEmpty ? 'All' : words[index].categories.first)
-        : chip;
-    final short = label.split(RegExp(r'\s+')).first;
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Text(
-          short,
-          style: TextStyle(
-            fontFamily: _kSans,
-            color: Colors.white.withValues(alpha: 0.48),
-            fontSize: 13,
-            fontWeight: FontWeight.w300,
-          ),
-        ),
-        const SizedBox(width: 4),
-        SizedBox(
-          width: 132,
+        Expanded(
           child: ListWheelScrollView.useDelegate(
             controller: controller,
-            itemExtent: 78,
+            itemExtent: 92,
             diameterRatio: 1.7,
             perspective: 0.0012,
             clipBehavior: Clip.hardEdge,
@@ -694,12 +697,15 @@ class _WordWheel extends StatelessWidget {
                 final style = TextStyle(
                   fontFamily: _kSans,
                   fontWeight: FontWeight.w200,
-                  fontSize: selected ? 98 : 70,
+                  fontSize: selected ? 92 : 68,
                   height: 1,
                   letterSpacing: -2.2,
                   color: Colors.white.withValues(alpha: selected ? 0.96 : 0.82),
                 );
-                final text = Text(digits, style: style);
+                final text = FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(digits, style: style),
+                );
                 if (!selected) {
                   return Center(
                     child: ImageFiltered(
@@ -710,7 +716,7 @@ class _WordWheel extends StatelessWidget {
                 }
                 return Center(
                   child: SizedBox(
-                    height: 108,
+                    height: 124,
                     child: Stack(
                       alignment: Alignment.topCenter,
                       clipBehavior: Clip.none,
@@ -726,7 +732,7 @@ class _WordWheel extends StatelessWidget {
                           child: text,
                         ),
                         Positioned(
-                          top: 70,
+                          top: 78,
                           child: ImageFiltered(
                             imageFilter: ui.ImageFilter.blur(sigmaX: 3.2, sigmaY: 5.5),
                             child: Opacity(
@@ -779,7 +785,6 @@ class _CardStack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final word = words[index];
-    final art = kPlayerLibHeroArts[index % kPlayerLibHeroArts.length];
     final title = _titleCase(word.word);
     final category = word.categories.isNotEmpty ? word.categories.first : (word.origin.isNotEmpty ? word.origin : 'Library');
     final session = PlaybackSession.instance;
@@ -795,40 +800,26 @@ class _CardStack extends StatelessWidget {
         if (v > 80 && index > 0) onSelect(index - 1);
       },
       child: SizedBox(
-        height: 392,
+        height: 372,
         child: Stack(
           alignment: Alignment.topCenter,
           children: [
-            const Positioned(left: 46, right: 46, top: 0, child: _BackCard(opacity: 0.28, height: 54)),
-            const Positioned(left: 28, right: 28, top: 12, child: _BackCard(opacity: 0.42, height: 62)),
+            const Positioned(left: 42, right: 42, top: 0, child: _BackCard(height: 72)),
+            const Positioned(left: 26, right: 26, top: 16, child: _BackCard(height: 84)),
             Positioned(
-              left: 12,
-              right: 12,
-              top: 26,
+              left: 10,
+              right: 10,
+              top: 30,
               bottom: 0,
               child: GestureDetector(
                 onTap: onOpen,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(36),
+                  borderRadius: BorderRadius.circular(40),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        art,
-                        fit: BoxFit.cover,
-                        alignment: const Alignment(0.18, -0.08),
-                        filterQuality: FilterQuality.medium,
-                      ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x66081420), Color(0x14081420), Color(0x00081420), Color(0x99081420)],
-                            stops: [0, 0.28, 0.52, 1],
-                          ),
-                        ),
-                      ),
+                      _WordPicture(word: word),
+                      const _HeroHaze(),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(22, 20, 16, 16),
                         child: Column(
@@ -897,25 +888,14 @@ class _CardStack extends StatelessWidget {
                             const Spacer(),
                             SizedBox(
                               width: double.infinity,
-                              height: 96,
+                              height: 148,
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
                                   const Positioned.fill(child: CustomPaint(painter: _WaveformPainter())),
-                                  _LiquidGlass(
-                                    key: const Key('player-lib-play'),
-                                    radius: 99,
-                                    tint: const Color(0x66FF8AA8),
+                                  _PlayLens(
+                                    playing: playing,
                                     onTap: onPlay,
-                                    child: SizedBox(
-                                      width: 64,
-                                      height: 64,
-                                      child: Icon(
-                                        playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                        color: Colors.white,
-                                        size: 32,
-                                      ),
-                                    ),
                                   ),
                                 ],
                               ),
@@ -946,19 +926,14 @@ class _CardStack extends StatelessWidget {
 }
 
 class _BackCard extends StatelessWidget {
-  const _BackCard({required this.opacity, required this.height});
-  final double opacity;
+  const _BackCard({required this.height});
   final double height;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A3354).withValues(alpha: opacity),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
+    return _LiquidGlass(
+      radius: 34,
+      child: SizedBox(height: height, width: double.infinity),
     );
   }
 }
@@ -998,9 +973,9 @@ class _PageDots extends StatelessWidget {
 }
 
 class _CollectionCard extends StatelessWidget {
-  const _CollectionCard({required this.collection, required this.arts, required this.onTap});
+  const _CollectionCard({required this.collection, required this.words, required this.onTap});
   final _Collection collection;
-  final List<String> arts;
+  final List<Word> words;
   final VoidCallback onTap;
 
   @override
@@ -1008,46 +983,65 @@ class _CollectionCard extends StatelessWidget {
     return GestureDetector(
       key: Key('player-lib-collection-${collection.filter}'),
       onTap: onTap,
-      child: Container(
-        height: 236,
-        padding: const EdgeInsets.fromLTRB(16, 16, 12, 14),
-        decoration: BoxDecoration(
-          color: const Color(0xCC0C1422),
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              collection.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontFamily: _kSans, color: Colors.white, fontSize: 16, fontWeight: FontWeight.w300),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '${collection.count} recording${collection.count == 1 ? '' : 's'}',
-              style: TextStyle(fontFamily: _kSans, color: Colors.white.withValues(alpha: 0.48), fontSize: 12, fontWeight: FontWeight.w300),
-            ),
-            const Spacer(),
-            SizedBox(
-              height: 64,
-              child: Row(
-                children: [
-                  for (var i = 0; i < arts.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.asset(arts[i], height: 64, fit: BoxFit.cover, filterQuality: FilterQuality.low),
-                      ),
-                    ),
-                  ],
-                ],
+      child: _LiquidGlass(
+        radius: 40,
+        dark: true,
+        smoked: true,
+        onTap: onTap,
+        child: SizedBox(
+          height: 312,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (words.isNotEmpty) Positioned.fill(child: _WordPicture(word: words.first)),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0x33F4F8FC), Color(0x1A1A2430), Color(0x59080E16)],
+                  ),
+                ),
               ),
+              Padding(
+            padding: const EdgeInsets.fromLTRB(18, 20, 14, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  collection.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontFamily: _kSans, color: Colors.white, fontSize: 26, fontWeight: FontWeight.w300),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${collection.count} recording${collection.count == 1 ? '' : 's'}',
+                  style: TextStyle(fontFamily: _kSans, color: Colors.white.withValues(alpha: 0.58), fontSize: 14, fontWeight: FontWeight.w300),
+                ),
+                const Spacer(),
+                SizedBox(
+                  height: 140,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < words.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 7),
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: _WordPicture(word: words[i]),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
+            ],
+          ),
         ),
       ),
     );
@@ -1075,10 +1069,10 @@ class _LibraryNav extends StatelessWidget {
       children: [
         Expanded(
           child: _LiquidGlass(
-            radius: 32,
-            dark: true,
+            radius: 42,
+            sheer: true,
             child: SizedBox(
-              height: 64,
+              height: 86,
               child: Row(
                 children: [
                   const SizedBox(width: 8),
@@ -1086,13 +1080,16 @@ class _LibraryNav extends StatelessWidget {
                     key: const Key('player-lib-nav-home'),
                     onTap: onHome,
                     child: Container(
-                      width: 52,
-                      height: 48,
+                      width: 72,
+                      height: 68,
                       decoration: BoxDecoration(
                         color: _kMint,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x667ED9C4), blurRadius: 16, spreadRadius: 1),
+                        ],
                       ),
-                      child: const Icon(Icons.home_rounded, color: Color(0xFF0B1A16), size: 24),
+                      child: const Icon(Icons.home_rounded, color: Color(0xFF0B1A16), size: 30),
                     ),
                   ),
                   _NavIcon(key: const Key('player-lib-nav-list'), icon: Icons.format_list_bulleted_rounded, onTap: onList),
@@ -1108,12 +1105,12 @@ class _LibraryNav extends StatelessWidget {
         _LiquidGlass(
           key: const Key('player-lib-nav-add'),
           radius: 99,
-          dark: true,
+          sheer: true,
           onTap: onAdd,
           child: const SizedBox(
-            width: 64,
-            height: 64,
-            child: Icon(Icons.add_rounded, color: Colors.white, size: 28),
+            width: 86,
+            height: 86,
+            child: Icon(Icons.add_rounded, color: Colors.white, size: 34),
           ),
         ),
       ],
@@ -1147,6 +1144,9 @@ class _LiquidGlass extends StatelessWidget {
     this.padding,
     this.faint = false,
     this.dark = false,
+    this.smoked = false,
+    this.sheer = false,
+    this.blur = true,
     this.tint,
   });
 
@@ -1156,38 +1156,54 @@ class _LiquidGlass extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final bool faint;
   final bool dark;
+  final bool smoked;
+  final bool sheer;
+  final bool blur;
   final Color? tint;
 
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
-    final pane = ClipRRect(
-      borderRadius: r,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: dark ? 22 : 26, sigmaY: dark ? 22 : 26),
+    final sigma = sheer ? 18.0 : (smoked ? 28.0 : (dark ? 36.0 : 34.0));
+    final glass = CustomPaint(
+      foregroundPainter: _SpecularRimPainter(radius: radius, faint: faint, dark: dark || smoked || sheer),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: r,
+          color: tint,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: sheer
+                    ? const [Color(0x33FFFFFF), Color(0x14F4F7FB), Color(0x24101820)]
+                : smoked
+                    ? const [Color(0x28F7FBFF), Color(0x1818202C), Color(0x40080E16)]
+                    : dark
+                        ? const [Color(0x59F7FAFD), Color(0x2418202C), Color(0x73101824)]
+                        : [
+                            Colors.white.withValues(alpha: faint ? 0.38 : 0.52),
+                            Colors.white.withValues(alpha: 0.14),
+                            const Color(0x40101824),
+                          ],
+          ),
+        ),
         child: CustomPaint(
-          foregroundPainter: _SpecularRimPainter(radius: radius, faint: faint),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: r,
-              color: tint ?? (dark ? const Color(0x99101824) : Colors.white.withValues(alpha: faint ? 0.05 : 0.08)),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: dark ? 0.16 : (faint ? 0.18 : 0.28)),
-                  Colors.white.withValues(alpha: 0.03),
-                  Colors.white.withValues(alpha: dark ? 0.06 : 0.02),
-                ],
-              ),
-            ),
-            child: Padding(
-              padding: padding ?? EdgeInsets.zero,
-              child: child,
-            ),
+          painter: const _GlassGrainPainter(),
+          child: Padding(
+            padding: padding ?? EdgeInsets.zero,
+            child: child,
           ),
         ),
       ),
+    );
+    final pane = ClipRRect(
+      borderRadius: r,
+      child: blur
+          ? BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.clamp),
+              child: glass,
+            )
+          : glass,
     );
     if (onTap == null) return pane;
     return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: pane);
@@ -1195,33 +1211,44 @@ class _LiquidGlass extends StatelessWidget {
 }
 
 class _SpecularRimPainter extends CustomPainter {
-  const _SpecularRimPainter({required this.radius, required this.faint});
+  const _SpecularRimPainter({required this.radius, required this.faint, required this.dark});
   final double radius;
   final bool faint;
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect.deflate(0.7), Radius.circular(radius));
-    final paint = Paint()
+    final rrect = RRect.fromRectAndRadius(rect.deflate(0.8), Radius.circular(radius));
+    final rim = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+      ..strokeWidth = 2.2
+      ..shader = SweepGradient(
         colors: [
-          Colors.white.withValues(alpha: faint ? 0.42 : 0.72),
+          Colors.white.withValues(alpha: faint ? 0.72 : 1),
           Colors.white.withValues(alpha: 0.16),
-          Colors.white.withValues(alpha: faint ? 0.10 : 0.22),
+          Colors.white.withValues(alpha: dark ? 0.55 : 0.78),
+          Colors.white.withValues(alpha: 0.10),
+          const Color(0x66D7F4FF),
+          Colors.white.withValues(alpha: faint ? 0.72 : 1),
         ],
       ).createShader(rect);
-    canvas.drawRRect(rrect, paint);
+    canvas.drawRRect(rrect, rim);
+
+    final inner = RRect.fromRectAndRadius(rect.deflate(3.2), Radius.circular(math.max(0, radius - 3)));
+    canvas.drawRRect(
+      inner,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = Colors.white.withValues(alpha: dark ? 0.28 : 0.42),
+    );
 
     final highlight = Paint()
       ..shader = RadialGradient(
-        center: const Alignment(-0.75, -0.85),
-        radius: 0.9,
-        colors: [Colors.white.withValues(alpha: faint ? 0.16 : 0.28), Colors.white.withValues(alpha: 0)],
+        center: const Alignment(-0.72, -0.88),
+        radius: 1.05,
+        colors: [Colors.white.withValues(alpha: dark ? 0.46 : 0.62), Colors.white.withValues(alpha: 0)],
       ).createShader(rect);
     canvas.save();
     canvas.clipRRect(rrect);
@@ -1230,7 +1257,155 @@ class _SpecularRimPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SpecularRimPainter oldDelegate) => oldDelegate.radius != radius || oldDelegate.faint != faint;
+  bool shouldRepaint(covariant _SpecularRimPainter oldDelegate) =>
+      oldDelegate.radius != radius || oldDelegate.faint != faint || oldDelegate.dark != dark;
+}
+
+class _GlassGrainPainter extends CustomPainter {
+  const _GlassGrainPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint();
+    var seed = 41;
+    final count = (size.width * size.height / 90).clamp(40, 280).toInt();
+    for (var i = 0; i < count; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      final x = (seed % 1000) / 1000 * size.width;
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      final y = (seed % 1000) / 1000 * size.height;
+      paint.color = Colors.white.withValues(alpha: 0.055 + (seed % 12) / 500);
+      canvas.drawRect(Rect.fromLTWH(x, y, 1, 1), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _WordPicture extends StatelessWidget {
+  const _WordPicture({required this.word});
+  final Word word;
+
+  /// Full-bleed picture for this word: its own upload, published image,
+  /// poster, or photograph, else the Store photograph already tied to it.
+  String get _bleed {
+    final src = playerLibWordImage(word);
+    if (src != null && !isLivePoster(src)) return src;
+    return playerLibWordFallback(word);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final src = _bleed;
+    final fallback = playerLibWordFallback(word);
+    if (src.startsWith('http')) {
+      return Image.network(
+        src,
+        fit: BoxFit.cover,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, __, ___) => Image.asset(fallback, fit: BoxFit.cover),
+      );
+    }
+    return Image.asset(
+      src,
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, __, ___) => Image.asset(fallback, fit: BoxFit.cover),
+    );
+  }
+}
+
+class _HeroHaze extends StatelessWidget {
+  const _HeroHaze();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Stack(
+      fit: StackFit.expand,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(0.1, -0.05),
+              radius: 1.05,
+              colors: [Color(0x00FFFFFF), Color(0x22D7EEF2), Color(0x66C5DDE4)],
+              stops: [0.48, 0.82, 1],
+            ),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x88081420), Color(0x18081420), Color(0x00081420), Color(0x99081420)],
+              stops: [0, 0.28, 0.55, 1],
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment(0, 0.42),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                colors: [Color(0xCCFF4F96), Color(0x88FF8A62), Color(0x00FF8A62)],
+                stops: [0, 0.42, 1],
+              ),
+            ),
+            child: SizedBox(width: 280, height: 160),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PlayLens extends StatelessWidget {
+  const _PlayLens({required this.playing, required this.onTap});
+  final bool playing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      key: const Key('player-lib-play'),
+      onTap: onTap,
+      child: Container(
+        width: 86,
+        height: 86,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            const BoxShadow(color: Color(0xCCFF6AA4), blurRadius: 32, spreadRadius: 3),
+            BoxShadow(color: Colors.white.withValues(alpha: 0.42), blurRadius: 12),
+          ],
+        ),
+        child: ClipOval(
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
+            child: CustomPaint(
+              foregroundPainter: const _SpecularRimPainter(radius: 99, faint: false, dark: false),
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    center: Alignment(-0.35, -0.45),
+                    colors: [Color(0x2EFFFFFF), Color(0x22FFB0CC), Color(0x18E24B86)],
+                  ),
+                ),
+                child: Icon(
+                  playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  color: Colors.white,
+                  size: 38,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _PixelWordmark extends StatelessWidget {
@@ -1328,27 +1503,27 @@ class _WaveformPainter extends CustomPainter {
       final dist = (t - 0.5).abs() * 2;
       final envelope = math.pow(1 - dist, 1.15).toDouble();
       final wobble = 0.55 + 0.45 * math.sin(i * 0.85) * math.cos(i * 0.37);
-      final h = 14 + envelope * 46 * wobble;
+      final h = 28 + envelope * 96 * wobble;
       final played = t < 0.52;
       final color = Color.lerp(
-        const Color(0xFFFF4F9A),
-        const Color(0xFFFF8A62),
+        const Color(0xFFFF2F92),
+        const Color(0xFFFF7A45),
         t,
       )!;
       final paint = Paint()
-        ..color = color.withValues(alpha: played ? 0.98 : 0.42)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, played ? 2.4 : 1.1);
+        ..color = color.withValues(alpha: played ? 1 : 0.72)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, played ? 2.6 : 1.4);
       final rect = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(x, midY), width: 4.2, height: h),
+        Rect.fromCenter(center: Offset(x, midY), width: 6.2, height: h),
         const Radius.circular(99),
       );
       canvas.drawRRect(rect, paint);
     }
     final glow = Paint()
       ..shader = const RadialGradient(
-        colors: [Color(0x66FF7A8A), Color(0x00FF7A8A)],
-      ).createShader(Rect.fromCircle(center: Offset(midX, midY), radius: 54));
-    canvas.drawCircle(Offset(midX, midY), 54, glow);
+        colors: [Color(0x88FF6A96), Color(0x00FF7A8A)],
+      ).createShader(Rect.fromCircle(center: Offset(midX, midY), radius: 96));
+    canvas.drawCircle(Offset(midX, midY), 96, glow);
   }
 
   @override
