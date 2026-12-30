@@ -70,7 +70,8 @@ const _muted = Color(0xFF8B969C);
 const _teal = Color(0xFF2A9A86);
 const _flowBg = 'assets/images/quotes_calendar_flow_bg.jpg';
 const _flowLoop = 'assets/flutter_video/quotes_calendar_flow_loop.mp4';
-const _markAsset = 'assets/images/quotes_cal/mark.png';
+const _markAsset = 'assets/icons/logo-disc.webp';
+const _flowAlign = Alignment.center;
 const _rowIcons = <String>[
   'assets/images/quotes_cal/row_quote.png',
   'assets/images/quotes_cal/row_heart.png',
@@ -528,27 +529,14 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
   Widget _header() {
     return Row(
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+        ClipOval(
           child: Image.asset(
             _markAsset,
-            width: 28,
-            height: 28,
+            key: const ValueKey('quotes-cal-logo'),
+            width: 34,
+            height: 34,
+            fit: BoxFit.cover,
             filterQuality: FilterQuality.high,
-            errorBuilder: (_, __, ___) => Container(
-              width: 28,
-              height: 28,
-              alignment: Alignment.center,
-              color: Colors.white,
-              child: Text(
-                'N',
-                style: _outfit(
-                  size: 15,
-                  weight: FontWeight.w600,
-                  color: const Color(0xFF1A6F86),
-                ),
-              ),
-            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -557,8 +545,16 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
           style: _outfit(
             size: 20,
             weight: FontWeight.w500,
-            color: const Color(0xF5FFFFFF),
+            color: const Color(0xF8FFFFFF),
             spacing: 0.1,
+          ).copyWith(
+            shadows: const [
+              Shadow(
+                color: Color(0x6608141C),
+                blurRadius: 10,
+                offset: Offset(0, 1),
+              ),
+            ],
           ),
         ),
         const Spacer(),
@@ -593,8 +589,8 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
       },
         child: _LiquidGlass(
         radius: radius,
-        blur: 26,
-        tint: const Color(0x04FFFFFF),
+        blur: 14,
+        tint: const Color(0x01FFFFFF),
         child: Column(
           children: [
             Padding(
@@ -641,10 +637,21 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
             ),
             const SizedBox(height: 8),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: DecoratedBox(
                 decoration: const BoxDecoration(
-                  color: Color(0x14FFFFFF),
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      Color(0x00FFFFFF),
+                      Color(0x1AFFFFFF),
+                      Color(0x22FFFFFF),
+                      Color(0x14FFFFFF),
+                      Color(0x00FFFFFF),
+                    ],
+                    stops: [0.0, 0.12, 0.5, 0.88, 1.0],
+                  ),
                 ),
                 child: SizedBox(
                   height: bandH,
@@ -746,9 +753,9 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xDCFFFFFF),
-              Color(0xD0FBFEFF),
-              Color(0xC4FFFFFF),
+              Color(0xF4FFFFFF),
+              Color(0xF0FBFEFF),
+              Color(0xECFFFFFF),
             ],
           ),
           border: Border.all(color: const Color(0x66FFFFFF), width: 0.8),
@@ -933,8 +940,8 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
   Widget _bottomNav() {
     return _LiquidGlass(
       radius: 32,
-      blur: 26,
-      tint: const Color(0x18FFFFFF),
+      blur: 14,
+      tint: const Color(0x12FFFFFF),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
         child: Row(
@@ -1165,6 +1172,53 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
   }
 }
 
+class _FlowStill extends StatelessWidget {
+  const _FlowStill();
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      _flowBg,
+      fit: BoxFit.cover,
+      alignment: _flowAlign,
+      filterQuality: FilterQuality.high,
+      gaplessPlayback: true,
+    );
+  }
+}
+
+/// Scales and lifts the flow art so the orange glow sits behind the week
+/// strip, matching the Payrix reference after perspective correction.
+class _LiftedFlow extends StatelessWidget {
+  const _LiftedFlow({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        final h = constraints.maxHeight;
+        const scale = 1.46;
+        const lift = 0.47;
+        return ClipRect(
+          child: Transform.translate(
+            offset: Offset(0, -h * lift),
+            child: OverflowBox(
+              alignment: Alignment.topCenter,
+              minWidth: w,
+              maxWidth: w,
+              minHeight: h * scale,
+              maxHeight: h * scale,
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _FlowBackdrop extends StatelessWidget {
   const _FlowBackdrop({this.live = false});
   final bool live;
@@ -1178,12 +1232,8 @@ class _FlowBackdrop extends StatelessWidget {
         if (live && !_inWidgetTest)
           const _FlowLoop()
         else
-          Image.asset(
-            _flowBg,
-            fit: BoxFit.cover,
-            alignment: const Alignment(0.16, 0.02),
-            filterQuality: FilterQuality.high,
-            gaplessPlayback: true,
+          const _LiftedFlow(
+            child: _FlowStill(),
           ),
         const IgnorePointer(child: CustomPaint(painter: _FlowGlossPainter())),
       ],
@@ -1235,27 +1285,23 @@ class _FlowLoopState extends State<_FlowLoop> {
   @override
   Widget build(BuildContext context) {
     final c = _controller;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          _flowBg,
-          fit: BoxFit.cover,
-          alignment: const Alignment(0.16, 0.02),
-          filterQuality: FilterQuality.high,
-          gaplessPlayback: true,
-        ),
-        if (c != null && c.value.isInitialized)
-          FittedBox(
-            fit: BoxFit.cover,
-            alignment: const Alignment(0.16, 0.02),
-            child: SizedBox(
-              width: c.value.size.width,
-              height: c.value.size.height,
-              child: VideoPlayer(c),
+    return _LiftedFlow(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const _FlowStill(),
+          if (c != null && c.value.isInitialized)
+            FittedBox(
+              fit: BoxFit.cover,
+              alignment: _flowAlign,
+              child: SizedBox(
+                width: c.value.size.width,
+                height: c.value.size.height,
+                child: VideoPlayer(c),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -1351,9 +1397,9 @@ class _LiquidGlass extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color.lerp(tint, Colors.white, 0.08)!,
+                    Color.lerp(tint, Colors.white, 0.04)!,
                     tint,
-                    Color.lerp(tint, const Color(0x33D7F3F8), 0.18)!,
+                    Color.lerp(tint, const Color(0x22D7F3F8), 0.10)!,
                   ],
                 ),
               ),
@@ -1398,7 +1444,7 @@ class _GlassRimPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0x3DFFFFFF),
+          Color(0x28FFFFFF),
           Color(0x00FFFFFF),
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height * 0.28));
@@ -1431,8 +1477,8 @@ class _GlassCircle extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: const Color(0x33FFFFFF),
-            border: Border.all(color: const Color(0xCCFFFFFF), width: 1),
+            color: const Color(0x22FFFFFF),
+            border: Border.all(color: const Color(0xE6FFFFFF), width: 1),
           ),
           child: child,
         ),

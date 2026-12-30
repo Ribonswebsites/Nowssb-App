@@ -96,6 +96,9 @@ void main() {
       expect(find.byKey(const ValueKey('quotes-cal-close')), findsOneWidget);
       expect(find.text('Quotes'), findsWidgets);
       expect(find.text('NowssB'), findsOneWidget);
+      expect(find.byKey(const ValueKey('quotes-cal-logo')), findsOneWidget);
+      final logo = t.widget<Image>(find.byKey(const ValueKey('quotes-cal-logo')));
+      expect((logo.image as AssetImage).assetName, 'assets/icons/logo-disc.webp');
       expect(find.byKey(const ValueKey('quotes-cal-tab-all')), findsOneWidget);
       expect(find.byKey(const ValueKey('quotes-cal-tab-saved')), findsOneWidget);
       expect(find.byKey(const ValueKey('quotes-cal-tab-liked')), findsOneWidget);

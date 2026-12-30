@@ -570,8 +570,7 @@ Served to `google_fonts` from the bundle so app text never depends on a fonts.gs
 | `intro_guide/player-4-background.jpg` | Existing bundled `images/quotes_dusk_bg.jpg` | Cropped and desaturated for the one-time intro guide |
 | `intro_guide/player-4-capsule.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Portrait crop for the intro headline |
 | `intro_guide/player-4-slider.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Square portrait crop for the intro slider |
-| `images/quotes_calendar_flow_bg.jpg` | Original image generated for NowssB (Grok Bot image generation, Dec 30 2026); glossy cyan liquid form on the left, pale grey field, warm orange glow on the right. No third-party source, no logos, no people. | Quotes calendar backdrop behind the liquid-glass week card |
-| `images/quotes_cal/mark.png` | Original NowssB calendar mark generated Dec 30 2026; white rounded square with a teal N. | Header logo on the quotes calendar |
+| `images/quotes_calendar_flow_bg.jpg` | Original image generated for NowssB (Grok Bot image generation, Dec 30 2026); glossy cyan liquid form on the left, pale grey field, warm orange glow on the upper-right. No third-party source, no logos, no people. | Quotes calendar backdrop behind the liquid-glass week card |
 | `images/quotes_cal/row_*.png` | Original circular row marks generated Dec 30 2026 (quote, heart, save, sun, wave, calendar, leaf). | Round icons on quotes calendar list rows |
-| `flutter_video/quotes_calendar_flow_loop.mp4` | Original looping backdrop derived from `images/quotes_calendar_flow_bg.jpg`, Dec 30 2026; 540×960, H.264 Main 3.1, muted, ~122 KB. | Subtle motion behind the quotes calendar glass |
+| `flutter_video/quotes_calendar_flow_loop.mp4` | Original looping backdrop derived from `images/quotes_calendar_flow_bg.jpg`, Dec 30 2026; 540×960, H.264 Main 3.1, muted, ~175 KB. | Subtle motion behind the quotes calendar glass |
 | `flutter_video/quotes_calendar_flow_loop_poster.webp` | First frame of the quotes calendar loop. | Poster while the calendar loop opens |
