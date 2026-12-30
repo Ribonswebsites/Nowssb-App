@@ -49,6 +49,24 @@ void main() {
       File('lib/widgets/login_stage.dart').readAsStringSync(),
       contains('PooledMutedLoop'),
     );
+    final loop = File('lib/media/pooled_loop.dart').readAsStringSync();
+    expect(loop, contains('stillForLoop'));
+    expect(loop, contains('orb_amber_core_still.jpg'));
+  });
+
+  test('glass blur tokens keep the original strong frost', () {
+    final tokens = File('lib/theme/tokens.dart').readAsStringSync();
+    expect(tokens, contains('kGlassBlurLarge = 60'));
+    expect(tokens, contains('kGlassBlurMedium = 45'));
+    expect(tokens, contains('kGlassBlurSmall = 30'));
+    expect(
+      File('lib/screens/normal/glassmorphism_theme.dart').readAsStringSync(),
+      contains('sigmaX: 30'),
+    );
+    expect(
+      File('lib/widgets/login_stage.dart').readAsStringSync(),
+      contains('sigmaX: 22'),
+    );
   });
 
   test('startup does not wait on the referral network', () {

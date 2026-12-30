@@ -287,7 +287,7 @@ class LoginStage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(32),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
         child: Container(
           padding: EdgeInsets.fromLTRB(compact ? 18 : 22, compact ? 18 : 24, compact ? 18 : 22, compact ? 16 : 20),
           decoration: BoxDecoration(
