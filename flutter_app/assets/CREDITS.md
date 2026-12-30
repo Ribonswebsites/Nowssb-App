@@ -3,15 +3,15 @@
 Sources of the media bundled into the Flutter app. Add a row before bundling
 anything new. Code/animation licences are in `../ATTRIBUTIONS.md`.
 
-## Library (Saved Words) — `assets/library/` (Dec 29, 2026)
+## Library (Saved Words) — `assets/library/` (Dec 30, 2026)
 
-Original images generated for NowssB. No third-party source, no creator footage, logos, or watermarks.
+Original images and a short studio loop generated for NowssB. No third-party source, no creator footage, logos, or watermarks. Owner approved generated Library media on Dec 30, 2026.
 
 | File | Notes |
 |---|---|
-| `classic-studio.jpg` | Seamless cool-gray studio cyclorama for the Classic Library canvas. JPEG so iOS and Android decode it with the same Flutter image pipeline. |
-| `grove-studio.jpg` | Original sage botanical studio (fern, moss, potted succulent) for the Grove Library canvas. JPEG for iOS and Android. |
-| `token-butter.jpg`, `token-blue.jpg`, `token-glass.jpg`, `token-sage.jpg`, `token-cream.jpg`, `token-charcoal.jpg` | Unmarked studio objects used as word-card art. JPEG for iOS and Android. |
+| `studio-canvas.jpg` | Near-white studio canvas shared by Classic and Grove Library. JPEG poster and still fallback, 720×1280, about 12 KB. |
+| `studio-light.mp4` | Three-second muted studio-light loop, 360×640, 8 fps, baseline H.264, about 15 KB. Plays as Library canvas motion; the still is the poster. |
+| `token-butter.jpg`, `token-blue.jpg`, `token-glass.jpg`, `token-sage.jpg`, `token-cream.jpg`, `token-charcoal.jpg` | Original blank 3D tablets on a white card field, with the lower half dissolved into color, used as word-card art. JPEG 640×853, each under 22 KB, so Android can decode them without a runtime blur. |
 
 | Asset | Source | Notes |
 |---|---|---|

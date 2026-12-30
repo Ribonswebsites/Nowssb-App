@@ -39,7 +39,7 @@ void main() {
     expect(find.text('0 words saved'), findsOneWidget);
     expect(find.text('AAROGYA'), findsWidgets);
     expect(find.byTooltip('Back'), findsOneWidget);
-    expect(find.byTooltip('Back to the player'), findsOneWidget);
+    expect(find.byTooltip('Practice history'), findsOneWidget);
     expect(find.byTooltip('Player settings'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -73,5 +73,46 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(PlayerSettingsScreen), findsOneWidget);
+  });
+
+  testWidgets('history opens real practice sessions', (tester) async {
+    await pumpLibrary(tester);
+    await tester.tap(find.byTooltip('Practice history'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Practice history'), findsOneWidget);
+    expect(find.text('No completed practice yet.'), findsOneWidget);
+  });
+
+  testWidgets('suggested play button opens the suggested queue', (tester) async {
+    await pumpLibrary(tester);
+    await tester.tap(find.byTooltip('Play suggested words'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(PracticePlayerScreen), findsOneWidget);
+  });
+
+  testWidgets('card play opens that word', (tester) async {
+    await pumpLibrary(tester);
+    await tester.tap(find.byTooltip('Play AAROGYA'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(PracticePlayerScreen), findsOneWidget);
+  });
+
+  testWidgets('long press removes a saved word', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'nwsb_liked_words': ['AAROGYA', 'PRANA'],
+    });
+    await pumpLibrary(tester);
+    await tester.longPress(find.text('AAROGYA'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Remove AAROGYA?'), findsOneWidget);
+    await tester.tap(find.text('Remove'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('1 word saved'), findsOneWidget);
+    expect(find.text('Play AAROGYA'), findsNothing);
   });
 }
