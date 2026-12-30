@@ -29,6 +29,13 @@ const _allAssets = [
   'assets/images/earn_orb_blue.jpg',
   'assets/images/earn_orb_amber.jpg',
   'assets/images/earn_orb_pearl.jpg',
+  'assets/earn_rank/pearl_yellow.jpg',
+  'assets/earn_rank/pearl_dark.jpg',
+  'assets/earn_rank/bronze_dark.jpg',
+  'assets/earn_rank/silver_dark.jpg',
+  'assets/earn_rank/gold_dark.jpg',
+  'assets/earn_rank/ice_dark.jpg',
+  'assets/earn_rank/platinum_dark.jpg',
 ];
 
 Future<void> _pumpAndCap(
@@ -70,6 +77,13 @@ void main() {
     SharedPreferences.setMockInitialValues({'nwsb_terms_hub': '1'});
     await setUpOfflineGoogleFonts();
     await loadTestFont('Inter', ['test/fonts/DMSans.ttf']);
+    await loadTestFont('Outfit', [
+      'assets/google_fonts/Outfit-Light.ttf',
+      'assets/google_fonts/Outfit-Regular.ttf',
+      'assets/google_fonts/Outfit-Medium.ttf',
+      'assets/google_fonts/Outfit-SemiBold.ttf',
+      'assets/google_fonts/Outfit-Bold.ttf',
+    ]);
     await loadTestFont('MaterialIcons', [
       if (sdkMaterialFonts != null)
         '$sdkMaterialFonts/MaterialIcons-Regular.otf',
