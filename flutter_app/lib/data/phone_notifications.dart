@@ -28,6 +28,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../admin/admin_state.dart';
+import 'device_flags.dart';
 import '../features/notifications/notif_categories.dart';
 import '../features/notifications/notif_center.dart';
 import '../features/notifications/notif_prefs.dart';
@@ -135,6 +136,21 @@ class PhoneNotifications {
     NotifRouter.instance.markReady();
     NotifScheduler.instance.start();
     NotifWatchers.instance.startContent();
+    unawaited(_askBackgroundDelivery());
+  }
+
+  /// Reminders, pushes and update checks only arrive while the app is closed
+  /// if Android is not freezing NowssB. Ask once, after the first launch.
+  Future<void> _askBackgroundDelivery() async {
+    try {
+      if (await DeviceFlags.ignoringBatteryOptimizations()) return;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('nwsb_battery_asked') == true) return;
+      await prefs.setBool('nwsb_battery_asked', true);
+      await DeviceFlags.requestIgnoreBatteryOptimizations();
+    } catch (e) {
+      debugPrint('NowssB battery: $e');
+    }
   }
 
   /// Called after a sign-in that just succeeded in this session.

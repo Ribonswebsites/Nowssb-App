@@ -49,7 +49,13 @@ test('installed Flutter checks its real release manifest after splash and on for
 
   // Detection: the release manifest against the build number baked in.
   assert.match(update, /NowssB-Flutter-update\.json/);
+  assert.match(update, /nowssb\.com\/download\/flutter-update\.json/);
   assert.match(update, /int\.fromEnvironment\('NWSB_BUILD_NUMBER'/);
+  assert.match(read('functions/_middleware.js'), /\/download\/flutter-update\.json/);
+  assert.match(read('flutter_app/lib/features/notifications/notif_center.dart'), /WidgetsFlutterBinding\.ensureInitialized/);
+  assert.match(read('flutter_app/lib/features/notifications/notif_scheduler.dart'), /mode\.name/);
+  assert.match(read('flutter_app/lib/update_notify.dart'), /areNotificationsEnabled/);
+  assert.match(android, /REQUEST_IGNORE_BATTERY_OPTIMIZATIONS/);
   assert.match(update, /build <= currentBuild/);
   assert.match(update, /minBuild/);
   // Resumable, verified download that outlives the dialog.
@@ -65,7 +71,7 @@ test('installed Flutter checks its real release manifest after splash and on for
   assert.match(app, /AppLifecycleState\.resumed[\s\S]*_checkForUpdate/);
   assert.match(app, /NwsbUpdateLayer/);
   assert.match(prompt, /Update available/);
-  assert.match(prompt, /Update required/);
+  assert.match(read('flutter_app/lib/widgets/nowssb_update_screen.dart'), /Required Update/);
   // Release, per-ABI, stable-key APKs for the update channel; debug artifact kept.
   assert.match(workflow, /name: nowssb-flutter-debug-apk/);
   assert.match(workflow, /--split-per-abi/);

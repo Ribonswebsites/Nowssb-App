@@ -15,7 +15,7 @@
 //   • Authorized redirect URIs:       https://nowssb.com/__/auth/handler
 // and nowssb.com must be in Firebase Auth → Settings → Authorized domains.
 
-import { FLUTTER_APK_UPSTREAM, apkDownloadHeaders, fetchApkUpstream } from './_lib/flutter_apk.js';
+import { FLUTTER_APK_UPSTREAM, FLUTTER_UPDATE_MANIFEST_UPSTREAM, apkDownloadHeaders, fetchApkUpstream } from './_lib/flutter_apk.js';
 
 const FIREBASE_HOST = 'nowssb-34f1b.firebaseapp.com';
 
@@ -47,6 +47,29 @@ export async function onRequest(context) {
     return new Response(request.method === 'HEAD' ? null : upstream.body, {
       status: upstream.status,
       headers: apkDownloadHeaders(upstream, { hasRange: Boolean(range) }),
+    });
+  }
+
+  // Same-domain update manifest. The installed app used to read this only
+  // from GitHub, whose release redirect some phones never finish, so the
+  // update check died and nothing was offered.
+  if (url.pathname === '/download/flutter-update.json') {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+    }
+    const upstream = await fetchApkUpstream(FLUTTER_UPDATE_MANIFEST_UPSTREAM, request);
+    if (!upstream.ok) {
+      return new Response('Flutter update manifest is temporarily unavailable', {
+        status: 502,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
+    return new Response(request.method === 'HEAD' ? null : upstream.body, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      },
     });
   }
 

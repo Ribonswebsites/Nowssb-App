@@ -15,6 +15,22 @@ class DeviceFlags {
     } catch (_) {}
   }
 
+  /// True when Android will let Workmanager, FCM and exact alarms run while
+  /// NowssB is closed. False on phones that freeze background apps.
+  static Future<bool> ignoringBatteryOptimizations() async {
+    try {
+      return await _channel.invokeMethod<bool>('isIgnoringBatteryOptimizations') ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  static Future<void> requestIgnoreBatteryOptimizations() async {
+    try {
+      await _channel.invokeMethod<void>('requestIgnoreBatteryOptimizations');
+    } catch (_) {}
+  }
+
   static Future<void> applySaved() async {
     final prefs = await SharedPreferences.getInstance();
     await keepAwake(prefs.getBool('ss_screen_wake') ?? true);

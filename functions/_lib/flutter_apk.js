@@ -11,6 +11,9 @@
 export const FLUTTER_APK_UPSTREAM =
   'https://github.com/Ribonswebsites/Nowssb-App/releases/download/nowssb-flutter-android/NowssB-Flutter-Android.apk';
 
+export const FLUTTER_UPDATE_MANIFEST_UPSTREAM =
+  'https://github.com/Ribonswebsites/Nowssb-App/releases/download/nowssb-flutter-android/NowssB-Flutter-update.json';
+
 export async function fetchApkUpstream(url, request, { fetchFn = fetch } = {}) {
   const headers = new Headers();
   const range = request.headers.get('Range') || request.headers.get('range');
