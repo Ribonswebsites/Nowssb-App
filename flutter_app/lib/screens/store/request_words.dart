@@ -1938,6 +1938,13 @@ class _FlowCenterpiece extends StatelessWidget {
           fit: BoxFit.contain,
           filterQuality: FilterQuality.high,
           gaplessPlayback: true,
+          errorBuilder: (_, __, ___) => Image.asset(
+            'assets/request/centerpiece_poster.webp',
+            height: MediaQuery.sizeOf(context).height * 0.52,
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
         ),
       ),
     );

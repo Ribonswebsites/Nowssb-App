@@ -248,7 +248,8 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       ? _phase == PracticeSheetPhase.scoring
       : _status == _PracticeStatus.processing;
 
-  bool get _pinScoreActions => _staged && _take != null && _take!.result.scored;
+  bool get _pinScoreActions =>
+      _staged && _phase == PracticeSheetPhase.result && _take != null;
 
   @override
   void initState() {
