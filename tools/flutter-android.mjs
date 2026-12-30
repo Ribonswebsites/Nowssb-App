@@ -335,6 +335,13 @@ if (!m.includes('android.permission.POST_NOTIFICATIONS')) {
     '    <uses-permission android:name="android.permission.WAKE_LOCK"/>',
   );
 }
+if (!m.includes('android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS')) {
+  m = m.replace(
+    '<uses-permission android:name="android.permission.INTERNET"/>',
+    '<uses-permission android:name="android.permission.INTERNET"/>\n' +
+    '    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>',
+  );
+}
 if (!m.includes('default_notification_channel_id')) {
   m = m.replace(
     '<application',
@@ -484,6 +491,7 @@ writeFileSync(activity, `package com.nowssb.nowssb
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.content.FileProvider
@@ -520,6 +528,17 @@ class MainActivity : FlutterActivity() {
                     "canInstallPackages" -> result.success(
                         Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
                     )
+                    "isIgnoringBatteryOptimizations" -> {
+                        val pm = getSystemService(PowerManager::class.java)
+                        result.success(pm == null || pm.isIgnoringBatteryOptimizations(packageName))
+                    }
+                    "requestIgnoreBatteryOptimizations" -> {
+                        val pm = getSystemService(PowerManager::class.java)
+                        if (pm != null && !pm.isIgnoringBatteryOptimizations(packageName)) {
+                            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+                        }
+                        result.success(null)
+                    }
                     "startDownloadService" -> {
                         result.success(UpdateDownloadService.start(this, call.argument<String>("text") ?: "Getting update"))
                     }

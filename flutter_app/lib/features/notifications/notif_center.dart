@@ -15,9 +15,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'dart:ui';
+
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -166,8 +169,11 @@ class NotifCenter {
     if (skip != null) return false;
     if (background && !_ready) {
       try {
+        WidgetsFlutterBinding.ensureInitialized();
+        DartPluginRegistrant.ensureInitialized();
         await plugin.initialize(const InitializationSettings(android: AndroidInitializationSettings(icon)));
         await ensureChannels(plugin);
+        _ready = true;
       } catch (_) {}
     } else if (!_ready) {
       return false;
@@ -280,6 +286,14 @@ class NotifCenter {
 /// of every push; only the de-dup ledger is updated for it.
 @pragma('vm:entry-point')
 Future<void> nwsbNotifBackground(RemoteMessage message) async {
+  // Data-only pushes are drawn here, in a fresh isolate. Without the binding
+  // and plugin registrant, SharedPreferences and the notification plugin
+  // fail quietly and the phone shows nothing until NowssB is opened.
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {}
   final n = NwsbNotice.fromRemote(message);
   if (message.notification != null) {
     await NotifPrefs.instance.remember(

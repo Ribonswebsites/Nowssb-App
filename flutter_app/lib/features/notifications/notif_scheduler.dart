@@ -396,8 +396,10 @@ class NotifScheduler with WidgetsBindingObserver {
     }
     unawaited(PracticeProgress.instance.start());
     unawaited(RoutineStore.instance.start());
-    unawaited(_askExactAlarm());
-    replanSoon();
+    // Ask first, then plan: the first plan used to land as inexact while the
+    // permission page was still opening, and a later grant never re-armed
+    // the alarms because the plan text had not changed.
+    unawaited(_askExactAlarm().whenComplete(replanSoon));
   }
 
   /// Exact alarms fire while the app is closed. Inexact ones sit in Android's
@@ -409,7 +411,12 @@ class NotifScheduler with WidgetsBindingObserver {
       if (android == null) return;
       if (await android.canScheduleExactNotifications() == true) return;
       final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool('nwsb_exact_alarm_asked') == true) return;
+      final askedAt = prefs.getInt('nwsb_exact_alarm_asked_at') ?? 0;
+      final age = DateTime.now().millisecondsSinceEpoch - askedAt;
+      // One ask, then again after three days if it is still off. Asking on
+      // every launch would keep throwing the person into system settings.
+      if (askedAt > 0 && age < const Duration(days: 3).inMilliseconds) return;
+      await prefs.setInt('nwsb_exact_alarm_asked_at', DateTime.now().millisecondsSinceEpoch);
       await prefs.setBool('nwsb_exact_alarm_asked', true);
       await android.requestExactAlarmsPermission();
     } catch (e) {
@@ -428,7 +435,12 @@ class NotifScheduler with WidgetsBindingObserver {
     // practice may have happened — plan with what is true now.
     if (state == AppLifecycleState.paused || state == AppLifecycleState.resumed) {
       // refreshAccount re-reads today's spin/scratch and the plan end, then re-plans.
-      unawaited(NotifPrefs.instance.load(fresh: true).then((_) => refreshAccount()));
+      // Coming back from the exact-alarm settings page must re-arm with the
+      // new mode even when the reminder text is unchanged.
+      unawaited(NotifPrefs.instance.load(fresh: true).then((_) async {
+        if (state == AppLifecycleState.resumed) await _askExactAlarm();
+        await refreshAccount();
+      }));
     }
   }
 
@@ -530,11 +542,12 @@ class NotifScheduler with WidgetsBindingObserver {
     try {
       final now = DateTime.now();
       final planned = NotifPlanner.plan(_input(now, await _readerReminders()));
-      // Same plan as the one already with Android: leave it alone.
-      final sig = planned.map((n) => '${n.id}@${n.at.millisecondsSinceEpoch}:${n.title}|${n.body}|${n.silent}').join('\n');
-      if (sig == _applied) return;
       final plugin = center.plugin;
       final mode = await _alarmMode(plugin);
+      // Same plan as the one already with Android: leave it alone. The alarm
+      // mode is part of the signature so a later exact-alarm grant re-arms.
+      final sig = '${mode.name}\n${planned.map((n) => '${n.id}@${n.at.millisecondsSinceEpoch}:${n.title}|${n.body}|${n.silent}').join('\n')}';
+      if (sig == _applied) return;
       // Clear what this planner owns (and the older build's daily repeat).
       final pending = await plugin.pendingNotificationRequests();
       for (final r in pending) {

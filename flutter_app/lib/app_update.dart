@@ -3,7 +3,8 @@
 /// HOW AN UPDATE IS FOUND. Every successful main build of
 /// .github/workflows/flutter-apk.yml publishes release-mode APKs to the
 /// `nowssb-flutter-android` GitHub release, then `NowssB-Flutter-update.json`
-/// last. The manifest names the build number, an optional `minBuild` (below
+/// last. The phone reads that manifest from nowssb.com first, then GitHub.
+/// The manifest names the build number, an optional `minBuild` (below
 /// it the app is blocked until updated), and one APK per ABI with its exact
 /// size and SHA-256. [NwsbAppUpdate.findNewer] reads it; this build knows its
 /// own number from `--dart-define=NWSB_BUILD_NUMBER`.
@@ -68,6 +69,17 @@ class NwsbUpdateApk {
       sha256: '${json['sha256'] ?? ''}'.toLowerCase(),
     );
   }
+
+  /// The website APK is cached at the edge. A new manifest can land while
+  /// the previous APK is still being served, and the SHA-256 check then
+  /// fails twice and the update looks stuck. The build number (and a retry
+  /// nonce after a bad hash) keeps each download on its own cache key.
+  NwsbUpdateApk cacheBust(int build, {int attempt = 0}) {
+    final query = Map<String, String>.from(url.queryParameters);
+    query['b'] = '$build';
+    if (attempt > 0) query['r'] = '$attempt';
+    return NwsbUpdateApk(abi: abi, url: url.replace(queryParameters: query), size: size, sha256: sha256);
+  }
 }
 
 /// The update manifest. `build`, `websiteUrl` and `apkUrl` are the fields the
@@ -84,9 +96,16 @@ class NwsbAppUpdate {
   });
 
   static const currentBuild = int.fromEnvironment('NWSB_BUILD_NUMBER', defaultValue: 1);
-  static final Uri _manifest = Uri.parse(
-    'https://github.com/Ribonswebsites/Nowssb-App/releases/download/nowssb-flutter-android/NowssB-Flutter-update.json',
-  );
+
+  /// nowssb.com first: GitHub answers the release URL with a redirect that
+  /// some phones never finish, so the check used to die and the app never
+  /// offered the update. GitHub stays as the fallback for older site deploys.
+  static final List<Uri> manifests = [
+    Uri.parse('https://nowssb.com/download/flutter-update.json'),
+    Uri.parse(
+      'https://github.com/Ribonswebsites/Nowssb-App/releases/download/nowssb-flutter-android/NowssB-Flutter-update.json',
+    ),
+  ];
 
   final int build;
   final Uri websiteUrl;
@@ -104,18 +123,40 @@ class NwsbAppUpdate {
 
   bool get required => currentBuild < minBuild;
 
+  /// The published manifest, even when this build is already current.
+  /// Null when every source is unreachable or this is not Android.
+  static Future<NwsbAppUpdate?> fetchManifest() async {
+    if (kIsWeb || !Platform.isAndroid) return null;
+    for (final manifest in manifests) {
+      final parsed = await _readManifest(manifest);
+      if (parsed != null) return parsed;
+    }
+    return null;
+  }
+
   /// The newest published build, or null when this build is current, the
   /// manifest is unreachable, or this is not Android.
   static Future<NwsbAppUpdate?> findNewer() async {
-    if (kIsWeb || !Platform.isAndroid) return null;
+    final parsed = await fetchManifest();
+    if (parsed == null || parsed.build <= currentBuild) return null;
+    return parsed;
+  }
+
+  static Future<NwsbAppUpdate?> _readManifest(Uri manifest) async {
     try {
-      final uri = _manifest.replace(queryParameters: {'t': '${DateTime.now().millisecondsSinceEpoch}'});
-      final response = await http.get(uri, headers: const {'Cache-Control': 'no-cache'}).timeout(const Duration(seconds: 12));
+      final uri = manifest.replace(queryParameters: {'t': '${DateTime.now().millisecondsSinceEpoch}'});
+      final response = await http.get(uri, headers: const {
+        'Cache-Control': 'no-cache',
+        'Accept': 'application/json',
+      }).timeout(const Duration(seconds: 12));
       if (response.statusCode != 200) return null;
-      final json = jsonDecode(response.body);
+      final body = response.body.trimLeft();
+      // The website used to answer unknown /download paths with the HTML app.
+      if (body.isEmpty || body.startsWith('<')) return null;
+      final json = jsonDecode(body);
       if (json is! Map) return null;
       final build = int.tryParse('${json['build'] ?? ''}') ?? 0;
-      if (build <= currentBuild) return null;
+      if (build <= 0) return null;
       final website = Uri.tryParse('${json['websiteUrl'] ?? ''}');
       final apk = Uri.tryParse('${json['apkUrl'] ?? ''}');
       if (website == null || !website.hasScheme || apk == null || !apk.hasScheme) return null;
@@ -267,12 +308,21 @@ class NwsbUpdater extends ChangeNotifier {
 
   Future<NwsbAppUpdate?> _check() async {
     await start();
-    final found = await NwsbAppUpdate.findNewer();
+    final manifest = await NwsbAppUpdate.fetchManifest();
     _lastCheck = DateTime.now();
-    if (found == null) {
-      // Unreachable manifest keeps what we knew; a current build clears it.
+    if (manifest == null) {
+      // Unreachable manifest keeps what we knew.
       return _available;
     }
+    if (manifest.build <= NwsbAppUpdate.currentBuild) {
+      if (_available != null) {
+        _available = null;
+        _syncFlags();
+        notifyListeners();
+      }
+      return null;
+    }
+    final found = manifest;
     final previous = _available;
     _available = found;
     if (previous != null && previous.build != found.build && !busy && _phase != NwsbUpdatePhase.installing) {
@@ -343,11 +393,12 @@ class NwsbUpdater extends ChangeNotifier {
     _setPhase(NwsbUpdatePhase.downloading, 'Preparing the update…');
     await _startService('Getting NowssB update');
     try {
-      final apk = await _pickApk(update);
-      if (apk == null) {
+      final picked = await _pickApk(update);
+      if (picked == null) {
         _setPhase(NwsbUpdatePhase.failed, 'No update file for this phone. Install it from nowssb.com instead.');
         return;
       }
+      var apk = picked.cacheBust(update.build);
       final dir = Directory('${(await getApplicationSupportDirectory()).path}/updates');
       await dir.create(recursive: true);
       final tag = 'nowssb-${update.build}-${apk.abi}';
@@ -399,6 +450,7 @@ class NwsbUpdater extends ChangeNotifier {
               _setPhase(NwsbUpdatePhase.failed, 'The update arrived damaged twice. Tap Try again.');
               return;
             }
+            apk = picked.cacheBust(update.build, attempt: damaged);
             continue;
           }
           if (apk.size > 0 && length != apk.size) {
@@ -417,6 +469,7 @@ class NwsbUpdater extends ChangeNotifier {
                 _setPhase(NwsbUpdatePhase.failed, 'The update arrived damaged twice. Tap Try again.');
                 return;
               }
+              apk = picked.cacheBust(update.build, attempt: damaged);
               continue;
             }
           }

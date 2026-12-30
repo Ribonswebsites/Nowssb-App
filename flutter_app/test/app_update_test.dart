@@ -128,6 +128,24 @@ void main() {
     expect(await part.readAsBytes(), payload);
   });
 
+  test('the update manifest is read from nowssb.com first, then GitHub', () {
+    expect(NwsbAppUpdate.manifests.first.host, 'nowssb.com');
+    expect(NwsbAppUpdate.manifests.first.path, '/download/flutter-update.json');
+    expect(NwsbAppUpdate.manifests.last.host, 'github.com');
+    expect('${NwsbAppUpdate.manifests.last}', contains('NowssB-Flutter-update.json'));
+  });
+
+  test('the APK download URL is cache-busted with the build number', () {
+    final apk = NwsbUpdateApk(
+      abi: 'universal',
+      url: Uri.parse('https://nowssb.com/download/flutter.apk'),
+      size: 10,
+      sha256: 'abc',
+    );
+    expect(apk.cacheBust(1817).url.queryParameters, {'b': '1817'});
+    expect(apk.cacheBust(1817, attempt: 1).url.queryParameters, {'b': '1817', 'r': '1'});
+  });
+
   test('a complete file is not downloaded again', () async {
     mode = 'ok';
     final part = File('${dir.path}/e.apk.part');
