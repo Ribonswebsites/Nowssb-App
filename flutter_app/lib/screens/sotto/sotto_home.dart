@@ -157,6 +157,28 @@ class _SottoHomeState extends State<SottoHome>
     )..repeat();
   }
 
+  bool get _isPlaying =>
+      widget.onTogglePlay != null ? widget.playing : _localPlaying;
+  int get _activeStage => widget.stageNumber ?? _localStage;
+  double get _activeVolume =>
+      widget.onVolumeChanged != null ? widget.volume : _localVolume;
+
+  Word? _resolvedWord() {
+    if (widget.currentWord != null) return widget.currentWord;
+    final lib = ContentStore.instance.library;
+    return lib.isNotEmpty ? lib.first : null;
+  }
+
+  PackStage? _liveStage() {
+    final w = _resolvedWord();
+    final pack = w == null ? null : StagePack.forWord(w);
+    if (pack == null) return null;
+    for (final s in pack.stages) {
+      if (s.number == _activeStage) return s;
+    }
+    return null;
+  }
+
   ({String label, String mark}) _dayPart() {
     final h = DateTime.now().hour;
     if (h >= 5 && h < 12) return (label: 'Morning', mark: NwsbMarks.dawn);

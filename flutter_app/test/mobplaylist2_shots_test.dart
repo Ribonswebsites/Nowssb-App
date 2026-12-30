@@ -19,7 +19,7 @@ import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/home_normal.dart';
 import 'package:nowssb/screens/normal/home_v4.dart';
 import 'package:nowssb/screens/playlist/playlist_home_page.dart';
-import 'package:nowssb/screens/player_guide.dart' show kPlayerGuideSeenKey;
+import 'package:nowssb/screens/intro_guide.dart' show kPlayerGuideSeenKey;
 import 'package:nowssb/screens/player_intro.dart' show kPlayerIntroSeenKey;
 import 'package:nowssb/screens/practice_player.dart';
 import 'package:nowssb/screens/playlist/playlists_entry.dart';
