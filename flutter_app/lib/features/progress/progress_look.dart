@@ -19,6 +19,10 @@ abstract final class ProgressLook {
   static const map = Color(0xFF1A1A1A);
 
   static const family = 'Figtree';
+  static const script = 'GreatVibes';
+  static const practicePage = Color(0xFFEDEDEF);
+  static const lime = Color(0xFFC8F542);
+  static const badge = Color(0xFFE85A8C);
 
   static TextStyle text({
     double size = 15,
@@ -40,3 +44,11 @@ abstract final class ProgressLook {
 
 String progressItemAsset(int index) =>
     'assets/progress/item_${index % 8}.jpg';
+
+TextStyle progressScript({double size = 34, Color color = ProgressLook.ink}) => TextStyle(
+      fontFamily: ProgressLook.script,
+      fontSize: size,
+      color: color,
+      height: 1,
+      decoration: TextDecoration.none,
+    );

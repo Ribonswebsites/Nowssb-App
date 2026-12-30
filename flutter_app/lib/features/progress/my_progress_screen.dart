@@ -17,7 +17,9 @@ import 'progress_goal.dart';
 import 'progress_intro_screen.dart';
 import 'progress_look.dart';
 import 'progress_modes_screen.dart';
+import 'progress_practice_home.dart';
 import 'progress_schedule.dart';
+import 'progress_schedule_detail.dart';
 import 'progress_sources.dart';
 import 'progress_stats_screen.dart';
 import 'today_schedule_screen.dart';
@@ -173,10 +175,17 @@ class _MyProgressBodyState extends State<MyProgressBody> {
             top: pad.top + size.height * 0.08,
             width: size.width * 1.08,
             height: size.height * 0.70,
-            child: Image.asset(
-              'assets/progress/hero_headphones.jpg',
-              fit: BoxFit.contain,
-              alignment: Alignment.centerRight,
+            child: GestureDetector(
+              key: const ValueKey('progress-hero'),
+              onTap: () {
+                AppHaptics.selection();
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProgressPracticeHome()));
+              },
+              child: Image.asset(
+                'assets/progress/hero_sound.jpg',
+                fit: BoxFit.contain,
+                alignment: Alignment.centerRight,
+              ),
             ),
           ),
           Padding(
