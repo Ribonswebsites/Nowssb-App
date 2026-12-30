@@ -26,6 +26,7 @@ import '../../screens/quotes_live.dart';
 import '../../screens/saved_words.dart';
 import '../../screens/my_routine.dart';
 import '../../screens/sound_library.dart';
+import '../../features/daily_life/daily_life_shell.dart';
 import '../../screens/store.dart';
 import '../../screens/store/request_words.dart';
 import '../../screens/subscription.dart';
@@ -78,6 +79,7 @@ final List<AppPage> kAppPages = [
   AppPage('fashionplus', 'Zen Plus', 'Explore', Icons.checkroom_rounded, () => const FashionPlusScreen()),
   AppPage('earn', 'Earn', 'Explore', Icons.toll_rounded, () => const CircleScreen()),
   AppPage('coach', 'Personal coach', 'Explore', Icons.support_agent_rounded, () => const PersonalCoachScreen()),
+  AppPage('daily.life', 'Daily Life', 'Explore', Icons.spa_rounded, () => const DailyLifeShell()),
 ];
 
 AppPage? appPage(String id) {

@@ -107,6 +107,7 @@ import '../widgets/home_keep_alive.dart';
 import '../admin/layout/layout_sections.dart';
 import '../admin/template/editable.dart';
 import 'poster/poster_pages.dart' show TrendingScreen;
+import '../features/daily_life/daily_life_entry.dart';
 
 /// `REG.norm.items` — app/js/part062.js:41-100, key for key and in order.
 const kNormalSectionOrder = <String>[
@@ -339,7 +340,13 @@ class _HomeNormalState extends State<HomeNormal> {
   /// no markup on this home; it keeps its place in the list so the two can
   /// be diffed by eye against part062.js.
   List<(String, Widget?)> _sections() => [
-        ('greet', NmGreeting(name: widget.name)),
+        ('greet', Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            NmGreeting(name: widget.name),
+            const DailyLifeHomeCard(),
+          ],
+        )),
         // Get Started sits directly under the greeting, as its own section so
         // the UI Editor can pick, move and hide it like every other row.
         ('getStarted', const NmHorizontalRoutineCards(black: true)),

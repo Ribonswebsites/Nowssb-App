@@ -28,6 +28,7 @@ import '../screens/practice_player.dart';
 import '../screens/ultra/ultra_quotes.dart';
 import '../widgets/word_poster_art.dart';
 import 'nav_shell.dart';
+import '../features/daily_life/daily_life_entry.dart';
 
 /// Pure custom-painted 5x7 LED dot-matrix text renderer for the iconic
 /// dotted numerals seen across Slides 1, 2, 6, 7, 8, and 9.
@@ -313,6 +314,9 @@ class _TabletDashboardScreenState extends State<TabletDashboardScreen> {
                       ),
                     ],
                   ),
+                const SizedBox(height: 14),
+                const DailyLifeHomeCard(
+                    padding: EdgeInsets.fromLTRB(4, 0, 4, 0)),
                 const SizedBox(height: 14),
                 _MiddleUtilityStrip(
                   rangeLabel: _ranges[_rangeIndex],
