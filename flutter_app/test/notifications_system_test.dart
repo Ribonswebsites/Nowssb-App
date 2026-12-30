@@ -39,8 +39,6 @@ PlanInput _input({
   bool practisedToday = false,
   int streak = 3,
   bool hasHistory = true,
-  bool economyLive = true,
-  bool claimedToday = false,
   DateTime? planEnd,
   bool planRenews = true,
   List<({int at, String title})> reader = const [],
@@ -61,8 +59,6 @@ PlanInput _input({
       sessionDates: dates,
       sessionWords: [for (final _ in dates) 'ananda'],
       sessionSeconds: [for (final _ in dates) 300],
-      economyLive: economyLive,
-      claimedToday: claimedToday,
       planEnd: planEnd,
       planRenews: planRenews,
       planName: 'Frequency',
@@ -128,6 +124,12 @@ void main() {
           .toList();
       expect(p.map((e) => e.title), ['Frequency ends in 3 days', 'Frequency ends tomorrow', 'Frequency has ended']);
       expect(p[0].at, DateTime(2026, 10, 6, 10));
+    });
+
+    test('the planner never schedules a daily spin', () {
+      final plan = NotifPlanner.plan(_input(now: now));
+      expect(plan.where((p) => p.title.toLowerCase().contains('daily spin')), isEmpty);
+      expect(plan.where((p) => p.category.id == 'rewards'), isEmpty);
     });
 
     test('a switched-off category is not planned', () {

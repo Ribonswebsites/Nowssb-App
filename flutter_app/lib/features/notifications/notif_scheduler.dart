@@ -4,7 +4,6 @@
 ///   word of the day   every day at the Daily Reminder time (Profile /
 ///                     Preferences), 7 days ahead, with that day's word
 ///   streak reminder   20:00 on a day you have not practised yet
-///   daily spin        12:30 once a new server day's spin/scratch is ready
 ///   weekly summary    Sunday 19:00, your week's sessions/words/minutes
 ///   plan ending       3 days and 1 day before a plan that will not renew
 ///                     ends, and when it has ended
@@ -36,7 +35,6 @@ import '../../data/home_widget_sync.dart';
 import '../../data/models.dart';
 import '../../data/practice_progress.dart';
 import '../../data/reader_store.dart';
-import '../economy/economy_api.dart';
 import '../routine/routine_store.dart';
 import 'notif_categories.dart';
 import 'notif_center.dart';
@@ -80,8 +78,6 @@ class PlanInput {
     this.sessionDates = const [],
     this.sessionWords = const [],
     this.sessionSeconds = const [],
-    this.economyLive = false,
-    this.claimedToday = false,
     this.planEnd,
     this.planRenews = true,
     this.planName = '',
@@ -105,10 +101,6 @@ class PlanInput {
   final List<String> sessionDates;
   final List<String> sessionWords;
   final List<int> sessionSeconds;
-  final bool economyLive;
-
-  /// Today's (server day) spin or scratch was already used.
-  final bool claimedToday;
   final DateTime? planEnd;
   final bool planRenews;
   final String planName;
@@ -123,7 +115,6 @@ class NotifPlanner {
 
   static const wordBase = 1000;
   static const streakBase = 1100;
-  static const rewardsBase = 1200;
   static const planBase = 1300;
   static const weeklyId = 1400;
   static const readerBase = 1500;
@@ -137,7 +128,6 @@ class NotifPlanner {
   static const legacyDailyId = 88001;
 
   static const streakMinute = 20 * 60;
-  static const rewardsMinute = 12 * 60 + 30;
   static const weeklyMinute = 19 * 60;
   static const planMinute = 10 * 60;
 
@@ -204,25 +194,6 @@ class NotifPlanner {
               ? 'One short practice before midnight keeps it going.'
               : 'A few minutes with one word is all it takes.',
           route: 'home',
-          silent: quiet(when),
-        ));
-      }
-    }
-
-    // ── daily spin / scratch, 12:30, only while the economy is on ──
-    if (i.isOn(NotifCategories.rewards) && i.economyLive) {
-      for (var d = 0; d < 3; d++) {
-        if (d == 0 && i.claimedToday) continue;
-        final date = DateTime(today.year, today.month, today.day + d);
-        final when = unquiet(at(date, rewardsMinute));
-        if (!when.isAfter(now)) continue;
-        out.add(PlannedNotice(
-          id: rewardsBase + d,
-          category: NotifCategories.rewards,
-          at: when,
-          title: 'Your daily spin is ready',
-          body: 'Open NowssB and take today’s spin or scratch.',
-          route: 'earn',
           silent: quiet(when),
         ));
       }
@@ -375,7 +346,6 @@ class NotifScheduler with WidgetsBindingObserver {
   Timer? _debounce;
   StreamSubscription<User?>? _auth;
   ({DateTime? end, bool renews, String name}) _plan = (end: null, renews: true, name: '');
-  bool _claimedToday = false;
 
   void start() {
     if (_started) return;
@@ -386,7 +356,6 @@ class NotifScheduler with WidgetsBindingObserver {
       ContentStore.instance,
       ReaderStore.instance,
       NotifPrefs.instance,
-      EconomyMirror.instance,
       RoutineStore.instance,
     ]) {
       l.addListener(replanSoon);
@@ -434,7 +403,7 @@ class NotifScheduler with WidgetsBindingObserver {
     // Leaving the app: the Profile reminder time may have changed, a
     // practice may have happened — plan with what is true now.
     if (state == AppLifecycleState.paused || state == AppLifecycleState.resumed) {
-      // refreshAccount re-reads today's spin/scratch and the plan end, then re-plans.
+      // refreshAccount re-reads the plan end, then re-plans.
       // Coming back from the exact-alarm settings page must re-arm with the
       // new mode even when the reminder text is unchanged.
       unawaited(NotifPrefs.instance.load(fresh: true).then((_) async {
@@ -451,12 +420,11 @@ class NotifScheduler with WidgetsBindingObserver {
 
   static const _tiers = {'resonance': 'Resonance', 'frequency': 'Frequency', 'frequencyX': 'Frequency X'};
 
-  /// Plan end + today's spin/scratch use, read from Firestore.
+  /// Plan end, read from Firestore.
   Future<void> refreshAccount() async {
     final user = NwsbFirebase.ready ? FirebaseAuth.instance.currentUser : null;
     if (user == null || user.isAnonymous) {
       _plan = (end: null, renews: true, name: '');
-      _claimedToday = false;
       replanSoon();
       return;
     }
@@ -466,15 +434,6 @@ class NotifScheduler with WidgetsBindingObserver {
       final active = u['isPro'] == true && end != null && end.isAfter(DateTime.now());
       final renews = u['subscriptionSource'] == 'play' && u['subscriptionAutoRenew'] != false;
       _plan = (end: active ? end : null, renews: renews, name: _tiers['${u['tier'] ?? ''}'] ?? '');
-    } catch (_) {}
-    try {
-      final caps = (await FirebaseFirestore.instance
-                  .doc('users/${user.uid}/earnCaps/${NotifPlanner.serverDay(DateTime.now())}')
-                  .get())
-              .data() ??
-          {};
-      final counts = caps['counts'];
-      _claimedToday = caps['scratch'] == true || (counts is Map && (counts['spin'] is num) && (counts['spin'] as num) > 0);
     } catch (_) {}
     replanSoon();
   }
@@ -501,7 +460,6 @@ class NotifScheduler with WidgetsBindingObserver {
     final p = PracticeProgress.instance;
     final sessions = p.sessionsSnapshot;
     final user = NwsbFirebase.ready ? FirebaseAuth.instance.currentUser : null;
-    final eco = EconomyMirror.instance;
     return PlanInput(
       now: now,
       signedIn: user != null && !user.isAnonymous,
@@ -517,8 +475,6 @@ class NotifScheduler with WidgetsBindingObserver {
       sessionDates: [for (final s in sessions) '${s['date'] ?? ''}'],
       sessionWords: [for (final s in sessions) '${s['word'] ?? ''}'],
       sessionSeconds: [for (final s in sessions) (s['durationSec'] is num) ? (s['durationSec'] as num).round() : 0],
-      economyLive: eco.live && eco.summary.isNotEmpty,
-      claimedToday: _claimedToday || eco.scratchToday,
       planEnd: _plan.end,
       planRenews: _plan.renews,
       planName: _plan.name,
