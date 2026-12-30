@@ -15,7 +15,8 @@ void main() {
   test('VideoPool enables mixWithOthers for concurrent muted loops', () {
     final src = File('lib/media/video_pool.dart').readAsStringSync();
     expect(src, contains('mixWithOthers: true'));
-    expect(src, contains('maxLive = 24'));
+    expect(src, contains('maxLive = 8'));
+    expect(src, contains('openAtOnce = 2'));
   });
 
   test('GentleMarqueeText is continuous repeating marquee', () {

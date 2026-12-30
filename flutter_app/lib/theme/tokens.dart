@@ -119,9 +119,9 @@ class NwsbSpace {
 
 /// Glass and the faint background film. Tune these, not the widgets.
 const double kBgVideoOpacity = 0.12;
-const double kGlassBlurLarge = 60;
-const double kGlassBlurMedium = 45;
-const double kGlassBlurSmall = 30;
+const double kGlassBlurLarge = 14;
+const double kGlassBlurMedium = 12;
+const double kGlassBlurSmall = 8;
 const double kGlassFill = 0.15;
 const double kGlassSaturation = 1.5;
 

@@ -6,18 +6,17 @@
 /// create account, forgot password, remember me and guest all keep working.
 library;
 
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:video_player/video_player.dart';
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'package:nowssb/widgets/nowssb_logo.dart';
 import 'package:nowssb/data/settings.dart';
+import 'package:nowssb/media/pooled_loop.dart';
 import 'package:nowssb/theme/grove.dart';
 
 const _paper = Color(0xFFF3F1EC);
@@ -97,7 +96,7 @@ class LoginStage extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const _Wash(),
+          TickerMode(enabled: !busy, child: const _Wash()),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, box) {
@@ -122,7 +121,10 @@ class LoginStage extends StatelessWidget {
                                 ),
                         ),
                         SizedBox(height: compact ? 8 : 18),
-                        _Brand(orb: compact ? 108 : 132, word: compact ? 32 : 40),
+                        TickerMode(
+                          enabled: !busy,
+                          child: _Brand(orb: compact ? 108 : 132, word: compact ? 32 : 40),
+                        ),
                         SizedBox(height: compact ? 18 : 28),
                         Center(
                           child: ConstrainedBox(
@@ -163,14 +165,17 @@ class LoginStage extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const _Wash(grand: true),
+                TickerMode(enabled: !busy, child: const _Wash(grand: true)),
                 Center(
                   child: Padding(
                     padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-                    child: _Brand(
-                      orb: math.min(240, size.height * 0.32),
-                      word: 56,
-                      tagline: true,
+                    child: TickerMode(
+                      enabled: !busy,
+                      child: _Brand(
+                        orb: math.min(240, size.height * 0.32),
+                        word: 56,
+                        tagline: true,
+                      ),
                     ),
                   ),
                 ),
@@ -223,7 +228,7 @@ class LoginStage extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const _Wash(grand: true),
+          TickerMode(enabled: !busy, child: const _Wash(grand: true)),
           Column(
             children: [
               Expanded(
@@ -238,10 +243,13 @@ class LoginStage extends StatelessWidget {
                           child: LayoutBuilder(
                             builder: (context, box) {
                               final orb = math.min(200.0, box.maxHeight * 0.42);
-                              return _Brand(
-                                orb: math.max(72, orb),
-                                word: 46,
-                                tagline: box.maxHeight > 300,
+                              return TickerMode(
+                                enabled: !busy,
+                                child: _Brand(
+                                  orb: math.max(72, orb),
+                                  word: 46,
+                                  tagline: box.maxHeight > 300,
+                                ),
                               );
                             },
                           ),
@@ -279,7 +287,7 @@ class LoginStage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(32),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
           padding: EdgeInsets.fromLTRB(compact ? 18 : 22, compact ? 18 : 24, compact ? 18 : 22, compact ? 16 : 20),
           decoration: BoxDecoration(
@@ -578,7 +586,7 @@ class _MovingOrb extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             Image.asset(still, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE7E2DA))),
-            _OrbFilm(asset: loop),
+            PooledMutedLoop(asset: loop),
           ],
         ),
       ),
@@ -640,73 +648,10 @@ class _HeroOrb extends StatelessWidget {
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE7E2DA)),
             ),
-            const _OrbFilm(asset: 'assets/player_entry/orb_evening_loop.mp4'),
+            const PooledMutedLoop(asset: 'assets/player_entry/orb_evening_loop.mp4'),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Still frame stays until a loop frame exists. Tests never start a decoder.
-class _OrbFilm extends StatefulWidget {
-  const _OrbFilm({required this.asset});
-  final String asset;
-
-  @override
-  State<_OrbFilm> createState() => _OrbFilmState();
-}
-
-class _OrbFilmState extends State<_OrbFilm> {
-  VideoPlayerController? _controller;
-  var _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final inTest = WidgetsBinding.instance.runtimeType.toString().contains('TestWidgetsFlutterBinding');
-    if (!inTest) unawaited(_init());
-  }
-
-  Future<void> _init() async {
-    VideoPlayerController? c;
-    try {
-      c = VideoPlayerController.asset(widget.asset, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-      await c.play();
-      if (!mounted) {
-        await c.dispose();
-        return;
-      }
-      setState(() {
-        _controller = c;
-        _ready = true;
-      });
-    } catch (_) {
-      try {
-        await c?.dispose();
-      } catch (_) {}
-    }
-  }
-
-  @override
-  void dispose() {
-    final c = _controller;
-    _controller = null;
-    if (c != null) unawaited(c.dispose());
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = _controller;
-    if (!_ready || c == null || !c.value.isInitialized) return const SizedBox.shrink();
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c)),
     );
   }
 }

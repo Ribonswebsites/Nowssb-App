@@ -2,12 +2,12 @@
 /// Same five destinations. Labels stay so the bar can still be tapped by name.
 library;
 
-import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:nowssb/widgets/nwsb_icon.dart';
-import 'package:video_player/video_player.dart';
+
+import '../../media/pooled_loop.dart';
 
 import '../../data/app_haptics.dart';
 import '../../widgets/unique_orb.dart';
@@ -201,73 +201,14 @@ class _SculptNavTile extends StatelessWidget {
 }
 
 /// The same muted loop the player orbs use. Still image stays underneath
-/// until a frame exists, and widget tests never start a decoder.
-class OrbLoopVideo extends StatefulWidget {
+/// until a frame exists. The decoder is leased from [VideoPool].
+class OrbLoopVideo extends StatelessWidget {
   const OrbLoopVideo({super.key, required this.asset});
 
   final String asset;
 
   @override
-  State<OrbLoopVideo> createState() => _OrbLoopVideoState();
-}
-
-class _OrbLoopVideoState extends State<OrbLoopVideo> {
-  VideoPlayerController? _controller;
-  var _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final inTest = WidgetsBinding.instance.runtimeType.toString().contains('TestWidgetsFlutterBinding');
-    if (!inTest) unawaited(_init());
-  }
-
-  Future<void> _init() async {
-    VideoPlayerController? c;
-    try {
-      c = VideoPlayerController.asset(
-        widget.asset,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-      await c.play();
-      if (!mounted) {
-        await c.dispose();
-        return;
-      }
-      setState(() {
-        _controller = c;
-        _ready = true;
-      });
-    } catch (_) {
-      try {
-        await c?.dispose();
-      } catch (_) {}
-    }
-  }
-
-  @override
-  void dispose() {
-    final c = _controller;
-    _controller = null;
-    if (c != null) unawaited(c.dispose());
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final c = _controller;
-    if (!_ready || c == null || !c.value.isInitialized) return const SizedBox.shrink();
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: c.value.size.width,
-        height: c.value.size.height,
-        child: VideoPlayer(c),
-      ),
-    );
+    return PooledMutedLoop(asset: asset);
   }
 }

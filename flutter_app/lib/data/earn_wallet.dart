@@ -7,6 +7,7 @@
 /// an order.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -203,16 +204,21 @@ class EarnWallet extends ChangeNotifier {
     _onStreak();
     notifyListeners();
     await _persist();
-    await _pullFirebaseRewards();
+    // Local coins are enough for the first frame. Firebase rewards and the
+    // referral link used to be awaited here, which held runApp() until the
+    // network answered — a slow or dead radio made launch look frozen.
+    unawaited(_pullFirebaseRewards());
     _syncCoins();
-    try {
-      final r = await EconomyApi.call('getLink', {'sku': 'any'});
-      final c = '${r['code'] ?? ''}';
-      if (c.isNotEmpty && c != code) {
-        code = c;
-        await _persist();
-      }
-    } catch (_) {}
+    unawaited(() async {
+      try {
+        final r = await EconomyApi.call('getLink', {'sku': 'any'});
+        final c = '${r['code'] ?? ''}';
+        if (c.isNotEmpty && c != code) {
+          code = c;
+          await _persist();
+        }
+      } catch (_) {}
+    }());
   }
 
   void _read(Map<String, dynamic> m) {
