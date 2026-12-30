@@ -114,6 +114,11 @@ flutter:
     - family: Anton
       fonts:
         - asset: assets/fonts/Anton-Regular.ttf
+    # Figtree (SIL OFL) stands in for Lufga on My Progress. Lufga is not
+    # licensed for embedding; Figtree is the closest free geometric match.
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-Variable.ttf
     # Word posters drawn live (same face as the bundled generated posters).
     - family: ArchivoBlack
       fonts:
@@ -162,6 +167,8 @@ flutter:
     - assets/home/
     - assets/routine/
     - assets/intro_guide/
+    - assets/progress/
+    - assets/brand/progress_logo.png
     - assets/images/streak_hero.jpg
     - assets/images/player_home_aura.jpg
     - assets/images/mini_expand_full.jpg

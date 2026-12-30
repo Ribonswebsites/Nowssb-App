@@ -28,6 +28,7 @@ import '../data/firebase.dart';
 import '../data/phone_notifications.dart';
 import '../data/practice_progress.dart';
 import '../data/settings.dart';
+import '../features/progress/my_progress_screen.dart';
 import '../features/account/complete_profile_page.dart';
 import '../features/account/profile_avatar_page.dart';
 import '../features/account/payout_details_page.dart';
@@ -1322,6 +1323,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         () => Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const SavedWordsScreen()),
         ),
+      ),
+      (
+        'My Progress',
+        Icons.insights_outlined,
+        () => openMyProgress(context),
       ),
       (
         'Settings',

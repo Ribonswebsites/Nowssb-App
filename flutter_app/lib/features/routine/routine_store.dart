@@ -236,6 +236,20 @@ class RoutineStore extends ChangeNotifier {
     } catch (_) {}
   }
 
+  /// Marks a word done for today without clearing an existing tick.
+  /// My Progress uses this after a finished practice; My Routine reads the
+  /// same set.
+  Future<void> markDoneToday(String routineId, String wordKey) async {
+    final day = doneDayKey();
+    if (_doneDay != day) await _readDoneToday();
+    if (!_doneToday.add(doneItemKey(routineId, wordKey))) return;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(day, _doneToday.toList());
+    } catch (_) {}
+  }
+
   Future<void> _save() async {
     notifyListeners();
     try {
