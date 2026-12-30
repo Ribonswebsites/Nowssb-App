@@ -4,10 +4,11 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' show ColorFilter, ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_liquid_glass_plus/flutter_liquid_glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
@@ -70,7 +71,7 @@ const _muted = Color(0xFF8B969C);
 const _teal = Color(0xFF2A9A86);
 const _flowBg = 'assets/images/quotes_calendar_flow_bg.jpg';
 const _flowLoop = 'assets/flutter_video/quotes_calendar_flow_loop.mp4';
-const _markAsset = 'assets/images/quotes_cal/nowssb-logo-mark.png';
+const _markAsset = 'assets/brand/calendar_logo.png';
 const _flowAlign = Alignment.center;
 const _rowIcons = <String>[
   'assets/images/quotes_cal/row_quote.png',
@@ -84,6 +85,11 @@ const _rowIcons = <String>[
 
 bool get _inWidgetTest =>
     WidgetsBinding.instance.runtimeType.toString().contains('TestWidgetsFlutterBinding');
+
+/// Liquid-glass shaders need Impeller. Skia, web, and widget tests keep the
+/// frosted fallback so the calendar still draws when the shader cannot load.
+bool get _liquidShaderSupported =>
+    !_inWidgetTest && ImageFilter.isShaderFilterSupported;
 
 String quoteDayKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -529,15 +535,29 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
   Widget _header() {
     return Row(
       children: [
-        Semantics(
-          label: 'NowssB',
-          header: true,
-          child: Image.asset(
-            _markAsset,
-            key: const ValueKey('quotes-cal-logo'),
-            height: 28,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
+        Image.asset(
+          _markAsset,
+          key: const ValueKey('quotes-cal-logo'),
+          height: 34,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'NowssB',
+          style: _outfit(
+            size: 20,
+            weight: FontWeight.w500,
+            color: const Color(0xF8FFFFFF),
+            spacing: 0.1,
+          ).copyWith(
+            shadows: const [
+              Shadow(
+                color: Color(0x6608141C),
+                blurRadius: 10,
+                offset: Offset(0, 1),
+              ),
+            ],
           ),
         ),
         const Spacer(),
@@ -572,8 +592,9 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
       },
         child: _LiquidGlass(
         radius: radius,
-        blur: 14,
-        tint: const Color(0x01FFFFFF),
+        blur: 12,
+        tint: const Color(0x06FFFFFF),
+        shader: true,
         child: Column(
           children: [
             Padding(
@@ -611,7 +632,16 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
                         style: _outfit(
                           size: 12,
                           weight: FontWeight.w300,
-                          color: const Color(0xE6FFFFFF),
+                          color: _liquidShaderSupported
+                            ? const Color(0xF2FFFFFF)
+                            : const Color(0xFF243036),
+                        ).copyWith(
+                          shadows: const [
+                            Shadow(
+                              color: Color(0x6608141C),
+                              blurRadius: 6,
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -620,22 +650,17 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
             ),
             const SizedBox(height: 8),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      Color(0x00FFFFFF),
-                      Color(0x1AFFFFFF),
-                      Color(0x22FFFFFF),
-                      Color(0x14FFFFFF),
-                      Color(0x00FFFFFF),
-                    ],
-                    stops: [0.0, 0.12, 0.5, 0.88, 1.0],
-                  ),
-                ),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: _LiquidGlass(
+                radius: bandH / 2,
+                blur: 8,
+                tint: const Color(0x12FFFFFF),
+                shader: true,
+                shadow: false,
+                rim: 0.62,
+                thickness: 12,
+                refraction: 1.18,
+                frostFallback: false,
                 child: SizedBox(
                   height: bandH,
                   child: Row(
@@ -669,7 +694,15 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
         onTap: _close,
         child: _GlassCircle(
           size: d,
-          child: CustomPaint(painter: _ThinXPainter()),
+          frost: false,
+          child: CustomPaint(
+            size: Size(d, d),
+            painter: _ThinXPainter(
+              color: _liquidShaderSupported
+                  ? const Color(0xFFFFFFFF)
+                  : const Color(0xFF243036),
+            ),
+          ),
         ),
       ),
     );
@@ -711,7 +744,20 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
               style: _outfit(
                 size: 13,
                 weight: on ? FontWeight.w500 : FontWeight.w400,
-                color: Colors.white,
+                color: on
+                    ? Colors.white
+                    : (_liquidShaderSupported
+                        ? const Color(0xF7FFFFFF)
+                        : const Color(0xFF243036)),
+              ).copyWith(
+                shadows: on || !_liquidShaderSupported
+                    ? null
+                    : const [
+                        Shadow(
+                          color: Color(0xB308141C),
+                          blurRadius: 6,
+                        ),
+                      ],
               ),
             ),
           ),
@@ -727,26 +773,37 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
       _QuoteTab.saved => 'Saved',
       _QuoteTab.liked => 'Liked',
     };
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius.clamp(22.0, 32.0)),
-      child: DecoratedBox(
+    final cardRadius = radius.clamp(22.0, 32.0);
+    return CustomPaint(
+      foregroundPainter: _GlassRimPainter(radius: cardRadius, strength: 0.72),
+      child: ClipRRect(
+      borderRadius: BorderRadius.circular(cardRadius),
+      child: BackdropFilter(
+        filter: ImageFilter.compose(
+          outer: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          inner: const ColorFilter.matrix(<double>[
+            1.12, 0, 0, 0, 0,
+            0, 1.12, 0, 0, 0,
+            0, 0, 1.12, 0, 0,
+            0, 0, 0, 1, 0,
+          ]),
+        ),
+        child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius.clamp(22.0, 32.0)),
+          borderRadius: BorderRadius.circular(cardRadius),
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xF4FFFFFF),
-              Color(0xF0FBFEFF),
-              Color(0xECFFFFFF),
+              Color(0xC8FFFFFF),
+              Color(0xB8FBFEFF),
+              Color(0xA8FFFFFF),
             ],
           ),
-          border: Border.all(color: const Color(0x66FFFFFF), width: 0.8),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x1A081C28),
-              blurRadius: 18,
-              offset: Offset(0, 8),
+              color: Color(0x14081C28),
+              blurRadius: 22,
             ),
           ],
         ),
@@ -794,6 +851,8 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
             ),
           ],
         ),
+        ),
+      ),
       ),
     );
   }
@@ -923,8 +982,11 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
   Widget _bottomNav() {
     return _LiquidGlass(
       radius: 32,
-      blur: 14,
-      tint: const Color(0x12FFFFFF),
+      blur: 10,
+      tint: const Color(0x08FFFFFF),
+      shader: true,
+      thickness: 16,
+      refraction: 1.22,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
         child: Row(
@@ -1182,8 +1244,8 @@ class _LiftedFlow extends StatelessWidget {
       builder: (context, constraints) {
         final w = constraints.maxWidth;
         final h = constraints.maxHeight;
-        const scale = 1.46;
-        const lift = 0.47;
+        const scale = 1.08;
+        const lift = 0.04;
         return ClipRect(
           child: Transform.translate(
             offset: Offset(0, -h * lift),
@@ -1336,134 +1398,262 @@ class _FlowGlossPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+/// Saturation lift so the backdrop keeps its colour after the frost.
+const _glassSaturation = ColorFilter.matrix(<double>[
+  1.18, 0, 0, 0, 0,
+  0, 1.18, 0, 0, 0,
+  0, 0, 1.18, 0, 0,
+  0, 0, 0, 1, 0,
+]);
+
+ImageFilter _frostFilter(double blur) => ImageFilter.compose(
+      outer: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+      inner: _glassSaturation,
+    );
+
 class _LiquidGlass extends StatelessWidget {
   const _LiquidGlass({
     required this.child,
     required this.radius,
     this.blur = 26,
     this.tint = const Color(0x18FFFFFF),
+    this.shader = false,
+    this.shadow = true,
+    this.rim = 1,
+    this.thickness = 26,
+    this.refraction = 1.32,
+    this.frostFallback = true,
   });
 
   final Widget child;
   final double radius;
   final double blur;
   final Color tint;
+  final bool shader;
+  final bool shadow;
+  final double rim;
+  final double thickness;
+  final double refraction;
+  final bool frostFallback;
+
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
+    final useShader = shader && _liquidShaderSupported;
+    // Keep labels and SVG marks above the glass. Rasterizing them into the
+    // liquid-glass layer smears the nav icons on Impeller.
+    final surface = useShader
+        ? LiquidGlass.withOwnLayer(
+            fake: false,
+            shape: LiquidRoundedSuperellipse(borderRadius: radius),
+            settings: LiquidGlassSettings(
+              thickness: thickness,
+              blur: blur,
+              glassColor: tint,
+              lightIntensity: 0.78,
+              refractiveIndex: refraction,
+              saturation: 1.32,
+              chromaticAberration: 0.012,
+              ambientStrength: 0.12,
+            ),
+            child: const SizedBox.expand(),
+          )
+        : frostFallback
+            ? BackdropFilter(
+                filter: _frostFilter(blur),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.lerp(tint, Colors.white, 0.02)!,
+                        tint,
+                        Color.lerp(tint, const Color(0x10D7F3F8), 0.06)!,
+                      ],
+                    ),
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              )
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      Color.lerp(tint, Colors.white, 0.08)!,
+                      tint,
+                      Color.lerp(tint, const Color(0x10D7F3F8), 0.04)!,
+                    ],
+                  ),
+                ),
+                child: const SizedBox.expand(),
+              );
+    final glass = ClipRRect(
+      borderRadius: r,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(child: surface),
+          child,
+        ],
+      ),
+    );
+
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: r,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x28081C28),
-            blurRadius: 28,
-            offset: Offset(0, 14),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: [
-            Positioned.fill(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-                child: const SizedBox.expand(),
-              ),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: r,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color.lerp(tint, Colors.white, 0.04)!,
-                    tint,
-                    Color.lerp(tint, const Color(0x22D7F3F8), 0.10)!,
-                  ],
+        boxShadow: shadow
+            ? const [
+                BoxShadow(
+                  color: Color(0x14081C28),
+                  blurRadius: 36,
+                  spreadRadius: -4,
                 ),
-              ),
-              child: CustomPaint(
-                foregroundPainter: _GlassRimPainter(radius: radius),
-                child: child,
-              ),
-            ),
-          ],
-        ),
+              ]
+            : null,
+      ),
+      child: CustomPaint(
+        foregroundPainter: _GlassRimPainter(radius: radius, strength: rim),
+        child: glass,
       ),
     );
   }
 }
 
 class _GlassRimPainter extends CustomPainter {
-  const _GlassRimPainter({required this.radius});
+  const _GlassRimPainter({required this.radius, this.strength = 1});
   final double radius;
+  final double strength;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(0.6, 0.6, size.width - 1.2, size.height - 1.2);
+    final rect = Rect.fromLTWH(0.7, 0.7, size.width - 1.4, size.height - 1.4);
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    final rim = Paint()
+    Color lit(int alpha) => Color.fromARGB((alpha * strength).round().clamp(0, 255), 255, 255, 255);
+
+    // Thickness sits just inside the edge so the rim reads as glass, not a flat outline.
+    final thickness = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.15
-      ..shader = const LinearGradient(
+      ..strokeWidth = 2.2
+      ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xF2FFFFFF),
-          Color(0x66FFFFFF),
-          Color(0x22FFFFFF),
-          Color(0xB3FFFFFF),
+          lit(0x55),
+          lit(0x10),
+          lit(0x08),
+          lit(0x2A),
         ],
-        stops: [0.0, 0.32, 0.68, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(rrect.deflate(1.2), thickness);
+
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..shader = SweepGradient(
+        center: Alignment.center,
+        startAngle: -0.9,
+        colors: [
+          lit(0xF2),
+          lit(0x48),
+          lit(0x14),
+          lit(0xC4),
+          lit(0x1C),
+          lit(0xF2),
+        ],
+        stops: const [0.0, 0.18, 0.42, 0.58, 0.82, 1.0],
       ).createShader(rect);
     canvas.drawRRect(rrect, rim);
 
-    final sheen = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
+    // Soft inner glow stays on the rim. A wide blur washed out the close button.
+    final glow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6)
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
         colors: [
-          Color(0x28FFFFFF),
-          Color(0x00FFFFFF),
+          lit(0x3A),
+          lit(0x00),
+          lit(0x18),
         ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height * 0.28));
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(1, 1, size.width - 2, size.height * 0.28),
-        Radius.circular(radius),
-      ),
-      sheen,
-    );
+      ).createShader(rect);
+    canvas.drawRRect(rrect.deflate(2.2), glow);
   }
 
   @override
   bool shouldRepaint(covariant _GlassRimPainter oldDelegate) =>
-      oldDelegate.radius != radius;
+      oldDelegate.radius != radius || oldDelegate.strength != strength;
 }
 
 class _GlassCircle extends StatelessWidget {
-  const _GlassCircle({required this.size, required this.child});
+  const _GlassCircle({
+    required this.size,
+    required this.child,
+    this.frost = true,
+  });
   final double size;
   final Widget child;
+  final bool frost;
 
   @override
   Widget build(BuildContext context) {
-    return ClipOval(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0x22FFFFFF),
-            border: Border.all(color: const Color(0xE6FFFFFF), width: 1),
+    final useShader = _liquidShaderSupported;
+    final body = SizedBox(
+      width: size,
+      height: size,
+      child: child,
+    );
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x12081C28),
+            blurRadius: 18,
           ),
-          child: child,
+        ],
+      ),
+      child: CustomPaint(
+        foregroundPainter: _GlassRimPainter(radius: size / 2),
+        child: ClipOval(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: useShader
+                    ? LiquidGlass.withOwnLayer(
+                        fake: false,
+                        shape: LiquidRoundedSuperellipse(
+                          borderRadius: size / 2,
+                        ),
+                        settings: const LiquidGlassSettings(
+                          thickness: 18,
+                          blur: 14,
+                          glassColor: Color(0x14FFFFFF),
+                          lightIntensity: 0.7,
+                          refractiveIndex: 1.22,
+                          saturation: 1.25,
+                          chromaticAberration: 0.008,
+                        ),
+                        child: const SizedBox.expand(),
+                      )
+                    : frost
+                        ? BackdropFilter(
+                            filter: _frostFilter(14),
+                            child: const ColoredBox(
+                              color: Color(0x14FFFFFF),
+                              child: SizedBox.expand(),
+                            ),
+                          )
+                        : const ColoredBox(color: Color(0x28FFFFFF)),
+              ),
+              body,
+            ],
+          ),
         ),
       ),
     );
@@ -1494,20 +1684,31 @@ class _MoreDots extends StatelessWidget {
 }
 
 class _ThinXPainter extends CustomPainter {
+  const _ThinXPainter({this.color = const Color(0xFFFFFFFF)});
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = const Color(0xF2FFFFFF)
-      ..strokeWidth = 1.3
-      ..strokeCap = StrokeCap.round;
     final c = size.center(Offset.zero);
     final a = size.width * 0.16;
+    final shade = Paint()
+      ..color = const Color(0x9908141C)
+      ..strokeWidth = 2.8
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2);
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(c + Offset(-a, -a), c + Offset(a, a), shade);
+    canvas.drawLine(c + Offset(a, -a), c + Offset(-a, a), shade);
     canvas.drawLine(c + Offset(-a, -a), c + Offset(a, a), p);
     canvas.drawLine(c + Offset(a, -a), c + Offset(-a, a), p);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ThinXPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _MenuPainter extends CustomPainter {

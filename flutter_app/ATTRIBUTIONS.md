@@ -15,6 +15,7 @@ celebrations) are original procedural Flutter code written for this app
 |---|---|---|
 | The 6 thinking orbs (Composing, Listening, Solving, Working, Searching, Shaping) | [`flutter_thinking_orbs`](https://pub.dev/packages/flutter_thinking_orbs) 0.1.0 by Bright Sunu, a port of [thinking-orbs](https://github.com/Jakubantalik/thinking-orbs) | MIT |
 | Entrance and loop effects | [`flutter_animate`](https://pub.dev/packages/flutter_animate) by Grant Skinner | BSD-3-Clause |
+| Liquid glass renderer, vendored at `third_party/liquid_glass_renderer` with an OpenGL ES sampling fix for Flutter 3.47+ | [`liquid_glass_renderer`](https://pub.dev/packages/liquid_glass_renderer) 0.2.0-dev.4 by Tim Lehmann for whynotmake.it | MIT |
 
 ## Practice stage music (`assets/words/<word>/*_music*.m4a`)
 

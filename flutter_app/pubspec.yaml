@@ -84,6 +84,13 @@ dependency_overrides:
   # which does not implement the current platform interface API on Flutter's
   # stable Linux host during Android/iOS builds.
   record_linux: 1.3.1
+  # liquid_glass_renderer 0.2.0-dev.4 still flips OpenGL ES backdrop samples.
+  # Flutter 3.47+ stores those textures top-down, so the flip mirrors the
+  # glass — the quotes calendar nav then samples the header. The vendored
+  # copy keeps the 0.2 API used by flutter_liquid_glass_plus and skips the
+  # flip when the engine defines IMPELLER_OPENGLES_UNFLIPPED_DEPRECATED.
+  liquid_glass_renderer:
+    path: third_party/liquid_glass_renderer
   # file_picker 8.x still compiles against API 34. Newer lifecycle AARs
   # demand 35/36 and fail checkDebugAarMetadata inside that plugin module.
   flutter_plugin_android_lifecycle: 2.0.22
@@ -203,6 +210,7 @@ flutter:
     # The app's own artwork and Store intro-page paintings.
     - assets/icons/
     - assets/icons/notif/
+    - assets/brand/
     - assets/store/
     - assets/avatars/
     # One poster per practice word (black, word x3, NowssB headphones, ribbon).
