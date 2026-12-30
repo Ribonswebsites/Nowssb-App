@@ -360,7 +360,7 @@ class _UltraHomeState extends State<UltraHome> {
                         ('Capitals', 'Capital city words', () => _push(const UltraStore(initialFilter: 'Capitals', pushed: true))),
                         ('Currencies', 'Including MANAT', () => _push(const UltraStore(initialFilter: 'Currencies', pushed: true))),
                         ('Meanings', 'Picture meanings', () => _push(const UltraMeaningStore())),
-                        ('eBooks', 'Read and practise', () => _push(const UltraEbooksStore())),
+                        ('eBook', 'The Shabdapathy Codex', () => _push(const UltraEbooksStore())),
                       ].indexed) ...[
                         if (i > 0) const SizedBox(width: 12),
                         SizedBox(

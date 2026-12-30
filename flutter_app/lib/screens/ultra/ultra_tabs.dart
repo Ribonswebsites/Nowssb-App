@@ -633,14 +633,13 @@ class _UltraStoreState extends State<UltraStore> {
                         child: UPillButton(
                           label: 'Meaning Store',
                           height: 44,
-                          light: groveOn,
                           onTap: () => _push(context, const UltraMeaningStore()),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: UPillButton(
-                          label: 'eBooks',
+                          label: 'eBook',
                           height: 44,
                           onTap: () => _push(context, const UltraEbooksStore()),
                         ),
@@ -877,16 +876,16 @@ class UltraEbooksStore extends StatelessWidget {
             padding: EdgeInsets.zero,
             children: [
               UTopBar(
-                title: 'eBooks',
+                title: 'eBook',
                 onBack: () => Navigator.of(context).maybePop(),
                 actions: [_cartAction(context)],
               ),
-              const USectionHead('Books'),
+              const USectionHead('The book'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
-                    for (final b in kEbBooks)
+                    for (final b in kEbBooks.where((b) => b.key == 'shabdapathy-codex'))
                       Builder(builder: (context) {
                         final id = 'ebook:${b.title.toLowerCase()}';
                         final item = ebookBagItem(
