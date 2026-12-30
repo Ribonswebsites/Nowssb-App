@@ -183,6 +183,7 @@ flutter:
     - assets/images/earn_orb_pearl.jpg
     - assets/images/quotes_dusk_bg.jpg
     - assets/images/quotes_calendar_flow_bg.jpg
+    - assets/images/quotes_cal/
     - assets/images/routine_time_bg.jpg
     - assets/images/player_lib_card_teal_pink.jpg
     - assets/images/player_lib_card_teal_rose.jpg

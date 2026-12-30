@@ -1,7 +1,7 @@
-// Expanded Quotes Calendar (Instagram DeCVR68jBEg slide 1): opens from the Quotes
-// page, shows the chosen day, switches day by tap and by swipe, shows that
-// day's quote, closes on the X, an outside tap and back, with no overflow at
-// 390x844 and 360x800.
+// Expanded Quotes Calendar: opens from the Quotes page, shows the chosen day,
+// switches day by tap and by swipe, opens the full quote on a row tap, likes
+// and saves, filters All / Saved / Liked, closes on the X, an outside tap and
+// back, with no overflow at 390x844 and 360x800.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -48,7 +48,7 @@ Future<void> _open(WidgetTester t, Size size, {double text = 1}) async {
         key: const ValueKey('quotes-cal-shot'),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(fontFamily: 'DM Sans', brightness: Brightness.dark),
+          theme: ThemeData(fontFamily: 'Outfit', brightness: Brightness.light),
           home: const QuotesWeekScreen(),
         ),
       ),
@@ -57,7 +57,6 @@ Future<void> _open(WidgetTester t, Size size, {double text = 1}) async {
   await _settle(t);
   await t.tap(find.byIcon(Icons.edit_outlined));
   await _settle(t, 16);
-  // The calendar backdrop decodes asynchronously on the first open.
   await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
   await _settle(t, 8);
 }
@@ -95,37 +94,63 @@ void main() {
       final now = DateTime.now();
       expect(_title(t), '${_months[now.month - 1]} ${now.day}');
       expect(find.byKey(const ValueKey('quotes-cal-close')), findsOneWidget);
-      expect(find.text('Quote'), findsOneWidget);
+      expect(find.text('Quotes'), findsWidgets);
+      expect(find.text('NowssB'), findsOneWidget);
+      expect(find.byKey(const ValueKey('quotes-cal-tab-all')), findsOneWidget);
+      expect(find.byKey(const ValueKey('quotes-cal-tab-saved')), findsOneWidget);
+      expect(find.byKey(const ValueKey('quotes-cal-tab-liked')), findsOneWidget);
       final today = DateTime(now.year, now.month, now.day);
-      expect(find.byKey(ValueKey('quotes-cal-quote-${_key(today)}')), findsOneWidget);
-      // Seven days, the chosen one in the middle.
       for (var i = -3; i <= 3; i++) {
         final d = DateTime(today.year, today.month, today.day + i);
         expect(find.byKey(ValueKey('quotes-cal-day-${_key(d)}')), findsOneWidget);
+        expect(find.byKey(ValueKey('quotes-cal-row-${_key(d)}')), findsOneWidget);
       }
       await _shot(t, 'expanded-$tag');
 
-      // Tap the day after tomorrow.
+      await t.tap(find.byKey(ValueKey('quotes-cal-row-${_key(today)}')));
+      await _settle(t);
+      expect(find.byKey(ValueKey('quotes-cal-quote-${_key(today)}')), findsOneWidget);
+      final shown = t
+          .widget<Text>(find.byKey(ValueKey('quotes-cal-quote-${_key(today)}')))
+          .data!;
+      expect(shown.trim(), isNotEmpty);
+      await t.tap(find.byKey(const ValueKey('quotes-cal-like')));
+      await _settle(t);
+      await t.tap(find.byKey(const ValueKey('quotes-cal-save')));
+      await _settle(t);
+      expect(find.text('Liked'), findsWidgets);
+      expect(find.text('Saved'), findsWidgets);
+      await _shot(t, 'expanded-$tag-quote-open');
+      await t.tap(find.byKey(const ValueKey('quotes-cal-quote-close')));
+      await _settle(t);
+
       final next = DateTime(today.year, today.month, today.day + 2);
       await t.tap(find.byKey(ValueKey('quotes-cal-day-${_key(next)}')));
       await _settle(t);
       expect(t.takeException(), isNull);
       expect(_title(t), '${_months[next.month - 1]} ${next.day}');
+      await t.tap(find.byKey(ValueKey('quotes-cal-row-${_key(next)}')));
+      await _settle(t);
       expect(find.byKey(ValueKey('quotes-cal-quote-${_key(next)}')), findsOneWidget);
-      final shown = t
-          .widget<Text>(find.byKey(ValueKey('quotes-cal-quote-${_key(next)}')))
-          .data!;
-      expect(shown.trim(), isNotEmpty);
+      await t.tap(find.byKey(const ValueKey('quotes-cal-quote-close')));
+      await _settle(t);
       await _shot(t, 'expanded-$tag-day-changed');
 
-      // Swipe left moves one day on.
       await t.fling(find.byKey(const ValueKey('quotes-cal-title')), const Offset(-200, 0), 900);
       await _settle(t);
       final after = DateTime(next.year, next.month, next.day + 1);
       expect(_title(t), '${_months[after.month - 1]} ${after.day}');
       expect(t.takeException(), isNull);
 
-      // Close with the X.
+      await t.tap(find.byKey(const ValueKey('quotes-cal-tab-saved')));
+      await _settle(t);
+      expect(find.byKey(ValueKey('quotes-cal-row-${_key(today)}')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('quotes-cal-tab-liked')));
+      await _settle(t);
+      expect(find.byKey(ValueKey('quotes-cal-row-${_key(today)}')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('quotes-cal-tab-all')));
+      await _settle(t);
+
       await t.tap(find.byKey(const ValueKey('quotes-cal-close')));
       await _settle(t, 16);
       expect(find.byKey(const ValueKey('quotes-cal-title')), findsNothing);
@@ -152,5 +177,24 @@ void main() {
     await _open(t, const Size(360, 800), text: 1.3);
     expect(t.takeException(), isNull);
     await _shot(t, 'expanded-360-text-1.3x');
+  });
+
+  testWidgets('header menu and more actions open real pages', (t) async {
+    await _open(t, const Size(390, 844));
+    await t.tap(find.byKey(const ValueKey('quotes-cal-pages')));
+    await _settle(t, 16);
+    expect(find.text('Pages inside NowssB'), findsOneWidget);
+    expect(find.text('My Notes'), findsOneWidget);
+    await t.tapAt(const Offset(20, 20));
+    await _settle(t, 12);
+
+    await t.tap(find.byKey(const ValueKey('quotes-cal-more')));
+    await _settle(t, 16);
+    expect(find.text('Like this quote'), findsOneWidget);
+    expect(find.text('Save this quote'), findsOneWidget);
+    expect(find.text('Copy quote'), findsOneWidget);
+    await t.tap(find.text('Jump to today'));
+    await _settle(t);
+    expect(t.takeException(), isNull);
   });
 }
