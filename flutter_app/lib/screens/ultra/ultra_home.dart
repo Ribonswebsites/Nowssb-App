@@ -23,7 +23,6 @@ import '../../data/store_catalog.dart';
 import '../../data/store_prices.dart';
 import '../../data/word_origin.dart';
 import '../../shell/nav_shell.dart';
-import '../../widgets/card_loop_video.dart';
 import '../../widgets/unique_orb.dart';
 import '../../widgets/home_nowssb_earn_section.dart';
 import '../../features/progress/my_progress_screen.dart';
@@ -277,7 +276,6 @@ class _UltraHomeState extends State<UltraHome> {
                                 child: _BannerCard(
                                   key: ValueKey('featured-card-${w.word}'),
                                   orbIndex: i,
-                                  clip: kFeaturedCardClips[i % kFeaturedCardClips.length],
                                   title: w.word,
                                   subtitle: nwsbPlain(w.meaning),
                                   actionLabel: 'Practise',
@@ -689,7 +687,6 @@ class _BannerCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.orbIndex,
-    this.clip,
     required this.actionLabel,
     this.actionKey,
     required this.onAction,
@@ -699,7 +696,6 @@ class _BannerCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final int orbIndex;
-  final CardClip? clip;
   final String actionLabel;
   final Key? actionKey;
   final VoidCallback onAction;
@@ -709,63 +705,41 @@ class _BannerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: Stack(
-          fit: StackFit.expand,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE7E7EA),
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (clip != null)
-              Align(
-                alignment: Alignment.centerRight,
-                child: FractionallySizedBox(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: CardLoopVideo(
-                    key: ValueKey('featured-3d-${clip!.name}'),
-                    clip: clip!,
-                    alignment: const Alignment(0.35, 0),
-                  ),
-                ),
-              )
-            else
-              Transform.scale(
-                scale: 1.7,
+            ClipOval(
+              child: SizedBox(
+                width: 52,
+                height: 52,
                 child: UniqueOrb(variant: OrbSlots.homeCard(orbIndex + 3)),
               ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x66000000), Color(0x10000000), Color(0xA60E0E12)],
-                  stops: [0, 0.45, 1],
-                ),
-              ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: uText(20, FontWeight.w800, color: Colors.white, spacing: -0.3)),
-                  const SizedBox(height: 4),
-                  Text(subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: uText(12.5, FontWeight.w500, color: Colors.white70, height: 1.25)),
-                  const Spacer(),
-                  UPillButton(
-                    key: actionKey,
-                    label: actionLabel,
-                    icon: Icons.arrow_outward_rounded,
-                    expand: true,
-                    onTap: onAction,
-                  ),
-                ],
-              ),
+            const Spacer(),
+            Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: uText(18, FontWeight.w800, color: const Color(0xFF1A1A1C), spacing: -0.3)),
+            const SizedBox(height: 2),
+            Text(subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: uText(12, FontWeight.w500, color: const Color(0xFF8A8A90), height: 1.25)),
+            const SizedBox(height: 10),
+            UPillButton(
+              key: actionKey,
+              label: actionLabel,
+              icon: Icons.arrow_outward_rounded,
+              light: false,
+              solid: true,
+              expand: true,
+              onTap: onAction,
             ),
           ],
         ),
@@ -1101,85 +1075,84 @@ class _DailyCard extends StatelessWidget {
         key: const ValueKey('ultra-daily'),
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: SizedBox(
-            height: 210,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (groveOn)
-                  const GroveOrbReplacement(slot: 5, plant: kGroveMonstera)
-                else
-                  Transform.scale(
-                    scale: 1.7,
-                    child: const UniqueOrb(variant: OrbVariant.plumRing),
-                  ),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x14000000), Color(0x990E0E12)],
-                      stops: [0.3, 1],
+        child: Container(
+          height: 168,
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE7E7EA),
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ClipOval(
+                    child: SizedBox(
+                      width: 56,
+                      height: 56,
+                      child: groveOn
+                          ? const GroveOrbReplacement(slot: 5, plant: kGroveMonstera)
+                          : const UniqueOrb(variant: OrbVariant.plumRing),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(word.word,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: uText(26, FontWeight.w800, color: Colors.white, spacing: -0.4)),
-                      if (meaning.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(meaning,
-                            maxLines: 2,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(word.word,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: uText(13, FontWeight.w500, color: Colors.white70, height: 1.3)),
-                      ],
-                      const Spacer(),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: UPillButton(
-                              label: 'Practise',
-                              icon: Icons.arrow_outward_rounded,
-                              light: false,
-                              expand: true,
-                              onTap: onPractise,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: UPillButton(
-                              key: const ValueKey('ultra-daily-save'),
-                              label: saved ? 'Saved' : 'Save',
-                              icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                              expand: true,
-                              onTap: () {
-                                if (saved) {
-                                  bag.removeWishlist(id);
-                                } else {
-                                  bag.addWishlist(wordBagItem(
-                                      name: word.word,
-                                      root: word.origin,
-                                      img: art,
-                                      price: StorePrices.instance.priceFor(id)));
-                                }
-                              },
-                            ),
-                          ),
+                            style: uText(22, FontWeight.w800, color: const Color(0xFF1A1A1C), spacing: -0.4)),
+                        if (meaning.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(meaning,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: uText(13, FontWeight.w500, color: const Color(0xFF8A8A90), height: 1.25)),
                         ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+              const Spacer(),
+              Row(
+                children: [
+                  Expanded(
+                    child: UPillButton(
+                      label: 'Practise',
+                      icon: Icons.arrow_outward_rounded,
+                      light: false,
+                      solid: true,
+                      expand: true,
+                      onTap: onPractise,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: UPillButton(
+                      key: const ValueKey('ultra-daily-save'),
+                      label: saved ? 'Saved' : 'Save',
+                      icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                      expand: true,
+                      onTap: () {
+                        if (saved) {
+                          bag.removeWishlist(id);
+                        } else {
+                          bag.addWishlist(wordBagItem(
+                              name: word.word,
+                              root: word.origin,
+                              img: art,
+                              price: StorePrices.instance.priceFor(id)));
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
