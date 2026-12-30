@@ -21,8 +21,8 @@ class GetStartedProgress extends ChangeNotifier {
   static const prefsKey = 'nwsb_get_started_done';
   static const likedWordsKey = 'nwsb_liked_words';
 
-  /// The seven steps, in order.
-  static const steps = <String>['word', 'practise', 'guide', 'sounds', 'save', 'tasks'];
+  /// The steps, in order.
+  static const steps = <String>['word', 'practise', 'sounds', 'save', 'tasks'];
 
   final Set<String> _done = {};
   bool _listening = false;

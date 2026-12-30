@@ -25,7 +25,6 @@ import '../data/practice_progress.dart';
 import '../features/economy/economy_api.dart';
 import '../shell/nav_shell.dart';
 import '../data/settings.dart';
-import '../media/onboarding_warmup.dart';
 import '../media/video_pool.dart';
 import '../theme/tokens.dart';
 import '../theme/grove.dart' show groveOn, kSculptThemeName, sculptPlantFor;
@@ -41,7 +40,6 @@ import 'notifications_settings.dart';
 import 'ultra/ultra_kit.dart';
 import '../features/earn/earnings_screen.dart';
 import 'player_settings.dart';
-import 'player_guide.dart';
 import 'auth_gate.dart';
 import 'quotes_live.dart';
 import 'store/request_words.dart';
@@ -229,17 +227,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             pill: 'Voice boost, sleep timer',
             pillSub: 'How words play',
             onTap: () => _push(const PlayerSettingsScreen())),
-        GlassItemCard(
-            icon: Icons.play_circle_outline_rounded,
-            overline: 'Player',
-            title: 'Player Guide',
-            pill: 'Replay the setup',
-            pillSub: 'A short tour of the player',
-            onTap: () {
-              OnboardingWarmup.playerGuide(context, firstOnly: true);
-              _push(PlayerGuideScreen(
-                  onDone: () => Navigator.of(context).maybePop()));
-            }),
         GlassItemCard(
             icon: Icons.space_bar_rounded,
             overline: 'Navigation',
