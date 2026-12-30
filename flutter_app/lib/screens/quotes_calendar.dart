@@ -14,10 +14,12 @@ import 'package:video_player/video_player.dart';
 import '../data/app_haptics.dart';
 import '../data/settings.dart';
 import '../features/economy/reward_fx.dart' show reportEarn;
+import '../features/progress/my_progress_screen.dart';
 import '../widgets/nwsb_icon.dart';
 import 'notifications_sheet.dart';
 import 'player_settings.dart';
 import 'practice.dart';
+import 'saved_words.dart';
 import 'sound_library.dart';
 import 'store.dart';
 import 'subscription.dart';
@@ -378,6 +380,12 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
                         () => go(const UltraNotesPage())),
                     row(NwsbMarks.sun, 'Practice', "Today's session",
                         () => go(const PracticeScreen())),
+                    row(NwsbMarks.bars, 'My Progress',
+                        'Today, streak and your numbers',
+                        () => go(const MyProgressScreen())),
+                    row(NwsbMarks.book, 'Saved library',
+                        'Words you saved from the player',
+                        () => go(const SavedWordsScreen())),
                     row(NwsbMarks.discover, 'Sound library',
                         'Tones and frequencies',
                         () => go(const SoundLibraryScreen())),
@@ -485,7 +493,7 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
       type: MaterialType.transparency,
       child: Stack(
         children: [
-          const Positioned.fill(child: _FlowBackdrop(live: true)),
+          const Positioned.fill(child: _FlowBackdrop(live: false)),
           Positioned.fill(
             child: GestureDetector(
               key: const ValueKey('quotes-cal-scrim'),

@@ -12,6 +12,7 @@ import '../screens/app_settings.dart';
 import '../screens/notifications_settings.dart';
 import '../screens/player_settings.dart';
 import '../screens/quotes_live.dart';
+import '../screens/saved_words.dart';
 import '../screens/sound_library.dart';
 import '../screens/store/request_words.dart';
 import '../screens/subscription.dart';
@@ -59,6 +60,7 @@ final List<AppDest> menuDestinations = [
   const AppDest(id: 'library', icon: Icons.library_music_outlined, overline: 'Library', title: 'Everything you can hear', pill: 'Library', sub: 'Saved words, playlists, now playing', tab: 2, keywords: 'saved playlist listen'),
   AppDest(id: 'sound', icon: Icons.graphic_eq_rounded, overline: 'Sound', title: 'Sound Library', pill: 'Root frequencies', sub: 'Tones and frequencies to listen to', page: (_) => const SoundLibraryScreen(), keywords: 'tones frequency listening'),
   AppDest(id: 'progress', icon: Icons.insights_outlined, overline: 'You', title: 'My Progress', pill: 'Today and streak', sub: 'Daily goal, schedule and practice numbers', page: (_) => const MyProgressScreen(), keywords: 'progress streak schedule goal'),
+  AppDest(id: 'saved', icon: Icons.bookmark_outline_rounded, overline: 'Library', title: 'Saved library', pill: 'Words you kept', sub: 'Open the words you saved from the player', page: (_) => const SavedWordsScreen(), keywords: 'saved words bookmarks library'),
   AppDest(id: 'notes', icon: Icons.edit_note_rounded, overline: 'Notes', title: 'My Notes', pill: 'Plans and reflections', sub: 'Open the notes you wrote', page: (_) => const UltraNotesPage(), keywords: 'notes journal plan reflection images'),
   AppDest(id: 'notes-calendar', icon: Icons.calendar_month_outlined, overline: 'Notes', title: 'Notes calendar', pill: 'By day', sub: 'See which day has a note and open it', page: (_) => const NotesCalendarPage(), keywords: 'calendar notes month day'),
   AppDest(id: 'quotes', icon: Icons.format_quote_rounded, overline: 'Quotes', title: 'Quotes', pill: 'Read', sub: 'Today’s line and the ones you saved', page: (_) => const UltraQuotesPage(), keywords: 'quotes reflection'),

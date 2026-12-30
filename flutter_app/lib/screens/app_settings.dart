@@ -488,6 +488,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       ('practice', 'Practice', "Today's session"),
       ('notes', 'My Notes', 'Plans, pictures and reflections'),
       ('notes-calendar', 'Notes calendar', 'See notes by the day'),
+      ('progress', 'My Progress', 'Today, streak and your numbers'),
+      ('saved', 'Saved library', 'Words you saved from the player'),
       ('quotes', 'Quotes', 'Today and the ones you saved'),
       ('quote-calendar', 'Quote calendar', 'Which day, which quote'),
       ('library', 'Sound Library', 'Every word you can hear'),
