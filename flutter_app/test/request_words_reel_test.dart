@@ -1,6 +1,6 @@
 // Request Words — two-reel design:
 // - Request section (Hub + My requests): Dhf4kPTpNsW (HubSpot CRM)
-// - Act of requesting (Step 1 -> Step 2 -> Confirmation): Df7drROjDf6 (Plaud)
+// - Act of requesting (Step 1 -> Step 2 -> Confirmation): cinematic pendant flow
 // flutter test test/request_words_reel_test.dart --dart-define=RW_SHOTS=/workspace/request-section
 import 'dart:convert';
 import 'dart:io';
@@ -134,7 +134,8 @@ void main() {
         'assets/request/avatar_row_delivered.jpg',
         'assets/request/avatar_row_progress.jpg',
         'assets/request/avatar_profile_fallback.jpg',
-        'assets/request/flow_backdrop.jpg',
+        'assets/request/flow_word_scene.jpg',
+        'assets/request/flow_meaning_scene.jpg',
       ]) {
         await precacheImage(AssetImage(asset), t.element(find.byType(MaterialApp)));
       }
@@ -186,7 +187,15 @@ void main() {
       RequestWordsScreen.debugSignedIn = true;
       await pumpAt(t, size);
 
-      // Tap Request Meaning card -> enters Df7drROjDf6 flow at Step 1
+      if (size.width == 390) {
+        await t.tap(find.byKey(const ValueKey('request-words-card-word')));
+        await t.pumpAndSettle();
+        await shot(t, '02_flow_word_step1_390x844');
+        await t.tap(find.byKey(const ValueKey('request-words-flow-back')));
+        await t.pumpAndSettle();
+      }
+
+      // Tap Request Meaning card -> enters requesting flow at Step 1
       await t.tap(find.byKey(const ValueKey('request-words-card-meaning')));
       await t.pumpAndSettle();
 
@@ -204,6 +213,8 @@ void main() {
         find.byKey(const ValueKey('request-words-word-field')),
         'Ananda',
       );
+      await t.tap(find.byKey(const ValueKey('request-words-notes-toggle')));
+      await t.pumpAndSettle();
       await t.enterText(
         find.byKey(const ValueKey('request-words-notes-field')),
         'Sanskrit',
@@ -312,6 +323,8 @@ void main() {
       find.byKey(const ValueKey('request-words-word-field')),
       'Prana',
     );
+    await t.tap(find.byKey(const ValueKey('request-words-notes-toggle')));
+    await t.pumpAndSettle();
     await t.enterText(
       find.byKey(const ValueKey('request-words-notes-field')),
       'Sanskrit vital energy',
