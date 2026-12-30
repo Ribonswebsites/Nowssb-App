@@ -119,6 +119,10 @@ flutter:
     - family: Figtree
       fonts:
         - asset: assets/fonts/Figtree-Variable.ttf
+    # Script wordmark on the practice home (SIL OFL).
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/GreatVibes-Regular.ttf
     # Word posters drawn live (same face as the bundled generated posters).
     - family: ArchivoBlack
       fonts:

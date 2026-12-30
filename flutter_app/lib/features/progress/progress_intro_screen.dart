@@ -1,9 +1,9 @@
 /// First-open guide for My Progress.
 ///
-/// Layout follows the Projector Control setup screen: warm orange film,
-/// a curved scale on the left, a two-tone headline, a short caption, step
-/// dashes, and a check control at the bottom. The scale sets the daily
-/// practice goal.
+/// Layout follows the Projector Control "Configure Your Resolution" screen:
+/// bright orange light, a soft meditating silhouette, fine vertical lines,
+/// a curved scale, a two-tone headline, and the bottom back, check, and close
+/// controls. The scale sets the daily practice goal.
 library;
 
 import 'dart:math' as math;
@@ -11,8 +11,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
-import '../../media/nwsb_video.dart';
-import '../../media/video_pool.dart';
 import 'progress_goal.dart';
 import 'progress_look.dart';
 
@@ -94,32 +92,27 @@ class _ProgressIntroScreenState extends State<ProgressIntroScreen> {
     final step = _steps[_step];
     final pad = MediaQuery.paddingOf(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF1A0C04),
+      backgroundColor: const Color(0xFFE07018),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const NwsbVideo(
-            asset: 'assets/progress/intro_loop.mp4',
-            poster: 'assets/progress/intro_loop-poster.webp',
-            fit: BoxFit.cover,
-            priority: ClipPriority.feature,
-            loop: true,
-          ),
+          Image.asset('assets/progress/intro_sound.jpg', fit: BoxFit.cover),
+          const CustomPaint(painter: _FineLines()),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x33000000), Color(0x00000000), Color(0x99000000)],
-                stops: [0, 0.45, 1],
+                colors: [Color(0x14FFFFFF), Color(0x00000000), Color(0x33000000)],
+                stops: [0, 0.55, 1],
               ),
             ),
           ),
           Positioned(
             left: 0,
-            top: pad.top + 28,
-            bottom: 230,
-            width: 168,
+            top: pad.top + 18,
+            bottom: 268,
+            width: 220,
             child: _GoalScale(
               value: _goal,
               onChanged: (v) {
@@ -132,36 +125,21 @@ class _ProgressIntroScreenState extends State<ProgressIntroScreen> {
           ),
           Positioned(
             left: 28,
-            right: 22,
-            bottom: 148 + pad.bottom,
+            right: 24,
+            bottom: 132 + pad.bottom,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(step.lead, style: ProgressLook.text(size: 44, weight: FontWeight.w500, color: Colors.white, height: 0.95)),
-                Text(step.rest, style: ProgressLook.text(size: 44, weight: FontWeight.w400, color: const Color(0x88FFFFFF), height: 0.95)),
+                Text(step.lead, style: ProgressLook.text(size: 46, weight: FontWeight.w500, color: Colors.white, height: 0.95)),
+                Text(step.rest, style: ProgressLook.text(size: 46, weight: FontWeight.w400, color: const Color(0x99FFFFFF), height: 0.95)),
                 const SizedBox(height: 10),
-                Text(step.caption, style: ProgressLook.text(size: 14, weight: FontWeight.w400, color: const Color(0xBBFFFFFF), height: 1.35)),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    for (var i = 0; i < _steps.length; i++)
-                      Container(
-                        width: i == _step ? 18 : 10,
-                        height: 3,
-                        margin: const EdgeInsets.only(right: 5),
-                        decoration: BoxDecoration(
-                          color: i == _step ? Colors.white : const Color(0x66FFFFFF),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                  ],
-                ),
+                Text(step.caption, style: ProgressLook.text(size: 14, weight: FontWeight.w400, color: const Color(0xCCFFFFFF), height: 1.35)),
               ],
             ),
           ),
           Positioned(
-            left: 18,
-            right: 18,
+            left: 22,
+            right: 22,
             bottom: 22 + pad.bottom,
             child: Row(
               children: [
@@ -176,7 +154,7 @@ class _ProgressIntroScreenState extends State<ProgressIntroScreen> {
                 _RoundGhost(
                   key: const ValueKey('progress-intro-skip'),
                   onTap: _finish,
-                  child: const Icon(Icons.close_rounded, color: Color(0xCCFFFFFF), size: 22),
+                  child: const Icon(Icons.close_rounded, color: Color(0xEEFFFFFF), size: 22),
                 ),
               ],
             ),
@@ -196,8 +174,8 @@ class _CheckButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 74,
-        height: 74,
+        width: 76,
+        height: 76,
         decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
         child: const Icon(Icons.check_rounded, color: Color(0xFF222222), size: 34),
       ),
@@ -220,7 +198,7 @@ class _RoundGhost extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0x33FFFFFF),
           shape: BoxShape.circle,
-          border: Border.all(color: const Color(0x55FFFFFF)),
+          border: Border.all(color: const Color(0x66FFFFFF)),
         ),
         child: Center(child: child),
       ),
@@ -228,7 +206,25 @@ class _RoundGhost extends StatelessWidget {
   }
 }
 
-/// Curved vertical scale. Dragging up or down changes the daily goal.
+/// Fine vertical lines, lighter than the old stripe overlay.
+class _FineLines extends CustomPainter {
+  const _FineLines();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0x22FFFFFF)
+      ..strokeWidth = 1;
+    for (var x = 6.0; x < size.width; x += 7) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Curved scale. Dragging up or down changes the daily goal.
 class _GoalScale extends StatelessWidget {
   const _GoalScale({required this.value, required this.onChanged});
   final int value;
@@ -239,7 +235,7 @@ class _GoalScale extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onVerticalDragUpdate: (d) {
-        final next = (value - d.delta.dy / 28).round().clamp(ProgressGoal.minGoal, ProgressGoal.maxGoal);
+        final next = (value - d.delta.dy / 36).round().clamp(ProgressGoal.minGoal, ProgressGoal.maxGoal);
         onChanged(next);
       },
       child: CustomPaint(
@@ -254,62 +250,70 @@ class _ScalePainter extends CustomPainter {
   _ScalePainter(this.value);
   final int value;
 
+  Offset _point(Size size, double t) {
+    // Continuous curve that bows toward the left, like the projector scale.
+    final y = size.height * (0.08 + t * 0.84);
+    final bow = math.sin(t * math.pi) * 34;
+    return Offset(86 - bow, y);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    const cx = 8.0;
-    final cy = size.height * 0.40;
-    const radius = 118.0;
-    final tick = Paint()
-      ..color = const Color(0xCCFFFFFF)
-      ..strokeWidth = 1.2
-      ..style = PaintingStyle.stroke;
-    final faint = Paint()
-      ..color = const Color(0x66FFFFFF)
-      ..strokeWidth = 1;
+    final curve = Paint()
+      ..color = const Color(0xF2FFFFFF)
+      ..strokeWidth = 1.4
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
 
-    for (var step = 0; step <= 28; step++) {
-      final t = step / 28;
-      final angle = -0.95 + t * 1.9;
-      final major = step % 4 == 0;
-      final g = ProgressGoal.minGoal + step ~/ 4;
-      final selectedTick = major && g == value;
-      final inner = radius - (selectedTick ? 18 : major ? 12 : 6);
-      final outer = radius;
-      final a = Offset(cx + math.cos(angle) * inner, cy + math.sin(angle) * inner);
-      final b = Offset(cx + math.cos(angle) * outer, cy + math.sin(angle) * outer);
-      canvas.drawLine(a, b, selectedTick || major ? tick : faint);
-      if (!major || g > ProgressGoal.maxGoal) continue;
-      final label = TextPainter(
-        text: TextSpan(
-          text: '$g',
-          style: ProgressLook.text(
-            size: selectedTick ? 13 : 11,
-            weight: selectedTick ? FontWeight.w700 : FontWeight.w500,
-            color: selectedTick ? Colors.white : const Color(0x99FFFFFF),
+    final path = Path();
+    const steps = 48;
+    for (var i = 0; i <= steps; i++) {
+      final p = _point(size, i / steps);
+      if (i == 0) {
+        path.moveTo(p.dx, p.dy);
+      } else {
+        path.lineTo(p.dx, p.dy);
+      }
+    }
+    canvas.drawPath(path, curve);
+
+    const span = ProgressGoal.maxGoal - ProgressGoal.minGoal;
+    for (var g = ProgressGoal.maxGoal; g >= ProgressGoal.minGoal; g--) {
+      final t = (ProgressGoal.maxGoal - g) / span;
+      final p = _point(size, t);
+      final selected = g == value;
+      final tick = Paint()
+        ..color = selected ? Colors.white : const Color(0x88FFFFFF)
+        ..strokeWidth = selected ? 1.6 : 1;
+      canvas.drawLine(Offset(p.dx - (selected ? 16 : 10), p.dy), Offset(p.dx, p.dy), tick);
+
+      if (!selected) {
+        final label = TextPainter(
+          text: TextSpan(
+            text: '$g',
+            style: ProgressLook.text(size: 15, weight: FontWeight.w400, color: const Color(0x99FFFFFF)),
           ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final lp = Offset(cx + math.cos(angle) * (outer + 10), cy + math.sin(angle) * (outer + 10) - label.height / 2);
-      label.paint(canvas, lp);
+          textDirection: TextDirection.ltr,
+        )..layout();
+        label.paint(canvas, Offset(p.dx - 22 - label.width, p.dy - label.height / 2));
+      }
     }
 
-    final selectedAngle = -0.95 + ((value - ProgressGoal.minGoal) / (ProgressGoal.maxGoal - ProgressGoal.minGoal)) * 1.9;
+    final selectedT = (ProgressGoal.maxGoal - value) / span;
+    final sp = _point(size, selectedT);
     final selected = TextPainter(
       text: TextSpan(
         text: '$value',
-        style: ProgressLook.text(size: 46, weight: FontWeight.w500, color: Colors.white),
+        style: ProgressLook.text(size: 64, weight: FontWeight.w500, color: Colors.white, height: 1),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    final sx = cx + math.cos(selectedAngle) * (radius + 28);
-    final sy = cy + math.sin(selectedAngle) * (radius + 28);
-    selected.paint(canvas, Offset(sx, sy - selected.height * 0.62));
+    selected.paint(canvas, Offset(sp.dx + 16, sp.dy - selected.height * 0.55));
     final unit = TextPainter(
-      text: TextSpan(text: 'words', style: ProgressLook.text(size: 12, color: const Color(0xCCFFFFFF))),
+      text: TextSpan(text: 'words', style: ProgressLook.text(size: 13, color: const Color(0xDDFFFFFF))),
       textDirection: TextDirection.ltr,
     )..layout();
-    unit.paint(canvas, Offset(sx + 2, sy + 8));
+    unit.paint(canvas, Offset(sp.dx + 20, sp.dy + 18));
   }
 
   @override

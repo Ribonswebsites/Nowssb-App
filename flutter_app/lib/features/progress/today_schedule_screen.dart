@@ -11,11 +11,13 @@ import 'package:flutter/material.dart';
 import '../../data/app_haptics.dart';
 import '../../data/practice_progress.dart';
 import '../../screens/my_routine.dart';
-import '../../screens/practice_player.dart';
 import '../routine/routine_store.dart';
-import 'progress_goal.dart';
 import 'progress_look.dart';
+import 'progress_picture.dart';
+import 'progress_practice.dart';
 import 'progress_schedule.dart';
+import 'progress_schedule_detail.dart';
+import 'progress_words_grid.dart';
 
 class TodayScheduleScreen extends StatefulWidget {
   const TodayScheduleScreen({super.key});
@@ -29,7 +31,6 @@ class _TodayScheduleScreenState extends State<TodayScheduleScreen> {
   int _page = 0;
   int _selected = 0;
   double _zoom = 1;
-  bool _grid = false;
   double _slide = 0;
 
   @override
@@ -73,35 +74,7 @@ class _TodayScheduleScreenState extends State<TodayScheduleScreen> {
     await _store.toggleDoneToday(slot.routine.id, slot.item.wordKey);
   }
 
-  Future<void> _start(ScheduleSlot slot) async {
-    final word = slot.word;
-    if (word == null) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('That word is not in the library right now.'),
-        behavior: SnackBarBehavior.floating,
-      ));
-      return;
-    }
-    AppHaptics.medium();
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => PracticePlayerScreen(
-        words: [word],
-        title: slot.item.word,
-        showIntro: false,
-        routineName: slot.routine.name,
-        routineMinutes: [ProgressGoal.instance.sessionMins],
-      ),
-    ));
-    final practiced = PracticeProgress.instance.sessionsSnapshot.any((s) {
-      final today = DateTime.now();
-      final key = '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
-      return '${s['date']}' == key && '${s['word']}'.toLowerCase() == slot.item.word.toLowerCase();
-    });
-    if (practiced) {
-      await _store.markDoneToday(slot.routine.id, slot.item.wordKey);
-    }
-  }
+  Future<void> _start(ScheduleSlot slot) => startSchedulePractice(context, slot);
 
   Future<void> _openDetail(ScheduleSlot slot) async {
     AppHaptics.selection();
@@ -144,19 +117,21 @@ class _TodayScheduleScreenState extends State<TodayScheduleScreen> {
                   child: Text('Today', textAlign: TextAlign.center, style: ProgressLook.text(size: 22, weight: FontWeight.w600, color: Colors.white)),
                 ),
                 _MapBtn(
-                  icon: _grid ? Icons.close_fullscreen_rounded : Icons.open_in_full_rounded,
-                  onTap: () => setState(() => _grid = !_grid),
+                  key: const ValueKey('schedule-expand'),
+                  icon: Icons.open_in_full_rounded,
+                  onTap: () {
+                    AppHaptics.selection();
+                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProgressWordsGrid()));
+                  },
                 ),
               ],
             ),
           ),
-          if (!_grid && all.isNotEmpty) const _MapPins(),
+          if (all.isNotEmpty) const _MapPins(),
           if (all.isEmpty)
             _EmptySchedule(onOpen: () {
               Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MyRoutineScreen()));
             })
-          else if (_grid)
-            _Grid(items: all, onTap: _openDetail, onToggle: _toggle)
           else
             _Ring(
               items: items,
@@ -165,7 +140,7 @@ class _TodayScheduleScreenState extends State<TodayScheduleScreen> {
               onOpen: (i) => _openDetail(items[i]),
               onClose: () => Navigator.pop(context),
             ),
-          if (all.length > 6 && !_grid)
+          if (all.length > 6)
             Positioned(
               left: 0,
               right: 0,
@@ -362,7 +337,7 @@ class _Ring extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset(progressItemAsset(slot.index), fit: BoxFit.cover),
+                ProgressPicture(word: slot.item.word, fallbackIndex: slot.index),
                 if (slot.done)
                   const ColoredBox(
                     color: Color(0x66000000),
@@ -372,60 +347,6 @@ class _Ring extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Grid extends StatelessWidget {
-  const _Grid({required this.items, required this.onTap, required this.onToggle});
-  final List<ScheduleSlot> items;
-  final ValueChanged<ScheduleSlot> onTap;
-  final ValueChanged<ScheduleSlot> onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 96, 18, 150),
-      child: GridView.builder(
-        itemCount: items.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 0.92,
-        ),
-        itemBuilder: (context, i) {
-          final slot = items[i];
-          return GestureDetector(
-            onTap: () => onTap(slot),
-            onLongPress: () => onToggle(slot),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(progressItemAsset(slot.index), fit: BoxFit.cover),
-                  Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Text(slot.item.word, style: ProgressLook.text(color: Colors.white, weight: FontWeight.w700)),
-                    ),
-                  ),
-                  if (slot.done)
-                    const Align(
-                      alignment: Alignment.topRight,
-                      child: Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Icon(Icons.check_circle, color: ProgressLook.yellow),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
       ),
     );
   }
@@ -553,103 +474,6 @@ class _MapBtn extends StatelessWidget {
         decoration: const BoxDecoration(color: Color(0xCC2C2C2C), shape: BoxShape.circle),
         child: Icon(icon, color: Colors.white, size: 20),
       ),
-    );
-  }
-}
-
-/// One schedule word, in the flight-detail layout: hero photo, name, and a
-/// card with the routine, minutes, and a done control.
-class ScheduleDetailScreen extends StatelessWidget {
-  const ScheduleDetailScreen({super.key, required this.slot});
-  final ScheduleSlot slot;
-
-  @override
-  Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
-    return ListenableBuilder(
-      listenable: RoutineStore.instance,
-      builder: (context, _) {
-        final done = slot.done;
-        return Scaffold(
-          backgroundColor: const Color(0xFFE8E4DE),
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(progressItemAsset(slot.index), fit: BoxFit.cover),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x33000000), Color(0x00000000), Color(0xCCF4F1EC)],
-                    stops: [0, 0.45, 1],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 16,
-                right: 16,
-                top: pad.top + 8,
-                child: Row(
-                  children: [
-                    _MapBtn(
-                      key: const ValueKey('schedule-detail-back'),
-                      icon: Icons.arrow_back_rounded,
-                      onTap: () => Navigator.pop(context),
-                    ),
-                    Expanded(child: Text('View Word', textAlign: TextAlign.center, style: ProgressLook.text(size: 16, weight: FontWeight.w600))),
-                    _MapBtn(icon: Icons.open_in_full_rounded, onTap: () => Navigator.pop(context)),
-                  ],
-                ),
-              ),
-              Positioned(
-                left: 22,
-                right: 22,
-                top: pad.top + 70,
-                child: Text(slot.item.word, style: ProgressLook.text(size: 40, weight: FontWeight.w700, height: 1)),
-              ),
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 18 + pad.bottom,
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(slot.routine.name, style: ProgressLook.text(size: 18, weight: FontWeight.w700)),
-                      const SizedBox(height: 4),
-                      Text('${slot.item.minutes} min · ${slot.routine.timeLabel}', style: ProgressLook.text(size: 13, color: ProgressLook.mute)),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              key: const ValueKey('schedule-detail-done'),
-                              onTap: () => RoutineStore.instance.toggleDoneToday(slot.routine.id, slot.item.wordKey),
-                              child: Container(
-                                height: 46,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: done ? ProgressLook.yellow : const Color(0xFFF1F1F1),
-                                  borderRadius: BorderRadius.circular(23),
-                                ),
-                                child: Text(done ? 'Completed' : 'Mark done', style: ProgressLook.text(weight: FontWeight.w700)),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }
