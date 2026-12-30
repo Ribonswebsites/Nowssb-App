@@ -11,9 +11,10 @@ Notes cards used that still on the third card, My Reflections
 stay inside the vertical safe area so a 2:1 notification crop does not
 cut them.
 
-Routine uses the app's landscape breath-room photo. The other nine
-sources are 16:9 sound-meditation stills in tools/notif-picture-sources,
-because the app's other photographs are portrait or square.
+Routine uses the app's landscape breath-room photo, a calm meditation
+room with no bowls. The other nine sources are 16:9 photographs of
+people meditating, kept in tools/notif-picture-sources. None of the
+fills shows a bowl, a singing bowl, an orb, a logo, or headphones.
 """
 
 from pathlib import Path
@@ -28,7 +29,7 @@ OUT_DIRS = [
     APP / "icons" / "notif" / "pictures",
     ROOT / "flutter_app" / "android-config" / "notification-pictures",
 ]
-SHEET = Path("/opt/cursor/artifacts/notif-box-fill-contact-sheet.jpg")
+SHEET = Path("/opt/cursor/artifacts/notif-meditation-contact-sheet.jpg")
 
 W, H = 1280, 720
 # 16:9 shown at 2:1 loses 40px from the top and bottom of a 720px frame.
