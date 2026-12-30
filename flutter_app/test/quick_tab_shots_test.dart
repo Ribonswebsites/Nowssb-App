@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/entitlements.dart';
+import 'package:nowssb/data/playback_session.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/practice_player.dart';
 import 'package:nowssb/shell/nav_shell.dart';
@@ -44,7 +45,11 @@ void main() {
     await setUpOfflineGoogleFonts();
     await loadDmSans();
     await loadMaterialIcons();
-    await loadTestFont('Outfit', ['assets/google_fonts/Outfit-Light.ttf']);
+    await loadTestFont('Outfit', [
+      'assets/google_fonts/Outfit-Light.ttf',
+      'assets/google_fonts/Outfit-Regular.ttf',
+      'assets/google_fonts/Outfit-Medium.ttf',
+    ]);
     await loadTestFont('Noto Sans Devanagari', [
       'assets/fonts/NotoSansDevanagari-Regular.ttf',
     ]);
@@ -57,6 +62,7 @@ void main() {
   setUp(() {
     PracticePlayerScreen.initialSuiteTab = 1;
     SharedPreferences.setMockInitialValues({});
+    PlaybackSession.instance.setLoop(false);
     ContentStore.instance.debugSetClientWords(clientWordItems());
     Entitlements.instance.debugSet(
       uid: 'quick-tab',
@@ -81,7 +87,7 @@ void main() {
   for (final spec in [
     (const Size(390, 844), '390'),
     (const Size(360, 800), '360'),
-    (const Size(820, 1180), 'tablet'),
+    (const Size(412, 915), '412'),
   ]) {
     testWidgets('Quick tab ${spec.$2}', (tester) async {
       tester.view.physicalSize = spec.$1;
@@ -93,40 +99,56 @@ void main() {
         PracticePlayerScreen(words: lib, title: 'Daily Practice', showIntro: false),
       ));
       await _frames(tester, 10);
+      expect(find.byKey(const ValueKey('player-home-quick')), findsOneWidget);
+      expect(find.text('Quick'), findsOneWidget);
       await _shot(tester, 'player_${spec.$2}.png');
-      final bar = find.byKey(const ValueKey('player-home-more-bar'));
-      if (bar.evaluate().isEmpty) {
-        // ignore: avoid_print
-        print('NO MORE BAR at ${spec.$2}');
-        return;
-      }
-      await tester.tap(bar, warnIfMissed: false);
+
+      await tester.tap(find.byKey(const ValueKey('player-home-quick')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await _frames(tester, 4);
       expect(find.byKey(const ValueKey('player-quick-tab')), findsOneWidget);
+      expect(find.text('Starter'), findsOneWidget);
+      expect(find.text('Resonance'), findsOneWidget);
+      expect(find.text('Premium'), findsNothing);
+      expect(find.byKey(const ValueKey('player-quick-headline')), findsOneWidget);
+      expect(find.byKey(const ValueKey('player-quick-confirm')), findsOneWidget);
       for (final l in ['Loop', 'Shuffle', 'Sounds', 'Stage', 'Meaning', 'Routine']) {
         expect(find.text(l), findsOneWidget, reason: l);
       }
       await _shot(tester, 'quick_${spec.$2}.png');
-      // Loop toggles in place.
-      await tester.tap(find.text('Loop'));
+
+      await tester.tap(find.byKey(const ValueKey('player-quick-petal-loop')));
       await tester.pump(const Duration(milliseconds: 200));
+      expect(find.textContaining('On Loop'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('player-quick-confirm')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Turn Loop Off'), findsOneWidget);
+      expect(PlaybackSession.instance.loop, isTrue);
       await _shot(tester, 'quick_loop_${spec.$2}.png');
       expect(tester.takeException(), isNull);
-      // Each petal does its real action.
-      await tester.tap(find.text('Sounds'));
+
+      await tester.tap(find.byKey(const ValueKey('player-quick-mode-starter')));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Play'), findsOneWidget);
+      expect(find.text('Shuffle'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('player-quick-mode-resonance')));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Shuffle'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('player-quick-petal-sounds')));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byKey(const ValueKey('player-quick-confirm')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       await _frames(tester, 6);
-      // ignore: avoid_print
-      print('AFTER SOUNDS ${spec.$2}: quickOpen=${find.byKey(const ValueKey('player-quick-tab')).evaluate().length} texts=${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).whereType<String>().take(40).toList()}');
       await _shot(tester, 'after_sounds_${spec.$2}.png');
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('Quick tab closes on outside tap and back', (tester) async {
+  testWidgets('Quick tab closes on logo and back', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -135,17 +157,16 @@ void main() {
       PracticePlayerScreen(words: ContentStore.instance.library, title: 'Daily Practice', showIntro: false),
     ));
     await _frames(tester, 10);
-    final bar = find.byKey(const ValueKey('player-home-more-bar'));
-    await tester.tap(bar, warnIfMissed: false);
+    await tester.tap(find.byKey(const ValueKey('player-home-quick')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('player-quick-tab')), findsOneWidget);
-    await tester.tapAt(const Offset(20, 120));
+    await tester.tap(find.byKey(const ValueKey('player-quick-back')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const ValueKey('player-quick-tab')), findsNothing);
-    await tester.tap(bar, warnIfMissed: false);
+    await tester.tap(find.byKey(const ValueKey('player-home-quick')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('player-quick-tab')), findsOneWidget);
