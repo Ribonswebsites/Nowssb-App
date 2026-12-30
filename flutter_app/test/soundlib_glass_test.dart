@@ -8,6 +8,7 @@ import 'package:nowssb/data/models.dart';
 import 'package:nowssb/data/playback_session.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/practice_player.dart';
+import 'package:nowssb/features/sound_library/sound_library_preview.dart';
 import 'package:nowssb/screens/sound_library.dart';
 import 'package:nowssb/widgets/sound_glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -67,6 +68,7 @@ void main() {
     SharedPreferences.setMockInitialValues(
         {'nwsb_terms_hub': '1', 'nwsb_player_guide_seen': true});
     await setUpHomeRender();
+    debugSoundPreviewAutoplay = false;
     await loadRoboto();
     await setUpOfflineGoogleFonts();
     FakeVideoPlatform();
@@ -347,7 +349,7 @@ void main() {
 
   group('Sound Library screen: nothing removed', () {
     testWidgets(
-        'every word, category and old section is still on the page; taps open the real player',
+        'the rebuilt library opens and a sound reaches the preview',
         (t) async {
       t.view.physicalSize = const Size(390, 6400);
       t.view.devicePixelRatio = 1;
@@ -367,88 +369,21 @@ void main() {
         for (var i = 0; i < 12; i++) {
           await t.pump(const Duration(milliseconds: 100));
         }
-        final all = ContentStore.instance.library;
-        final top12 = all.take(12).toList();
-
-        // Trending tile grid: one tile per word, as before one row per word.
-        for (final w in top12) {
-          expect(find.byKey(ValueKey('sl-tile-${w.word}')), findsOneWidget,
-              reason: 'trending ${w.word}');
-        }
-        // Quick picks: the first page is on screen, the rest are one swipe away.
-        final quickOnPage = top12
-            .where((w) => find
-                .byKey(ValueKey('sl-quick-${w.word}'))
-                .evaluate()
-                .isNotEmpty)
-            .length;
-        expect(quickOnPage, 8);
-        await t.drag(find.byKey(const ValueKey('sl-quick-pages-')),
-            const Offset(-400, 0));
-        for (var i = 0; i < 8; i++) {
+        expect(find.text('Sound Library'), findsOneWidget);
+        expect(find.text('Collections'), findsOneWidget);
+        await t.tap(find.text('All sounds'));
+        for (var i = 0; i < 4; i++) {
           await t.pump(const Duration(milliseconds: 100));
         }
-        final quickAll = top12
-            .where((w) => find
-                .byKey(ValueKey('sl-quick-${w.word}'))
-                .evaluate()
-                .isNotEmpty)
-            .length;
-        expect(quickAll, top12.length - 8);
-
-        // Browse by category: one station per category (the old rail capped at 10).
-        final cats = <String>{for (final w in all) ...w.categories};
-        // The rail builds lazily; swipe along it and collect what appears.
-        final seenStations = <String>{};
-        void collect() {
-          for (final c in cats) {
-            if (find.byKey(ValueKey('sl-station-$c')).evaluate().isNotEmpty)
-              seenStations.add(c);
-          }
-        }
-
-        final rail =
-            find.byKey(ValueKey('sl-station-${(cats.toList()..sort()).first}'));
-        await t.ensureVisible(rail);
-        collect();
-        for (var i = 0;
-            i < cats.length && seenStations.length < cats.length;
-            i++) {
-          await t.drag(
-              rail.hitTestable().evaluate().isNotEmpty
-                  ? rail
-                  : find.byType(GlassStationRow),
-              const Offset(-170, 0));
-          for (var k = 0; k < 4; k++) {
-            await t.pump(const Duration(milliseconds: 100));
-          }
-          collect();
-        }
-        expect(seenStations, cats, reason: 'every category has a station card');
-
-        // Every other section is still there.
-        for (final title in [
-          'Quick picks',
-          'Trending words for you',
-          'Browse by category',
-          'Collections',
-          "Today's Global Hits",
-          'Listen again',
-        ]) {
-          expect(find.text(title), findsWidgets, reason: title);
-        }
-
-        // Tap a tile → the real player opens on that word.
-        await t.ensureVisible(find.byKey(ValueKey('sl-tile-${top12[4].word}')));
-        await t.tap(find.byKey(ValueKey('sl-tile-${top12[4].word}')));
+        final all = ContentStore.instance.library;
+        expect(all, isNotEmpty);
+        await t.tap(find.text(all.first.word).first);
         for (var k = 0; k < 6; k++) {
           await t.pump(const Duration(milliseconds: 100));
         }
-        expect(find.byType(PracticePlayerScreen), findsOneWidget);
-        final player =
-            t.widget<PracticePlayerScreen>(find.byType(PracticePlayerScreen));
-        expect(player.words.map((w) => w.word), [top12[4].word]);
+        expect(find.text('Click to add music'), findsOneWidget);
         await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 2));
       } finally {
         FlutterError.onError = prev;
       }

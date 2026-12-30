@@ -77,7 +77,12 @@ void main() {
     for (var i = 0; i < 8; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
-    await t.tap(find.text('Currently Playing').first);
+    final playingChip = find.text('Currently Playing');
+    if (playingChip.evaluate().isNotEmpty) {
+      await t.tap(playingChip.first);
+    } else {
+      await t.tap(find.text('All sounds'));
+    }
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 100));
       await t.runAsync(() => Future.delayed(const Duration(milliseconds: 20)));

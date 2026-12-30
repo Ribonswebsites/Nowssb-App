@@ -9,6 +9,7 @@
 /// Artwork is Word Atelier collection renders in `assets/store/collections/`.
 library;
 import 'package:nowssb/widgets/nowssb_icon.dart';
+import '../features/sound_library/sound_library_home.dart';
 import 'ultra/ultra_tabs.dart';
 import 'ultra/ultra_kit.dart' show ultraSimpleOn;
 
@@ -287,7 +288,7 @@ class _SoundLibraryScreenState extends State<SoundLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (ultraSimpleOn) return UltraLibrary(embedded: widget.embedded);
+    return SoundLibraryHome(embedded: widget.embedded);
     final all = ContentStore.instance.library;
     final meanings = ContentStore.instance.meanings;
     final counts = _sessionCounts();
