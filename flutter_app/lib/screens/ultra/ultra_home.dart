@@ -443,38 +443,6 @@ class _UltraHomeState extends State<UltraHome> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: _InfoCard(
-                            key: const ValueKey('ultra-notes-calendar'),
-                            icon: Icons.calendar_month_outlined,
-                            title: 'Notes calendar',
-                            sub: 'See every note by the day',
-                            cta: 'Open calendar',
-                            onTap: () => _push(const NotesCalendarPage()),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _InfoCard(
-                            key: const ValueKey('ultra-quote-calendar'),
-                            icon: Icons.event_outlined,
-                            title: 'Quote calendar',
-                            sub: 'Which day, which quote',
-                            cta: 'Open calendar',
-                            onTap: () => openNowssbQuoteCalendar(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
               const UNavGap(),
             ],
