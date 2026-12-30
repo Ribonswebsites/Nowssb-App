@@ -1,4 +1,4 @@
-/// The NowssB wordmark: N, the headphones globe, the seated figure, ssB.
+/// The official NowssB mark: the Earth-headed seated figure.
 library;
 
 import 'dart:math' as math;
@@ -17,12 +17,14 @@ class NowssBLogo extends StatefulWidget {
     this.progress,
   });
 
-  /// Full wordmark, not the square app icon.
-  static const asset = 'assets/icons/nowssb-logo-mark.png';
+  /// Black-body cutout for light backgrounds.
+  static const asset = 'assets/icons/nowssb-logo.png';
 
-  /// Same wordmark with the two Earth eye holes filled by the globe colours,
-  /// so the eyes can glance without leaving the original holes behind.
-  static const filledAsset = 'assets/icons/nowssb-logo-mark-eyes.png';
+  /// White-body cutout for dark backgrounds.
+  static const lightAsset = 'assets/icons/nowssb-logo-light.png';
+
+  /// Kept so older call sites still compile.
+  static const filledAsset = lightAsset;
 
   /// Logical height of the mark (aspect ratio is [aspectRatio]).
   final double height;
@@ -39,7 +41,7 @@ class NowssBLogo extends StatefulWidget {
   /// Painter coordinate space. The on-screen mark uses [aspectRatio].
   static const double designWidth = 208.0;
   static const double designHeight = 50.0;
-  static const double aspectRatio = 1199 / 274;
+  static const double aspectRatio = 828 / 710;
 
   static const Duration loopDuration = Duration(milliseconds: 4800);
 
@@ -108,7 +110,6 @@ class EarthEyeMotion {
 class _NowssBLogoState extends State<NowssBLogo>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  ui.Image? _filled;
   bool _reduceMotion = false;
 
   bool get _isFlutterTest =>
@@ -125,11 +126,8 @@ class _NowssBLogoState extends State<NowssBLogo>
   }
 
   Future<void> _loadImages() async {
-    final filled = await _decode(NowssBLogo.filledAsset);
-    if (!mounted) return;
-    setState(() {
-      _filled = filled;
-    });
+    // The official cutout is a still image. The old animated wordmark
+    // assets are no longer shipped.
   }
 
   static Future<ui.Image> _decode(String asset) async {
@@ -186,23 +184,13 @@ class _NowssBLogoState extends State<NowssBLogo>
         key: const ValueKey('nowssb-header-logo'),
         width: width,
         height: widget.height,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            final motion = EarthEyeMotion.poseAt(_phase);
-            final filled = _filled;
-            if (filled == null || motion.isRest) {
-              return Image.asset(
-                NowssBLogo.asset,
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.high,
-                excludeFromSemantics: true,
-              );
-            }
-            return CustomPaint(
-              painter: _EarthEyePainter(filled: filled, motion: motion),
-            );
-          },
+        child: Image.asset(
+          widget.color.computeLuminance() > 0.55
+              ? NowssBLogo.lightAsset
+              : NowssBLogo.asset,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+          excludeFromSemantics: true,
         ),
       ),
     );

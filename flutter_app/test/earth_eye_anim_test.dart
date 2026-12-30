@@ -138,43 +138,27 @@ void main() {
     expect(end.isRest, isTrue);
   });
 
-  testWidgets('Earth eyes move left, right, and jump on the wordmark', (t) async {
+  testWidgets('the official NowssB mark renders on the header', (t) async {
     t.view.physicalSize = const Size(900, 240);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
 
-    Future<Offset> pumpAt(double progress, String name) async {
-      final key = GlobalKey();
-      await t.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            backgroundColor: Colors.white,
-            body: Center(
-              child: RepaintBoundary(
-                key: key,
-                child: NowssBLogo(height: 72, progress: progress),
-              ),
-            ),
-          ),
+    await t.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          backgroundColor: Colors.white,
+          body: Center(child: NowssBLogo(height: 72)),
         ),
-      );
-      await t.pump();
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1200)));
-      await t.pump();
-      final image = await _capture(t, key);
-      await _save(t, image, name);
-      return _eyeCentroid(t, image, left: true);
-    }
-
-    final center = await pumpAt(0.02, 'earth_center.png');
-    final left = await pumpAt(0.26, 'earth_left.png');
-    final right = await pumpAt(0.50, 'earth_right.png');
-    final jump = await pumpAt(0.78, 'earth_jump_wiggle.png');
-
-    expect(center.dx, greaterThan(0));
-    expect(left.dx, lessThan(center.dx - 4));
-    expect(right.dx, greaterThan(center.dx + 4));
-    expect(jump.dy, lessThan(center.dy - 3));
+      ),
+    );
+    await t.pump();
+    expect(find.byKey(const ValueKey('nowssb-header-logo')), findsOneWidget);
+    final image = t.widget<Image>(find.descendant(
+      of: find.byType(NowssBLogo),
+      matching: find.byType(Image),
+    ));
+    expect((image.image as AssetImage).assetName, NowssBLogo.asset);
+    expect(t.takeException(), isNull);
 
     await t.pumpWidget(const SizedBox.shrink());
     await t.pumpAndSettle();

@@ -557,16 +557,33 @@ class NotifScheduler with WidgetsBindingObserver {
       }
       final ledger = <String, int>{};
       for (final n in planned) {
-        await plugin.zonedSchedule(
-          n.id,
-          n.title,
-          n.body,
-          _when(n.at),
-          NotificationDetails(android: NotifCenter.details(n.category, n.title, n.body, silent: n.silent)),
-          androidScheduleMode: mode,
-          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-          payload: jsonEncode({'route': n.route, 'cat': n.category.id}),
-        );
+        Future<void> arm({required bool picture}) {
+          return plugin.zonedSchedule(
+            n.id,
+            n.title,
+            n.body,
+            _when(n.at),
+            NotificationDetails(
+              android: NotifCenter.details(
+                n.category,
+                n.title,
+                n.body,
+                silent: n.silent,
+                route: n.route,
+                picture: picture ? null : '',
+              ),
+            ),
+            androidScheduleMode: mode,
+            uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+            payload: jsonEncode({'route': n.route, 'cat': n.category.id}),
+          );
+        }
+        try {
+          await arm(picture: true);
+        } catch (_) {
+          // A missing picture must never stop the reminder from being armed.
+          await arm(picture: false);
+        }
         ledger[NotifPrefs.textKey(n.title, n.body)] = n.at.millisecondsSinceEpoch;
       }
       await NotifCenter.recordPlanned(ledger);
