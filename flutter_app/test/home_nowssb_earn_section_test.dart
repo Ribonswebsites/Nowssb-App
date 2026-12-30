@@ -122,6 +122,7 @@ void main() {
     expect(card.height, lessThan(520), reason: 'Home Earn must stay a compact card, not a full screen');
     expect(t.takeException(), isNull);
     await _cap(t, 'home_earn_v2_390');
+    await letFontsLand(t);
   });
 
   testWidgets('NowssB Earn section fits 360x800 at 1.3x text', (t) async {
@@ -144,6 +145,7 @@ void main() {
     }
     expect(others, isEmpty);
     await _cap(t, 'home_earn_v2_360_1.3x');
+    await letFontsLand(t);
   });
 
   testWidgets('tapping a NowssB Earn stat card opens the NowssB Earn page', (t) async {
@@ -155,6 +157,7 @@ void main() {
     }
     expect(find.byType(EarningsScreen), findsOneWidget);
     expect(find.byType(EarnRegisterGate), findsOneWidget);
+    await letFontsLand(t);
   });
 
   testWidgets('the swipe-to-start bar opens the NowssB Earn page', (t) async {
@@ -165,6 +168,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 150));
     }
     expect(find.byType(EarningsScreen), findsOneWidget);
+    await letFontsLand(t);
   });
 
   testWidgets('section widget renders on its own', (t) async {
@@ -200,5 +204,6 @@ void main() {
     expect(find.text('Swipe to start'), findsOneWidget);
     expect(t.takeException(), isNull);
     await _cap(t, 'home_earn_section_only');
+    await letFontsLand(t);
   });
 }

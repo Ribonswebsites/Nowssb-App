@@ -10,6 +10,7 @@ import 'package:nowssb/features/earn/earn_v2_subpages.dart';
 import 'package:nowssb/features/economy/economy_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fonts_settle.dart';
 import 'support/offline_google_fonts.dart';
 import 'support/test_fonts.dart';
 
@@ -101,6 +102,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey('earn-sub-close')));
     await t.pumpAndSettle();
     expect(find.text('Open'), findsOneWidget);
+    await letFontsLand(t);
   });
 
   testWidgets('rank page capture', (t) async {
@@ -117,6 +119,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('earn-targets-detail')), findsOneWidget);
     await _cap(t, 'earn_rank_390');
+    await letFontsLand(t);
   });
 
   testWidgets('plus opens the real team page', (t) async {
@@ -129,7 +132,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(EarnTeamPage), findsOneWidget);
     // System-font fallback can schedule one more relayout after the route opens.
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-    await t.pumpAndSettle();
+    await letFontsLand(t);
   });
 }
