@@ -9,12 +9,9 @@ import 'package:nowssb/data/content.dart';
 import 'package:nowssb/data/settings.dart';
 import 'package:nowssb/features/account/earn_register_page.dart';
 import 'package:nowssb/features/earn/earnings_screen.dart';
-import 'package:nowssb/widgets/nwsb_icon.dart';
-import 'package:nowssb/widgets/unique_orb.dart';
 import 'package:nowssb/media/video_pool.dart';
 import 'package:nowssb/screens/store/normal_store/normal_store_theme.dart';
 import 'package:nowssb/screens/ultra/ultra_home.dart';
-import 'package:nowssb/screens/ultra/ultra_nav.dart';
 import 'package:nowssb/shell/nav_shell.dart';
 import 'package:nowssb/widgets/home_nowssb_earn_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,7 +73,6 @@ Future<void> _showSection(WidgetTester t) async {
   final section = find.byKey(const ValueKey('home-nowssb-earn-section'));
   await t.scrollUntilVisible(section, 300, scrollable: find.byType(Scrollable).first);
   await t.pump(const Duration(milliseconds: 300));
-  // Bring the whole card above the bottom dock.
 }
 
 void main() {
@@ -85,6 +81,13 @@ void main() {
     await setUpHomeRender();
     await loadRoboto();
     await setUpOfflineGoogleFonts();
+    await loadTestFont('Outfit', [
+      'assets/google_fonts/Outfit-Light.ttf',
+      'assets/google_fonts/Outfit-Regular.ttf',
+      'assets/google_fonts/Outfit-Medium.ttf',
+      'assets/google_fonts/Outfit-SemiBold.ttf',
+      'assets/google_fonts/Outfit-Bold.ttf',
+    ]);
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
     SharedPreferences.setMockInitialValues({});
@@ -105,23 +108,18 @@ void main() {
     await CartBag.instance.load();
   });
 
-  testWidgets('Home shows a NowssB Earn section with top-left SVG icons and no orbs at 390x844', (t) async {
+  testWidgets('Home shows the compact NowssB Earn Soma card at 390x844', (t) async {
     await _pump(t);
     expect(find.byType(UltraHome), findsOneWidget);
     await _showSection(t);
-    expect(find.text('NowssB Earn'), findsWidgets);
     expect(find.byKey(const ValueKey('home-nowssb-earn-card')), findsOneWidget);
+    expect(find.text('NowssB'), findsWidgets);
     expect(find.text('Cash'), findsOneWidget);
     expect(find.text('Coins'), findsOneWidget);
-    // Zero orbs in the Earn section (Ribon, Dec 28).
-    expect(
-        find.descendant(
-            of: find.byKey(const ValueKey('home-nowssb-earn-section')),
-            matching: find.byType(UniqueOrb)),
-        findsNothing);
-    // Each card carries its line SVG in the top-left corner.
-    expect(find.byType(NwsbIcon), findsWidgets);
-    expect(find.text('Your team'), findsOneWidget);
+    expect(find.text('Swipe to start'), findsOneWidget);
+    expect(find.textContaining('Words sold'), findsOneWidget);
+    final card = t.getRect(find.byKey(const ValueKey('home-nowssb-earn-card')));
+    expect(card.height, lessThan(520), reason: 'Home Earn must stay a compact card, not a full screen');
     expect(t.takeException(), isNull);
     await _cap(t, 'home_earn_v2_390');
   });
@@ -130,12 +128,10 @@ void main() {
     await _pump(t, width: 360, height: 800, scale: 1.3);
     await _showSection(t);
     expect(find.byKey(const ValueKey('home-nowssb-earn-card')), findsOneWidget);
-    // The My Notes cards above overflow by 1.3px at 360px / 1.3x on main
-    // already (ultra_notes.dart); the Earn section itself must not overflow.
     final card = t.getRect(find.byKey(const ValueKey('home-nowssb-earn-card')));
     expect(card.left, greaterThanOrEqualTo(0));
     expect(card.right, lessThanOrEqualTo(360));
-    for (final label in ['Cash', 'Coins', 'NowssB Earn']) {
+    for (final label in ['Cash', 'Coins', 'Swipe to start']) {
       for (final e in find.text(label).evaluate()) {
         final box = e.renderObject! as RenderBox;
         expect(box.size.width, greaterThan(0));
@@ -150,7 +146,7 @@ void main() {
     await _cap(t, 'home_earn_v2_360_1.3x');
   });
 
-  testWidgets('tapping the NowssB Earn card opens the NowssB Earn page', (t) async {
+  testWidgets('tapping a NowssB Earn stat card opens the NowssB Earn page', (t) async {
     await _pump(t);
     await _showSection(t);
     await t.tap(find.byKey(const ValueKey('home-nowssb-earn-tile-0')));
@@ -161,7 +157,7 @@ void main() {
     expect(find.byType(EarnRegisterGate), findsOneWidget);
   });
 
-  testWidgets('the section header Open action opens the NowssB Earn page', (t) async {
+  testWidgets('the swipe-to-start bar opens the NowssB Earn page', (t) async {
     await _pump(t);
     await _showSection(t);
     await t.tap(find.byKey(const ValueKey('home-nowssb-earn-open')));
@@ -172,11 +168,37 @@ void main() {
   });
 
   testWidgets('section widget renders on its own', (t) async {
-    await t.pumpWidget(const MaterialApp(
-      home: Scaffold(body: HomeNowssbEarnSection(classic: true)),
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+      home: Scaffold(
+        backgroundColor: Colors.white,
+        body: RepaintBoundary(
+          key: _key,
+          child: const Padding(
+            padding: EdgeInsets.only(top: 24),
+            child: HomeNowssbEarnSection(classic: true),
+          ),
+        ),
+      ),
     ));
     await t.pump();
-    expect(find.text('NowssB Earn'), findsOneWidget);
+    await t.runAsync(() async {
+      final ctx = _key.currentContext!;
+      for (final a in [
+        'assets/brand/earn_logo.png',
+        'assets/home_earn/portrait.png',
+        'assets/home_earn/head_back.png',
+        'assets/home_earn/head_front.png',
+      ]) {
+        await precacheImage(AssetImage(a), ctx);
+      }
+    });
+    await t.pump();
+    expect(find.text('NowssB'), findsOneWidget);
+    expect(find.text('Swipe to start'), findsOneWidget);
     expect(t.takeException(), isNull);
+    await _cap(t, 'home_earn_section_only');
   });
 }

@@ -189,6 +189,9 @@ flutter:
     - assets/images/earn_orb_blue.jpg
     - assets/images/earn_orb_amber.jpg
     - assets/images/earn_orb_pearl.jpg
+    - assets/home_earn/
+    - assets/earn_rank/
+    - assets/brand/
     - assets/images/quotes_dusk_bg.jpg
     - assets/images/quotes_calendar_flow_bg.jpg
     - assets/images/quotes_cal/
