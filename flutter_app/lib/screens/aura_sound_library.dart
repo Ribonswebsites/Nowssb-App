@@ -1,60 +1,33 @@
 /// Player-sheet Sound Library.
 ///
-/// Layout from Instagram Df-CjzkDJOr slides 10 and 8: deep navy with a
-/// steel-blue bloom, dotted wordmark, liquid-glass header controls, a thin
-/// rolling numeral, stacked hero cards, then collection cards and a floating
-/// glass nav. Hero and strip art is each word's own picture. The main Library
-/// tab still uses [SoundLibraryScreen].
+/// Layout from Instagram Df-CjzkDJOr slide 10: steel-blue light from the top
+/// right, dotted wordmark, glass pills, summary line, two round glass buttons,
+/// a thin vertical wheel with blurred neighbours, and stacked photo cards.
+/// The main Library tab still uses [SoundLibraryScreen].
 library;
 
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../data/app_haptics.dart';
 import '../data/content.dart';
 import '../data/models.dart';
 import '../data/playback_session.dart';
 import '../data/practice_progress.dart';
-import '../data/word_art.dart';
-import '../data/word_photos.dart';
-import '../data/word_posters.dart';
-import '../widgets/liquid_glass_store_word_box.dart' show kStoreBoxBackgrounds;
-import '../widgets/word_poster_art.dart';
 import 'notifications_sheet.dart';
 import 'practice.dart';
 import 'practice_player.dart';
 import 'sound_library.dart';
-import 'store/request_words.dart';
+import 'store.dart';
 import 'word_detail.dart';
 
+const _kCardArts = <String>[
+  'assets/images/player_lib_card_teal_pink.jpg',
+  'assets/images/player_lib_card_teal_rose.jpg',
+  'assets/images/player_lib_card_teal_magenta.jpg',
+];
+
 const _kSans = 'Outfit';
-const _kMint = Color(0xFF7ED9C4);
-const _kNavy = Color(0xFF050910);
-
-bool _usableWordImage(String? path) {
-  final src = path?.trim() ?? '';
-  if (src.isEmpty) return false;
-  if (src.endsWith('nowssb-store-mark.png')) return false;
-  return true;
-}
-
-/// The picture the rest of the app already shows for [word].
-/// A shared store-mark placeholder is not treated as that word's art.
-String? playerLibWordImage(Word word) {
-  final uploaded = WordArt.instance.imageOf(word.word);
-  if (_usableWordImage(uploaded)) return uploaded!.trim();
-  if (_usableWordImage(word.img)) return word.img.trim();
-  final poster = wordPosterFor(word.word);
-  if (_usableWordImage(poster) && !isLivePoster(poster!)) return poster.trim();
-  final photo = wordPhotoFor(word.word);
-  if (_usableWordImage(photo)) return photo!.trim();
-  return null;
-}
-
-/// Photograph the Store card already uses for [word] when no unique file is bundled.
-String playerLibWordFallback(Word word) => kStoreBoxBackgrounds[storeMoodIndexFor(word.word)];
 
 class AuraSoundLibraryScreen extends StatefulWidget {
   const AuraSoundLibraryScreen({super.key});
@@ -67,18 +40,14 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
   String _chip = 'All';
   int _index = 0;
   late final FixedExtentScrollController _wheel;
-  final _scroll = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    final start = ContentStore.instance.library.length > 2 ? 1 : 0;
-    _index = start;
-    _wheel = FixedExtentScrollController(initialItem: start);
+    _wheel = FixedExtentScrollController();
     ContentStore.instance.addListener(_onData);
     PracticeProgress.instance.addListener(_onData);
     PlaybackSession.instance.addListener(_onData);
-    WordArt.instance.addListener(_onData);
   }
 
   @override
@@ -86,9 +55,7 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
     ContentStore.instance.removeListener(_onData);
     PracticeProgress.instance.removeListener(_onData);
     PlaybackSession.instance.removeListener(_onData);
-    WordArt.instance.removeListener(_onData);
     _wheel.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -130,11 +97,6 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
         return all;
       case 'Currently Playing':
         final live = practiced();
-        if (PlaybackSession.instance.word != null) {
-          final current = PlaybackSession.instance.word!;
-          final rest = live.where((w) => w.key != current.key && w.word != current.word);
-          return [current, ...rest];
-        }
         return live.isNotEmpty ? live.take(8).toList() : all.take(1).toList();
       case 'My Words':
         return practiced();
@@ -143,38 +105,6 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
       default:
         return all.where((w) => w.categories.contains(_chip)).toList();
     }
-  }
-
-  List<Word> _stripWords(List<Word> all, String filter) {
-    final pool = switch (filter) {
-      'All' => all,
-      'My Words' => _chosen(all),
-      _ => all.where((w) => w.categories.contains(filter)).toList(),
-    };
-    if (pool.isEmpty) return all.take(3).toList();
-    return pool.take(3).toList();
-  }
-
-  List<_Collection> _collections(List<Word> all) {
-    final counts = <String, int>{};
-    for (final w in all) {
-      for (final c in w.categories) {
-        counts[c] = (counts[c] ?? 0) + 1;
-      }
-    }
-    final ranked = counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-    final out = <_Collection>[
-      for (final e in ranked.take(2))
-        _Collection(title: e.key, count: e.value, filter: e.key),
-    ];
-    if (out.isEmpty) {
-      out.add(_Collection(title: 'Library', count: all.length, filter: 'All'));
-    }
-    if (out.length == 1) {
-      final mine = _counts().length;
-      out.add(_Collection(title: 'My Words', count: mine, filter: 'My Words'));
-    }
-    return out;
   }
 
   void _select(int i, int length) {
@@ -187,47 +117,24 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
     }
   }
 
-  void _applyFilter(String chip, {bool jumpWheel = true}) {
-    setState(() {
-      _chip = chip;
-      _index = 0;
-    });
-    if (jumpWheel && _wheel.hasClients) _wheel.jumpToItem(0);
-  }
-
-  Future<void> _play(List<Word> words) async {
+  void _play(List<Word> words) {
     if (words.isEmpty) return;
-    AppHaptics.light();
     final i = _index.clamp(0, words.length - 1);
-    final selected = words[i];
-    final session = PlaybackSession.instance;
-    if (session.active && session.word != null && (session.word!.key == selected.key || session.word!.word == selected.word)) {
-      await session.togglePlay();
-      return;
-    }
-    if (!mounted) return;
-    await Navigator.of(context).push(
+    Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PracticePlayerScreen(
           words: words.sublist(i),
-          title: selected.word,
+          title: words[i].word,
         ),
       ),
     );
   }
 
   void _openWord(Word w) {
-    AppHaptics.light();
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WordDetail(word: w)));
   }
 
-  void _push(Widget page) {
-    AppHaptics.light();
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-  }
-
   Future<void> _pickFilter(List<String> chips) async {
-    AppHaptics.light();
     final chosen = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: const Color(0xFF10182C),
@@ -247,10 +154,24 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                 onTap: () => Navigator.pop(ctx, c),
               ),
             ListTile(
+              title: const Text('Open Store', style: TextStyle(fontFamily: _kSans, color: Colors.white70)),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const StoreScreen()));
+              },
+            ),
+            ListTile(
+              title: const Text('Practice', style: TextStyle(fontFamily: _kSans, color: Colors.white70)),
+              onTap: () {
+                Navigator.pop(ctx);
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PracticeScreen()));
+              },
+            ),
+            ListTile(
               title: const Text('Full library list', style: TextStyle(fontFamily: _kSans, color: Colors.white70)),
               onTap: () {
                 Navigator.pop(ctx);
-                _push(const SoundLibraryScreen());
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SoundLibraryScreen()));
               },
             ),
           ],
@@ -258,51 +179,11 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
       ),
     );
     if (chosen == null || !mounted) return;
-    _applyFilter(chosen);
-  }
-
-  Future<void> _more(Word word, List<Word> words) async {
-    AppHaptics.light();
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: const Color(0xFF10182C),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(_titleCase(word.word), style: const TextStyle(fontFamily: _kSans, color: Colors.white)),
-              subtitle: Text(word.categories.isEmpty ? 'Library' : word.categories.join(' · '), style: TextStyle(fontFamily: _kSans, color: Colors.white.withValues(alpha: 0.6))),
-            ),
-            ListTile(
-              leading: const Icon(Icons.play_arrow_rounded, color: Colors.white),
-              title: const Text('Play', style: TextStyle(fontFamily: _kSans, color: Colors.white)),
-              onTap: () => Navigator.pop(ctx, 'play'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.info_outline_rounded, color: Colors.white),
-              title: const Text('Word details', style: TextStyle(fontFamily: _kSans, color: Colors.white)),
-              onTap: () => Navigator.pop(ctx, 'detail'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.tune_rounded, color: Colors.white),
-              title: const Text('Change filter', style: TextStyle(fontFamily: _kSans, color: Colors.white)),
-              onTap: () => Navigator.pop(ctx, 'filter'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted || action == null) return;
-    switch (action) {
-      case 'play':
-        await _play(words);
-      case 'detail':
-        _openWord(word);
-      case 'filter':
-        await _pickFilter(_chips(_all));
-    }
+    setState(() {
+      _chip = chosen;
+      _index = 0;
+    });
+    if (_wheel.hasClients) _wheel.jumpToItem(0);
   }
 
   String _summary(List<Word> words) {
@@ -318,44 +199,38 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
     return 'You have $n word${n == 1 ? '' : 's'}\nacross ${_chip == 'All' ? 'the library' : _chip}.';
   }
 
-  String _clockLabel() {
+  String _clockLabel(Word? selected) {
     final session = PlaybackSession.instance;
-    if (session.active) return _fmtClock(session.listenedSeconds);
+    if (session.playing && session.word != null) return 'Playing';
     final mins = PracticeProgress.instance.totalMinutes;
-    final h = mins ~/ 60;
-    final m = mins % 60;
-    return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
-  }
-
-  void _onClock() {
-    AppHaptics.light();
-    final session = PlaybackSession.instance;
-    if (session.active && session.words.isNotEmpty) {
-      _push(PracticePlayerScreen(words: session.words, title: session.title, showIntro: false));
-      return;
+    if (mins > 0) {
+      final h = mins ~/ 60;
+      final m = mins % 60;
+      return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
     }
-    _push(const PracticeScreen());
-  }
-
-  void _scrollTop() {
-    if (!_scroll.hasClients) return;
-    _scroll.animateTo(0, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+    var hold = 0.0;
+    for (final part in selected?.parts ?? const <WordPart>[]) {
+      hold += part.hold;
+    }
+    if (hold > 0) {
+      final total = hold.round().clamp(1, 59 * 60);
+      final m = (total ~/ 60).toString().padLeft(2, '0');
+      final s = (total % 60).toString().padLeft(2, '0');
+      return '$m:$s';
+    }
+    final streak = PracticeProgress.instance.streak;
+    if (streak > 0) return '$streak day${streak == 1 ? '' : 's'}';
+    return 'Ready';
   }
 
   @override
   Widget build(BuildContext context) {
     final all = _all;
     final words = _chosen(all);
-    if (words.length < 2) {
-      _index = 0;
-    } else if (_index >= words.length) {
-      _index = words.length - 1;
-    }
+    if (_index >= words.length) _index = words.isEmpty ? 0 : words.length - 1;
     final chips = _chips(all);
     final selected = words.isEmpty ? null : words[_index];
-    final collections = _collections(all);
     final width = MediaQuery.sizeOf(context).width;
-    final height = MediaQuery.sizeOf(context).height;
 
     return Material(
       color: Colors.transparent,
@@ -364,240 +239,143 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const ColoredBox(color: _kNavy),
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF0C1A2C), Color(0xFF07111C), Color(0xFF050910)],
-                    stops: [0, 0.42, 1],
-                  ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [
+                    Color(0xFF6E8FB4),
+                    Color(0xFF2C4A70),
+                    Color(0xFF0E1A2E),
+                    Color(0xFF04060A),
+                  ],
+                  stops: [0, 0.28, 0.62, 1],
                 ),
               ),
             ),
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0.86, -0.92),
-                    radius: 1.05,
-                    colors: [Color(0x889BB6D4), Color(0x333A5C82), Color(0x00050910)],
-                    stops: [0, 0.46, 1],
-                  ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment(0.92, -0.95),
+                  radius: 1.15,
+                  colors: [Color(0xCC9BB6D4), Color(0x553A5C82), Color(0x0007090F)],
+                  stops: [0, 0.42, 1],
                 ),
               ),
             ),
-            const Positioned.fill(child: CustomPaint(painter: _GrainPainter())),
             SafeArea(
               top: false,
               bottom: false,
               child: words.isEmpty
                   ? _EmptyLibrary(onFilter: () => _pickFilter(chips))
-                  : CustomScrollView(
-                      key: const Key('player-lib-scroll'),
-                      controller: _scroll,
-                      physics: const BouncingScrollPhysics(),
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 10),
+                        Center(
+                          child: Container(
+                            width: 42,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 18, 18, 0),
+                          child: Row(
                             children: [
-                              const SizedBox(height: 10),
-                              Center(
-                                child: Container(
-                                  width: 42,
-                                  height: 4,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.22),
-                                    borderRadius: BorderRadius.circular(99),
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(22, 16, 18, 0),
+                              const _PixelWordmark('NowssB'),
+                              const Spacer(),
+                              _GlassPill(
                                 child: Row(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const _PixelWordmark('NowssB'),
-                                    const Spacer(),
-                                    _LiquidGlass(
-                                      key: const Key('player-lib-clock'),
-                                      radius: 26,
-                                      onTap: _onClock,
-                                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                                      child: SizedBox(
-                                        height: 62,
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(Icons.access_time_filled, size: 16, color: Colors.white),
-                                            const SizedBox(width: 7),
-                                            Text(
-                                              _clockLabel(),
-                                              style: const TextStyle(
-                                                fontFamily: _kSans,
-                                                color: Colors.white,
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w300,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    _LiquidGlass(
-                                      key: const Key('player-lib-bell'),
-                                      radius: 22,
-                                      onTap: () {
-                                        AppHaptics.light();
-                                        showNotificationsSheet(context);
-                                      },
-                                      child: SizedBox(
-                                        width: 62,
-                                        height: 62,
-                                        child: Icon(Icons.notifications_none_rounded, size: 24, color: Colors.white.withValues(alpha: 0.94)),
+                                    const Icon(Icons.access_time_filled, size: 16, color: Colors.white),
+                                    const SizedBox(width: 7),
+                                    Text(
+                                      _clockLabel(selected),
+                                      style: const TextStyle(
+                                        fontFamily: _kSans,
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w300,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              SizedBox(height: height * 0.055),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(22, 0, 22, 0),
-                                child: SizedBox(
-                                  width: width * 0.62,
-                                  child: Text(
-                                    _summary(words),
-                                    style: TextStyle(
-                                      fontFamily: _kSans,
-                                      color: Colors.white.withValues(alpha: 0.58),
-                                      fontSize: 16,
-                                      height: 1.28,
-                                      fontWeight: FontWeight.w300,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 22),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(18, 0, 10, 0),
-                                child: SizedBox(
-                                  height: 292,
-                                  child: Row(
-                                    children: [
-                                      _LiquidGlass(
-                                        key: const Key('player-lib-mic'),
-                                        radius: 32,
-                                        faint: true,
-                                        onTap: selected == null ? null : () => _play(words),
-                                        child: SizedBox(
-                                          width: 82,
-                                          height: 82,
-                                          child: Icon(Icons.mic_none_rounded, size: 28, color: Colors.white.withValues(alpha: 0.94)),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      _LiquidGlass(
-                                        key: const Key('player-lib-filter'),
-                                        radius: 32,
-                                        faint: true,
-                                        onTap: () => _pickFilter(chips),
-                                        child: SizedBox(
-                                          width: 82,
-                                          height: 82,
-                                          child: Icon(Icons.sell_outlined, size: 26, color: Colors.white.withValues(alpha: 0.94)),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: _WordWheel(
-                                          controller: _wheel,
-                                          words: words,
-                                          index: _index,
-                                          onSelected: (i) => setState(() => _index = i),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: height * 0.22),
-                              _CardStack(
-                                words: words,
-                                index: _index,
-                                onSelect: (i) => _select(i, words.length),
-                                onPlay: () => _play(words),
-                                onOpen: selected == null ? null : () => _openWord(selected),
-                                onMore: selected == null ? null : () => _more(selected, words),
-                              ),
-                              const SizedBox(height: 14),
-                              _PageDots(
-                                count: math.min(4, words.length),
-                                index: words.length <= 4 ? _index : _index % 4,
-                                onTap: (i) {
-                                  if (words.length <= 4) {
-                                    _select(i, words.length);
-                                  } else {
-                                    final base = (_index ~/ 4) * 4;
-                                    _select((base + i).clamp(0, words.length - 1), words.length);
-                                  }
-                                },
-                              ),
-                              const SizedBox(height: 16),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
-                                child: SizedBox(
-                                  height: 312,
-                                  child: Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      Positioned(
-                                        left: 0,
-                                        right: 0,
-                                        top: 0,
-                                        bottom: 0,
-                                        child: Row(
-                                          children: [
-                                            for (var i = 0; i < collections.length; i++) ...[
-                                              if (i > 0) const SizedBox(width: 12),
-                                              Expanded(
-                                                child: _CollectionCard(
-                                                  collection: collections[i],
-                                                  words: _stripWords(all, collections[i].filter),
-                                                  onTap: () {
-                                                    _applyFilter(collections[i].filter);
-                                                    _scrollTop();
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-                                      Positioned(
-                                        left: 2,
-                                        right: 2,
-                                        bottom: 78,
-                                        child: _LibraryNav(
-                                          onHome: () {
-                                            _applyFilter('All');
-                                            _scrollTop();
-                                          },
-                                          onList: () => _push(const SoundLibraryScreen()),
-                                          onClock: () {
-                                            _applyFilter('Currently Playing');
-                                            _scrollTop();
-                                          },
-                                          onChat: selected == null ? null : () => _openWord(selected),
-                                          onAdd: () => _push(const RequestWordsScreen()),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                              const SizedBox(width: 8),
+                              _GlassCircle(
+                                size: 50,
+                                onTap: () => showNotificationsSheet(context),
+                                child: Icon(Icons.notifications_none_rounded, size: 18, color: Colors.white.withValues(alpha: 0.92)),
                               ),
                             ],
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
+                          child: SizedBox(
+                            width: width * 0.60,
+                            child: Text(
+                              _summary(words),
+                              style: TextStyle(
+                                fontFamily: _kSans,
+                                color: Colors.white.withValues(alpha: 0.62),
+                                fontSize: 16,
+                                height: 1.28,
+                                fontWeight: FontWeight.w300,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 0, 8, 8),
+                          child: SizedBox(
+                            height: 246,
+                            child: Row(
+                              children: [
+                                Row(
+                                  children: [
+                                    _GlassCircle(
+                                      size: 74,
+                                      faint: true,
+                                      onTap: selected == null ? null : () => _play(words),
+                                      child: Icon(Icons.mic_none_rounded, size: 22, color: Colors.white.withValues(alpha: 0.88)),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    _GlassCircle(
+                                      size: 74,
+                                      faint: true,
+                                      onTap: () => _pickFilter(chips),
+                                      child: Icon(Icons.sell_outlined, size: 20, color: Colors.white.withValues(alpha: 0.88)),
+                                    ),
+                                  ],
+                                ),
+                                Expanded(
+                                  child: _WordWheel(
+                                    controller: _wheel,
+                                    words: words,
+                                    index: _index,
+                                    chip: _chip,
+                                    onSelected: (i) => setState(() => _index = i),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _CardStack(
+                            words: words,
+                            index: _index,
+                            onSelect: (i) => _select(i, words.length),
+                            onPlay: () => _play(words),
+                            onOpen: selected == null ? null : () => _openWord(selected),
                           ),
                         ),
                       ],
@@ -610,13 +388,6 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
   }
 }
 
-class _Collection {
-  const _Collection({required this.title, required this.count, required this.filter});
-  final String title;
-  final int count;
-  final String filter;
-}
-
 String _titleCase(String raw) {
   return raw
       .trim()
@@ -624,21 +395,6 @@ String _titleCase(String raw) {
       .where((p) => p.isNotEmpty)
       .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
       .join(' ');
-}
-
-String _fmtClock(int seconds) {
-  final s = seconds < 0 ? 0 : seconds;
-  final m = (s ~/ 60).toString().padLeft(2, '0');
-  final r = (s % 60).toString().padLeft(2, '0');
-  return '$m:$r';
-}
-
-int _wordSeconds(Word word) {
-  var hold = 0.0;
-  for (final part in word.parts) {
-    hold += part.hold;
-  }
-  return hold <= 0 ? 0 : hold.round();
 }
 
 class _EmptyLibrary extends StatelessWidget {
@@ -667,25 +423,42 @@ class _WordWheel extends StatelessWidget {
     required this.controller,
     required this.words,
     required this.index,
+    required this.chip,
     required this.onSelected,
   });
 
   final FixedExtentScrollController controller;
   final List<Word> words;
   final int index;
+  final String chip;
   final ValueChanged<int> onSelected;
 
   @override
   Widget build(BuildContext context) {
+    final label = chip == 'All'
+        ? (words[index].categories.isEmpty ? 'All' : words[index].categories.first)
+        : chip;
+    final short = label.length <= 3 ? label : label.substring(0, 3);
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Expanded(
+        Text(
+          short,
+          style: TextStyle(
+            fontFamily: _kSans,
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: 13,
+            fontWeight: FontWeight.w300,
+          ),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 128,
           child: ListWheelScrollView.useDelegate(
             controller: controller,
-            itemExtent: 92,
-            diameterRatio: 1.7,
-            perspective: 0.0012,
+            itemExtent: 108,
+            diameterRatio: 1.55,
+            perspective: 0.002,
             clipBehavior: Clip.hardEdge,
             physics: const FixedExtentScrollPhysics(),
             onSelectedItemChanged: onSelected,
@@ -697,67 +470,44 @@ class _WordWheel extends StatelessWidget {
                 final style = TextStyle(
                   fontFamily: _kSans,
                   fontWeight: FontWeight.w200,
-                  fontSize: selected ? 92 : 68,
+                  fontSize: selected ? 112 : 88,
                   height: 1,
-                  letterSpacing: -2.2,
-                  color: Colors.white.withValues(alpha: selected ? 0.96 : 0.82),
+                  letterSpacing: -1.5,
+                  color: Colors.white.withValues(alpha: selected ? 0.96 : 0.34),
                 );
-                final text = FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(digits, style: style),
-                );
+                final text = Text(digits, style: style);
                 if (!selected) {
                   return Center(
                     child: ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(sigmaX: 2.8, sigmaY: 2.8),
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 4.5, sigmaY: 4.5),
                       child: text,
                     ),
                   );
                 }
                 return Center(
-                  child: SizedBox(
-                    height: 124,
-                    child: Stack(
-                      alignment: Alignment.topCenter,
-                      clipBehavior: Clip.none,
-                      children: [
-                        ShaderMask(
-                          blendMode: BlendMode.dstIn,
-                          shaderCallback: (rect) => const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                            stops: [0, 0.58, 1],
-                          ).createShader(rect),
-                          child: text,
-                        ),
-                        Positioned(
-                          top: 78,
-                          child: ImageFiltered(
-                            imageFilter: ui.ImageFilter.blur(sigmaX: 3.2, sigmaY: 5.5),
-                            child: Opacity(
-                              opacity: 0.28,
-                              child: Transform(
-                                alignment: Alignment.topCenter,
-                                transform: Matrix4.diagonal3Values(1, -0.34, 1),
-                                child: Text(digits, style: style.copyWith(fontSize: 34, color: Colors.white)),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (rect) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                      stops: [0, 0.58, 1],
+                    ).createShader(rect),
+                    child: text,
                   ),
                 );
               },
             ),
           ),
         ),
-        const SizedBox(width: 2),
-        const _LiquidGlass(
-          radius: 99,
-          faint: true,
-          child: SizedBox(width: 5, height: 40),
+        const SizedBox(width: 4),
+        Container(
+          width: 4,
+          height: 26,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+          ),
         ),
         const SizedBox(width: 8),
       ],
@@ -772,7 +522,6 @@ class _CardStack extends StatelessWidget {
     required this.onSelect,
     required this.onPlay,
     required this.onOpen,
-    required this.onMore,
   });
 
   final List<Word> words;
@@ -780,627 +529,238 @@ class _CardStack extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final VoidCallback onPlay;
   final VoidCallback? onOpen;
-  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
     final word = words[index];
+    final art = _kCardArts[index % _kCardArts.length];
     final title = _titleCase(word.word);
-    final category = word.categories.isNotEmpty ? word.categories.first : (word.origin.isNotEmpty ? word.origin : 'Library');
-    final session = PlaybackSession.instance;
-    final live = session.active && session.word != null && (session.word!.key == word.key || session.word!.word == word.word);
-    final total = _wordSeconds(word);
-    final elapsed = live ? session.listenedSeconds : 0;
-    final playing = live && session.playing;
-
+    final category = word.categories.isNotEmpty
+        ? word.categories.first
+        : (word.origin.isNotEmpty ? word.origin : 'Library');
     return GestureDetector(
-      onHorizontalDragEnd: (d) {
-        final v = d.primaryVelocity ?? 0;
-        if (v < -80 && index < words.length - 1) onSelect(index + 1);
-        if (v > 80 && index > 0) onSelect(index - 1);
-      },
-      child: SizedBox(
-        height: 372,
+        onHorizontalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          if (v < -80 && index < words.length - 1) onSelect(index + 1);
+          if (v > 80 && index > 0) onSelect(index - 1);
+        },
+        onTap: onOpen,
         child: Stack(
-          alignment: Alignment.topCenter,
+          alignment: Alignment.bottomCenter,
           children: [
-            const Positioned(left: 42, right: 42, top: 0, child: _BackCard(height: 72)),
-            const Positioned(left: 26, right: 26, top: 16, child: _BackCard(height: 84)),
+            const Positioned(
+              left: 42,
+              right: 42,
+              top: 0,
+              child: _BackCard(opacity: 0.38),
+            ),
+            const Positioned(
+              left: 24,
+              right: 24,
+              top: 12,
+              child: _BackCard(opacity: 0.55),
+            ),
             Positioned(
               left: 10,
               right: 10,
-              top: 30,
+              top: 26,
               bottom: 0,
-              child: GestureDetector(
-                onTap: onOpen,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(40),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _WordPicture(word: word),
-                      const _HeroHaze(),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(22, 20, 16, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: ShaderMask(
-                                    blendMode: BlendMode.dstIn,
-                                    shaderCallback: (rect) => const LinearGradient(
-                                      colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                                      stops: [0, 0.78, 1],
-                                    ).createShader(rect),
-                                    child: Text(
-                                      title,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontFamily: _kSans,
-                                        color: Colors.white,
-                                        fontSize: 34,
-                                        height: 1.02,
-                                        fontWeight: FontWeight.w200,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(art, fit: BoxFit.cover, alignment: const Alignment(0.35, 0.15)),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x99081420), Color(0x33081420), Color(0x00081420), Color(0x77081420)],
+                          stops: [0, 0.28, 0.55, 1],
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 20, 16, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 230,
+                                child: ShaderMask(
+                                  blendMode: BlendMode.dstIn,
+                                  shaderCallback: (rect) => const LinearGradient(
+                                    colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                                    stops: [0, 0.72, 1],
+                                  ).createShader(rect),
+                                  child: Text(
+                                    title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: _kSans,
+                                      color: Colors.white,
+                                      fontSize: 36,
+                                      height: 1.02,
+                                      fontWeight: FontWeight.w200,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Row(
+                                  children: [
+                                    for (var d = 0; d < 3; d++)
+                                      Container(
+                                        width: 6,
+                                        height: 6,
+                                        margin: const EdgeInsets.only(left: 4),
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.white.withValues(alpha: d == index % 3 ? 0.95 : 0.35),
+                                        ),
                                       ),
-                                    ),
-                                  ),
+                                  ],
                                 ),
-                                GestureDetector(
-                                  key: const Key('player-lib-more'),
-                                  onTap: onMore,
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Padding(
-                                    padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
-                                    child: Row(
-                                      children: [
-                                        for (var d = 0; d < 3; d++)
-                                          Container(
-                                            width: 5.5,
-                                            height: 5.5,
-                                            margin: const EdgeInsets.only(left: 4),
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Colors.white.withValues(alpha: d == 1 ? 0.95 : 0.38),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '$category  ·  ${_fmtClock(total)}',
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: 150,
+                            child: Text(
+                              category,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontFamily: _kSans,
-                                color: Colors.white.withValues(alpha: 0.62),
+                                color: Colors.white.withValues(alpha: 0.58),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w300,
                               ),
                             ),
-                            const Spacer(),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 148,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  const Positioned.fill(child: CustomPaint(painter: _WaveformPainter())),
-                                  _PlayLens(
-                                    playing: playing,
+                          ),
+                          const Spacer(),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 78,
+                            child: Stack(
+                              alignment: Alignment.bottomCenter,
+                              children: [
+                                const Positioned.fill(child: CustomPaint(painter: _LensGlowPainter())),
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: _GlassCircle(
+                                    size: 56,
                                     onTap: onPlay,
+                                    child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 30),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 2, 8, 0),
-                              child: Row(
-                                children: [
-                                  Text(_fmtClock(elapsed), style: TextStyle(fontFamily: _kSans, color: Colors.white.withValues(alpha: 0.72), fontSize: 12, fontWeight: FontWeight.w300)),
-                                  const Spacer(),
-                                  Text(_fmtClock(total), style: TextStyle(fontFamily: _kSans, color: Colors.white.withValues(alpha: 0.72), fontSize: 12, fontWeight: FontWeight.w300)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ],
         ),
-      ),
     );
   }
 }
 
 class _BackCard extends StatelessWidget {
-  const _BackCard({required this.height});
-  final double height;
+  const _BackCard({required this.opacity});
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
-    return _LiquidGlass(
-      radius: 34,
-      child: SizedBox(height: height, width: double.infinity),
-    );
-  }
-}
-
-class _PageDots extends StatelessWidget {
-  const _PageDots({required this.count, required this.index, required this.onTap});
-  final int count;
-  final int index;
-  final ValueChanged<int> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    if (count <= 1) return const SizedBox(height: 8);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var i = 0; i < count; i++)
-          GestureDetector(
-            key: Key('player-lib-dot-$i'),
-            onTap: () => onTap(i),
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-              child: Container(
-                width: i == index ? 7 : 6,
-                height: i == index ? 7 : 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: i == index ? 0.95 : 0.32),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _CollectionCard extends StatelessWidget {
-  const _CollectionCard({required this.collection, required this.words, required this.onTap});
-  final _Collection collection;
-  final List<Word> words;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      key: Key('player-lib-collection-${collection.filter}'),
-      onTap: onTap,
-      child: _LiquidGlass(
-        radius: 40,
-        dark: true,
-        smoked: true,
-        onTap: onTap,
-        child: SizedBox(
-          height: 312,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (words.isNotEmpty) Positioned.fill(child: _WordPicture(word: words.first)),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0x33F4F8FC), Color(0x1A1A2430), Color(0x59080E16)],
-                  ),
-                ),
-              ),
-              Padding(
-            padding: const EdgeInsets.fromLTRB(18, 20, 14, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  collection.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: _kSans, color: Colors.white, fontSize: 26, fontWeight: FontWeight.w300),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${collection.count} recording${collection.count == 1 ? '' : 's'}',
-                  style: TextStyle(fontFamily: _kSans, color: Colors.white.withValues(alpha: 0.58), fontSize: 14, fontWeight: FontWeight.w300),
-                ),
-                const Spacer(),
-                SizedBox(
-                  height: 140,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < words.length; i++) ...[
-                        if (i > 0) const SizedBox(width: 7),
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(18),
-                            child: _WordPicture(word: words[i]),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-            ],
-          ),
-        ),
+    return Container(
+      height: 250,
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A3354).withValues(alpha: opacity),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
       ),
     );
   }
 }
 
-class _LibraryNav extends StatelessWidget {
-  const _LibraryNav({
-    required this.onHome,
-    required this.onList,
-    required this.onClock,
-    required this.onChat,
-    required this.onAdd,
-  });
-
-  final VoidCallback onHome;
-  final VoidCallback onList;
-  final VoidCallback onClock;
-  final VoidCallback? onChat;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _LiquidGlass(
-            radius: 42,
-            sheer: true,
-            child: SizedBox(
-              height: 86,
-              child: Row(
-                children: [
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    key: const Key('player-lib-nav-home'),
-                    onTap: onHome,
-                    child: Container(
-                      width: 72,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: _kMint,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: const [
-                          BoxShadow(color: Color(0x667ED9C4), blurRadius: 16, spreadRadius: 1),
-                        ],
-                      ),
-                      child: const Icon(Icons.home_rounded, color: Color(0xFF0B1A16), size: 30),
-                    ),
-                  ),
-                  _NavIcon(key: const Key('player-lib-nav-list'), icon: Icons.format_list_bulleted_rounded, onTap: onList),
-                  _NavIcon(key: const Key('player-lib-nav-clock'), icon: Icons.schedule_rounded, onTap: onClock),
-                  _NavIcon(key: const Key('player-lib-nav-chat'), icon: Icons.chat_bubble_outline_rounded, onTap: onChat),
-                  const SizedBox(width: 6),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        _LiquidGlass(
-          key: const Key('player-lib-nav-add'),
-          radius: 99,
-          sheer: true,
-          onTap: onAdd,
-          child: const SizedBox(
-            width: 86,
-            height: 86,
-            child: Icon(Icons.add_rounded, color: Colors.white, size: 34),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _NavIcon extends StatelessWidget {
-  const _NavIcon({super.key, required this.icon, required this.onTap});
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Icon(icon, color: Colors.white.withValues(alpha: onTap == null ? 0.28 : 0.86), size: 22),
-      ),
-    );
-  }
-}
-
-class _LiquidGlass extends StatelessWidget {
-  const _LiquidGlass({
-    super.key,
-    required this.child,
-    this.radius = 22,
-    this.onTap,
-    this.padding,
-    this.faint = false,
-    this.dark = false,
-    this.smoked = false,
-    this.sheer = false,
-    this.blur = true,
-    this.tint,
-  });
-
+class _GlassPill extends StatelessWidget {
+  const _GlassPill({required this.child});
   final Widget child;
-  final double radius;
-  final VoidCallback? onTap;
-  final EdgeInsetsGeometry? padding;
-  final bool faint;
-  final bool dark;
-  final bool smoked;
-  final bool sheer;
-  final bool blur;
-  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
-    final r = BorderRadius.circular(radius);
-    final sigma = sheer ? 18.0 : (smoked ? 28.0 : (dark ? 36.0 : 34.0));
-    final glass = CustomPaint(
-      foregroundPainter: _SpecularRimPainter(radius: radius, faint: faint, dark: dark || smoked || sheer),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: r,
-          color: tint,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: sheer
-                    ? const [Color(0x33FFFFFF), Color(0x14F4F7FB), Color(0x24101820)]
-                : smoked
-                    ? const [Color(0x28F7FBFF), Color(0x1818202C), Color(0x40080E16)]
-                    : dark
-                        ? const [Color(0x59F7FAFD), Color(0x2418202C), Color(0x73101824)]
-                        : [
-                            Colors.white.withValues(alpha: faint ? 0.38 : 0.52),
-                            Colors.white.withValues(alpha: 0.14),
-                            const Color(0x40101824),
-                          ],
-          ),
-        ),
-        child: CustomPaint(
-          painter: const _GlassGrainPainter(),
-          child: Padding(
-            padding: padding ?? EdgeInsets.zero,
-            child: child,
-          ),
-        ),
-      ),
-    );
-    final pane = ClipRRect(
-      borderRadius: r,
-      child: blur
-          ? BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: TileMode.clamp),
-              child: glass,
-            )
-          : glass,
-    );
-    if (onTap == null) return pane;
-    return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: pane);
-  }
-}
-
-class _SpecularRimPainter extends CustomPainter {
-  const _SpecularRimPainter({required this.radius, required this.faint, required this.dark});
-  final double radius;
-  final bool faint;
-  final bool dark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect.deflate(0.8), Radius.circular(radius));
-    final rim = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..shader = SweepGradient(
-        colors: [
-          Colors.white.withValues(alpha: faint ? 0.72 : 1),
-          Colors.white.withValues(alpha: 0.16),
-          Colors.white.withValues(alpha: dark ? 0.55 : 0.78),
-          Colors.white.withValues(alpha: 0.10),
-          const Color(0x66D7F4FF),
-          Colors.white.withValues(alpha: faint ? 0.72 : 1),
-        ],
-      ).createShader(rect);
-    canvas.drawRRect(rrect, rim);
-
-    final inner = RRect.fromRectAndRadius(rect.deflate(3.2), Radius.circular(math.max(0, radius - 3)));
-    canvas.drawRRect(
-      inner,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = Colors.white.withValues(alpha: dark ? 0.28 : 0.42),
-    );
-
-    final highlight = Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(-0.72, -0.88),
-        radius: 1.05,
-        colors: [Colors.white.withValues(alpha: dark ? 0.46 : 0.62), Colors.white.withValues(alpha: 0)],
-      ).createShader(rect);
-    canvas.save();
-    canvas.clipRRect(rrect);
-    canvas.drawRect(rect, highlight);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _SpecularRimPainter oldDelegate) =>
-      oldDelegate.radius != radius || oldDelegate.faint != faint || oldDelegate.dark != dark;
-}
-
-class _GlassGrainPainter extends CustomPainter {
-  const _GlassGrainPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint();
-    var seed = 41;
-    final count = (size.width * size.height / 90).clamp(40, 280).toInt();
-    for (var i = 0; i < count; i++) {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      final x = (seed % 1000) / 1000 * size.width;
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      final y = (seed % 1000) / 1000 * size.height;
-      paint.color = Colors.white.withValues(alpha: 0.055 + (seed % 12) / 500);
-      canvas.drawRect(Rect.fromLTWH(x, y, 1, 1), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _WordPicture extends StatelessWidget {
-  const _WordPicture({required this.word});
-  final Word word;
-
-  /// Full-bleed picture for this word: its own upload, published image,
-  /// poster, or photograph, else the Store photograph already tied to it.
-  String get _bleed {
-    final src = playerLibWordImage(word);
-    if (src != null && !isLivePoster(src)) return src;
-    return playerLibWordFallback(word);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final src = _bleed;
-    final fallback = playerLibWordFallback(word);
-    if (src.startsWith('http')) {
-      return Image.network(
-        src,
-        fit: BoxFit.cover,
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (_, __, ___) => Image.asset(fallback, fit: BoxFit.cover),
-      );
-    }
-    return Image.asset(
-      src,
-      fit: BoxFit.cover,
-      filterQuality: FilterQuality.medium,
-      errorBuilder: (_, __, ___) => Image.asset(fallback, fit: BoxFit.cover),
-    );
-  }
-}
-
-class _HeroHaze extends StatelessWidget {
-  const _HeroHaze();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Stack(
-      fit: StackFit.expand,
-      children: [
-        DecoratedBox(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(26),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(0.1, -0.05),
-              radius: 1.05,
-              colors: [Color(0x00FFFFFF), Color(0x22D7EEF2), Color(0x66C5DDE4)],
-              stops: [0.48, 0.82, 1],
-            ),
-          ),
-        ),
-        DecoratedBox(
-          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x88081420), Color(0x18081420), Color(0x00081420), Color(0x99081420)],
-              stops: [0, 0.28, 0.55, 1],
+              colors: [
+                Colors.white.withValues(alpha: 0.28),
+                Colors.white.withValues(alpha: 0.04),
+              ],
             ),
           ),
+          alignment: Alignment.center,
+          child: child,
         ),
-        Align(
-          alignment: Alignment(0, 0.42),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                colors: [Color(0xCCFF4F96), Color(0x88FF8A62), Color(0x00FF8A62)],
-                stops: [0, 0.42, 1],
-              ),
-            ),
-            child: SizedBox(width: 280, height: 160),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _PlayLens extends StatelessWidget {
-  const _PlayLens({required this.playing, required this.onTap});
-  final bool playing;
-  final VoidCallback onTap;
+class _GlassCircle extends StatelessWidget {
+  const _GlassCircle({required this.size, required this.child, this.onTap, this.faint = false});
+  final double size;
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool faint;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      key: const Key('player-lib-play'),
       onTap: onTap,
-      child: Container(
-        width: 86,
-        height: 86,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [
-            const BoxShadow(color: Color(0xCCFF6AA4), blurRadius: 32, spreadRadius: 3),
-            BoxShadow(color: Colors.white.withValues(alpha: 0.42), blurRadius: 12),
-          ],
-        ),
-        child: ClipOval(
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
-            child: CustomPaint(
-              foregroundPainter: const _SpecularRimPainter(radius: 99, faint: false, dark: false),
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    center: Alignment(-0.35, -0.45),
-                    colors: [Color(0x2EFFFFFF), Color(0x22FFB0CC), Color(0x18E24B86)],
-                  ),
-                ),
-                child: Icon(
-                  playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  color: Colors.white,
-                  size: 38,
-                ),
+      child: ClipOval(
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.06),
+              border: Border.all(color: Colors.white.withValues(alpha: faint ? 0.16 : 0.28)),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withValues(alpha: faint ? 0.16 : 0.34),
+                  Colors.white.withValues(alpha: 0.03),
+                ],
               ),
             ),
+            child: child,
           ),
         ),
       ),
@@ -1416,7 +776,7 @@ class _PixelWordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       painter: _PixelPainter(text),
-      size: Size(text.length * 13.2, 18),
+      size: Size(text.length * 16.5, 24),
     );
   }
 }
@@ -1435,14 +795,14 @@ class _PixelPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.94);
-    const cell = 1.7;
-    const gap = 0.82;
+    final paint = Paint()..color = Colors.white;
+    const cell = 2.2;
+    const gap = 1.05;
     var x = 0.0;
     for (final ch in text.toUpperCase().split('')) {
       final g = _glyphs[ch];
       if (g == null) {
-        x += 7;
+        x += 8;
         continue;
       }
       for (var r = 0; r < g.length; r++) {
@@ -1451,13 +811,13 @@ class _PixelPainter extends CustomPainter {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               Rect.fromLTWH(x + c * (cell + gap), r * (cell + gap), cell, cell),
-              const Radius.circular(0.45),
+              const Radius.circular(0.6),
             ),
             paint,
           );
         }
       }
-      x += 5 * (cell + gap) + 3.6;
+      x += 5 * (cell + gap) + 4.4;
     }
   }
 
@@ -1465,65 +825,26 @@ class _PixelPainter extends CustomPainter {
   bool shouldRepaint(covariant _PixelPainter oldDelegate) => oldDelegate.text != text;
 }
 
-class _GrainPainter extends CustomPainter {
-  const _GrainPainter();
+class _LensGlowPainter extends CustomPainter {
+  const _LensGlowPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint();
-    var seed = 23;
-    for (var i = 0; i < 1100; i++) {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      final x = (seed % 1000) / 1000 * size.width;
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      final y = (seed % 1000) / 1000 * size.height;
-      paint.color = Colors.white.withValues(alpha: 0.018 + (seed % 18) / 1200);
-      canvas.drawRect(Rect.fromLTWH(x, y, 1.05, 1.05), paint);
+    final cy = size.height * 0.72;
+    final mid = size.width / 2;
+    for (var i = -10; i <= 10; i++) {
+      final x = mid + i * 12.0;
+            final h = 22.0 + (7 - i.abs()) * 4.0;
+            final rect = Rect.fromCenter(center: Offset(x, cy), width: 16, height: h);
+            final paint = Paint()
+              ..shader = RadialGradient(
+                colors: [
+                  const Color(0xFFFF8A78).withValues(alpha: (0.95 - i.abs() * 0.07).clamp(0.2, 0.95)),
+                  const Color(0x00FF8A78),
+                ],
+              ).createShader(rect);
+      canvas.drawOval(rect, paint);
     }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _WaveformPainter extends CustomPainter {
-  const _WaveformPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final midY = size.height * 0.52;
-    final midX = size.width / 2;
-    const bars = 42;
-    final span = size.width * 0.86;
-    final left = (size.width - span) / 2;
-    final step = span / (bars - 1);
-    for (var i = 0; i < bars; i++) {
-      final t = i / (bars - 1);
-      final x = left + i * step;
-      final dist = (t - 0.5).abs() * 2;
-      final envelope = math.pow(1 - dist, 1.15).toDouble();
-      final wobble = 0.55 + 0.45 * math.sin(i * 0.85) * math.cos(i * 0.37);
-      final h = 28 + envelope * 96 * wobble;
-      final played = t < 0.52;
-      final color = Color.lerp(
-        const Color(0xFFFF2F92),
-        const Color(0xFFFF7A45),
-        t,
-      )!;
-      final paint = Paint()
-        ..color = color.withValues(alpha: played ? 1 : 0.72)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, played ? 2.6 : 1.4);
-      final rect = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(x, midY), width: 6.2, height: h),
-        const Radius.circular(99),
-      );
-      canvas.drawRRect(rect, paint);
-    }
-    final glow = Paint()
-      ..shader = const RadialGradient(
-        colors: [Color(0x88FF6A96), Color(0x00FF7A8A)],
-      ).createShader(Rect.fromCircle(center: Offset(midX, midY), radius: 96));
-    canvas.drawCircle(Offset(midX, midY), 96, glow);
   }
 
   @override

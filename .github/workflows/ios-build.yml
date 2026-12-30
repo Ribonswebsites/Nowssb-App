@@ -39,7 +39,19 @@ jobs:
       - name: Compile unsigned iOS app
         run: |
           flutter build ios --release --config-only --no-codesign
-          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          # GitHub's macOS image sometimes dies in SwiftPM with
+          # "Could not resolve package dependencies: fatalError".
+          ok=0
+          for attempt in 1 2 3 4; do
+            if xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build; then
+              ok=1
+              break
+            fi
+            echo "xcodebuild attempt ${attempt} failed; clearing the package cache"
+            rm -rf "$HOME/Library/Caches/org.swift.swiftpm" "$HOME/Library/Developer/Xcode/DerivedData" || true
+            sleep 20
+          done
+          test "$ok" = 1
 
   webview-ios:
     name: Capacitor iOS (unsigned validation)
