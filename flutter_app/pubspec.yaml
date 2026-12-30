@@ -177,6 +177,7 @@ flutter:
     # Other files in assets/video stay for the website and are not packed in.
     - assets/flutter_video/
     - assets/home/
+    - assets/daily_life/
     - assets/routine/
     - assets/intro_guide/
     - assets/progress/

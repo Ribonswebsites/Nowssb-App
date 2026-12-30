@@ -50,6 +50,7 @@ import 'ultra_notes.dart';
 import 'ultra_quotes.dart';
 import 'ultra_streak.dart';
 import 'ultra_tabs.dart';
+import '../../features/daily_life/daily_life_entry.dart';
 
 const _slotTitle = {
   'morning': 'Morning Ritual',
@@ -245,6 +246,8 @@ class _UltraHomeState extends State<UltraHome> {
                   onRequest: () => _push(const RequestWordsScreen()),
                   onEarn: () => _push(const EarningsScreen()),
                 ),
+                const USectionHead('Daily Life'),
+                const DailyLifeHomeCard(),
                 USectionHead('Your streak', onSeeAll: () => _push(const UltraStreakPage())),
                 UltraStreakCard(onTap: () => _push(const UltraStreakPage())),
                 USectionHead('Quotes', seeAll: 'See all', onSeeAll: () => _push(const UltraQuotesPage())),

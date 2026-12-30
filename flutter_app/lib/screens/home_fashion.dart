@@ -96,6 +96,7 @@ import '../shell/nwsb_links.dart';
 import 'about_page.dart';
 import '../widgets/home_keep_alive.dart';
 import 'store/meaning_store.dart';
+import '../features/daily_life/daily_life_entry.dart';
 
 /// `REG.fash.items` — app/js/part062.js:107-148, key for key and in order.
 ///
@@ -533,6 +534,8 @@ class _HomeFashionState extends State<HomeFashion> {
               StoreNowCarousel(
                   items: _storeItems(),
                   onHeader: () => _push(const WordAtelierScreen())),
+              const DailyLifeHomeCard(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 4)),
             ],
           ))
         ),
