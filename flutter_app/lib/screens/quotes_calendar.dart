@@ -72,7 +72,6 @@ const _muted = Color(0xFF8B969C);
 const _teal = Color(0xFF2A9A86);
 const _flowBg = 'assets/images/quotes_calendar_flow_bg.jpg';
 const _flowLoop = 'assets/flutter_video/quotes_calendar_flow_loop.mp4';
-const _markAsset = 'assets/icons/logo-disc.webp';
 const _flowAlign = Alignment.center;
 const _rowIcons = <String>[
   'assets/images/quotes_cal/row_quote.png',
@@ -168,7 +167,6 @@ class NowssbQuoteCalendarPage extends StatelessWidget {
 /// Opens the quote calendar from home, the menu, or the quotes page.
 void openNowssbQuoteCalendar(BuildContext context) {
   precacheImage(const AssetImage(_flowBg), context);
-  precacheImage(const AssetImage(_markAsset), context);
   showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -483,8 +481,9 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
         : math.max(18.0, size.width * 0.055);
     final headerTop = mq.padding.top + 6;
     const navH = 62.0;
+    const headerH = 76.0;
     final navBottom = math.max(12.0, mq.padding.bottom + 8);
-    final panelTop = headerTop + 50;
+    final panelTop = headerTop + headerH + 8;
     final panelBottom = navBottom + navH + 12;
     final panelW = size.width - side * 2;
     final panelH = math.max(280.0, size.height - panelTop - panelBottom);
@@ -511,7 +510,7 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
             top: headerTop,
             left: side,
             right: side,
-            height: 44,
+            height: headerH,
             child: _header(),
           ),
           Positioned(
@@ -535,35 +534,36 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
   }
 
   Widget _header() {
+    const title = Color(0xF8FFFFFF);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        ClipOval(
-          child: Image.asset(
-            _markAsset,
-            key: const ValueKey('quotes-cal-logo'),
-            width: 34,
-            height: 34,
-            fit: BoxFit.cover,
-            filterQuality: FilterQuality.high,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          'NowssB',
-          style: _outfit(
-            size: 20,
-            weight: FontWeight.w500,
-            color: const Color(0xF8FFFFFF),
-            spacing: 0.1,
-          ).copyWith(
-            shadows: const [
-              Shadow(
-                color: Color(0x6608141C),
-                blurRadius: 10,
-                offset: Offset(0, 1),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Your',
+              style: _outfit(
+                size: 28,
+                weight: FontWeight.w300,
+                color: title,
+                height: 0.95,
+                spacing: -0.6,
               ),
-            ],
-          ),
+            ),
+            Text(
+              'Calendars',
+              key: const ValueKey('quotes-cal-title'),
+              style: _outfit(
+                size: 30,
+                weight: FontWeight.w700,
+                color: title,
+                height: 1.02,
+                spacing: -0.8,
+              ),
+            ),
+          ],
         ),
         const Spacer(),
         Semantics(
