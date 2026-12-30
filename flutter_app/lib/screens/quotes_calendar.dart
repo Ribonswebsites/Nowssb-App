@@ -70,7 +70,7 @@ const _muted = Color(0xFF8B969C);
 const _teal = Color(0xFF2A9A86);
 const _flowBg = 'assets/images/quotes_calendar_flow_bg.jpg';
 const _flowLoop = 'assets/flutter_video/quotes_calendar_flow_loop.mp4';
-const _markAsset = 'assets/icons/logo-disc.webp';
+const _markAsset = 'assets/images/quotes_cal/nowssb-logo-mark.png';
 const _flowAlign = Alignment.center;
 const _rowIcons = <String>[
   'assets/images/quotes_cal/row_quote.png',
@@ -529,32 +529,15 @@ class _QuoteCalendarSheetState extends State<QuoteCalendarSheet> {
   Widget _header() {
     return Row(
       children: [
-        ClipOval(
+        Semantics(
+          label: 'NowssB',
+          header: true,
           child: Image.asset(
             _markAsset,
             key: const ValueKey('quotes-cal-logo'),
-            width: 34,
-            height: 34,
-            fit: BoxFit.cover,
+            height: 28,
+            fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          'NowssB',
-          style: _outfit(
-            size: 20,
-            weight: FontWeight.w500,
-            color: const Color(0xF8FFFFFF),
-            spacing: 0.1,
-          ).copyWith(
-            shadows: const [
-              Shadow(
-                color: Color(0x6608141C),
-                blurRadius: 10,
-                offset: Offset(0, 1),
-              ),
-            ],
           ),
         ),
         const Spacer(),
