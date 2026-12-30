@@ -36,7 +36,6 @@ import '../features/stage_practice/stage_pack.dart';
 import '../features/stage_practice/stage_progress.dart';
 import '../features/stage_practice/stage_scoring.dart';
 import '../features/stage_practice/stage_take_panel.dart';
-import 'store/request_flow_orb.dart';
 import 'sotto/sotto_kit.dart';
 import 'sotto/sotto_live_practice.dart' show SottoBottomBlueGlow;
 import '../pronunciation/reference.dart';
@@ -1283,8 +1282,11 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
     return 'Ready to Practise';
   }
 
-  /// Evaluating screen. Same navy backdrop and pearl-and-gold orb as Request.
-  /// The pendant film is gone. The percent counts through the 5 s hold.
+  /// Evaluating screen, shown right after the take while it is compared with
+  /// the word's recording. Layout from Instagram Df-CjzkDJOr slide 1: navy
+  /// gradient, thin title that fades into blur, meta lines, mint play button,
+  /// pink serrated waveform, chips, and large thin stats. The waveform fills
+  /// across the 5 s hold.
   Widget _evaluatingScreen(BuildContext context) {
     final raw = widget.word.word.trim();
     final name = raw
@@ -1302,135 +1304,264 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
         : (wordDevanagari(widget.word) ?? widget.word.deva);
     final deva = (stage != null && stage.deva.isNotEmpty) ? stage.deva : fallbackDeva;
     final metaSecondary = deva.trim().isEmpty ? 'Checking your voice' : deva.trim();
+    final category = widget.word.categories
+        .map((c) => c.trim())
+        .where((c) => c.isNotEmpty)
+        .firstOrNull;
+    final transcript = _evalTranscriptLines(pack, stage);
 
     return Material(
       key: const ValueKey('practice-evaluating-screen'),
-      color: const Color(0xFF060C18),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/request/flow_backdrop.jpg',
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
+      color: const Color(0xFF05070C),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [
+              Color(0xFF3A5C80),
+              Color(0xFF1C3554),
+              Color(0xFF121D31),
+              Color(0xFF0A1018),
+              Color(0xFF05070C),
+            ],
+            stops: [0, 0.18, 0.40, 0.68, 1],
           ),
-          const ColoredBox(color: Color(0x33040A16)),
-          const Positioned.fill(child: _EvalRequestOrb()),
-          AnimatedBuilder(
-            animation: _evalProgress,
-            builder: (context, _) {
-              final pct = (_evalProgress.value.clamp(0.0, 1.0) * 100).round().clamp(0, 100);
-              final inset = MediaQuery.paddingOf(context);
-              return Padding(
-                padding: EdgeInsets.fromLTRB(22, inset.top + 8, 22, inset.bottom + 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: 46,
-                      child: Row(
+        ),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment(1.15, -1.05),
+                      end: Alignment(-0.55, 0.42),
+                      colors: [
+                        Color(0x997EA8D4),
+                        Color(0x447EA8D4),
+                        Color(0x147EA8D4),
+                        Color(0x00000000),
+                      ],
+                      stops: [0, 0.22, 0.48, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x0005070C),
+                        Color(0x0005070C),
+                        Color(0x6605070C),
+                        Color(0xCC05070C),
+                      ],
+                      stops: [0, 0.52, 0.76, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            AnimatedBuilder(
+              animation: _evalProgress,
+              builder: (context, _) {
+                final t = _evalProgress.value.clamp(0.0, 1.0);
+                final pct = (t * 100).round().clamp(0, 100);
+                final elapsed = Duration(milliseconds: (t * 5000).round());
+                final inset = MediaQuery.paddingOf(context);
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(22, inset.top + 8, 22, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: 48,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Semantics(
+                                button: true,
+                                label: 'Back',
+                                child: GestureDetector(
+                                  key: const ValueKey('practice-close'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: widget.onClose,
+                                  child: const _EvalGlassCircle(
+                                    child: Icon(Icons.arrow_back_rounded, color: Color(0xE6FFFFFF), size: 20),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Text(
+                              _evalDateLabel(DateTime.now()),
+                              key: const ValueKey('practice-evaluating-date'),
+                              style: const TextStyle(
+                                fontFamily: 'Outfit',
+                                color: Color(0xB3D5DCEC),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w300,
+                              ),
+                            ),
+                            const Align(
+                              alignment: Alignment.centerRight,
+                              child: _EvalGlassCircle(
+                                child: Icon(Icons.graphic_eq_rounded, color: Color(0xCCFFFFFF), size: 18),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      _EvalFadeTitle(
+                        key: const ValueKey('practice-evaluating-headline'),
+                        lines: ['Evaluating', shownName],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Semantics(
-                            button: true,
-                            label: 'Back',
-                            child: GestureDetector(
-                              key: const ValueKey('practice-close'),
-                              behavior: HitTestBehavior.opaque,
-                              onTap: widget.onClose,
-                              child: const Icon(Icons.west_rounded, size: 22, color: Color(0xFFF6F8FC)),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  '5 sec',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit',
+                                    color: Color(0x8AC5CEDD),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w300,
+                                    height: 1.25,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  metaSecondary,
+                                  key: const ValueKey('practice-evaluating-deva'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0x80B7C0D0),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w300,
+                                    height: 1.25,
+                                    fontFamilyFallback: kDevaFontFallback,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          const Text(
-                            'Evaluating',
-                            style: TextStyle(
-                              color: Color(0xFFF6F8FC),
-                              fontSize: 19,
-                              fontWeight: FontWeight.w300,
-                              letterSpacing: 1.2,
+                          const SizedBox(width: 12),
+                          Container(
+                            width: 62,
+                            height: 62,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFF4AAA80), Color(0xFF2C7A5C)],
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            _evalDateLabel(DateTime.now()),
-                            key: const ValueKey('practice-evaluating-date'),
-                            style: const TextStyle(
-                              color: Color(0xA6FFFFFF),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w300,
-                            ),
+                            child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '$pct',
-                          key: const ValueKey('practice-evaluating-progress'),
-                          style: const TextStyle(
-                            color: Color(0xFFF6F8FC),
-                            fontSize: 72,
-                            fontWeight: FontWeight.w200,
-                            height: 0.9,
-                            letterSpacing: -2,
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 8, left: 4),
-                          child: Text(
-                            '%',
-                            style: TextStyle(
-                              color: Color(0xA6FFFFFF),
-                              fontSize: 22,
-                              fontWeight: FontWeight.w300,
+                      const SizedBox(height: 20),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final wide = constraints.maxWidth + 28;
+                          return SizedBox(
+                            height: 140,
+                            child: OverflowBox(
+                              maxWidth: wide,
+                              maxHeight: 140,
+                              child: SizedBox(
+                                width: wide,
+                                height: 140,
+                                child: const _EvalWaveFilm(),
+                              ),
                             ),
-                          ),
+                          );
+                        },
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(2, 6, 2, 0),
+                        child: Row(
+                          children: [
+                            Text(
+                              _evalClock(elapsed),
+                              style: const TextStyle(
+                                fontFamily: 'Outfit',
+                                color: Color(0x80C5CEDD),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w300,
+                              ),
+                            ),
+                            const Spacer(),
+                            const Text(
+                              '0:05',
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                color: Color(0x80C5CEDD),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w300,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    Text(
-                      stageNo == null ? 'Checking your voice' : 'Stage $stageNo',
-                      style: const TextStyle(
-                        color: Color(0xA6FFFFFF),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w300,
                       ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      'Evaluating $shownName...',
-                      key: const ValueKey('practice-evaluating-headline'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w300,
-                        letterSpacing: -0.4,
+                      const SizedBox(height: 22),
+                      Row(
+                        children: [
+                          const _EvalChip('Evaluating'),
+                          if (category != null) ...[
+                            const SizedBox(width: 8),
+                            Flexible(child: _EvalChip(category)),
+                          ],
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      metaSecondary,
-                      key: const ValueKey('practice-evaluating-deva'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xCCFFFFFF),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w300,
-                        fontFamilyFallback: kDevaFontFallback,
+                      const SizedBox(height: 24),
+                      Row(
+                        key: const ValueKey('practice-evaluating-progress'),
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const _EvalGlassPill(
+                            child: Icon(Icons.graphic_eq_rounded, color: Color(0xCCFFFFFF), size: 18),
+                          ),
+                          const SizedBox(width: 16),
+                          _EvalStat(
+                            value: stageNo == null ? '—' : '$stageNo',
+                            label: 'stage',
+                          ),
+                          const SizedBox(width: 26),
+                          _EvalStat(
+                            value: '$pct%',
+                            label: 'progress',
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ],
+                      const SizedBox(height: 20),
+                      Expanded(
+                        child: _EvalTranscript(lines: transcript, progress: t),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2749,37 +2880,6 @@ class _EvalStat extends StatelessWidget {
 /// and in tests. Scaled so the band spans nearly the full content width and
 /// is about 30% taller than the previous 108 px plate. Edges feather into
 /// the screen so no rectangle shows.
-/// The Request pearl-and-gold orb, on the evaluating screen.
-class _EvalRequestOrb extends StatefulWidget {
-  const _EvalRequestOrb();
-
-  @override
-  State<_EvalRequestOrb> createState() => _EvalRequestOrbState();
-}
-
-class _EvalRequestOrbState extends State<_EvalRequestOrb> {
-  final _word = TextEditingController();
-  final _notes = TextEditingController();
-
-  @override
-  void dispose() {
-    _word.dispose();
-    _notes.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RequestFlowOrb(
-      word: _word,
-      notes: _notes,
-      kind: 'word',
-      step: 1,
-      hasError: false,
-    );
-  }
-}
-
 class _EvalWaveFilm extends StatelessWidget {
   const _EvalWaveFilm();
 

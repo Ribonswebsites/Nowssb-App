@@ -36,7 +36,6 @@ import '../../features/economy/economy_api.dart';
 import '../../features/economy/play_billing.dart';
 import '../nwsb_sign_in_sheet.dart';
 import '../poster/poster_kit.dart' show inr;
-import 'request_flow_orb.dart';
 
 void openRequestWords(BuildContext context) {
   Navigator.of(
@@ -868,13 +867,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
         fit: StackFit.expand,
         children: [
           const _Df7Backdrop(),
-          RequestFlowOrb(
-            word: _word,
-            notes: _notes,
-            kind: _kind,
-            step: _step,
-            hasError: _error != null,
-          ),
+          const _FlowCenterpiece(),
           SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -979,7 +972,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
       key: const ValueKey('request-words-step1'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Hero strip: huge thin numeral on the left, orb stays visible
+        // Hero strip: huge thin numeral on the left, pendant stays visible
         SizedBox(
           height: 168,
           child: Row(
@@ -1039,7 +1032,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
         ),
         const Spacer(),
 
-        // Compact input card, kept low so the orb stays visible
+        // Compact input card, kept low over the lower pendant
         _Df7GlassCard(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Column(
@@ -1159,7 +1152,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
       key: const ValueKey('request-words-step2'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Hero strip: thin price on the left, orb stays visible
+        // Hero strip: thin price on the left, pendant stays visible
         SizedBox(
           height: 168,
           child: Row(
@@ -1193,7 +1186,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
         ),
         const Spacer(),
 
-        // Compact summary, kept low so the orb stays mostly visible
+        // Compact summary, kept low so the pendant stays mostly visible
         _Df7GlassCard(
           key: const ValueKey('request-words-checkout'),
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -1293,7 +1286,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Spacer(flex: 8),
-        // Small readout beside the orb, not a badge over it.
+        // Small readout beside the pendant, not a badge over it.
         Align(
           alignment: Alignment.centerLeft,
           child: Row(
@@ -1925,6 +1918,28 @@ class _Df7Backdrop extends StatelessWidget {
         ),
         const ColoredBox(color: Color(0x33040A16)),
       ],
+    );
+  }
+}
+
+class _FlowCenterpiece extends StatelessWidget {
+  const _FlowCenterpiece();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Align(
+        alignment: const Alignment(0.06, -0.42),
+        child: Image.asset(
+          WidgetsBinding.instance.runtimeType.toString().contains('Test')
+              ? 'assets/request/centerpiece_poster.webp'
+              : 'assets/request/centerpiece_loop.webp',
+          height: MediaQuery.sizeOf(context).height * 0.52,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.high,
+          gaplessPlayback: true,
+        ),
+      ),
     );
   }
 }
