@@ -102,7 +102,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Library'), findsOneWidget);
-      expect(find.text('SUGGESTED'), findsOneWidget);
+      expect(find.text('Personalized for you'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

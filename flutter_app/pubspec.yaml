@@ -99,6 +99,7 @@ flutter:
   uses-material-design: true
   shaders:
     - shaders/request_orb_key.frag
+    - shaders/library_glass.frag
 
   # Bundled (SIL OFL) for the Home quotes cards; no runtime font download.
   fonts:
