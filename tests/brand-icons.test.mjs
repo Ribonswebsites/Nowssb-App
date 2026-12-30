@@ -34,11 +34,8 @@ test('each notification kind has a distinct compressed 16:9 picture', () => {
   const files = readdirSync(dir).filter((name) => name.endsWith('.jpg')).sort();
   assert.deepEqual(files, [
     'app_update.jpg',
-    'daily_spin.jpg',
     'inbox.jpg',
     'new_content.jpg',
-    'offers.jpg',
-    'reader.jpg',
     'requests.jpg',
     'rewards.jpg',
     'routine.jpg',
@@ -47,6 +44,9 @@ test('each notification kind has a distinct compressed 16:9 picture', () => {
     'weekly.jpg',
     'word_of_day.jpg',
   ]);
+  assert.equal(existsSync(`${dir}/daily_spin.jpg`), false);
+  assert.equal(existsSync(`${dir}/offers.jpg`), false);
+  assert.equal(existsSync(`${dir}/reader.jpg`), false);
   const hashes = new Set();
   for (const name of files) {
     const bytes = readFileSync(`${dir}/${name}`);
