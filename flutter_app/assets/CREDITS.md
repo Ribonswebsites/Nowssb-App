@@ -11,7 +11,7 @@ Original images and a short studio loop generated for NowssB. No third-party sou
 |---|---|
 | `studio-canvas.jpg` | Near-white studio canvas shared by Classic and Grove Library. JPEG poster and still fallback, 720×1280, about 12 KB. |
 | `studio-light.mp4` | Three-second muted studio-light loop, 360×640, 8 fps, baseline H.264, about 15 KB. Plays as Library canvas motion; the still is the poster. |
-| `token-butter.jpg`, `token-blue.jpg`, `token-glass.jpg`, `token-sage.jpg`, `token-cream.jpg`, `token-charcoal.jpg` | Original blank 3D tablets on a white card field, with the lower half dissolved into color, used as word-card art. JPEG 640×853, each under 22 KB, so Android can decode them without a runtime blur. |
+| `token-butter.jpg`, `token-blue.jpg`, `token-cream.jpg`, `token-charcoal.jpg` | Original sound-meditation singing bowls, butter, slate, cream, and charcoal, with the lower half dissolved into a long frosted wash. No headphones. Used as Library card art when a word has no picture of its own. JPEG 640×853, each under 45 KB. |
 
 | Asset | Source | Notes |
 |---|---|---|

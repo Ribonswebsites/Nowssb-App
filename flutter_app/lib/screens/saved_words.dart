@@ -1,10 +1,10 @@
 /// Saved words — the quick library opened from the clock.
 ///
-/// Layout follows the healthcare dashboard in Instagram DXMmAKnDJK4:
-/// cool studio canvas, two-tone headline, a large soft circular score,
-/// a fine multi-line waveform, tall organic word cards whose 3D tokens
-/// dissolve into frosted blur, and liquid-glass controls. Saved and
-/// suggested words stay real library data.
+/// Layout follows slide 1 of Instagram DXMmAKnDJK4, measured on a deskewed
+/// screen as fractions of screen width: white canvas, a light headline, a
+/// flat circular score, a tall waveform, organic word cards whose discs
+/// dissolve into frosted color, and a refractive glass play control.
+/// Saved and suggested words stay real library data.
 ///
 /// These are words the listener saved. Nothing here is a download.
 library;
@@ -22,26 +22,43 @@ import '../data/content.dart';
 import '../data/models.dart';
 import '../data/practice_progress.dart';
 import '../data/settings.dart';
-import '../media/nwsb_video.dart';
+import '../data/word_art.dart';
 import 'player_settings.dart';
 import 'practice_player.dart';
 
-const _kStudio = 'assets/library/studio-canvas.jpg';
-const _kStudioMotion = 'assets/library/studio-light.mp4';
 const _kTokens = <String>[
   'assets/library/token-butter.jpg',
   'assets/library/token-blue.jpg',
-  'assets/library/token-glass.jpg',
   'assets/library/token-cream.jpg',
   'assets/library/token-charcoal.jpg',
-  'assets/library/token-sage.jpg',
 ];
 
-const _kCanvas = Color(0xFFF7F7F7);
-const _kInk = Color(0xFF111111);
-const _kMuted = Color(0xFF9A9A9A);
-const _kSoft = Color(0xFFB0B0B0);
+/// The word's own picture, when it has one that is safe to show.
+/// The shared store mark is a headphone photograph, so it is never used here.
+String libraryCardArt(Word word, String fallback) {
+  final candidates = <String>[
+    WordArt.instance.imageFor(word.word, word.img),
+    if (word.key.isNotEmpty) WordArt.instance.imageFor(word.key, ''),
+  ];
+  for (final raw in candidates) {
+    final path = raw.trim();
+    if (path.isEmpty || _blockedWordArt(path)) continue;
+    return path;
+  }
+  return fallback;
+}
+
+bool _blockedWordArt(String path) {
+  final p = path.toLowerCase();
+  return p.contains('nowssb-store-mark') ||
+      p.contains('headphone') ||
+      p.startsWith('word-poster:');
+}
+
+const _kInk = Color(0xFF141414);
+const _kMuted = Color(0xFF8E8E8E);
 const _kPurple = Color(0xFF342963);
+const _kHero = Color(0xFFF3F3F3);
 
 class SavedWordsScreen extends StatefulWidget {
   const SavedWordsScreen({super.key});
@@ -58,22 +75,36 @@ class _SavedWordsScreenState extends State<SavedWordsScreen>
   String? _firstName;
   late final AnimationController _motion;
   var _testing = false;
+  ui.FragmentProgram? _glass;
 
   @override
   void initState() {
     super.initState();
     _motion = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 6400),
+      duration: const Duration(milliseconds: 7200),
     );
     final bindingName = WidgetsBinding.instance.runtimeType.toString();
     _testing = bindingName.contains('Test');
     if (!_testing) {
       _motion.repeat();
+      _loadGlass();
     }
     Settings.instance.addListener(_onSettings);
     ContentStore.instance.addListener(_onSettings);
+    WordArt.instance.addListener(_onSettings);
     _load();
+  }
+
+  Future<void> _loadGlass() async {
+    try {
+      final program = await ui.FragmentProgram.fromAsset(
+        'shaders/library_glass.frag',
+      );
+      if (mounted) setState(() => _glass = program);
+    } catch (_) {
+      // The frosted fallback still reads as glass if the shader cannot load.
+    }
   }
 
   void _onSettings() {
@@ -84,6 +115,7 @@ class _SavedWordsScreenState extends State<SavedWordsScreen>
   void dispose() {
     Settings.instance.removeListener(_onSettings);
     ContentStore.instance.removeListener(_onSettings);
+    WordArt.instance.removeListener(_onSettings);
     _motion.dispose();
     super.dispose();
   }
@@ -107,8 +139,8 @@ class _SavedWordsScreenState extends State<SavedWordsScreen>
     });
   }
 
-  /// Up to five library words the person hasn't saved, listed under a
-  /// "Suggested" header; they are not counted or played as saved words.
+  /// Up to five library words the person hasn't saved. They are not counted
+  /// or played as saved words.
   List<Word> _suggested() {
     final have = _saved.map((w) => w.word).toSet();
     return [
@@ -312,190 +344,132 @@ class _SavedWordsScreenState extends State<SavedWordsScreen>
     final rows = _rows();
     final libraryCount = ContentStore.instance.library.length;
     final width = MediaQuery.sizeOf(context).width;
-    final compact = width < 380;
     final playQueue = _saved.isNotEmpty ? _saved : suggested;
+    final bottomPad = _saved.isNotEmpty ? width * 0.46 : width * 0.30;
 
     return Scaffold(
-      backgroundColor: _kCanvas,
+      backgroundColor: Colors.white,
       body: Stack(
         children: [
-          const Positioned.fill(
-            child: EditableImage.asset(
-              _kStudio,
-              slot: 'saved_words.SavedWordsScreen.studio',
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              cacheWidth: 720,
-            ),
-          ),
-          // Tiny looping studio light. The still above is the poster and the
-          // test fallback, so a missing decoder never blanks the canvas.
-          if (!_testing)
-            const Positioned.fill(
-              child: NwsbVideo(
-                asset: _kStudioMotion,
-                poster: _kStudio,
-                fit: BoxFit.cover,
-                alignment: Alignment.topCenter,
-                loop: true,
-                autoplay: true,
-                showPoster: true,
-                obeyMotion: false,
-                slot: 'saved_words.SavedWordsScreen.studioMotion',
-              ),
-            ),
           SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    compact ? 14 : 18,
-                    6,
-                    compact ? 14 : 18,
-                    0,
+            bottom: false,
+            child: PageBlock(
+              pageId: 'saved',
+              title: 'Saved words',
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(0, width * 0.055, 0, bottomPad),
+                children: [
+                  Text(
+                    _firstName == null ? 'Hi!' : 'Hi, $_firstName!',
+                    textAlign: TextAlign.center,
+                    style: _type(
+                      width * 0.038,
+                      FontWeight.w400,
+                      color: _kInk,
+                      spacing: -0.2,
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      _GlassCircle(
-                        tooltip: 'Back',
-                        onTap: () => Navigator.maybePop(context),
-                        child: const IconlyIcon(
-                          Icons.arrow_back_rounded,
-                          color: _kInk,
-                          size: 18,
-                        ),
-                      ),
-                      const Spacer(),
-                      _GlassCircle(
-                        tooltip: 'Practice history',
-                        onTap: _openHistory,
-                        child: const IconlyIcon(
-                          Icons.schedule_rounded,
-                          color: _kInk,
-                          size: 18,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      _GlassCircle(
-                        tooltip: 'Player settings',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const PlayerSettingsScreen(),
-                          ),
-                        ),
-                        child: const IconlyIcon(
-                          Icons.settings_outlined,
-                          color: _kInk,
-                          size: 18,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: PageBlock(
-                    pageId: 'saved',
-                    title: 'Saved words',
-                    child: ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        compact ? 14 : 18,
-                        8,
-                        compact ? 14 : 18,
-                        playQueue.isNotEmpty ? 108 : 24,
-                      ),
+                  SizedBox(height: width * 0.018),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: width * 0.132),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          _firstName == null ? 'Hi!' : 'Hi, $_firstName!',
-                          textAlign: TextAlign.center,
+                        EditableLabel(
+                          'saved_words.SavedWordsScreen',
+                          'Library',
                           style: _type(
-                            compact ? 13 : 14,
+                            width * 0.136,
                             FontWeight.w400,
                             color: _kInk,
-                            spacing: -0.1,
+                            spacing: -1.8,
+                            height: 0.98,
                           ),
                         ),
-                        SizedBox(height: compact ? 10 : 14),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: EditableLabel(
-                            'saved_words.SavedWordsScreen',
-                            'Library',
-                            style: _type(
-                              compact ? 32 : 36,
-                              FontWeight.w500,
-                              color: _kInk,
-                              spacing: -1.1,
-                              height: 1.02,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'Personalized for you',
-                            style: _type(
-                              compact ? 24 : 28,
-                              FontWeight.w400,
-                              color: _kMuted,
-                              spacing: -0.7,
-                              height: 1.08,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: compact ? 10 : 12),
-                        _ScoreHero(
-                          count: _ready ? _saved.length : 0,
-                          libraryCount: libraryCount,
-                          motion: _motion,
-                          compact: compact,
-                        ),
-                        const SizedBox(height: 6),
                         Text(
-                          _saved.length == 1
-                              ? '1 word saved'
-                              : '${_saved.length} words saved',
-                          textAlign: TextAlign.center,
-                          style: _type(13, FontWeight.w400, color: _kSoft),
+                          'Personalized for you',
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.visible,
+                          style: _type(
+                            width * 0.084,
+                            FontWeight.w300,
+                            color: const Color(0xFF9A9A9A),
+                            spacing: -1.2,
+                            height: 1.05,
+                          ),
                         ),
-                        const SizedBox(height: 10),
-                        if (_saved.isNotEmpty) ...[
-                          const _SectionLabel('SAVED'),
-                          const SizedBox(height: 10),
-                          _WordGrid(
-                            words: _saved,
-                            saved: true,
-                            bottomInset: 74,
-                            onOpen: (i) => _openFrom(rows, i),
-                            onRemove: _confirmUnsave,
-                          ),
-                          const SizedBox(height: 18),
-                        ],
-                        if (suggested.isNotEmpty) ...[
-                          const _SectionLabel('SUGGESTED'),
-                          const SizedBox(height: 10),
-                          _WordGrid(
-                            words: suggested,
-                            saved: false,
-                            bottomInset: _saved.isNotEmpty ? 74 : 112,
-                            onOpen: (i) => _openFrom(rows, _saved.length + i),
-                          ),
-                        ],
-                        if (rows.isEmpty && _ready)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                              'Words you like in the player appear here.',
-                              textAlign: TextAlign.center,
-                              style: _type(14, FontWeight.w400, color: _kMuted),
-                            ),
-                          ),
                       ],
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(height: width * 0.042),
+                  _ScoreHero(
+                    count: _ready ? _saved.length : 0,
+                    libraryCount: libraryCount,
+                    motion: _motion,
+                    width: width,
+                  ),
+                  SizedBox(height: width * 0.004),
+                  if (_saved.isNotEmpty)
+                    _WordGrid(
+                      words: _saved,
+                      saved: true,
+                      width: width,
+                      startIndex: 0,
+                      onOpen: (i) => _openFrom(rows, i),
+                      onRemove: _confirmUnsave,
+                    ),
+                  if (_saved.isNotEmpty && suggested.isNotEmpty)
+                    SizedBox(height: width * 0.04),
+                  if (suggested.isNotEmpty)
+                    _WordGrid(
+                      words: suggested,
+                      saved: false,
+                      width: width,
+                      startIndex: _saved.length,
+                      onOpen: (i) => _openFrom(rows, _saved.length + i),
+                    ),
+                  if (rows.isEmpty && _ready)
+                    Padding(
+                      padding: EdgeInsets.only(top: width * 0.04),
+                      child: Text(
+                        'Words you like in the player appear here.',
+                        textAlign: TextAlign.center,
+                        style: _type(width * 0.036, FontWeight.w400, color: _kMuted),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          // Chrome sits in the corners and does not take a row of its own.
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(width * 0.03, 2, width * 0.03, 0),
+              child: Row(
+                children: [
+                  _QuietIcon(
+                    tooltip: 'Back',
+                    icon: Icons.arrow_back_rounded,
+                    onTap: () => Navigator.maybePop(context),
+                  ),
+                  const Spacer(),
+                  _QuietIcon(
+                    tooltip: 'Practice history',
+                    icon: Icons.schedule_rounded,
+                    onTap: _openHistory,
+                  ),
+                  _QuietIcon(
+                    tooltip: 'Player settings',
+                    icon: Icons.settings_outlined,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PlayerSettingsScreen(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           if (playQueue.isNotEmpty)
@@ -506,16 +480,22 @@ class _SavedWordsScreenState extends State<SavedWordsScreen>
               child: SafeArea(
                 top: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                  padding: EdgeInsets.fromLTRB(
+                    width * 0.06,
+                    0,
+                    width * 0.06,
+                    width * 0.03,
+                  ),
                   child: _saved.isNotEmpty
                       ? _PlayBar(
                           word: _saved.first,
                           onTap: () => _open(_saved),
                         )
                       : Center(
-                          child: _GlassCircle(
+                          child: _GlassOrb(
                             tooltip: 'Play suggested words',
-                            size: 72,
+                            size: width * 0.198,
+                            program: _glass,
                             onTap: () => _open(suggested),
                             child: const _DotGrid(),
                           ),
@@ -546,40 +526,16 @@ TextStyle _type(
   );
 }
 
-String _tokenFor(Word word) {
-  final key = word.key.isEmpty ? word.word : word.key;
-  return _kTokens[key.hashCode.abs() % _kTokens.length];
-}
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: Text(
-        label,
-        style: _type(11, FontWeight.w500, color: const Color(0xFF7A7A7A), spacing: 1.8),
-      ),
-    );
-  }
-}
-
-class _GlassCircle extends StatelessWidget {
-  const _GlassCircle({
+class _QuietIcon extends StatelessWidget {
+  const _QuietIcon({
     required this.tooltip,
+    required this.icon,
     required this.onTap,
-    required this.child,
-    this.size = 42,
   });
 
   final String tooltip;
+  final IconData icon;
   final VoidCallback onTap;
-  final Widget child;
-  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -591,13 +547,10 @@ class _GlassCircle extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
-          child: _LiquidGlass(
-            circle: true,
-            child: SizedBox(
-              width: size,
-              height: size,
-              child: Center(child: child),
-            ),
+          child: SizedBox(
+            width: 36,
+            height: 36,
+            child: IconlyIcon(icon, color: const Color(0xFFB0B0B0), size: 18),
           ),
         ),
       ),
@@ -605,61 +558,42 @@ class _GlassCircle extends StatelessWidget {
   }
 }
 
-/// Frosted liquid glass: backdrop blur, milky fill, thin specular rim.
+/// Frosted liquid glass for sheets and the play bar: blur, milky fill, thin rim.
 class _LiquidGlass extends StatelessWidget {
   const _LiquidGlass({
     required this.child,
     this.radius = 28,
-    this.circle = false,
     this.sigma = 22,
   });
 
   final Widget child;
   final double radius;
-  final bool circle;
   final double sigma;
 
   @override
   Widget build(BuildContext context) {
-    final r = BorderRadius.circular(circle ? 999 : radius);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: r,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1A000000),
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-          BoxShadow(
-            color: Color(0x66FFFFFF),
-            blurRadius: 6,
-            offset: Offset(0, -1),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: r,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: r,
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xB8FFFFFF),
-                  Color(0x47FFFFFF),
-                  Color(0x73F4F7FA),
-                ],
-              ),
-              border: Border.all(color: const Color(0xE6FFFFFF), width: 1.15),
+    final r = BorderRadius.circular(radius);
+    return ClipRRect(
+      borderRadius: r,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: r,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0x73FFFFFF),
+                Color(0x33FFFFFF),
+                Color(0x40F4F8FF),
+              ],
             ),
-            child: CustomPaint(
-              foregroundPainter: _SpecularRim(radius: circle ? 999 : radius),
-              child: child,
-            ),
+            border: Border.all(color: const Color(0xF5FFFFFF), width: 1.15),
+          ),
+          child: CustomPaint(
+            foregroundPainter: _SpecularRim(radius: radius),
+            child: child,
           ),
         ),
       ),
@@ -675,28 +609,17 @@ class _SpecularRim extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final rrect =
-        RRect.fromRectAndRadius(rect.deflate(0.7), Radius.circular(radius));
+        RRect.fromRectAndRadius(rect.deflate(0.6), Radius.circular(radius));
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.35
+      ..strokeWidth = 1.2
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFFFFFFFF), Color(0x66FFFFFF), Color(0x14FFFFFF)],
-        stops: [0, 0.42, 1],
+        colors: [Color(0xFFFFFFFF), Color(0x55FFFFFF), Color(0x10FFFFFF)],
+        stops: [0, 0.45, 1],
       ).createShader(rect);
     canvas.drawRRect(rrect, paint);
-
-    final inner = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4)
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.center,
-        colors: [Color(0x55FFFFFF), Color(0x00FFFFFF)],
-      ).createShader(rect);
-    canvas.drawRRect(rrect.deflate(2.2), inner);
   }
 
   @override
@@ -704,12 +627,150 @@ class _SpecularRim extends CustomPainter {
       oldDelegate.radius != radius;
 }
 
+/// Round control. Uses the refraction shader when it has loaded, and a
+/// frosted blur otherwise, so tests and older devices still show glass.
+class _GlassOrb extends StatelessWidget {
+  const _GlassOrb({
+    required this.tooltip,
+    required this.onTap,
+    required this.child,
+    required this.size,
+    required this.program,
+  });
+
+  final String tooltip;
+  final VoidCallback onTap;
+  final Widget child;
+  final double size;
+  final ui.FragmentProgram? program;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: ClipOval(
+              child: program == null
+                  ? BackdropFilter(
+                      filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                      child: _orbFace(),
+                    )
+                  : _ShaderGlass(program: program!, child: _orbFace()),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _orbFace() {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const RadialGradient(
+          center: Alignment(-0.35, -0.45),
+          radius: 1.05,
+          colors: [Color(0x55FFFFFF), Color(0x18FFFFFF), Color(0x08FFFFFF)],
+        ),
+        border: Border.all(color: const Color(0xFFFFFFFF), width: 1.35),
+      ),
+      child: CustomPaint(
+        foregroundPainter: const _GlassHighlight(),
+        child: Center(child: child),
+      ),
+    );
+  }
+}
+
+class _GlassHighlight extends CustomPainter {
+  const _GlassHighlight();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..shader = const SweepGradient(
+        colors: [
+          Color(0x00FFFFFF),
+          Color(0xFFFFFFFF),
+          Color(0x66FFFFFF),
+          Color(0x00FFFFFF),
+          Color(0xCCFFFFFF),
+        ],
+      ).createShader(rect);
+    canvas.drawOval(rect.deflate(1.1), rim);
+    final spec = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xE6FFFFFF);
+    canvas.drawArc(rect.deflate(size.width * 0.16), -2.5, 1.15, false, spec);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _ShaderGlass extends StatefulWidget {
+  const _ShaderGlass({required this.program, required this.child});
+
+  final ui.FragmentProgram program;
+  final Widget child;
+
+  @override
+  State<_ShaderGlass> createState() => _ShaderGlassState();
+}
+
+class _ShaderGlassState extends State<_ShaderGlass> {
+  ui.FragmentShader? _shader;
+
+  @override
+  void initState() {
+    super.initState();
+    _shader = widget.program.fragmentShader();
+  }
+
+  @override
+  void dispose() {
+    _shader?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shader = _shader;
+    if (shader == null) return widget.child;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        shader
+          ..setFloat(0, constraints.maxWidth)
+          ..setFloat(1, constraints.maxHeight)
+          ..setFloat(2, 0.34);
+        return BackdropFilter(
+          filter: ui.ImageFilter.shader(shader),
+          child: widget.child,
+        );
+      },
+    );
+  }
+}
+
 class _DotGrid extends StatelessWidget {
   const _DotGrid();
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return const SizedBox(
       width: 22,
       height: 22,
       child: CustomPaint(painter: _DotGridPainter()),
@@ -718,13 +779,15 @@ class _DotGrid extends StatelessWidget {
 }
 
 class _DotGridPainter extends CustomPainter {
+  const _DotGridPainter();
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
-      ..color = const Color(0xFF2A2A2A);
-    const r = 3.1;
+      ..strokeWidth = 1.5
+      ..color = const Color(0xFF2C2C2C);
+    const r = 3.0;
     final spots = [
       Offset(size.width * 0.28, size.height * 0.28),
       Offset(size.width * 0.72, size.height * 0.28),
@@ -745,114 +808,98 @@ class _ScoreHero extends StatelessWidget {
     required this.count,
     required this.libraryCount,
     required this.motion,
-    required this.compact,
+    required this.width,
   });
 
   final int count;
   final int libraryCount;
   final Animation<double> motion;
-  final bool compact;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
-    final side = compact ? 268.0 : 300.0;
+    final side = width * 0.916;
+    final share = libraryCount == 0
+        ? 0
+        : ((count / libraryCount) * 100).round().clamp(0, 100);
     return Center(
       child: SizedBox(
         width: side,
         height: side,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              center: Alignment(-0.08, -0.16),
-              radius: 0.98,
-              colors: [
-                Color(0xF2FFFFFF),
-                Color(0xCCFFFFFF),
-                Color(0x66F4F4F4),
-              ],
-              stops: [0.0, 0.58, 1.0],
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x0A000000),
-                blurRadius: 28,
-                offset: Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              compact ? 26 : 32,
-              compact ? 62 : 70,
-              compact ? 16 : 20,
-              22,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        child: ClipOval(
+          child: ColoredBox(
+            color: _kHero,
+            child: Stack(
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      '$count',
-                      style: _type(
-                        compact ? 72 : 84,
-                        FontWeight.w300,
-                        color: _kInk,
-                        height: 0.86,
-                        spacing: -3.4,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: SizedBox(
-                        height: compact ? 78 : 90,
-                        child: RepaintBoundary(
-                          child: AnimatedBuilder(
-                            animation: motion,
-                            builder: (context, _) {
-                              return CustomPaint(
-                                painter: _WavePainter(t: motion.value),
-                              );
-                            },
+                Positioned.fill(
+                  child: RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: motion,
+                      builder: (context, _) {
+                        return CustomPaint(
+                          painter: _WavePainter(
+                            t: motion.value,
+                            bubble: '$libraryCount',
                           ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
-                  ],
+                  ),
                 ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        CustomPaint(
-                          size: const Size(10, 8),
-                          painter: _TrianglePainter(),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '$libraryCount',
-                          style: _type(
-                            15,
-                            FontWeight.w500,
-                            color: _kInk,
+                Positioned(
+                  left: side * 0.105,
+                  top: side * 0.195,
+                  child: Text(
+                    '$count',
+                    style: _type(
+                      side * 0.24,
+                      FontWeight.w400,
+                      color: _kInk,
+                      height: 0.88,
+                      spacing: -3.2,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: side * 0.118,
+                  top: side * 0.455,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CustomPaint(
+                            size: Size(side * 0.028, side * 0.024),
+                            painter: _TrianglePainter(),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 16),
-                      child: Text(
-                        'in the library',
-                        style: _type(13, FontWeight.w400, color: _kInk),
+                          SizedBox(width: side * 0.018),
+                          Text(
+                            '$share%',
+                            style: _type(
+                              side * 0.042,
+                              FontWeight.w500,
+                              color: _kInk,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      SizedBox(height: side * 0.012),
+                      Text(
+                        'of your library',
+                        style: _type(
+                          side * 0.040,
+                          FontWeight.w400,
+                          color: _kInk,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
+        ),
+      ),
     );
   }
 }
@@ -873,29 +920,37 @@ class _TrianglePainter extends CustomPainter {
 }
 
 class _WavePainter extends CustomPainter {
-  _WavePainter({required this.t});
+  _WavePainter({required this.t, required this.bubble});
 
   final double t;
+  final String bubble;
+
+  // Waves occupy the right half of the circle and run to its edge.
+  double _y(Size size, int wave, double nx) {
+    final amp = size.height * (0.092 + wave * 0.008);
+    final phase = t * math.pi * 2 + wave * 0.92;
+    final dir = wave.isEven ? 1.0 : -1.0;
+    final cycles = 1.48 + wave * 0.05;
+    return size.height * 0.50 +
+        math.sin(nx * math.pi * 2 * cycles + phase * dir) * amp;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.9
+      ..strokeWidth = 1.15
       ..strokeCap = StrokeCap.round
-      ..color = const Color(0xFFC8C8C8);
+      ..color = const Color(0xFFB7B7B7);
 
-    for (var w = 0; w < 8; w++) {
+    final left = size.width * 0.48;
+    const waves = 4;
+    for (var w = 0; w < waves; w++) {
       final path = Path();
-      final amp = 7.0 + w * 2.1;
-      final phase = t * math.pi * 2 + w * 0.55;
-      final dir = w.isEven ? 1.0 : -1.0;
-      for (var x = 0.0; x <= size.width; x += 1.4) {
-        final nx = x / size.width;
-        final y = size.height * 0.50 +
-            math.sin(nx * math.pi * 2.4 + phase * dir) * amp * (0.28 + nx * 0.72) +
-            math.sin(nx * math.pi * 5.1 - phase * 0.7) * (amp * 0.18);
-        if (x == 0) {
+      for (var x = left; x <= size.width * 1.02; x += 1.1) {
+        final nx = (x - left) / (size.width - left);
+        final y = _y(size, w, nx);
+        if (x == left) {
           path.moveTo(x, y);
         } else {
           path.lineTo(x, y);
@@ -904,196 +959,299 @@ class _WavePainter extends CustomPainter {
       canvas.drawPath(path, paint);
     }
 
-    void ring(double nx, double ny, Color color) {
-      final c = Offset(size.width * nx, size.height * ny);
+    void ring(int wave, double nx, Color color) {
+      final x = left + (size.width - left) * nx;
+      final c = Offset(x, _y(size, wave, nx));
       canvas.drawCircle(
         c,
-        4.4,
+        4.6,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.35
+          ..strokeWidth = 1.4
           ..color = color,
       );
     }
 
-    final bob = math.sin(t * math.pi * 2) * 0.025;
-    ring(0.16, 0.40 + bob, const Color(0xFF7DCEA0));
-    ring(0.48, 0.26 - bob, const Color(0xFF5DADE2));
-    ring(0.82, 0.70 + bob, const Color(0xFFE07A5F));
+    ring(0, 0.20, const Color(0xFF7DCEA0));
+    ring(1, 0.06, const Color(0xFF8FCB9B));
+    ring(3, 0.70, const Color(0xFFE07A5F));
+
+    // Soft bubble above the curves, matching the reference marker.
+    final bubbleCenter = Offset(size.width * 0.70, size.height * 0.27);
+    final bubbleRect = Rect.fromCenter(
+      center: bubbleCenter,
+      width: size.width * 0.18,
+      height: size.width * 0.13,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(bubbleRect, Radius.circular(size.width * 0.055)),
+      Paint()
+        ..color = const Color(0xD9FFFFFF)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        bubbleRect.deflate(1),
+        Radius.circular(size.width * 0.05),
+      ),
+      Paint()..color = const Color(0xF5FFFFFF),
+    );
+    final text = TextPainter(
+      text: TextSpan(
+        text: bubble,
+        style: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: size.width * 0.038,
+          fontWeight: FontWeight.w400,
+          color: const Color(0xFF3A3A3A),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    text.paint(
+      canvas,
+      bubbleCenter - Offset(text.width / 2, text.height / 2),
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _WavePainter oldDelegate) => oldDelegate.t != t;
+  bool shouldRepaint(covariant _WavePainter oldDelegate) =>
+      oldDelegate.t != t || oldDelegate.bubble != bubble;
 }
 
 class _WordGrid extends StatelessWidget {
   const _WordGrid({
     required this.words,
     required this.saved,
+    required this.width,
+    required this.startIndex,
     required this.onOpen,
-    required this.bottomInset,
     this.onRemove,
   });
 
   final List<Word> words;
   final bool saved;
-  final double bottomInset;
+  final double width;
+  final int startIndex;
   final ValueChanged<int> onOpen;
   final ValueChanged<Word>? onRemove;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 720;
-        final cols = wide ? 3 : 2;
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: words.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: cols,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            mainAxisExtent: wide ? 308 : 304,
+    final cardW = width * 0.460;
+    final cardH = width * 0.78;
+    final gap = width * 0.022;
+    final rows = <Widget>[];
+    for (var i = 0; i < words.length; i += 2) {
+      final left = words[i];
+      final right = i + 1 < words.length ? words[i + 1] : null;
+      rows.add(
+        Padding(
+          padding: EdgeInsets.only(bottom: width * 0.02),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                // Left card sits a little lower, as in the reference.
+                padding: EdgeInsets.only(top: width * 0.024),
+                child: _WordCard(
+                  word: left,
+                  badge: saved ? 'Saved' : 'Suggested',
+                  token: _kTokens[(startIndex + i) % _kTokens.length],
+                  width: cardW,
+                  height: cardH,
+                  flip: false,
+                  onTap: () => onOpen(i),
+                  onRemove: onRemove == null ? null : () => onRemove!(left),
+                ),
+              ),
+              SizedBox(width: gap),
+              if (right != null)
+                _WordCard(
+                  word: right,
+                  badge: saved ? 'Saved' : 'Suggested',
+                  token: _kTokens[(startIndex + i + 1) % _kTokens.length],
+                  width: cardW,
+                  height: cardH,
+                  flip: true,
+                  onTap: () => onOpen(i + 1),
+                  onRemove: onRemove == null ? null : () => onRemove!(right),
+                )
+              else
+                SizedBox(width: cardW, height: cardH),
+            ],
           ),
-          itemBuilder: (context, i) {
-            return _WordCard(
-              word: words[i],
-              badge: saved ? 'Saved' : 'Suggested',
-              bottomInset: bottomInset,
-              onTap: () => onOpen(i),
-              onRemove: onRemove == null ? null : () => onRemove!(words[i]),
-            );
-          },
-        );
-      },
-    );
+        ),
+      );
+    }
+    return Column(children: rows);
   }
 }
 
 class _BlobClipper extends CustomClipper<Path> {
+  const _BlobClipper({required this.mirror});
+
+  final bool mirror;
+
   @override
   Path getClip(Size size) {
     final w = size.width;
     final h = size.height;
     final path = Path();
-    // Tall organic blob: wide shoulders, softly pinched waist, round base.
-    path.moveTo(w * 0.50, 0);
-    path.cubicTo(w * 0.86, h * 0.00, w * 1.00, h * 0.16, w * 0.98, h * 0.34);
-    path.cubicTo(w * 0.96, h * 0.52, w * 1.02, h * 0.70, w * 0.92, h * 0.86);
-    path.cubicTo(w * 0.82, h * 1.00, w * 0.18, h * 1.00, w * 0.08, h * 0.86);
-    path.cubicTo(w * -0.02, h * 0.70, w * 0.04, h * 0.52, w * 0.02, h * 0.34);
-    path.cubicTo(w * 0.00, h * 0.16, w * 0.14, h * 0.00, w * 0.50, 0);
+    // Organic blob traced from slide 1: narrow rounded crown, fuller belly,
+    // broad soft base. The right card is mirrored so the pair leans apart.
+    // Traced from the deskewed slide: narrow crown, full belly, broad base.
+    path.moveTo(w * 0.50, h * 0.018);
+    path.cubicTo(w * 0.74, h * 0.000, w * 0.93, h * 0.055, w * 0.975, h * 0.20);
+    path.cubicTo(w * 1.005, h * 0.36, w * 1.000, h * 0.58, w * 0.985, h * 0.74);
+    path.cubicTo(w * 0.96, h * 0.90, w * 0.78, h * 0.995, w * 0.50, h * 0.992);
+    path.cubicTo(w * 0.22, h * 0.995, w * 0.04, h * 0.90, w * 0.018, h * 0.74);
+    path.cubicTo(w * 0.000, h * 0.56, w * 0.000, h * 0.34, w * 0.030, h * 0.19);
+    path.cubicTo(w * 0.08, h * 0.05, w * 0.26, h * 0.000, w * 0.50, h * 0.018);
     path.close();
-    return path;
+    if (!mirror) return path;
+    final matrix = Matrix4.identity()
+      ..translate(w)
+      ..scale(-1.0, 1.0);
+    return path.transform(matrix.storage);
   }
 
   @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+  bool shouldReclip(covariant _BlobClipper oldClipper) =>
+      oldClipper.mirror != mirror;
 }
 
 class _WordCard extends StatelessWidget {
   const _WordCard({
     required this.word,
     required this.badge,
+    required this.token,
+    required this.width,
+    required this.height,
+    required this.flip,
     required this.onTap,
-    required this.bottomInset,
     this.onRemove,
   });
 
   final Word word;
   final String badge;
-  final double bottomInset;
+  final String token;
+  final double width;
+  final double height;
+  final bool flip;
   final VoidCallback onTap;
   final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final origin = word.origin.isEmpty ? 'Natural Origin' : word.origin;
-    final token = _tokenFor(word);
-    final slot = 'saved_words.SavedWordsScreen.token.${word.key.isEmpty ? word.word : word.key}';
+    final origin = word.origin.isEmpty ? 'Saved word' : word.origin;
+    final slot =
+        'saved_words.SavedWordsScreen.token.${word.key.isEmpty ? word.word : word.key}';
+    final art = libraryCardArt(word, token);
+    final own = art != token;
 
-    return RepaintBoundary(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onRemove,
-          customBorder: const _BlobBorder(),
+    return Semantics(
+      button: true,
+      label: 'Play ${word.word}',
+      child: GestureDetector(
+        onTap: onTap,
+        onLongPress: onRemove,
+        child: SizedBox(
+          width: width,
+          height: height,
           child: ClipPath(
-            clipper: _BlobClipper(),
+            clipper: _BlobClipper(mirror: flip),
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const ColoredBox(color: Color(0xFFFBFBFB)),
-                // Card art already carries the tablet and the dissolve, so
-                // the grid does not run a blur pass on every tile.
-                EditableImage.asset(
-                  token,
-                  slot: slot,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
-                  cacheWidth: 420,
+                const ColoredBox(color: Color(0xFFF7F7F7)),
+                Positioned(
+                  top: height * 0.07,
+                  left: 0,
+                  right: 0,
+                  bottom: -height * 0.04,
+                  child: EditableImage.asset(
+                    art,
+                    slot: slot,
+                    // Bind the word only when its own picture is the one on
+                    // the card, so a blocked store mark cannot swap back in.
+                    word: own ? word.word : null,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    cacheWidth: 420,
+                  ),
+                ),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x00000000),
+                        Color(0x00000000),
+                        Color(0x66000000),
+                      ],
+                      stops: [0, 0.52, 1],
+                    ),
+                  ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(14, 16, 14, bottomInset),
+                  padding: EdgeInsets.fromLTRB(
+                    width * 0.10,
+                    height * 0.038,
+                    width * 0.10,
+                    height * 0.34,
+                  ),
                   child: Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 5,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: width * 0.08,
+                          vertical: height * 0.012,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xCC9A9A9E),
+                          color: const Color(0xA38E8E93),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           badge,
                           style: _type(
-                            11,
-                            FontWeight.w500,
+                            width * 0.072,
+                            FontWeight.w400,
                             color: Colors.white,
                           ),
                         ),
                       ),
                       const Spacer(),
                       Text(
-                        word.word,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: _type(
-                          12,
-                          FontWeight.w400,
-                          color: const Color(0xE6FFFFFF),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
                         origin,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: _type(
-                          18,
-                          FontWeight.w500,
+                          width * 0.072,
+                          FontWeight.w300,
+                          color: const Color(0xE6FFFFFF),
+                        ),
+                      ),
+                      SizedBox(height: height * 0.012),
+                      Text(
+                        word.word,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: _type(
+                          width * 0.132,
+                          FontWeight.w400,
                           color: Colors.white,
-                          spacing: -0.3,
+                          spacing: -0.6,
+                          height: 1.0,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Positioned(
-                  right: 10,
-                  bottom: bottomInset + 64,
-                  child: _PlayChip(
-                    tooltip: 'Play ${word.word}',
-                    onTap: onTap,
-                  ),
-                ),
               ],
             ),
           ),
@@ -1101,81 +1259,6 @@ class _WordCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Card play control. Painted glass, not a BackdropFilter, so a grid of
-/// cards does not stack a blur pass on every tile.
-class _PlayChip extends StatelessWidget {
-  const _PlayChip({required this.tooltip, required this.onTap});
-
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        label: tooltip,
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xF2FFFFFF),
-                  Color(0x99FFFFFF),
-                  Color(0xCCF4F7FA),
-                ],
-              ),
-              border: Border.all(color: const Color(0xF2FFFFFF), width: 1.15),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x1A000000),
-                  blurRadius: 10,
-                  offset: Offset(0, 4),
-                ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: const IconlyIcon(
-              Icons.play_arrow_rounded,
-              color: _kInk,
-              size: 20,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BlobBorder extends ShapeBorder {
-  const _BlobBorder();
-
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      _BlobClipper().getClip(rect.size).shift(rect.topLeft);
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      _BlobClipper().getClip(rect.size).shift(rect.topLeft);
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
-
-  @override
-  ShapeBorder scale(double t) => this;
 }
 
 class _PlayBar extends StatelessWidget {
@@ -1199,31 +1282,15 @@ class _PlayBar extends StatelessWidget {
           child: SizedBox(
             height: 62,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x22000000),
-                          blurRadius: 8,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    alignment: Alignment.center,
-                    child: const IconlyIcon(
-                      Icons.play_arrow_rounded,
-                      color: _kInk,
-                      size: 22,
-                    ),
+                  const IconlyIcon(
+                    Icons.play_arrow_rounded,
+                    color: _kInk,
+                    size: 22,
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Play ${word.word}',
@@ -1232,11 +1299,6 @@ class _PlayBar extends StatelessWidget {
                       style: _type(16, FontWeight.w500, color: _kInk),
                     ),
                   ),
-                  Text(
-                    '››',
-                    style: _type(18, FontWeight.w400, color: _kInk),
-                  ),
-                  const SizedBox(width: 16),
                 ],
               ),
             ),

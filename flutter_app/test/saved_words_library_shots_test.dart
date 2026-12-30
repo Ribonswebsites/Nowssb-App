@@ -85,7 +85,7 @@ void main() {
   testWidgets('suggested library at 390', (t) async {
     await pumpLibrary(t, size: const Size(390, 844));
     expect(find.text('Library'), findsOneWidget);
-    expect(find.text('SUGGESTED'), findsOneWidget);
+    expect(find.text('Personalized for you'), findsOneWidget);
     await snap(t, 'suggested-390');
   });
 
@@ -95,7 +95,6 @@ void main() {
       size: const Size(390, 844),
       saved: const ['AAROGYA', 'PRANA'],
     );
-    expect(find.text('SAVED'), findsOneWidget);
     expect(find.text('Play AAROGYA'), findsOneWidget);
     await snap(t, 'saved-390');
   });
