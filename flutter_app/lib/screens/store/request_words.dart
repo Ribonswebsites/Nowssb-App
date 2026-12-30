@@ -6,12 +6,10 @@
 ///   (Ocean Blue & Warm Amber/Olive-Moss/Coral & Rose-Peach) with 3D frosted
 ///   icon circles, top-right glass bell/arrow controls, and bottom frosted
 ///   Status pill + circular action buttons.
-/// - Act of requesting (step-by-step flow): matched to Instagram Df7drROjDf6
-///   (Plaud by rondesignlab) — deep midnight-navy dot-matrix canvas, top-right
-///   outlined step-dots pill, ultra-thin glowing white step/price numerals,
-///   glowing coral-pink frosted capsule, rose-pink highlighted text chips,
-///   mint-to-cyan halftone-dot gradient primary pill, and dark outlined
-///   secondary pill.
+/// - Act of requesting (step-by-step flow): deep midnight-navy cinematic
+///   pendant scene, fading dot-matrix field, ultra-thin step/price numerals,
+///   frosted liquid-glass inputs, rose-pink highlight chips, mint-to-cyan
+///   halftone primary pill, and a slim translucent secondary pill.
 ///
 /// Step by step: one tab or step per screen, no long scrolling pages.
 library;
@@ -135,10 +133,12 @@ String _shortDate(DateTime dt) {
   return '${dt.day} ${months[dt.month - 1]}';
 }
 
-class _RequestWordsScreenState extends State<RequestWordsScreen> {
+class _RequestWordsScreenState extends State<RequestWordsScreen>
+    with SingleTickerProviderStateMixin {
   final _word = TextEditingController();
   final _notes = TextEditingController();
   final _search = TextEditingController();
+  late final AnimationController _sceneMotion;
 
   /// 0 = Request hub (Dhf4kPTpNsW), 1 = My requests (Dhf4kPTpNsW).
   int _tab = 0;
@@ -158,16 +158,28 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
   String? _error;
   String _paidWord = '';
   String _paidKind = 'word';
+  bool _notesOpen = false;
+
+  bool get _inTest =>
+      WidgetsBinding.instance.runtimeType.toString().contains('Test');
+
+  String get _sceneKind => _step == 3 ? _paidKind : _kind;
 
   @override
   void initState() {
     super.initState();
+    _sceneMotion = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 7800),
+    );
+    if (!_inTest) _sceneMotion.repeat(reverse: true);
     WordRequestStore.instance.ensureLoaded();
     unawaited(WordRequestStore.instance.refreshStatuses());
   }
 
   @override
   void dispose() {
+    _sceneMotion.dispose();
     _word.dispose();
     _notes.dispose();
     _search.dispose();
@@ -213,6 +225,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
       _inFlow = true;
       _step = 1;
       _error = null;
+      _notesOpen = _notes.text.trim().isNotEmpty;
     });
   }
 
@@ -223,6 +236,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
       _inFlow = false;
       _step = 1;
       _error = null;
+      _notesOpen = false;
     });
   }
 
@@ -248,6 +262,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
     setState(() {
       _error = null;
       _step = 1;
+      _notesOpen = _notes.text.trim().isNotEmpty;
     });
   }
 
@@ -335,6 +350,7 @@ class _RequestWordsScreenState extends State<RequestWordsScreen> {
       _step = 1;
       _kind = 'word';
       _error = null;
+      _notesOpen = false;
     });
   }
 
@@ -854,7 +870,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // PART 2 — ACT OF REQUESTING (Instagram Df7drROjDf6 — Plaud step-by-step)
+  // PART 2 — ACT OF REQUESTING (cinematic pendant + frosted liquid glass)
   // ═══════════════════════════════════════════════════════════════════════════
 
   Widget _buildRequestingFlow(BuildContext context) {
@@ -866,34 +882,35 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const _Df7Backdrop(),
-          const _FlowCenterpiece(),
+          _FlowScene(kind: _sceneKind, motion: _sceneMotion),
+          const _FlowBottomScrim(),
           SafeArea(
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+                  padding: const EdgeInsets.fromLTRB(22, 12, 22, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Top bar (exact Df7drROjDf6 Slide 1: wordmark left, outlined step-dots pill right)
                       SizedBox(
-                        height: 46,
+                        height: 48,
                         child: Row(
                           children: [
                             GestureDetector(
                               key: const ValueKey('request-words-flow-back'),
                               behavior: HitTestBehavior.opaque,
                               onTap: _handleBack,
-                              child: Container(
+                              child: const SizedBox(
                                 width: 40,
                                 height: 40,
-                                alignment: Alignment.centerLeft,
-                                child: const Icon(
-                                  Icons.west_rounded,
-                                  size: 22,
-                                  color: _white,
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Icon(
+                                    Icons.west_rounded,
+                                    size: 22,
+                                    color: _white,
+                                  ),
                                 ),
                               ),
                             ),
@@ -901,24 +918,18 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
                               'Request',
                               key: const ValueKey('request-words-flow-brand'),
                               style: _t(
-                                19,
+                                20,
                                 weight: FontWeight.w300,
-                                letterSpacing: 1.4,
+                                letterSpacing: 0.6,
                               ),
                             ),
                             const Spacer(),
-                            // Outlined top-right dots pill (exact Df7drROjDf6 Slide 1!)
-                            Container(
-                              height: 36,
+                            _LiquidGlass(
+                              radius: 18,
+                              blurSigma: 18,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18),
-                                color: Colors.white.withValues(alpha: 0.04),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.24),
-                                ),
+                                horizontal: 14,
+                                vertical: 10,
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -926,9 +937,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
                                   final on = (i + 1) == activeDot;
                                   final done = (i + 1) < activeDot;
                                   return Container(
-                                    margin: EdgeInsets.only(
-                                      left: i == 0 ? 0 : 6,
-                                    ),
+                                    margin: EdgeInsets.only(left: i == 0 ? 0 : 6),
                                     width: on ? 6 : 4,
                                     height: on ? 6 : 4,
                                     decoration: BoxDecoration(
@@ -946,7 +955,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Expanded(
                         child: switch (_step) {
                           2 => _buildStepCheckout(),
@@ -965,6 +974,58 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
     );
   }
 
+  Widget _thinStepReadout({
+    required String lead,
+    String? trail,
+    required String caption,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              lead,
+              style: _t(
+                trail != null ? 92 : 56,
+                weight: FontWeight.w200,
+                height: 0.92,
+                letterSpacing: -3,
+                shadows: const [
+                  Shadow(color: Color(0x73FFFFFF), blurRadius: 18),
+                  Shadow(
+                    color: Color(0x66000000),
+                    blurRadius: 16,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+            ),
+            if (trail != null) ...[
+              const SizedBox(width: 2),
+              Text(
+                trail,
+                style: _t(
+                  18,
+                  weight: FontWeight.w200,
+                  color: Colors.white.withValues(alpha: 0.38),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          caption,
+          style: _t(13, weight: FontWeight.w300, color: _muted),
+        ),
+      ],
+    );
+  }
+
   /// Step 1 of 2 — Enter word & optional notes (fits 100% on one screen).
   Widget _buildStepDetails() {
     final isMeaning = _kind == 'meaning';
@@ -972,150 +1033,99 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
       key: const ValueKey('request-words-step1'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Hero strip: huge thin numeral on the left, pendant stays visible
-        SizedBox(
-          height: 168,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        '01',
-                        style: _t(
-                          86,
-                          weight: FontWeight.w200,
-                          height: 1.0,
-                          letterSpacing: -2,
-                          shadows: const [
-                            Shadow(color: Color(0x66FFFFFF), blurRadius: 16),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '/02',
-                        style: _t(
-                          18,
-                          weight: FontWeight.w200,
-                          color: Colors.white.withValues(alpha: 0.42),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    isMeaning ? 'Word meaning' : 'Custom word',
-                    style: _t(13, weight: FontWeight.w300, color: _muted),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              SizedBox(
-                width: 168,
-                child: Row(
-                  children: [
-                    Expanded(child: _kindPill('word', 'Word')),
-                    const SizedBox(width: 8),
-                    Expanded(child: _kindPill('meaning', 'Meaning')),
-                  ],
-                ),
-              ),
-            ],
+        Expanded(
+          child: Align(
+            alignment: const Alignment(-1.0, -0.28),
+            child: _thinStepReadout(
+              lead: '01',
+              trail: '/02',
+              caption: isMeaning ? 'Word meaning' : 'Custom word',
+            ),
           ),
         ),
-        const Spacer(),
-
-        // Compact input card, kept low over the lower pendant
-        _Df7GlassCard(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                key: const ValueKey('request-words-word-field'),
-                controller: _word,
-                textCapitalization: TextCapitalization.words,
-                style: _t(18, weight: FontWeight.w400),
-                cursorColor: const Color(0xFF4BC4B2),
-                onChanged: (_) {
-                  if (_error != null) setState(() => _error = null);
-                },
-                decoration: InputDecoration(
-                  hintText: 'e.g. Ananda, Serenity',
-                  hintStyle: _t(
-                    16,
-                    weight: FontWeight.w300,
-                    color: Colors.white.withValues(alpha: 0.34),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.06),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.16),
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF4BC4B2),
-                      width: 1.3,
-                    ),
-                  ),
-                ),
+        Row(
+          children: [
+            Expanded(child: _kindPill('word', 'Word')),
+            const SizedBox(width: 8),
+            Expanded(child: _kindPill('meaning', 'Meaning')),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _LiquidGlass(
+          radius: 24,
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
+          child: TextField(
+            key: const ValueKey('request-words-word-field'),
+            controller: _word,
+            textCapitalization: TextCapitalization.words,
+            style: _t(17, weight: FontWeight.w400),
+            cursorColor: const Color(0xFF7ED9C8),
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+            decoration: InputDecoration(
+              hintText: isMeaning
+                  ? 'Word whose meaning you want'
+                  : 'e.g. Ananda, Serenity',
+              hintStyle: _t(
+                16,
+                weight: FontWeight.w300,
+                color: Colors.white.withValues(alpha: 0.42),
               ),
-              const SizedBox(height: 8),
-              TextField(
-                key: const ValueKey('request-words-notes-field'),
-                controller: _notes,
-                maxLines: 1,
-                minLines: 1,
-                style: _t(14.5, weight: FontWeight.w300),
-                cursorColor: const Color(0xFF4BC4B2),
-                decoration: InputDecoration(
-                  hintText: 'Notes (optional)',
-                  hintStyle: _t(
-                    14,
-                    weight: FontWeight.w300,
-                    color: Colors.white.withValues(alpha: 0.34),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.06),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 9,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.16),
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF4BC4B2),
-                      width: 1.3,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              border: InputBorder.none,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 13),
+            ),
           ),
         ),
-
+        const SizedBox(height: 8),
+        if (_notesOpen)
+          _LiquidGlass(
+            radius: 24,
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
+            child: TextField(
+              key: const ValueKey('request-words-notes-field'),
+              controller: _notes,
+              maxLines: 1,
+              minLines: 1,
+              style: _t(15, weight: FontWeight.w300),
+              cursorColor: const Color(0xFF7ED9C8),
+              decoration: InputDecoration(
+                hintText: 'Notes (optional)',
+                hintStyle: _t(
+                  14.5,
+                  weight: FontWeight.w300,
+                  color: Colors.white.withValues(alpha: 0.42),
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+            ),
+          )
+        else
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GestureDetector(
+              key: const ValueKey('request-words-notes-toggle'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                AppHaptics.selection();
+                setState(() => _notesOpen = true);
+              },
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(6, 4, 6, 2),
+                child: Text(
+                  'Add a note',
+                  style: _t(
+                    13.5,
+                    weight: FontWeight.w300,
+                    color: Colors.white.withValues(alpha: 0.62),
+                  ),
+                ),
+              ),
+            ),
+          ),
         if (_error != null) ...[
           const SizedBox(height: 10),
           _pinkHighlightChip(
@@ -1123,16 +1133,13 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
             key: const ValueKey('request-words-error'),
           ),
         ],
-
-        const SizedBox(height: 12),
-
-        // Bottom dual pills (EXACT Df7drROjDf6 Slide 1 & 4!)
+        const SizedBox(height: 14),
         _Df7MintPrimaryButton(
           key: const ValueKey('request-words-continue'),
           label: 'Continue',
           onTap: _continueToReview,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _Df7DarkOutlineButton(
           label: 'Back to Requests',
           onTap: _closeFlow,
@@ -1152,44 +1159,19 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
       key: const ValueKey('request-words-step2'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Hero strip: thin price on the left, pendant stays visible
-        SizedBox(
-          height: 168,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    priceText,
-                    style: _t(
-                      54,
-                      weight: FontWeight.w200,
-                      height: 1.0,
-                      letterSpacing: -1.5,
-                      shadows: const [
-                        Shadow(color: Color(0x66FFFFFF), blurRadius: 16),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Step 2 of 2 · Prepaid',
-                    style: _t(13, weight: FontWeight.w300, color: _muted),
-                  ),
-                ],
-              ),
-            ],
+        Expanded(
+          child: Align(
+            alignment: const Alignment(-1.0, -0.18),
+            child: _thinStepReadout(
+              lead: priceText,
+              caption: 'Step 2 of 2 · Prepaid',
+            ),
           ),
         ),
-        const Spacer(),
-
-        // Compact summary, kept low so the pendant stays mostly visible
-        _Df7GlassCard(
+        _LiquidGlass(
           key: const ValueKey('request-words-checkout'),
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          radius: 24,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -1198,68 +1180,54 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
                 children: [
                   Text(
                     'Request summary',
-                    style: _t(13, weight: FontWeight.w400, color: _muted),
+                    style: _t(13, weight: FontWeight.w300, color: _muted),
                   ),
                   const Spacer(),
                   GestureDetector(
                     key: const ValueKey('request-words-edit'),
                     onTap: _busy ? null : _editDetails,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.28),
-                        ),
-                      ),
-                      child: Text(
-                        'Edit',
-                        style: _t(12.5, weight: FontWeight.w400),
-                      ),
+                    child: Text(
+                      'Edit',
+                      style: _t(13.5, weight: FontWeight.w400),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Row(
                 children: [
-                  _pinkHighlightChip(
-                    '${isMeaning ? "Meaning" : "Word"}: $word',
+                  Flexible(
+                    child: _pinkHighlightChip(
+                      '${isMeaning ? "Meaning" : "Word"}: $word',
+                    ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 10),
                   Text(
                     priceText,
-                    style: _t(18, weight: FontWeight.w500),
+                    style: _t(18, weight: FontWeight.w300),
                   ),
                 ],
               ),
               if (notes.isNotEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   notes,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: _t(13, weight: FontWeight.w300, color: _muted),
+                  style: _t(13.5, weight: FontWeight.w300, color: _muted),
                 ),
               ],
             ],
           ),
         ),
-
         if (_error != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           _pinkHighlightChip(
             _error!,
             key: const ValueKey('request-words-error'),
           ),
         ],
-
-        const SizedBox(height: 12),
-
-        // Bottom dual pills (EXACT Df7drROjDf6 Slide 1 & 4!)
+        const SizedBox(height: 14),
         _Df7MintPrimaryButton(
           key: const ValueKey('request-words-pay'),
           label: _busy
@@ -1269,7 +1237,7 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
                     : 'Sign in to pay $priceText'),
           onTap: _busy ? null : _payAndSend,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _Df7DarkOutlineButton(
           label: 'Edit details',
           onTap: _busy ? null : _editDetails,
@@ -1285,73 +1253,59 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
       key: const ValueKey('request-words-confirmation'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Spacer(flex: 8),
-        // Small readout beside the pendant, not a badge over it.
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Row(
-            key: const ValueKey('request-words-done'),
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.14),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.55),
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.check_rounded,
-                  size: 16,
-                  color: Colors.white,
-                ),
+        const Spacer(),
+        Row(
+          key: const ValueKey('request-words-done'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const _LiquidGlass(
+              radius: 16,
+              padding: EdgeInsets.all(7),
+              child: Icon(
+                Icons.check_rounded,
+                size: 16,
+                color: Colors.white,
               ),
-              const SizedBox(width: 8),
-              Text(
-                'Sent',
-                style: _t(16, weight: FontWeight.w300, color: Colors.white),
-              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Sent',
+              style: _t(16, weight: FontWeight.w300),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Request sent',
+          style: _t(
+            32,
+            weight: FontWeight.w200,
+            letterSpacing: -0.8,
+            shadows: const [
+              Shadow(color: Color(0x66FFFFFF), blurRadius: 16),
             ],
           ),
         ),
-        const SizedBox(height: 18),
-        Text(
-          'Request sent',
-          textAlign: TextAlign.center,
-          style: _t(
-            34,
-            weight: FontWeight.w200,
-            color: Colors.white,
-            letterSpacing: -0.8,
-          ),
-        ),
         const SizedBox(height: 10),
-        Text(
+        _pinkHighlightChip(
           'Your ${isMeaning ? "meaning" : "word"} request for $_paidWord is in our studio queue.',
-          textAlign: TextAlign.center,
-          style: _t(15, weight: FontWeight.w300, color: Colors.white),
         ),
         const SizedBox(height: 8),
         Text(
           'Track its status anytime in My requests.',
-          textAlign: TextAlign.center,
           style: _t(
             14,
             weight: FontWeight.w300,
             color: Colors.white.withValues(alpha: 0.78),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         _Df7MintPrimaryButton(
           key: const ValueKey('request-words-view-mine'),
           label: 'View in My requests',
           onTap: _viewMine,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _Df7DarkOutlineButton(
           label: 'Request another',
           onTap: _requestAnother,
@@ -1372,40 +1326,40 @@ _filterPill(_MyFilter.delivered, 'Delivered', null),
           _error = null;
         });
       },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 34,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(17),
-          color: selected
-              ? _pinkHighlight.withValues(alpha: 0.90)
-              : Colors.white.withValues(alpha: 0.06),
-          border: Border.all(
-            color: selected
-                ? Colors.white.withValues(alpha: 0.45)
-                : Colors.white.withValues(alpha: 0.20),
-          ),
-        ),
-        child: Text(
-          label,
-          style: _t(
-            14.5,
-            weight: selected ? FontWeight.w500 : FontWeight.w300,
-          ),
-        ),
-      ),
+      child: selected
+          ? Container(
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                color: _pinkHighlight.withValues(alpha: 0.92),
+              ),
+              child: Text(
+                label,
+                style: _t(14, weight: FontWeight.w500),
+              ),
+            )
+          : _LiquidGlass(
+              radius: 18,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Center(
+                child: Text(
+                  label,
+                  style: _t(14, weight: FontWeight.w300),
+                ),
+              ),
+            ),
     );
   }
 
-  /// Rose-pink highlighted pill from Df7drROjDf6 Slide 7.
+  /// Rose-pink highlighted chip from the cinematic requesting reference.
   Widget _pinkHighlightChip(String text, {Key? key}) {
     return Container(
       key: key,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: _pinkHighlight,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
         text,
@@ -1900,50 +1854,60 @@ class _AuroraCardPainter extends CustomPainter {
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// Df7drROjDf6 COMPONENTS — Plaud Dark Navy Dot-Matrix Flow
+// Requesting-flow components — cinematic scene + frosted liquid glass
 // ═════════════════════════════════════════════════════════════════════════════
 
-class _Df7Backdrop extends StatelessWidget {
-  const _Df7Backdrop();
+class _FlowScene extends StatelessWidget {
+  const _FlowScene({required this.kind, required this.motion});
+
+  final String kind;
+  final Animation<double> motion;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(
-          'assets/request/flow_backdrop.jpg',
-          fit: BoxFit.cover,
-          alignment: Alignment.center,
-        ),
-        const ColoredBox(color: Color(0x33040A16)),
-      ],
+    final asset = kind == 'meaning'
+        ? 'assets/request/flow_meaning_scene.jpg'
+        : 'assets/request/flow_word_scene.jpg';
+    return AnimatedBuilder(
+      animation: motion,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(motion.value);
+        return Transform.translate(
+          offset: Offset(0, (t - 0.5) * 8),
+          child: Transform.scale(
+            scale: 1.02 + t * 0.018,
+            child: child,
+          ),
+        );
+      },
+      child: Image.asset(
+        asset,
+        fit: BoxFit.cover,
+        alignment: const Alignment(0, -0.08),
+        filterQuality: FilterQuality.high,
+        gaplessPlayback: true,
+      ),
     );
   }
 }
 
-class _FlowCenterpiece extends StatelessWidget {
-  const _FlowCenterpiece();
+class _FlowBottomScrim extends StatelessWidget {
+  const _FlowBottomScrim();
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Align(
-        alignment: const Alignment(0.06, -0.42),
-        child: Image.asset(
-          WidgetsBinding.instance.runtimeType.toString().contains('Test')
-              ? 'assets/request/centerpiece_poster.webp'
-              : 'assets/request/centerpiece_loop.webp',
-          height: MediaQuery.sizeOf(context).height * 0.52,
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.high,
-          gaplessPlayback: true,
-          errorBuilder: (_, __, ___) => Image.asset(
-            'assets/request/centerpiece_poster.webp',
-            height: MediaQuery.sizeOf(context).height * 0.52,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    return const IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0x00040A16),
+              Color(0x00040A16),
+              Color(0x99040A16),
+            ],
+            stops: [0.0, 0.58, 1.0],
           ),
         ),
       ),
@@ -1951,182 +1915,94 @@ class _FlowCenterpiece extends StatelessWidget {
   }
 }
 
-class _Df7BackdropPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF0A1426), Color(0xFF060C18), Color(0xFF040811)],
-        ).createShader(rect),
-    );
-
-    // Soft atmospheric cobalt glow behind upper-center
-    final glowCenter = Offset(size.width * 0.52, size.height * 0.22);
-    canvas.drawCircle(
-      glowCenter,
-      size.width * 0.72,
-      Paint()
-        ..shader = RadialGradient(
-          colors: const [
-            Color(0x571F3B68),
-            Colors.transparent,
-          ],
-        ).createShader(
-          Rect.fromCircle(center: glowCenter, radius: size.width * 0.72),
-        ),
-    );
-
-    // Radial-faded dot-matrix field across the upper third (exact Df7drROjDf6 Slide 1 & 2)
-    final dotCenter = Offset(size.width * 0.5, size.height * 0.16);
-    const spacing = 14.0;
-    final maxR = size.width * 0.52;
-    for (double y = 44; y < size.height * 0.36; y += spacing) {
-      for (double x = 14; x < size.width - 14; x += spacing) {
-        final d = (Offset(x, y) - dotCenter).distance;
-        final t = (1.0 - d / maxR).clamp(0.0, 1.0);
-        if (t <= 0.04) continue;
-        final r = 0.8 + t * 2.1;
-        canvas.drawCircle(
-          Offset(x, y),
-          r,
-          Paint()..color = Colors.white.withValues(alpha: 0.04 + t * 0.22),
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _Df7GlassCard extends StatelessWidget {
-  const _Df7GlassCard({
+/// Light frosted liquid glass: real backdrop blur, translucent fill, specular rim.
+class _LiquidGlass extends StatelessWidget {
+  const _LiquidGlass({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(18),
+    this.padding = EdgeInsets.zero,
+    this.radius = 24,
+    this.blurSigma = 36,
   });
 
   final Widget child;
   final EdgeInsets padding;
+  final double radius;
+  final double blurSigma;
 
   @override
   Widget build(BuildContext context) {
+    final br = BorderRadius.circular(radius);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: br,
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            color: const Color(0xFF0E1A30).withValues(alpha: 0.62),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.18),
-              width: 1,
+        filter: ui.ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+        child: CustomPaint(
+          foregroundPainter: _LiquidGlassRimPainter(radius: radius),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: br,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.38),
+                  Colors.white.withValues(alpha: 0.20),
+                  Colors.white.withValues(alpha: 0.28),
+                ],
+              ),
             ),
+            child: Padding(padding: padding, child: child),
           ),
-          child: child,
         ),
       ),
     );
   }
 }
 
-/// Glowing coral-pink frosted capsule with subtle dashed divider (Df7drROjDf6 Slides 1, 2, 4).
-class _Df7PinkCapsuleBadge extends StatelessWidget {
-  const _Df7PinkCapsuleBadge({
-    super.key,
-    required this.icon,
-    required this.label,
-    this.large = false,
-  });
+class _LiquidGlassRimPainter extends CustomPainter {
+  const _LiquidGlassRimPainter({required this.radius});
 
-  final IconData icon;
-  final String label;
-  final bool large;
+  final double radius;
 
   @override
-  Widget build(BuildContext context) {
-    final w = large ? 104.0 : 84.0;
-    final h = large ? 132.0 : 108.0;
-    return Container(
-      width: w,
-      height: h,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(w / 2),
-        gradient: const RadialGradient(
-          center: Alignment(0, 0.25),
-          radius: 0.85,
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(0.6),
+      Radius.circular(radius - 0.6),
+    );
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.15
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
-            Color(0xFFFF4949),
-            Color(0xFFFF5E9A),
-            Color(0xFFE58EB4),
+            Colors.white.withValues(alpha: 0.88),
+            Colors.white.withValues(alpha: 0.28),
+            const Color(0x99B8F0E4),
+            Colors.white.withValues(alpha: 0.40),
           ],
-        ),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.55),
-          width: 1.1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF548D).withValues(alpha: 0.42),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        ).createShader(rect),
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(10, 1.2, math.max(0, size.width - 20), 1.1),
+        const Radius.circular(1),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: large ? 42 : 34,
-            height: large ? 42 : 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.22),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.55),
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, size: large ? 22 : 17, color: Colors.white),
-          ),
-          const SizedBox(height: 10),
-          // Signature subtle dashed divider from Df7drROjDf6 Slide 1
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-              4,
-              (i) => Container(
-                margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                width: 6,
-                height: 1.2,
-                color: Colors.white.withValues(alpha: 0.65),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: _t(
-              large ? 14 : 12.5,
-              weight: FontWeight.w500,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
+      Paint()..color = Colors.white.withValues(alpha: 0.55),
     );
   }
+
+  @override
+  bool shouldRepaint(covariant _LiquidGlassRimPainter oldDelegate) =>
+      oldDelegate.radius != radius;
 }
 
-/// Mint-to-cyan gradient primary pill button with subtle halftone dot-matrix
-/// edges (EXACT Df7drROjDf6 Slide 1 & Slide 4 "Start Session" button!).
+/// Mint-to-cyan gradient primary pill with halftone dots and a soft glow.
 class _Df7MintPrimaryButton extends StatelessWidget {
   const _Df7MintPrimaryButton({
     super.key,
@@ -2144,16 +2020,29 @@ class _Df7MintPrimaryButton extends StatelessWidget {
       onTap: onTap,
       child: Opacity(
         opacity: onTap == null ? 0.6 : 1.0,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(29),
-          child: CustomPaint(
-            painter: _HalftonePillPainter(),
-            child: Container(
-              height: 58,
-              alignment: Alignment.center,
-              child: Text(
-                label,
-                style: _t(16, weight: FontWeight.w400, color: Colors.white),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF4BC4B2).withValues(alpha: 0.34),
+                blurRadius: 22,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: CustomPaint(
+              painter: _HalftonePillPainter(),
+              child: SizedBox(
+                height: 52,
+                child: Center(
+                  child: Text(
+                    label,
+                    style: _t(16, weight: FontWeight.w400, color: Colors.white),
+                  ),
+                ),
               ),
             ),
           ),
@@ -2171,17 +2060,16 @@ class _HalftonePillPainter extends CustomPainter {
       rect,
       Paint()..shader = _mintGradient.createShader(rect),
     );
-    // Subtle halftone dots fading in from left and right edges (Slide 4 detail!)
-    const step = 9.0;
-    for (double y = step * 0.6; y < size.height; y += step) {
-      for (double x = step * 0.6; x < size.width; x += step) {
+    const step = 8.0;
+    for (double y = step * 0.55; y < size.height; y += step) {
+      for (double x = step * 0.55; x < size.width; x += step) {
         final edgeDist = math.min(x, size.width - x);
-        final t = (1.0 - edgeDist / (size.width * 0.28)).clamp(0.0, 1.0);
-        if (t <= 0.05) continue;
+        final t = (1.0 - edgeDist / (size.width * 0.30)).clamp(0.0, 1.0);
+        if (t <= 0.04) continue;
         canvas.drawCircle(
           Offset(x, y),
-          1.2 + t * 2.1,
-          Paint()..color = Colors.white.withValues(alpha: t * 0.22),
+          1.05 + t * 1.9,
+          Paint()..color = Colors.white.withValues(alpha: t * 0.28),
         );
       }
     }
@@ -2191,7 +2079,7 @@ class _HalftonePillPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Dark translucent outlined secondary pill button (EXACT Df7drROjDf6 Slide 1 & 4 "Skip Selected"!).
+/// Slim translucent dark secondary pill with a real frosted blur.
 class _Df7DarkOutlineButton extends StatelessWidget {
   const _Df7DarkOutlineButton({
     required this.label,
@@ -2208,20 +2096,26 @@ class _Df7DarkOutlineButton extends StatelessWidget {
       onTap: onTap,
       child: Opacity(
         opacity: onTap == null ? 0.6 : 1.0,
-        child: Container(
-          height: 58,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(29),
-            color: const Color(0xFF0A1120).withValues(alpha: 0.70),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.30),
-              width: 1,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                color: const Color(0xFF070D18).withValues(alpha: 0.42),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.28),
+                  width: 1,
+                ),
+              ),
+              child: Text(
+                label,
+                style: _t(15, weight: FontWeight.w400, color: _white),
+              ),
             ),
-          ),
-          child: Text(
-            label,
-            style: _t(15.5, weight: FontWeight.w400, color: _white),
           ),
         ),
       ),
