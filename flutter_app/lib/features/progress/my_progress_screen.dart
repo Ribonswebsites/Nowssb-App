@@ -16,6 +16,7 @@ import '../routine/routine_store.dart';
 import 'progress_goal.dart';
 import 'progress_intro_screen.dart';
 import 'progress_look.dart';
+import 'progress_picture.dart';
 import 'progress_modes_screen.dart';
 import 'progress_practice_home.dart';
 import 'progress_schedule.dart';
@@ -181,10 +182,13 @@ class _MyProgressBodyState extends State<MyProgressBody> {
                 AppHaptics.selection();
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProgressPracticeHome()));
               },
-              child: Image.asset(
-                'assets/progress/hero_sound.jpg',
-                fit: BoxFit.contain,
-                alignment: Alignment.centerRight,
+              child: const ProgressEdgeFade(
+                side: 0.06,
+                child: Image(
+                  image: AssetImage('assets/progress/hero_sound.jpg'),
+                  fit: BoxFit.contain,
+                  alignment: Alignment.centerRight,
+                ),
               ),
             ),
           ),

@@ -14,6 +14,7 @@ import '../../screens/profile.dart';
 import '../../shell/open_profile.dart';
 import '../routine/routine_store.dart';
 import 'progress_look.dart';
+import 'progress_picture.dart';
 import 'progress_practice.dart';
 import 'progress_schedule.dart';
 import 'progress_stats_screen.dart';
@@ -127,7 +128,9 @@ class _ProgressPracticeHomeState extends State<ProgressPracticeHome> {
                     startSchedulePractice(context, next);
                   }
                 },
-                child: Image.asset('assets/progress/hero_wisk.jpg', fit: BoxFit.contain),
+                child: const ProgressEdgeFade(
+                  child: Image(image: AssetImage('assets/progress/hero_wisk.jpg'), fit: BoxFit.contain),
+                ),
               ),
             ),
             Center(

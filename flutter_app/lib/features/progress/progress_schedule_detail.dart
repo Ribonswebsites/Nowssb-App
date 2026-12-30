@@ -39,11 +39,28 @@ class ScheduleDetailScreen extends StatelessWidget {
               Positioned(
                 left: 0,
                 right: 0,
-                top: size.height * 0.24,
+                top: size.height * 0.16,
                 bottom: 150 + pad.bottom,
-                child: progressWordHasImage(slot.item.word)
-                    ? ProgressPicture(word: slot.item.word, fallbackIndex: slot.index, fit: BoxFit.cover)
-                    : Image.asset('assets/progress/detail_sound.jpg', fit: BoxFit.cover, alignment: Alignment.topCenter),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    progressWordHasImage(slot.item.word)
+                        ? ProgressPicture(word: slot.item.word, fallbackIndex: slot.index, fit: BoxFit.cover)
+                        : Image.asset('assets/progress/detail_sound.jpg', fit: BoxFit.cover, alignment: Alignment.topCenter),
+                    const IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFE4E4E4), Color(0x00E4E4E4)],
+                            stops: [0.0, 0.28],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Positioned(
                 left: 18,

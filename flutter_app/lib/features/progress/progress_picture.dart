@@ -47,3 +47,46 @@ class ProgressPicture extends StatelessWidget {
 
 /// True when this word already has its own picture.
 bool progressWordHasImage(String word) => WordArt.instance.imageFor(word, '').trim().isNotEmpty;
+
+/// Fades the outer edges of a hero so a photo does not show a hard rectangle.
+class ProgressEdgeFade extends StatelessWidget {
+  const ProgressEdgeFade({
+    super.key,
+    required this.child,
+    this.top = 0.10,
+    this.bottom = 0.08,
+    this.side = 0.08,
+  });
+
+  final Widget child;
+  final double top;
+  final double bottom;
+  final double side;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (rect) {
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: const [Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+          stops: [0, top, 1 - bottom, 1],
+        ).createShader(rect);
+      },
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) {
+          return LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: const [Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+            stops: [0, side, 1 - side, 1],
+          ).createShader(rect);
+        },
+        child: child,
+      ),
+    );
+  }
+}
