@@ -166,7 +166,8 @@ flutter:
     - assets/images/mini_expand_full.jpg
     - assets/images/mini_expand_tile.jpg
     - assets/images/player_home_orb.png
-    - assets/images/player_quick_tab_silk.jpg
+    - assets/images/player_quick_tab_haze.jpg
+    - assets/images/player_quick_tab_haze_blur.jpg
     - assets/images/earn_hero_capsule.jpg
     - assets/images/quotes_sunset_bg.jpg
     - assets/images/quotes_night_bg.jpg

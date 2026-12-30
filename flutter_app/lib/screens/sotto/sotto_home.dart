@@ -144,6 +144,8 @@ class _SottoHomeState extends State<SottoHome>
   double _localVolume = 1.0;
   late final AnimationController _quick;
   bool _quickOpen = false;
+  PlayerQuickMode _quickMode = PlayerQuickMode.resonance;
+  String _quickSelected = 'shuffle';
 
   @override
   void initState() {
@@ -170,8 +172,36 @@ class _SottoHomeState extends State<SottoHome>
 
   void _openQuickTab() {
     AppHaptics.selection();
-    setState(() => _quickOpen = true);
+    _pulse.stop();
+    setState(() {
+      _quickOpen = true;
+      _quickSelected =
+          _quickMode == PlayerQuickMode.resonance ? 'shuffle' : 'loop';
+    });
     _quick.forward();
+  }
+
+  void _setQuickMode(PlayerQuickMode mode) {
+    AppHaptics.selection();
+    setState(() {
+      _quickMode = mode;
+      _quickSelected = mode == PlayerQuickMode.resonance ? 'shuffle' : 'loop';
+    });
+  }
+
+  void _selectQuickPetal(String id) {
+    AppHaptics.selection();
+    setState(() => _quickSelected = id);
+  }
+
+  void _confirmQuickPetal(String wordName) {
+    final petals = _quickPetals(wordName);
+    PlayerQuickPetal? chosen;
+    for (final p in petals) {
+      if (p.id == _quickSelected) chosen = p;
+    }
+    chosen ??= petals.isEmpty ? null : petals.first;
+    chosen?.onConfirm();
   }
 
   bool _closeQuickTabFromBack() {
@@ -184,6 +214,7 @@ class _SottoHomeState extends State<SottoHome>
     if (!_quickOpen) return;
     setState(() => _quickOpen = false);
     _quick.reverse();
+    if (!_pulse.isAnimating) _pulse.repeat();
   }
 
   void _quickRun(VoidCallback action) {
@@ -191,46 +222,158 @@ class _SottoHomeState extends State<SottoHome>
     action();
   }
 
-  List<PlayerQuickPetal> _quickPetals(String wordName) => [
+  List<PlayerQuickPetal> _quickPetals(String wordName) {
+    if (_quickMode == PlayerQuickMode.starter) {
+      return [
         PlayerQuickPetal(
           id: 'loop',
           label: 'Loop',
-          iconAsset: 'assets/ui_svgs/repeat.svg',
+          icon: PlayerQuickIcon.loop,
           active: _isLoop,
-          onTap: _toggleLoop,
+          headlineLead: 'Keep This',
+          headlineRest: ' Word',
+          headlineSecond: 'On Loop',
+          subtitle: _isLoop
+              ? 'Loop is on. The current word repeats until you stop it.'
+              : 'Repeat the current word until you turn loop off.',
+          actionLabel: _isLoop ? 'Turn Loop Off' : 'Turn Loop On',
+          onConfirm: _toggleLoop,
         ),
         PlayerQuickPetal(
-          id: 'shuffle',
-          label: 'Shuffle',
-          iconAsset: 'assets/ui_svgs/shuffle.svg',
-          active: _isShuffle,
-          onTap: _toggleShuffle,
+          id: 'play',
+          label: 'Play',
+          icon: PlayerQuickIcon.play,
+          active: _isPlaying,
+          headlineLead: 'Play This',
+          headlineRest: ' Word',
+          headlineSecond: 'Out Loud',
+          subtitle: _isPlaying
+              ? 'The word is playing. Pause it from here.'
+              : 'Hear the current word in the player voice.',
+          actionLabel: _isPlaying ? 'Pause Word' : 'Play Word',
+          onConfirm: _togglePlay,
         ),
         PlayerQuickPetal(
           id: 'sounds',
           label: 'Sounds',
-          iconAsset: 'assets/ui_svgs/music.svg',
-          onTap: () => _quickRun(_openSoundLibrary),
+          icon: PlayerQuickIcon.sounds,
+          headlineLead: 'Open Your',
+          headlineRest: ' Sound',
+          headlineSecond: 'Library',
+          subtitle: 'Browse every word recording in the sound library.',
+          actionLabel: 'Open Sounds',
+          onConfirm: () => _quickRun(_openSoundLibrary),
         ),
         PlayerQuickPetal(
           id: 'stage',
           label: 'Stage',
-          iconAsset: 'assets/ui_svgs/equalizer.svg',
-          onTap: () => _quickRun(_openDycpStageSound),
+          icon: PlayerQuickIcon.stage,
+          headlineLead: 'Choose Your',
+          headlineRest: ' Stage',
+          headlineSecond: 'And Sound',
+          subtitle: 'Pick the stage, the sound bed, and the volume.',
+          actionLabel: 'Open Stage',
+          onConfirm: () => _quickRun(_openDycpStageSound),
         ),
         PlayerQuickPetal(
           id: 'meaning',
           label: 'Meaning',
-          iconAsset: 'assets/ui_svgs/book.svg',
-          onTap: () => _quickRun(() => _openDycpMeaning(wordName)),
+          icon: PlayerQuickIcon.meaning,
+          headlineLead: 'Read This',
+          headlineRest: ' Word',
+          headlineSecond: 'Meaning',
+          subtitle: 'Open the meaning sheet for $wordName.',
+          actionLabel: 'Open Meaning',
+          onConfirm: () => _quickRun(() => _openDycpMeaning(wordName)),
         ),
         PlayerQuickPetal(
           id: 'routine',
           label: 'Routine',
-          iconAsset: 'assets/ui_svgs/calendar.svg',
-          onTap: () => _quickRun(_openRoutine),
+          icon: PlayerQuickIcon.routine,
+          headlineLead: 'Open Your',
+          headlineRest: ' Daily',
+          headlineSecond: 'Routine',
+          subtitle: 'See today’s practice routine and last session.',
+          actionLabel: 'Open Routine',
+          onConfirm: () => _quickRun(_openRoutine),
         ),
       ];
+    }
+    return [
+      PlayerQuickPetal(
+        id: 'loop',
+        label: 'Loop',
+        icon: PlayerQuickIcon.loop,
+        active: _isLoop,
+        headlineLead: 'Keep This',
+        headlineRest: ' Word',
+        headlineSecond: 'On Loop',
+        subtitle: _isLoop
+            ? 'Loop is on. The current word repeats until you stop it.'
+            : 'Repeat the current word until you turn loop off.',
+        actionLabel: _isLoop ? 'Turn Loop Off' : 'Turn Loop On',
+        onConfirm: _toggleLoop,
+      ),
+      PlayerQuickPetal(
+        id: 'shuffle',
+        label: 'Shuffle',
+        icon: PlayerQuickIcon.shuffle,
+        active: _isShuffle,
+        headlineLead: 'Play The Next',
+        headlineRest: ' Word',
+        headlineSecond: 'In Shuffle',
+        subtitle: _isShuffle
+            ? 'Shuffle is on. The next word is picked at random.'
+            : 'Turn shuffle on to play the library in a mixed order.',
+        actionLabel: _isShuffle ? 'Turn Shuffle Off' : 'Turn Shuffle On',
+        onConfirm: _toggleShuffle,
+      ),
+      PlayerQuickPetal(
+        id: 'sounds',
+        label: 'Sounds',
+        icon: PlayerQuickIcon.sounds,
+        headlineLead: 'Open Your',
+        headlineRest: ' Sound',
+        headlineSecond: 'Library',
+        subtitle: 'Browse every word recording in the sound library.',
+        actionLabel: 'Open Sounds',
+        onConfirm: () => _quickRun(_openSoundLibrary),
+      ),
+      PlayerQuickPetal(
+        id: 'stage',
+        label: 'Stage',
+        icon: PlayerQuickIcon.stage,
+        headlineLead: 'Choose Your',
+        headlineRest: ' Stage',
+        headlineSecond: 'And Sound',
+        subtitle: 'Pick the stage, the sound bed, and the volume.',
+        actionLabel: 'Open Stage',
+        onConfirm: () => _quickRun(_openDycpStageSound),
+      ),
+      PlayerQuickPetal(
+        id: 'meaning',
+        label: 'Meaning',
+        icon: PlayerQuickIcon.meaning,
+        headlineLead: 'Read This',
+        headlineRest: ' Word',
+        headlineSecond: 'Meaning',
+        subtitle: 'Open the meaning sheet for $wordName.',
+        actionLabel: 'Open Meaning',
+        onConfirm: () => _quickRun(() => _openDycpMeaning(wordName)),
+      ),
+      PlayerQuickPetal(
+        id: 'routine',
+        label: 'Routine',
+        icon: PlayerQuickIcon.routine,
+        headlineLead: 'Open Your',
+        headlineRest: ' Daily',
+        headlineSecond: 'Routine',
+        subtitle: 'See today’s practice routine and last session.',
+        actionLabel: 'Open Routine',
+        onConfirm: () => _quickRun(_openRoutine),
+      ),
+    ];
+  }
 
   @override
   void didUpdateWidget(covariant SottoHome oldWidget) {
@@ -805,7 +948,10 @@ class _SottoHomeState extends State<SottoHome>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _buildHome(context, navClear, bottomPad),
+          TickerMode(
+            enabled: !(_quickOpen || !_quick.isDismissed),
+            child: _buildHome(context, navClear, bottomPad),
+          ),
           if (_quickOpen || !_quick.isDismissed)
             Positioned.fill(
               child: PlayerQuickTab(
@@ -813,6 +959,13 @@ class _SottoHomeState extends State<SottoHome>
                 animation: _quick,
                 onClose: _closeQuickTab,
                 petals: _quickPetals(_resolvedWord()?.word ?? 'Konnichiwa'),
+                selectedId: _quickSelected,
+                mode: _quickMode,
+                onSelect: _selectQuickPetal,
+                onMode: _setQuickMode,
+                onConfirm: () => _confirmQuickPetal(
+                  _resolvedWord()?.word ?? 'Konnichiwa',
+                ),
               ),
             ),
         ],
@@ -878,20 +1031,27 @@ class _SottoHomeState extends State<SottoHome>
                                   child: SizedBox(
                                     width: math.min(constraints.maxWidth, 460),
                                     height: heroH * 0.90,
-                                    child: const Stack(
+                                    child: Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        PrismLoopVideo(
-                                          key: ValueKey('player-home-hero-video'),
-                                          asset:
-                                              'assets/flutter_video/player_home_aura.mp4',
-                                          still:
-                                              'assets/images/player_home_aura.jpg',
-                                          fit: BoxFit.cover,
-                                          alignment: Alignment(0, -0.02),
-                                        ),
+                                        if (_quickOpen || !_quick.isDismissed)
+                                          Image.asset(
+                                            'assets/images/player_home_aura.jpg',
+                                            fit: BoxFit.cover,
+                                            alignment: const Alignment(0, -0.02),
+                                          )
+                                        else
+                                          const PrismLoopVideo(
+                                            key: ValueKey('player-home-hero-video'),
+                                            asset:
+                                                'assets/flutter_video/player_home_aura.mp4',
+                                            still:
+                                                'assets/images/player_home_aura.jpg',
+                                            fit: BoxFit.cover,
+                                            alignment: Alignment(0, -0.02),
+                                          ),
                                         // Seamless pure-black top & bottom dissolve
-                                        DecoratedBox(
+                                        const DecoratedBox(
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
                                               begin: Alignment.topCenter,
@@ -1343,7 +1503,42 @@ class _SottoHomeState extends State<SottoHome>
                                     ),
                                   ),
 
-                                  SizedBox(height: isCompact ? 10 : 14),
+                                  SizedBox(height: isCompact ? 8 : 10),
+
+                                  // Clear Quick button: opens the glass petal tab.
+                                  Semantics(
+                                    button: true,
+                                    label: 'Quick',
+                                    child: GestureDetector(
+                                      key: const ValueKey('player-home-quick'),
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: _openQuickTab,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0x33FFFFFF),
+                                          borderRadius: BorderRadius.circular(99),
+                                          border: Border.all(
+                                            color: const Color(0x66FFFFFF),
+                                          ),
+                                        ),
+                                        child: const Text(
+                                          'Quick',
+                                          style: TextStyle(
+                                            color: Color(0xFFF2F2F7),
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w500,
+                                            letterSpacing: 0.3,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  SizedBox(height: isCompact ? 8 : 10),
 
                                   // Bottom 2-line minimal status footer
                                   GestureDetector(
