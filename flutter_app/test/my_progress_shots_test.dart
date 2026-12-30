@@ -1,4 +1,4 @@
-// Renders My Progress intro, main page and Today's Schedule.
+// Renders My Progress intro, main page, Today's Schedule, and the new pages.
 // flutter test test/my_progress_shots_test.dart --dart-define=PROGRESS_SHOTS=/tmp/progress-shots
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -9,6 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/features/progress/my_progress_screen.dart';
 import 'package:nowssb/features/progress/progress_goal.dart';
 import 'package:nowssb/features/progress/progress_intro_screen.dart';
+import 'package:nowssb/features/progress/progress_practice_home.dart';
+import 'package:nowssb/features/progress/progress_schedule.dart';
+import 'package:nowssb/features/progress/progress_schedule_detail.dart';
+import 'package:nowssb/features/progress/progress_words_grid.dart';
 import 'package:nowssb/features/progress/today_schedule_screen.dart';
 import 'package:nowssb/features/routine/routine_store.dart';
 import 'package:nowssb/media/video_pool.dart';
@@ -46,8 +50,11 @@ Future<void> _mount(WidgetTester t, Widget home) async {
   await t.runAsync(() async {
     for (final asset in const [
       'assets/progress/hero_headphones.jpg',
+      'assets/progress/hero_sound.jpg',
+      'assets/progress/hero_wisk.jpg',
+      'assets/progress/detail_sound.jpg',
+      'assets/progress/intro_sound.jpg',
       'assets/progress/map_dark.jpg',
-      'assets/progress/intro_loop-poster.webp',
       'assets/progress/item_0.jpg',
       'assets/progress/item_1.jpg',
       'assets/progress/item_2.jpg',
@@ -68,6 +75,7 @@ void main() {
   setUpAll(() async {
     await loadDmSans();
     await loadTestFont('Figtree', ['assets/fonts/Figtree-Variable.ttf']);
+    await loadTestFont('GreatVibes', ['assets/fonts/GreatVibes-Regular.ttf']);
     await loadMaterialIcons();
     FakeVideoPlatform();
     VideoPool.debugDeadlines = false;
@@ -108,5 +116,19 @@ void main() {
     await _mount(t, const TodayScheduleScreen());
     expect(find.text('Today'), findsOneWidget);
     await _shot(t, 'schedule');
+
+    await _mount(t, const ProgressPracticeHome());
+    expect(find.text('Sound\nPractice'), findsOneWidget);
+    await _shot(t, 'practice');
+
+    final slot = todaySchedule().first;
+    await _mount(t, ScheduleDetailScreen(slot: slot));
+    expect(find.text('View Word'), findsOneWidget);
+    expect(find.byKey(const ValueKey('schedule-detail-done')), findsOneWidget);
+    await _shot(t, 'detail');
+
+    await _mount(t, const ProgressWordsGrid());
+    expect(find.text('Today\'s\nwords'), findsOneWidget);
+    await _shot(t, 'grid');
   });
 }
