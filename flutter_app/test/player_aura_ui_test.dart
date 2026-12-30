@@ -27,7 +27,7 @@ void main() {
     final player = File('lib/screens/practice_player.dart').readAsStringSync();
     expect(player, contains('kPlayerBoxFilm'));
     expect(player, contains('PlayerIntroScreen'));
-    expect(player, contains('PlayerGuideScreen'));
+    expect(player, contains('IntroGuideScreen'));
     expect(player, contains('_guideDone'));
     expect(player, isNot(contains('player-liquid-splash.mp4')));
 

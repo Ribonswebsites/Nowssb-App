@@ -1,22 +1,11 @@
-/// Notifications glass sheet — `.nt-overlay` / `.nt-sheet` from part064.js.
-///
-/// The bell opens this centered sheet, not the settings page. Gear / Manage
-/// leads through to [NotificationsSettingsPage].
-library;
-
-import '../../theme/grove.dart';
 import '../shell/tablet.dart';
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 
 import '../data/notifications.dart';
 import '../features/notifications/notif_router.dart';
 import '../widgets/nwsb_coin_fly.dart';
 import '../widgets/nwsb_icon.dart';
-import '../widgets/restyle_kit.dart';
 import 'notifications_settings.dart';
-import '../admin/template/editable.dart';
 import 'package:nowssb/data/app_haptics.dart';
 
 Future<void> showNotificationsSheet(BuildContext context) {
@@ -25,32 +14,14 @@ Future<void> showNotificationsSheet(BuildContext context) {
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Notifications',
-    barrierColor: const Color(0xB7040812), // rgba(4,8,18,0.72)
-    transitionDuration: const Duration(milliseconds: 280),
+    barrierColor: const Color(0x66000000),
+    transitionDuration: const Duration(milliseconds: 220),
     pageBuilder: (context, anim, secondary) {
       return const TabletSheet(child: NotificationsSheet());
     },
     transitionBuilder: (context, anim, secondary, child) {
-      final curved = CurvedAnimation(
-        parent: anim,
-        curve: const Cubic(0.4, 0, 0.2, 1),
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.98, end: 1).animate(curved),
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.04),
-                end: Offset.zero,
-              ).animate(curved),
-              child: child,
-            ),
-          ),
-        ),
-      );
+      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+      return FadeTransition(opacity: curved, child: child);
     },
   );
 }
@@ -62,21 +33,17 @@ class NotificationsSheet extends StatelessWidget {
     final nav = Navigator.of(context);
     nav.pop();
     AppHaptics.medium();
-    Future<void>.delayed(const Duration(milliseconds: 280), () {
-      nav.push(
-        MaterialPageRoute<void>(
-          builder: (_) => const NotificationsSettingsPage(),
-        ),
-      );
+    Future<void>.delayed(const Duration(milliseconds: 220), () {
+      nav.push(MaterialPageRoute<void>(builder: (_) => const NotificationsSettingsPage()));
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final maxH = MediaQuery.sizeOf(context).height * 0.8;
+    final maxH = MediaQuery.sizeOf(context).height * 0.78;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 420, maxHeight: maxH),
@@ -84,54 +51,83 @@ class NotificationsSheet extends StatelessWidget {
               listenable: NotifStore.instance,
               builder: (context, _) {
                 final store = NotifStore.instance;
+                final feed = store.feed;
                 return Material(
-                  type: MaterialType.transparency,
-                  child: GlassWrap(
-                    margin: EdgeInsets.zero,
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _SheetHead(
-                          subtitle: store.sheetSubtitle(),
-                          onGear: () => _openSettings(context),
-                          onClose: () => Navigator.of(context).pop(),
-                        ),
-                        Flexible(
-                          child: store.feed.isEmpty
-                              ? SingleChildScrollView(
-                                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
-                                  child: _EmptyState(masterOn: store.master),
-                                )
-                              : ListView.builder(
-                                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
-                                  shrinkWrap: true,
-                                  itemCount: store.feed.length,
-                                  itemBuilder: (context, i) {
-                                    final n = store.feed[i];
-                                    return Padding(
-                                      padding: const EdgeInsets.only(bottom: 8),
-                                      child: _SheetItem(
-                                        item: n,
-                                        label: store.labelOf(n.type),
-                                        onTap: () {
-                                          Navigator.of(context).pop();
-                                          NotifRouter.instance.openItem(n);
-                                        },
-                                      ),
-                                    );
-                                  },
+                  color: const Color(0xFFF7F7F8),
+                  borderRadius: BorderRadius.circular(28),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+                        child: Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Notifications',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF1A1A1C),
+                                  letterSpacing: -0.4,
                                 ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => _openSettings(context),
+                              icon: const NwsbIcon(NwsbMarks.gear, size: 20, color: Color(0xFF1A1A1C)),
+                            ),
+                            IconButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              icon: const Icon(Icons.close_rounded, color: Color(0xFF1A1A1C)),
+                            ),
+                          ],
                         ),
-                        _SheetFoot(
-                          onClear: () {
-                            store.clearAll();
-                            AppHaptics.medium();
-                          },
-                          onManage: () => _openSettings(context),
+                      ),
+                      if (feed.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 28, 20, 36),
+                          child: Text(
+                            store.master ? 'Nothing new.' : 'Notifications are off.',
+                            style: const TextStyle(fontSize: 15, color: Color(0xFF8A8A90)),
+                          ),
+                        )
+                      else
+                        Flexible(
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                            itemCount: feed.length,
+                            separatorBuilder: (_, __) => const Divider(height: 1, indent: 64, color: Color(0xFFE6E6EA)),
+                            itemBuilder: (context, i) {
+                              final n = feed[i];
+                              return _NoteRow(
+                                item: n,
+                                onTap: () {
+                                  Navigator.of(context).pop();
+                                  NotifRouter.instance.openItem(n);
+                                },
+                              );
+                            },
+                          ),
                         ),
-                      ],
-                    ),
+                      if (feed.isNotEmpty)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
+                            onPressed: () {
+                              store.clearAll();
+                              AppHaptics.medium();
+                            },
+                            child: const Text(
+                              'Clear all',
+                              style: TextStyle(color: Color(0xFF1A1A1C), fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 6),
+                    ],
                   ),
                 );
               },
@@ -143,253 +139,50 @@ class NotificationsSheet extends StatelessWidget {
   }
 }
 
-class _SheetHead extends StatelessWidget {
-  const _SheetHead({
-    required this.subtitle,
-    required this.onGear,
-    required this.onClose,
-  });
-
-  final String subtitle;
-  final VoidCallback onGear;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0x141C1C1C))),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('INBOX',
-                    style: TextStyle(color: Color(0xFF6E6A64), fontSize: 10.5, letterSpacing: 2.4, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                const EditableLabel('notifications_sheet.SheetHead',
-                  'Notifications',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1C1C1C),
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                EditableLabel('notifications_sheet.SheetHead',
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFF6E6A64),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          KitRoundButton(icon: Icons.settings_outlined, size: 38, onTap: onGear, label: 'Settings'),
-          const SizedBox(width: 10),
-          KitRoundButton(icon: Icons.close, size: 38, onTap: onClose, label: 'Close'),
-        ],
-      ),
-    );
-  }
-}
-
-class _SheetFoot extends StatelessWidget {
-  const _SheetFoot({required this.onClear, required this.onManage});
-
-  final VoidCallback onClear;
-  final VoidCallback onManage;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: onClear,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: const Color(0x221C1C1C)),
-                ),
-                child: const EditableLabel('notifications_sheet.SheetFoot',
-                  'Clear all',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1C1C1C),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: GestureDetector(
-              onTap: onManage,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1C1C1C),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const EditableLabel('notifications_sheet.SheetFoot',
-                  'Manage',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.masterOn});
-  final bool masterOn;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
-      child: Column(
-        children: [
-          const DecoratedBox(
-            decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-            child: SizedBox(
-              width: 52,
-              height: 52,
-              child: Center(child: NwsbIcon(NwsbMarks.bell, size: 22, color: Colors.black)),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            masterOn ? 'You are all caught up' : 'Notifications are off',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1C1C1C),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            masterOn
-                ? 'New updates land here — orders, messages, offers, your routine and everything else you have switched on.'
-                : 'Turn them back on from the gear above to start receiving updates again.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w400,
-              color: Color(0xFF6E6A64),
-              height: 1.45,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SheetItem extends StatelessWidget {
-  const _SheetItem({
-    required this.item,
-    required this.label,
-    required this.onTap,
-  });
+class _NoteRow extends StatelessWidget {
+  const _NoteRow({required this.item, required this.onTap});
 
   final NotifItem item;
-  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0x141C1C1C)),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _KindIcon(type: item.type),
+            _KindMark(type: item.type),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      if (!item.read) ...[
-                        Container(
-                          margin: const EdgeInsets.only(right: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Text('New', style: TextStyle(color: Color(0xFF0B0B10), fontSize: 10.5, fontWeight: FontWeight.w800)),
-                        ),
-                      ],
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: item.read ? FontWeight.w600 : FontWeight.w700,
-                            color: item.read ? const Color(0xFF6E6A64) : const Color(0xFF1C1C1C),
-                          ),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1A1A1C),
+                    ),
                   ),
-                  if (item.body.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                  if (item.body.isNotEmpty)
                     Text(
                       item.body,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w400,
-                        color: Color(0xFF6E6A64),
-                        height: 1.45,
-                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, color: Color(0xFF8A8A90), height: 1.3),
                     ),
-                  ],
-                  const SizedBox(height: 6),
-                  Text(
-                    '$label · ${NotifStore.ago(item.at)}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.2,
-                      color: Color(0xFF6E6A64),
-                    ),
-                  ),
                 ],
               ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              NotifStore.ago(item.at),
+              style: const TextStyle(fontSize: 12, color: Color(0xFF8A8A90)),
             ),
           ],
         ),
@@ -398,32 +191,19 @@ class _SheetItem extends StatelessWidget {
   }
 }
 
-class _KindIcon extends StatelessWidget {
-  const _KindIcon({required this.type});
+class _KindMark extends StatelessWidget {
+  const _KindMark({required this.type});
   final String type;
 
   @override
   Widget build(BuildContext context) {
-    final child = type == 'coins'
-        ? const NwsbCoinDisc(size: 22)
-        : NwsbIcon(_markFor(type), size: 18, color: Colors.white);
-    return ClipOval(
-      child: SizedBox(
-        width: 38,
-        height: 38,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (groveOn)
-              const GroveGlassDisc(size: 38)
-            else
-              Image.asset(
-                type == 'coins' ? 'assets/images/update_orb_coral.png' : 'assets/player_entry/orb_evening.png',
-                fit: BoxFit.cover,
-              ),
-            Center(child: child),
-          ],
-        ),
+    return SizedBox(
+      width: 36,
+      height: 36,
+      child: Center(
+        child: type == 'coins'
+            ? const NwsbCoinDisc(size: 22)
+            : NwsbIcon(_markFor(type), size: 22, color: const Color(0xFF1A1A1C)),
       ),
     );
   }
@@ -435,6 +215,7 @@ class _KindIcon extends StatelessWidget {
         'offers' => NwsbMarks.trending,
         'routine' => NwsbMarks.hourglass,
         'streak' => NwsbMarks.features,
+        'messages' => NwsbMarks.bell,
         _ => NwsbMarks.bell,
       };
 }

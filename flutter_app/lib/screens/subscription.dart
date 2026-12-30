@@ -87,8 +87,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     _Plan(
       name: 'Resonance',
       detail: 'A deeper daily practice',
-      monthly: '',
-      yearly: '',
+      monthly: '₹249 / month',
+      yearly: '₹2,090 / year',
       accent: NwsbColors.mist,
       front: 'assets/store/nowssb-store-mark.png',
       back: 'assets/store/nowssb-store-mark.png',
@@ -102,8 +102,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     _Plan(
       name: 'Frequency',
       detail: 'Every word and frequency',
-      monthly: '',
-      yearly: '',
+      monthly: '₹499 / month',
+      yearly: '₹4,190 / year',
       accent: Colors.white,
       front: 'assets/store/nowssb-store-mark.png',
       back: 'assets/store/nowssb-store-mark.png',
@@ -117,8 +117,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     _Plan(
       name: 'Frequency X',
       detail: 'The complete NowssB experience',
-      monthly: '',
-      yearly: '',
+      monthly: '₹999 / month',
+      yearly: '₹8,390 / year',
       accent: Color(0xFFF1F1F4),
       front: 'assets/store/nowssb-store-mark.png',
       back: 'assets/store/nowssb-store-mark.png',
@@ -163,6 +163,24 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Price on the card. Play's price wins when it is actually different
+  /// for the year. If Play sent the monthly amount for both, the yearly
+  /// figure below is shown so the two switches are not the same number.
+  String _shownPrice(_Plan plan) {
+    final fallback = yearly ? plan.yearly : plan.monthly;
+    final tier = tierForPlanName(plan.name);
+    final play = _playPrice(plan);
+    if (tier == null || play == null || play.isEmpty) return fallback;
+    if (yearly) {
+      final monthId = playPlanFor(tier, yearly: false)?.productId;
+      final yearId = playPlanFor(tier, yearly: true)?.productId;
+      final month = monthId == null ? null : PlaySubscriptions.instance.priceFor(monthId);
+      final year = yearId == null ? null : PlaySubscriptions.instance.priceFor(yearId);
+      if (month != null && year != null && month == year) return fallback;
+    }
+    return play;
   }
 
   /// Play's price for this card, in the buyer's currency, when Play gave one.
@@ -269,10 +287,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   Builder(builder: (context) {
                     final tier = tierForPlanName(plan.name);
                     final current = tier != null && billing.holdsTier(tier);
-                    final price = _playPrice(plan) ??
-                        (tier == null
-                            ? (yearly ? plan.yearly : plan.monthly)
-                            : '');
+                    final price = _shownPrice(plan);
                     return Container(
                       margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -495,7 +510,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   plan: plans[i],
                   yearly: yearly,
                   active: selected == i,
-                  playPrice: _playPrice(plans[i]),
+                  playPrice: _shownPrice(plans[i]),
                   current: tierForPlanName(plans[i].name) != null &&
                       PlaySubscriptions.instance.holdsTier(tierForPlanName(plans[i].name)!),
                   heldTier: PlaySubscriptions.instance.activeTier,

@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nowssb/features/earn/earn_v2_page.dart';
 import 'package:nowssb/screens/intro_guide.dart';
-import 'package:nowssb/screens/player_guide.dart' show kPlayerGuideSeenKey;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _loadInter() async {

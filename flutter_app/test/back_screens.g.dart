@@ -24,7 +24,6 @@ import 'package:nowssb/screens/normal/sections_top.dart';
 import 'package:nowssb/screens/notifications_settings.dart';
 import 'package:nowssb/screens/nwsb_sign_in_sheet.dart';
 import 'package:nowssb/screens/personal_coach.dart';
-import 'package:nowssb/screens/player_guide.dart';
 import 'package:nowssb/screens/player_settings.dart';
 import 'package:nowssb/screens/poster/poster_pages.dart';
 import 'package:nowssb/screens/practice.dart';

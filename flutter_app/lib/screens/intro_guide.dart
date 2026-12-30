@@ -16,7 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const kEarnGuideSeenKey = 'nowssb_earn_guide_seen';
-const kPlayerGuideSeenKeyAlias = 'nwsb_player_guide_seen';
+const kPlayerGuideSeenKey = 'nwsb_player_guide_seen';
 
 class IntroGuidePage {
   const IntroGuidePage({

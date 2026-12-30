@@ -564,12 +564,14 @@ class _Slide extends StatelessWidget {
                 child: Row(
                   children: [
                     Text(lines.first, style: style),
-                    SizedBox(width: titleSize * 0.16),
-                    _TitleOrnament(
-                      asset: capsule,
-                      grove: grove,
-                      size: ornamentSize,
-                    ),
+                    if (grove) ...[
+                      SizedBox(width: titleSize * 0.16),
+                      _TitleOrnament(
+                        asset: capsule,
+                        grove: grove,
+                        size: ornamentSize,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -634,12 +636,8 @@ class _Slide extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: c.maxHeight < 300 ? 90 : 130,
-                  child: _NoticeHero(grove: grove, index: index, maxSize: 110),
-                ),
                 Padding(
-                  padding: EdgeInsets.only(left: 6 * scale),
+                  padding: EdgeInsets.only(left: 6 * scale, top: 8),
                   child: headline,
                 ),
                 const SizedBox(height: 12),
@@ -651,16 +649,19 @@ class _Slide extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: compact ? 6 : 12),
-                child: _NoticeHero(
-                  grove: grove,
-                  index: index,
-                  maxSize: math.max(orbSize, compact ? 120.0 : 196.0),
+            if (grove)
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: compact ? 6 : 12),
+                  child: _NoticeHero(
+                    grove: grove,
+                    index: index,
+                    maxSize: math.max(orbSize, compact ? 120.0 : 196.0),
+                  ),
                 ),
-              ),
-            ),
+              )
+            else
+              const Spacer(),
             Padding(
               padding: EdgeInsets.only(left: 6 * scale),
               child: headline,

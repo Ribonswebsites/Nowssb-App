@@ -114,34 +114,34 @@ class LiquidGlassOrb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (cutout) {
-      return SizedBox(
-        width: size,
-        height: size,
-        child: Image.asset(
-          'assets/orbs/liquid_${look.name}_alpha.webp',
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.high,
-          gaplessPlayback: true,
-        ),
-      );
-    }
+    // The loop is square and the scalloped rim sits near the frame.
+    // Cover crops that rim. Contain, with a small inset, keeps the whole orb.
+    final picture = cutout
+        ? Image.asset(
+            'assets/orbs/liquid_${look.name}_alpha.webp',
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.high,
+            gaplessPlayback: true,
+          )
+        : Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                look.still,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+                gaplessPlayback: true,
+              ),
+              if (play)
+                OrbLoopVideo(asset: look.loop, fit: BoxFit.contain),
+            ],
+          );
     return SizedBox(
       width: size,
       height: size,
-      child: MultiplyBlend(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              look.still,
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.high,
-              gaplessPlayback: true,
-            ),
-            if (play) OrbLoopVideo(asset: look.loop),
-          ],
-        ),
+      child: Padding(
+        padding: EdgeInsets.all(size * 0.07),
+        child: cutout ? picture : MultiplyBlend(child: picture),
       ),
     );
   }

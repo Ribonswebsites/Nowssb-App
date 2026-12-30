@@ -1,10 +1,10 @@
-/// Get Started: six real first steps through NowssB, one card each.
+/// Get Started: five real first steps through NowssB, one card each.
 ///
 /// The look is the original Get Started carousel (dark glass on the Zen home,
 /// poster image, store badges, black action banner, 18px orange stepper).
 /// The steps and destinations are the real first path through the app:
-/// 1 today's word · 2 practise it in the player · 3 the player guide ·
-/// 4 the Sound Library · 5 save a word · 6 today's tasks.
+/// 1 today's word · 2 practise it in the player · 3 the Sound Library ·
+/// 4 save a word · 5 today's tasks.
 /// Completion is kept on the phone ([GetStartedProgress]). The row moves
 /// every 5 s over 600 ms (easeInOutCubic), holds while a finger is on it
 /// and carries on 5 s after the finger lifts.
@@ -21,11 +21,9 @@ import '../../admin/template/editable.dart';
 import '../../data/content.dart';
 import '../../data/home_widget_sync.dart';
 import '../../data/models.dart';
-import '../../media/onboarding_warmup.dart';
 import '../../shell/nav_shell.dart';
 import '../../theme/tokens.dart';
 import '../daily_tasks.dart';
-import '../player_guide.dart';
 import '../practice_player.dart';
 import '../saved_words.dart';
 import '../sound_library.dart';
@@ -167,12 +165,6 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
           return;
         }
         await _push(PracticePlayerScreen(words: [w], title: "Today's word"));
-      case 'guide':
-        unawaited(_progress.mark('guide'));
-        unawaited(OnboardingWarmup.playerGuide(context, firstOnly: true));
-        await _push(Builder(
-            builder: (c) =>
-                PlayerGuideScreen(onDone: () => Navigator.of(c).maybePop())));
       case 'sounds':
         unawaited(_progress.mark('sounds'));
         await _push(const SoundLibraryScreen());
@@ -212,15 +204,6 @@ class _NmHorizontalRoutineCardsState extends State<NmHorizontalRoutineCards> {
         w == null ? 'Open the Library' : 'Practise $name',
         'assets/store/nowssb-store-mark.png',
         const Color(0xFFB9D5E8),
-      ),
-      const _EssentialCardData(
-        'guide',
-        'Player guide',
-        'Learn the player buttons',
-        'A short tour',
-        'Open the player guide',
-        'assets/store/nowssb-store-mark.png',
-        Color(0xFFCBBBE8),
       ),
       _EssentialCardData(
         'sounds',

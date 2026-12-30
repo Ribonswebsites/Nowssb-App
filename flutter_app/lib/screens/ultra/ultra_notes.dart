@@ -15,7 +15,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../data/nowssb_notes.dart';
 import '../../data/settings.dart';
 import '../../theme/grove.dart';
-import '../../widgets/card_loop_video.dart';
 import '../../widgets/unique_orb.dart';
 import 'ultra_nav.dart';
 
@@ -1266,10 +1265,10 @@ class UltraNotesSectionCard extends StatefulWidget {
 
 class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
   static const _tints = [
-    Color(0xFFE7A08A),
-    Color(0xFF2E9A90),
-    Color(0xFF7A6CC4),
-    Color(0xFFE0A15A),
+    Color(0xFFF6D7C8),
+    Color(0xFFD5EBE4),
+    Color(0xFFDDD4F0),
+    Color(0xFFF6E3C4),
   ];
 
   @override
@@ -1337,7 +1336,6 @@ class _UltraNotesSectionCardState extends State<UltraNotesSectionCard> {
                     : note.body,
                 variant: OrbSlots.notes[i % OrbSlots.notes.length],
                 tint: tints[i % tints.length],
-                clip: kNoteCardClips[i % kNoteCardClips.length],
                 plant: groveOn ? kGrovePlants[i % kGrovePlants.length] : null,
                 onTap: () => _openFace(note),
               );
@@ -1356,7 +1354,6 @@ class _NoteOrbCard extends StatelessWidget {
     required this.subtitle,
     required this.variant,
     required this.tint,
-    this.clip,
     this.plant,
     required this.onTap,
   });
@@ -1365,7 +1362,6 @@ class _NoteOrbCard extends StatelessWidget {
   final String subtitle;
   final OrbVariant variant;
   final Color tint;
-  final CardClip? clip;
   final String? plant;
   final VoidCallback onTap;
 
@@ -1432,85 +1428,30 @@ class _NoteOrbCard extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.62),
-                        tint.withValues(alpha: 0.46),
-                        tint.withValues(alpha: 0.28),
-                      ],
-                    ),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 1.1),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (clip != null)
-            Positioned.fill(
-              child: ClipRRect(
-                key: ValueKey('note-card-3d-${clip!.name}'),
-                borderRadius: BorderRadius.circular(22),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: FractionallySizedBox(
-                    widthFactor: 0.72,
-                    heightFactor: 1,
-                    child: ShaderMask(
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (r) => const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [Color(0x00000000), Color(0xB0000000), Color(0xFF000000)],
-                        stops: [0, 0.42, 0.8],
-                      ).createShader(r),
-                      child: CardLoopVideo(clip: clip!, alignment: Alignment.center),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          Positioned(
-            left: -10,
-            top: 0,
-            bottom: 0,
-            child: Center(
-              child: Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: tint.withValues(alpha: 0.45),
-                      blurRadius: 16,
-                      offset: const Offset(6, 4),
-                    ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.lerp(Colors.white, tint, 0.55)!,
+                    tint,
                   ],
                 ),
-                child: ClipOval(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      UniqueOrb(variant: variant),
-                    ],
+                border: Border.all(color: Colors.white.withValues(alpha: 0.75), width: 1.2),
+                boxShadow: [
+                  BoxShadow(
+                    color: tint.withValues(alpha: 0.55),
+                    blurRadius: 18,
+                    offset: const Offset(0, 10),
                   ),
-                ),
+                ],
               ),
             ),
           ),
-          MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.1,
-            child: Padding(
-            padding: const EdgeInsets.fromLTRB(64, 10, 10, 10),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(44, 14, 12, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1520,42 +1461,50 @@ class _NoteOrbCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     height: 1.15,
                     letterSpacing: -0.2,
-                    shadows: [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
+                    shadows: [Shadow(color: Color(0x33000000), blurRadius: 8)],
                   ),
                 ),
                 const Spacer(),
-                Flexible(
-                  flex: 4,
-                  child: Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xF2FFFFFF),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    height: 1.25,
-                    shadows: [Shadow(color: Color(0x59000000), blurRadius: 8, offset: Offset(0, 1))],
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Open',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    shadows: [Shadow(color: Color(0x59000000), blurRadius: 6)],
+                  child: const Text(
+                    'Enter',
+                    style: TextStyle(
+                      color: Color(0xFF1C2428),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+          Positioned(
+            left: -18,
+            top: 18,
+            child: Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.22),
+                    blurRadius: 14,
+                    offset: const Offset(2, 8),
+                  ),
+                ],
+              ),
+              child: ClipOval(child: UniqueOrb(variant: variant)),
+            ),
           ),
         ],
       ),

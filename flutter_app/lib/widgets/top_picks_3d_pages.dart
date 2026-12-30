@@ -574,8 +574,8 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                   children: [
                                     // Giant floating 3D boxwood sphere with directional shadow
                                     Positioned(
-                                      top: _searchOpen ? 82 : 46,
-                                      right: (w * 0.05).clamp(12.0, 38.0),
+                                      top: _searchOpen ? 96 : 64,
+                                      right: (w * 0.08).clamp(18.0, 48.0),
                                       child: widget.liquidGlass
                                           ? (groveOn
                                               ? GroveOrbReplacement(size: heroObjSize, slot: 1)
@@ -583,7 +583,7 @@ class _TopPicks3dPageState extends State<TopPicks3dPage> {
                                               key: const ValueKey('meaning-store-hero-orb'),
                                               look: kLiquidGlassOrbs[0],
                                               size: heroObjSize,
-                                              cutout: true,
+                                              cutout: false,
                                             ))
                                           : Object3dShadow(
                                         assetPath: kTopPicks3dHeroAsset,
@@ -1012,7 +1012,7 @@ class _TopPick3dCard extends StatelessWidget {
                         key: ValueKey('meaning-store-orb-${look.name}-${item.word.toLowerCase()}'),
                         look: look,
                         size: 98,
-                        cutout: true,
+                        cutout: false,
                       ))
                     : Object3dShadow(
                   assetPath: item.assetPath,
@@ -1295,8 +1295,8 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
 
                     // 2. Giant overhanging 3D hero object bleeding slightly off right edge
                     Positioned(
-                      top: topBarHeight + 8,
-                      right: -(heroSize * 0.14),
+                      top: topBarHeight + 24,
+                      right: widget.liquidGlass ? 12 : -(heroSize * 0.14),
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 280),
                         switchInCurve: Curves.easeOutCubic,
@@ -1314,7 +1314,7 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                 : LiquidGlassOrb(
                                 look: liquidGlassOrbAt(_selectedIndex),
                                 size: heroSize,
-                                cutout: true,
+                                cutout: false,
                               ))
                             : Object3dShadow(
                           key: ValueKey('hero-${current.word}-${current.assetPath}'),
@@ -1383,7 +1383,7 @@ class _TopPick3dDetailPageState extends State<TopPick3dDetailPage> {
                                               look: liquidGlassOrbAt(railIndices[slot]),
                                               size: (railWidth * 0.62).clamp(52.0, 66.0),
                                               play: false,
-                                              cutout: true,
+                                              cutout: false,
                                             ))
                                           : Object3dShadow(
                                         assetPath: items[railIndices[slot]].assetPath,

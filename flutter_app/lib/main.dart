@@ -52,6 +52,7 @@ import 'data/play_subscriptions.dart';
 import 'data/settings.dart';
 import 'features/account/referral_capture.dart';
 import 'media/video_pool.dart';
+import 'screens/mini_expand_page.dart';
 import 'screens/auth_gate.dart';
 import 'screens/first_setup.dart';
 import 'screens/splash.dart';
@@ -294,6 +295,7 @@ class _NowssbAppState extends State<NowssbApp> with WidgetsBindingObserver {
                             child: child ?? const SizedBox(),
                           ),
                         ),
+                        const Positioned.fill(child: MiniExpandDock()),
                       ],
                     ),
                   ),

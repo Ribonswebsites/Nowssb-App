@@ -7,6 +7,7 @@
 /// Step 2: the full orange player page (DSSjwbAjKim player screen).
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -20,8 +21,95 @@ import '../widgets/mini_player_pill.dart' show MiniEqualizer;
 /// bar it replaces (no duplicate bar underneath).
 final ValueNotifier<bool> miniExpandOpen = ValueNotifier<bool>(false);
 
+/// Keeps the expanded tile open for 30s, then folds it. After another 30s
+/// it opens again. Closing it by hand uses the same wait.
+class MiniExpandController {
+  MiniExpandController._();
+  static final MiniExpandController instance = MiniExpandController._();
+
+  Timer? _hold;
+  Timer? _back;
+
+  void open() {
+    final session = PlaybackSession.instance;
+    if (!session.active || session.words.isEmpty || !session.showPill) return;
+    _back?.cancel();
+    _back = null;
+    miniExpandOpen.value = true;
+    _hold?.cancel();
+    _hold = Timer(const Duration(seconds: 30), collapse);
+  }
+
+  /// Fold the tile. It opens again after 30s if the player is still up.
+  void collapse() {
+    _hold?.cancel();
+    _hold = null;
+    miniExpandOpen.value = false;
+    _back?.cancel();
+    _back = Timer(const Duration(seconds: 30), open);
+  }
+
+  /// The player itself is gone. Do not open the tile again.
+  void stop() {
+    _hold?.cancel();
+    _back?.cancel();
+    _hold = null;
+    _back = null;
+    miniExpandOpen.value = false;
+  }
+}
+
+/// Sits above every page, in the same spot as the mini player: just above
+/// the bottom nav, the full width of that row.
+class MiniExpandDock extends StatelessWidget {
+  const MiniExpandDock({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: miniExpandOpen,
+      builder: (context, open, _) {
+        if (!open) {
+          return const IgnorePointer(ignoring: true, child: SizedBox.expand());
+        }
+        final mq = MediaQuery.of(context);
+        final width = math.max(160.0, mq.size.width - 40);
+        const bar = 66.0;
+        final bottom = 118 + mq.viewPadding.bottom;
+        final maxCard = mq.size.height - bottom - bar - mq.viewPadding.top - 72;
+        final geo = MiniExpandGeometry(
+          width: width,
+          barHeight: bar,
+          maxCardHeight: math.max(160, maxCard),
+        );
+        return Stack(
+          children: [
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: bottom,
+              height: geo.fullHeight,
+              child: GestureDetector(
+                onVerticalDragEnd: (d) {
+                  if ((d.primaryVelocity ?? 0) > 200) {
+                    MiniExpandController.instance.collapse();
+                  }
+                },
+                child: MiniExpandTile(
+                  geometry: geo,
+                  reveal: 1,
+                  onListen: () {},
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 const String kMiniExpandTileAsset = 'assets/images/mini_expand_tile.jpg';
-const String kMiniExpandFullAsset = 'assets/images/mini_expand_full.jpg';
 
 String miniExpandTitle() {
   final s = PlaybackSession.instance;
@@ -52,10 +140,15 @@ Rect miniExpandFallbackAnchor(BuildContext context) {
   return Rect.fromLTRB(left, bottom - 66, mq.size.width - 20, bottom);
 }
 
-Future<void> openMiniPlayerExpand(BuildContext context, {Rect? anchor}) {
+Future<void> openMiniPlayerExpand(
+  BuildContext context, {
+  Rect? anchor,
+  Duration? hold,
+}) {
   final rect = anchor ?? miniExpandFallbackAnchor(context);
   miniExpandOpen.value = true;
-  final nav = Navigator.of(context);
+  Timer? holdTimer;
+  var armed = false;
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -63,34 +156,22 @@ Future<void> openMiniPlayerExpand(BuildContext context, {Rect? anchor}) {
     barrierColor: const Color(0x1F000000),
     transitionDuration: const Duration(milliseconds: 340),
     pageBuilder: (ctx, anim, _) {
+      if (hold != null && !armed) {
+        armed = true;
+        holdTimer = Timer(hold, () {
+          if (ctx.mounted) Navigator.of(ctx).maybePop();
+        });
+      }
       return _InPlaceStage(
         anchor: rect,
         animation: anim,
-        onOpenFull: () {
-          Navigator.of(ctx).pop();
-          nav.push(
-            PageRouteBuilder<void>(
-              transitionDuration: const Duration(milliseconds: 320),
-              reverseTransitionDuration: const Duration(milliseconds: 260),
-              pageBuilder: (_, __, ___) => const MiniExpandFullPage(),
-              transitionsBuilder: (_, a, __, child) {
-                final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
-                return FadeTransition(
-                  opacity: c,
-                  child: SlideTransition(
-                    position: Tween(begin: const Offset(0, 0.06), end: Offset.zero)
-                        .animate(c),
-                    child: child,
-                  ),
-                );
-              },
-            ),
-          );
-        },
       );
     },
     transitionBuilder: (_, __, ___, child) => child,
-  ).whenComplete(() => miniExpandOpen.value = false);
+  ).whenComplete(() {
+    holdTimer?.cancel();
+    miniExpandOpen.value = false;
+  });
 }
 
 /// Geometry of the bar + rising card.
@@ -119,12 +200,10 @@ class _InPlaceStage extends StatelessWidget {
   const _InPlaceStage({
     required this.anchor,
     required this.animation,
-    required this.onOpenFull,
   });
 
   final Rect anchor;
   final Animation<double> animation;
-  final VoidCallback onOpenFull;
 
   @override
   Widget build(BuildContext context) {
@@ -140,10 +219,7 @@ class _InPlaceStage extends StatelessWidget {
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
-    void open() {
-      HapticFeedback.selectionClick();
-      onOpenFull();
-    }
+    void open() {}
 
     return Material(
       type: MaterialType.transparency,
@@ -172,11 +248,7 @@ class _InPlaceStage extends StatelessWidget {
                     child: GestureDetector(
                       onVerticalDragEnd: (d) {
                         final v = d.primaryVelocity ?? 0;
-                        if (v > 200) {
-                          Navigator.of(context).maybePop();
-                        } else if (v < -200) {
-                          open();
-                        }
+                        if (v > 200) MiniExpandController.instance.collapse();
                       },
                       child: MiniExpandTile(
                         geometry: geo,
@@ -705,7 +777,7 @@ class _Bar extends StatelessWidget {
             icon: Icons.close_fullscreen_rounded,
             iconSize: 16,
             semantic: 'Collapse',
-            onTap: () => Navigator.of(context).maybePop(),
+            onTap: MiniExpandController.instance.collapse,
           ),
           const SizedBox(width: 6),
           _GlassCircle(
@@ -714,7 +786,7 @@ class _Bar extends StatelessWidget {
             iconSize: 18,
             semantic: 'Close player',
             onTap: () {
-              Navigator.of(context).maybePop();
+              MiniExpandController.instance.stop();
               session.dismiss();
             },
           ),
@@ -779,589 +851,3 @@ class _GlassCircle extends StatelessWidget {
   }
 }
 
-// ───────────────────────────── Step 2 ─────────────────────────────
-
-class MiniExpandFullPage extends StatefulWidget {
-  const MiniExpandFullPage({super.key});
-
-  @override
-  State<MiniExpandFullPage> createState() => _MiniExpandFullPageState();
-}
-
-class _MiniExpandFullPageState extends State<MiniExpandFullPage> {
-  static const _themes = ['Soft', 'Warm', 'Bright'];
-  static const _dims = [0x52000000, 0x26000000, 0x00000000];
-  int _theme = 2;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: PlaybackSession.instance,
-      builder: (context, _) {
-        final session = PlaybackSession.instance;
-        final title = miniExpandTitle();
-        final header = session.title.trim().isEmpty ? 'NowssB' : session.title.trim();
-        final vol = session.volume.clamp(0.0, 1.0);
-        final n = session.words.length;
-        final progress = n == 0 ? 0.0 : ((session.index + 1) / n).clamp(0.0, 1.0);
-        final chip = n == 0
-            ? 'NowssB'
-            : 'Word ${session.index + 1} of $n';
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.light,
-          child: Scaffold(
-            backgroundColor: const Color(0xFFDC4A22),
-            body: GestureDetector(
-              onVerticalDragEnd: (d) {
-                if ((d.primaryVelocity ?? 0) > 420) {
-                  Navigator.of(context).maybePop();
-                }
-              },
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    kMiniExpandFullAsset,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
-                    filterQuality: FilterQuality.high,
-                  ),
-                  if (_dims[_theme] != 0) ColoredBox(color: Color(_dims[_theme])),
-                  SafeArea(
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          left: 16,
-                          right: 16,
-                          top: 22,
-                          child: Row(
-                            children: [
-                              _RoundGlass(
-                                size: 64,
-                                semantic: 'Back',
-                                onTap: () => Navigator.of(context).maybePop(),
-                                child: const Icon(Icons.chevron_left_rounded,
-                                    color: Colors.white, size: 24),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  header,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ),
-                              _RoundGlass(
-                                key: const Key('mini-expand-more'),
-                                size: 64,
-                                semantic: 'More',
-                                onTap: () => _showMore(context),
-                                child: const Icon(Icons.more_horiz_rounded,
-                                    color: Colors.white, size: 22),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 8,
-                          child: _BottomBlock(
-                            title: title,
-                            chip: chip,
-                            status: session.playing ? 'Playing · NowssB' : 'Paused · NowssB',
-                            playing: session.playing,
-                            volume: vol,
-                            themeIndex: _theme,
-                            themeLabel: _themes[_theme],
-                            progress: progress,
-                            elapsed: miniExpandClock(session.listenedSeconds),
-                            total: miniExpandCount(),
-                            onVolume: (v) => session.setVolume01(v),
-                            onTheme: (i) => setState(() => _theme = i),
-                            onPlay: () {
-                              HapticFeedback.selectionClick();
-                              session.togglePlay();
-                            },
-                            onPrev: () {
-                              HapticFeedback.selectionClick();
-                              session.previous();
-                            },
-                            onNext: () {
-                              HapticFeedback.selectionClick();
-                              session.next();
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  void _showMore(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return ListenableBuilder(
-          listenable: PlaybackSession.instance,
-          builder: (ctx, _) {
-            final s = PlaybackSession.instance;
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                child: _Glass(
-                  radius: 28,
-                  fill: const Color(0x59B8381A),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SwitchListTile(
-                          value: s.loop,
-                          onChanged: (v) => s.setLoop(v),
-                          activeThumbColor: Colors.white,
-                          title: const Text('Repeat',
-                              style: TextStyle(color: Colors.white, fontSize: 15)),
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.close_rounded, color: Colors.white),
-                          title: const Text('Close player',
-                              style: TextStyle(color: Colors.white, fontSize: 15)),
-                          onTap: () {
-                            Navigator.of(ctx).pop();
-                            Navigator.of(context).maybePop();
-                            s.dismiss();
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-}
-
-class _BottomBlock extends StatelessWidget {
-  const _BottomBlock({
-    required this.title,
-    required this.chip,
-    required this.status,
-    required this.playing,
-    required this.volume,
-    required this.themeIndex,
-    required this.themeLabel,
-    required this.progress,
-    required this.elapsed,
-    required this.total,
-    required this.onVolume,
-    required this.onTheme,
-    required this.onPlay,
-    required this.onPrev,
-    required this.onNext,
-  });
-
-  final String title;
-  final String chip;
-  final String status;
-  final bool playing;
-  final double volume;
-  final int themeIndex;
-  final String themeLabel;
-  final double progress;
-  final String elapsed;
-  final String total;
-  final ValueChanged<double> onVolume;
-  final ValueChanged<int> onTheme;
-  final VoidCallback onPlay;
-  final VoidCallback onPrev;
-  final VoidCallback onNext;
-
-  @override
-  Widget build(BuildContext context) {
-    const timeStyle = TextStyle(color: Colors.white, fontSize: 12);
-    return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _Glass(
-                  radius: 18,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                    child: Text(chip,
-                        maxLines: 1,
-                        style: const TextStyle(color: Colors.white, fontSize: 12)),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  title,
-                  key: const Key('mini-expand-full-title'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    height: 1.1,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(status,
-                    maxLines: 1,
-                    style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12)),
-                const SizedBox(height: 18),
-                _GlassSlider(
-                  key: const Key('mini-expand-volume'),
-                  label: 'Volume',
-                  value: volume,
-                  valueLabel: (volume * 100).round().toString(),
-                  filled: true,
-                  onChanged: onVolume,
-                ),
-                const SizedBox(height: 12),
-                _GlassSlider(
-                  key: const Key('mini-expand-theme'),
-                  label: 'Theme',
-                  value: themeIndex / 2,
-                  valueLabel: themeLabel,
-                  filled: false,
-                  onChanged: (v) => onTheme((v * 2).round().clamp(0, 2)),
-                ),
-                const SizedBox(height: 24),
-                Center(
-                  child: _Glass(
-                    radius: 40,
-                    fill: const Color(0x1AFFFFFF),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _RoundGlass(
-                            size: 62,
-                            semantic: 'Previous word',
-                            onTap: onPrev,
-                            child: const Icon(Icons.replay_10_rounded,
-                                color: Colors.white, size: 20),
-                          ),
-                          const SizedBox(width: 4),
-                          GestureDetector(
-                            key: const Key('mini-expand-play'),
-                            onTap: onPlay,
-                            child: Container(
-                              width: 66,
-                              height: 66,
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                color: const Color(0xFF111111),
-                                size: 22,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          _RoundGlass(
-                            size: 62,
-                            semantic: 'Next word',
-                            onTap: onNext,
-                            child: const Icon(Icons.forward_10_rounded,
-                                color: Colors.white, size: 20),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          // Right-hand timeline: listened time on top, length at the bottom.
-          SizedBox(
-            width: 44,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FittedBox(fit: BoxFit.scaleDown, child: Text(elapsed, style: timeStyle)),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 300,
-                  width: 2,
-                  child: _Timeline(progress: progress),
-                ),
-                const SizedBox(height: 8),
-                FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(total, maxLines: 1, style: timeStyle)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Timeline extends StatelessWidget {
-  const _Timeline({required this.progress});
-  final double progress;
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      return Stack(
-        children: [
-          const Positioned.fill(child: ColoredBox(color: Color(0x4DFFFFFF))),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: c.maxHeight * progress,
-            child: const ColoredBox(color: Colors.white),
-          ),
-        ],
-      );
-    });
-  }
-}
-
-class _GlassSlider extends StatelessWidget {
-  const _GlassSlider({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.valueLabel,
-    required this.filled,
-    required this.onChanged,
-  });
-
-  final String label;
-  final double value;
-  final String valueLabel;
-  final bool filled;
-  final ValueChanged<double> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final w = c.maxWidth;
-      const h = 62.0;
-      final trackL = w * 0.30;
-      final trackR = w * 0.78;
-      final v = value.clamp(0.0, 1.0);
-      final markX = trackL + (trackR - trackL) * v;
-      void set(Offset p) {
-        onChanged(((p.dx - trackL) / (trackR - trackL)).clamp(0.0, 1.0));
-      }
-
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (d) => set(d.localPosition),
-        onHorizontalDragUpdate: (d) => set(d.localPosition),
-        child: SizedBox(
-          width: w,
-          height: h,
-          child: _Glass(
-            radius: h / 2,
-            fill: const Color(0x1FFFFFFF),
-            child: Stack(
-              children: [
-                if (filled)
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: math.max(h, markX + 14),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(h / 2),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0x4DFFFFFF), Color(0x26FFFFFF)],
-                        ),
-                        border: Border.all(color: const Color(0x4DFFFFFF)),
-                      ),
-                    ),
-                  ),
-                for (var i = 0; i < 7; i++)
-                  Builder(builder: (_) {
-                    final x = trackL + (trackR - trackL) * i / 6;
-                    if ((x - markX).abs() < 10) return const SizedBox.shrink();
-                    return Positioned(
-                      left: x - 1.5,
-                      top: h / 2 - 1.5,
-                      child: Container(
-                        width: 3,
-                        height: 3,
-                        decoration: const BoxDecoration(
-                          color: Color(0x99FFFFFF),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    );
-                  }),
-                Positioned(
-                  left: markX - 1,
-                  top: h / 2 - 8,
-                  child: Container(
-                    width: 2,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(1),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 16,
-                  top: 0,
-                  bottom: 0,
-                  width: trackL - 22,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(label,
-                          maxLines: 1,
-                          style: TextStyle(
-                            color: filled ? Colors.white : const Color(0xB3FFFFFF),
-                            fontSize: 13,
-                          )),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 16,
-                  top: 0,
-                  bottom: 0,
-                  width: w - trackR - 24,
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(valueLabel,
-                          maxLines: 1,
-                          style: const TextStyle(color: Colors.white, fontSize: 13)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    });
-  }
-}
-
-class _Glass extends StatelessWidget {
-  const _Glass({
-    required this.radius,
-    required this.child,
-    this.fill = const Color(0x26FFFFFF),
-  });
-
-  final double radius;
-  final Widget child;
-  final Color fill;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = BorderRadius.circular(radius);
-    return ClipRRect(
-      borderRadius: r,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: fill,
-            borderRadius: r,
-            border: Border.all(color: const Color(0x40FFFFFF)),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class _RoundGlass extends StatelessWidget {
-  const _RoundGlass({
-    super.key,
-    required this.size,
-    required this.child,
-    required this.onTap,
-    required this.semantic,
-  });
-
-  final double size;
-  final Widget child;
-  final VoidCallback onTap;
-  final String semantic;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: semantic,
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: ClipOval(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: Container(
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0x40FFFFFF), Color(0x14FFFFFF)],
-                  ),
-                  border: Border.all(color: const Color(0x59FFFFFF)),
-                ),
-                child: child,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

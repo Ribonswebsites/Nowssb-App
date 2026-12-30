@@ -19,7 +19,6 @@ import 'progress_look.dart';
 import 'progress_modes_screen.dart';
 import 'progress_practice_home.dart';
 import 'progress_schedule.dart';
-import 'progress_schedule_detail.dart';
 import 'progress_sources.dart';
 import 'progress_stats_screen.dart';
 import 'today_schedule_screen.dart';
@@ -182,7 +181,7 @@ class _MyProgressBodyState extends State<MyProgressBody> {
                 Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProgressPracticeHome()));
               },
               child: Image.asset(
-                'assets/progress/hero_sound.jpg',
+                'assets/progress/hero_headphones.jpg',
                 fit: BoxFit.contain,
                 alignment: Alignment.centerRight,
               ),

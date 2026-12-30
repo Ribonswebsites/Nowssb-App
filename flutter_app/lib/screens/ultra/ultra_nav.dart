@@ -203,12 +203,13 @@ class _SculptNavTile extends StatelessWidget {
 /// The same muted loop the player orbs use. Still image stays underneath
 /// until a frame exists. The decoder is leased from [VideoPool].
 class OrbLoopVideo extends StatelessWidget {
-  const OrbLoopVideo({super.key, required this.asset});
+  const OrbLoopVideo({super.key, required this.asset, this.fit = BoxFit.cover});
 
   final String asset;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
-    return PooledMutedLoop(asset: asset);
+    return PooledMutedLoop(asset: asset, fit: fit);
   }
 }

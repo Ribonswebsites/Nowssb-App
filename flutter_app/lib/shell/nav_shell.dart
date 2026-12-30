@@ -213,6 +213,7 @@ class _NavShellState extends State<NavShell> {
       NavScope._shellRoute = null;
     }
     NotifRouter.instance.detach(context);
+    MiniExpandController.instance.stop();
     super.dispose();
   }
 
@@ -270,20 +271,28 @@ class _NavShellState extends State<NavShell> {
 
   void _onSettings() {
     if (mounted) setState(() {});
+    _ensureMiniOpen();
   }
+
+  bool _miniOpening = false;
 
   final GlobalKey _miniPillKey = GlobalKey(debugLabel: 'mini-player-pill');
 
+  void _ensureMiniOpen() {
+    if (!mounted || _miniOpening || miniExpandOpen.value) return;
+    if (TabletScope.framedOf(context)) return;
+    if (!PlaybackSession.instance.showPill) return;
+    _miniOpening = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _miniOpening = false;
+      if (!mounted || miniExpandOpen.value) return;
+      if (!PlaybackSession.instance.showPill) return;
+      _openMiniPlayer();
+    });
+  }
+
   void _openMiniPlayer() {
-    final session = PlaybackSession.instance;
-    if (!session.active || session.words.isEmpty) return;
-    // Grow the tile up in place from the mini player's own rect, so it
-    // sits exactly where the bar is, right above the nav (Ribon, Dec 28).
-    final box = _miniPillKey.currentContext?.findRenderObject() as RenderBox?;
-    final anchor = (box != null && box.hasSize && box.attached)
-        ? box.localToGlobal(Offset.zero) & box.size
-        : null;
-    openMiniPlayerExpand(context, anchor: anchor);
+    MiniExpandController.instance.open();
   }
 
   /// Progress (and other sub-screens) are pushed on the shell navigator, so

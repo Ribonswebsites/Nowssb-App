@@ -191,8 +191,6 @@ const kSlotManifest = <List<String>>[
   ['personal_coach.PersonalCoachScreen.your-goals-my-guidance-unstoppable-you', 'text', 'Your goals. My guidance.\nUnstoppable you.', 'screens/personal_coach.dart'],
   ['personal_coach.QuoteCard.discipline-today-freedom-tomorrow', 'text', 'Discipline today,\nfreedom tomorrow.', 'screens/personal_coach.dart'],
   ['personal_coach.QuoteCard.tdd8c2159', 'text', '“', 'screens/personal_coach.dart'],
-  ['player_guide.PlayerGuideScreen.begin', 'text', 'Begin', 'screens/player_guide.dart'],
-  ['player_guide.PlayerGuideScreen.try-it-now', 'text', 'Try it now', 'screens/player_guide.dart'],
   ['player_intro.PlayerIntroScreen.begin', 'text', 'BEGIN', 'screens/player_intro.dart'],
   ['player_intro.PlayerIntroScreen.nowssb', 'text', 'NOWSSB', 'screens/player_intro.dart'],
   ['player_intro.PlayerIntroScreen.skip', 'text', 'SKIP', 'screens/player_intro.dart'],

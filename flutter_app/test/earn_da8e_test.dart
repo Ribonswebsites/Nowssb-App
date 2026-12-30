@@ -126,7 +126,7 @@ void main() {
     await _mount(t, w: 360, h: 800, scale: 1.3);
     expect(t.takeException(), isNull);
     await _shot(t, 'earn_da8e_360_1.3x');
-    await t.scrollUntilVisible(find.byKey(const ValueKey('earn-disclaimer')), 250, scrollable: find.byType(Scrollable).first);
+    await t.scrollUntilVisible(find.byKey(const ValueKey('earn-card-payout')), 250, scrollable: find.byType(Scrollable).first);
     await t.pump(const Duration(milliseconds: 200));
     expect(t.takeException(), isNull);
     await _shot(t, 'earn_da8e_360_1.3x_scrolled');
@@ -156,7 +156,7 @@ void main() {
     expect(t.takeException(), isNull);
     final card = find.byKey(const Key('earn-register-card'));
     expect(card, findsOneWidget);
-    expect(t.getTopLeft(card).dy, greaterThan(t.getBottomLeft(find.byKey(const ValueKey('earn-disclaimer'))).dy - 1));
+    expect(t.getTopLeft(card).dy, greaterThan(t.getBottomLeft(find.byKey(const ValueKey('earn-card-payout'))).dy - 1));
     expect(t.getTopLeft(card).dy, greaterThan(t.getBottomLeft(find.byKey(const ValueKey('earn-v2-tab-earn'))).dy));
     expect(find.text('Register'), findsOneWidget);
     // Real phone height: the card stays below the Earn content, never at the top.

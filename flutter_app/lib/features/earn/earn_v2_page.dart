@@ -236,7 +236,7 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         key: const ValueKey('nowssb-earn-v2'),
-        backgroundColor: groveOn ? const Color(0xFFF7F6F2) : _kBg,
+        backgroundColor: groveOn ? const Color(0xFFF7F6F2) : Colors.white,
         body: Stack(
           children: [
             if (groveOn) ...[
@@ -442,70 +442,13 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
           decoration: const BoxDecoration(
-            color: Color(0xFFECECEC),
+            color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ...rows,
-              const SizedBox(height: 24),
-              _SoftActionCard(
-                key: const ValueKey('earn-v2-referral-bar'),
-                title: 'Your referral link',
-                subtitle: w.code.isNotEmpty
-                    ? 'Code ${w.code} · Friends get a discount, you earn commission on word sales'
-                    : 'Share your link to earn commission when friends buy words',
-                actions: [
-                  _MiniActionPill(
-                    key: const ValueKey('earn-v2-copy-link'),
-                    icon: Icons.copy_rounded,
-                    label: 'Copy link',
-                    onTap: () => _copyReferral(w),
-                  ),
-                  _MiniActionPill(
-                    key: const ValueKey('earn-v2-share-link'),
-                    icon: Icons.ios_share_rounded,
-                    label: 'Share',
-                    filled: true,
-                    onTap: () => shareEarnInvite(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _SoftActionCard(
-                key: const ValueKey('earn-v2-team-bar'),
-                title: 'Team & payout details',
-                subtitle:
-                    '${w.sellerTier} · ${w.teamCount} team member${w.teamCount == 1 ? '' : 's'} · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
-                actions: [
-                  _MiniActionPill(
-                    key: const ValueKey('earn-v2-open-team'),
-                    icon: Icons.group_outlined,
-                    label: 'Your team',
-                    onTap: () => EarnTeamPage.open(context),
-                  ),
-                  _MiniActionPill(
-                    key: const ValueKey('earn-v2-open-bank'),
-                    icon: Icons.account_balance_outlined,
-                    label: 'Bank details',
-                    onTap: () => PayoutDetailsPage.open(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
-                  'Commission is paid only on completed word purchases by other people. Earnings are not guaranteed.',
-                  key: ValueKey('earn-disclaimer'),
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: Color(0xFF7A7A7A),
-                    height: 1.4,
-                  ),
-                ),
-              ),
               const EarnRegisterBelow(dark: false),
             ],
           ),
@@ -609,7 +552,12 @@ class _EmberPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
-    canvas.drawRect(Offset.zero & size, Paint()..color = _kBg);
+    // The lower page is the light Earn sheet. Painting the whole screen
+    // black left a dotted black band under the last card.
+    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+    canvas.save();
+    canvas.clipRect(Rect.fromLTWH(0, 0, w, 280));
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, 280), Paint()..color = _kBg);
 
     void blob(Offset c, double rx, double ry, Color color, double blur) {
       canvas.drawOval(
@@ -626,37 +574,19 @@ class _EmberPainter extends CustomPainter {
         const Color(0xFFFF8A3D).withValues(alpha: 0.85), 60);
     blob(Offset(w * 0.5, 40), w * 0.5, 90,
         const Color(0xFFF0A070).withValues(alpha: 0.55), 50);
-    // The motion-blurred dark figure crossing the glow.
     blob(Offset(w * 0.66, 120), w * 0.12, 62,
         const Color(0xFF140603).withValues(alpha: 0.85), 22);
     blob(Offset(w * 0.6, 200), w * 0.24, 46,
         const Color(0xFF140603).withValues(alpha: 0.6), 30);
-    blob(Offset(w * 0.6, 340), w * 0.2, 210,
-        const Color(0xFF1A0905).withValues(alpha: 0.62), 40);
-    blob(Offset(w * 0.2, 540), w * 0.5, 160,
-        const Color(0xFF120806).withValues(alpha: 0.7), 60);
 
-    final fade = Rect.fromLTWH(0, 330, w, 420);
-    canvas.drawRect(
-      fade,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x00111111), Color(0xFF111111)],
-        ).createShader(fade),
-    );
-    canvas.drawRect(Rect.fromLTWH(0, 750, w, math.max(0, size.height - 750)),
-        Paint()..color = _kBg);
-
-    // Dot grid (app screens, slides 9-10).
     final dot = Paint()..color = Colors.white.withValues(alpha: 0.055);
     const step = 16.0;
-    for (double y = 8; y < size.height; y += step) {
+    for (double y = 8; y < 280; y += step) {
       for (double x = 8; x < w; x += step) {
         canvas.drawCircle(Offset(x, y), 0.8, dot);
       }
     }
+    canvas.restore();
   }
 
   @override

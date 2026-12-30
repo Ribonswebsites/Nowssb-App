@@ -55,10 +55,8 @@ import 'player_pre_entry_screen.dart';
 import 'player_sotto.dart';
 import 'player_suite.dart';
 import 'player_dycp_sheets.dart' show showDycpSheet, PlayerDycpLibrarySheet, PlayerDycpMeaningSheet;
-import 'sotto/player_quick_tab.dart';
 import 'sotto/sotto_home.dart';
 import 'sotto/sotto_live_practice.dart';
-import 'player_guide.dart';
 import 'intro_guide.dart';
 import 'practice_overlay.dart';
 import '../widgets/pronunciation_survey.dart';
@@ -402,7 +400,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       if (!mounted) return;
       // Decode the setup pages' pictures before they are shown. Normally the
       // splash already did; this covers an evicted cache.
-      if (!guideSeen) unawaited(OnboardingWarmup.playerGuide(context));
       if (!introSeen) unawaited(OnboardingWarmup.playerIntro(context));
       setState(() {
         _guideDone = guideSeen;
@@ -1479,8 +1476,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
     }
 
     if (!_guideDone) {
-      // First open: one-time intro in the RideMate guide style.
-      // PlayerGuideScreen remains the Settings replay of the older walkthrough.
       return IntroGuideScreen(
         pages: kPlayerGuidePages,
         seenKey: kPlayerGuideSeenKey,
@@ -1540,8 +1535,6 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
       canPop: false,
       onPopInvoked: (didPop) {
         if (didPop) return;
-        // An open Player quick tab closes first; the Player stays open.
-        if (PlayerQuickTabBack.closeIfOpen?.call() ?? false) return;
         // Phone: back from Listening, Live or Settings returns to the
         // Player Home; back on Home closes to the mini player.
         if (!isTablet(context) && _suiteTab != 1) {
