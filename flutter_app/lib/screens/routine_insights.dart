@@ -13,6 +13,7 @@ import '../data/settings.dart';
 import '../theme/grove.dart';
 import '../data/practice_progress.dart';
 import '../features/routine/routine_store.dart';
+import 'routine_look.dart';
 
 class RoutineInsightsScreen extends StatefulWidget {
   const RoutineInsightsScreen({super.key, this.initialRoutineId});
@@ -92,16 +93,12 @@ class _RoutineInsightsScreenState extends State<RoutineInsightsScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: groveOn ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: groveOn ? const Color(0xFFF7F6F2) : const Color(0xFF0A1130),
+        backgroundColor: groveOn ? const Color(0xFFF7F6F2) : kRoutineAuroraBg,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (groveOn) ...[
-              const Positioned.fill(child: ColoredBox(color: Color(0xFFF7F6F2))),
-              const Positioned.fill(child: SculptTreeBackdrop()),
-              const Positioned.fill(child: GroveCornerFoliage()),
-            ] else
-              const Positioned.fill(child: CustomPaint(painter: _InsightsAuraPainter())),
+            const Positioned.fill(
+                child: RoutineHeroBackdrop(asset: kRoutineInsightsHero)),
             SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -526,58 +523,6 @@ class _GlassCircleBtn extends StatelessWidget {
           child: Icon(icon, color: iconColor, size: 20),
         ),
       );
-}
-
-class _InsightsAuraPainter extends CustomPainter {
-  const _InsightsAuraPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: [0.0, 0.22, 0.44, 0.72, 1.0],
-          colors: [
-            Color(0xFF0B1132),
-            Color(0xFF2889B2),
-            Color(0xFFD64B5E),
-            Color(0xFFA8216B),
-            Color(0xFF7B1C63),
-          ],
-        ).createShader(rect),
-    );
-    final cyanRect = Rect.fromCircle(
-      center: Offset(size.width * 0.50, size.height * 0.22),
-      radius: size.width * 0.68,
-    );
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0xAA6AE6F5), Color(0x006AE6F5)],
-        ).createShader(cyanRect)
-        ..blendMode = BlendMode.screen,
-    );
-    final coralRect = Rect.fromCircle(
-      center: Offset(size.width * 0.50, size.height * 0.56),
-      radius: size.width * 0.74,
-    );
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0x88FF467E), Color(0x00FF467E)],
-        ).createShader(coralRect)
-        ..blendMode = BlendMode.screen,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_InsightsAuraPainter old) => false;
 }
 
 class _DottedArcsPainter extends CustomPainter {

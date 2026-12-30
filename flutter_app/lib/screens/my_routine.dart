@@ -15,7 +15,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/app_haptics.dart';
 import '../data/settings.dart';
@@ -29,7 +28,9 @@ import '../features/routine/routine_store.dart';
 import '../widgets/black_glass_banner.dart';
 import '../widgets/nwsb_icon.dart';
 import 'practice_player.dart';
+import 'routine_destinations.dart';
 import 'routine_insights.dart';
+import 'routine_look.dart';
 import 'routine_time_page.dart';
 import 'sound_library.dart';
 import 'store/word_atelier.dart';
@@ -145,23 +146,18 @@ const _kMonths = [
 String _todayHeaderDate(DateTime d) =>
     '${_kWeekdays[d.weekday - 1]} · ${d.day} ${_kMonths[d.month - 1]}';
 String _shortMonthDay(DateTime d) => '${_kMonths[d.month - 1]} ${d.day}';
-String _dayKey(DateTime d) =>
-    'nwsb_routine_done_${d.year}_${d.month.toString().padLeft(2, '0')}_${d.day.toString().padLeft(2, '0')}';
-
 class _MyRoutineScreenState extends State<MyRoutineScreen> {
   final _store = RoutineStore.instance;
   final _timelineScroll = ScrollController();
   String? _routineId;
   int _index = 0;
-  int _dayOffset = 0;
-  Set<String> _doneToday = <String>{};
+  final int _dayOffset = 0;
 
   @override
   void initState() {
     super.initState();
     unawaited(_store.start());
     unawaited(ContentStore.instance.start());
-    unawaited(_loadDoneToday());
     _store.addListener(_changed);
     ContentStore.instance.addListener(_changed);
     PracticeProgress.instance.addListener(_changed);
@@ -180,30 +176,13 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _loadDoneToday() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final saved =
-          prefs.getStringList(_dayKey(DateTime.now())) ?? const <String>[];
-      if (!mounted) return;
-      setState(() => _doneToday = saved.toSet());
-    } catch (_) {}
-  }
-
   Future<void> _toggleDone(Routine r, RoutineItem item) async {
     AppHaptics.selection();
-    final key = '${r.id}::${item.wordKey}';
-    final next = Set<String>.from(_doneToday);
-    if (!next.add(key)) next.remove(key);
-    setState(() => _doneToday = next);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_dayKey(DateTime.now()), next.toList());
-    } catch (_) {}
+    await _store.toggleDoneToday(r.id, item.wordKey);
   }
 
   bool _isDone(Routine r, RoutineItem item) =>
-      _doneToday.contains('${r.id}::${item.wordKey}');
+      _store.isDoneToday(r.id, item.wordKey);
 
   Routine? get _routine {
     final list = _store.routines;
@@ -214,11 +193,15 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
   int get _totalActiveWords =>
       _store.routines.fold<int>(0, (s, r) => s + r.items.length);
 
-  Future<void> _create() async {
+  Future<void> _create({
+    int? minute,
+    String? name,
+    String hero = kRoutineCreateHero,
+  }) async {
     AppHaptics.selection();
     final before = {for (final r in _store.routines) r.id};
-    await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const RoutineEditorScreen()));
+    await openRoutineEditor(context,
+        initialMinute: minute, suggestedName: name, heroAsset: hero);
     if (!mounted) return;
     for (final r in _store.routines) {
       if (!before.contains(r.id)) {
@@ -232,8 +215,7 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
 
   Future<void> _edit(Routine r) async {
     AppHaptics.selection();
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => RoutineEditorScreen(routine: r)));
+    await openRoutineEditor(context, routine: r, heroAsset: kRoutineEditHero);
   }
 
   Future<void> _delete(Routine r) async {
@@ -253,23 +235,6 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
       ));
   }
 
-  void _stepMinutes(Routine r, int i, int d) {
-    if (r.items.isEmpty) return;
-    final item = r.items[i];
-    final m = (item.minutes + d).clamp(1, 60);
-    if (m == item.minutes) return;
-    AppHaptics.selection();
-    final items = [...r.items];
-    items[i] = item.copyWith(minutes: m);
-    unawaited(_store.save(r.copyWith(items: items)));
-  }
-
-  void _stepTime(Routine r, int d) {
-    AppHaptics.selection();
-    unawaited(_store
-        .save(r.copyWith(minuteOfDay: (r.minuteOfDay + d * 15 + 1440) % 1440)));
-  }
-
   Future<void> _pickTime(Routine r) async {
     AppHaptics.selection();
     final picked = await openRoutineTimePage(context, r.minuteOfDay);
@@ -277,116 +242,64 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
     unawaited(_store.save(r.copyWith(minuteOfDay: picked)));
   }
 
-  void _toggleReminder(Routine r) {
+  Future<void> _pickTimeOrCreate() async {
     AppHaptics.selection();
-    final on = !r.reminder;
-    unawaited(_store.save(r.copyWith(
-        reminder: on,
-        days: on && r.days.isEmpty ? const {1, 2, 3, 4, 5, 6, 7} : null)));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(on ? 'Reminder on · ${r.timeLabel}' : 'Reminder off'),
-        behavior: SnackBarBehavior.floating,
-      ));
+    final picked = await openRoutineTimePage(context, 7 * 60);
+    if (picked == null || !mounted) return;
+    await _create(minute: picked);
   }
 
-  void _next(Routine r) {
-    if (r.items.length < 2) return;
-    AppHaptics.selection();
-    setState(() => _index = (_index + 1) % r.items.length);
+  Future<void> _push(Widget page) async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
+    if (mounted) unawaited(_store.loadDoneToday());
   }
-
-  void _push(Widget page) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   Future<void> _openPicker() async {
     AppHaptics.selection();
     final current = _routine;
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => _RoutinePickerSheet(
-        routines: _store.routines,
-        selectedId: current?.id,
-        onSelect: (r) {
-          Navigator.of(ctx).pop();
-          setState(() {
-            _routineId = r.id;
-            _index = 0;
-          });
-        },
-        onDelete: (r) {
-          Navigator.of(ctx).pop();
-          unawaited(_delete(r));
-        },
-        onCreate: () {
-          Navigator.of(ctx).pop();
-          unawaited(_create());
-        },
-        onSounds: () {
-          Navigator.of(ctx).pop();
-          _push(const SoundLibraryScreen());
-        },
-        onStore: () {
-          Navigator.of(ctx).pop();
-          _push(const WordAtelierScreen());
-        },
-      ),
-    );
+    final id = await Navigator.of(context).push<String>(MaterialPageRoute(
+        builder: (_) => RoutineListPage(selectedId: current?.id)));
+    if (!mounted) return;
+    if (id != null) {
+      setState(() {
+        _routineId = id;
+        _index = 0;
+      });
+    }
+    unawaited(_store.loadDoneToday());
   }
 
-  Future<void> _openQuickAdjust(Routine initial) async {
+  Future<void> _openSession() async {
     AppHaptics.selection();
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => AnimatedBuilder(
-          animation: _store,
-          builder: (ctx, _) {
-            final r = _store.byId(initial.id) ?? _routine;
-            if (r == null) return const SizedBox.shrink();
-            final items = r.items;
-            final idx = items.isEmpty ? 0 : _index.clamp(0, items.length - 1);
-            final item = items.isEmpty ? null : items[idx];
-            final done = item != null && _isDone(r, item);
-            return _RoutineQuickControlsSheet(
-              routine: r,
-              item: item,
-              wordIndex: idx,
-              wordCount: items.length,
-              doneToday: done,
-              onStepMinutes: (d) => _stepMinutes(r, idx, d),
-              onStepTime: (d) => _stepTime(r, d),
-              onToggleReminder: () => _toggleReminder(r),
-              onToggleDone: item == null
-                  ? null
-                  : () {
-                      unawaited(_toggleDone(r, item));
-                      setModalState(() {});
-                    },
-              onNextWord: items.length < 2
-                  ? null
-                  : () {
-                      _next(r);
-                      setModalState(() {});
-                    },
-              onEdit: () {
-                Navigator.of(ctx).pop();
-                unawaited(_edit(r));
-              },
-              onStart: () {
-                Navigator.of(ctx).pop();
-                unawaited(startRoutine(context, r));
-              },
-            );
-          },
-        ),
-      ),
-    );
+    final r = _routine;
+    await _push(RoutineSessionPage(
+      routineId: r?.id,
+      wordIndex: _index,
+    ));
+  }
+
+  Future<void> _openWords() async {
+    AppHaptics.selection();
+    final r = _routine;
+    await _push(RoutineWordsPage(
+      routineId: r?.id,
+      selectedIndex: _index,
+    ));
+  }
+
+  Future<void> _openControls() async {
+    AppHaptics.selection();
+    final r = _routine;
+    await _push(RoutineControlsPage(
+      routineId: r?.id,
+      wordIndex: _index,
+    ));
+  }
+
+  Future<void> _openDay(DateTime day) async {
+    AppHaptics.selection();
+    await _push(RoutineDayPage(day: day));
   }
 
   @override
@@ -563,8 +476,8 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                             GestureDetector(
                               key: const ValueKey('routine-insights-trigger'),
                               behavior: HitTestBehavior.opaque,
-                              onTap: () => _push(RoutineInsightsScreen(
-                                  initialRoutineId: r?.id)),
+                              onTap: () => unawaited(_push(RoutineInsightsScreen(
+                                  initialRoutineId: r?.id))),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -616,10 +529,11 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                       child: _FloatingSummaryRow(
                         routine: r,
                         selectedWordCount: items.length,
-                        onTapSummary:
-                            r == null ? _create : () => _openQuickAdjust(r),
-                        onTapBadge: r == null ? _create : () => _next(r),
-                        onTapTime: r == null ? _create : () => _pickTime(r),
+                        onTapSummary: () => unawaited(_openSession()),
+                        onTapBadge: () => unawaited(_openWords()),
+                        onTapTime: r == null
+                            ? () => unawaited(_pickTimeOrCreate())
+                            : () => unawaited(_pickTime(r)),
                       ),
                     ),
 
@@ -640,10 +554,7 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                           scrollController: _timelineScroll,
                           isDone:
                               r == null ? (_) => false : (it) => _isDone(r, it),
-                          onNextDay: () {
-                            AppHaptics.selection();
-                            setState(() => _dayOffset = (_dayOffset + 1) % 7);
-                          },
+                          onNextDay: () => unawaited(_openDay(nextDay)),
                           onSelectWord: (i) {
                             AppHaptics.selection();
                             setState(() => _index = i);
@@ -655,12 +566,21 @@ class _MyRoutineScreenState extends State<MyRoutineScreen> {
                           onPrimary: r == null
                               ? _create
                               : () => unawaited(startRoutine(context, r)),
-                          onAdjust:
-                              r == null ? _create : () => _openQuickAdjust(r),
+                          onAdjust: () => unawaited(_openControls()),
                           onEdit: r == null
-                              ? () => _push(const SoundLibraryScreen())
-                              : () => _edit(r),
-                          onCreate: _create,
+                              ? () => unawaited(
+                                  _push(const SoundLibraryScreen()))
+                              : () => unawaited(_edit(r)),
+                          onCreate: () => unawaited(_create()),
+                          onEmptyMorning: () => unawaited(_create(
+                              minute: 7 * 60,
+                              name: 'Morning calm',
+                              hero: kRoutineMorningHero)),
+                          onEmptyFlow: () => unawaited(_openSession()),
+                          onEmptyEvening: () => unawaited(_create(
+                              minute: 19 * 60,
+                              name: 'Evening stillness',
+                              hero: kRoutineEveningHero)),
                         ),
                       ),
                     ),
@@ -982,6 +902,9 @@ class _AuroraTimelineCard extends StatelessWidget {
     required this.onAdjust,
     required this.onEdit,
     required this.onCreate,
+    required this.onEmptyMorning,
+    required this.onEmptyFlow,
+    required this.onEmptyEvening,
   });
 
   final Routine? routine;
@@ -1000,6 +923,9 @@ class _AuroraTimelineCard extends StatelessWidget {
   final VoidCallback onAdjust;
   final VoidCallback onEdit;
   final VoidCallback onCreate;
+  final VoidCallback onEmptyMorning;
+  final VoidCallback onEmptyFlow;
+  final VoidCallback onEmptyEvening;
 
   @override
   Widget build(BuildContext context) {
@@ -1073,6 +999,7 @@ class _AuroraTimelineCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     GestureDetector(
+                      key: const ValueKey('routine-next-day'),
                       onTap: onNextDay,
                       child: Text(
                         _shortMonthDay(nextDay),
@@ -1110,6 +1037,9 @@ class _AuroraTimelineCard extends StatelessWidget {
                           onSelectWord: onSelectWord,
                           onToggleDone: onToggleDone,
                           onEmptyTap: onCreate,
+                          onEmptyMorning: onEmptyMorning,
+                          onEmptyFlow: onEmptyFlow,
+                          onEmptyEvening: onEmptyEvening,
                         ),
                       ),
                     );
@@ -1168,6 +1098,9 @@ class _TimelineCanvas extends StatelessWidget {
     required this.onSelectWord,
     required this.onToggleDone,
     required this.onEmptyTap,
+    required this.onEmptyMorning,
+    required this.onEmptyFlow,
+    required this.onEmptyEvening,
   });
 
   final Routine? routine;
@@ -1177,6 +1110,9 @@ class _TimelineCanvas extends StatelessWidget {
   final ValueChanged<int> onSelectWord;
   final ValueChanged<RoutineItem>? onToggleDone;
   final VoidCallback onEmptyTap;
+  final VoidCallback onEmptyMorning;
+  final VoidCallback onEmptyFlow;
+  final VoidCallback onEmptyEvening;
 
   @override
   Widget build(BuildContext context) {
@@ -1198,33 +1134,37 @@ class _TimelineCanvas extends StatelessWidget {
               left: 16,
               top: laneTop0,
               child: _TimelinePill(
+                key: const ValueKey('routine-empty-morning'),
                 label: 'Morning breath',
                 style: _PillStyle.frostedDark,
-                onTap: onEmptyTap,
+                onTap: onEmptyMorning,
               ),
             ),
             Positioned(
               left: w * 0.25,
               top: laneTop0 + laneGap,
               child: _TimelinePill(
+                key: const ValueKey('routine-empty-flow'),
                 label: 'Your daily flow',
                 style: _PillStyle.frostedLight,
-                onTap: onEmptyTap,
+                onTap: onEmptyFlow,
               ),
             ),
             Positioned(
               left: w * 0.56,
               top: laneTop0,
               child: _TimelinePill(
+                key: const ValueKey('routine-empty-evening'),
                 label: 'Evening stillness',
                 style: _PillStyle.hatched,
-                onTap: onEmptyTap,
+                onTap: onEmptyEvening,
               ),
             ),
             Positioned(
               left: w * 0.48,
               top: laneTop0 + laneGap * 1.95,
               child: _TimelinePill(
+                key: const ValueKey('routine-empty-create'),
                 label: 'Tap + to create routine',
                 style: _PillStyle.electricViolet,
                 onTap: onEmptyTap,
@@ -1625,320 +1565,6 @@ class _DockButton extends StatelessWidget {
       );
 }
 
-/// Dark frosted Quick Session Controls sheet for adjusting word minutes,
-/// routine time, reminder on/off, marking today's word done, or starting.
-class _RoutineQuickControlsSheet extends StatelessWidget {
-  const _RoutineQuickControlsSheet({
-    required this.routine,
-    required this.item,
-    required this.wordIndex,
-    required this.wordCount,
-    required this.doneToday,
-    required this.onStepMinutes,
-    required this.onStepTime,
-    required this.onToggleReminder,
-    required this.onToggleDone,
-    required this.onNextWord,
-    required this.onEdit,
-    required this.onStart,
-  });
-
-  final Routine routine;
-  final RoutineItem? item;
-  final int wordIndex;
-  final int wordCount;
-  final bool doneToday;
-  final ValueChanged<int> onStepMinutes;
-  final ValueChanged<int> onStepTime;
-  final VoidCallback onToggleReminder;
-  final VoidCallback? onToggleDone;
-  final VoidCallback? onNextWord;
-  final VoidCallback onEdit;
-  final VoidCallback onStart;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Settings.instance,
-      builder: (context, _) => _buildEditor(context),
-    );
-  }
-
-  Widget _buildEditor(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    final timeParts = routine.timeLabel.split(' ');
-    return Container(
-      margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-      padding: EdgeInsets.fromLTRB(20, 12, 20, bottom + 18),
-      decoration: BoxDecoration(
-        color: const Color(0xF5111526),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 38,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.24),
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      routine.name,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item == null
-                          ? 'No words yet'
-                          : 'Word ${wordIndex + 1} of $wordCount · ${item!.word} · ${routine.daysLabel}',
-                      style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.68),
-                          fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
-              if (onToggleDone != null)
-                GestureDetector(
-                  key: const ValueKey('routine-toggle-done'),
-                  onTap: onToggleDone,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: doneToday
-                          ? _electricViolet
-                          : Colors.white.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                            doneToday
-                                ? Icons.check_rounded
-                                : Icons.circle_outlined,
-                            size: 15,
-                            color: Colors.white),
-                        const SizedBox(width: 5),
-                        Text(
-                          doneToday ? 'Done today' : 'Mark done',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // Reminder toggle pill
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.notifications_none_rounded,
-                    size: 18, color: Colors.white.withValues(alpha: 0.8)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    routine.reminder
-                        ? 'Reminder on · ${routine.timeLabel}'
-                        : 'Practise at ${routine.timeLabel}?',
-                    style: const TextStyle(color: Colors.white, fontSize: 13.5),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: onToggleReminder,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Text(
-                      routine.reminder ? 'Turn off' : 'Remind me',
-                      style: const TextStyle(
-                          color: _ink,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Minutes & Time steppers
-          Row(
-            children: [
-              Expanded(
-                child: _DarkStepper(
-                  label: 'Minutes',
-                  value: '${item?.minutes ?? 0}',
-                  unit: 'min',
-                  onLess: () => onStepMinutes(-1),
-                  onMore: () => onStepMinutes(1),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _DarkStepper(
-                  label: 'Time',
-                  value: timeParts.first,
-                  unit: timeParts.length > 1 ? timeParts.last : '',
-                  onLess: () => onStepTime(-1),
-                  onMore: () => onStepTime(1),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onEdit,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side:
-                        BorderSide(color: Colors.white.withValues(alpha: 0.24)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24)),
-                  ),
-                  child: const Text('Edit routine'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton(
-                  onPressed: onStart,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _electricViolet,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24)),
-                  ),
-                  child: const Text('Start session'),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DarkStepper extends StatelessWidget {
-  const _DarkStepper({
-    required this.label,
-    required this.value,
-    required this.unit,
-    required this.onLess,
-    required this.onMore,
-  });
-
-  final String label;
-  final String value;
-  final String unit;
-  final VoidCallback onLess;
-  final VoidCallback onMore;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          children: [
-            Text(label,
-                style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.65), fontSize: 12)),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Semantics(
-                  button: true,
-                  label: 'Less $label',
-                  child: GestureDetector(
-                    onTap: onLess,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.14)),
-                      child: const Icon(Icons.remove_rounded,
-                          size: 16, color: Colors.white),
-                    ),
-                  ),
-                ),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      unit.isEmpty ? value : '$value $unit',
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ),
-                Semantics(
-                  button: true,
-                  label: 'More $label',
-                  child: GestureDetector(
-                    onTap: onMore,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.14)),
-                      child: const Icon(Icons.add_rounded,
-                          size: 16, color: Colors.white),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-}
-
 /// Crisp minimal NowssB sound-swirl glyph used in the frosted pill & summary badge.
 class _NowssbMiniGlyph extends StatelessWidget {
   const _NowssbMiniGlyph({required this.size, required this.color});
@@ -2192,130 +1818,6 @@ class _DiagonalHatchPainter extends CustomPainter {
   bool shouldRepaint(_DiagonalHatchPainter old) => false;
 }
 
-class _RoutinePickerSheet extends StatelessWidget {
-  const _RoutinePickerSheet({
-    required this.routines,
-    required this.selectedId,
-    required this.onSelect,
-    required this.onDelete,
-    required this.onCreate,
-    required this.onSounds,
-    required this.onStore,
-  });
-  final List<Routine> routines;
-  final String? selectedId;
-  final ValueChanged<Routine> onSelect;
-  final ValueChanged<Routine> onDelete;
-  final VoidCallback onCreate;
-  final VoidCallback onSounds;
-  final VoidCallback onStore;
-
-  Widget _row(IconData icon, String title, String sub, VoidCallback onTap,
-          {Widget? trailing}) =>
-      InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration:
-                    const BoxDecoration(color: _soft, shape: BoxShape.circle),
-                child: IconlyIcon(icon, size: 19, color: _ink),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: _ink,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600)),
-                    Text(sub,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: _muted, fontSize: 12.5)),
-                  ],
-                ),
-              ),
-              if (trailing != null) trailing,
-            ],
-          ),
-        ),
-      );
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.8),
-          decoration: BoxDecoration(
-              color: Colors.white, borderRadius: BorderRadius.circular(30)),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    decoration: BoxDecoration(
-                        color: const Color(0xFFDADAE0),
-                        borderRadius: BorderRadius.circular(2)),
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(8, 14, 8, 6),
-                  child: Text('Your routines',
-                      style: TextStyle(
-                          color: _ink,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.3)),
-                ),
-                for (final r in routines)
-                  _row(
-                    r.id == selectedId
-                        ? Icons.check_rounded
-                        : Icons.event_repeat_rounded,
-                    r.name,
-                    '${r.items.length} word${r.items.length == 1 ? '' : 's'} · ${r.timeLabel} · ${r.daysLabel}',
-                    () => onSelect(r),
-                    trailing: IconButton(
-                      key: ValueKey('routine-delete-${r.id}'),
-                      tooltip: 'Delete ${r.name}',
-                      onPressed: () => onDelete(r),
-                      icon: const IconlyIcon(Icons.delete_outline_rounded,
-                          color: _muted, size: 21),
-                    ),
-                  ),
-                const Divider(height: 18, color: Color(0x14000000)),
-                _row(
-                    Icons.add_rounded,
-                    'Create a routine',
-                    'Pick words, set the order, the time and the days',
-                    onCreate),
-                _row(Icons.graphic_eq_rounded, 'Sound Library',
-                    'Listen to your words before you add them', onSounds),
-                _row(Icons.shopping_bag_outlined, 'Get more words',
-                    'Grow your library in the Store', onStore),
-              ],
-            ),
-          ),
-        ),
-      );
-}
-
 Future<bool?> confirmDeleteRoutine(BuildContext context, Routine r) =>
     showModalBottomSheet<bool>(
       context: context,
@@ -2382,8 +1884,17 @@ Future<bool?> confirmDeleteRoutine(BuildContext context, Routine r) =>
 // ─── Editor ─────────────────────────────────────────────────────────────────
 
 class RoutineEditorScreen extends StatefulWidget {
-  const RoutineEditorScreen({super.key, this.routine});
+  const RoutineEditorScreen({
+    super.key,
+    this.routine,
+    this.initialMinute,
+    this.suggestedName,
+    this.heroAsset,
+  });
   final Routine? routine;
+  final int? initialMinute;
+  final String? suggestedName;
+  final String? heroAsset;
 
   @override
   State<RoutineEditorScreen> createState() => _RoutineEditorScreenState();
@@ -2407,9 +1918,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   void initState() {
     super.initState();
     final r = widget.routine;
-    _name = TextEditingController(text: r?.name ?? '');
+    _name = TextEditingController(
+        text: r?.name ?? widget.suggestedName ?? '');
     _items = [...?r?.items];
-    _minute = r?.minuteOfDay ?? 7 * 60;
+    _minute = r?.minuteOfDay ?? widget.initialMinute ?? 7 * 60;
     _days = Set.of(r?.days ?? const {1, 2, 3, 4, 5, 6, 7});
     _reminder = r?.reminder ?? false;
     unawaited(ContentStore.instance.start());
@@ -2516,13 +2028,15 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
         ? filtered
         : (q.isEmpty ? _dailyTen(pool) : filtered.take(10).toList());
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(
+      value: (groveOn ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light)
+          .copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: _edCanvas,
-        systemNavigationBarIconBrightness: Brightness.dark,
+        systemNavigationBarColor: groveOn ? const Color(0xFFF7F6F2) : _auroraBg,
+        systemNavigationBarIconBrightness:
+            groveOn ? Brightness.dark : Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: _edCanvas,
+        backgroundColor: groveOn ? const Color(0xFFF7F6F2) : _auroraBg,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -2531,7 +2045,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               const Positioned.fill(child: SculptTreeBackdrop()),
               const Positioned.fill(child: GroveCornerFoliage()),
             ] else
-              const _EditorAtmosphere(),
+              RoutineHeroBackdrop(
+                asset: widget.heroAsset ??
+                    (_editing ? kRoutineEditHero : kRoutineCreateHero),
+              ),
             SafeArea(
               bottom: false,
               child: Column(
@@ -2710,9 +2227,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                                   : const MarkOrb(
                                       mark: NwsbMarks.word, seed: 'library', size: 32),
                               const SizedBox(width: 10),
-                              const Text('Your library',
+                              Text('Your library',
                                   style: TextStyle(
-                                      color: _edInk,
+                                      color: groveOn ? kGroveInk : Colors.white,
                                       fontSize: 22,
                                       fontWeight: FontWeight.w600,
                                       letterSpacing: -0.5)),
@@ -2957,8 +2474,8 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 24, 4, 12),
         child: Text(text,
-            style: const TextStyle(
-                color: _edInk,
+            style: TextStyle(
+                color: groveOn ? kGroveInk : Colors.white,
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.5)),
@@ -2967,10 +2484,8 @@ class _Heading extends StatelessWidget {
 
 // ─── Editor atmospheric liquid-glass pieces ─────────────────────────────────
 
-const _edCanvas = Color(0xFFE7EEF6);
 const _edInk = Color(0xFF1C1C1E);
 const _edMuted = Color(0xFF6E6E76);
-const _edSoft = Color(0xB3FFFFFF);
 const _edOnWhite = Color(0xFF1C1C1E);
 
 List<BoxShadow> get _edCardShadow => [
@@ -2979,71 +2494,6 @@ List<BoxShadow> get _edCardShadow => [
           blurRadius: 28,
           offset: const Offset(0, 12)),
     ];
-
-/// Soft pastel wash from the reference: cream and blush into lavender,
-/// sky and mint, so every glass control sits on light colour.
-class _EditorAtmosphere extends StatelessWidget {
-  const _EditorAtmosphere();
-
-  @override
-  Widget build(BuildContext context) => const Stack(
-        fit: StackFit.expand,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0.0, 0.28, 0.55, 0.78, 1.0],
-                colors: [
-                  Color(0xFFF6E7DC),
-                  Color(0xFFF3D6DE),
-                  Color(0xFFE4D4F2),
-                  Color(0xFFD5E4F6),
-                  Color(0xFFD7EBDF),
-                ],
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(-0.8, -0.9),
-                radius: 0.9,
-                colors: [Color(0xCCFFF6EE), Color(0x00FFF6EE)],
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0.9, -0.2),
-                radius: 0.75,
-                colors: [Color(0x99F7C9D4), Color(0x00F7C9D4)],
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(-0.6, 0.45),
-                radius: 0.8,
-                colors: [Color(0x66E7D4FA), Color(0x00E7D4FA)],
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0.8, 0.85),
-                radius: 0.85,
-                colors: [Color(0x88C9E4F8), Color(0x00C9E4F8)],
-              ),
-            ),
-          ),
-        ],
-      );
-}
 
 /// Luminous 1px specular rim: bright at the top, softer at the bottom.
 class _GlassRimPainter extends CustomPainter {
@@ -3570,8 +3020,8 @@ class _EditorTopBar extends StatelessWidget {
             Text(title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: _edInk,
+                style: TextStyle(
+                    color: groveOn ? kGroveInk : Colors.white,
                     fontSize: 40,
                     fontWeight: FontWeight.w300,
                     letterSpacing: -0.8,
