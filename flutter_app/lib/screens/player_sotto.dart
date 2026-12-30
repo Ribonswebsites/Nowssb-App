@@ -5,14 +5,13 @@
 // a soft blue glow on its right, and a bottom row of "Listening… / value",
 // a looping iridescent video orb (with matching still fallback) and "Learned / %".
 // Top bar: white round back button, centre page dashes (• ▬ •) and "Skip".
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
 
 import '../data/word_voice.dart';
+import '../media/pooled_loop.dart';
 import '../features/stage_practice/akshara_karaoke.dart';
 import 'player_dycp_kit.dart' show PrismLoopVideo;
 import 'sotto/sotto_kit.dart' show LiquidGlassSurface;
@@ -301,7 +300,7 @@ class SottoVisual extends StatelessWidget {
 /// video at runtime (mixing with audio so it never interrupts voice playback),
 /// with the matching high-res still poster underneath while loading or in
 /// headless widget tests.
-class SottoIridescent extends StatefulWidget {
+class SottoIridescent extends StatelessWidget {
   const SottoIridescent({
     super.key,
     required this.size,
@@ -314,71 +313,7 @@ class SottoIridescent extends StatefulWidget {
   final bool live;
 
   @override
-  State<SottoIridescent> createState() => _SottoIridescentState();
-}
-
-class _SottoIridescentState extends State<SottoIridescent> {
-  VideoPlayerController? _controller;
-  bool _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_initVideo());
-  }
-
-  Future<void> _initVideo() async {
-    VideoPlayerController? c;
-    try {
-      c = VideoPlayerController.asset(
-        kPlayerOrbVideoAsset,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
-      _controller = c;
-      await c.initialize();
-      if (!mounted) {
-        await c.dispose();
-        if (identical(_controller, c)) _controller = null;
-        return;
-      }
-      await c.setLooping(true);
-      await c.setVolume(0);
-      await c.play();
-      if (mounted) {
-        setState(() => _ready = true);
-      }
-    } catch (_) {
-      if (c != null) {
-        try {
-          await c.dispose();
-        } catch (_) {}
-        if (identical(_controller, c)) _controller = null;
-      }
-      if (mounted && _ready) {
-        setState(() => _ready = false);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    final c = _controller;
-    _controller = null;
-    if (c != null) {
-      unawaited(c.dispose());
-    }
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final size = widget.size;
-    final ctrl = _controller;
-    final showVideo = _ready && ctrl != null && ctrl.value.isInitialized;
-    final videoW =
-        showVideo && ctrl.value.size.width > 0 ? ctrl.value.size.width : size;
-    final videoH =
-        showVideo && ctrl.value.size.height > 0 ? ctrl.value.size.height : size;
 
     // Both the still poster and looping MP4 frame the glowing glass orb at
     // ~61% of the square canvas (centred slightly above mid-y), so scaling by
@@ -405,15 +340,7 @@ class _SottoIridescentState extends State<SottoIridescent> {
                         fit: BoxFit.cover,
                         filterQuality: FilterQuality.high,
                       ),
-                      if (showVideo)
-                        FittedBox(
-                          fit: BoxFit.cover,
-                          child: SizedBox(
-                            width: videoW,
-                            height: videoH,
-                            child: VideoPlayer(ctrl),
-                          ),
-                        ),
+                      const PooledMutedLoop(asset: kPlayerOrbVideoAsset),
                     ],
                   ),
                 ),
@@ -432,13 +359,13 @@ class _SottoIridescentState extends State<SottoIridescent> {
               child: SizedBox(width: size, height: size),
             ),
           ),
-          if (widget.glyph)
+          if (glyph)
             AnimatedOpacity(
-              opacity: widget.live ? 1 : .9,
+              opacity: live ? 1 : .9,
               duration: const Duration(milliseconds: 250),
               child: CustomPaint(
                 size: Size(size * .36, size * .36),
-                painter: SottoWaveGlyphPainter(live: widget.live),
+                painter: SottoWaveGlyphPainter(live: live),
               ),
             ),
         ],
@@ -700,58 +627,11 @@ class SottoBottomRow extends StatelessWidget {
 
 
 
-class _MouthHeroVideo extends StatefulWidget {
+class _MouthHeroVideo extends StatelessWidget {
   const _MouthHeroVideo({super.key});
 
   @override
-  State<_MouthHeroVideo> createState() => _MouthHeroVideoState();
-}
-
-class _MouthHeroVideoState extends State<_MouthHeroVideo> {
-  VideoPlayerController? _controller;
-  bool _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_init());
-  }
-
-  Future<void> _init() async {
-    VideoPlayerController? c;
-    try {
-      c = VideoPlayerController.asset(
-        kPlayerHeroMouthVideoAsset,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-      await c.play();
-      if (!mounted) {
-        await c.dispose();
-        return;
-      }
-      setState(() {
-        _controller = c;
-        _ready = true;
-      });
-    } catch (_) {
-      try {
-        await c?.dispose();
-      } catch (_) {}
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final c = _controller;
     return Stack(
       fit: StackFit.expand,
       alignment: Alignment.center,
@@ -762,13 +642,10 @@ class _MouthHeroVideoState extends State<_MouthHeroVideo> {
           alignment: Alignment.center,
           filterQuality: FilterQuality.high,
         ),
-        if (_ready && c != null && c.value.isInitialized)
-          Center(
-            child: AspectRatio(
-              aspectRatio: c.value.aspectRatio > 0 ? c.value.aspectRatio : 1.0,
-              child: VideoPlayer(c),
-            ),
-          ),
+        const PooledMutedLoop(
+          asset: kPlayerHeroMouthVideoAsset,
+          fit: BoxFit.contain,
+        ),
       ],
     );
   }

@@ -101,20 +101,28 @@ class NwsbImage extends StatelessWidget {
     slotSeen(context, key, SlotType.image, url);
     final o = mediaOverride(context, key, SlotType.image);
     final Widget child = o == null
-        ? _picture()
+        ? _picture(context)
         : Image(
             image: overrideImageProvider(o.url),
             fit: fit,
             alignment: alignment,
             gaplessPlayback: true,
             frameBuilder: (context, img, frame, sync) =>
-                (frame == null && !sync) ? _picture() : img,
-            errorBuilder: (_, __, ___) => _picture(),
+                (frame == null && !sync) ? _picture(context) : img,
+            errorBuilder: (_, __, ___) => _picture(context),
           );
     return slotChrome(context, key, SlotType.image, url, zoomBox(child, slotZoom(key)));
   }
 
-  Widget _picture() {
+  int? _cacheWidth(BuildContext context) {
+    final mq = MediaQuery.maybeOf(context);
+    if (mq == null) return null;
+    // Decode to the screen, not the file's native size. A 1024px picture
+    // drawn in a 72dp tile was costing a full RGBA bitmap on every miss.
+    return (mq.size.width * mq.devicePixelRatio).round().clamp(64, 1280);
+  }
+
+  Widget _picture(BuildContext context) {
     final path = resolve(url);
 
     if (path != null) {
@@ -123,6 +131,7 @@ class NwsbImage extends StatelessWidget {
         fit: fit,
         alignment: alignment,
         gaplessPlayback: true,
+        cacheWidth: _cacheWidth(context),
         frameBuilder: (context, child, frame, sync) {
           if (sync || frame != null) return child;
           return _fallback;
@@ -138,6 +147,7 @@ class NwsbImage extends StatelessWidget {
         imageUrl: url,
         fit: fit,
         alignment: alignment,
+        memCacheWidth: _cacheWidth(context),
         // The fallback stands in while the fetch is in flight AND if it
         // fails, so a section reads the same in both cases and never shows
         // a broken picture or a spinner.

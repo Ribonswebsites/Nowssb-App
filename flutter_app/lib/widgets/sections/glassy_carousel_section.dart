@@ -8,16 +8,14 @@ library;
 
 import 'package:nowssb/widgets/nowssb_icon.dart';
 import 'dart:async';
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:video_player/video_player.dart';
 
 import '../../admin/layout/app_pages.dart';
+import '../../media/nwsb_video.dart';
 import '../../shell/nwsb_links.dart';
 import '../../theme/tokens.dart';
 import 'section_config.dart';
@@ -676,94 +674,38 @@ class _NetOrAssetImage extends StatelessWidget {
   }
 }
 
-class _NetLoopVideo extends StatefulWidget {
+class _NetLoopVideo extends StatelessWidget {
   const _NetLoopVideo({required this.url, this.posterUrl});
 
   final String url;
   final String? posterUrl;
 
   @override
-  State<_NetLoopVideo> createState() => _NetLoopVideoState();
-}
-
-class _NetLoopVideoState extends State<_NetLoopVideo> {
-  VideoPlayerController? _c;
-
-  @override
-  void initState() {
-    super.initState();
-    _open();
-  }
-
-  @override
-  void didUpdateWidget(_NetLoopVideo old) {
-    super.didUpdateWidget(old);
-    if (old.url != widget.url) {
-      _c?.dispose();
-      _c = null;
-      _open();
-    }
-  }
-
-  Future<void> _open() async {
-    try {
-      final url = widget.url;
-      final VideoPlayerController c;
-      if (url.startsWith('http://') || url.startsWith('https://')) {
-        final f = await DefaultCacheManager().getSingleFile(url);
-        if (!mounted) return;
-        c = VideoPlayerController.file(
-          File(f.path),
-          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-        );
-      } else {
-        c = VideoPlayerController.asset(
-          url,
-          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-        );
-      }
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-      await c.play();
-      if (!mounted) {
-        await c.dispose();
-        return;
-      }
-      setState(() => _c = c);
-    } catch (_) {
-      if (mounted) setState(() => _c = null);
-    }
-  }
-
-  @override
-  void dispose() {
-    _c?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final c = _c;
-    if (c == null || !c.value.isInitialized) {
-      final poster = widget.posterUrl?.trim();
-      if (poster != null && poster.isNotEmpty) {
-        return _NetOrAssetImage(
-          url: poster,
-          fit: BoxFit.cover,
-          alignment: Alignment.center,
-        );
-      }
-      return const _BlackGoldPlaceholder();
-    }
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: c.value.size.width,
-        height: c.value.size.height,
-        child: VideoPlayer(c),
-      ),
+    final poster = posterUrl?.trim();
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (poster != null && poster.isNotEmpty)
+          _NetOrAssetImage(
+            url: poster,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+          )
+        else
+          const _BlackGoldPlaceholder(),
+        if (!WidgetsBinding.instance.runtimeType
+            .toString()
+            .contains('TestWidgetsFlutterBinding'))
+          NwsbVideo(
+            asset: url,
+            poster: poster,
+            fit: BoxFit.cover,
+            autoplay: true,
+            loop: true,
+            showPoster: poster != null && poster.isNotEmpty,
+          ),
+      ],
     );
   }
 }

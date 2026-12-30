@@ -139,7 +139,7 @@ class _AuthGateState extends State<AuthGate> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action) async {
+  Future<void> _run(Future<void> Function() action, {Duration? timeout = const Duration(seconds: 30)}) async {
     if (_busy) return;
     await _saveRemember();
     setState(() {
@@ -148,12 +148,15 @@ class _AuthGateState extends State<AuthGate> {
       _notice = null;
     });
     try {
-      await action().timeout(
-        const Duration(seconds: 30),
-        onTimeout: () => throw const _AuthMessage(
-          'Sign-in is taking too long. Check your connection and try again.',
-        ),
-      );
+      final pending = action();
+      await (timeout == null
+          ? pending
+          : pending.timeout(
+              timeout,
+              onTimeout: () => throw const _AuthMessage(
+                'Sign-in is taking too long. Check your connection and try again.',
+              ),
+            ));
       if (FirebaseAuth.instance.currentUser != null) {
         PhoneNotifications.instance.armSession();
       }
@@ -178,15 +181,19 @@ class _AuthGateState extends State<AuthGate> {
         }
         try {
           // Drop the cached Google account so the chooser is shown every time.
+          // disconnect() is not used here: it revokes the grant over the
+          // network and was the wait before the account picker appeared.
           try {
             await _google.signOut();
           } catch (_) {}
-          try {
-            await _google.disconnect();
-          } catch (_) {}
           final account = await _google.signIn();
           if (account == null) return;
-          final credentials = await account.authentication;
+          final credentials = await account.authentication.timeout(
+            const Duration(seconds: 30),
+            onTimeout: () => throw const _AuthMessage(
+              'Sign-in is taking too long. Check your connection and try again.',
+            ),
+          );
           if (credentials.idToken == null && credentials.accessToken == null) {
             throw const _AuthMessage(
               'Google sign-in did not finish. Try again.',
@@ -197,6 +204,11 @@ class _AuthGateState extends State<AuthGate> {
               accessToken: credentials.accessToken,
               idToken: credentials.idToken,
             ),
+          ).timeout(
+            const Duration(seconds: 30),
+            onTimeout: () => throw const _AuthMessage(
+              'Sign-in is taking too long. Check your connection and try again.',
+            ),
           );
         } on PlatformException catch (error) {
           if (!isGoogleConfigError(error)) rethrow;
@@ -206,7 +218,7 @@ class _AuthGateState extends State<AuthGate> {
           final provider = GoogleAuthProvider()..addScope('email');
           await FirebaseAuth.instance.signInWithProvider(provider);
         }
-      });
+      }, timeout: null);
 
   Future<void> _emailLogin() => _run(() async {
         if (!NwsbFirebase.ready) {

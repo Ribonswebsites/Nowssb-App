@@ -12,9 +12,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:video_player/video_player.dart';
-
 import '../../data/app_haptics.dart';
+import '../../media/pooled_loop.dart';
 import '../../data/word_voice.dart';
 import '../../features/stage_practice/akshara_karaoke.dart';
 import '../../features/stage_practice/stage_mic.dart';
@@ -62,9 +61,6 @@ class SottoLivePracticeScreen extends StatefulWidget {
 
 class _SottoLivePracticeScreenState extends State<SottoLivePracticeScreen>
     with SingleTickerProviderStateMixin {
-  VideoPlayerController? _orbVideo;
-  bool _videoReady = false;
-
   bool _listening = false;
   bool _openingMic = false;
   bool _holdActive = false;
@@ -94,38 +90,6 @@ class _SottoLivePracticeScreenState extends State<SottoLivePracticeScreen>
   StageMic get _mic => widget.mic ?? RecordStageMic.shared;
 
   @override
-  void initState() {
-    super.initState();
-    unawaited(_initOrbVideo());
-  }
-
-  Future<void> _initOrbVideo() async {
-    VideoPlayerController? c;
-    try {
-      c = VideoPlayerController.asset(
-        kSottoListeningOrbVideoAsset,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-      await c.play();
-      if (!mounted) {
-        await c.dispose();
-        return;
-      }
-      setState(() {
-        _orbVideo = c;
-        _videoReady = true;
-      });
-    } catch (_) {
-      try {
-        await c?.dispose();
-      } catch (_) {}
-    }
-  }
-
-  @override
   void dispose() {
     _sessionGen++;
     _elapsedTimer?.cancel();
@@ -133,7 +97,6 @@ class _SottoLivePracticeScreenState extends State<SottoLivePracticeScreen>
       unawaited(_mic.cancel().then((_) {}, onError: (_) {}));
     }
     _breath.dispose();
-    _orbVideo?.dispose();
     super.dispose();
   }
 
@@ -525,8 +488,6 @@ class _SottoLivePracticeScreenState extends State<SottoLivePracticeScreen>
                                     scale: scale,
                                     child: SottoListeningOrb(
                                       size: orbSize,
-                                      videoController:
-                                          _videoReady ? _orbVideo : null,
                                       active: isActive,
                                       levelNorm: _levelNorm,
                                       breathPhase: _breath.value,
@@ -696,7 +657,6 @@ class SottoListeningOrb extends StatelessWidget {
   const SottoListeningOrb({
     super.key,
     required this.size,
-    this.videoController,
     this.active = false,
     this.levelNorm = 0.0,
     this.breathPhase = 0.0,
@@ -704,7 +664,6 @@ class SottoListeningOrb extends StatelessWidget {
   });
 
   final double size;
-  final VideoPlayerController? videoController;
   final bool active;
   final double levelNorm;
   final double breathPhase;
@@ -756,21 +715,7 @@ class SottoListeningOrb extends StatelessWidget {
                       kSottoListeningOrbStillAsset,
                       fit: BoxFit.cover,
                     ),
-                    if (videoController != null &&
-                        videoController!.value.isInitialized &&
-                        videoController!.value.position > Duration.zero)
-                      FittedBox(
-                        fit: BoxFit.cover,
-                        child: SizedBox(
-                          width: videoController!.value.size.width > 0
-                              ? videoController!.value.size.width
-                              : innerSize,
-                          height: videoController!.value.size.height > 0
-                              ? videoController!.value.size.height
-                              : innerSize,
-                          child: VideoPlayer(videoController!),
-                        ),
-                      ),
+                    const PooledMutedLoop(asset: kSottoListeningOrbVideoAsset),
                   ],
                 ),
               ),

@@ -258,16 +258,18 @@ class VideoPool {
   /// to.
   /// Keep a bounded set of real decoders. Decorative UI loops (page bg, tab,
   /// Select Level orb, Progress, login, Fashion backdrop, home banners) must
-  /// run together — the phone has enough AVC slots for a dozen muted loops,
-  /// and serializing to one "playing" clip is the bug users see. Twelve is
-  /// the working target (6–12 simultaneous). Off-screen clips still release.
-  static const int maxLive = 24;
+  /// run together — the phone has enough AVC slots for a handful of muted
+  /// loops, and serializing to one "playing" clip is the bug users see.
+  /// Eight is the working ceiling: inside what typical Android chips give
+  /// for concurrent AVC, and low enough that login orbs plus a player film
+  /// cannot exhaust MediaCodec and take the app down. Off-screen clips
+  /// still release and show their poster.
+  static const int maxLive = 8;
 
-  /// Higher ceiling while Normal home glass mode wants every on-screen clip
-  /// moving. Still bounded — phones only have so many hardware decoders —
-  /// but generous enough that a scrolled glass home keeps banners alive
-  /// alongside the full-bleed background film.
-  static const int maxLiveGlassHome = 28;
+  /// Glass home used to raise the ceiling to 28 so every banner stayed
+  /// moving. That is past what most phones can decode at once, and it is
+  /// the crash. Glass home uses the same ceiling as everything else.
+  static const int maxLiveGlassHome = 8;
 
   /// When true, [_effectiveMaxLive] uses [maxLiveGlassHome]. Toggled from
   /// Normal home's glassmorphism switch.
@@ -324,14 +326,11 @@ class VideoPool {
   /// or so, one after another, instead of none of them coming up at all.
   /// The ceiling on how many EXIST is [maxLive] and is unchanged; this is
   /// only how many may be in the act of starting.
-  /// How many may initialize concurrently. The old 2–3 cap serialized bring-up
-  /// so hard that feature UI loops (orb / tab / bg) sat on black posters until
-  /// a kill-restart. Eight matches the "warm several feature clips at once"
-  /// goal without reopening the historical all-at-once MediaCodec stampede
-  /// that left every slot reserved and nothing playing. Visible decorative
-  /// loops also need to come up together — serializing to one/few openers is
-  /// what left a home looking like only one video played.
-  static const int openAtOnce = 12;
+  /// How many may initialize concurrently. Opening a dozen ExoPlayers in the
+  /// same instant contends for one MediaCodec allocator and leaves every
+  /// slot reserved with nothing playing. Two at a time opens each clip
+  /// quickly; the set still comes up in about a second.
+  static const int openAtOnce = 2;
   static const int _openAtOnce = openAtOnce;
 
   /// Keep a small number of next-up controllers from competing with visible
@@ -1037,12 +1036,11 @@ class VideoPool {
   /// A short heartbeat, as a backstop for anything the per-frame measuring
   /// misses — a screen that is completely static produces no frames, so it
   /// reports nothing, so a clip that arrived during the quiet would wait
-  /// forever. A half-second retry is deliberate: some Android surfaces accept
-  /// the first play request, render briefly, then pause while the texture is
-  /// attached. Reasserting play keeps every live visible clip moving.
+  /// forever. Two seconds is enough to catch a player that paused while the
+  /// texture attached, without waking the UI thread four times a second.
   Timer? _beat;
   void startHeartbeat() {
-    _beat ??= Timer.periodic(const Duration(milliseconds: 250), (_) {
+    _beat ??= Timer.periodic(const Duration(seconds: 2), (_) {
       if (_leases.isEmpty) return;
       // Do not rebalance here. Rebalancing can tear down and recreate a
       // controller while a home is laying out, which produced the visible
