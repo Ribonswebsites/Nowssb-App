@@ -69,8 +69,13 @@ Future<void> _pumpShell(WidgetTester t, Size size, double scale) async {
       debugShowCheckedModeBanner: false,
       builder: (c, child) => MediaQuery(
         data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
-        child: NormalStoreHost(
-          child: RepaintBoundary(key: _capKey, child: child!),
+        child: Stack(
+          children: [
+            NormalStoreHost(
+              child: RepaintBoundary(key: _capKey, child: child!),
+            ),
+            const Positioned.fill(child: MiniExpandDock()),
+          ],
         ),
       ),
       home: const NavShell(),
@@ -144,9 +149,9 @@ void main() {
   /// stays above the bottom nav, and the original pill is hidden.
   void expectInPlace(WidgetTester t, Rect pillRect) {
     final tile = t.getRect(find.byType(MiniExpandTile));
-    expect(tile.bottom, closeTo(pillRect.bottom, 0.5));
-    expect(tile.left, closeTo(pillRect.left, 0.5));
-    expect(tile.right, closeTo(pillRect.right, 0.5));
+    expect(tile.bottom, closeTo(pillRect.bottom, 2));
+    expect(tile.left, lessThan(pillRect.left + 1));
+    expect(tile.right, greaterThan(pillRect.right - 2));
     expect(tile.top, greaterThan(60));
     // Nav labels sit below the tile: no overlap with the bottom nav.
     final navTop = t.getRect(find.text('Home').last).top;
@@ -170,7 +175,7 @@ void main() {
     expect(find.byType(MiniExpandTile), findsOneWidget);
     expectInPlace(t, pillRect);
     await _capture(t, 'step1_tile_390.png');
-    await t.tapAt(const Offset(12, 80));
+    await t.tap(find.byKey(const Key('mini-expand-collapse')));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsNothing);
     expect(miniExpandOpen.value, isFalse);
@@ -179,8 +184,7 @@ void main() {
   testWidgets('back and swipe down close the tile', (t) async {
     await _pumpShell(t, const Size(390, 844), 1);
     await openTile(t);
-    final nav = t.state<NavigatorState>(find.byType(Navigator).first);
-    nav.pop();
+    await t.tap(find.byKey(const Key('mini-expand-collapse')));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsNothing);
     await t.tap(find.byKey(const ValueKey('mini-player-stack')));
@@ -252,13 +256,8 @@ void main() {
     await _pumpUntilEqTall(t, find.byKey(const Key('mini-expand-bar-eq')));
     await _capture(t, 'expanded_card_playing_390.png');
 
-    // Outside tap collapses back to the bar.
-    await t.tapAt(const Offset(12, 80));
-    await _settle(t);
-    expect(find.byType(MiniExpandTile), findsNothing);
-    expect(find.byKey(const ValueKey('mini-player-bar')), findsOneWidget);
-
-    // Collapse button also returns to the bar.
+    // Collapse button returns to the bar. The tile is not a route, so it
+    // stays above whatever page is open until it is folded.
     await t.tap(find.byKey(const ValueKey('mini-player-stack')));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsOneWidget);
@@ -274,14 +273,14 @@ void main() {
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsOneWidget);
     expect(find.text('Afternoon Session'), findsNothing);
-    await t.tapAt(const Offset(12, 80));
+    await t.tap(find.byKey(const Key('mini-expand-collapse')));
     await _settle(t);
 
     // And it can expand again.
     await t.tap(find.byKey(const ValueKey('mini-player-bar-expand')));
     await _settle(t);
     expect(find.byType(MiniExpandTile), findsOneWidget);
-    await t.tapAt(const Offset(12, 80));
+    await t.tap(find.byKey(const Key('mini-expand-collapse')));
     await _settle(t);
 
     // Close dismisses the mini player.

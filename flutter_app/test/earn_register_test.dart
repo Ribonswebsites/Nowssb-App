@@ -215,9 +215,9 @@ void main() {
     await _settle(t, 4);
     expect(card, findsOneWidget);
     expect(find.text('Register'), findsOneWidget);
-    final disclaimer = find.byKey(const ValueKey('earn-disclaimer'));
-    expect(disclaimer, findsOneWidget);
-    expect(t.getTopLeft(card).dy, greaterThan(t.getBottomLeft(disclaimer).dy - 1), reason: 'below the main Earn cards');
+    final anchor = find.byKey(const ValueKey('earn-card-payout'));
+    expect(anchor, findsOneWidget);
+    expect(t.getTopLeft(card).dy, greaterThan(t.getBottomLeft(anchor).dy - 1), reason: 'below the main Earn cards');
     // Tall capture so the Earn / Score / Records header and the Register
     // card below the Earn content show together.
     final prefs = await SharedPreferences.getInstance();

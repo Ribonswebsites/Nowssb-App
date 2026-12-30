@@ -213,7 +213,7 @@ class _NavShellState extends State<NavShell> {
       NavScope._shellRoute = null;
     }
     NotifRouter.instance.detach(context);
-    _miniReturn?.cancel();
+    MiniExpandController.instance.stop();
     super.dispose();
   }
 
@@ -274,43 +274,25 @@ class _NavShellState extends State<NavShell> {
     _ensureMiniOpen();
   }
 
-  Timer? _miniReturn;
   bool _miniOpening = false;
 
   final GlobalKey _miniPillKey = GlobalKey(debugLabel: 'mini-player-pill');
 
   void _ensureMiniOpen() {
-    if (!mounted || _miniOpening || miniExpandOpen.value || _miniReturn != null) return;
+    if (!mounted || _miniOpening || miniExpandOpen.value) return;
     if (TabletScope.framedOf(context)) return;
     if (!PlaybackSession.instance.showPill) return;
     _miniOpening = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _miniOpening = false;
-      if (!mounted || miniExpandOpen.value || _miniReturn != null) return;
+      if (!mounted || miniExpandOpen.value) return;
       if (!PlaybackSession.instance.showPill) return;
       _openMiniPlayer();
     });
   }
 
   void _openMiniPlayer() {
-    final session = PlaybackSession.instance;
-    if (!session.active || session.words.isEmpty) return;
-    // Grow the tile up in place from the mini player's own rect, so it
-    // sits exactly where the bar is, right above the nav (Ribon, Dec 28).
-    // It stays fully open for 30s, folds back, then opens again after 30s.
-    final box = _miniPillKey.currentContext?.findRenderObject() as RenderBox?;
-    final anchor = (box != null && box.hasSize && box.attached)
-        ? box.localToGlobal(Offset.zero) & box.size
-        : null;
-    openMiniPlayerExpand(context, anchor: anchor, hold: const Duration(seconds: 30))
-        .whenComplete(() {
-      if (!mounted) return;
-      _miniReturn?.cancel();
-      _miniReturn = Timer(const Duration(seconds: 30), () {
-        _miniReturn = null;
-        _ensureMiniOpen();
-      });
-    });
+    MiniExpandController.instance.open();
   }
 
   /// Progress (and other sub-screens) are pushed on the shell navigator, so

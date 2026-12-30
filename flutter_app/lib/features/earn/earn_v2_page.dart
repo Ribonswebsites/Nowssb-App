@@ -449,63 +449,6 @@ class _NowssbEarnV2PageState extends State<NowssbEarnV2Page> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ...rows,
-              const SizedBox(height: 24),
-              _SoftActionCard(
-                key: const ValueKey('earn-v2-referral-bar'),
-                title: 'Your referral link',
-                subtitle: w.code.isNotEmpty
-                    ? 'Code ${w.code} · Friends get a discount, you earn commission on word sales'
-                    : 'Share your link to earn commission when friends buy words',
-                actions: [
-                  _MiniActionPill(
-                    key: const ValueKey('earn-v2-copy-link'),
-                    icon: Icons.copy_rounded,
-                    label: 'Copy link',
-                    onTap: () => _copyReferral(w),
-                  ),
-                  _MiniActionPill(
-                    key: const ValueKey('earn-v2-share-link'),
-                    icon: Icons.ios_share_rounded,
-                    label: 'Share',
-                    filled: true,
-                    onTap: () => shareEarnInvite(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _SoftActionCard(
-                key: const ValueKey('earn-v2-team-bar'),
-                title: 'Team & payout details',
-                subtitle:
-                    '${w.sellerTier} · ${w.teamCount} team member${w.teamCount == 1 ? '' : 's'} · Lifetime ${FxBook.instance.formatCents(w.lifetimeCents)}',
-                actions: [
-                  _MiniActionPill(
-                    key: const ValueKey('earn-v2-open-team'),
-                    icon: Icons.group_outlined,
-                    label: 'Your team',
-                    onTap: () => EarnTeamPage.open(context),
-                  ),
-                  _MiniActionPill(
-                    key: const ValueKey('earn-v2-open-bank'),
-                    icon: Icons.account_balance_outlined,
-                    label: 'Bank details',
-                    onTap: () => PayoutDetailsPage.open(context),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6),
-                child: Text(
-                  'Commission is paid only on completed word purchases by other people. Earnings are not guaranteed.',
-                  key: ValueKey('earn-disclaimer'),
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: Color(0xFF7A7A7A),
-                    height: 1.4,
-                  ),
-                ),
-              ),
               const EarnRegisterBelow(dark: false),
             ],
           ),

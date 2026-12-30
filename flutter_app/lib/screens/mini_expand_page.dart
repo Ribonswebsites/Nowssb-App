@@ -21,6 +21,94 @@ import '../widgets/mini_player_pill.dart' show MiniEqualizer;
 /// bar it replaces (no duplicate bar underneath).
 final ValueNotifier<bool> miniExpandOpen = ValueNotifier<bool>(false);
 
+/// Keeps the expanded tile open for 30s, then folds it. After another 30s
+/// it opens again. Closing it by hand uses the same wait.
+class MiniExpandController {
+  MiniExpandController._();
+  static final MiniExpandController instance = MiniExpandController._();
+
+  Timer? _hold;
+  Timer? _back;
+
+  void open() {
+    final session = PlaybackSession.instance;
+    if (!session.active || session.words.isEmpty || !session.showPill) return;
+    _back?.cancel();
+    _back = null;
+    miniExpandOpen.value = true;
+    _hold?.cancel();
+    _hold = Timer(const Duration(seconds: 30), collapse);
+  }
+
+  /// Fold the tile. It opens again after 30s if the player is still up.
+  void collapse() {
+    _hold?.cancel();
+    _hold = null;
+    miniExpandOpen.value = false;
+    _back?.cancel();
+    _back = Timer(const Duration(seconds: 30), open);
+  }
+
+  /// The player itself is gone. Do not open the tile again.
+  void stop() {
+    _hold?.cancel();
+    _back?.cancel();
+    _hold = null;
+    _back = null;
+    miniExpandOpen.value = false;
+  }
+}
+
+/// Sits above every page, in the same spot as the mini player: just above
+/// the bottom nav, the full width of that row.
+class MiniExpandDock extends StatelessWidget {
+  const MiniExpandDock({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: miniExpandOpen,
+      builder: (context, open, _) {
+        if (!open) {
+          return const IgnorePointer(ignoring: true, child: SizedBox.expand());
+        }
+        final mq = MediaQuery.of(context);
+        final width = math.max(160.0, mq.size.width - 40);
+        const bar = 66.0;
+        final bottom = 118 + mq.viewPadding.bottom;
+        final maxCard = mq.size.height - bottom - bar - mq.viewPadding.top - 72;
+        final geo = MiniExpandGeometry(
+          width: width,
+          barHeight: bar,
+          maxCardHeight: math.max(160, maxCard),
+        );
+        return Stack(
+          children: [
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: bottom,
+              height: geo.fullHeight,
+              child: GestureDetector(
+                onVerticalDragEnd: (d) {
+                  if ((d.primaryVelocity ?? 0) > 200) {
+                    MiniExpandController.instance.collapse();
+                  }
+                },
+                child: MiniExpandTile(
+                  geometry: geo,
+                  reveal: 1,
+                  onListen: () {},
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 const String kMiniExpandTileAsset = 'assets/images/mini_expand_tile.jpg';
 
 String miniExpandTitle() {
@@ -160,11 +248,7 @@ class _InPlaceStage extends StatelessWidget {
                     child: GestureDetector(
                       onVerticalDragEnd: (d) {
                         final v = d.primaryVelocity ?? 0;
-                        if (v > 200) {
-                          Navigator.of(context).maybePop();
-                        } else if (v < -200) {
-                          open();
-                        }
+                        if (v > 200) MiniExpandController.instance.collapse();
                       },
                       child: MiniExpandTile(
                         geometry: geo,
@@ -693,7 +777,7 @@ class _Bar extends StatelessWidget {
             icon: Icons.close_fullscreen_rounded,
             iconSize: 16,
             semantic: 'Collapse',
-            onTap: () => Navigator.of(context).maybePop(),
+            onTap: MiniExpandController.instance.collapse,
           ),
           const SizedBox(width: 6),
           _GlassCircle(
@@ -702,7 +786,7 @@ class _Bar extends StatelessWidget {
             iconSize: 18,
             semantic: 'Close player',
             onTap: () {
-              Navigator.of(context).maybePop();
+              MiniExpandController.instance.stop();
               session.dismiss();
             },
           ),
