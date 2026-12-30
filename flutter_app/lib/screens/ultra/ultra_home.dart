@@ -26,6 +26,7 @@ import '../../shell/nav_shell.dart';
 import '../../widgets/card_loop_video.dart';
 import '../../widgets/unique_orb.dart';
 import '../../widgets/home_nowssb_earn_section.dart';
+import '../../features/progress/my_progress_screen.dart';
 import '../quotes_live.dart';
 import '../app_settings.dart';
 import '../my_routine.dart';
@@ -384,7 +385,7 @@ class _UltraHomeState extends State<UltraHome> {
                 _RoutineCard(
                   art: routinePic,
                   onTap: () => _push(const MyRoutineScreen()),
-                  onProfile: () => _go(4),
+                  onProfile: () => _push(const MyProgressScreen()),
                 ),
                 if (shelf.isNotEmpty) ...[
                   USectionHead('Inside the store', onSeeAll: () => _go(3)),

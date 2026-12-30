@@ -12,7 +12,6 @@ import '../features/economy/money.dart';
 void openNowssbEarnPage(BuildContext context) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => const EarningsScreen()));
 
-const _kEarnLogo = 'assets/brand/earn_logo.png';
 const _kPortrait = 'assets/home_earn/portrait.png';
 const _kHeadBack = 'assets/home_earn/head_back.png';
 const _kHeadFront = 'assets/home_earn/head_front.png';
@@ -42,15 +41,31 @@ class HomeNowssbEarnSection extends StatelessWidget {
         final team = signedIn ? m.teamCount : 0;
         final sold = signedIn ? m.wordsSold : 0;
         return Padding(
-          padding: classic
-              ? const EdgeInsets.fromLTRB(16, 8, 16, 8)
-              : const EdgeInsets.fromLTRB(16, 10, 16, 6),
-          child: _EarnSomaCard(
-            cash: cash,
-            coins: coins,
-            team: team,
-            sold: sold,
-            signedIn: signedIn,
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Earn',
+                  style: TextStyle(
+                    fontFamily: 'Outfit',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                    color: _kInk,
+                  ),
+                ),
+              ),
+              _EarnSomaCard(
+                cash: cash,
+                coins: coins,
+                team: team,
+                sold: sold,
+                signedIn: signedIn,
+              ),
+            ],
           ),
         );
       },
@@ -92,44 +107,47 @@ class _EarnSomaCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 14),
-            const _OfficialBrand(),
-            const SizedBox(height: 2),
-            SizedBox(
-              height: 304,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Positioned.fill(
-                    child: _PortraitFade(),
-                  ),
-                  Positioned(
-                    left: 14,
-                    right: 14,
-                    bottom: 6,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _GlassStatCard(
-                            key: const ValueKey('home-nowssb-earn-tile-0'),
-                            label: 'Cash',
-                            value: cash,
-                            image: _kHeadBack,
-                          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: SizedBox(
+                  height: 280,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Positioned.fill(
+                        child: _PortraitFade(),
+                      ),
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: 10,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _GlassStatCard(
+                                key: const ValueKey('home-nowssb-earn-tile-0'),
+                                label: 'Cash',
+                                value: cash,
+                                image: _kHeadBack,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _GlassStatCard(
+                                key: const ValueKey('home-nowssb-earn-tile-1'),
+                                label: 'Coins',
+                                value: '$coins',
+                                image: _kHeadFront,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _GlassStatCard(
-                            key: const ValueKey('home-nowssb-earn-tile-1'),
-                            label: 'Coins',
-                            value: '$coins',
-                            image: _kHeadFront,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
             Padding(
@@ -160,40 +178,6 @@ class _EarnSomaCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _OfficialBrand extends StatelessWidget {
-  const _OfficialBrand();
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: 'NowssB',
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.asset(
-            _kEarnLogo,
-            height: 22,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-            errorBuilder: (_, __, ___) => const SizedBox(width: 26, height: 26),
-          ),
-          const SizedBox(width: 7),
-          const Text(
-            'NowssB',
-            style: TextStyle(
-              fontFamily: 'Outfit',
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              letterSpacing: -0.2,
-              color: _kInk,
-            ),
-          ),
-        ],
       ),
     );
   }
