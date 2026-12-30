@@ -1,4 +1,4 @@
-// Player-sheet Sound Library: slide-10 layout mapped to real library words.
+// Player-sheet Sound Library: slide-10 and slide-8 layout mapped to real library words.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -17,6 +17,16 @@ import 'support/test_fonts.dart';
 
 const _out = String.fromEnvironment('PAGE_SHOTS');
 final _key = GlobalKey();
+
+String _titled(String raw) {
+  final shown = raw.trim();
+  if (shown.isEmpty) return shown;
+  return shown
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .map((p) => '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}')
+      .join(' ');
+}
 
 void main() {
   setUpAll(() async {
@@ -55,43 +65,66 @@ void main() {
     }
   }
 
+  Future<void> saveShot(WidgetTester t, String name) async {
+    if (_out.isEmpty) return;
+    await t.runAsync(() async {
+      final ctx = t.element(find.byType(AuraSoundLibraryScreen));
+      for (final asset in const [
+        'assets/store_bg/store-mood-01.jpg',
+        'assets/store_bg/store-mood-02.jpg',
+        'assets/store_bg/store-mood-03.jpg',
+        'assets/store_bg/store-mood-04.jpg',
+        'assets/store_bg/store-mood-05.jpg',
+        'assets/store_bg/store-mood-06.jpg',
+        'assets/store_bg/store-mood-07.jpg',
+        'assets/store_bg/store-mood-08.jpg',
+        'assets/store_bg/store-mood-09.jpg',
+        'assets/store_bg/store-mood-10.jpg',
+        'assets/store_bg/store-mood-11.jpg',
+        'assets/store_bg/store-mood-12.jpg',
+      ]) {
+        await precacheImage(AssetImage(asset), ctx);
+      }
+    });
+    await t.pump();
+    final ro = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    await t.runAsync(() async {
+      final img = await ro.toImage(pixelRatio: 2);
+      final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+      File('$_out/$name')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(bytes!.buffer.asUint8List());
+    });
+  }
+
   testWidgets('player library shows real words and keeps play, filter, and detail actions', (t) async {
     await pumpLibrary(t);
     final words = ContentStore.instance.library;
     expect(words, isNotEmpty);
     expect(find.text('Plaud'), findsNothing);
     expect(find.textContaining('You have'), findsOneWidget);
-    final shown = words.first.word.trim();
-    final titled = shown.isEmpty ? shown : '${shown[0].toUpperCase()}${shown.substring(1).toLowerCase()}';
-    expect(find.textContaining(titled), findsWidgets);
-    expect(find.text('00:00'), findsNothing);
-    expect(find.text('63 words'), findsNothing);
+    final start = words.length > 2 ? 1 : 0;
+    expect(find.textContaining(_titled(words[start].word)), findsWidgets);
+    expect(find.textContaining('${words.length} word'), findsOneWidget);
     expect(find.textContaining('A Sanskrit'), findsNothing);
     expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
     expect(find.byIcon(Icons.mic_none_rounded), findsOneWidget);
     expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
+    expect(find.byKey(const Key('player-lib-clock')), findsOneWidget);
+    expect(find.byKey(const Key('player-lib-bell')), findsOneWidget);
 
-    if (_out.isNotEmpty) {
-      await t.runAsync(() async {
-        final ctx = t.element(find.byType(AuraSoundLibraryScreen));
-        for (final asset in const [
-          'assets/images/player_lib_card_teal_pink.jpg',
-          'assets/images/player_lib_card_teal_rose.jpg',
-          'assets/images/player_lib_card_teal_magenta.jpg',
-        ]) {
-          await precacheImage(AssetImage(asset), ctx);
-        }
-      });
-      await t.pump();
-      final ro = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      await t.runAsync(() async {
-        final img = await ro.toImage(pixelRatio: 2);
-        final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-        File('$_out/player_sound_library.png')
-          ..createSync(recursive: true)
-          ..writeAsBytesSync(bytes!.buffer.asUint8List());
-      });
-    }
+    await saveShot(t, 'player_sound_library.png');
+
+    await t.dragFrom(const Offset(196, 810), const Offset(0, -560));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('player-lib-nav-home')), findsOneWidget);
+    expect(find.byKey(const Key('player-lib-nav-add')), findsOneWidget);
+    await saveShot(t, 'player_sound_library_lower.png');
+
+    await t.tap(find.byKey(const Key('player-lib-nav-home')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
 
     await t.tap(find.byIcon(Icons.sell_outlined));
     await t.pump();
