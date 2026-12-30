@@ -7,6 +7,7 @@
 /// Step 2: the full orange player page (DSSjwbAjKim player screen).
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -52,10 +53,16 @@ Rect miniExpandFallbackAnchor(BuildContext context) {
   return Rect.fromLTRB(left, bottom - 66, mq.size.width - 20, bottom);
 }
 
-Future<void> openMiniPlayerExpand(BuildContext context, {Rect? anchor}) {
+Future<void> openMiniPlayerExpand(
+  BuildContext context, {
+  Rect? anchor,
+  Duration? hold,
+}) {
   final rect = anchor ?? miniExpandFallbackAnchor(context);
   miniExpandOpen.value = true;
   final nav = Navigator.of(context);
+  Timer? holdTimer;
+  var armed = false;
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -63,10 +70,17 @@ Future<void> openMiniPlayerExpand(BuildContext context, {Rect? anchor}) {
     barrierColor: const Color(0x1F000000),
     transitionDuration: const Duration(milliseconds: 340),
     pageBuilder: (ctx, anim, _) {
+      if (hold != null && !armed) {
+        armed = true;
+        holdTimer = Timer(hold, () {
+          if (ctx.mounted) Navigator.of(ctx).maybePop();
+        });
+      }
       return _InPlaceStage(
         anchor: rect,
         animation: anim,
         onOpenFull: () {
+          holdTimer?.cancel();
           Navigator.of(ctx).pop();
           nav.push(
             PageRouteBuilder<void>(
@@ -90,7 +104,10 @@ Future<void> openMiniPlayerExpand(BuildContext context, {Rect? anchor}) {
       );
     },
     transitionBuilder: (_, __, ___, child) => child,
-  ).whenComplete(() => miniExpandOpen.value = false);
+  ).whenComplete(() {
+    holdTimer?.cancel();
+    miniExpandOpen.value = false;
+  });
 }
 
 /// Geometry of the bar + rising card.

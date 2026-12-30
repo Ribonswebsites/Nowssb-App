@@ -18,8 +18,6 @@ import 'word_poster_art.dart';
 /// glass has colour and detail to refract.
 const kMiniPlayerGlassBackdrop = 'assets/images/player_home_aura.jpg';
 
-const _devaFallback = ['Noto Sans Devanagari'];
-
 /// Diameter of the left circle.
 const double kMiniPlayerGlassCircleSize = 60;
 
@@ -440,9 +438,6 @@ class _WordRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = word.deva.trim().isNotEmpty
-        ? word.deva.trim()
-        : (word.translit.trim().isNotEmpty ? word.translit.trim() : word.origin.trim());
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -477,19 +472,6 @@ class _WordRow extends StatelessWidget {
                         letterSpacing: 0.2,
                       ),
                     ),
-                    if (sub.isNotEmpty) ...[
-                      const SizedBox(height: 1),
-                      Text(
-                        sub,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Color(0xFF6E6A64),
-                          fontSize: 12.5,
-                          fontFamilyFallback: _devaFallback,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
