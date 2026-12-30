@@ -51,9 +51,24 @@ test('each notification kind has a distinct compressed 16:9 picture', () => {
   for (const name of files) {
     const bytes = readFileSync(`${dir}/${name}`);
     assert.ok(bytes.length < 220000, `${name} is ${bytes.length} bytes`);
+    assert.deepEqual(jpegSize(bytes), { width: 1280, height: 720 }, name);
     hashes.add(createHash('sha256').update(bytes).digest('hex'));
     const committed = hash(`flutter_app/android-config/notification-pictures/${name}`);
     assert.equal(committed, createHash('sha256').update(bytes).digest('hex'), name);
   }
   assert.equal(hashes.size, files.length);
 });
+
+function jpegSize(bytes) {
+  let i = 2;
+  while (i < bytes.length) {
+    if (bytes[i] !== 0xff) break;
+    const marker = bytes[i + 1];
+    const size = bytes.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xc3) {
+      return { height: bytes.readUInt16BE(i + 5), width: bytes.readUInt16BE(i + 7) };
+    }
+    i += 2 + size;
+  }
+  throw new Error('not a JPEG');
+}

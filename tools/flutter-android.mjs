@@ -359,7 +359,7 @@ if (!m.includes('default_notification_channel_id')) {
   );
 }
 // flutter_local_notifications draws scheduled notifications (word of the
-// day, streak, daily spin, weekly summary, plan ending, Reader reminders —
+// day, streak, weekly summary, plan ending, Reader reminders —
 // lib/features/notifications/notif_scheduler.dart) from these receivers.
 // Without them Android fires the alarm into nothing: the older daily
 // reminder never appeared for that reason. The boot receiver re-arms them
