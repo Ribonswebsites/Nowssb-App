@@ -52,6 +52,23 @@ void main() {
     final loop = File('lib/media/pooled_loop.dart').readAsStringSync();
     expect(loop, contains('stillForLoop'));
     expect(loop, contains('orb_amber_core_still.jpg'));
+    expect(loop, contains('assets/images/player_home_aura.jpg'));
+    expect(
+      File('lib/screens/player_dycp_kit.dart').readAsStringSync(),
+      contains('poster: still'),
+    );
+  });
+
+  test('login wash does not decode a video for every drifting orb', () {
+    final src = File('lib/widgets/login_stage.dart').readAsStringSync();
+    expect(src, contains('_StillOrb'));
+    expect(src, isNot(contains('orb_calm_loop.mp4')));
+    expect(src, contains('orb_evening_loop.mp4'));
+  });
+
+  test('a missing clip poster does not paint a black plate', () {
+    final src = File('lib/media/nwsb_video.dart').readAsStringSync();
+    expect(src, contains('errorBuilder: (_, __, ___) => const SizedBox.shrink()'));
   });
 
   test('glass blur tokens keep the original strong frost', () {

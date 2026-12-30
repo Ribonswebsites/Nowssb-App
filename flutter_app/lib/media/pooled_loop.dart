@@ -49,6 +49,10 @@ String? stillForLoop(String asset) {
         'assets/player/sotto_listening_orb_still.jpg',
     'assets/mini_player/moss_mini_loop.mp4':
         'assets/mini_player/moss_mini_loop.jpg',
+    'assets/flutter_video/player_home_aura.mp4':
+        'assets/images/player_home_aura.jpg',
+    'assets/flutter_video/player_quick_tab_haze.mp4':
+        'assets/images/player_quick_tab_haze.jpg',
   };
   final mapped = known[asset];
   if (mapped != null) return mapped;

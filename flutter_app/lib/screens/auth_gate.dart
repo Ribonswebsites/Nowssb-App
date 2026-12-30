@@ -420,7 +420,7 @@ class _AuthGateState extends State<AuthGate> {
 
   Widget _authScaffold({String? unavailable}) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFFF3F1EC),
       resizeToAvoidBottomInset: true,
       body: LoginStage(
         id: _email,
@@ -472,7 +472,7 @@ class _AuthGateState extends State<AuthGate> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            backgroundColor: Colors.black,
+            backgroundColor: Color(0xFFF3F1EC),
             body: Center(
               child: AppThinkingLoader(
                   label: 'Preparing…', state: OrbState.composing),

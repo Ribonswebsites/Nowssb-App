@@ -375,6 +375,18 @@ class _SottoHomeState extends State<SottoHome>
     ];
   }
 
+  bool _stillsWarmed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_stillsWarmed) return;
+    _stillsWarmed = true;
+    precacheImage(const AssetImage('assets/images/player_home_aura.jpg'), context);
+    precacheImage(
+        const AssetImage('assets/images/player_quick_tab_haze.jpg'), context);
+  }
+
   @override
   void didUpdateWidget(covariant SottoHome oldWidget) {
     super.didUpdateWidget(oldWidget);
