@@ -25,6 +25,7 @@ import '../../data/firebase.dart';
 import '../account/payout_details_page.dart';
 import '../economy/economy_api.dart';
 import '../economy/money.dart';
+import 'earn_rank_page.dart';
 import 'earn_start.dart' show shareEarnInvite;
 import 'earn_team_page.dart';
 import 'earnings_screen.dart' show EarnHistory;
@@ -369,44 +370,6 @@ class _PinkTargetVisualPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Horizontal ruler tick scale matching Slide 5's hero card.
-class _RulerScalePainter extends CustomPainter {
-  const _RulerScalePainter({required this.progress});
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const ticks = 35;
-    final dx = size.width / (ticks - 1);
-    final activeIdx = ((ticks - 1) * progress.clamp(0.15, 0.85)).round();
-    for (var i = 0; i < ticks; i++) {
-      final isCenter = i == activeIdx;
-      final isMajor = i % 5 == 0;
-      final h = isCenter
-          ? size.height
-          : isMajor
-              ? size.height * 0.68
-              : size.height * 0.36;
-      final y0 = size.height - h;
-      canvas.drawLine(
-        Offset(i * dx, y0),
-        Offset(i * dx, size.height),
-        Paint()
-          ..color = Colors.white.withValues(
-            alpha: isCenter ? 0.98 : (isMajor ? 0.48 : 0.28),
-          )
-          ..strokeWidth = isCenter ? 2.4 : 1.1
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _RulerScalePainter old) =>
-      old.progress != progress;
 }
 
 // ─────────────────────────── Shared Sub-Page Header ───────────────────────────
@@ -1024,224 +987,12 @@ class EarnSalesDetailPage extends StatelessWidget {
   }
 }
 
-// ─────────────────────────── SLIDES 5 & 6: Target & Promotion Detail Page ───────────────────────────
-
+// Rank / position page: RonDesignLab helmet-picker layout with real Earn ranks.
 class EarnTargetsDetailPage extends StatelessWidget {
   const EarnTargetsDetailPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      key: const ValueKey('earn-targets-detail'),
-      backgroundColor: kEarnCanvas,
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([
-            EconomyMirror.instance,
-            EarnWallet.instance,
-          ]),
-          builder: (context, _) {
-            final w = EconomyMirror.instance;
-            final sold = w.wordsSold;
-            final target = math.max(1, w.nextSellerTarget);
-            final remaining = math.max(0, target - sold);
-            final progress = (sold / target).clamp(0.0, 1.0);
-
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
-                  children: [
-                    Stack(
-                      children: [
-                        Container(
-                          key: const ValueKey('earn-targets-hero'),
-                          height: 312,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(34),
-                            gradient: const RadialGradient(
-                              center: Alignment(0.02, -0.10),
-                              radius: 0.98,
-                              colors: [
-                                Color(0xFFFCA23C),
-                                Color(0xFFFA8348),
-                                Color(0xFFE9CED3),
-                                Color(0xFFD5E4F0),
-                              ],
-                              stops: [0.0, 0.34, 0.66, 1.0],
-                            ),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.65),
-                              width: 1.2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFFA8B42)
-                                    .withValues(alpha: 0.16),
-                                blurRadius: 28,
-                                offset: const Offset(0, 12),
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-                          child: Column(
-                            children: [
-                              const Spacer(),
-                              EarnDotMatrixText(
-                                '$sold',
-                                dotRadius: 1.85,
-                                spacing: 5.2,
-                                charGap: 8.5,
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                remaining > 0
-                                    ? '$remaining words to next promotion'
-                                    : 'Promotion target unlocked',
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: Colors.white.withValues(alpha: 0.94),
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              const Spacer(),
-                              SizedBox(
-                                height: 38,
-                                width: double.infinity,
-                                child: CustomPaint(
-                                  painter:
-                                      _RulerScalePainter(progress: progress),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          right: 14,
-                          top: 14,
-                          child: Material(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            shape: const CircleBorder(),
-                            child: InkWell(
-                              key: const ValueKey('earn-sub-close'),
-                              customBorder: const CircleBorder(),
-                              onTap: () => Navigator.of(context).maybePop(),
-                              child: const SizedBox(
-                                width: 42,
-                                height: 42,
-                                child: Center(
-                                  child: Icon(
-                                    Icons.close_rounded,
-                                    size: 18,
-                                    color: kEarnInk,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    // Carousel dots indicator (Slide 5 exact detail)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 0; i < 4; i++)
-                          Container(
-                            width: i == 0 ? 7 : 5,
-                            height: i == 0 ? 7 : 5,
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            decoration: BoxDecoration(
-                              color:
-                                  i == 0 ? kEarnInk : const Color(0xFFC4C4C4),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      'Promotion Tiers for You',
-                      style: TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: -0.6,
-                        color: kEarnInk,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Sell words with your link to climb each tier automatically',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: kEarnMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    // 2x2 Glossy 3D Glass-Orb Cards (Slides 5 & 6 exact match)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _OrbTierCard(
-                            badge: sold >= 100 ? 'Unlocked' : 'Next Goal',
-                            limeBadge: true,
-                            asset: 'assets/images/earn_orb_green.jpg',
-                            label: 'Silver · 100 words',
-                            value: '10%',
-                            onTap: () => shareEarnInvite(context),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _OrbTierCard(
-                            badge: sold >= 250 ? 'Unlocked' : 'Best Seller',
-                            limeBadge: true,
-                            asset: 'assets/images/earn_orb_blue.jpg',
-                            label: 'Gold · 250 words',
-                            value: '15%',
-                            onTap: () => shareEarnInvite(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _OrbTierCard(
-                            badge: 'Milestone',
-                            limeBadge: false,
-                            asset: 'assets/images/earn_orb_amber.jpg',
-                            label: 'Platinum · 500 words',
-                            value: '20%',
-                            onTap: () => shareEarnInvite(context),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _OrbTierCard(
-                            badge: 'Top Tier',
-                            limeBadge: false,
-                            darkCard: true,
-                            asset: 'assets/images/earn_orb_pearl.jpg',
-                            label: 'Diamond · 1000 words',
-                            value: '25%',
-                            onTap: () => shareEarnInvite(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const EarnRankPage();
 }
 
 class _OrbTierCard extends StatelessWidget {

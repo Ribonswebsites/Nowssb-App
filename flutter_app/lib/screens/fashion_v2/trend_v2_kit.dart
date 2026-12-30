@@ -24,11 +24,11 @@ const kTrendV2Backdrop = 'assets/store/nowssb-store-mark.png';
 /// and NOWSSB STORE NowssB text). The ONLY word/Store image in Fashion #2.
 const kTrendV2StoreMark = 'assets/store/nowssb-store-mark.png';
 
-/// Real NowssB disc logo.
-const kTrendV2Logo = 'assets/icons/logo-disc.webp';
+/// Official NowssB mark.
+const kTrendV2Logo = 'assets/icons/nowssb-logo.png';
 
-/// The new minimal NowssB icon (white background, charcoal N + sound orb).
-const kNowssBMarkV2 = 'assets/icons/nowssb-mark-v2.png';
+/// Official NowssB mark on light surfaces.
+const kNowssBMarkV2 = 'assets/icons/nowssb-logo.png';
 
 /// Fashion #2 full-bleed visuals matched dot-to-dot to DgnJNzVGDZZ.
 const kTrendV2HomeHero = 'assets/fashion2/fashion2_home_hero.jpg';

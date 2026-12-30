@@ -209,9 +209,6 @@ class _NwsbSignInPageState extends State<NwsbSignInPage> {
           try {
             await _google.signOut();
           } catch (_) {}
-          try {
-            await _google.disconnect();
-          } catch (_) {}
           final account = await _google.signIn();
           if (account == null) return;
           final credentials = await account.authentication;

@@ -8,11 +8,11 @@
 /// glass lens and a ticked dial over a dark dome.
 library;
 
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
+
+import '../media/pooled_loop.dart';
 
 const kDycpFont = 'Outfit';
 const kDycpBg = Color(0xFF0E0E0F);
@@ -953,10 +953,9 @@ class _DialPainter extends CustomPainter {
 
 
 /// A muted, always-looping clip over its own still (the Player's prism
-/// heroes). Owns its decoder so it never freezes waiting for the shared
-/// pool; keeps moving in Still mode and holds the still only when the OS
-/// asks for reduced motion.
-class PrismLoopVideo extends StatefulWidget {
+/// heroes). The decoder comes from [VideoPool] so a player screen cannot
+/// hold extra ExoPlayers the ceiling never counted.
+class PrismLoopVideo extends StatelessWidget {
   const PrismLoopVideo({
     super.key,
     required this.asset,
@@ -971,119 +970,17 @@ class PrismLoopVideo extends StatefulWidget {
   final Alignment alignment;
 
   @override
-  State<PrismLoopVideo> createState() => _PrismLoopVideoState();
-}
-
-class _PrismLoopVideoState extends State<PrismLoopVideo> with WidgetsBindingObserver {
-  VideoPlayerController? _c;
-  bool _reduce = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _init();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (reduce != _reduce) {
-      _reduce = reduce;
-      final c = _c;
-      if (c != null && c.value.isInitialized) {
-        reduce ? c.pause() : c.play();
-      }
-    }
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    final c = _c;
-    if (c == null || !c.value.isInitialized) return;
-    if (state == AppLifecycleState.resumed && !_reduce) c.play();
-  }
-
-  Future<void> _init() async {
-    // Android can refuse a decoder for a moment while other clips release
-    // theirs, so a failed open is retried once before the still stays.
-    for (var attempt = 0; attempt < 2; attempt++) {
-      VideoPlayerController? c;
-      try {
-        c = VideoPlayerController.asset(
-          widget.asset,
-          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-        );
-        await c.initialize();
-        // Muted and mixed, so Android audio focus never blocks autoplay.
-        await c.setVolume(0);
-        await c.setLooping(true);
-        if (!_reduce) await c.play();
-        if (!mounted) {
-          await c.dispose();
-          return;
-        }
-        final ready = c;
-        ready.addListener(_onTick);
-        setState(() => _c = ready);
-        return;
-      } catch (_) {
-        try {
-          await c?.dispose();
-        } catch (_) {}
-        if (attempt == 0) {
-          await Future<void>.delayed(const Duration(milliseconds: 350));
-          if (!mounted) return;
-        }
-      }
-    }
-  }
-
-  bool _shown = false;
-
-  void _onTick() {
-    final c = _c;
-    if (!mounted || c == null) return;
-    // Swap the video in over the poster as soon as it is initialized, and
-    // restart it if the platform paused it (not in reduced motion).
-    if (!_shown && c.value.isInitialized) {
-      _shown = true;
-      setState(() {});
-    }
-    if (!_reduce &&
-        c.value.isInitialized &&
-        !c.value.isPlaying &&
-        !c.value.isBuffering) {
-      c.play();
-    }
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _c?.removeListener(_onTick);
-    _c?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final c = _c;
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(widget.still, fit: widget.fit, alignment: widget.alignment, filterQuality: FilterQuality.high),
-        if (c != null && c.value.isInitialized)
-          FittedBox(
-            fit: widget.fit,
-            alignment: widget.alignment,
-            clipBehavior: Clip.hardEdge,
-            child: SizedBox(
-              width: c.value.size.width,
-              height: c.value.size.height,
-              child: VideoPlayer(c),
-            ),
+        Image.asset(still, fit: fit, alignment: alignment, filterQuality: FilterQuality.high),
+        if (!reduce)
+          PooledMutedLoop(
+            asset: asset,
+            fit: fit,
+            alignment: alignment,
           ),
       ],
     );

@@ -191,10 +191,11 @@ void main() {
     }
   });
 
-  test('menu and search have no NowssB Connect or Progress entry', () {
+  test('menu and search have no NowssB Connect entry', () {
     for (final d in [...menuDestinations, ...settingsDestinations]) {
-      expect(_banned.hasMatch('${d.title} ${d.id}'), isFalse, reason: d.title);
+      expect(RegExp(r'connect', caseSensitive: false).hasMatch('${d.title} ${d.id}'), isFalse, reason: d.title);
     }
+    expect(menuDestinations.any((d) => d.id == 'progress'), isTrue);
   });
 
   testWidgets('Your day has Quick and Your Earnings only', (t) async {

@@ -7,6 +7,8 @@ library;
 
 import 'dart:io';
 
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -27,17 +29,18 @@ void nwsbUpdateDispatcher() {
   Workmanager().executeTask((task, _) async {
     try {
       WidgetsFlutterBinding.ensureInitialized();
+      DartPluginRegistrant.ensureInitialized();
       if (task == _task) {
         final newer = await NwsbAppUpdate.findNewer();
         if (newer != null) await notifyUpdateAvailable(newer.build);
-        await _armNext(const Duration(hours: 1));
+        await _armNext(const Duration(minutes: 15));
       }
     } catch (_) {}
     return true;
   });
 }
 
-/// Arms the hourly check. No-op off Android. Safe to call on every launch.
+/// Arms the background check. No-op off Android. Safe to call on every launch.
 Future<void> registerUpdateWatch() async {
   if (kIsWeb || !Platform.isAndroid) return;
   try {
@@ -45,14 +48,16 @@ Future<void> registerUpdateWatch() async {
     await Workmanager().registerPeriodicTask(
       _unique,
       _task,
-      frequency: const Duration(hours: 1),
-      initialDelay: const Duration(minutes: 20),
+      // Android's minimum periodic interval. An hour, plus Doze, is why the
+      // "NowssB update" notice used to appear only after the app was opened.
+      frequency: const Duration(minutes: 15),
+      initialDelay: const Duration(minutes: 15),
       constraints: Constraints(networkType: NetworkType.connected),
       existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
     );
     // A one-off chain keeps checking after the app is closed. Periodic work
     // alone is what Android was dropping until the next open.
-    await _armNext(const Duration(minutes: 30));
+    await _armNext(const Duration(minutes: 15));
   } catch (e) {
     debugPrint('NowssB update watch: $e');
   }
@@ -86,24 +91,45 @@ Future<void> notifyUpdateAvailable(int build) async {
     importance: Importance.high,
   );
   await android?.createNotificationChannel(channel);
-  final granted = await android?.requestNotificationsPermission();
-  if (granted == false) return;
-  await plugin.show(
-    _nid,
-    'NowssB update',
-    'A new version is ready. Open the app to install it.',
-    const NotificationDetails(
-      android: AndroidNotificationDetails(
-        _channel,
-        'App updates',
-        channelDescription: 'When a new NowssB version is ready to install',
-        importance: Importance.high,
-        priority: Priority.high,
-        icon: '@drawable/ic_stat_nowssb',
-        largeIcon: DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
-        color: Color(0xFF111111),
+  // Asking here used to run inside Workmanager's background isolate, where
+  // there is no Activity. The request failed, the notice was dropped, and
+  // the same build was tried again only after the app was opened.
+  final enabled = await android?.areNotificationsEnabled();
+  if (enabled == false) return;
+  const title = 'NowssB update';
+  const body = 'A new version is ready. Open the app to install it.';
+  Future<void> show({required bool picture}) {
+    return plugin.show(
+      _nid,
+      title,
+      body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channel,
+          'App updates',
+          channelDescription: 'When a new NowssB version is ready to install',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@drawable/ic_stat_nowssb',
+          color: const Color(0xFF111111),
+          styleInformation: picture
+              ? const BigPictureStyleInformation(
+                  DrawableResourceAndroidBitmap('@drawable/notif_pic_app_update'),
+                  contentTitle: title,
+                  summaryText: body,
+                  hideExpandedLargeIcon: true,
+                )
+              : const BigTextStyleInformation(body, contentTitle: title),
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  try {
+    await show(picture: true);
+  } catch (_) {
+    // A missing picture must never block the update notice.
+    await show(picture: false);
+  }
   await prefs.setInt(_pref, build);
 }

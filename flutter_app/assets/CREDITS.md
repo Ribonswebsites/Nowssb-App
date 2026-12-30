@@ -3,15 +3,15 @@
 Sources of the media bundled into the Flutter app. Add a row before bundling
 anything new. Code/animation licences are in `../ATTRIBUTIONS.md`.
 
-## Library (Saved Words) — `assets/library/` (Dec 29, 2026)
+## Library (Saved Words) — `assets/library/` (Dec 30, 2026)
 
-Original images generated for NowssB. No third-party source, no creator footage, logos, or watermarks.
+Original images and a short studio loop generated for NowssB. No third-party source, no creator footage, logos, or watermarks. Owner approved generated Library media on Dec 30, 2026.
 
 | File | Notes |
 |---|---|
-| `classic-studio.jpg` | Seamless cool-gray studio cyclorama for the Classic Library canvas. JPEG so iOS and Android decode it with the same Flutter image pipeline. |
-| `grove-studio.jpg` | Original sage botanical studio (fern, moss, potted succulent) for the Grove Library canvas. JPEG for iOS and Android. |
-| `token-butter.jpg`, `token-blue.jpg`, `token-glass.jpg`, `token-sage.jpg`, `token-cream.jpg`, `token-charcoal.jpg` | Unmarked studio objects used as word-card art. JPEG for iOS and Android. |
+| `studio-canvas.jpg` | Near-white studio canvas shared by Classic and Grove Library. JPEG poster and still fallback, 720×1280, about 12 KB. |
+| `studio-light.mp4` | Three-second muted studio-light loop, 360×640, 8 fps, baseline H.264, about 15 KB. Plays as Library canvas motion; the still is the poster. |
+| `token-butter.jpg`, `token-blue.jpg`, `token-cream.jpg`, `token-charcoal.jpg` | Original sound-meditation singing bowls, butter, slate, cream, and charcoal, with the lower half dissolved into a long frosted wash. No headphones. Used as Library card art when a word has no picture of its own. JPEG 640×853, each under 45 KB. |
 
 | Asset | Source | Notes |
 |---|---|---|
@@ -27,6 +27,7 @@ Original images generated for NowssB. No third-party source, no creator footage,
 | `fonts/CormorantGaramond-Variable.ttf` | Cormorant Garamond by Christian Thalmann, Google Fonts, SIL OFL 1.1 (`fonts/OFL-CormorantGaramond.txt`) | Home "Breathe" card |
 | `fonts/NotoSansDevanagari-Light.ttf`, `fonts/NotoSansDevanagari-Regular.ttf`, `fonts/NotoSansDevanagari-SemiBold.ttf` | Noto Sans Devanagari by The Noto Project Authors, Google Fonts, SIL Open Font License 1.1 (`fonts/OFL-NotoSansDevanagari.txt`) | Devanagari stage spellings in the Player and Practice |
 | `icons/notif/*.svg` | Original line icons drawn for NowssB (no third-party source) | In-app notification pop-up category icons |
+| `icons/notif/pictures/*.jpg` | Composed notification pictures. Routine uses the existing landscape `images/breath_room.jpg`, a calm meditation room. The other nine fills are original 16:9 photographs of people meditating, generated for NowssB on Dec 30 2026 (Grok Bot image generation) and kept in `tools/notif-picture-sources/`. No third-party source, no bowls, no logos, no headphones, no orbs. | Android big-picture notification artwork |
 | `home/dl/dl-depth-breath.webp`, `dl-depth-sound.webp`, `dl-depth-sleep.webp` | NowssB in-house art, made for the app (first added in d387ff63, Nov 3 2026; replaced with the wider figures in 9403e93e by Ribon Patil, Nov 6 2026). The commits record no third-party source, so no outside licence is claimed | Normal-home hero Depth cards (Breath, Sound, Sleep) in `lib/screens/normal/calm_hero.dart` |
 | `icons/search.webp` | Supplied by Ribon Patil (NowssB owner); restored to `flutter_app/assets/icons` in fb96308c, Oct 20 2026. No third-party source recorded | Search button icon (Fashion home hero, Store cards) |
 
@@ -570,4 +571,7 @@ Served to `google_fonts` from the bundle so app text never depends on a fonts.gs
 | `intro_guide/player-4-background.jpg` | Existing bundled `images/quotes_dusk_bg.jpg` | Cropped and desaturated for the one-time intro guide |
 | `intro_guide/player-4-capsule.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Portrait crop for the intro headline |
 | `intro_guide/player-4-slider.jpg` | Existing bundled `notes/notes_sunlit_reflection.jpg` | Square portrait crop for the intro slider |
-| `images/quotes_calendar_flow_bg.jpg` | Original image generated for NowssB (Grok Bot image generation, Dec 29 2026); soft sky-blue curved form, pale grey-white space, and a warm orange glow. No third-party source, no logos, no people. | Quotes calendar backdrop behind the frosted week card |
+| `images/quotes_calendar_flow_bg.jpg` | Original image generated for NowssB (Grok Bot image generation, Dec 30 2026); glossy cyan liquid form on the left, pale grey field, warm orange glow on the upper-right. No third-party source, no logos, no people. | Quotes calendar backdrop behind the liquid-glass week card |
+| `images/quotes_cal/row_*.png` | Original circular row marks generated Dec 30 2026 (quote, heart, save, sun, wave, calendar, leaf). | Round icons on quotes calendar list rows |
+| `flutter_video/quotes_calendar_flow_loop.mp4` | Original looping backdrop derived from `images/quotes_calendar_flow_bg.jpg`, Dec 30 2026; 540×960, H.264 Main 3.1, muted, ~175 KB. | Subtle motion behind the quotes calendar glass |
+| `flutter_video/quotes_calendar_flow_loop_poster.webp` | First frame of the quotes calendar loop. | Poster while the calendar loop opens |

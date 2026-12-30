@@ -24,11 +24,10 @@
 //
 //   5. THE LAUNCHER ICON.  flutter create ships its own blue Flutter mark in
 //      every mipmap folder, so the app installs on the home screen under
-//      somebody else's logo. The app's icon is the same file the PWA is
-//      installed under — assets/icons/app-icon-512.png, the one named in
-//      manifest.json — cut to the five densities by tools/flutter-icons.mjs,
-//      committed, and copied in here because android/res is generated and
-//      would lose it otherwise.
+//      somebody else's logo. The official mark is assets/icons/nowssb-logo.png,
+//      cut onto a white square by tools/nowssb-brand-icons.py and committed
+//      under flutter_app/android-config/adaptive-res/. This script copies that
+//      set in because android/res is generated and would lose it otherwise.
 //
 //   6. THE INTERNET PERMISSION.  flutter create writes it into the debug and
 //      profile manifests ONLY, so everything this app does over a network
@@ -55,6 +54,7 @@ import {
   copyFileSync,
   cpSync,
   mkdirSync,
+  readdirSync,
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -335,6 +335,13 @@ if (!m.includes('android.permission.POST_NOTIFICATIONS')) {
     '    <uses-permission android:name="android.permission.WAKE_LOCK"/>',
   );
 }
+if (!m.includes('android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS')) {
+  m = m.replace(
+    '<uses-permission android:name="android.permission.INTERNET"/>',
+    '<uses-permission android:name="android.permission.INTERNET"/>\n' +
+    '    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>',
+  );
+}
 if (!m.includes('default_notification_channel_id')) {
   m = m.replace(
     '<application',
@@ -352,7 +359,7 @@ if (!m.includes('default_notification_channel_id')) {
   );
 }
 // flutter_local_notifications draws scheduled notifications (word of the
-// day, streak, daily spin, weekly summary, plan ending, Reader reminders —
+// day, streak, weekly summary, plan ending, Reader reminders —
 // lib/features/notifications/notif_scheduler.dart) from these receivers.
 // Without them Android fires the alarm into nothing: the older daily
 // reminder never appeared for that reason. The boot receiver re-arms them
@@ -468,6 +475,20 @@ for (const density of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
   copyFileSync(src, join(destDir, 'ic_stat_nowssb.png'));
 }
 
+// 16:9 big-picture photographs, one per notification kind. A missing file
+// is skipped: Dart falls back to a text notification rather than dropping it.
+{
+  const pics = join(root, 'flutter_app', 'android-config', 'notification-pictures');
+  if (existsSync(pics)) {
+    for (const name of readdirSync(pics)) {
+      if (!name.endsWith('.jpg')) continue;
+      const key = name.replace(/\.jpg$/, '');
+      copyFileSync(join(pics, name), join(drawableDir, `notif_pic_${key}.jpg`));
+    }
+    done.push('copied notification big-picture drawables');
+  }
+}
+
 const xmlDir = join(android, 'app', 'src', 'main', 'res', 'xml');
 mkdirSync(xmlDir, { recursive: true });
 writeFileSync(join(xmlDir, 'update_paths.xml'),
@@ -484,6 +505,7 @@ writeFileSync(activity, `package com.nowssb.nowssb
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.content.FileProvider
@@ -520,6 +542,17 @@ class MainActivity : FlutterActivity() {
                     "canInstallPackages" -> result.success(
                         Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
                     )
+                    "isIgnoringBatteryOptimizations" -> {
+                        val pm = getSystemService(PowerManager::class.java)
+                        result.success(pm == null || pm.isIgnoringBatteryOptimizations(packageName))
+                    }
+                    "requestIgnoreBatteryOptimizations" -> {
+                        val pm = getSystemService(PowerManager::class.java)
+                        if (pm != null && !pm.isIgnoringBatteryOptimizations(packageName)) {
+                            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+                        }
+                        result.success(null)
+                    }
                     "startDownloadService" -> {
                         result.success(UpdateDownloadService.start(this, call.argument<String>("text") ?: "Getting update"))
                     }
@@ -560,7 +593,6 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -604,7 +636,6 @@ class UpdateDownloadService : Service() {
             channel(context)
             val builder = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_nowssb)
-                .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
                 .setColor(0xFF111111.toInt())
                 .setContentTitle("NowssB update")
                 .setContentText(text)

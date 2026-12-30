@@ -11,10 +11,9 @@ library;
 
 import 'dart:math' as math;
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
+
+import '../media/pooled_loop.dart';
 
 const kListenSpeakEarAsset = 'assets/player/player_hero_ear_prism.jpg';
 const kListenSpeakMouthAsset = 'assets/player/player_hero_mouth_prism.jpg';
@@ -217,73 +216,13 @@ class _ListeningArt extends StatelessWidget {
   }
 }
 
-class _SpeakingArt extends StatefulWidget {
+class _SpeakingArt extends StatelessWidget {
   const _SpeakingArt({super.key, required this.loop, required this.active});
   final Animation<double> loop;
   final bool active;
 
   @override
-  State<_SpeakingArt> createState() => _SpeakingArtState();
-}
-
-class _SpeakingArtState extends State<_SpeakingArt> {
-  VideoPlayerController? _video;
-  bool _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_init());
-  }
-
-  Future<void> _init() async {
-    VideoPlayerController? c;
-    try {
-      c = VideoPlayerController.asset(
-        kListenSpeakMouthVideoAsset,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-      if (widget.active) await c.play();
-      if (!mounted) {
-        await c.dispose();
-        return;
-      }
-      setState(() {
-        _video = c;
-        _ready = true;
-      });
-    } catch (_) {
-      try {
-        await c?.dispose();
-      } catch (_) {}
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant _SpeakingArt oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final c = _video;
-    if (c == null || !_ready) return;
-    if (widget.active && !c.value.isPlaying) {
-      unawaited(c.play());
-    } else if (!widget.active && c.value.isPlaying) {
-      unawaited(c.pause());
-    }
-  }
-
-  @override
-  void dispose() {
-    _video?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final c = _video;
-    final showVideo = _ready && c != null && c.value.isInitialized;
     return LayoutBuilder(builder: (context, box) {
       final h = box.maxHeight;
       final side = h * 1.02;
@@ -307,7 +246,11 @@ class _SpeakingArtState extends State<_SpeakingArt> {
                     filterQuality: FilterQuality.high,
                     gaplessPlayback: true,
                   ),
-                  if (showVideo) VideoPlayer(c),
+                  PooledMutedLoop(
+                    asset: kListenSpeakMouthVideoAsset,
+                    fit: BoxFit.contain,
+                    autoplay: active,
+                  ),
                 ],
               ),
             ),

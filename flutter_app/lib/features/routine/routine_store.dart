@@ -137,6 +137,8 @@ class RoutineStore extends ChangeNotifier {
   static const guestKey = 'nwsb_my_routines';
 
   final List<Routine> _routines = [];
+  final Set<String> _doneToday = <String>{};
+  String? _doneDay;
   bool _started = false;
   bool _loaded = false;
   String? _uid;
@@ -183,8 +185,69 @@ class RoutineStore extends ChangeNotifier {
     _routines
       ..clear()
       ..addAll(list);
+    await _readDoneToday();
     _loaded = true;
     notifyListeners();
+  }
+
+  /// Same phone keys My routine already used, so Today's Schedule and
+  /// Routine read one completion set.
+  static String doneDayKey([DateTime? day]) {
+    final d = day ?? DateTime.now();
+    return 'nwsb_routine_done_${d.year}_${d.month.toString().padLeft(2, '0')}_${d.day.toString().padLeft(2, '0')}';
+  }
+
+  static String doneItemKey(String routineId, String wordKey) =>
+      '$routineId::$wordKey';
+
+  Set<String> get doneToday => Set.unmodifiable(_doneToday);
+
+  bool isDoneToday(String routineId, String wordKey) =>
+      _doneToday.contains(doneItemKey(routineId, wordKey));
+
+  Future<void> loadDoneToday() async {
+    await _readDoneToday();
+    notifyListeners();
+  }
+
+  Future<void> _readDoneToday() async {
+    final day = doneDayKey();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _doneToday
+        ..clear()
+        ..addAll(prefs.getStringList(day) ?? const <String>[]);
+      _doneDay = day;
+    } catch (_) {
+      _doneToday.clear();
+      _doneDay = day;
+    }
+  }
+
+  Future<void> toggleDoneToday(String routineId, String wordKey) async {
+    final day = doneDayKey();
+    if (_doneDay != day) await _readDoneToday();
+    final key = doneItemKey(routineId, wordKey);
+    if (!_doneToday.add(key)) _doneToday.remove(key);
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(day, _doneToday.toList());
+    } catch (_) {}
+  }
+
+  /// Marks a word done for today without clearing an existing tick.
+  /// My Progress uses this after a finished practice; My Routine reads the
+  /// same set.
+  Future<void> markDoneToday(String routineId, String wordKey) async {
+    final day = doneDayKey();
+    if (_doneDay != day) await _readDoneToday();
+    if (!_doneToday.add(doneItemKey(routineId, wordKey))) return;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(day, _doneToday.toList());
+    } catch (_) {}
   }
 
   Future<void> _save() async {
@@ -246,5 +309,7 @@ class RoutineStore extends ChangeNotifier {
     _loading = null;
     _uid = null;
     _routines.clear();
+    _doneToday.clear();
+    _doneDay = null;
   }
 }

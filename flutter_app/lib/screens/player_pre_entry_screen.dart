@@ -11,13 +11,13 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/app_haptics.dart';
 import '../data/firebase.dart';
 import '../data/practice_progress.dart';
+import '../media/pooled_loop.dart';
 import '../shell/nav_shell.dart';
 import '../widgets/home_menu_drawer.dart';
 import 'my_routine.dart';
@@ -573,7 +573,7 @@ class _FrostedFocusOrbState extends State<_FrostedFocusOrb> {
                       filterQuality: FilterQuality.high,
                     ),
                     Positioned.fill(
-                      child: _LoopingOrbVideo(asset: f.loopAsset),
+                      child: PooledMutedLoop(asset: f.loopAsset),
                     ),
                     // Subtle inner frosted glass depth + bottom readability vignette
                     DecoratedBox(
@@ -748,7 +748,7 @@ class _DailyGoalGlassCard extends StatelessWidget {
                                             child: SizedBox(
                                               width: videoSide,
                                               height: videoSide,
-                                              child: const _LoopingOrbVideo(
+                                              child: const PooledMutedLoop(
                                                 asset:
                                                     'assets/player_entry/orb_amber_core_loop.mp4',
                                               ),
@@ -1418,85 +1418,3 @@ class _TimerClockIconPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Muted, looping orb video layered over its crisp static texture.
-///
-/// Renders nothing until the platform decoder has a frame, so the static PNG /
-/// painted core underneath is always the instant zero-flash fallback (and the
-/// only thing shown in widget tests, where video never initialises).
-class _LoopingOrbVideo extends StatefulWidget {
-  const _LoopingOrbVideo({required this.asset});
-  final String asset;
-
-  @override
-  State<_LoopingOrbVideo> createState() => _LoopingOrbVideoState();
-}
-
-class _LoopingOrbVideoState extends State<_LoopingOrbVideo> {
-  VideoPlayerController? _controller;
-  var _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // Widget tests run on the VM without a video platform; skip there.
-    final inTest = WidgetsBinding.instance.runtimeType
-        .toString()
-        .contains('TestWidgetsFlutterBinding');
-    if (!inTest) unawaited(_init());
-  }
-
-  Future<void> _init() async {
-    VideoPlayerController? c;
-    try {
-      c = VideoPlayerController.asset(
-        widget.asset,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
-      await c.initialize();
-      await c.setVolume(0);
-      await c.setLooping(true);
-      await c.play();
-      if (!mounted) {
-        await c.dispose();
-        return;
-      }
-      setState(() {
-        _controller = c;
-        _ready = true;
-      });
-    } catch (_) {
-      try {
-        await c?.dispose();
-      } catch (_) {}
-    }
-  }
-
-  @override
-  void dispose() {
-    final c = _controller;
-    _controller = null;
-    if (c != null) unawaited(c.dispose());
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = _controller;
-    if (!_ready || c == null || !c.value.isInitialized) {
-      return const SizedBox.shrink();
-    }
-    return AnimatedOpacity(
-      opacity: 1,
-      duration: const Duration(milliseconds: 240),
-      child: FittedBox(
-        fit: BoxFit.cover,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(
-          width: c.value.size.width,
-          height: c.value.size.height,
-          child: VideoPlayer(c),
-        ),
-      ),
-    );
-  }
-}

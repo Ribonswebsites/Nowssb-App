@@ -382,6 +382,7 @@ class _NwsbVideoState extends State<NwsbVideo> with WidgetsBindingObserver {
   bool _shouldClaimDecoder() {
     final route = ModalRoute.of(context);
     if (route != null && !route.isCurrent) return false;
+    if (!TickerMode.valuesOf(context).enabled) return false;
 
     var claim = true;
     context.visitAncestorElements((el) {
@@ -440,7 +441,10 @@ class _NwsbVideoState extends State<NwsbVideo> with WidgetsBindingObserver {
                         const ColoredBox(color: Colors.black),
                   )
           else
-            const ColoredBox(color: Colors.black),
+            // No poster: leave the still already painted underneath visible
+            // instead of covering it with a black plate while the decoder
+            // opens. TV frames already sit on black.
+            const SizedBox.shrink(),
           // 220ms, which is long enough that a decoder arriving mid-scroll
           // reads as the picture coming to life rather than as a flicker.
           AnimatedOpacity(
