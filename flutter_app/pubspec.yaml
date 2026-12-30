@@ -212,6 +212,16 @@ flutter:
     - assets/images/player_lib_card_teal_pink.jpg
     - assets/images/player_lib_card_teal_rose.jpg
     - assets/images/player_lib_card_teal_magenta.jpg
+    - assets/images/player_lib_bg_navy.jpg
+    - assets/images/player_lib_hero_pink.jpg
+    - assets/images/player_lib_hero_coral.jpg
+    - assets/images/player_lib_hero_magenta.jpg
+    - assets/images/player_lib_collage_a.jpg
+    - assets/images/player_lib_collage_b.jpg
+    - assets/images/player_lib_collage_c.jpg
+    - assets/images/player_lib_collage_d.jpg
+    - assets/images/player_lib_collage_e.jpg
+    - assets/images/player_lib_collage_f.jpg
     - assets/player/
     - assets/player_entry/
     - assets/practice/
