@@ -510,11 +510,30 @@ class _Wash extends StatefulWidget {
 
 class _WashState extends State<_Wash> with SingleTickerProviderStateMixin {
   late final AnimationController _drift;
+  bool _warmed = false;
+
+  static const _stills = <String>[
+    'assets/player_entry/orb_calm.png',
+    'assets/player_entry/orb_clarity.png',
+    'assets/player_entry/orb_evening.png',
+    'assets/images/earn_orb_amber.jpg',
+    'assets/images/update_orb_lavender.png',
+  ];
 
   @override
   void initState() {
     super.initState();
     _drift = AnimationController(vsync: this, duration: const Duration(seconds: 16))..repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_warmed) return;
+    _warmed = true;
+    for (final asset in _stills) {
+      precacheImage(AssetImage(asset), context);
+    }
   }
 
   @override
@@ -527,42 +546,61 @@ class _WashState extends State<_Wash> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final g = widget.grand;
     return IgnorePointer(
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          ColoredBox(color: groveOn ? const Color(0xFFF7F6F2) : _paper),
+          if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
+          if (groveOn) ...[
+            Positioned(left: g ? -20 : -36, top: g ? 24 : -8, child: GrovePlant(asset: kGroveMonstera, size: g ? 220 : 168)),
+            Positioned(right: g ? -10 : -28, top: g ? 100 : 72, child: GrovePlant(asset: kGroveEucalyptus, size: g ? 160 : 124)),
+            Positioned(left: g ? 28 : -8, bottom: g ? -20 : -28, child: GrovePlant(asset: kGroveAloe, size: g ? 190 : 146)),
+            Positioned(right: g ? 70 : 28, bottom: g ? 70 : 36, child: GrovePlant(asset: kGroveSilver, size: g ? 110 : 86)),
+            Positioned(left: g ? 170 : 112, top: g ? 150 : 118, child: GrovePlant(asset: kGroveMaidenhair, size: g ? 78 : 62)),
+          ] else ...[
+            // Wash orbs stay stills. Five looping videos under the glass card
+            // rebuilt every frame and made this page hitch; the drift is the
+            // motion the layout is built around, and the hero orb still plays.
+            _driftOrb(phase: 0, left: g ? -50 : -80, top: g ? 20 : -40, size: g ? 300 : 240, still: 'assets/player_entry/orb_calm.png'),
+            _driftOrb(phase: 1.6, right: g ? -30 : -90, top: g ? 90 : 60, size: g ? 210 : 168, still: 'assets/player_entry/orb_clarity.png'),
+            _driftOrb(phase: 3.1, left: g ? 40 : -30, bottom: g ? -50 : -70, size: g ? 250 : 190, still: 'assets/images/earn_orb_amber.jpg', fromBottom: true),
+            _driftOrb(phase: 4.4, right: g ? 80 : 36, bottom: g ? 80 : 40, size: g ? 120 : 92, still: 'assets/player_entry/orb_evening.png', fromBottom: true),
+            _driftOrb(phase: 5.2, left: g ? 160 : 108, top: g ? 150 : 118, size: g ? 78 : 64, still: 'assets/images/update_orb_lavender.png'),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _driftOrb({
+    required double phase,
+    double? left,
+    double? right,
+    double? top,
+    double? bottom,
+    required double size,
+    required String still,
+    bool fromBottom = false,
+  }) {
+    final g = widget.grand;
+    return Positioned(
+      left: left,
+      right: right,
+      top: top,
+      bottom: bottom,
       child: AnimatedBuilder(
         animation: _drift,
-        builder: (context, _) {
+        child: RepaintBoundary(child: _StillOrb(still: still, size: size)),
+        builder: (context, child) {
           final t = _drift.value * math.pi * 2;
-          Widget orb(double phase, double? left, double? right, double? top, double? bottom, double size, String still, String loop) {
-            final dx = math.sin(t + phase) * (g ? 16 : 12);
-            final dy = math.cos(t * 0.85 + phase) * (g ? 12 : 9);
-            return Positioned(
-              left: left == null ? null : left + dx,
-              right: right == null ? null : right - dx,
-              top: top == null ? null : top + dy,
-              bottom: bottom == null ? null : bottom - dy,
-              child: _MovingOrb(still: still, loop: loop, size: size),
-            );
-          }
-
-          return Stack(
-            fit: StackFit.expand,
-            clipBehavior: Clip.none,
-            children: [
-              ColoredBox(color: groveOn ? const Color(0xFFF7F6F2) : _paper),
-              if (groveOn) const Positioned.fill(child: SculptTreeBackdrop()),
-              if (groveOn) ...[
-                Positioned(left: g ? -20 : -36, top: g ? 24 : -8, child: GrovePlant(asset: kGroveMonstera, size: g ? 220 : 168)),
-                Positioned(right: g ? -10 : -28, top: g ? 100 : 72, child: GrovePlant(asset: kGroveEucalyptus, size: g ? 160 : 124)),
-                Positioned(left: g ? 28 : -8, bottom: g ? -20 : -28, child: GrovePlant(asset: kGroveAloe, size: g ? 190 : 146)),
-                Positioned(right: g ? 70 : 28, bottom: g ? 70 : 36, child: GrovePlant(asset: kGroveSilver, size: g ? 110 : 86)),
-                Positioned(left: g ? 170 : 112, top: g ? 150 : 118, child: GrovePlant(asset: kGroveMaidenhair, size: g ? 78 : 62)),
-              ] else ...[
-              orb(0, g ? -50 : -80, null, g ? 20 : -40, null, g ? 300 : 240, 'assets/player_entry/orb_calm.png', 'assets/player_entry/orb_calm_loop.mp4'),
-              orb(1.6, null, g ? -30 : -90, g ? 90 : 60, null, g ? 210 : 168, 'assets/player_entry/orb_clarity.png', 'assets/player_entry/orb_clarity_loop.mp4'),
-              orb(3.1, g ? 40 : -30, null, null, g ? -50 : -70, g ? 250 : 190, 'assets/images/earn_orb_amber.jpg', 'assets/player_entry/orb_amber_core_loop.mp4'),
-              orb(4.4, null, g ? 80 : 36, null, g ? 80 : 40, g ? 120 : 92, 'assets/player_entry/orb_evening.png', 'assets/player/sotto_listening_orb_loop.mp4'),
-              orb(5.2, g ? 160 : 108, null, g ? 150 : 118, null, g ? 78 : 64, 'assets/images/update_orb_lavender.png', 'assets/player_entry/orb_evening_loop.mp4'),
-              ],
-            ],
+          final dx = math.sin(t + phase) * (g ? 16 : 12);
+          final dy = math.cos(t * 0.85 + phase) * (g ? 12 : 9);
+          // Bottom-anchored orbs used `bottom - dy`, which moves opposite a
+          // top-anchored `top + dy`. Keep that path so the drift matches.
+          return Transform.translate(
+            offset: Offset(dx, fromBottom ? -dy : dy),
+            child: child,
           );
         },
       ),
@@ -570,10 +608,9 @@ class _WashState extends State<_Wash> with SingleTickerProviderStateMixin {
   }
 }
 
-class _MovingOrb extends StatelessWidget {
-  const _MovingOrb({required this.still, required this.loop, required this.size});
+class _StillOrb extends StatelessWidget {
+  const _StillOrb({required this.still, required this.size});
   final String still;
-  final String loop;
   final double size;
 
   @override
@@ -582,12 +619,11 @@ class _MovingOrb extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(still, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE7E2DA))),
-            PooledMutedLoop(asset: loop),
-          ],
+        child: Image.asset(
+          still,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE7E2DA)),
         ),
       ),
     );
@@ -646,9 +682,13 @@ class _HeroOrb extends StatelessWidget {
             Image.asset(
               'assets/player_entry/orb_evening.png',
               fit: BoxFit.cover,
+              gaplessPlayback: true,
               errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFFE7E2DA)),
             ),
-            const PooledMutedLoop(asset: 'assets/player_entry/orb_evening_loop.mp4'),
+            const PooledMutedLoop(
+              asset: 'assets/player_entry/orb_evening_loop.mp4',
+              poster: 'assets/player_entry/orb_evening.png',
+            ),
           ],
         ),
       ),

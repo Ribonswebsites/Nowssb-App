@@ -30,6 +30,16 @@ class OnboardingWarmup {
       if (!introSeen) {
         unawaited(_warm(context, [playerIntroNextArt(prefs)]));
       }
+      // Player Home paints this still on the first frame. Decoding it while
+      // the splash is up means the page never opens on an empty black plate.
+      unawaited(_warm(context, const [
+        'assets/images/player_home_aura.jpg',
+        'assets/player_entry/orb_calm.png',
+        'assets/player_entry/orb_clarity.png',
+        'assets/player_entry/orb_evening.png',
+        'assets/images/earn_orb_amber.jpg',
+        'assets/images/update_orb_lavender.png',
+      ]));
     } catch (_) {
       // Warming is an optimisation; a failure here only means the screen
       // decodes its own picture, as it always did.

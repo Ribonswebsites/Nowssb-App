@@ -975,10 +975,17 @@ class PrismLoopVideo extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(still, fit: fit, alignment: alignment, filterQuality: FilterQuality.high),
+        Image.asset(
+          still,
+          fit: fit,
+          alignment: alignment,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.high,
+        ),
         if (!reduce)
           PooledMutedLoop(
             asset: asset,
+            poster: still,
             fit: fit,
             alignment: alignment,
           ),

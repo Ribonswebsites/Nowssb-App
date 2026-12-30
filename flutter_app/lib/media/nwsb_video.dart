@@ -434,11 +434,11 @@ class _NwsbVideoState extends State<NwsbVideo> with WidgetsBindingObserver {
                     p,
                     fit: widget.fit,
                     alignment: widget.alignment,
-                    // A missing poster must never be an exception in a list
-                    // that is scrolling. Nothing is a worse picture than a
-                    // red error box.
-                    errorBuilder: (_, __, ___) =>
-                        const ColoredBox(color: Colors.black),
+                    gaplessPlayback: true,
+                    // A missing poster must never cover a still that is
+                    // already painted underneath, and must never be an
+                    // exception in a list that is scrolling.
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                   )
           else
             // No poster: leave the still already painted underneath visible

@@ -157,6 +157,16 @@ class _SottoHomeState extends State<SottoHome>
     )..repeat();
   }
 
+  bool _stillsWarmed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_stillsWarmed) return;
+    _stillsWarmed = true;
+    precacheImage(const AssetImage('assets/images/player_home_aura.jpg'), context);
+  }
+
   bool get _isPlaying =>
       widget.onTogglePlay != null ? widget.playing : _localPlaying;
   int get _activeStage => widget.stageNumber ?? _localStage;
