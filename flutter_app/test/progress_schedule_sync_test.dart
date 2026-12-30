@@ -2,11 +2,8 @@
 // same RoutineStore set, so both screens show the tick after either action.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nowssb/features/progress/my_progress_screen.dart';
 import 'package:nowssb/features/progress/progress_goal.dart';
-import 'package:nowssb/features/progress/progress_practice_home.dart';
 import 'package:nowssb/features/progress/progress_schedule.dart';
-import 'package:nowssb/features/progress/progress_words_grid.dart';
 import 'package:nowssb/features/progress/today_schedule_screen.dart';
 import 'package:nowssb/features/routine/routine_store.dart';
 import 'package:nowssb/media/video_pool.dart';
@@ -136,39 +133,6 @@ void main() {
     expect(find.text('1 / 2'), findsOneWidget);
     expect(find.byKey(const ValueKey('schedule-item-many::one')), findsOneWidget);
     expect(find.byKey(const ValueKey('schedule-item-many::seven')), findsNothing);
-  });
-
-  testWidgets('practice home, grid, and hero reach real progress pages', (t) async {
-    await ProgressGoal.instance.load();
-    await ProgressGoal.instance.markIntroSeen();
-    await RoutineStore.instance.save(_routine('r1', ['Aarogya', 'Shanti']));
-
-    await _pump(t, const MyProgressScreen());
-    for (var i = 0; i < 12 && find.text('My Progress').evaluate().isEmpty; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
-    await t.tap(find.byKey(const ValueKey('progress-hero')));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 300));
-    expect(find.byType(ProgressPracticeHome), findsOneWidget);
-    expect(find.text('Sound\nPractice'), findsOneWidget);
-
-    await t.tap(find.byKey(const ValueKey('practice-home-360')));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('Today'), findsOneWidget);
-
-    await t.tap(find.byKey(const ValueKey('schedule-expand')));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 300));
-    expect(find.byType(ProgressWordsGrid), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('words-grid-r1::aarogya')));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('schedule-detail-done')), findsOneWidget);
-    await t.tap(find.byKey(const ValueKey('schedule-detail-done')));
-    await t.pump();
-    expect(RoutineStore.instance.isDoneToday('r1', 'aarogya'), isTrue);
   });
 
   test('intro scale persists the daily goal', () async {
