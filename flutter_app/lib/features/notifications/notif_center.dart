@@ -13,18 +13,16 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'notif_art.dart';
 import 'notif_categories.dart';
 import 'notif_prefs.dart';
 import 'notif_router.dart';
@@ -36,6 +34,7 @@ class NwsbNotice {
     required this.body,
     this.route,
     this.key = '',
+    this.kind = '',
     bool? promo,
   }) : _promo = promo;
 
@@ -43,6 +42,9 @@ class NwsbNotice {
   final String title;
   final String body;
   final String? route;
+
+  /// Server `type` / `kind`, used to pick the matching big-picture image.
+  final String kind;
 
   /// Stable id for de-duplication (server nid, inbox doc id, schedule key).
   final String key;
@@ -64,6 +66,7 @@ class NwsbNotice {
       body: '${d['body'] ?? m.notification?.body ?? ''}',
       route: '${d['route'] ?? ''}',
       key: '${d['nid'] ?? m.messageId ?? ''}',
+      kind: '${d['type'] ?? d['kind'] ?? d['cat'] ?? ''}',
       promo: d['promo'] == null ? null : d['promo'] == '1',
     );
   }
@@ -84,7 +87,6 @@ class NotifCenter {
   final plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
   bool get ready => _ready;
-  String? _logoPath;
 
   /// Foreground set-up: plugin, channels, permission, tap handling.
   Future<void> init({bool requestPermission = true}) async {
@@ -98,7 +100,6 @@ class NotifCenter {
       final android = plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       if (requestPermission) await android?.requestNotificationsPermission();
       _ready = true;
-      await _ensureLogo();
       final launch = await plugin.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp == true) {
         _onTap(launch!.notificationResponse?.payload);
@@ -178,18 +179,54 @@ class NotifCenter {
     } else if (!_ready) {
       return false;
     }
+    final picture = NotifArt.keyFor(
+      categoryId: n.category.id,
+      kind: n.kind,
+      title: n.title,
+      route: n.effectiveRoute,
+    );
     try {
       await plugin.show(
         idFor(n),
         n.title,
         n.body,
-        NotificationDetails(android: details(n.category, n.title, n.body, silent: prefs.inQuiet(DateTime.now()), logoPath: _logoPath ?? await _existingLogo())),
+        NotificationDetails(
+          android: details(
+            n.category,
+            n.title,
+            n.body,
+            silent: prefs.inQuiet(DateTime.now()),
+            picture: picture,
+            kind: n.kind,
+            route: n.effectiveRoute,
+          ),
+        ),
         payload: n.payload(),
       );
       return true;
     } catch (e) {
-      debugPrint('NowssB notification show: $e');
-      return false;
+      // A missing or unreadable picture must never drop the notice.
+      try {
+        await plugin.show(
+          idFor(n),
+          n.title,
+          n.body,
+          NotificationDetails(
+            android: details(
+              n.category,
+              n.title,
+              n.body,
+              silent: prefs.inQuiet(DateTime.now()),
+              picture: '',
+            ),
+          ),
+          payload: n.payload(),
+        );
+        return true;
+      } catch (e2) {
+        debugPrint('NowssB notification show: $e / $e2');
+        return false;
+      }
     }
   }
 
@@ -201,8 +238,21 @@ class NotifCenter {
   }
 
   static AndroidNotificationDetails details(NotifCategory c, String title, String body,
-      {bool silent = false, String? logoPath}) {
-    final logo = logoPath == null ? null : FilePathAndroidBitmap(logoPath);
+      {bool silent = false, String? logoPath, String? picture, String kind = '', String route = ''}) {
+    // logoPath is ignored: the old headphone-face large icon on the right
+    // is gone. The small status icon stays, and the expanded notice uses a
+    // 16:9 big picture when one is available.
+    final picKey = picture ??
+        NotifArt.keyFor(categoryId: c.id, kind: kind, title: title, route: route);
+    final drawable = NotifArt.drawable(picKey);
+    final StyleInformation style = drawable == null
+        ? BigTextStyleInformation(body, contentTitle: title)
+        : BigPictureStyleInformation(
+            DrawableResourceAndroidBitmap(drawable),
+            contentTitle: title,
+            summaryText: body,
+            hideExpandedLargeIcon: true,
+          );
     return AndroidNotificationDetails(
       c.channelId,
       c.channelName,
@@ -210,9 +260,8 @@ class NotifCenter {
       importance: c.importance,
       priority: c.priority,
       icon: icon,
-      largeIcon: logo,
       color: const Color(0xFFE8D5A3),
-      styleInformation: BigTextStyleInformation(body, contentTitle: title),
+      styleInformation: style,
       category: switch (c.id) {
         'streak' || 'word_of_day' => AndroidNotificationCategory.reminder,
         'inbox' => AndroidNotificationCategory.message,
@@ -257,27 +306,6 @@ class NotifCenter {
     }
   }
 
-  Future<void> _ensureLogo() async {
-    try {
-      final dir = await getApplicationSupportDirectory();
-      final logo = File('${dir.path}/nwsb_notif_logo_v2.png');
-      if (!await logo.exists() || await logo.length() < 500) {
-        final data = await rootBundle.load('assets/icons/nowssb-mark-v2.png');
-        await logo.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
-      }
-      _logoPath = logo.path;
-    } catch (_) {}
-  }
-
-  static Future<String?> _existingLogo() async {
-    try {
-      final dir = await getApplicationSupportDirectory();
-      final logo = File('${dir.path}/nwsb_notif_logo_v2.png');
-      return await logo.exists() ? logo.path : null;
-    } catch (_) {
-      return null;
-    }
-  }
 }
 
 /// FCM background isolate (registered in main.dart through

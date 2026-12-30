@@ -158,8 +158,8 @@ void main() {
     final logo = src.substring(start, end);
     // Ribon's current NowssB icon (logo v4, 9fa45780) replaced the old
     // store mark in the sidebar in 68dffae6.
-    expect(logo, contains("'assets/icons/nowssb-mark-v2.png'"));
-    expect(File('assets/icons/nowssb-mark-v2.png').existsSync(), isTrue);
+    expect(logo, contains("'assets/icons/nowssb-logo-light.png'"));
+    expect(File('assets/icons/nowssb-logo-light.png').existsSync(), isTrue);
     expect(logo, isNot(contains('Icons.')));
     expect(logo, isNot(contains('LinearGradient')));
     expect(File('assets/store/nowssb-store-mark.png').existsSync(), isTrue);

@@ -96,22 +96,40 @@ Future<void> notifyUpdateAvailable(int build) async {
   // the same build was tried again only after the app was opened.
   final enabled = await android?.areNotificationsEnabled();
   if (enabled == false) return;
-  await plugin.show(
-    _nid,
-    'NowssB update',
-    'A new version is ready. Open the app to install it.',
-    const NotificationDetails(
-      android: AndroidNotificationDetails(
-        _channel,
-        'App updates',
-        channelDescription: 'When a new NowssB version is ready to install',
-        importance: Importance.high,
-        priority: Priority.high,
-        icon: '@drawable/ic_stat_nowssb',
-        largeIcon: DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
-        color: Color(0xFF111111),
+  const title = 'NowssB update';
+  const body = 'A new version is ready. Open the app to install it.';
+  Future<void> show({required bool picture}) {
+    return plugin.show(
+      _nid,
+      title,
+      body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channel,
+          'App updates',
+          channelDescription: 'When a new NowssB version is ready to install',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@drawable/ic_stat_nowssb',
+          color: const Color(0xFF111111),
+          styleInformation: picture
+              ? const BigPictureStyleInformation(
+                  DrawableResourceAndroidBitmap('@drawable/notif_pic_app_update'),
+                  contentTitle: title,
+                  summaryText: body,
+                  hideExpandedLargeIcon: true,
+                )
+              : const BigTextStyleInformation(body, contentTitle: title),
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  try {
+    await show(picture: true);
+  } catch (_) {
+    // A missing picture must never block the update notice.
+    await show(picture: false);
+  }
   await prefs.setInt(_pref, build);
 }

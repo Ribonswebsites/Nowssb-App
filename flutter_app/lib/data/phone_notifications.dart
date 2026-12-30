@@ -65,6 +65,7 @@ class PhoneNotifications {
         category: NotifCategories.forKind(item.type),
         title: item.title,
         body: item.body,
+        kind: item.type,
         key: 'local:${item.type}:${item.at}',
       )));
     };

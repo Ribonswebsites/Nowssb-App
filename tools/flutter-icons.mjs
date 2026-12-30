@@ -1,4 +1,8 @@
-// Cuts the canonical webview launcher icon into Android and iOS derivatives.
+// Cuts the canonical launcher icon into Android and iOS derivatives.
+//
+// Prefer `python3 tools/nowssb-brand-icons.py`, which also writes the adaptive
+// foreground/background set the Flutter build copies. This file remains for
+// a simple resize of assets/icons/app-icon-512.png.
 //
 // Run this ONLY when assets/icons/app-icon-512.png changes, on a machine with
 // Pillow, and commit what it writes. The build does not run it.

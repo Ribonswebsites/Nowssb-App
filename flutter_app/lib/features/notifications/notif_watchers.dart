@@ -74,6 +74,7 @@ class NotifWatchers {
         body: '${d['body'] ?? ''}',
         route: routeForInbox(d),
         key: 'n_${ch.doc.id}',
+        kind: '${d['kind'] ?? d['type'] ?? ''}',
       )));
     }
   }
