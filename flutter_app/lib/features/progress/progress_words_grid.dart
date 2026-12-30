@@ -13,7 +13,7 @@ import 'progress_goal.dart';
 import 'progress_look.dart';
 import 'progress_picture.dart';
 import 'progress_schedule.dart';
-import 'progress_schedule_detail.dart';
+import 'today_schedule_screen.dart';
 
 class ProgressWordsGrid extends StatefulWidget {
   const ProgressWordsGrid({super.key});

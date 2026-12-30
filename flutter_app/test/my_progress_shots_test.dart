@@ -11,7 +11,6 @@ import 'package:nowssb/features/progress/progress_goal.dart';
 import 'package:nowssb/features/progress/progress_intro_screen.dart';
 import 'package:nowssb/features/progress/progress_practice_home.dart';
 import 'package:nowssb/features/progress/progress_schedule.dart';
-import 'package:nowssb/features/progress/progress_schedule_detail.dart';
 import 'package:nowssb/features/progress/progress_words_grid.dart';
 import 'package:nowssb/features/progress/today_schedule_screen.dart';
 import 'package:nowssb/features/routine/routine_store.dart';
@@ -50,10 +49,9 @@ Future<void> _mount(WidgetTester t, Widget home) async {
   await t.runAsync(() async {
     for (final asset in const [
       'assets/progress/hero_headphones.jpg',
-      'assets/progress/hero_sound.jpg',
       'assets/progress/hero_wisk.jpg',
       'assets/progress/detail_sound.jpg',
-      'assets/progress/intro_sound.jpg',
+      'assets/progress/intro_loop-poster.webp',
       'assets/progress/map_dark.jpg',
       'assets/progress/item_0.jpg',
       'assets/progress/item_1.jpg',

@@ -153,12 +153,7 @@ void main() {
     expect(find.byType(ProgressPracticeHome), findsOneWidget);
     expect(find.text('Sound\nPractice'), findsOneWidget);
 
-    await t.tap(find.byKey(const ValueKey('practice-home-360')));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('Today'), findsOneWidget);
-
-    await t.tap(find.byKey(const ValueKey('schedule-expand')));
+    await t.tap(find.byKey(const ValueKey('practice-nav-grid')));
     await t.pump();
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byType(ProgressWordsGrid), findsOneWidget);
