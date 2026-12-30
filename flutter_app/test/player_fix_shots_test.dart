@@ -166,11 +166,11 @@ void main() {
       final gear = tester.getRect(find.byKey(const ValueKey('player-home-settings')));
       expect(info.right, lessThanOrEqualTo(gear.left));
       expect(find.byKey(const ValueKey('player-home-orb-practice')), findsOneWidget);
-      expect(find.byKey(const ValueKey('player-home-replay')), findsOneWidget);
+      expect(find.byKey(const ValueKey('player-home-replay')), findsNothing);
       expect(find.byKey(const ValueKey('player-home-word')), findsOneWidget);
       expect(find.byKey(const ValueKey('player-home-stage')), findsOneWidget);
       // Nothing spills past the screen.
-      for (final k in ['player-home-word', 'player-home-stage', 'player-home-replay', 'player-home-info']) {
+      for (final k in ['player-home-word', 'player-home-stage', 'player-home-info']) {
         final r = tester.getRect(find.byKey(ValueKey(k)));
         expect(r.left, greaterThanOrEqualTo(-0.5), reason: k);
         expect(r.right, lessThanOrEqualTo(spec.$1.width + 0.5), reason: k);
@@ -212,7 +212,7 @@ void main() {
     await _frames(tester, 10);
 
     WordVoice.debugPlayed.clear();
-    await tester.tap(find.byKey(const ValueKey('player-home-replay')));
+    await tester.longPress(find.byKey(const ValueKey('player-home-orb')));
     await _frames(tester, 6);
     // ignore: avoid_print
     print('REPLAY played: ${WordVoice.debugPlayed}');

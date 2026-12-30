@@ -235,21 +235,12 @@ void main() {
       await _frames(t, 5);
       expect(
           t.widget<SottoHome>(find.byType(SottoHome)).stageNumber, st.number);
-      expect(_text(t, 'player-home-deva'), st.deva);
-      _below(t, 'player-home-word', 'player-home-deva');
-      final kara = t.widget<AksharaKaraoke>(find.descendant(
-          of: _k('player-home-deva'), matching: find.byType(AksharaKaraoke)));
-      expect(kara.times, st.akshara);
-      final style = DefaultTextStyle.of(t.element(find
-              .descendant(
-                  of: _k('player-home-deva'), matching: find.byType(Text))
-              .first))
-          .style;
-      expect(style.fontFamilyFallback, contains('Noto Sans Devanagari'));
-      await lightAll(t, 'player-home-deva', st);
-      at(st, 1);
-      await t.pump(const Duration(milliseconds: 200));
-      expect(_lit(t, 'player-home-deva'), 1);
+      final word = t.widget<Text>(find.byKey(const ValueKey('player-home-word'))).data!;
+      expect(word.toLowerCase(), america.word.toLowerCase());
+      final stageLine = t.widget<Text>(find.descendant(
+          of: find.byKey(const ValueKey('player-home-stage')),
+          matching: find.byType(Text))).data!;
+      expect(stageLine, 'Stage ${st.number} · Soft chords');
       if (st.number <= 2) await _shot(t, 'player-stage-${st.number}');
     }
 
@@ -258,11 +249,9 @@ void main() {
     t.widget<SottoHome>(find.byType(SottoHome)).onSelectStage!(2);
     await _frames(t, 5);
     expect(WordVoice.instance.currentAsset, pack.stages[1].audio);
-    await lightAll(t, 'player-home-deva', pack.stages[1]);
     await t.runAsync(() => Settings.instance.setStageMusic(true));
     WordVoice.instance.position.value = null;
     await t.pump(const Duration(milliseconds: 200));
-    expect(_lit(t, 'player-home-deva'), -1);
 
     t.widget<SottoHome>(find.byType(SottoHome)).onOpenLive!();
     await _frames(t, 5);
@@ -400,19 +389,11 @@ void main() {
       await t.pumpWidget(
           app(SottoHome(currentWord: word, stageNumber: st.number)));
       await _frames(t, 2);
-      final expected = st.deva.isNotEmpty ? st.deva : wordDevanagari(word)!;
       if (st.number == 3) expect(st.deva, isEmpty);
-      expect(_text(t, 'player-home-deva'), expected);
+      expect(find.byKey(const ValueKey('player-home-word')), findsOneWidget);
+      expect(find.byKey(const ValueKey('player-home-deva')), findsNothing);
     }
-    final st = pack.stages.first;
     await t.pumpWidget(app(SottoHome(currentWord: word, stageNumber: 1)));
-    final america =
-        ContentStore.instance.library.firstWhere((w) => w.key == 'america');
-    WordVoice.instance.currentAsset =
-        StagePack.forWord(america)!.stages.first.audio;
-    at(st, 0);
-    await t.pump();
-    expect(_lit(t, 'player-home-deva'), -1);
     expect(t.takeException(), isNull);
     await close(t);
   });
@@ -422,12 +403,10 @@ void main() {
     phone(t);
     final word =
         ContentStore.instance.library.firstWhere((w) => w.key == 'xie_xie');
-    final st = StagePack.forWord(word)!.stages.first;
     await t.pumpWidget(app(SottoHome(currentWord: word, stageNumber: 1)));
     await _frames(t, 2);
-    expect(_text(t, 'player-home-deva'), st.deva);
-    WordVoice.instance.currentAsset = st.audio;
-    await lightAll(t, 'player-home-deva', st);
+    expect(find.byKey(const ValueKey('player-home-word')), findsOneWidget);
+    expect(find.byKey(const ValueKey('player-home-deva')), findsNothing);
     await close(t);
   });
 

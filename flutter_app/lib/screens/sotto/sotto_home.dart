@@ -23,7 +23,6 @@ import '../../data/content.dart';
 import '../../data/models.dart';
 import '../../data/practice_progress.dart';
 import '../../data/settings.dart';
-import '../../features/stage_practice/akshara_karaoke.dart';
 import '../../features/stage_practice/stage_pack.dart';
 import '../../media/nwsb_video.dart';
 import '../../media/video_pool.dart' show ClipPriority;
@@ -361,7 +360,7 @@ class _SottoHomeState extends State<SottoHome>
     ));
   }
 
-  /// Replay: starts the word (or its stage) again from the beginning.
+  /// Starts the word again. The centre orb's long-press still does this.
   void _replayWord() {
     AppHaptics.selection();
     if (widget.onRestart != null) {
@@ -1087,8 +1086,7 @@ class _SottoHomeState extends State<SottoHome>
 
                                   const Spacer(flex: 2),
 
-                                  // Central precision radial dial + frosted wedge + iridescent orb,
-                                  // with a one-tap Replay beside it.
+                                  // Central precision radial dial + frosted wedge + iridescent orb.
                                   SizedBox(
                                     width: double.infinity,
                                     height: dialSize,
@@ -1124,12 +1122,7 @@ class _SottoHomeState extends State<SottoHome>
                                         child: GestureDetector(
                                           key: const ValueKey('player-home-orb'),
                                           onTap: _togglePlay,
-                                          onLongPress: () {
-                                            AppHaptics.selection();
-                                            if (widget.onRestart != null) {
-                                              widget.onRestart!();
-                                            }
-                                          },
+                                          onLongPress: _replayWord,
                                           child: Container(
                                             width: isCompact ? 62 : 68,
                                             height: isCompact ? 62 : 68,
@@ -1182,16 +1175,6 @@ class _SottoHomeState extends State<SottoHome>
                                         ),
                                       ),
                                     ),
-                                        ),
-                                        Positioned(
-                                          right: 0,
-                                          child: _ReplayButton(
-                                            key: const ValueKey(
-                                              'player-home-replay',
-                                            ),
-                                            compact: isCompact,
-                                            onTap: _replayWord,
-                                          ),
                                         ),
                                       ],
                                     ),
@@ -1371,11 +1354,9 @@ class _SottoHomeState extends State<SottoHome>
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         _PlayerWordBlock(
-                                          word: word,
                                           wordName: wordName,
                                           stage: _activeStage,
                                           bed: _bedName(),
-                                          compact: isCompact,
                                         ),
                                         const SizedBox(height: 5),
                                         GestureDetector(
@@ -1441,210 +1422,55 @@ class _SottoHomeState extends State<SottoHome>
 // ═══════════════════════════════════════════════════════════════════════════
 
 
-/// One-tap Replay beside the centre play orb.
-class _ReplayButton extends StatelessWidget {
-  const _ReplayButton({
-    super.key,
-    required this.onTap,
-    required this.compact,
-  });
-
-  final VoidCallback onTap;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = compact ? 46.0 : 52.0;
-    return Semantics(
-      button: true,
-      label: 'Replay word',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: d,
-              height: d,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0x66141418),
-                border: Border.all(color: const Color(0xB3FFFFFF), width: 1),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x55FF9B52),
-                    blurRadius: 16,
-                    spreadRadius: 0.5,
-                  ),
-                ],
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.replay_rounded,
-                color: Colors.white,
-                size: compact ? 22 : 25,
-              ),
-            ),
-            const SizedBox(height: 5),
-            const Text(
-              'Replay',
-              style: TextStyle(
-                color: Color(0xFFF2F2F7),
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.2,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Big English word, Devanagari + syllable guide, and the Stage badge.
+/// One line under the buttons: "Aarogya // Stage 1 · Soft chords".
 class _PlayerWordBlock extends StatelessWidget {
   const _PlayerWordBlock({
-    required this.word,
     required this.wordName,
     required this.stage,
     required this.bed,
-    required this.compact,
   });
 
-  final Word? word;
   final String wordName;
   final int stage;
   final String bed;
-  final bool compact;
 
-  String get _syllables {
-    final w = word;
-    if (w == null) return '';
-    final parts = w.syllables.where((p) => p.trim().isNotEmpty).toList();
-    if (parts.isNotEmpty) return parts.join(' · ');
-    return w.phonetic.trim();
+  String get _pretty {
+    final raw = wordName.trim();
+    if (raw.isEmpty) return 'Word';
+    return raw.split(RegExp(r'\s+')).map((p) {
+      if (p.isEmpty) return p;
+      return '${p[0].toUpperCase()}${p.substring(1).toLowerCase()}';
+    }).join(' ');
   }
 
   @override
   Widget build(BuildContext context) {
-    final w = word;
-    final pack = w == null ? null : StagePack.forWord(w);
-    PackStage? selected;
-    if (pack != null) {
-      for (final s in pack.stages) {
-        if (s.number == stage) selected = s;
-      }
-    }
-    final deva = w == null
-        ? null
-        : (selected != null && selected.deva.isNotEmpty
-            ? selected.deva
-            : wordDevanagari(w));
-    final devaStyle = TextStyle(
-      color: const Color(0xFFF4F4F6),
-      fontSize: compact ? 20 : 23,
-      fontWeight: FontWeight.w600,
-      height: 1.15,
-      fontFamilyFallback: const [
-        'Noto Sans Devanagari',
-        'NotoSansDevanagari',
-      ],
+    const style = TextStyle(
+      color: Color(0xC9F2F2F7),
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      letterSpacing: 0.1,
+      height: 1.2,
     );
-    final syllables = _syllables;
-    final english = wordName.trim().toUpperCase();
-    return Column(
+    return FittedBox(
       key: const ValueKey('player-home-word-block'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            english,
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _pretty,
             key: const ValueKey('player-home-word'),
             maxLines: 1,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: compact ? 30 : 36,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-              height: 1.05,
-            ),
+            style: style,
           ),
-        ),
-        if ((deva != null && deva.isNotEmpty) || syllables.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (deva != null && deva.isNotEmpty && selected != null)
-                  StageDevaLine(
-                    key: const ValueKey('player-home-deva'),
-                    stage: selected,
-                    fallback: wordDevanagari(w!) ?? '',
-                    style: devaStyle,
-                  )
-                else if (deva != null && deva.isNotEmpty)
-                  Text(
-                    deva,
-                    key: const ValueKey('player-home-deva'),
-                    maxLines: 1,
-                    style: devaStyle,
-                  ),
-                if (deva != null && deva.isNotEmpty && syllables.isNotEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    child: Text(
-                      '·',
-                      style: TextStyle(
-                        color: Color(0x99FFFFFF),
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
-                if (syllables.isNotEmpty)
-                  Text(
-                    syllables,
-                    key: const ValueKey('player-home-syllables'),
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: const Color(0xFFE6C7A8),
-                      fontSize: compact ? 16 : 18,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-              ],
-            ),
+          const Text(' // ', style: style),
+          Container(
+            key: const ValueKey('player-home-stage'),
+            child: Text('Stage $stage · $bed', maxLines: 1, style: style),
           ),
         ],
-        const SizedBox(height: 8),
-        Container(
-          key: const ValueKey('player-home-stage'),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(
-            color: const Color(0x33FFFFFF),
-            borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: const Color(0x55FFFFFF)),
-          ),
-          child: Text(
-            'Stage $stage · $bed',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
