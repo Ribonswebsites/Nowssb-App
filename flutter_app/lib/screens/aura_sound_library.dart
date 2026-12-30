@@ -44,7 +44,9 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
   @override
   void initState() {
     super.initState();
-    _wheel = FixedExtentScrollController();
+    final start = ContentStore.instance.library.length > 2 ? 1 : 0;
+    _index = start;
+    _wheel = FixedExtentScrollController(initialItem: start);
     ContentStore.instance.addListener(_onData);
     PracticeProgress.instance.addListener(_onData);
     PlaybackSession.instance.addListener(_onData);
@@ -227,7 +229,11 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
   Widget build(BuildContext context) {
     final all = _all;
     final words = _chosen(all);
-    if (_index >= words.length) _index = words.isEmpty ? 0 : words.length - 1;
+    if (words.length < 2) {
+      _index = 0;
+    } else if (_index >= words.length) {
+      _index = words.length - 1;
+    }
     final chips = _chips(all);
     final selected = words.isEmpty ? null : words[_index];
     final width = MediaQuery.sizeOf(context).width;
@@ -239,31 +245,14 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [
-                    Color(0xFF6E8FB4),
-                    Color(0xFF2C4A70),
-                    Color(0xFF0E1A2E),
-                    Color(0xFF04060A),
-                  ],
-                  stops: [0, 0.28, 0.62, 1],
-                ),
+            const Positioned.fill(
+              child: Image(
+                image: AssetImage('assets/images/player_lib_bg_navy.jpg'),
+                fit: BoxFit.cover,
+                alignment: Alignment.topRight,
               ),
             ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0.92, -0.95),
-                  radius: 1.15,
-                  colors: [Color(0xCC9BB6D4), Color(0x553A5C82), Color(0x0007090F)],
-                  stops: [0, 0.42, 1],
-                ),
-              ),
-            ),
+            const Positioned.fill(child: CustomPaint(painter: _GrainPainter())),
             SafeArea(
               top: false,
               bottom: false,
@@ -309,16 +298,16 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                               ),
                               const SizedBox(width: 8),
                               _GlassCircle(
-                                size: 50,
+                                size: 58,
                                 onTap: () => showNotificationsSheet(context),
                                 child: Icon(Icons.notifications_none_rounded, size: 18, color: Colors.white.withValues(alpha: 0.92)),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 28),
+                        const Spacer(flex: 2),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
+                          padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
                           child: SizedBox(
                             width: width * 0.60,
                             child: Text(
@@ -336,7 +325,7 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(18, 0, 8, 8),
                           child: SizedBox(
-                            height: 246,
+                            height: 248,
                             child: Row(
                               children: [
                                 Row(
@@ -369,8 +358,9 @@ class _AuraSoundLibraryScreenState extends State<AuraSoundLibraryScreen> {
                             ),
                           ),
                         ),
-                        Expanded(
-                          child: _CardStack(
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.34,
+                              child: _CardStack(
                             words: words,
                             index: _index,
                             onSelect: (i) => _select(i, words.length),
@@ -453,10 +443,10 @@ class _WordWheel extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         SizedBox(
-          width: 128,
+          width: 142,
           child: ListWheelScrollView.useDelegate(
             controller: controller,
-            itemExtent: 108,
+            itemExtent: 124,
             diameterRatio: 1.55,
             perspective: 0.002,
             clipBehavior: Clip.hardEdge,
@@ -470,30 +460,53 @@ class _WordWheel extends StatelessWidget {
                 final style = TextStyle(
                   fontFamily: _kSans,
                   fontWeight: FontWeight.w200,
-                  fontSize: selected ? 112 : 88,
+                  fontSize: selected ? 86 : 70,
                   height: 1,
                   letterSpacing: -1.5,
-                  color: Colors.white.withValues(alpha: selected ? 0.96 : 0.34),
+                  color: Colors.white.withValues(alpha: selected ? 0.96 : 0.48),
                 );
                 final text = Text(digits, style: style);
                 if (!selected) {
                   return Center(
                     child: ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(sigmaX: 4.5, sigmaY: 4.5),
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 5.2, sigmaY: 5.2),
                       child: text,
                     ),
                   );
                 }
                 return Center(
-                  child: ShaderMask(
-                    blendMode: BlendMode.dstIn,
-                    shaderCallback: (rect) => const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                      stops: [0, 0.58, 1],
-                    ).createShader(rect),
-                    child: text,
+                  child: SizedBox(
+                    height: 118,
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      clipBehavior: Clip.none,
+                      children: [
+                        ShaderMask(
+                          blendMode: BlendMode.dstIn,
+                          shaderCallback: (rect) => const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
+                            stops: [0, 0.62, 1],
+                          ).createShader(rect),
+                          child: text,
+                        ),
+                        Positioned(
+                          top: 78,
+                          child: ImageFiltered(
+                            imageFilter: ui.ImageFilter.blur(sigmaX: 3.5, sigmaY: 6),
+                            child: Opacity(
+                              opacity: 0.32,
+                              child: Transform(
+                                alignment: Alignment.topCenter,
+                                transform: Matrix4.diagonal3Values(1, -0.38, 1),
+                                child: Text(digits, style: style.copyWith(fontSize: 36, color: Colors.white)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -501,12 +514,26 @@ class _WordWheel extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 4),
-        Container(
-          width: 4,
-          height: 26,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+            child: Container(
+              width: 5,
+              height: 42,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(99),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.55),
+                    Colors.white.withValues(alpha: 0.08),
+                  ],
+                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
+              ),
+            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -566,11 +593,11 @@ class _CardStack extends StatelessWidget {
               top: 26,
               bottom: 0,
               child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(44)),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(art, fit: BoxFit.cover, alignment: const Alignment(0.35, 0.15)),
+                    Image.asset(art, fit: BoxFit.cover, alignment: const Alignment(0, -0.15)),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -590,21 +617,21 @@ class _CardStack extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               SizedBox(
-                                width: 230,
+                                width: 240,
                                 child: ShaderMask(
                                   blendMode: BlendMode.dstIn,
                                   shaderCallback: (rect) => const LinearGradient(
                                     colors: [Colors.white, Colors.white, Color(0x00FFFFFF)],
-                                    stops: [0, 0.72, 1],
+                                    stops: [0, 0.68, 1],
                                   ).createShader(rect),
                                   child: Text(
-                                    title,
+                                    '$title\n${_titleCase(category)}',
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontFamily: _kSans,
                                       color: Colors.white,
-                                      fontSize: 36,
+                                      fontSize: 34,
                                       height: 1.02,
                                       fontWeight: FontWeight.w200,
                                     ),
@@ -632,20 +659,21 @@ class _CardStack extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          SizedBox(
-                            width: 150,
-                            child: Text(
-                              category,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: _kSans,
-                                color: Colors.white.withValues(alpha: 0.58),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w300,
+                          if (word.origin.isNotEmpty)
+                            SizedBox(
+                              width: 170,
+                              child: Text(
+                                word.origin,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: _kSans,
+                                  color: Colors.white.withValues(alpha: 0.58),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w300,
+                                ),
                               ),
                             ),
-                          ),
                           const Spacer(),
                           SizedBox(
                             width: double.infinity,
@@ -653,7 +681,17 @@ class _CardStack extends StatelessWidget {
                             child: Stack(
                               alignment: Alignment.bottomCenter,
                               children: [
-                                const Positioned.fill(child: CustomPaint(painter: _LensGlowPainter())),
+                                Positioned(
+                                  left: 8,
+                                  right: 8,
+                                  bottom: 8,
+                                  height: 54,
+                                  child: Image.asset(
+                                    'assets/images/player_lib_wave_glow.png',
+                                    fit: BoxFit.fitWidth,
+                                    alignment: Alignment.center,
+                                  ),
+                                ),
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 4),
                                   child: _GlassCircle(
@@ -688,8 +726,11 @@ class _BackCard extends StatelessWidget {
       height: 250,
       decoration: BoxDecoration(
         color: const Color(0xFF1A3354).withValues(alpha: opacity),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8)),
+        ],
       ),
     );
   }
@@ -706,7 +747,7 @@ class _GlassPill extends StatelessWidget {
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
-          height: 50,
+          height: 58,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.07),
@@ -722,7 +763,13 @@ class _GlassPill extends StatelessWidget {
             ),
           ),
           alignment: Alignment.center,
-          child: child,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const Positioned.fill(child: _SpecularRim(radius: 26)),
+              child,
+            ],
+          ),
         ),
       ),
     );
@@ -760,7 +807,45 @@ class _GlassCircle extends StatelessWidget {
                 ],
               ),
             ),
-            child: child,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(child: _SpecularRim(radius: size / 2)),
+                child,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpecularRim extends StatelessWidget {
+  const _SpecularRim({required this.radius});
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xCCFFFFFF), Color(0x33FFFFFF), Color(0x00FFFFFF)],
+            stops: [0, 0.28, 0.7],
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            gradient: const RadialGradient(
+              center: Alignment(-0.7, -0.8),
+              radius: 1.1,
+              colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],
+            ),
           ),
         ),
       ),
@@ -823,6 +908,27 @@ class _PixelPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PixelPainter oldDelegate) => oldDelegate.text != text;
+}
+
+class _GrainPainter extends CustomPainter {
+  const _GrainPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint();
+    var seed = 17;
+    for (var i = 0; i < 900; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      final x = (seed % 1000) / 1000 * size.width;
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      final y = (seed % 1000) / 1000 * size.height;
+      paint.color = Colors.white.withValues(alpha: 0.025 + (seed % 20) / 1000);
+      canvas.drawRect(Rect.fromLTWH(x, y, 1.1, 1.1), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _LensGlowPainter extends CustomPainter {
