@@ -70,18 +70,9 @@ void main() {
     await t.runAsync(() async {
       final ctx = t.element(find.byType(AuraSoundLibraryScreen));
       for (final asset in const [
-        'assets/store_bg/store-mood-01.jpg',
-        'assets/store_bg/store-mood-02.jpg',
-        'assets/store_bg/store-mood-03.jpg',
-        'assets/store_bg/store-mood-04.jpg',
-        'assets/store_bg/store-mood-05.jpg',
-        'assets/store_bg/store-mood-06.jpg',
-        'assets/store_bg/store-mood-07.jpg',
-        'assets/store_bg/store-mood-08.jpg',
-        'assets/store_bg/store-mood-09.jpg',
-        'assets/store_bg/store-mood-10.jpg',
-        'assets/store_bg/store-mood-11.jpg',
-        'assets/store_bg/store-mood-12.jpg',
+        kPlayerLibBg,
+        ...kPlayerLibHeroArts,
+        ...kPlayerLibCollageArts,
       ]) {
         await precacheImage(AssetImage(asset), ctx);
       }
@@ -115,7 +106,7 @@ void main() {
 
     await saveShot(t, 'player_sound_library.png');
 
-    await t.dragFrom(const Offset(196, 810), const Offset(0, -560));
+    await t.drag(find.byKey(const Key('player-lib-scroll')), const Offset(0, -680));
     await t.pump();
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('player-lib-nav-home')), findsOneWidget);
