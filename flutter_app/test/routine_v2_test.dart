@@ -117,9 +117,10 @@ void main() {
     await t.tap(find.byKey(const ValueKey('routine-seg-1')));
     await _settle(t, 4);
 
-    // Open Quick Controls sheet, step minutes, toggle reminder, mark done today
+    // Open Session controls page, step minutes, toggle reminder, mark done today
     await t.tap(find.byKey(const ValueKey('routine-adjust')));
     await _settle(t, 6);
+    expect(find.byKey(const ValueKey('routine-controls-page')), findsOneWidget);
     expect(find.text('Start session'), findsOneWidget);
     await t.tap(find.bySemanticsLabel('More Minutes'));
     await _settle(t, 4);
@@ -174,6 +175,10 @@ void main() {
     await _settle(t, 8);
     expect(find.byType(MyRoutineScreen), findsNothing);
     expect(find.text('Open Routine'), findsOneWidget);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await t.pump();
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump();
   });
 
   for (final (w, h, sc) in [

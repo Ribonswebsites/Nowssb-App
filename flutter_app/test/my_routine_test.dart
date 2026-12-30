@@ -58,14 +58,35 @@ Widget _app(Widget home) => MaterialApp(
         key: _key,
         child: Stack(children: [
           const Positioned.fill(child: ColoredBox(color: Colors.black)),
-          child ?? const SizedBox(),
+          Positioned.fill(child: child ?? const SizedBox()),
         ]),
       ),
       home: home,
     );
 
+Finder _editorScrollable() {
+  final editor = find.byKey(const ValueKey('routine-editor-list'));
+  if (editor.evaluate().isNotEmpty) {
+    return find.descendant(of: editor, matching: find.byType(Scrollable)).first;
+  }
+  return find.byType(Scrollable).first;
+}
+
 Future<void> _scrollTo(WidgetTester t, Finder f) async {
-  await t.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first, maxScrolls: 60);
+  final list = find.byKey(const ValueKey('routine-editor-list'));
+  final scroller = list.evaluate().isNotEmpty ? list : find.byType(Scrollable).first;
+  for (var i = 0; i < 40; i++) {
+    if (f.evaluate().isEmpty) {
+      // Off-screen children are not built. Search upward first, then down.
+      await t.drag(scroller, Offset(0, i < 20 ? 280 : -280));
+      await t.pump();
+      continue;
+    }
+    final y = t.getCenter(f).dy;
+    if (y > 140 && y < 740) break;
+    await t.drag(scroller, Offset(0, y >= 740 ? -280 : 280));
+    await t.pump();
+  }
   // Let the scroll come to rest (a moving list ignores taps).
   await _settle(t, 8);
 }
@@ -75,7 +96,7 @@ Future<void> _center(WidgetTester t, Finder f) async {
   await t.ensureVisible(f);
   await _settle(t, 8);
   final y = t.getCenter(f).dy;
-  await t.drag(find.byType(Scrollable).first, Offset(0, 420 - y));
+  await t.drag(_editorScrollable(), Offset(0, 420 - y));
   await _settle(t, 10);
 }
 
@@ -297,11 +318,14 @@ void main() {
     expect(find.text('7:00 AM'), findsOneWidget);
     expect(find.byKey(const ValueKey('routine-seg-0')), findsOneWidget);
     await _shot(t, '06_saved_routine');
+    await t.pump(const Duration(seconds: 5));
+    await _settle(t, 4);
 
-    // ── the session controls (via Quick Controls sheet): minutes, time, reminder ──
+    // ── the session controls page: minutes, time, reminder ──
     Routine one() => RoutineStore.instance.routines.single;
-    await t.tap(find.byKey(const ValueKey('routine-summary-pill')));
+    await t.tap(find.byKey(const ValueKey('routine-adjust')));
     await _settle(t, 6);
+    expect(find.byKey(const ValueKey('routine-controls-page')), findsOneWidget);
     await t.tap(find.bySemanticsLabel('More Minutes'));
     await _settle(t, 4);
     expect(one().items.first.minutes, 2);
@@ -318,6 +342,8 @@ void main() {
     await _settle(t, 4);
     expect(one().reminder, isFalse);
     expect(RoutineStore.instance.reminders, isEmpty);
+    await t.pump(const Duration(seconds: 5));
+    await _settle(t, 2);
     await t.tap(find.text('Remind me'));
     await _settle(t, 4);
     expect(one().reminder, isTrue);
@@ -325,7 +351,10 @@ void main() {
     await _settle(t, 6);
     await t.tap(find.byKey(const ValueKey('routine-next')));
     await _settle(t, 4);
+    expect(find.byKey(const ValueKey('routine-words-page')), findsOneWidget);
     await _shot(t, '06b_next_word');
+    Navigator.of(t.element(find.byKey(const ValueKey('routine-words-page')))).pop();
+    await _settle(t, 6);
     await t.tap(find.byKey(const ValueKey('routine-seg-0')));
     await _settle(t, 4);
     await t.pump(const Duration(seconds: 5));
@@ -357,6 +386,8 @@ void main() {
     saved = RoutineStore.instance.routines.single;
     expect(saved.name, 'Evening calm');
     expect(saved.items.map((i) => i.word), [w[2].word, w[0].word]);
+    await t.pump(const Duration(seconds: 5));
+    await _settle(t, 4);
 
     // ── delete, then undo ──
     expect(find.text('Evening calm'), findsOneWidget);
@@ -373,6 +404,8 @@ void main() {
     await t.tap(find.text('Undo'));
     await _settle(t, 6);
     expect(RoutineStore.instance.routines.single.name, 'Evening calm');
+    Navigator.of(t.element(find.byKey(const ValueKey('routine-list-page')))).pop();
+    await _settle(t, 6);
     await t.pump(const Duration(seconds: 5));
     await _settle(t, 4);
 
