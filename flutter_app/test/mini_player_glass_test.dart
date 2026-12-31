@@ -168,8 +168,14 @@ void main() {
     expect(find.byKey(const ValueKey('mini-player-word-list-panel-blur')), findsOneWidget);
     final words = PlaybackSession.instance.words;
     expect(words.length, greaterThan(2));
+    final scroller = find.descendant(
+      of: find.byKey(const ValueKey('mini-player-word-list')),
+      matching: find.byType(Scrollable),
+    );
     for (final w in words.take(4)) {
-      expect(find.byKey(ValueKey('mini-player-word-row-${w.key}')), findsOneWidget, reason: w.word);
+      final row = find.byKey(ValueKey('mini-player-word-row-${w.key}'));
+      await t.scrollUntilVisible(row, 320, scrollable: scroller);
+      expect(row, findsOneWidget, reason: w.word);
     }
     final withDeva = words.where((w) => w.deva.trim().isNotEmpty);
     if (withDeva.isNotEmpty) {
@@ -186,8 +192,17 @@ void main() {
     await t.tap(find.byKey(const ValueKey('mini-player-word-list-button')));
     await _settle(t, 6);
     final target = PlaybackSession.instance.words[3];
+    final row = find.byKey(ValueKey('mini-player-word-row-${target.key}'));
+    await t.scrollUntilVisible(
+      row,
+      320,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('mini-player-word-list')),
+        matching: find.byType(Scrollable),
+      ),
+    );
     await t.runAsync(() async {
-      await t.tap(find.byKey(ValueKey('mini-player-word-row-${target.key}')));
+      await t.tap(row);
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await _settle(t, 6);

@@ -190,6 +190,10 @@ flutter:
     - assets/images/word_glass_peach.jpg
     - assets/images/word_glass_teal.jpg
     - assets/images/word_glass_amber.jpg
+    - assets/images/word_blob_orange.jpg
+    - assets/images/word_blob_peach.jpg
+    - assets/images/word_blob_teal.jpg
+    - assets/images/word_blob_amber.jpg
     - assets/images/player_home_orb.png
     - assets/images/player_quick_tab_haze.jpg
     - assets/images/player_quick_tab_haze_blur.jpg

@@ -265,13 +265,16 @@ class _WordListPanel extends StatefulWidget {
 class _WordListPanelState extends State<_WordListPanel> {
   final _search = TextEditingController();
   String _query = '';
+  int _chip = 0;
 
   static const _art = [
-    'assets/images/word_glass_orange.jpg',
-    'assets/images/word_glass_peach.jpg',
-    'assets/images/word_glass_teal.jpg',
-    'assets/images/word_glass_amber.jpg',
+    'assets/images/word_blob_orange.jpg',
+    'assets/images/word_blob_peach.jpg',
+    'assets/images/word_blob_teal.jpg',
+    'assets/images/word_blob_amber.jpg',
   ];
+
+  static const _chips = ['All words', 'A to M', 'N to Z'];
 
   @override
   void dispose() {
@@ -294,7 +297,7 @@ class _WordListPanelState extends State<_WordListPanel> {
         key: const ValueKey('mini-player-word-list-bg-blur'),
         filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
         child: const DecoratedBox(
-          decoration: BoxDecoration(color: Color(0xF2F3F4F6)),
+          decoration: BoxDecoration(color: Color(0xFFF4F5F7)),
           child: _PanelBlur(),
         ),
       ),
@@ -319,10 +322,7 @@ class _PanelBlur extends StatelessWidget {
           final q = state._query.trim().toLowerCase();
           final hits = <int>[
             for (var i = 0; i < session.words.length; i++)
-              if (q.isEmpty ||
-                  session.words[i].word.toLowerCase().contains(q) ||
-                  session.words[i].deva.toLowerCase().contains(q))
-                i,
+              if (_matches(session.words[i], q, state._chip)) i,
           ];
           return Column(
             key: const ValueKey('mini-player-word-list-panel'),
@@ -359,18 +359,42 @@ class _PanelBlur extends StatelessWidget {
               ),
               const Padding(
                 padding: EdgeInsets.fromLTRB(28, 6, 36, 0),
-                child: Text(
-                  'Which word will you\nchoose today?',
-                  style: TextStyle(
-                    color: Color(0xFF1C1F24),
-                    fontSize: 34,
-                    height: 1.05,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.8,
-                  ),
+                child: _ChooseHeadline(),
+              ),
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 38,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  itemCount: _WordListPanelState._chips.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, i) {
+                    final on = state._chip == i;
+                    return GestureDetector(
+                      onTap: () => state.setState(() => state._chip = i),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: on ? Colors.white : Colors.white.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white.withValues(alpha: on ? 1 : 0.7)),
+                        ),
+                        child: Text(
+                          _WordListPanelState._chips[i],
+                          style: TextStyle(
+                            color: const Color(0xFF3A4048),
+                            fontSize: 13.5,
+                            fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 child: Row(
@@ -412,13 +436,13 @@ class _PanelBlur extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
               Expanded(
                 child: ListView.separated(
                   key: const ValueKey('mini-player-word-list'),
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
                   itemCount: hits.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 16),
+                  separatorBuilder: (_, __) => const SizedBox(height: 0),
                   itemBuilder: (context, n) {
                     final i = hits[n];
                     final word = session.words[i];
@@ -440,6 +464,50 @@ class _PanelBlur extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ChooseHeadline extends StatelessWidget {
+  const _ChooseHeadline();
+
+  @override
+  Widget build(BuildContext context) {
+    const base = TextStyle(
+      color: Color(0xFF1C1F24),
+      fontSize: 34,
+      height: 1.05,
+      fontWeight: FontWeight.w500,
+      letterSpacing: -0.8,
+    );
+    return Text.rich(
+      TextSpan(
+        style: base,
+        children: [
+          const TextSpan(text: 'Which word '),
+          TextSpan(
+            text: 'will you',
+            style: base.copyWith(
+              fontStyle: FontStyle.italic,
+              fontWeight: FontWeight.w400,
+              color: const Color(0xFF5C6570),
+            ),
+          ),
+          const TextSpan(text: '\nchoose today?'),
+        ],
+      ),
+    );
+  }
+}
+
+bool _matches(Word word, String q, int chip) {
+  if (q.isNotEmpty &&
+      !word.word.toLowerCase().contains(q) &&
+      !word.deva.toLowerCase().contains(q)) {
+    return false;
+  }
+  if (chip == 0 || word.word.isEmpty) return true;
+  final letter = word.word[0].toUpperCase();
+  if (chip == 1) return letter.compareTo('N') < 0;
+  return letter.compareTo('N') >= 0;
 }
 
 class _GlassGridButton extends StatelessWidget {
@@ -559,79 +627,102 @@ class _GlassWordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final deva = word.deva.trim();
+    final minutes = word.stages.isEmpty ? 6 : (word.stages.length * 2).clamp(4, 25);
     return GestureDetector(
       onTap: onListen,
       child: SizedBox(
-        height: tall ? 300 : 176,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(36),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(art, fit: BoxFit.cover, alignment: const Alignment(-0.15, 0)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+        height: tall ? 430 : 300,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(art, fit: BoxFit.cover, alignment: const Alignment(0, -0.05)),
+            Padding(
+              padding: EdgeInsets.fromLTRB(36, tall ? 54 : 46, 36, tall ? 48 : 40),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    word.word,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 28,
+                      height: 1.02,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.4,
+                      shadows: [Shadow(color: Color(0x66000000), blurRadius: 10)],
+                    ),
+                  ),
+                  if (deva.isNotEmpty) ...[
+                    const SizedBox(height: 2),
                     Text(
-                      word.word,
-                      maxLines: 2,
+                      deva,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 30,
-                        height: 1.02,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.5,
-                        shadows: [Shadow(color: Color(0x66000000), blurRadius: 12)],
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        fontSize: 13,
+                        shadows: const [Shadow(color: Color(0x66000000), blurRadius: 8)],
                       ),
                     ),
-                    if (deva.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        deva,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          fontSize: 14,
-                          shadows: const [Shadow(color: Color(0x66000000), blurRadius: 8)],
+                  ],
+                  const Spacer(),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (tall || current)
+                        GestureDetector(
+                          onTap: onListen,
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(14, 9, 18, 9),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.12),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.play_arrow_rounded, size: 22, color: Color(0xFF1C1F24)),
+                                SizedBox(width: 2),
+                                Text(
+                                  'Listen',
+                                  style: TextStyle(
+                                    color: Color(0xFF1C1F24),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      const Spacer(),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8, right: 8),
+                        child: Text(
+                          '$minutes min',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            shadows: const [Shadow(color: Color(0x66000000), blurRadius: 8)],
+                          ),
                         ),
                       ),
                     ],
-                    const Spacer(),
-                    if (tall)
-                      GestureDetector(
-                        onTap: onListen,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.play_arrow_rounded, size: 22, color: Color(0xFF1C1F24)),
-                              SizedBox(width: 2),
-                              Text(
-                                'Listen',
-                                style: TextStyle(
-                                  color: Color(0xFF1C1F24),
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
