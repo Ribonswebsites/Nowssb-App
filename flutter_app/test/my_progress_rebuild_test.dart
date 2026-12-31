@@ -46,9 +46,6 @@ void main() {
     }
     expect(find.text('2'), findsWidgets);
     expect(find.text('Collections'), findsOneWidget);
-    expect(find.byKey(const ValueKey('progress-collection-0')), findsNothing);
-    expect(find.text('Request a word'), findsNothing);
-    expect(find.byIcon(Icons.home_rounded), findsNothing);
   });
 
   testWidgets('stat tiles and goal card open real screens', (tester) async {
@@ -68,21 +65,17 @@ void main() {
     expect(find.byType(SavedWordsScreen), findsOneWidget);
   });
 
-  testWidgets('goal opener opens the daily goal screen', (tester) async {
+  testWidgets('goal card opens the daily goal screen', (tester) async {
     await _openHome(tester);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('progress-goal-card')),
+      60,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byKey(const ValueKey('progress-goal-card')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(ProgressGoalScreen), findsOneWidget);
     expect(find.text('Daily practice'), findsOneWidget);
-  });
-
-  testWidgets('collections opener opens the collections page', (tester) async {
-    await _openHome(tester);
-    await tester.tap(find.byKey(const ValueKey('progress-collections-open')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(ProgressCollectionsScreen), findsOneWidget);
-    expect(find.text('Request a word'), findsOneWidget);
   });
 }

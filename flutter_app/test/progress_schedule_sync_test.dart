@@ -147,7 +147,13 @@ void main() {
     for (var i = 0; i < 12 && find.text('My Progress').evaluate().isEmpty; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
-    await t.tap(find.byKey(const ValueKey('progress-next-card')));
+    await t.tap(find.byKey(const ValueKey('progress-hero')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.byType(ProgressPracticeHome), findsOneWidget);
+    expect(find.text('Sound\nPractice'), findsOneWidget);
+
+    await t.tap(find.byKey(const ValueKey('practice-nav-grid')));
     await t.pump();
     await t.pump(const Duration(milliseconds: 300));
     expect(find.byType(ProgressWordsGrid), findsOneWidget);
