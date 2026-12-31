@@ -113,7 +113,7 @@ void main() {
     expect(find.byType(UltraHome), findsOneWidget);
     await _showSection(t);
     expect(find.byKey(const ValueKey('home-nowssb-earn-card')), findsOneWidget);
-    expect(find.textContaining('NowssB'), findsWidgets);
+    expect(find.text('NowssB'), findsWidgets);
     expect(find.text('Cash'), findsOneWidget);
     expect(find.text('Coins'), findsOneWidget);
     expect(find.text('Swipe to start'), findsOneWidget);
@@ -192,9 +192,9 @@ void main() {
       final ctx = _key.currentContext!;
       for (final a in [
         'assets/brand/earn_logo.png',
-        'assets/player_entry/orb_amber_core_still.jpg',
-        'assets/images/earn_orb_amber.jpg',
-        'assets/images/earn_orb_blue.jpg',
+        'assets/home_earn/portrait.png',
+        'assets/home_earn/head_back.png',
+        'assets/home_earn/head_front.png',
       ]) {
         await precacheImage(AssetImage(a), ctx);
       }

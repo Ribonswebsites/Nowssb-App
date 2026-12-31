@@ -618,7 +618,7 @@ class V4Doors extends StatelessWidget {
   static const _doorLottie = {
     'player': kSpeakerLottie,
     'practice': kPlayLottie,
-    'library': kSpeakerLottie,
+    'library': kHeadphonesLottie,
     'store': kBagLottie,
     'subscription': kPremiumLottie,
     'progress': kProgressLottie,

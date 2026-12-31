@@ -41,6 +41,7 @@ class NowssbFigurine {
 }
 
 const kNowssbFigurines = <NowssbFigurine>[
+  NowssbFigurine('headphones', 'Headphones', 'assets/avatars/figurine_headphones.webp', Color(0xFFD9CBBA)),
   NowssbFigurine('glasses', 'Glasses', 'assets/avatars/figurine_glasses.webp', Color(0xFFE7B7C8)),
   NowssbFigurine('cap', 'Cap', 'assets/avatars/figurine_cap.webp', Color(0xFF9EC8EA)),
   NowssbFigurine('curls', 'Curls', 'assets/avatars/figurine_curls.webp', Color(0xFFE8B48A)),

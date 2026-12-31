@@ -757,7 +757,7 @@ class _NormalProfileReelBodyState extends State<NormalProfileReelBody>
     } else {
       inner = ClipOval(
         child: Image.asset(
-          'assets/avatars/figurine_glasses.webp',
+          'assets/avatars/figurine_headphones.webp',
           width: 34,
           height: 34,
           fit: BoxFit.cover,

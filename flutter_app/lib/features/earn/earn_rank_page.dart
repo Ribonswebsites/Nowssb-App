@@ -13,25 +13,27 @@ import 'earn_start.dart' show shareEarnInvite;
 import 'earn_team_page.dart';
 
 const _kBg = Color(0xFF161616);
+const _kYellow = Color(0xFFF5C518);
+const _kCharcoal = Color(0xFF2A2A2C);
 const _kLime = Color(0xFFC8F542);
 const _kFont = 'Outfit';
 
-const _kRankColors = <Color>[
-  Color(0xFFF5C518),
-  Color(0xFFFF6B4A),
-  Color(0xFFA78BFA),
-  Color(0xFF2DD4BF),
-  Color(0xFF38BDF8),
-  Color(0xFFF472B6),
+const _kYellowArt = <String>[
+  'assets/earn_rank/pearl_yellow.jpg',
+  'assets/earn_rank/bronze_yellow.jpg',
+  'assets/earn_rank/silver_yellow.jpg',
+  'assets/earn_rank/gold_yellow.jpg',
+  'assets/earn_rank/ice_yellow.jpg',
+  'assets/earn_rank/platinum_yellow.jpg',
 ];
 
-const _kRankArt = <String>[
-  'assets/images/player_home_orb.png',
-  'assets/images/update_orb_coral.png',
-  'assets/images/update_orb_lavender.png',
-  'assets/images/update_orb_teal.png',
-  'assets/images/earn_orb_blue.jpg',
-  'assets/images/earn_orb_amber.jpg',
+const _kDarkArt = <String>[
+  'assets/earn_rank/pearl_dark.jpg',
+  'assets/earn_rank/bronze_dark.jpg',
+  'assets/earn_rank/silver_dark.jpg',
+  'assets/earn_rank/gold_dark.jpg',
+  'assets/earn_rank/ice_dark.jpg',
+  'assets/earn_rank/platinum_dark.jpg',
 ];
 
 class _RankRow {
@@ -320,9 +322,8 @@ class _RankCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final artIndex = rank.index.clamp(0, _kRankArt.length - 1);
-    final art = _kRankArt[artIndex];
-    final fill = _kRankColors[artIndex];
+    final artIndex = rank.index.clamp(0, _kYellowArt.length - 1);
+    final art = featured ? _kYellowArt[artIndex] : _kDarkArt[artIndex];
     final left = featured
         ? (signedIn ? '$sold words' : '0 words')
         : '${rank.minWords}+';
@@ -338,32 +339,19 @@ class _RankCard extends StatelessWidget {
       key: ValueKey('earn-rank-card-${rank.index}'),
       height: 292,
       decoration: BoxDecoration(
-        color: fill,
+        color: featured ? _kYellow : _kCharcoal,
         borderRadius: BorderRadius.circular(32),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
           Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(36, 42, 36, 64),
-              child: Center(
-                child: ClipOval(
-                  child: ColoredBox(
-                    color: art.endsWith('.png')
-                        ? const Color(0xFF111111)
-                        : Colors.white,
-                    child: Image.asset(
-                      art,
-                      width: 188,
-                      height: 188,
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.high,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                    ),
-                  ),
-                ),
-              ),
+            child: Image.asset(
+              art,
+              fit: BoxFit.cover,
+              alignment: const Alignment(0, -0.04),
+              filterQuality: FilterQuality.high,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
           ),
           Positioned(
@@ -372,7 +360,7 @@ class _RankCard extends StatelessWidget {
             child: _StatPill(
               icon: Icons.stacked_bar_chart_rounded,
               label: left,
-              dark: true,
+              dark: featured,
             ),
           ),
           Positioned(
@@ -381,7 +369,7 @@ class _RankCard extends StatelessWidget {
             child: _StatPill(
               icon: Icons.percent_rounded,
               label: right,
-              dark: true,
+              dark: featured,
             ),
           ),
           Positioned(
@@ -399,7 +387,9 @@ class _RankCard extends StatelessWidget {
                         height: 52,
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0x66FFFFFF),
+                          color: featured
+                              ? const Color(0x66FFFFFF)
+                              : const Color(0x66222224),
                           borderRadius: BorderRadius.circular(22),
                         ),
                         child: Column(
@@ -414,7 +404,9 @@ class _RankCard extends StatelessWidget {
                                 fontFamily: _kFont,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF1A1A1A),
+                                color: featured
+                                    ? const Color(0xFF1A1A1A)
+                                    : Colors.white,
                               ),
                             ),
                             Text(
@@ -424,7 +416,9 @@ class _RankCard extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: _kFont,
                                 fontSize: 11,
-                                color: const Color(0x991A1A1A),
+                                color: featured
+                                    ? const Color(0x991A1A1A)
+                                    : const Color(0x99FFFFFF),
                               ),
                             ),
                           ],

@@ -1199,7 +1199,7 @@ class EarnReferralDetailPage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/update_orb_lavender.png',
+            'assets/images/earn_rose_hero.jpg',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) =>
                 const ColoredBox(color: Color(0xFF3A1626)),
@@ -1344,7 +1344,7 @@ class EarnPayoutDetailPage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/player_entry/orb_amber_core_still.jpg',
+            'assets/images/earn_amber_hero.jpg',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) =>
                 const ColoredBox(color: Color(0xFF2B1306)),

@@ -343,8 +343,7 @@ void main() {
     expect(oc.firstWhere((c) => c.id == 'sounds').ok, isTrue);
     expect(oc.firstWhere((c) => c.id == 'whole').ok, isTrue);
     for (final c in [...fc, ...oc]) {
-      expect(c.line, isNot(matches(RegExp(r'severity|refStart|SegmentError'))),
-          reason: 'no developer text: ${c.line}');
+      expect(c.line, isNot(matches(RegExp(r'\d'))), reason: 'no numbers or developer text: ${c.line}');
     }
   });
 

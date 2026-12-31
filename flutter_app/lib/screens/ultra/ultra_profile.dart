@@ -69,7 +69,7 @@ class UltraProfile extends StatelessWidget {
       avatar = Image.network(avatarUrl!, fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => const IconlyIcon(Icons.person_rounded, size: 44, color: U.muted));
     } else {
-      avatar = Image.asset('assets/avatars/figurine_glasses.webp', fit: BoxFit.cover);
+      avatar = Image.asset('assets/avatars/figurine_headphones.webp', fit: BoxFit.cover);
     }
 
     return Scaffold(

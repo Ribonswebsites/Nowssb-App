@@ -21,7 +21,7 @@ import '../../data/practice_progress.dart';
 import '../../theme/grove.dart';
 import 'ultra_kit.dart';
 
-const String kStreakHeroAsset = 'assets/images/update_orb_coral.png';
+const String kStreakHeroAsset = 'assets/images/streak_hero.jpg';
 
 const _kMonths = <String>[
   'January',
