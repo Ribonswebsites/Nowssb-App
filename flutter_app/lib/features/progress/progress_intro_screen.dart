@@ -11,8 +11,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../data/app_haptics.dart';
-import '../../media/nwsb_video.dart';
-import '../../media/video_pool.dart';
 import 'progress_goal.dart';
 import 'progress_look.dart';
 
@@ -98,12 +96,9 @@ class _ProgressIntroScreenState extends State<ProgressIntroScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const NwsbVideo(
-            asset: 'assets/progress/intro_loop.mp4',
-            poster: 'assets/progress/intro_loop-poster.webp',
+          const Image(
+            image: AssetImage('assets/player_entry/orb_amber_core_still.jpg'),
             fit: BoxFit.cover,
-            priority: ClipPriority.feature,
-            loop: true,
           ),
           const DecoratedBox(
             decoration: BoxDecoration(

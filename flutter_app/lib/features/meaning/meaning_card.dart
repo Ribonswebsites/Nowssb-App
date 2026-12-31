@@ -193,7 +193,8 @@ class _MeaningAskCardState extends State<MeaningAskCard> {
                 behavior: HitTestBehavior.opaque,
                 onTap: done || waiting || sending ? null : (hasIt ? _open : _request),
                 child: Container(
-                  constraints: const BoxConstraints(minWidth: 76, minHeight: 36),
+                  height: 36,
+                  constraints: const BoxConstraints(minWidth: 76),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(999),

@@ -42,8 +42,19 @@ abstract final class ProgressLook {
       );
 }
 
+const kProgressOrbArt = <String>[
+  'assets/images/earn_orb_amber.jpg',
+  'assets/images/update_orb_coral.png',
+  'assets/images/update_orb_lavender.png',
+  'assets/images/update_orb_teal.png',
+  'assets/images/earn_orb_blue.jpg',
+  'assets/images/earn_orb_green.jpg',
+  'assets/images/earn_orb_pearl.jpg',
+  'assets/daily_life/orb.jpg',
+];
+
 String progressItemAsset(int index) =>
-    'assets/progress/item_${index % 8}.jpg';
+    kProgressOrbArt[index % kProgressOrbArt.length];
 
 TextStyle progressScript({double size = 34, Color color = ProgressLook.ink}) => TextStyle(
       fontFamily: ProgressLook.script,

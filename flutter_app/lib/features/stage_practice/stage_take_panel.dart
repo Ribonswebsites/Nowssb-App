@@ -304,9 +304,9 @@ class _StageResultPanelState extends State<StageResultPanel> with SingleTickerPr
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      _PlayerReadout(label: 'Sounds', value: sounds, alignEnd: false),
+                      Flexible(child: _PlayerReadout(label: 'Sounds', value: sounds, alignEnd: false)),
                       const Spacer(),
-                      _PlayerReadout(label: 'Rhythm', value: rhythm, alignEnd: true),
+                      Flexible(child: _PlayerReadout(label: 'Rhythm', value: rhythm, alignEnd: true)),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -366,7 +366,11 @@ class _PlayerReadout extends StatelessWidget {
       children: [
         Text(label, style: const TextStyle(color: kSottoMuted, fontSize: 12, fontWeight: FontWeight.w400)),
         const SizedBox(height: 6),
-        SottoDotMatrixText('$value', dotSize: 3.6, dotGap: 1.8, charGap: 5.4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: alignEnd ? Alignment.centerRight : Alignment.centerLeft,
+          child: SottoDotMatrixText('$value', dotSize: 3.6, dotGap: 1.8, charGap: 5.4),
+        ),
       ],
     );
   }
