@@ -186,6 +186,10 @@ flutter:
     - assets/images/player_home_aura.jpg
     - assets/images/mini_expand_full.jpg
     - assets/images/mini_expand_tile.jpg
+    - assets/images/word_glass_orange.jpg
+    - assets/images/word_glass_peach.jpg
+    - assets/images/word_glass_teal.jpg
+    - assets/images/word_glass_amber.jpg
     - assets/images/player_home_orb.png
     - assets/images/player_quick_tab_haze.jpg
     - assets/images/player_quick_tab_haze_blur.jpg
