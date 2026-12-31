@@ -26,8 +26,8 @@ class DailyLifeHomeCard extends StatelessWidget {
             children: [
               const Positioned.fill(
                 child: DailyLifeImage(
-                  asset: DailyLifeAssets.blinds,
-                  fallback: Color(DailyLifeAssets.blindsFallback),
+                  asset: DailyLifeAssets.silk,
+                  fallback: Color(DailyLifeAssets.silkFallback),
                 ),
               ),
               const Positioned.fill(

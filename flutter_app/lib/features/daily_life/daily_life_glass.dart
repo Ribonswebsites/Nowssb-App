@@ -44,8 +44,6 @@ class DailyLifeGlass extends StatelessWidget {
     this.blur = 18,
     this.fill = const Color(0x33FFFFFF),
     this.border = const Color(0x66FFFFFF),
-    this.borderWidth = 1,
-    this.sheen = true,
     this.onTap,
   });
 
@@ -55,8 +53,6 @@ class DailyLifeGlass extends StatelessWidget {
   final double blur;
   final Color fill;
   final Color border;
-  final double borderWidth;
-  final bool sheen;
   final VoidCallback? onTap;
 
   @override
@@ -69,17 +65,15 @@ class DailyLifeGlass extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(radius),
             color: fill,
-            border: Border.all(color: border, width: borderWidth),
-            gradient: sheen
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.22),
-                      Colors.white.withValues(alpha: 0.04),
-                    ],
-                  )
-                : null,
+            border: Border.all(color: border, width: 1),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withValues(alpha: 0.28),
+                Colors.white.withValues(alpha: 0.06),
+              ],
+            ),
           ),
           child: Padding(padding: padding, child: child),
         ),
@@ -101,22 +95,12 @@ class DailyLifeSolidPill extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.dark = false,
-    this.weight = FontWeight.w400,
-    this.fontSize = 16,
-    this.iconSize = 20,
-    this.horizontal = 18,
-    this.vertical = 11,
   });
 
   final String label;
   final VoidCallback onTap;
   final IconData? icon;
   final bool dark;
-  final FontWeight weight;
-  final double fontSize;
-  final double iconSize;
-  final double horizontal;
-  final double vertical;
 
   @override
   Widget build(BuildContext context) {
@@ -127,21 +111,20 @@ class DailyLifeSolidPill extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(26),
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-              horizontal: horizontal, vertical: vertical),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, color: fg, size: iconSize),
-                const SizedBox(width: 4),
+                Icon(icon, color: fg, size: 22),
+                const SizedBox(width: 6),
               ],
               Text(label,
                   style: dailyLifeText(
-                      size: fontSize, weight: weight, color: fg)),
+                      size: 16, weight: FontWeight.w600, color: fg)),
             ],
           ),
         ),
@@ -158,10 +141,6 @@ class DailyLifeRoundGlass extends StatelessWidget {
     this.size = 46,
     this.selected = false,
     this.tooltip,
-    this.blur = 18,
-    this.fill,
-    this.border,
-    this.selectedFill = const Color(0xF2FFFFFF),
   });
 
   final Widget child;
@@ -169,24 +148,14 @@ class DailyLifeRoundGlass extends StatelessWidget {
   final double size;
   final bool selected;
   final String? tooltip;
-  final double blur;
-  final Color? fill;
-  final Color? border;
-  final Color selectedFill;
 
   @override
   Widget build(BuildContext context) {
     final button = DailyLifeGlass(
       radius: size / 2,
-      blur: blur,
-      fill: selected
-          ? selectedFill
-          : (fill ?? const Color(0x2EFFFFFF)),
-      border: selected
-          ? const Color(0x00FFFFFF)
-          : (border ?? const Color(0x8CFFFFFF)),
-      borderWidth: 0.8,
-      sheen: !selected,
+      blur: 16,
+      fill: selected ? const Color(0xF2FFFFFF) : const Color(0x33FFFFFF),
+      border: selected ? const Color(0x00FFFFFF) : const Color(0x73FFFFFF),
       onTap: onTap,
       child: SizedBox(
         width: size,
@@ -219,8 +188,8 @@ class DailyLifeSilkBackdrop extends StatelessWidget {
         );
       },
       child: const DailyLifeImage(
-        asset: DailyLifeAssets.blinds,
-        fallback: Color(DailyLifeAssets.blindsFallback),
+        asset: DailyLifeAssets.silk,
+        fallback: Color(DailyLifeAssets.silkFallback),
       ),
     );
   }
@@ -281,24 +250,18 @@ class _LotusPainter extends CustomPainter {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
-    final c = Offset(size.width / 2, size.height * 0.62);
-    final petalW = size.width * 0.22;
-    final petalH = size.height * 0.46;
-    for (final angle in [-0.85, -0.42, 0.0, 0.42, 0.85]) {
+    final c = Offset(size.width / 2, size.height / 2 + 1);
+    for (final angle in [-0.9, -0.45, 0.0, 0.45, 0.9]) {
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.rotate(angle);
       canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(0, -petalH * 0.42),
-          width: petalW,
-          height: petalH,
-        ),
+        Rect.fromCenter(center: const Offset(0, -6), width: 8, height: 16),
         paint,
       );
       canvas.restore();
     }
-    canvas.drawCircle(Offset(c.dx, c.dy + size.height * 0.08), size.width * 0.08, paint);
+    canvas.drawCircle(c, 3.2, paint);
   }
 
   @override

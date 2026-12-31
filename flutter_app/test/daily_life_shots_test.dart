@@ -45,7 +45,7 @@ void main() {
   testWidgets('Daily Life screens render', (tester) async {
     SharedPreferences.setMockInitialValues({kDailyLifeGuideSeenKey: true});
     await DailyLifeStore.instance.load();
-    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.physicalSize = const Size(412 * 3, 900 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
@@ -77,8 +77,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     await save('02_meditations');
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pump();
     await tester.tap(find.byTooltip('Breath'));
     await tester.pump();
     await save('03_breath');
@@ -98,7 +96,7 @@ void main() {
   });
 
   testWidgets('Daily Life guide and home card render', (tester) async {
-    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.physicalSize = const Size(412 * 3, 900 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final key = GlobalKey();
@@ -120,7 +118,7 @@ void main() {
     );
     await tester.runAsync(() async {
       await precacheImage(
-          const AssetImage(DailyLifeAssets.blinds), key.currentContext!);
+          const AssetImage(DailyLifeAssets.silk), key.currentContext!);
     });
     await tester.pump();
     await save('07_guide');
@@ -139,7 +137,7 @@ void main() {
     );
     await tester.runAsync(() async {
       await precacheImage(
-          const AssetImage(DailyLifeAssets.blinds), key.currentContext!);
+          const AssetImage(DailyLifeAssets.silk), key.currentContext!);
     });
     await tester.pump();
     await save('08_home_section');

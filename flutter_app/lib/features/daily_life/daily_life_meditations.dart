@@ -1,4 +1,4 @@
-/// Meditations: light grey field, two-tone heading, stacked practice cards.
+/// Meditations list: grey field, glass header, filter chips, swipe cards.
 library;
 
 import 'dart:math' as math;
@@ -32,146 +32,76 @@ class DailyLifeMeditationsTab extends StatefulWidget {
 
 class _DailyLifeMeditationsTabState extends State<DailyLifeMeditationsTab> {
   late String _filter = widget.initialFilter;
-  int _index = 0;
+  late final PageController _pages = PageController(viewportFraction: 0.78);
 
   @override
   void didUpdateWidget(covariant DailyLifeMeditationsTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialFilter != widget.initialFilter ||
-        oldWidget.category != widget.category) {
+    if (oldWidget.initialFilter != widget.initialFilter) {
       _filter = widget.initialFilter;
-      _index = 0;
     }
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
   }
 
   List<DailyLifePractice> get _items =>
       dailyLifeFiltered(filter: _filter, category: widget.category);
 
-  void _setFilter(String label) {
-    setState(() {
-      _filter = label;
-      _index = 0;
-    });
-  }
-
-  void _step(int delta) {
-    final items = _items;
-    if (items.isEmpty) return;
-    setState(() {
-      _index = (_index + delta).clamp(0, items.length - 1);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final items = _items;
-    if (_index >= items.length) _index = 0;
     return ColoredBox(
-      color: DailyLifeColors.mistLight,
+      color: DailyLifeColors.mist,
       child: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
-              child: SizedBox(
-                height: 46,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: DailyLifeRoundGlass(
-                        tooltip: 'Back',
-                        onTap: widget.onBack,
-                        size: 44,
-                        blur: 14,
-                        fill: const Color(0x66FFFFFF),
-                        border: const Color(0xCCFFFFFF),
-                        child: const Icon(Icons.arrow_back_rounded,
-                            color: DailyLifeColors.inkSoft, size: 20),
-                      ),
-                    ),
-                    Text(
-                      'Meditations',
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+              child: Row(
+                children: [
+                  DailyLifeRoundGlass(
+                    tooltip: 'Back',
+                    onTap: widget.onBack,
+                    child: const Icon(Icons.arrow_back_rounded,
+                        color: DailyLifeColors.ink, size: 22),
+                  ),
+                  const Spacer(),
+                  Text('Meditations',
                       style: dailyLifeText(
-                        size: 16,
-                        weight: FontWeight.w400,
-                        color: DailyLifeColors.inkSoft,
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: DailyLifeRoundGlass(
-                        tooltip: 'Menu',
-                        onTap: widget.onMenu,
-                        size: 44,
-                        blur: 14,
-                        fill: const Color(0x66FFFFFF),
-                        border: const Color(0xCCFFFFFF),
-                        child: const Icon(Icons.more_horiz_rounded,
-                            color: DailyLifeColors.inkSoft, size: 22),
-                      ),
-                    ),
-                  ],
-                ),
+                          size: 18,
+                          weight: FontWeight.w600,
+                          color: DailyLifeColors.ink)),
+                  const Spacer(),
+                  DailyLifeRoundGlass(
+                    tooltip: 'Menu',
+                    onTap: widget.onMenu,
+                    child: const Icon(Icons.menu_rounded,
+                        color: DailyLifeColors.ink, size: 22),
+                  ),
+                ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
-              child: widget.category == null
-                  ? Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'Which meditation will you\n',
-                            style: dailyLifeText(
-                              size: 28,
-                              weight: FontWeight.w300,
-                              color: DailyLifeColors.ink,
-                              height: 1.12,
-                            ),
-                          ),
-                          TextSpan(
-                            text: 'choose today?',
-                            style: dailyLifeText(
-                              size: 28,
-                              weight: FontWeight.w300,
-                              color: DailyLifeColors.mute,
-                              height: 1.12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '${widget.category} practices\n',
-                            style: dailyLifeText(
-                              size: 28,
-                              weight: FontWeight.w300,
-                              color: DailyLifeColors.ink,
-                              height: 1.12,
-                            ),
-                          ),
-                          TextSpan(
-                            text: 'for today',
-                            style: dailyLifeText(
-                              size: 28,
-                              weight: FontWeight.w300,
-                              color: DailyLifeColors.mute,
-                              height: 1.12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
+              child: Text(
+                widget.category == null
+                    ? 'Which meditation will you\nchoose today?'
+                    : '${widget.category} practices\nfor today',
+                style: dailyLifeText(
+                    size: 30,
+                    weight: FontWeight.w500,
+                    color: DailyLifeColors.ink,
+                    height: 1.12),
+              ),
             ),
             SizedBox(
-              height: 38,
+              height: 44,
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 scrollDirection: Axis.horizontal,
@@ -182,30 +112,25 @@ class _DailyLifeMeditationsTabState extends State<DailyLifeMeditationsTab> {
                   final on = label == _filter;
                   return DailyLifeGlass(
                     key: ValueKey('daily-life-filter-$label'),
-                    radius: 18,
-                    blur: 10,
-                    fill: on ? const Color(0xF2FFFFFF) : const Color(0x00FFFFFF),
-                    border: on
-                        ? const Color(0xFFD0D0D0)
-                        : const Color(0xFFC8C8C8),
-                    borderWidth: 0.9,
-                    sheen: false,
-                    onTap: () => _setFilter(label),
+                    radius: 20,
+                    fill: on ? const Color(0xF2FFFFFF) : const Color(0x66FFFFFF),
+                    border: const Color(0x99FFFFFF),
+                    onTap: () => setState(() => _filter = label),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 13, vertical: 8),
+                        horizontal: 14, vertical: 10),
                     child: Text(
                       label,
                       style: dailyLifeText(
-                        size: 12,
-                        weight: FontWeight.w300,
-                        color: DailyLifeColors.inkSoft,
+                        size: 13,
+                        weight: FontWeight.w500,
+                        color: DailyLifeColors.ink,
                       ),
                     ),
                   );
                 },
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Expanded(
               child: items.isEmpty
                   ? Center(
@@ -213,25 +138,32 @@ class _DailyLifeMeditationsTabState extends State<DailyLifeMeditationsTab> {
                           style: dailyLifeText(
                               color: DailyLifeColors.grey, size: 15)),
                     )
-                  : GestureDetector(
-                      onVerticalDragEnd: (details) {
-                        final v = details.primaryVelocity ?? 0;
-                        if (v < -180) _step(1);
-                        if (v > 180) _step(-1);
+                  : PageView.builder(
+                      controller: _pages,
+                      itemCount: items.length,
+                      itemBuilder: (context, i) {
+                        return AnimatedBuilder(
+                          animation: _pages,
+                          builder: (context, child) {
+                            var scale = 1.0;
+                            if (_pages.hasClients &&
+                                _pages.position.haveDimensions) {
+                              final page = _pages.page ?? i.toDouble();
+                              scale = (1 - ((page - i).abs() * 0.08))
+                                  .clamp(0.9, 1.0);
+                            }
+                            return Transform.scale(scale: scale, child: child);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 8, 8, 118),
+                            child: ListenableBuilder(
+                              listenable: DailyLifeStore.instance,
+                              builder: (_, __) =>
+                                  _PracticeCard(practice: items[i]),
+                            ),
+                          ),
+                        );
                       },
-                      onHorizontalDragEnd: (details) {
-                        final v = details.primaryVelocity ?? 0;
-                        if (v < -180) _step(1);
-                        if (v > 180) _step(-1);
-                      },
-                      child: ListenableBuilder(
-                        listenable: DailyLifeStore.instance,
-                        builder: (_, __) => _StackedCards(
-                          items: items,
-                          index: _index,
-                          onOpenNext: () => _step(1),
-                        ),
-                      ),
                     ),
             ),
           ],
@@ -241,163 +173,77 @@ class _DailyLifeMeditationsTabState extends State<DailyLifeMeditationsTab> {
   }
 }
 
-class _StackedCards extends StatelessWidget {
-  const _StackedCards({
-    required this.items,
-    required this.index,
-    required this.onOpenNext,
-  });
-
-  final List<DailyLifePractice> items;
-  final int index;
-  final VoidCallback onOpenNext;
-
-  @override
-  Widget build(BuildContext context) {
-    final current = items[index];
-    final next = index + 1 < items.length ? items[index + 1] : null;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final height = constraints.maxHeight;
-        final cardWidth = width - 36;
-        final cardHeight = math.min(height - 118, cardWidth * 1.36);
-        return Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            if (next != null)
-              Positioned(
-                top: cardHeight - 22,
-                child: GestureDetector(
-                  onTap: onOpenNext,
-                  child: SizedBox(
-                    width: cardWidth - 22,
-                    height: math.min(150, height - (cardHeight - 22)),
-                    child: _PracticeCard(
-                      practice: next,
-                      peek: true,
-                    ),
-                  ),
-                ),
-              ),
-            Positioned(
-              top: 0,
-              child: GestureDetector(
-                onLongPress: () =>
-                    DailyLifeStore.instance.toggleSaved(current.id),
-                child: SizedBox(
-                  width: cardWidth,
-                  height: cardHeight,
-                  child: _PracticeCard(practice: current),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
 class _PracticeCard extends StatelessWidget {
-  const _PracticeCard({required this.practice, this.peek = false});
+  const _PracticeCard({required this.practice});
 
   final DailyLifePractice practice;
-  final bool peek;
 
   @override
   Widget build(BuildContext context) {
-    final title = practice.title.replaceFirst(' ', '\n');
     return ClipRRect(
-      borderRadius: BorderRadius.circular(42),
+      borderRadius: BorderRadius.circular(36),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Transform.flip(
-            flipX: practice.id == 'breath',
-            child: DailyLifeImage(
-              asset: practice.art,
-              fallback: Color(practice.artFallback),
-              alignment: practice.id == 'breath'
-                  ? const Alignment(0.15, -0.15)
-                  : Alignment.center,
-            ),
+          DailyLifeImage(
+            asset: practice.art,
+            fallback: Color(practice.artFallback),
           ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x33000000),
-                  Color(0x00000000),
-                  Color(0x66000000),
-                ],
+                colors: [Color(0x33000000), Color(0x00000000), Color(0x99000000)],
               ),
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(22, peek ? 18 : 24, 18, 20),
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: dailyLifeText(
-                    size: peek ? 22 : 28,
-                    weight: FontWeight.w300,
-                    height: 1.05,
-                  ),
-                ),
-                if (!peek) ...[
-                  const Spacer(),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 4, bottom: 10),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              SizedBox(
-                                width: 86,
-                                height: 54,
-                                child: CustomPaint(
-                                  painter: _TickDialPainter(practice.progress),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${practice.minutes} min',
-                                style: dailyLifeText(
-                                  size: 12,
-                                  weight: FontWeight.w300,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                Text(practice.title,
+                    style: dailyLifeText(size: 28, weight: FontWeight.w600)),
+                const Spacer(),
+                Row(
+                  children: [
+                    Text('${practice.minutes} min',
+                        style: dailyLifeText(size: 14, weight: FontWeight.w500)),
+                    const Spacer(),
+                    SizedBox(
+                      width: 54,
+                      height: 54,
+                      child: CustomPaint(
+                        painter: _TickDialPainter(practice.progress),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: DailyLifeSolidPill(
-                      key: ValueKey('daily-life-listen-${practice.id}'),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    DailyLifeSolidPill(
                       label: 'Listen',
                       icon: Icons.play_arrow_rounded,
-                      weight: FontWeight.w400,
-                      fontSize: 15,
-                      iconSize: 18,
-                      horizontal: 16,
-                      vertical: 10,
                       onTap: () => openDailyLifeListen(context, practice),
                     ),
-                  ),
-                ],
+                    const Spacer(),
+                    DailyLifeRoundGlass(
+                      tooltip: DailyLifeStore.instance.isSaved(practice.id)
+                          ? 'Remove saved'
+                          : 'Save practice',
+                      onTap: () =>
+                          DailyLifeStore.instance.toggleSaved(practice.id),
+                      child: Icon(
+                        DailyLifeStore.instance.isSaved(practice.id)
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        color: DailyLifeColors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -413,25 +259,22 @@ class _TickDialPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width / 2 - 3;
     final base = Paint()
-      ..color = const Color(0x99FFFFFF)
-      ..strokeWidth = 1.2
+      ..color = const Color(0x66FFFFFF)
+      ..strokeWidth = 1.4
       ..strokeCap = StrokeCap.round;
     final hot = Paint()
       ..color = DailyLifeColors.white
-      ..strokeWidth = 1.5
+      ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round;
-    const ticks = 9;
+    const ticks = 28;
     for (var i = 0; i < ticks; i++) {
-      final t = i / (ticks - 1);
-      final x = 4 + t * (size.width - 8);
-      final wave = 0.45 + 0.55 * math.sin(t * math.pi);
-      final len = size.height * wave;
-      canvas.drawLine(
-        Offset(x, size.height),
-        Offset(x, size.height - len),
-        t <= progress ? hot : base,
-      );
+      final a = -math.pi / 2 + (i / ticks) * math.pi * 2;
+      final inner = Offset(c.dx + math.cos(a) * (r - 7), c.dy + math.sin(a) * (r - 7));
+      final outer = Offset(c.dx + math.cos(a) * r, c.dy + math.sin(a) * r);
+      canvas.drawLine(inner, outer, i / ticks <= progress ? hot : base);
     }
   }
 
