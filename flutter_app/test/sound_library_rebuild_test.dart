@@ -43,9 +43,15 @@ void main() {
     expect(find.text('Sound Library'), findsOneWidget);
     expect(find.text('Minutes'), findsOneWidget);
     expect(find.text('Collections'), findsOneWidget);
-    expect(find.text('All sounds'), findsOneWidget);
+    expect(find.text('All sounds'), findsWidgets);
+    expect(find.byKey(const ValueKey('sound-library-scroll')), findsOneWidget);
 
-    await tester.tap(find.text('All sounds'));
+    await tester.drag(find.byKey(const ValueKey('sound-library-scroll')), const Offset(0, -280));
+    await tester.pump();
+    await tester.drag(find.byKey(const ValueKey('sound-library-scroll')), const Offset(0, 320));
+    await tester.pump();
+
+    await tester.tap(find.text('All sounds').first);
     await tester.pump();
     final words = ContentStore.instance.library;
     if (words.isNotEmpty) {
@@ -59,7 +65,7 @@ void main() {
   testWidgets('preview play, favourite, share and filmstrip work',
       (tester) async {
     await pumpLibrary(tester);
-    await tester.tap(find.text('All sounds'));
+    await tester.tap(find.text('All sounds').first);
     await tester.pump();
     final words = ContentStore.instance.library;
     expect(words, isNotEmpty);
