@@ -214,7 +214,9 @@ void main() {
 
     await t.tap(button);
     await _settle(t, 6);
-    await t.tapAt(const Offset(195, 120));
+    // The list is a full glass page now, so a tap in the page is not
+    // "outside". The glass circle in the corner closes it.
+    await t.tap(find.byKey(const ValueKey('mini-player-word-list-close')));
     await _settle(t, 6);
     expect(find.byType(MiniPlayerWordListOverlay), findsNothing);
 

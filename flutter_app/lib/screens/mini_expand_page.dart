@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 
 import '../data/playback_session.dart';
 import '../widgets/mini_player_pill.dart' show MiniEqualizer;
+import '../widgets/mini_player_word_list.dart';
 
 /// True while the in-place tile is open, so the shell hides the mini player
 /// bar it replaces (no duplicate bar underneath).
@@ -119,12 +120,13 @@ class _MiniExpandDockState extends State<MiniExpandDock>
           maxCardHeight: math.max(160, anchor.top - mq.viewPadding.top - 72),
         );
         final grown = geo.barHeight + geo.cardHeight * t;
+        final barFromBottom = mq.size.height - anchor.bottom;
         return Stack(
           children: [
             Positioned(
               left: anchor.left,
               width: anchor.width,
-              bottom: mq.size.height - anchor.bottom,
+              bottom: barFromBottom,
               height: grown,
               child: GestureDetector(
                 onVerticalDragEnd: (d) {
@@ -144,6 +146,11 @@ class _MiniExpandDockState extends State<MiniExpandDock>
                   ),
                 ),
               ),
+            ),
+            Positioned(
+              left: 20,
+              bottom: barFromBottom + (anchor.height - kMiniPlayerGlassCircleSize) / 2,
+              child: const MiniPlayerWordListButton(),
             ),
           ],
         );

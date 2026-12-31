@@ -601,7 +601,15 @@ class _NavShellState extends State<NavShell> {
                         // Image-backed liquid-glass word-list circle on the
                         // left; the mini player is shorter beside it, as it
                         // was beside the old left switch (Ribon, Dec 24).
-                        const MiniPlayerWordListButton(),
+                        ValueListenableBuilder<bool>(
+                          valueListenable: miniExpandOpen,
+                          builder: (context, open, _) => open
+                              ? const SizedBox(
+                                  width: kMiniPlayerGlassCircleSize,
+                                  height: kMiniPlayerGlassCircleSize,
+                                )
+                              : const MiniPlayerWordListButton(),
+                        ),
                         const SizedBox(width: kMiniPlayerGlassCircleGap),
                         Expanded(
                           // Hidden (not removed) while the expanded tile is

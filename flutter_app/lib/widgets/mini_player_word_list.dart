@@ -7,7 +7,6 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:nowssb/widgets/nwsb_icon.dart';
 
 import '../data/models.dart';
 import '../data/playback_session.dart';
@@ -237,48 +236,15 @@ class MiniPlayerWordListOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    return Material(
+    return const Material(
       type: MaterialType.transparency,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // The whole background behind the list blurs.
-          GestureDetector(
-            key: const ValueKey('mini-player-word-list-scrim'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () => Navigator.of(context).maybePop(),
-            child: BackdropFilter(
-              key: const ValueKey('mini-player-word-list-bg-blur'),
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: ColoredBox(color: Colors.black.withValues(alpha: 0.18)),
-            ),
-          ),
-          Positioned(
-            left: 20,
-            right: 20,
-            bottom: 118 + bottomInset,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 440,
-                  maxHeight: MediaQuery.sizeOf(context).height * 0.62,
-                ),
-                child: const _WordListPanel(),
-              ),
-            ),
-          ),
-        ],
-      ),
+      child: _WordListPanel(),
     );
   }
 }
 
 class _WordListPanel extends StatelessWidget {
   const _WordListPanel();
-
-  static const _radius = 30.0;
 
   Future<void> _pick(BuildContext context, int i) async {
     final session = PlaybackSession.instance;
@@ -290,124 +256,89 @@ class _WordListPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_radius),
+    final top = MediaQuery.viewPaddingOf(context).top;
+    return ClipRect(
       child: BackdropFilter(
-        key: const ValueKey('mini-player-word-list-panel-blur'),
-        filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
-        child: CustomPaint(
-          foregroundPainter: const _GlassRimPainter(circle: false, radius: _radius),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(_radius),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  const Color(0xF7FFFFFF),
-                  const Color(0xF2F7F4EE),
-                  const Color(0xEEFFFFFF),
-                ],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.30),
-                  blurRadius: 30,
-                  offset: const Offset(0, 14),
-                ),
-              ],
-            ),
+        key: const ValueKey('mini-player-word-list-bg-blur'),
+        filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(color: Color(0xF2F4F5F7)),
+          child: BackdropFilter(
+            key: const ValueKey('mini-player-word-list-panel-blur'),
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: ListenableBuilder(
               listenable: PlaybackSession.instance,
               builder: (context, _) {
                 final session = PlaybackSession.instance;
                 final words = session.words;
-                final title = session.title.trim().isEmpty ? 'Words' : session.title.trim();
                 return Column(
                   key: const ValueKey('mini-player-word-list-panel'),
-                  mainAxisSize: MainAxisSize.min,
                   children: [
+                    SizedBox(height: top + 8),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 12, 10),
+                      padding: const EdgeInsets.fromLTRB(22, 6, 22, 0),
                       child: Row(
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Color(0xFF1C1C1C),
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: -0.3,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  words.length == 1 ? '1 word' : '${words.length} words',
-                                  style: TextStyle(
-                                    color: Color(0xFF6E6A64),
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          _GlassCircle(
+                            key: const ValueKey('mini-player-word-list-close'),
+                            icon: Icons.close_rounded,
+                            onTap: () => Navigator.of(context).maybePop(),
                           ),
-                          Semantics(
-                            button: true,
-                            label: 'Close',
-                            child: GestureDetector(
-                              key: const ValueKey('mini-player-word-list-close'),
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => Navigator.of(context).maybePop(),
-                              child: ClipOval(
-                                child: BackdropFilter(
-                                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                                  child: Container(
-                                    width: 36,
-                                    height: 36,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: const Color(0xFFF3F1EC),
-                                      border: Border.all(color: const Color(0x221C1C1C)),
-                                    ),
-                                    child: SvgPicture.asset(
-                                      'assets/ui_svgs/close.svg',
-                                      width: 16,
-                                      height: 16,
-                                      colorFilter: const ColorFilter.mode(
-                                        Color(0xFF1C1C1C),
-                                        BlendMode.srcIn,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                          const Spacer(),
+                          const _GlassCircle(icon: Icons.more_horiz_rounded),
                         ],
                       ),
                     ),
-                    Container(height: 1, color: const Color(0x141C1C1C)),
-                    Flexible(
+                    const SizedBox(height: 28),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 28),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Words',
+                          style: TextStyle(
+                            color: Color(0xFF8E949C),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(28, 6, 36, 0),
+                      child: Text(
+                        'Which word will you\nchoose today?',
+                        style: TextStyle(
+                          color: Color(0xFF1C1F24),
+                          fontSize: 34,
+                          height: 1.05,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: -0.8,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    const SizedBox(
+                      height: 40,
+                      child: _FilterRow(),
+                    ),
+                    const SizedBox(height: 16),
+                    Expanded(
                       child: ListView.separated(
                         key: const ValueKey('mini-player-word-list'),
-                        shrinkWrap: true,
-                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
                         itemCount: words.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 2),
-                        itemBuilder: (context, i) => _WordRow(
-                          word: words[i],
-                          index: i,
-                          current: i == session.index,
-                          playing: session.playing,
-                          onTap: () => _pick(context, i),
-                        ),
+                        separatorBuilder: (_, __) => const SizedBox(height: 16),
+                        itemBuilder: (context, i) {
+                          final word = words[i];
+                          return _GlassWordCard(
+                            key: ValueKey('mini-player-word-row-${word.key}'),
+                            word: word,
+                            current: i == session.index,
+                            tall: i == session.index,
+                            onListen: () => _pick(context, i),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -421,92 +352,196 @@ class _WordListPanel extends StatelessWidget {
   }
 }
 
-class _WordRow extends StatelessWidget {
-  const _WordRow({
-    required this.word,
-    required this.index,
-    required this.current,
-    required this.playing,
-    required this.onTap,
-  });
-
-  final Word word;
-  final int index;
-  final bool current;
-  final bool playing;
-  final VoidCallback onTap;
+class _FilterRow extends StatelessWidget {
+  const _FilterRow();
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: ValueKey('mini-player-word-row-${word.key}'),
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            color: current ? const Color(0xFFF7F4EE) : Colors.transparent,
-            border: Border.all(
-              color: current ? const Color(0x221C1C1C) : Colors.transparent,
+    const labels = ['All words', 'Now', 'Short', 'Focus'];
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 22),
+      itemCount: labels.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 8),
+      itemBuilder: (_, i) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: i == 0 ? const Color(0xFFE7EAEE) : Colors.white.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
+          ],
+        ),
+        child: Text(
+          labels[i],
+          style: TextStyle(
+            color: const Color(0xFF3A4048),
+            fontSize: 13.5,
+            fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w500,
           ),
-          child: Row(
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassCircle extends StatelessWidget {
+  const _GlassCircle({super.key, required this.icon, this.onTap});
+
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            width: 46,
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.55),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.85)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Icon(icon, size: 20, color: const Color(0xFF5C6570)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassWordCard extends StatelessWidget {
+  const _GlassWordCard({
+    super.key,
+    required this.word,
+    required this.current,
+    required this.tall,
+    required this.onListen,
+  });
+
+  final Word word;
+  final bool current;
+  final bool tall;
+  final VoidCallback onListen;
+
+  @override
+  Widget build(BuildContext context) {
+    final deva = word.deva.trim();
+    return GestureDetector(
+      onTap: onListen,
+      child: SizedBox(
+        height: tall ? 292 : 168,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(36),
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              MarkOrb(mark: NwsbMarks.word, seed: word.word, size: 42),
-              const SizedBox(width: 12),
-              Expanded(
+              WordPosterArt(word: word.word),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: current
+                        ? [const Color(0xCCFF5A2A), const Color(0xE6FF3D12)]
+                        : [const Color(0x66FFFFFF), const Color(0x889CA3AD)],
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -30,
+                top: tall ? 24 : 8,
+                child: ClipOval(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: Container(
+                      width: tall ? 150 : 110,
+                      height: tall ? 210 : 130,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.28),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       word.word,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Color(0xFF1C1C1C),
-                        fontSize: 15,
-                        fontWeight: current ? FontWeight.w700 : FontWeight.w500,
-                        letterSpacing: 0.2,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        height: 1.05,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.4,
                       ),
                     ),
+                    if (deva.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        deva,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
+                    if (tall)
+                      GestureDetector(
+                        onTap: onListen,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.play_arrow_rounded, size: 20, color: Color(0xFF1C1F24)),
+                              SizedBox(width: 4),
+                              Text(
+                                'Listen',
+                                style: TextStyle(
+                                  color: Color(0xFF1C1F24),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              if (current)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SvgPicture.asset(
-                      playing ? 'assets/ui_svgs/equalizer.svg' : 'assets/ui_svgs/pause_bold.svg',
-                      width: 18,
-                      height: 18,
-                      colorFilter: const ColorFilter.mode(Color(0xFF1C1C1C), BlendMode.srcIn),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      playing ? 'Playing' : 'Paused',
-                      style: TextStyle(
-                        color: Color(0xFF1C1C1C),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                )
-              else
-                SvgPicture.asset(
-                  'assets/ui_svgs/play_circle.svg',
-                  width: 22,
-                  height: 22,
-                  colorFilter: ColorFilter.mode(
-                    const Color(0xFF1C1C1C).withValues(alpha: 0.7),
-                    BlendMode.srcIn,
-                  ),
-                ),
             ],
           ),
         ),
