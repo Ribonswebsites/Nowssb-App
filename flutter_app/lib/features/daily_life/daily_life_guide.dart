@@ -26,28 +26,28 @@ const kDailyLifeGuidePages = <DailyLifeGuidePage>[
   DailyLifeGuidePage(
     title: 'Welcome to Daily Life',
     body:
-        'This is a calm home for meditation. The orange silk, glass buttons and floating bar are all live controls.',
-    art: DailyLifeAssets.silk,
-    fallback: DailyLifeAssets.silkFallback,
+        'This is a calm home for meditation. The orange fabric, glass buttons and round controls are all live.',
+    art: DailyLifeAssets.blinds,
+    fallback: DailyLifeAssets.blindsFallback,
   ),
   DailyLifeGuidePage(
     title: 'Home screen',
     body:
         'Hi uses your name. Recommended opens today’s practice. Listen starts the NowssB player. Music, Mix, Sleep, Ambient and Breath open that group.',
-    art: DailyLifeAssets.silk,
-    fallback: DailyLifeAssets.silkFallback,
+    art: DailyLifeAssets.blinds,
+    fallback: DailyLifeAssets.blindsFallback,
   ),
   DailyLifeGuidePage(
     title: 'Meditations',
     body:
-        'Swipe the tall cards. Filter chips keep All Practices, Beginner, Reduces Stress or Self-control. Each Listen pill opens the same NowssB player.',
+        'Swipe the stacked cards. Filter chips keep All Practices, Beginner, Reduces Stress or Self-control. Each Listen pill opens the same NowssB player.',
     art: DailyLifeAssets.breath,
     fallback: DailyLifeAssets.breathFallback,
   ),
   DailyLifeGuidePage(
     title: 'Bottom bar',
     body:
-        'Home, Meditations, Breath, Saved and Profile sit on the frosted bar. The menu at the top right opens this guide again, plus Sound Library and a way back to NowssB.',
+        'Home, Meditations, Breath, Saved and Profile are the five round buttons. The menu at the top right opens this guide again, plus Sound Library and a way back to NowssB.',
     art: DailyLifeAssets.orb,
     fallback: DailyLifeAssets.orbFallback,
   ),

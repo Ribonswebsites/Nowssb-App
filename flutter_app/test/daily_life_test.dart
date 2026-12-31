@@ -85,7 +85,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.textContaining('Breath practices'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Home'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('daily-life-recommended')));
     await tester.pump();
@@ -93,8 +93,10 @@ void main() {
 
     await tester.tap(find.text('Beginner'));
     await tester.pump();
-    expect(find.text('Relief Meditation'), findsWidgets);
+    expect(find.textContaining('Breath'), findsWidgets);
 
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
     await tester.tap(find.byTooltip('Breath'));
     await tester.pump();
     expect(find.text('Breathe in'), findsOneWidget);

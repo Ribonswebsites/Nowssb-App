@@ -165,7 +165,7 @@ class DailyLifeSavedTab extends StatelessWidget {
                                     color: DailyLifeColors.ink)),
                             const SizedBox(height: 8),
                             Text(
-                              'Open Meditations and tap the bookmark on a card.',
+                              'Open Meditations and press and hold a card to save it.',
                               textAlign: TextAlign.center,
                               style: dailyLifeText(
                                   size: 14, color: DailyLifeColors.grey),
