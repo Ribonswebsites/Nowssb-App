@@ -178,6 +178,7 @@ flutter:
     - assets/flutter_video/
     - assets/home/
     - assets/daily_life/
+    - assets/sound_library/
     - assets/routine/
     - assets/intro_guide/
     - assets/progress/
