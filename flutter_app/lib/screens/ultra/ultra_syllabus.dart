@@ -147,13 +147,6 @@ TextStyle igText(double size, FontWeight weight,
 
 const _slots = ['morning', 'afternoon', 'evening', 'night'];
 
-OrbVariant _cardOrbFor(String slot) => switch (slot) {
-      'afternoon' => OrbVariant.bronzeJade,
-      'evening' => OrbVariant.seaGlass,
-      'night' => OrbVariant.mossRing,
-      _ => OrbVariant.lilacMist,
-    };
-
 OrbVariant _orbFor(String slot) => switch (slot) {
       'afternoon' => OrbVariant.rubyPlum,
       'evening' => OrbVariant.apricotGlow,
@@ -429,40 +422,10 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                                           _picked.add(s);
                                         }
                                       }),
-                                      child: Column(
-                                        children: [
-                                          Container(
-                                            width: 48,
-                                            height: 48,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: groveOn
-                                                    ? (_picked.contains(s) ? kSculptInk : const Color(0xFFE3E8E3))
-                                                    : (_picked.contains(s) ? Colors.white : Colors.white.withValues(alpha: 0.4)),
-                                                width: _picked.contains(s) ? 2 : 1,
-                                              ),
-                                            ),
-                                            child: ClipOval(
-                                              child: Stack(
-                                                fit: StackFit.expand,
-                                                children: [
-                                                  if (groveOn)
-                                                    GroveOrbReplacement(slot: _slots.indexOf(s))
-                                                  else
-                                                    UniqueOrb(variant: _orbFor(s)),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            _slotChip[s]!,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: igText(10, groveOn && _picked.contains(s) ? FontWeight.w800 : FontWeight.w500, color: groveOn ? kSculptInk : IG.ink),
-                                          ),
-                                        ],
+                                      child: _SessionTile(
+                                        slot: s,
+                                        label: _slotChip[s]!,
+                                        selected: _picked.contains(s),
                                       ),
                                     ),
                                   ),
@@ -479,11 +442,11 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: _CourseCard(
+                  slot: focus,
                   title: _slotTitle[focus]!,
                   about: _slotAbout[focus]!,
                   words: focusWords,
                   done: PracticeProgress.instance.completedTodayFor(focusWords),
-                  variant: _cardOrbFor(focus),
                   onOpen: () => _openSession(focus),
                   onMore: _openLibrary,
                 ),
@@ -560,33 +523,123 @@ class _TopicChip extends StatelessWidget {
   }
 }
 
+const _slotGlow = {
+  'morning': Color(0xFFFFB15A),
+  'afternoon': Color(0xFFFFE08A),
+  'evening': Color(0xFFFF8A3D),
+  'night': Color(0xFF3D5AFE),
+};
+
+const _slotFill = {
+  'morning': Color(0xFFFF8A4A),
+  'afternoon': Color(0xFFF0B429),
+  'evening': Color(0xFFC45A32),
+  'night': Color(0xFF1B2A6B),
+};
+
+const _slotArt = {
+  'morning': 'assets/images/update_orb_coral.png',
+  'afternoon': 'assets/images/player_home_orb.png',
+  'evening': 'assets/images/update_orb_lavender.png',
+  'night': 'assets/images/update_orb_teal.png',
+};
+
+class _SessionTile extends StatelessWidget {
+  const _SessionTile({required this.slot, required this.label, required this.selected});
+  final String slot;
+  final String label;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final glow = _slotGlow[slot] ?? const Color(0xFFFFB15A);
+    final fill = _slotFill[slot] ?? const Color(0xFFFF8A4A);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              fill.withValues(alpha: selected ? 0.95 : 0.55),
+              fill.withValues(alpha: selected ? 0.72 : 0.28),
+            ],
+          ),
+          border: Border.all(color: Colors.white.withValues(alpha: selected ? 0.9 : 0.4)),
+          boxShadow: [
+            BoxShadow(
+              color: glow.withValues(alpha: selected ? 0.55 : 0.18),
+              blurRadius: selected ? 16 : 8,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            ClipOval(
+              child: SizedBox(
+                width: 42,
+                height: 42,
+                child: Image.asset(_slotArt[slot] ?? 'assets/images/update_orb_teal.png', fit: BoxFit.cover),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: igText(10, selected ? FontWeight.w700 : FontWeight.w600, color: Colors.white),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CourseCard extends StatelessWidget {
   const _CourseCard({
+    required this.slot,
     required this.title,
     required this.about,
     required this.words,
     required this.done,
-    required this.variant,
     required this.onOpen,
     required this.onMore,
   });
+  final String slot;
   final String title;
   final String about;
   final List<Word> words;
   final int done;
-  final OrbVariant variant;
   final VoidCallback onOpen;
   final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
+    final fill = _slotFill[slot] ?? const Color(0xFFFF8A4A);
+    final glow = _slotGlow[slot] ?? const Color(0xFFFFB15A);
     return GestureDetector(
       key: const ValueKey('ig-course-card'),
       onTap: onOpen,
-      child: _sculptOverhang(IGGlass(
-        radius: 30,
-        alpha: 0.6,
+      child: _sculptOverhang(Container(
         padding: const EdgeInsets.fromLTRB(18, 18, 10, 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [fill, Color.lerp(fill, const Color(0xFF1A1020), 0.35)!],
+          ),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+          boxShadow: [
+            BoxShadow(color: glow.withValues(alpha: 0.42), blurRadius: 24, offset: const Offset(0, 12)),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -599,7 +652,7 @@ class _CourseCard extends StatelessWidget {
                     child: Text(title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: igText(24, FontWeight.w400, height: 1.1, color: groveOn ? TopPicks3dPalette.cream : IG.ink)),
+                        style: igText(24, FontWeight.w600, height: 1.1, color: Colors.white)),
                   ),
                 ),
                 IGRound(
@@ -615,15 +668,15 @@ class _CourseCard extends StatelessWidget {
               child: Text(about,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: igText(13, FontWeight.w400, color: groveOn ? Colors.white.withValues(alpha: 0.82) : IG.ink2, height: 1.35)),
+                  style: igText(13, FontWeight.w500, color: const Color(0xF2FFFFFF), height: 1.35)),
             ),
             const SizedBox(height: 14),
             Container(
               height: 132,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.7),
+                color: Colors.white.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: IG.line),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
               ),
               clipBehavior: Clip.none,
               child: Row(
@@ -635,19 +688,19 @@ class _CourseCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _Stat(label: 'Words', value: '${words.length}'),
+                          _Stat(label: 'Words', value: '${words.length}', light: true),
                           const Spacer(),
                           Row(
                             children: [
                               const IconlyIcon(Icons.schedule_rounded,
-                                  size: 14, color: IG.ink2),
+                                  size: 14, color: Colors.white),
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text('${_minutes(words)} min',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: igText(11.5, FontWeight.w400,
-                                        color: IG.ink2)),
+                                    style: igText(11.5, FontWeight.w500,
+                                        color: Colors.white)),
                               ),
                             ],
                           ),
@@ -662,7 +715,7 @@ class _CourseCard extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(12, 0, 4, 14),
                       child: Align(
                         alignment: Alignment.bottomLeft,
-                        child: _Stat(label: 'Done', value: '$done'),
+                        child: _Stat(label: 'Done', value: '$done', light: true),
                       ),
                     ),
                   ),
@@ -679,10 +732,10 @@ class _CourseCard extends StatelessWidget {
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  if (groveOn)
-                                    const GroveOrbReplacement(slot: 3)
-                                  else
-                                    UniqueOrb(variant: variant),
+                                  Image.asset(
+                                    _slotArt[slot] ?? 'assets/images/update_orb_teal.png',
+                                    fit: BoxFit.cover,
+                                  ),
                                 ],
                               ),
                             ),
@@ -723,9 +776,10 @@ class _CourseCard extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+  const _Stat({required this.label, required this.value, this.light = false});
   final String label;
   final String value;
+  final bool light;
 
   @override
   Widget build(BuildContext context) {
@@ -736,11 +790,12 @@ class _Stat extends StatelessWidget {
         Text(label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: igText(11.5, FontWeight.w400, color: IG.ink2)),
+            style: igText(11.5, FontWeight.w600, color: light ? const Color(0xE6FFFFFF) : IG.ink2)),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(value, style: igText(32, FontWeight.w400, height: 1.05)),
+          child: Text(value,
+              style: igText(34, FontWeight.w700, height: 1.05, color: light ? Colors.white : IG.ink)),
         ),
       ],
     );
@@ -993,10 +1048,13 @@ class _WordDeckState extends State<_WordDeck> {
                   )),
                 ],
               ),
-              const Expanded(
+              Expanded(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: IGStoreImage(),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Image.asset(
+                    'assets/images/update_orb_teal.png',
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
               FittedBox(

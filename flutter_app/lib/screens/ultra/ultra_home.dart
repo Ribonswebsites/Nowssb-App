@@ -258,7 +258,7 @@ class _UltraHomeState extends State<UltraHome> {
                 USectionHead('Featured', onSeeAll: () => _go(2)),
                 SizedBox(
                   key: const ValueKey('ultra-featured'),
-                  height: Settings.instance.topPicksSkin ? 132 : 188,
+                  height: Settings.instance.topPicksSkin ? 132 : 268,
                   child: featured.isEmpty
                       ? const Center(
                           child: CircularProgressIndicator(color: U.ink))
@@ -275,7 +275,7 @@ class _UltraHomeState extends State<UltraHome> {
                               // its own word page and its own session.
                               return SizedBox(
                                 width: 214,
-                                height: 188,
+                                height: 268,
                                 child: _BannerCard(
                                   key: ValueKey('featured-card-${w.word}'),
                                   orbIndex: i,
@@ -706,45 +706,91 @@ class _BannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const fills = [
+      Color(0xFF1C6B72),
+      Color(0xFFC45A32),
+      Color(0xFF5B4B9A),
+      Color(0xFF2F6F4E),
+      Color(0xFFB4536A),
+      Color(0xFF2C4E86),
+    ];
+    const arts = [
+      'assets/images/update_orb_teal.png',
+      'assets/images/player_home_orb.png',
+      'assets/images/update_orb_lavender.png',
+      'assets/images/update_orb_coral.png',
+      'assets/images/earn_orb_amber.jpg',
+      'assets/images/earn_orb_blue.jpg',
+    ];
+    final fill = fills[orbIndex % fills.length];
+    final art = arts[orbIndex % arts.length];
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFE7E7EA),
           borderRadius: BorderRadius.circular(28),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipOval(
-              child: SizedBox(
-                width: 52,
-                height: 52,
-                child: UniqueOrb(variant: OrbSlots.homeCard(orbIndex + 3)),
-              ),
-            ),
-            const Spacer(),
-            Text(title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: uText(18, FontWeight.w800, color: const Color(0xFF1A1A1C), spacing: -0.3)),
-            const SizedBox(height: 2),
-            Text(subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: uText(12, FontWeight.w500, color: const Color(0xFF8A8A90), height: 1.25)),
-            const SizedBox(height: 10),
-            UPillButton(
-              key: actionKey,
-              label: actionLabel,
-              icon: Icons.arrow_outward_rounded,
-              light: false,
-              solid: true,
-              expand: true,
-              onTap: onAction,
-            ),
+          boxShadow: [
+            BoxShadow(color: fill.withValues(alpha: 0.38), blurRadius: 22, offset: const Offset(0, 10)),
           ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(color: fill),
+              Positioned(
+                top: -8,
+                left: 8,
+                right: 8,
+                height: 148,
+                child: Image.asset(art, fit: BoxFit.contain, filterQuality: FilterQuality.high),
+              ),
+              Positioned(
+                left: 10,
+                right: 10,
+                bottom: 10,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: uText(18, FontWeight.w700, color: Colors.white, spacing: -0.3)),
+                          const SizedBox(height: 2),
+                          Text(subtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: uText(12, FontWeight.w500, color: const Color(0xE6FFFFFF), height: 1.25)),
+                          const SizedBox(height: 8),
+                          UPillButton(
+                            key: actionKey,
+                            label: actionLabel,
+                            icon: Icons.arrow_outward_rounded,
+                            light: false,
+                            solid: true,
+                            expand: true,
+                            onTap: onAction,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1079,83 +1125,161 @@ class _DailyCard extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
         child: Container(
-          height: 168,
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          height: groveOn ? 168 : 228,
           decoration: BoxDecoration(
-            color: const Color(0xFFE7E7EA),
             borderRadius: BorderRadius.circular(28),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  ClipOval(
-                    child: SizedBox(
-                      width: 56,
-                      height: 56,
-                      child: groveOn
-                          ? const GroveOrbReplacement(slot: 5, plant: kGroveMonstera)
-                          : const UniqueOrb(variant: OrbVariant.plumRing),
+            boxShadow: groveOn
+                ? null
+                : [
+                    BoxShadow(
+                      color: const Color(0xFFC45A32).withValues(alpha: 0.32),
+                      blurRadius: 22,
+                      offset: const Offset(0, 10),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
+                  ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: groveOn
+                ? Container(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                    color: const Color(0xFFE7E7EA),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(word.word,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: uText(22, FontWeight.w800, color: const Color(0xFF1A1A1C), spacing: -0.4)),
-                        if (meaning.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(meaning,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: uText(13, FontWeight.w500, color: const Color(0xFF8A8A90), height: 1.25)),
-                        ],
+                        Row(
+                          children: [
+                            const GroveOrbReplacement(slot: 5, plant: kGroveMonstera),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(word.word,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: uText(22, FontWeight.w800, color: const Color(0xFF1A1A1C), spacing: -0.4)),
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: UPillButton(
+                                label: 'Practise',
+                                icon: Icons.arrow_outward_rounded,
+                                light: false,
+                                solid: true,
+                                expand: true,
+                                onTap: onPractise,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: UPillButton(
+                                key: const ValueKey('ultra-daily-save'),
+                                label: saved ? 'Saved' : 'Save',
+                                icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                                expand: true,
+                                onTap: () {
+                                  if (saved) {
+                                    bag.removeWishlist(id);
+                                  } else {
+                                    bag.addWishlist(wordBagItem(
+                                        name: word.word,
+                                        root: word.origin,
+                                        img: art,
+                                        price: StorePrices.instance.priceFor(id)));
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
+                  )
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const ColoredBox(color: Color(0xFFC45A32)),
+                      Positioned(
+                        right: -12,
+                        top: -6,
+                        width: 168,
+                        height: 168,
+                        child: Image.asset('assets/images/player_home_orb.png', fit: BoxFit.contain),
+                      ),
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: 12,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: BackdropFilter(
+                            filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.22),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(word.word,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: uText(22, FontWeight.w700, color: Colors.white, spacing: -0.4)),
+                                  if (meaning.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
+                                    Text(meaning,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: uText(13, FontWeight.w500, color: const Color(0xE6FFFFFF), height: 1.25)),
+                                  ],
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: UPillButton(
+                                          label: 'Practise',
+                                          icon: Icons.arrow_outward_rounded,
+                                          light: false,
+                                          solid: true,
+                                          expand: true,
+                                          onTap: onPractise,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: UPillButton(
+                                          key: const ValueKey('ultra-daily-save'),
+                                          label: saved ? 'Saved' : 'Save',
+                                          icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                                          expand: true,
+                                          onTap: () {
+                                            if (saved) {
+                                              bag.removeWishlist(id);
+                                            } else {
+                                              bag.addWishlist(wordBagItem(
+                                                  name: word.word,
+                                                  root: word.origin,
+                                                  img: art,
+                                                  price: StorePrices.instance.priceFor(id)));
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const Spacer(),
-              Row(
-                children: [
-                  Expanded(
-                    child: UPillButton(
-                      label: 'Practise',
-                      icon: Icons.arrow_outward_rounded,
-                      light: false,
-                      solid: true,
-                      expand: true,
-                      onTap: onPractise,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: UPillButton(
-                      key: const ValueKey('ultra-daily-save'),
-                      label: saved ? 'Saved' : 'Save',
-                      icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                      expand: true,
-                      onTap: () {
-                        if (saved) {
-                          bag.removeWishlist(id);
-                        } else {
-                          bag.addWishlist(wordBagItem(
-                              name: word.word,
-                              root: word.origin,
-                              img: art,
-                              price: StorePrices.instance.priceFor(id)));
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
           ),
         ),
       ),
@@ -1181,97 +1305,141 @@ class _RoutineCard extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: _cardBox(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  if (groveOn)
-                    const GroveOrbReplacement(size: 72, slot: 8)
-                  else
-                  ClipOval(
-                    child: SizedBox(
-                      width: 72,
-                      height: 72,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                            const UniqueOrb(variant: OrbVariant.roseRing),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Your routine', style: uText(22, FontWeight.w800, spacing: -0.4)),
-                        const SizedBox(height: 4),
-                        Text('${p.streak} day streak',
-                            style: uText(13, FontWeight.w600, color: U.ink2)),
-                        Text('${p.todaySessions} today · ${p.totalMinutes} minutes',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: uText(12.5, FontWeight.w500, color: U.muted)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (var i = 0; i < 7; i++)
-                    Column(
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: i < days.length && days[i].done ? U.chipInk : U.chip,
-                            border: i < days.length && days[i].isToday
-                                ? Border.all(color: U.chipInk, width: 1.5)
-                                : null,
-                          ),
-                          child: i < days.length && days[i].done
-                              ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
-                              : null,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(names[i], style: uText(11, FontWeight.w600, color: U.muted)),
-                      ],
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: UPillButton(
-                      label: 'Open',
-                      icon: Icons.arrow_outward_rounded,
-                      light: false,
-                      solid: true,
-                      expand: true,
-                      onTap: onTap,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: UPillButton(
-                      label: 'Progress',
-                      expand: true,
-                      onTap: onProfile,
-                    ),
-                  ),
-                ],
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF7D4CFF).withValues(alpha: groveOn ? 0.08 : 0.28),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
               ),
             ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: groveOn
+                      ? const ColoredBox(color: Color(0xFFF7F6F2))
+                      : const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF1A1430), Color(0xFF0A0D1C)],
+                            ),
+                          ),
+                        ),
+                ),
+                if (!groveOn)
+                  Positioned(
+                    right: -18,
+                    top: -10,
+                    width: 150,
+                    height: 150,
+                    child: Image.asset('assets/images/update_orb_teal.png', fit: BoxFit.contain),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (groveOn) const GroveOrbReplacement(size: 72, slot: 8),
+                          if (groveOn) const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Your routine',
+                                    style: uText(22, FontWeight.w800,
+                                        spacing: -0.4, color: groveOn ? U.ink : Colors.white)),
+                                const SizedBox(height: 4),
+                                Text('${p.streak} day streak',
+                                    style: uText(13, FontWeight.w600,
+                                        color: groveOn ? U.ink2 : const Color(0xFFD8CCFF))),
+                                Text('${p.todaySessions} today · ${p.totalMinutes} minutes',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: uText(12.5, FontWeight.w500,
+                                        color: groveOn ? U.muted : const Color(0xCCFFFFFF))),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          for (var i = 0; i < 7; i++)
+                            Column(
+                              children: [
+                                ClipOval(
+                                  child: BackdropFilter(
+                                    filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                                    child: Container(
+                                      width: 32,
+                                      height: 32,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: i < days.length && days[i].done
+                                            ? const Color(0xFF7D4CFF)
+                                            : (groveOn
+                                                ? U.chip
+                                                : Colors.white.withValues(alpha: 0.12)),
+                                        border: Border.all(
+                                          color: i < days.length && days[i].isToday
+                                              ? const Color(0xFFE8DEFF)
+                                              : Colors.white.withValues(alpha: groveOn ? 0.0 : 0.28),
+                                          width: i < days.length && days[i].isToday ? 1.6 : 1,
+                                        ),
+                                      ),
+                                      child: i < days.length && days[i].done
+                                          ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
+                                          : null,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(names[i],
+                                    style: uText(11, FontWeight.w600,
+                                        color: groveOn ? U.muted : const Color(0xCCFFFFFF))),
+                              ],
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: UPillButton(
+                              label: 'Open',
+                              icon: Icons.arrow_outward_rounded,
+                              light: false,
+                              solid: true,
+                              expand: true,
+                              onTap: onTap,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: UPillButton(
+                              label: 'Progress',
+                              expand: true,
+                              onTap: onProfile,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
