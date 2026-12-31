@@ -156,11 +156,6 @@ void main() {
           expect(v.asset, contains('tv-screen'));
         }
         expect(t.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor, Colors.white);
-      } else if (name == 'notifications' || name == 'notification-preferences') {
-        expect(find.byType(NwsbVideo), findsNothing, reason: 'no background video');
-        expect(t.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
-            const Color(0xFF070709));
-        expect(find.text('Reminder'), findsWidgets);
       } else {
         _expectWhiteNoVideo(t);
       }

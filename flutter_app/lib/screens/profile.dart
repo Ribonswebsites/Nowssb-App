@@ -36,7 +36,6 @@ import '../features/economy/economy_api.dart';
 import '../features/economy/money.dart';
 import '../features/notifications/notif_prefs.dart';
 import '../features/notifications/notif_scheduler.dart';
-import '../features/reminders/reminders_screen.dart';
 import '../features/programs/program_router.dart';
 import '../shell/nav_shell.dart';
 import '../shell/tablet.dart';
@@ -643,19 +642,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _pickReminder() async {
     AppHaptics.selection();
-    await openReminders(context);
-    if (!mounted) return;
+    final value = await showTimePicker(
+      context: context,
+      initialTime: _reminder,
+      builder: (context, child) => Theme(
+        data: ThemeData.light(useMaterial3: true).copyWith(
+          colorScheme: const ColorScheme.light(
+            primary: _ink,
+            onPrimary: Colors.white,
+            surface: _bg,
+            onSurface: _ink,
+          ),
+        ),
+        child: child!,
+      ),
+    );
+    if (value == null || !mounted) return;
+    _reminder = value;
+    await _prefs.setString('nowssb_reminder', _reminderText);
     try {
-      await _prefs.reload();
       await NotifPrefs.instance.load(fresh: true);
-      final saved = NotifPrefs.instance.reminder;
-      _reminder = TimeOfDay(hour: saved ~/ 60, minute: saved % 60);
       await NotifScheduler.instance.replan();
     } catch (e) {
       debugPrint('NowssB reminder replan: $e');
     }
     if (!mounted) return;
     setState(() {});
+    _showToast('Daily reminder set for $_reminderText');
   }
 
   void _openShop(String label) {

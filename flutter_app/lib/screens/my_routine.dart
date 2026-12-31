@@ -24,7 +24,6 @@ import '../data/entitlements.dart';
 import '../data/models.dart';
 import '../data/practice_progress.dart';
 import '../data/word_voice.dart';
-import '../features/reminders/reminder_look.dart';
 import '../features/routine/routine_store.dart';
 import '../widgets/black_glass_banner.dart';
 import '../widgets/nwsb_icon.dart';
@@ -2175,15 +2174,46 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                                   ],
                                 ),
                               ),
-                              ReminderGlowCard(
-                                label: 'Reminder',
-                                height: 220,
-                                on: _reminder,
-                                minute: _minute,
-                                toggleKey: const ValueKey('routine-reminder'),
-                                timeKey: const ValueKey('routine-reminder-time'),
-                                onChanged: (v) => setState(() => _reminder = v),
-                                onMinute: (v) => setState(() => _minute = v),
+                              _ReminderBanner(
+                                child: Row(
+                                  children: [
+                                    const RoutineIconBox(mark: NwsbMarks.bell),
+                                    const SizedBox(width: 12),
+                                    const Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text('Reminder',
+                                              style: TextStyle(
+                                                  color: _edInk,
+                                                  fontSize: 14.5,
+                                                  fontWeight: FontWeight.w700)),
+                                          SizedBox(height: 2),
+                                          Text(
+                                              'A notification at this time on these days',
+                                              style: TextStyle(
+                                                  color: _edMuted,
+                                                  fontSize: 12,
+                                                  height: 1.35)),
+                                        ],
+                                      ),
+                                    ),
+                                    Switch.adaptive(
+                                      key: const ValueKey('routine-reminder'),
+                                      value: _reminder,
+                                      activeThumbColor: Colors.white,
+                                      activeTrackColor: const Color(0xFF1C1C1E),
+                                      inactiveThumbColor: Colors.white,
+                                      inactiveTrackColor: const Color(0x33000000),
+                                      trackOutlineColor:
+                                          const WidgetStatePropertyAll(
+                                              Colors.transparent),
+                                      onChanged: (v) =>
+                                          setState(() => _reminder = v),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),

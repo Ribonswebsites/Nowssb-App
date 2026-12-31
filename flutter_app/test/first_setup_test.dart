@@ -265,14 +265,16 @@ void main() {
       await _tap(t, 'setup-next');
     }
     expect(find.text('Your daily routine'), findsOneWidget);
-    expect(find.byKey(const ValueKey('setup-reminder-time')), findsOneWidget);
-    await t.drag(find.byKey(const ValueKey('setup-reminder-time')), const Offset(64, 0));
-    await _settle(t, 8);
+    await t.tap(find.byKey(const ValueKey('setup-reminder-time')));
+    await _settle(t, 16);
+    expect(find.byType(TimePickerDialog), findsOneWidget);
     await _shot(t, 'setup-5-time-picker-390');
+    await t.tap(find.text('OK'));
+    await _settle(t, 16);
     await _tap(t, 'setup-next');
     expect(find.text('APP HOME'), findsOneWidget);
     await NotifPrefs.instance.load(fresh: true);
-    expect(NotifPrefs.instance.reminder, isNot(NotifPrefs.defaultReminder));
+    expect(NotifPrefs.instance.reminder, NotifPrefs.defaultReminder);
   });
 
   testWidgets('Skip still keeps a valid reference code typed earlier', (t) async {

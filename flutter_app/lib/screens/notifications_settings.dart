@@ -8,11 +8,6 @@ import 'package:flutter/material.dart';
 
 import '../data/notifications.dart';
 import '../features/notifications/notif_preferences_screen.dart';
-import '../features/notifications/notif_prefs.dart';
-import '../features/notifications/notif_categories.dart';
-import '../features/notifications/notif_scheduler.dart';
-import '../features/reminders/reminder_look.dart';
-import '../features/reminders/reminders_screen.dart';
 import '../theme/tokens.dart';
 import '../widgets/banner_mix.dart';
 import '../widgets/glass_wrap.dart';
@@ -27,45 +22,33 @@ class NotificationsSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ReminderScaffold(
-      title: 'Reminders',
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-        children: [
-          ListenableBuilder(
-              listenable: Listenable.merge([NotifStore.instance, NotifPrefs.instance]),
+    return PageShell(
+      light: true,
+      neutral: true,
+      eyebrow: 'What reaches you',
+      title: 'Notifications',
+      film: 'assets/video/hero-bg.mp4',
+      onBack: () => Navigator.of(context).maybePop(),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverToBoxAdapter(
+            child: ListenableBuilder(
+              listenable: NotifStore.instance,
               builder: (context, _) {
                 final store = NotifStore.instance;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   // Server-driven order (Admin → UI Editor); bundled order by default.
                   children: layoutChildren(context, 'notifications', [
-                    LSection('master', 'Master switch', ReminderGlowCard(
-                      label: 'Reminder',
-                      on: store.master && NotifPrefs.instance.isOn(NotifCategories.wordOfDay),
-                      minute: NotifPrefs.instance.reminder,
-                      toggleKey: const ValueKey('reminder-master-toggle'),
-                      timeKey: const ValueKey('reminder-master-time'),
-                      onChanged: (v) {
+                    LSection('master', 'Master switch', _MasterCard(
+                      on: store.master,
+                      onToggle: () {
+                        store.toggleMaster();
                         AppHaptics.light();
-                        if (store.master != v) store.toggleMaster();
-                        NotifPrefs.instance.setOn(NotifCategories.wordOfDay, v);
-                        NotifScheduler.instance.replanSoon();
-                      },
-                      onMinute: (minute) {
-                        NotifPrefs.instance.setReminder(minute);
-                        NotifScheduler.instance.replanSoon();
                       },
                     )),
-                    LSection('preferences', 'Preferences', Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: GestureDetector(
-                        onTap: () => openReminders(context),
-                        child: Text('All reminder cards',
-                            style: ReminderLook.text(size: 14, color: ReminderLook.mute)),
-                      ),
-                    )),
-                    const LSection('preferences-entry', 'Preferences page', NotifPreferencesEntry()),
+                    const LSection('preferences', 'Preferences', NotifPreferencesEntry()),
                     const SizedBox(height: 6),
                     LSection('updates', 'Updates heading', _SecHead(
                       label: 'Updates',
@@ -137,9 +120,10 @@ class NotificationsSettingsPage extends StatelessWidget {
                   ]),
                 );
               },
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

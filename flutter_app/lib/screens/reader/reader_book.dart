@@ -19,7 +19,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/entitlements.dart';
 import '../../data/reader_store.dart';
-import '../../features/reminders/reminder_look.dart';
 import '../../data/store_prices.dart';
 import '../../widgets/content_lock.dart';
 import '../../data/store_catalog.dart';
@@ -1943,27 +1942,23 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
             child: GestureDetector(
               onTap: () {},
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 22),
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+                margin: const EdgeInsets.symmetric(horizontal: 28),
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
                 decoration: BoxDecoration(
-                  color: ReminderLook.page,
-                  borderRadius: BorderRadius.circular(32),
+                  color: const Color(0xFF121218),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0x1FFFFFFF)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    ReminderGlowCard(
-                      label: 'Reminder',
-                      height: 168,
-                      on: true,
-                      minute: TimeOfDay.now().hour * 60 + TimeOfDay.now().minute,
-                      onChanged: (_) => setState(() => _remind = false),
-                    ),
-                    const SizedBox(height: 8),
                     Text('Remind me about “$title”',
                         textAlign: TextAlign.center,
-                        style: ReminderLook.text(size: 15, weight: FontWeight.w600)),
-                    const SizedBox(height: 4),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 12),
                     for (final r in rem)
                       Material(
                         color: Colors.transparent,
@@ -1985,7 +1980,8 @@ class _ReaderBookScreenState extends State<ReaderBookScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Text(r.$2,
                                 textAlign: TextAlign.center,
-                                style: ReminderLook.text(size: 15)),
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 15)),
                           ),
                         ),
                       ),

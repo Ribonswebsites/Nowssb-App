@@ -16,7 +16,6 @@ import '../economy/reward_fx.dart' show reportEarn;
 import 'notif_categories.dart';
 import 'notif_prefs.dart';
 import 'notif_scheduler.dart';
-import '../reminders/reminder_look.dart';
 import 'package:nowssb/data/app_haptics.dart';
 
 const _gold = kNeutralPill;
@@ -72,60 +71,34 @@ class _NotifPreferencesScreenState extends State<NotifPreferencesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ReminderScaffold(
-      title: 'Reminders',
-      child: ListenableBuilder(
-        listenable: prefs,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-          children: layoutChildren(context, 'notifications.preferences', [
-            LSection(
-              'timing',
-              'Timing',
-              ReminderGlowCard(
-                label: 'Reminder',
-                on: prefs.isOn(NotifCategories.wordOfDay),
-                minute: prefs.reminder,
-                toggleKey: const ValueKey('prefs-reminder-toggle'),
-                timeKey: const ValueKey('prefs-reminder-time'),
-                onChanged: (v) {
-                  AppHaptics.light();
-                  prefs.setOn(NotifCategories.wordOfDay, v);
-                  NotifScheduler.instance.replanSoon();
-                },
-                onMinute: (minute) {
-                  prefs.setReminder(minute);
-                  NotifScheduler.instance.replanSoon();
-                },
+    return PageShell(
+      eyebrow: 'What reaches you',
+      title: 'Preferences',
+      film: 'assets/video/hero-bg.mp4',
+      light: true,
+      neutral: true,
+      onBack: () => Navigator.of(context).maybePop(),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverToBoxAdapter(
+            child: ListenableBuilder(
+              listenable: prefs,
+              builder: (context, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: layoutChildren(context, 'notifications.preferences', [
+                  LSection('timing', 'Timing', _TimingCard(prefs: prefs)),
+                  for (final g in NotifCategories.groups)
+                    LSection('group-${g.toLowerCase().replaceAll(' ', '-')}', g,
+                        _GroupCard(group: g, prefs: prefs)),
+                  const LSection('footnote', 'Footnote', _Footnote()),
+                  const SizedBox(height: 28),
+                ]),
               ),
             ),
-            const SizedBox(height: 16),
-            LSection(
-              'streak',
-              'Streak',
-              ReminderGlowCard(
-                label: 'Streak',
-                glow: const Color(0xFFD4147A),
-                height: 240,
-                on: prefs.isOn(NotifCategories.streak),
-                minute: NotifPlanner.streakMinute,
-                toggleKey: const ValueKey('prefs-streak-toggle'),
-                onChanged: (v) {
-                  AppHaptics.light();
-                  prefs.setOn(NotifCategories.streak, v);
-                  NotifScheduler.instance.replanSoon();
-                },
-              ),
-            ),
-            LSection('timing-quiet', 'Timing', _TimingCard(prefs: prefs)),
-            for (final g in NotifCategories.groups)
-              LSection('group-${g.toLowerCase().replaceAll(' ', '-')}', g,
-                  _GroupCard(group: g, prefs: prefs)),
-            const LSection('footnote', 'Footnote', _Footnote()),
-            const SizedBox(height: 28),
-          ]),
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -214,6 +187,15 @@ class _TimingCard extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: Column(
             children: [
+              _Row(
+                title: const EditableLabel('notif_preferences_screen.TimingCard', 'Daily reminder'),
+                sub: 'When the word of the day arrives',
+                trailing: _TimePill(_fmt(context, prefs.reminder)),
+                onTap: () async {
+                  final v = await _pick(context, prefs.reminder);
+                  if (v != null) await prefs.setReminder(v);
+                },
+              ),
               _Row(
                 title: const EditableLabel('notif_preferences_screen.TimingCard', 'Quiet hours'),
                 sub: prefs.quietOn
