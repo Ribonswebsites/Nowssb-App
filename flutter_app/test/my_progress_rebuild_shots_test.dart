@@ -1,13 +1,12 @@
-/// Screenshots of the rebuilt My Progress pages.
+/// Screenshots of the split My Progress pages.
 library;
 
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,7 +36,7 @@ void main() {
   });
 
   testWidgets('My Progress screens render', (tester) async {
-    tester.view.physicalSize = const Size(412 * 3, 980 * 3);
+    tester.view.physicalSize = const Size(412 * 3, 900 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final key = GlobalKey();
@@ -55,50 +54,45 @@ void main() {
       });
     }
 
-    await tester.pumpWidget(
-      RepaintBoundary(
+    Future<void> pump(Widget home) async {
+      await tester.pumpWidget(RepaintBoundary(
         key: key,
-        child: const MaterialApp(
+        child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          home: MyProgressScreen(),
+          home: home,
         ),
-      ),
-    );
+      ));
+      for (var i = 0; i < 20 && find.byType(Scaffold).evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    await pump(const MyProgressScreen());
     for (var i = 0; i < 20 && find.text('Minutes').evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    await save('01_overview');
+
+    await pump(const ProgressGoalScreen(percent: 0));
+    await save('02_goal');
+
+    await pump(const ProgressCollectionsScreen());
     final ctx = key.currentContext!;
     await tester.runAsync(() async {
       for (final asset in const [
-        'assets/progress/hero_headphones.jpg',
-        'assets/progress/item_0.jpg',
-        'assets/progress/item_1.jpg',
-        'assets/progress/item_2.jpg',
-        'assets/progress/item_3.jpg',
-        'assets/avatars/figurine_headphones.webp',
+        'assets/daily_life/breath.jpg',
+        'assets/daily_life/calm.jpg',
+        'assets/daily_life/orb.jpg',
+        'assets/daily_life/silk.jpg',
       ]) {
         await precacheImage(AssetImage(asset), ctx);
       }
     });
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    await save('01_home');
+    await save('03_collections');
 
-    await tester.drag(find.byType(ListView), const Offset(0, -520));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    await save('02_collections');
-
-    await tester.ensureVisible(find.text('Daily goal'));
-    await tester.tap(find.text('Daily goal'));
-    await tester.pump();
-    await tester.runAsync(() async {
-      await precacheImage(
-          const AssetImage('assets/progress/hero_headphones.jpg'),
-          key.currentContext!);
-    });
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    await save('03_goal');
+    await pump(const ProgressSessionsScreen());
+    await save('04_sessions');
   });
 }
