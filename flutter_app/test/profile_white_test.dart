@@ -170,11 +170,11 @@ void main() {
     expect(find.text('Inbox'), findsNothing);
     expect(find.byTooltip('Inbox'), findsNothing);
 
-    // 8. Daily Reminder time picker opens and closes cleanly.
+    // 8. Daily Reminder opens the reminder cards and closes cleanly.
     await t.tap(find.text('07:00'));
     await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('Cancel'), findsOneWidget);
-    await t.tap(find.text('Cancel'));
+    expect(find.text('Reminders'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('reminder-back')));
     await t.pump(const Duration(milliseconds: 300));
 
     // 9. Shop & Account controls are present.

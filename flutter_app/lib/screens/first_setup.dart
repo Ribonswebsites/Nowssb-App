@@ -29,6 +29,7 @@ import '../data/settings.dart';
 import '../features/notifications/notif_categories.dart';
 import '../features/account/referral_capture.dart';
 import '../features/notifications/notif_prefs.dart';
+import '../features/reminders/reminder_look.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _ink = Color(0xFF161C27);
@@ -197,35 +198,6 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
     await Settings.instance.completeFirstSetup(nowssbHome: nowssbHome);
   }
 
-  Future<void> _pickTime() async {
-    AppHaptics.selection();
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: _reminderAt ~/ 60, minute: _reminderAt % 60),
-      builder: (context, child) => Theme(
-        data: ThemeData.light(useMaterial3: true).copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: _ink,
-            onPrimary: Colors.white,
-            surface: Colors.white,
-            tertiary: _ink,
-            onTertiary: Colors.white,
-            tertiaryContainer: _ink,
-            onTertiaryContainer: Colors.white,
-          ),
-          timePickerTheme: const TimePickerThemeData(
-            dayPeriodColor: _ink,
-            dayPeriodTextColor: Color(0xFF5B5F68),
-            dayPeriodBorderSide: BorderSide(color: _ring),
-          ),
-        ),
-        child: child!,
-      ),
-    );
-    if (picked != null && mounted) {
-      setState(() => _reminderAt = picked.hour * 60 + picked.minute);
-    }
-  }
 
   Future<void> _paste() async {
     try {
@@ -357,27 +329,18 @@ class _FirstSetupScreenState extends State<FirstSetupScreen> {
                               title: 'Your daily routine',
                               body:
                                   'Pick your words, put them in order and practise them every day.',
-                              extra: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _ReminderRow(
-                                    value: _reminder,
-                                    onChanged: (v) {
-                                      AppHaptics.selection();
-                                      setState(() => _reminder = v);
-                                    },
-                                  ),
-                                  if (_reminder) ...[
-                                    const SizedBox(height: 8),
-                                    _ReminderTimeRow(
-                                      label: TimeOfDay(
-                                              hour: _reminderAt ~/ 60,
-                                              minute: _reminderAt % 60)
-                                          .format(context),
-                                      onTap: _pickTime,
-                                    ),
-                                  ],
-                                ],
+                              extra: ReminderGlowCard(
+                                label: 'Reminder',
+                                height: 220,
+                                on: _reminder,
+                                minute: _reminderAt,
+                                toggleKey: const ValueKey('setup-reminder'),
+                                timeKey: const ValueKey('setup-reminder-time'),
+                                onChanged: (v) {
+                                  AppHaptics.selection();
+                                  setState(() => _reminder = v);
+                                },
+                                onMinute: (v) => setState(() => _reminderAt = v),
                               ),
                             ),
                           ],
@@ -732,43 +695,6 @@ class _LookOption extends StatelessWidget {
   }
 }
 
-class _ReminderRow extends StatelessWidget {
-  const _ReminderRow({required this.value, required this.onChanged});
-
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5F3F1),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _ring.withValues(alpha: 0.6)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child:
-                Text('Daily word reminder', style: _dm(15.5, FontWeight.w600)),
-          ),
-          Switch.adaptive(
-            key: const ValueKey('setup-reminder'),
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: Colors.white,
-            activeTrackColor: _ink,
-            inactiveThumbColor: Colors.white,
-            inactiveTrackColor: const Color(0xFFC9C6C2),
-            trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Normal #2 — Ultra Simple setup footer, like the dark rounded panel at
 /// the bottom of the reference's welcome phone: dots on top, then a dark
 /// pill button with a white round icon on the left and chevrons on the right.
@@ -1043,44 +969,6 @@ class _InputCard extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Reminder time under the daily reminder switch; tap to change.
-class _ReminderTimeRow extends StatelessWidget {
-  const _ReminderTimeRow({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0xFFF5F3F1),
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        key: const ValueKey('setup-reminder-time'),
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _ring.withValues(alpha: 0.6)),
-          ),
-          child: Row(
-            children: [
-              const IconlyIcon(Icons.schedule_rounded, size: 20, color: _ink),
-              const SizedBox(width: 10),
-              Expanded(
-                  child: Text('Reminder time', style: _dm(15.5, FontWeight.w600))),
-              Text(label, style: _dm(15.5, FontWeight.w700)),
-              const IconlyIcon(Icons.chevron_right_rounded, size: 22, color: _ink),
-            ],
           ),
         ),
       ),
