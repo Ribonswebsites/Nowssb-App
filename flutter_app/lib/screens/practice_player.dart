@@ -40,6 +40,7 @@ import '../widgets/black_glass_banner.dart';
 import '../theme/tokens.dart';
 import '../theme/player_aura.dart';
 import 'sound_library.dart';
+import 'aura_sound_library.dart';
 import 'player_settings.dart';
 import 'my_routine.dart';
 import '../data/content.dart';
@@ -440,9 +441,15 @@ class _PracticePlayerScreenState extends State<PracticePlayerScreen>
   }
 
   void _openSoundLibrary(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const SoundLibraryScreen(),
+    showModalBottomSheet<void>(
+      context: context,
+      isDismissible: true,
+      enableDrag: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const FractionallySizedBox(
+        heightFactor: .96,
+        child: AuraSoundLibraryScreen(),
       ),
     );
   }

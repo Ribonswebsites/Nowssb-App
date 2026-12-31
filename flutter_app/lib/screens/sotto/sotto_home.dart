@@ -38,7 +38,6 @@ import '../player_settings.dart';
 import '../poster/poster_pages.dart' show TrendingScreen, posterPush;
 import '../practice_player.dart';
 import '../quotes_live.dart';
-import '../../features/sound_library/sound_library_peek.dart';
 import '../sound_library.dart';
 import '../store/ebooks_store.dart';
 import '../store/meaning_store.dart';
@@ -166,13 +165,6 @@ class _SottoHomeState extends State<SottoHome>
     if (_stillsWarmed) return;
     _stillsWarmed = true;
     precacheImage(const AssetImage('assets/images/player_home_aura.jpg'), context);
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    _scroll.dispose();
-    super.dispose();
   }
 
   bool get _isPlaying =>
@@ -810,7 +802,7 @@ class _SottoHomeState extends State<SottoHome>
 
                             // 2. Foreground UI column
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
                               child: Column(
                                 children: [
                                   const SizedBox(height: 6),
@@ -1294,14 +1286,6 @@ class _SottoHomeState extends State<SottoHome>
                                   ),
                                   const SizedBox(height: 12),
                                 ],
-                              ),
-                            ),
-                            Positioned(
-                              left: 12,
-                              right: 12,
-                              bottom: 0,
-                              child: SoundLibraryPeekCard(
-                                onOpen: _openSoundLibrary,
                               ),
                             ),
                           ],
