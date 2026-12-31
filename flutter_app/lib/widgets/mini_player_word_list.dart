@@ -11,6 +11,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../data/models.dart';
 import '../data/playback_session.dart';
 import '../data/word_posters.dart';
+import '../features/economy/reward_overlay.dart';
 import 'word_poster_art.dart';
 
 /// Rich blue light-ribbon picture that sits behind the glass circle, so the
@@ -207,11 +208,20 @@ class _GlassRimPainter extends CustomPainter {
       old.circle != circle || old.radius != radius;
 }
 
+/// Greater than 0 while the word list is open. The player dock sits above
+/// the navigator, so it steps aside and the list can actually be seen.
+final ValueNotifier<int> miniWordListOpen = ValueNotifier<int>(0);
+
 /// Opens the blurred liquid-glass word list for the current mini player
 /// session.
 Future<void> showMiniPlayerWordList(BuildContext context) {
+  final host = Navigator.maybeOf(context) != null
+      ? context
+      : RewardOverlay.navigatorKey.currentContext;
+  if (host == null) return Future<void>.value();
+  miniWordListOpen.value++;
   return showGeneralDialog<void>(
-    context: context,
+    context: host,
     barrierDismissible: true,
     barrierLabel: 'Close word list',
     barrierColor: Colors.transparent,
@@ -228,7 +238,10 @@ Future<void> showMiniPlayerWordList(BuildContext context) {
         ),
       );
     },
-  );
+  ).whenComplete(() {
+    final next = miniWordListOpen.value - 1;
+    miniWordListOpen.value = next < 0 ? 0 : next;
+  });
 }
 
 class MiniPlayerWordListOverlay extends StatelessWidget {

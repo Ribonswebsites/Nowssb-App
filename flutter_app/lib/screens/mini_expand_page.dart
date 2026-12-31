@@ -101,9 +101,21 @@ class _MiniExpandDockState extends State<MiniExpandDock>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) {
+    return ValueListenableBuilder<int>(
+      valueListenable: miniWordListOpen,
+      builder: (context, openLists, _) {
+        if (openLists > 0) {
+          return const IgnorePointer(ignoring: true, child: SizedBox.expand());
+        }
+        return AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) => _tile(context),
+        );
+      },
+    );
+  }
+
+  Widget _tile(BuildContext context) {
         final t = CurvedAnimation(
           parent: _c,
           curve: Curves.easeOutCubic,
@@ -154,8 +166,6 @@ class _MiniExpandDockState extends State<MiniExpandDock>
             ),
           ],
         );
-      },
-    );
   }
 }
 
