@@ -47,6 +47,7 @@ import '../widgets/app_thinking_loader.dart';
 import '../widgets/listen_speak_visuals.dart';
 import '../widgets/glass_wrap.dart';
 import '../features/meaning/meaning_card.dart';
+import '../features/sound_library/sound_library_look.dart';
 import '../admin/template/editable.dart';
 
 enum _PracticeStatus {
@@ -1104,7 +1105,18 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
       color: const Color(0xFF000000),
       child: Stack(
         children: [
-          const Positioned.fill(child: SottoBottomBlueGlow()),
+          const Positioned.fill(child: SoundDotGrid(color: Color(0x33FFFFFF))),
+          const Positioned(
+            left: 24,
+            right: 24,
+            top: 150,
+            height: 280,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(colors: [Color(0x66E07A3A), Color(0x00000000)]),
+              ),
+            ),
+          ),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onVerticalDragUpdate: (d) => setState(() => _drag = math.max(0, _drag + d.delta.dy)),
@@ -1128,6 +1140,18 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
+                            const IgnorePointer(
+                              child: Text(
+                                'Practice Score',
+                                style: TextStyle(
+                                  fontFamily: 'Outfit',
+                                  color: kSottoWhite,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Semantics(
@@ -1176,19 +1200,13 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                                 ),
                               ),
                             ),
-                            const Text(
-                              'Practice Score',
-                              style: TextStyle(
-                                color: kSottoWhite,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
                           ],
                         ),
                       ),
                     ),
+                    if (!_take!.result.scored)
+                      Expanded(child: _unheardScore(name, stage))
+                    else
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
@@ -1226,6 +1244,7 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                         ),
                       ),
                     ),
+                    if (_take!.result.scored)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
                       child: Row(
@@ -1246,6 +1265,123 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                     ),
                   ],
                 ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _unheardScore(String name, int stage) {
+    final r = _take!.result;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${name.isEmpty ? 'Your word' : name} // Stage $stage',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: kSottoMuted, fontSize: 12.5),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const ColoredBox(color: Color(0xFF120C0A)),
+                  Image.asset(
+                    'assets/player_entry/orb_amber_core_still.jpg',
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [Color(0x66FF7A3A), Color(0x00000000)],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            key: const ValueKey('stage-unscored'),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            decoration: BoxDecoration(
+              color: const Color(0x6614161C),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: const Color(0x40FFFFFF), width: 0.8),
+            ),
+            child: Column(
+              children: [
+                Text(r.headline,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text(r.message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 13, height: 1.35)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          const SizedBox(height: 28, child: CustomPaint(painter: _ScoreTicks())),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _ScoreRound(
+                key: const ValueKey('practice-try-again'),
+                icon: Icons.replay_rounded,
+                label: 'Try again',
+                onTap: _startCountdown,
+              ),
+              const SizedBox(width: 18),
+              _ScoreRound(
+                key: const ValueKey('practice-play-recording'),
+                icon: Icons.play_arrow_rounded,
+                label: 'Play recording',
+                onTap: () {
+                  widget.onSpeak();
+                },
+              ),
+              const SizedBox(width: 18),
+              _ScoreRound(
+                key: const ValueKey('practice-done'),
+                icon: Icons.check_rounded,
+                label: 'Next',
+                onTap: widget.onClose,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          GestureDetector(
+            key: const ValueKey('practice-meaning-bar'),
+            onTap: () => _openMeaningSheet(context),
+            child: Container(
+              height: 48,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: const Color(0x6614161C),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0x40FFFFFF), width: 0.8),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.menu_book_rounded, color: Colors.white, size: 18),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text('See meaning',
+                        style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500)),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: Color(0x99FFFFFF), size: 20),
+                ],
               ),
             ),
           ),
@@ -1541,14 +1677,26 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                             child: Icon(Icons.graphic_eq_rounded, color: Color(0xCCFFFFFF), size: 18),
                           ),
                           const SizedBox(width: 16),
-                          _EvalStat(
-                            value: stageNo == null ? '—' : '$stageNo',
-                            label: 'stage',
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: _EvalStat(
+                                value: stageNo == null ? '—' : '$stageNo',
+                                label: 'stage',
+                              ),
+                            ),
                           ),
                           const SizedBox(width: 26),
-                          _EvalStat(
-                            value: '$pct%',
-                            label: 'progress',
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: _EvalStat(
+                                value: '$pct%',
+                                label: 'progress',
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -1868,28 +2016,34 @@ class _PracticeLabSheetState extends State<PracticeLabSheet>
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                SottoDotMatrixText(
-                                  primaryDigits,
-                                  dotSize: compact ? 4.6 : 5.4,
-                                  dotGap: compact ? 2.2 : 2.6,
-                                  charGap: compact ? 6.5 : 8.0,
-                                ),
-                                const SizedBox(width: 6),
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 2),
-                                  child: Text(
-                                    primaryUnit,
-                                    style: const TextStyle(
-                                      color: kSottoMuted,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w400,
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    SottoDotMatrixText(
+                                      primaryDigits,
+                                      dotSize: compact ? 4.6 : 5.4,
+                                      dotGap: compact ? 2.2 : 2.6,
+                                      charGap: compact ? 6.5 : 8.0,
                                     ),
-                                  ),
+                                    const SizedBox(width: 6),
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 2),
+                                      child: Text(
+                                        primaryUnit,
+                                        style: const TextStyle(
+                                          color: kSottoMuted,
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                             const Spacer(),
                             Column(
@@ -2964,12 +3118,17 @@ class _EvalTranscript extends StatelessWidget {
         colors: [Colors.white, Colors.white, Color(0x99FFFFFF), Color(0x33FFFFFF), Color(0x00FFFFFF)],
         stops: [0, 0.28, 0.58, 0.82, 1],
       ).createShader(rect),
-      child: Column(
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          maxHeight: double.infinity,
+          child: Column(
         key: const ValueKey('practice-evaluating-transcript'),
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < lines.length; i++) ...[
-            if (i > 0) const Spacer(),
+            if (i > 0) const SizedBox(height: 10),
             _EvalTranscriptLine(
               line: lines[i],
               opacity: ((progress + 0.1 - i * 0.12) / 0.2).clamp(0.0, 1.0),
@@ -2978,6 +3137,8 @@ class _EvalTranscript extends StatelessWidget {
           ],
           const SizedBox(height: 10),
         ],
+          ),
+        ),
       ),
     );
   }
@@ -3491,4 +3652,65 @@ class _ReelPill extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ScoreRound extends StatelessWidget {
+  const _ScoreRound({super.key, required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0x6614161C),
+                border: Border.all(color: const Color(0x55FFFFFF), width: 0.8),
+              ),
+              child: Icon(icon, color: Colors.white, size: 24),
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: 88,
+              child: Text(label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: const TextStyle(
+                      fontFamily: 'Outfit', color: Color(0xCCFFFFFF), fontSize: 11)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ScoreTicks extends CustomPainter {
+  const _ScoreTicks();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const n = 48;
+    final paint = Paint()..strokeWidth = 1.4;
+    for (var i = 0; i < n; i++) {
+      final x = size.width * (i + 0.5) / n;
+      final h = 6.0 + (i % 5 == 0 ? 12.0 : 4.0);
+      paint.color = i < 8 ? const Color(0xFFFF8A4A) : const Color(0x66FFFFFF);
+      canvas.drawLine(Offset(x, (size.height - h) / 2), Offset(x, (size.height + h) / 2), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScoreTicks oldDelegate) => false;
 }

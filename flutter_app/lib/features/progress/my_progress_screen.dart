@@ -29,10 +29,10 @@ const _page = Color(0xFFDADADA);
 const _yellow = Color(0xFFF4F43A);
 
 const _collectionArt = <String>[
-  'assets/daily_life/breath.jpg',
-  'assets/daily_life/calm.jpg',
+  'assets/images/earn_orb_amber.jpg',
+  'assets/images/update_orb_teal.png',
   'assets/daily_life/orb.jpg',
-  'assets/daily_life/silk.jpg',
+  'assets/images/earn_orb_blue.jpg',
 ];
 
 class MyProgressScreen extends StatefulWidget {
@@ -241,7 +241,7 @@ class _MyProgressBodyState extends State<MyProgressBody> {
                 child: _StatTile(
                   key: const ValueKey('progress-mode-card'),
                   yellow: true,
-                  icon: Icons.headphones_rounded,
+                  icon: Icons.graphic_eq_rounded,
                   value: '${practice.totalMinutes}',
                   label: 'Minutes',
                   onTap: () => _push(const ProgressStatsScreen()),

@@ -12,9 +12,9 @@ import '../features/economy/money.dart';
 void openNowssbEarnPage(BuildContext context) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => const EarningsScreen()));
 
-const _kPortrait = 'assets/home_earn/portrait.png';
-const _kHeadBack = 'assets/home_earn/head_back.png';
-const _kHeadFront = 'assets/home_earn/head_front.png';
+const _kPortrait = 'assets/player_entry/orb_amber_core_still.jpg';
+const _kHeadBack = 'assets/images/earn_orb_amber.jpg';
+const _kHeadFront = 'assets/images/earn_orb_blue.jpg';
 const _kPale = Color(0xFFE7E7EA);
 const _kInk = Color(0xFF1A1A1C);
 const _kMute = Color(0xFF8A8A90);
@@ -107,8 +107,20 @@ class _EarnSomaCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Text(
+                'NowssB',
+                style: TextStyle(
+                  fontFamily: 'Outfit',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: _kInk,
+                ),
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(22),
                 child: SizedBox(
@@ -205,7 +217,7 @@ class _PortraitFade extends StatelessWidget {
           child: Image.asset(
             _kPortrait,
             fit: BoxFit.cover,
-            alignment: const Alignment(0.55, -0.12),
+            alignment: Alignment.center,
             filterQuality: FilterQuality.high,
             errorBuilder: (_, __, ___) => const ColoredBox(color: _kPale),
           ),

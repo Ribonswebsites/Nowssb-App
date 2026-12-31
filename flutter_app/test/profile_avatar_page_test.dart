@@ -71,9 +71,9 @@ void main() {
   });
 
   test('default avatar is a 3D figurine, not the Store bag', () {
-    expect(kDefaultAvatarAsset, 'assets/avatars/figurine_headphones.webp');
+    expect(kDefaultAvatarAsset, 'assets/avatars/figurine_glasses.webp');
     expect(kDefaultAvatarAsset.contains('store'), isFalse);
-    expect(kNowssbFigurines.length, 8);
+    expect(kNowssbFigurines.length, 7);
   });
 
   testWidgets('white liquid glass page shows preview, tabs and figurines', (t) async {
@@ -92,7 +92,8 @@ void main() {
     expect(find.text('On your profile'), findsOneWidget);
     expect(find.text('3D Avatars'), findsOneWidget);
     expect(find.text('Your Photo'), findsOneWidget);
-    expect(find.byKey(const Key('avatar-figurine-headphones')), findsOneWidget);
+    expect(find.byKey(const Key('avatar-figurine-glasses')), findsOneWidget);
+    expect(find.byKey(const Key('avatar-figurine-headphones')), findsNothing);
     expect(find.byKey(const Key('avatar-figurine-braids')), findsOneWidget);
     expect(find.byKey(const Key('avatar-tile-add')), findsOneWidget);
     expect(find.byKey(const Key('avatar-dock')), findsOneWidget);

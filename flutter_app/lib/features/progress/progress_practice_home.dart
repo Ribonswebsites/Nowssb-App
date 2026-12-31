@@ -17,7 +17,6 @@ import 'progress_look.dart';
 import 'progress_practice.dart';
 import 'progress_schedule.dart';
 import 'progress_stats_screen.dart';
-import 'progress_words_grid.dart';
 import 'today_schedule_screen.dart';
 
 class ProgressPracticeHome extends StatefulWidget {
@@ -127,7 +126,7 @@ class _ProgressPracticeHomeState extends State<ProgressPracticeHome> {
                     startSchedulePractice(context, next);
                   }
                 },
-                child: Image.asset('assets/progress/hero_wisk.jpg', fit: BoxFit.contain),
+                child: Image.asset('assets/images/update_orb_teal.png', fit: BoxFit.contain),
               ),
             ),
             Center(
@@ -170,14 +169,7 @@ class _ProgressPracticeHomeState extends State<ProgressPracticeHome> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            _BottomNav(
-              onHome: () {},
-              onSchedule: () => _push(const TodayScheduleScreen()),
-              onGrid: () => _push(const ProgressWordsGrid()),
-              onStats: () => _push(const ProgressStatsScreen()),
-              onProfile: _openProfile,
-            ),
+            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -232,61 +224,6 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _BottomNav extends StatelessWidget {
-  const _BottomNav({
-    required this.onHome,
-    required this.onSchedule,
-    required this.onGrid,
-    required this.onStats,
-    required this.onProfile,
-  });
-
-  final VoidCallback onHome;
-  final VoidCallback onSchedule;
-  final VoidCallback onGrid;
-  final VoidCallback onStats;
-  final VoidCallback onProfile;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(32)),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _NavIcon(key: const ValueKey('practice-nav-home'), icon: Icons.home_rounded, active: true, onTap: onHome),
-          _NavIcon(key: const ValueKey('practice-nav-schedule'), icon: Icons.map_outlined, onTap: onSchedule),
-          _NavIcon(key: const ValueKey('practice-nav-grid'), icon: Icons.grid_view_rounded, onTap: onGrid),
-          _NavIcon(key: const ValueKey('practice-nav-stats'), icon: Icons.bar_chart_rounded, onTap: onStats),
-          _NavIcon(key: const ValueKey('practice-nav-profile'), icon: Icons.person_outline_rounded, onTap: onProfile),
-        ],
-      ),
-    );
-  }
-}
-
-class _NavIcon extends StatelessWidget {
-  const _NavIcon({super.key, required this.icon, required this.onTap, this.active = false});
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(color: active ? ProgressLook.ink : Colors.transparent, shape: BoxShape.circle),
-        child: Icon(icon, color: active ? Colors.white : ProgressLook.mute, size: 22),
-      ),
-    );
-  }
-}
-
 class _IconRound extends StatelessWidget {
   const _IconRound({super.key, required this.icon, required this.onTap});
   final IconData icon;
@@ -323,7 +260,7 @@ class _Avatar extends StatelessWidget {
     } else if (url != null) {
       child = Image.network(url, fit: BoxFit.cover);
     } else {
-      child = Image.asset('assets/progress/item_3.jpg', fit: BoxFit.cover);
+      child = Image.asset('assets/images/earn_orb_pearl.jpg', fit: BoxFit.cover);
     }
     return ClipOval(child: SizedBox(width: 40, height: 40, child: child));
   }
