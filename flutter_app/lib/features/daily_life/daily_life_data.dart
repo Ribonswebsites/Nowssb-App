@@ -46,18 +46,6 @@ const kDailyLifeCategories = <String>[
 
 const kDailyLifePractices = <DailyLifePractice>[
   DailyLifePractice(
-    id: 'relief',
-    title: 'Relief Meditation',
-    subtitle: 'Release tension and settle\ncalmness with Luma.',
-    minutes: 18,
-    art: DailyLifeAssets.silk,
-    artFallback: DailyLifeAssets.silkFallback,
-    category: 'Mix',
-    filters: ['Beginner', 'Reduces Stress'],
-    wordKeys: ['prana', 'ananda', 'soma'],
-    progress: 0.42,
-  ),
-  DailyLifePractice(
     id: 'breath',
     title: 'Breath Awareness',
     subtitle: 'Follow the breath until the mind is quiet.',
@@ -80,6 +68,18 @@ const kDailyLifePractices = <DailyLifePractice>[
     filters: ['Beginner', 'Reduces Stress'],
     wordKeys: ['soma', 'kapha', 'chandra'],
     progress: 0.22,
+  ),
+  DailyLifePractice(
+    id: 'relief',
+    title: 'Relief Meditation',
+    subtitle: 'Release tension and savor\ncalmness with NowssB.',
+    minutes: 18,
+    art: DailyLifeAssets.silk,
+    artFallback: DailyLifeAssets.silkFallback,
+    category: 'Mix',
+    filters: ['Beginner', 'Reduces Stress'],
+    wordKeys: ['prana', 'ananda', 'soma'],
+    progress: 0.42,
   ),
   DailyLifePractice(
     id: 'sleep',

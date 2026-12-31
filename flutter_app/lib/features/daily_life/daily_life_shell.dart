@@ -1,4 +1,4 @@
-/// Daily Life shell: silk motion, tabs, first-run guide, glass bottom bar.
+/// Daily Life shell: orange fabric, tabs, first-run guide, round glass buttons.
 library;
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -38,16 +38,11 @@ class DailyLifeShell extends StatefulWidget {
 }
 
 class _DailyLifeShellState extends State<DailyLifeShell>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   late final AnimationController _drift = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 18),
   )..repeat(reverse: true);
-  late final AnimationController _shine = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 7),
-  )..repeat();
-
   int _tab = 0;
   String? _category;
   bool _guide = false;
@@ -82,9 +77,10 @@ class _DailyLifeShellState extends State<DailyLifeShell>
   @override
   void dispose() {
     _drift.dispose();
-    _shine.dispose();
     super.dispose();
   }
+
+  bool get _showBar => _tab != 1;
 
   void _openMenu() {
     showDailyLifeMenu(
@@ -114,7 +110,6 @@ class _DailyLifeShellState extends State<DailyLifeShell>
     final reduce = MediaQuery.disableAnimationsOf(context);
     if (reduce) {
       _drift.stop();
-      _shine.stop();
     }
     final name = dailyLifeFirstName();
     return PopScope(
@@ -131,7 +126,7 @@ class _DailyLifeShellState extends State<DailyLifeShell>
         backgroundColor: DailyLifeColors.orange,
         body: !_ready
             ? const ColoredBox(
-                color: Color(DailyLifeAssets.silkFallback),
+                color: Color(DailyLifeAssets.blindsFallback),
                 child: SizedBox.expand(),
               )
             : Stack(
@@ -139,13 +134,16 @@ class _DailyLifeShellState extends State<DailyLifeShell>
                 children: [
                   if (_tab == 0) ...[
                     DailyLifeSilkBackdrop(animation: _drift),
-                    DailyLifeShine(animation: _shine),
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x33000000), Color(0x00000000), Color(0x66000000)],
+                          colors: [
+                            Color(0x1A000000),
+                            Color(0x00000000),
+                            Color(0x4D000000),
+                          ],
                         ),
                       ),
                     ),
@@ -187,12 +185,13 @@ class _DailyLifeShellState extends State<DailyLifeShell>
                       ),
                     ],
                   ),
-                  Positioned(
-                    left: 28,
-                    right: 28,
-                    bottom: 18 + MediaQuery.paddingOf(context).bottom,
-                    child: _DailyLifeBottomBar(index: _tab, onPick: _goTab),
-                  ),
+                  if (_showBar)
+                    Positioned(
+                      left: 26,
+                      right: 26,
+                      bottom: 14 + MediaQuery.paddingOf(context).bottom,
+                      child: _DailyLifeBottomBar(index: _tab, onPick: _goTab),
+                    ),
                   if (_guide)
                     DailyLifeGuideScreen(
                       onDone: () => setState(() => _guide = false),
@@ -228,29 +227,34 @@ class _DailyLifeBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DailyLifeGlass(
-      radius: 36,
-      blur: 22,
-      fill: const Color(0x40FFFFFF),
-      border: const Color(0x73FFFFFF),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          for (var i = 0; i < _icons.length; i++)
-            DailyLifeRoundGlass(
-              tooltip: _labels[i],
-              selected: index == i,
-              onTap: () => onPick(i),
-              size: 48,
-              child: Icon(
-                _icons[i],
-                color: index == i ? DailyLifeColors.ink : DailyLifeColors.white,
-                size: 22,
-              ),
-            ),
-        ],
-      ),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (var i = 0; i < _icons.length; i++)
+          DailyLifeRoundGlass(
+            tooltip: _labels[i],
+            selected: index == i,
+            onTap: () => onPick(i),
+            size: 54,
+            blur: 20,
+            fill: const Color(0x29FFFFFF),
+            border: const Color(0x99FFFFFF),
+            selectedFill: const Color(0xF5FFFFFF),
+            child: i == 0
+                ? DailyLifeLotus(
+                    size: 22,
+                    color: index == i
+                        ? DailyLifeColors.ink
+                        : DailyLifeColors.white,
+                  )
+                : Icon(
+                    _icons[i],
+                    color:
+                        index == i ? DailyLifeColors.ink : DailyLifeColors.white,
+                    size: 22,
+                  ),
+          ),
+      ],
     );
   }
 }

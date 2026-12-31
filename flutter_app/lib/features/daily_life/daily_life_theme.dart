@@ -11,8 +11,11 @@ abstract final class DailyLifeColors {
   static const white = Color(0xFFFFFFFF);
   static const black = Color(0xFF000000);
   static const mist = Color(0xFFE8E6E3);
+  static const mistLight = Color(0xFFECECEC);
   static const paper = Color(0xFFF4F2EF);
   static const ink = Color(0xFF1A1A1A);
+  static const inkSoft = Color(0xFF2A2A2A);
+  static const mute = Color(0xFFB5B5B5);
 }
 
 TextStyle dailyLifeText({
