@@ -483,7 +483,7 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
                   about: _slotAbout[focus]!,
                   words: focusWords,
                   done: PracticeProgress.instance.completedTodayFor(focusWords),
-                  variant: _cardOrbFor(focus),
+                  art: _glassArt(focus),
                   onOpen: () => _openSession(focus),
                   onMore: _openLibrary,
                 ),
@@ -521,6 +521,13 @@ class _UltraSyllabusState extends State<UltraSyllabus> {
     // Real profile photo, or the default NowssB face; never a letter circle.
     return const UserAvatar(size: 46, openProfile: false);
   }
+
+  String _glassArt(String slot) => switch (slot) {
+        'morning' => 'assets/images/word_glass_peach.jpg',
+        'evening' => 'assets/images/word_glass_amber.jpg',
+        'night' => 'assets/images/word_glass_teal.jpg',
+        _ => 'assets/images/word_glass_orange.jpg',
+      };
 
 }
 
@@ -566,7 +573,7 @@ class _CourseCard extends StatelessWidget {
     required this.about,
     required this.words,
     required this.done,
-    required this.variant,
+    required this.art,
     required this.onOpen,
     required this.onMore,
   });
@@ -574,139 +581,103 @@ class _CourseCard extends StatelessWidget {
   final String about;
   final List<Word> words;
   final int done;
-  final OrbVariant variant;
+  final String art;
   final VoidCallback onOpen;
   final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
+    final parts = title.split(' ');
+    final head = parts.length > 1 ? parts.sublist(0, parts.length - 1).join(' ') : title;
+    final tail = parts.length > 1 ? parts.last : '';
     return GestureDetector(
       key: const ValueKey('ig-course-card'),
       onTap: onOpen,
-      child: _sculptOverhang(IGGlass(
-        radius: 30,
-        alpha: 0.6,
-        padding: const EdgeInsets.fromLTRB(18, 18, 10, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(left: groveOn ? 52 : 0),
-                    child: Text(title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: igText(24, FontWeight.w400, height: 1.1, color: groveOn ? TopPicks3dPalette.cream : IG.ink)),
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  tail.isEmpty ? head : '$head\n$tail',
+                  style: igText(40, FontWeight.w700, height: 0.95, spacing: -1.2),
                 ),
-                IGRound(
-                    icon: Icons.more_horiz_rounded,
-                    tooltip: 'All words',
-                    size: 36,
-                    onTap: onMore),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Text(about,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: igText(13, FontWeight.w400, color: groveOn ? Colors.white.withValues(alpha: 0.82) : IG.ink2, height: 1.35)),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              height: 132,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: IG.line),
               ),
-              clipBehavior: Clip.none,
-              child: Row(
+              Container(
+                margin: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFE14A),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${words.length} words',
+                  style: igText(13, FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(32),
+            child: SizedBox(
+              height: 280,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Expanded(
-                    flex: 9,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _Stat(label: 'Words', value: '${words.length}'),
-                          const Spacer(),
-                          Row(
+                  Image.asset(art, fit: BoxFit.cover),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0x66000000)],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 14,
+                    right: 14,
+                    bottom: 14,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.82),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: Colors.white),
+                          ),
+                          child: Row(
                             children: [
-                              const IconlyIcon(Icons.schedule_rounded,
-                                  size: 14, color: IG.ink2),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text('${_minutes(words)} min',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: igText(11.5, FontWeight.w400,
-                                        color: IG.ink2)),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: igText(16, FontWeight.w700)),
+                                    const SizedBox(height: 2),
+                                    Text(about, maxLines: 2, overflow: TextOverflow.ellipsis, style: igText(12.5, FontWeight.w400, color: IG.ink2, height: 1.3)),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              GestureDetector(
+                                key: const ValueKey('ig-course-open'),
+                                onTap: onOpen,
+                                child: Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: const BoxDecoration(color: Color(0xFF111111), shape: BoxShape.circle),
+                                  child: const Icon(Icons.north_east_rounded, color: Colors.white, size: 18),
+                                ),
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Container(width: 1, color: IG.line),
-                  Expanded(
-                    flex: 8,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 4, 14),
-                      child: Align(
-                        alignment: Alignment.bottomLeft,
-                        child: _Stat(label: 'Done', value: '$done'),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 92,
-                    child: Center(
-                      child: SizedBox(
-                        width: 64,
-                        height: 64,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            ClipOval(
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  if (groveOn)
-                                    const GroveOrbReplacement(slot: 3)
-                                  else
-                                    UniqueOrb(variant: variant),
-                                ],
-                              ),
-                            ),
-                            Positioned(
-                              right: -4,
-                              bottom: -4,
-                              child: Semantics(
-                                button: true,
-                                label: 'Open session',
-                                child: GestureDetector(
-                                  key: const ValueKey('ig-course-open'),
-                                  onTap: onOpen,
-                                  child: Container(
-                                    width: 28,
-                                    height: 28,
-                                    decoration: const BoxDecoration(
-                                        color: Colors.white, shape: BoxShape.circle),
-                                    child: const IconlyIcon(Icons.north_east_rounded,
-                                        size: 14, color: IG.ink),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ),
@@ -714,10 +685,48 @@ class _CourseCard extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: _FlightStat(value: '${words.length}', label: 'Words', yellow: true)),
+              const SizedBox(width: 10),
+              Expanded(child: _FlightStat(value: '$done', label: 'Done', yellow: false, onTap: onMore)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FlightStat extends StatelessWidget {
+  const _FlightStat({required this.value, required this.label, required this.yellow, this.onTap});
+  final String value;
+  final String label;
+  final bool yellow;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 108,
+        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+        decoration: BoxDecoration(
+          color: yellow ? const Color(0xFFFFE14A) : Colors.white,
+          borderRadius: BorderRadius.circular(26),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(value, style: igText(34, FontWeight.w700, height: 1)),
+            const Spacer(),
+            Text(label, style: igText(13, FontWeight.w500, color: IG.ink2)),
           ],
         ),
-      )),
-
+      ),
     );
   }
 }
@@ -934,15 +943,6 @@ class _WordDeckState extends State<_WordDeck> {
   }
 
   Widget _frontCard(Word w, int n) {
-    Widget pill(Widget child) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            color: Colors.black,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
-          ),
-          child: child,
-        );
     return Semantics(
       button: true,
       label: 'Open ${w.word}',
@@ -963,56 +963,61 @@ class _WordDeckState extends State<_WordDeck> {
             ],
           ),
           clipBehavior: Clip.antiAlias,
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: pill(Text(
-                      'WORD · ${_front + 1}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: igText(11.5, FontWeight.w700,
-                          color: Colors.white, spacing: 1.2),
-                    )),
-                  ),
-                  const Spacer(),
-                  pill(Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('${_front + 1}/$n',
-                          key: const ValueKey('ig-deck-count'),
-                          style: igText(11.5, FontWeight.w700,
-                              color: Colors.white)),
-                      const SizedBox(width: 5),
-                      const IconlyIcon(Icons.filter_none_rounded,
-                          size: 12, color: Colors.white),
-                    ],
-                  )),
-                ],
+              Image.asset(
+                'assets/images/word_glass_orange.jpg',
+                fit: BoxFit.cover,
               ),
-              const Expanded(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: IGStoreImage(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.86),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              'WORD · ${_front + 1}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: igText(11.5, FontWeight.w700, spacing: 1.2),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.86),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text('${_front + 1}/$n',
+                              key: const ValueKey('ig-deck-count'),
+                              style: igText(11.5, FontWeight.w700)),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Text(w.word.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: igText(26, FontWeight.w700, color: Colors.white, spacing: 0.4)),
+                    const SizedBox(height: 2),
+                    Text(_sub(w),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: igText(12.5, FontWeight.w500, color: Colors.white)),
+                  ],
                 ),
               ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(w.word.toUpperCase(),
-                    maxLines: 1,
-                    style: igText(24, FontWeight.w700,
-                        color: Colors.white, spacing: 0.5)),
-              ),
-              const SizedBox(height: 2),
-              Text(_sub(w),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: igText(12.5, FontWeight.w400,
-                      color: Colors.white.withValues(alpha: 0.62))),
             ],
           ),
         ),
