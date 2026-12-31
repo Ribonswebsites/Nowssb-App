@@ -77,7 +77,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       await save('03_preview');
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded).first);
+      await tester.tap(find.byKey(const ValueKey('sound-preview-back')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
     }
