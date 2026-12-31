@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../data/app_haptics.dart';
 import '../data/content.dart';
 import '../data/models.dart';
+import '../features/reminders/reminder_look.dart';
 import '../features/routine/routine_store.dart';
 import '../theme/grove.dart';
 import 'my_routine.dart';
@@ -798,20 +799,22 @@ class _RoutineControlsPageState extends State<RoutineControlsPage> {
                         ),
                         GestureDetector(
                           onTap: () => _toggleReminder(context, r),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Text(
-                              r.reminder ? 'Turn off' : 'Remind me',
-                              style: const TextStyle(
-                                  color: kRoutineInk,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600),
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                r.reminder ? 'Turn off' : 'Remind me',
+                                style: const TextStyle(
+                                    color: kRoutineInk,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(width: 8),
+                              ReminderGlassToggle(
+                                on: r.reminder,
+                                onChanged: (_) => _toggleReminder(context, r),
+                              ),
+                            ],
                           ),
                         ),
                       ],
