@@ -1,7 +1,5 @@
-/// Sound library home: warm dark summary, photo tiles, frosted panel, mix pad.
+/// Rebuilt Sound library home: collections, stats, mix pad, preview.
 library;
-
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -30,7 +28,7 @@ class _SoundLibraryHomeState extends State<SoundLibraryHome> {
   String _view = 'Collections';
   String? _category;
   int _tab = 0;
-  Offset _pad = const Offset(0.38, 0.36);
+  Offset _pad = const Offset(0.62, 0.38);
   bool _warmed = false;
 
   @override
@@ -49,7 +47,7 @@ class _SoundLibraryHomeState extends State<SoundLibraryHome> {
     super.didChangeDependencies();
     if (_warmed) return;
     _warmed = true;
-    for (final asset in SoundLibraryAssets.all) {
+    for (final asset in kSoundArts) {
       precacheImage(AssetImage(asset), context, onError: (_, __) {});
     }
   }
@@ -96,18 +94,28 @@ class _SoundLibraryHomeState extends State<SoundLibraryHome> {
     return words.toList();
   }
 
-  int get _listenedPercent {
-    final total = _all.length;
-    if (total == 0) return 0;
-    final heard = PracticeProgress.instance.totalSessions.clamp(0, total);
-    return ((heard / total) * 100).round().clamp(0, 100);
-  }
-
-  String get _clutch {
-    final streak = PracticeProgress.instance.streak;
-    if (streak >= 7) return 'High';
-    if (streak >= 3) return 'Mid';
-    return 'Low';
+  String get _favCategory {
+    final counts = <String, int>{};
+    for (final s in PracticeProgress.instance.sessionsSnapshot) {
+      final name = '${s['word'] ?? ''}';
+      Word? match;
+      for (final w in _all) {
+        if (w.word == name) {
+          match = w;
+          break;
+        }
+      }
+      final cat = (match == null || match.categories.isEmpty)
+          ? 'Daily'
+          : match.categories.first;
+      counts[cat] = (counts[cat] ?? 0) + 1;
+    }
+    if (counts.isEmpty) {
+      return _categories.isEmpty ? 'Daily' : _categories.first;
+    }
+    final ranked = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return ranked.first.key;
   }
 
   void _openPreview(List<Word> words, int index) {
@@ -152,7 +160,7 @@ class _SoundLibraryHomeState extends State<SoundLibraryHome> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text('Sound output',
-                        style: soundText(size: 20, weight: FontWeight.w500)),
+                        style: soundText(size: 20, weight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     Text('Volume and loop for the current session.',
                         style: soundText(size: 13, color: SoundLook.mute)),
@@ -204,86 +212,15 @@ class _SoundLibraryHomeState extends State<SoundLibraryHome> {
     );
   }
 
-  void _openMore() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          child: SoundGlass(
-            radius: 28,
-            fill: const Color(0xE61C1410),
-            padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  title: Text('Mix pad', style: soundText()),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    setState(() => _tab = 1);
-                  },
-                ),
-                ListTile(
-                  title: Text('Saved sounds', style: soundText()),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    setState(() {
-                      _tab = 3;
-                      _view = 'All sounds';
-                    });
-                  },
-                ),
-                ListTile(
-                  title: Text('Settings', style: soundText()),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _openSettings();
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
+    final bottom = widget.embedded
+        ? MediaQuery.paddingOf(context).bottom + 108
+        : MediaQuery.paddingOf(context).bottom + 18;
     return Scaffold(
       backgroundColor: SoundLook.bg,
       body: Stack(
         children: [
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF3A2218), Color(0xFF1A100C), Color(0xFF0E0A08)],
-              ),
-            ),
-            child: SizedBox.expand(),
-          ),
-          const Align(
-            alignment: Alignment(0.15, -0.55),
-            child: IgnorePointer(
-              child: SizedBox(
-                width: 340,
-                height: 340,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [Color(0x66E4572E), Color(0x00E4572E)],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             bottom: false,
             child: _tab == 1
@@ -302,11 +239,11 @@ class _SoundLibraryHomeState extends State<SoundLibraryHome> {
                     categories: _categories,
                     words: _visible,
                     minutes: PracticeProgress.instance.totalMinutes,
-                    percent: _listenedPercent,
-                    clutch: _clutch,
+                    streak: PracticeProgress.instance.streak,
                     sessions: PracticeProgress.instance.totalSessions,
+                    favCategory: _favCategory,
                     savedOnly: _tab == 3,
-                    bottomPad: bottom + 92,
+                    bottomPad: bottom + 72,
                     onQuery: (v) => setState(() => _query = v),
                     onView: (v) => setState(() {
                       _view = v;
@@ -325,27 +262,19 @@ class _SoundLibraryHomeState extends State<SoundLibraryHome> {
                             builder: (_) => const StoreScreen()),
                       );
                     },
-                    onMic: () => setState(() {
-                      _view = 'All sounds';
-                      _tab = 0;
-                    }),
-                    onRain: () {
-                      final words = _all;
-                      if (words.isNotEmpty) _openPreview(words, 0);
-                    },
-                    onMore: _openMore,
-                    onBack: () => Navigator.of(context).maybePop(),
+                    onSettings: _openSettings,
+                    onBack: widget.embedded
+                        ? null
+                        : () => Navigator.of(context).maybePop(),
                   ),
           ),
           Positioned(
-            left: 22,
-            right: 22,
-            bottom: 12 + bottom,
+            left: 18,
+            right: 18,
+            bottom: bottom > 80 ? bottom - 64 : 16,
             child: SoundGlass(
               radius: 32,
-              blur: 26,
-              fill: const Color(0x3314100E),
-              border: const Color(0x33FFFFFF),
+              fill: const Color(0x40FFFFFF),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -365,13 +294,13 @@ class _SoundLibraryHomeState extends State<SoundLibraryHome> {
                   _NavIcon(
                     icon: Icons.play_circle_outline_rounded,
                     label: 'Now playing',
-                    on: false,
+                    on: _tab == 2,
                     onTap: () {
                       final session = PlaybackSession.instance;
-                      final words =
-                          session.words.isNotEmpty ? session.words : _visible;
-                      _openPreview(
-                          words, session.words.isEmpty ? 0 : session.index);
+                      final words = session.words.isNotEmpty
+                          ? session.words
+                          : _visible;
+                      _openPreview(words, session.words.isEmpty ? 0 : session.index);
                     },
                   ),
                   _NavIcon(
@@ -418,8 +347,7 @@ class _NavIcon extends StatelessWidget {
       message: label,
       child: SoundGlass(
         radius: 22,
-        blur: 18,
-        fill: on ? const Color(0xE6FFFFFF) : const Color(0x14FFFFFF),
+        fill: on ? const Color(0xF2FFFFFF) : const Color(0x22FFFFFF),
         onTap: onTap,
         child: SizedBox(
           width: 44,
@@ -441,9 +369,9 @@ class _HomePane extends StatelessWidget {
     required this.categories,
     required this.words,
     required this.minutes,
-    required this.percent,
-    required this.clutch,
+    required this.streak,
     required this.sessions,
+    required this.favCategory,
     required this.savedOnly,
     required this.bottomPad,
     required this.onQuery,
@@ -452,9 +380,7 @@ class _HomePane extends StatelessWidget {
     required this.onClearCategory,
     required this.onOpen,
     required this.onPlus,
-    required this.onMic,
-    required this.onRain,
-    required this.onMore,
+    required this.onSettings,
     required this.onBack,
   });
 
@@ -465,9 +391,9 @@ class _HomePane extends StatelessWidget {
   final List<String> categories;
   final List<Word> words;
   final int minutes;
-  final int percent;
-  final String clutch;
+  final int streak;
   final int sessions;
+  final String favCategory;
   final bool savedOnly;
   final double bottomPad;
   final ValueChanged<String> onQuery;
@@ -476,228 +402,199 @@ class _HomePane extends StatelessWidget {
   final VoidCallback onClearCategory;
   final void Function(List<Word> words, int index) onOpen;
   final VoidCallback onPlus;
-  final VoidCallback onMic;
-  final VoidCallback onRain;
-  final VoidCallback onMore;
-  final VoidCallback onBack;
+  final VoidCallback onSettings;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
-    final showList =
-        view == 'All sounds' || category != null || query.isNotEmpty || savedOnly;
+    final tiles = categories.take(4).toList();
     return ListView(
-      padding: EdgeInsets.fromLTRB(18, 6, 18, bottomPad),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, bottomPad),
       children: [
+        Row(
+          children: [
+            if (onBack != null)
+              SoundGlass(
+                radius: 22,
+                onTap: onBack,
+                child: const SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: Icon(Icons.arrow_back_rounded, color: SoundLook.white),
+                ),
+              ),
+            if (onBack != null) const SizedBox(width: 10),
+            Expanded(
+              child: Text(savedOnly ? 'Saved sounds' : 'Sound Library',
+                  style: soundText(size: 26, weight: FontWeight.w600)),
+            ),
+            SoundGlass(
+              radius: 22,
+              onTap: onSettings,
+              child: const SizedBox(
+                width: 42,
+                height: 42,
+                child: Icon(Icons.tune_rounded, color: SoundLook.white),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        SoundGlass(
+          radius: 18,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: TextField(
+            controller: search,
+            onChanged: onQuery,
+            style: soundText(),
+            cursorColor: SoundLook.glow,
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              hintText: 'Search sounds',
+              hintStyle: soundText(color: SoundLook.mute),
+              icon: const Icon(Icons.search_rounded, color: SoundLook.mute),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         SizedBox(
-          height: 46,
-          child: Stack(
-            alignment: Alignment.center,
+          height: 92,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: SoundGlass(
-                  radius: 22,
-                  onTap: onBack,
-                  child: const SizedBox(
-                    width: 42,
-                    height: 42,
-                    child:
-                        Icon(Icons.arrow_back_rounded, color: SoundLook.white),
+              for (final c in tiles) ...[
+                _CatTile(
+                  label: c,
+                  asset: soundArtFor(c),
+                  selected: category == c,
+                  onTap: () => onCategory(c),
+                ),
+                const SizedBox(width: 10),
+              ],
+              _CatTile(
+                label: 'Add',
+                asset: 'assets/daily_life/orb.jpg',
+                plus: true,
+                onTap: onPlus,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            _Stat(value: '$minutes', label: 'Minutes'),
+            _Stat(value: '$streak', label: 'Streak'),
+            _Stat(value: favCategory, label: 'Top group'),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _TickBar(value: sessions == 0 ? 0.18 : (sessions % 20) / 20),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            _Legend(color: SoundLook.orange, label: 'Listened'),
+            const SizedBox(width: 14),
+            _Legend(color: SoundLook.white, label: 'Library'),
+          ],
+        ),
+        const SizedBox(height: 16),
+        SoundGlass(
+          radius: 22,
+          padding: const EdgeInsets.all(4),
+          child: Row(
+            children: [
+              for (final label in ['Collections', 'All sounds'])
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => onView(label),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                        color: view == label
+                            ? SoundLook.white
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: soundText(
+                          size: 13,
+                          weight: FontWeight.w600,
+                          color: view == label ? SoundLook.bg : SoundLook.white,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                savedOnly ? 'Saved sounds' : 'Sound Library',
-                style: soundText(size: 17, weight: FontWeight.w300),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: SoundGlass(
-                  radius: 22,
-                  onTap: onMore,
-                  child: const SizedBox(
-                    width: 42,
-                    height: 42,
-                    child:
-                        Icon(Icons.more_horiz_rounded, color: SoundLook.white),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _PhotoTile(
-                plus: true,
-                onTap: onPlus,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _PhotoTile(
-                asset: SoundLibraryAssets.mic,
-                onTap: onMic,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _PhotoTile(
-                asset: SoundLibraryAssets.rain,
-                onTap: onRain,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 22),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            _Stat(value: '$minutes', label: 'Minutes'),
-            _Stat(value: '$percent%', label: 'Listened', center: true),
-            _Stat(value: clutch, label: 'Streak', end: true),
-          ],
-        ),
-        const SizedBox(height: 12),
-        _TickBar(
-          value: sessions == 0 ? 0.22 : ((sessions % 12) / 12).clamp(0.12, 1.0),
-        ),
-        const SizedBox(height: 10),
-        const Row(
-          children: [
-            _Legend(color: SoundLook.orange, label: 'Listened'),
-            Spacer(),
-            _Legend(color: SoundLook.white, label: 'Library'),
-          ],
-        ),
-        const SizedBox(height: 18),
-        SoundGlass(
-          radius: 28,
-          blur: 26,
-          fill: const Color(0x12FFFFFF),
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        if (view == 'Collections' && category == null && query.isEmpty && !savedOnly)
+          _GlowPanel(
+            title: 'This week',
+            body: words.isEmpty
+                ? 'Sounds will appear here when the library loads.'
+                : '${words.length} sounds ready to play.',
+            onTap: () {
+              if (words.isNotEmpty) onOpen(words, 0);
+            },
+          )
+        else ...[
+          if (category != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      savedOnly
-                          ? 'Saved'
-                          : (category ?? (showList ? 'All sounds' : 'This week')),
-                      style: soundText(size: 18, weight: FontWeight.w400),
-                    ),
+                    child: Text(category!,
+                        style: soundText(size: 18, weight: FontWeight.w600)),
                   ),
-                  SoundGlass(
-                    radius: 18,
-                    blur: 16,
-                    fill: const Color(0x14FFFFFF),
-                    padding: const EdgeInsets.all(3),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final label in ['Collections', 'All sounds'])
-                          GestureDetector(
-                            onTap: () => onView(label),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 7),
-                              decoration: BoxDecoration(
-                                color: view == label
-                                    ? SoundLook.white
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Text(
-                                label,
-                                style: soundText(
-                                  size: 12,
-                                  weight: FontWeight.w400,
-                                  color: view == label
-                                      ? SoundLook.bg
-                                      : SoundLook.white,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+                  TextButton(
+                    onPressed: onClearCategory,
+                    child: Text('Clear', style: soundText(color: SoundLook.glow)),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              if (!showList)
-                _GlowBody(
-                  categories: categories,
-                  count: words.length,
-                  onCategory: onCategory,
-                  onPlay: () {
-                    if (words.isNotEmpty) onOpen(words, 0);
-                  },
-                )
-              else ...[
-                SoundGlass(
-                  radius: 16,
-                  blur: 16,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: TextField(
-                    controller: search,
-                    onChanged: onQuery,
-                    style: soundText(size: 14),
-                    cursorColor: SoundLook.glow,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Search sounds',
-                      hintStyle: soundText(size: 14, color: SoundLook.mute),
-                      icon: const Icon(Icons.search_rounded,
-                          color: SoundLook.mute, size: 18),
-                    ),
-                  ),
-                ),
-                if (category != null)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: onClearCategory,
-                      child:
-                          Text('Clear', style: soundText(color: SoundLook.glow)),
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                if (words.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    child: Text(
-                      savedOnly
-                          ? 'No saved sounds yet. Open a preview and tap the heart.'
-                          : 'No sounds match this search.',
-                      style: soundText(color: SoundLook.mute),
-                    ),
-                  )
-                else
-                  for (var i = 0; i < words.length; i++)
-                    _SoundRow(
-                      word: words[i],
-                      onTap: () => onOpen(words, i),
-                    ),
-              ],
-            ],
-          ),
-        ),
+            ),
+          if (words.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              child: Text(
+                savedOnly
+                    ? 'No saved sounds yet. Open a preview and tap the heart.'
+                    : 'No sounds match this search.',
+                style: soundText(color: SoundLook.mute),
+              ),
+            )
+          else
+            for (var i = 0; i < words.length; i++)
+              _SoundRow(
+                word: words[i],
+                onTap: () => onOpen(words, i),
+              ),
+        ],
       ],
     );
   }
 }
 
-class _PhotoTile extends StatelessWidget {
-  const _PhotoTile({required this.onTap, this.asset, this.plus = false});
+class _CatTile extends StatelessWidget {
+  const _CatTile({
+    required this.label,
+    required this.asset,
+    required this.onTap,
+    this.selected = false,
+    this.plus = false,
+  });
 
+  final String label;
+  final String asset;
   final VoidCallback onTap;
-  final String? asset;
+  final bool selected;
   final bool plus;
 
   @override
@@ -706,46 +603,32 @@ class _PhotoTile extends StatelessWidget {
       onTap: onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
-        child: AspectRatio(
-          aspectRatio: 1,
+        child: SizedBox(
+          width: 92,
+          height: 92,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (plus)
-                ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                  child: const SoundArt(asset: SoundLibraryAssets.vinyl),
-                )
-              else
-                SoundArt(asset: asset!),
-              if (plus)
-                BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x33FFFFFF), Color(0x14FFFFFF)],
+              SoundArt(asset: asset),
+              const ColoredBox(color: Color(0x66000000)),
+              Center(
+                child: plus
+                    ? const Icon(Icons.add_rounded,
+                        color: SoundLook.white, size: 32)
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Text(label,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: soundText(size: 11, weight: FontWeight.w600)),
                       ),
-                      border: Border.fromBorderSide(
-                        BorderSide(color: Color(0x2EFFFFFF)),
-                      ),
-                    ),
-                  ),
-                ),
-              if (plus)
-                const Center(
-                  child: SoundGlass(
-                    radius: 22,
-                    blur: 22,
-                    fill: Color(0x1AFFFFFF),
-                    border: Color(0x33FFFFFF),
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Icon(Icons.add_rounded,
-                          color: SoundLook.white, size: 26),
+              ),
+              if (selected)
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.fromBorderSide(
+                      BorderSide(color: SoundLook.glow, width: 2),
                     ),
                   ),
                 ),
@@ -758,33 +641,20 @@ class _PhotoTile extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({
-    required this.value,
-    required this.label,
-    this.center = false,
-    this.end = false,
-  });
-
+  const _Stat({required this.value, required this.label});
   final String value;
   final String label;
-  final bool center;
-  final bool end;
 
   @override
   Widget build(BuildContext context) {
-    final align = end
-        ? CrossAxisAlignment.end
-        : center
-            ? CrossAxisAlignment.center
-            : CrossAxisAlignment.start;
     return Expanded(
       child: Column(
-        crossAxisAlignment: align,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: soundText(size: 32, weight: FontWeight.w300)),
+              style: soundText(size: 26, weight: FontWeight.w600)),
           Text(label, style: soundText(size: 12, color: SoundLook.mute)),
         ],
       ),
@@ -799,7 +669,7 @@ class _TickBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 14,
+      height: 16,
       child: CustomPaint(painter: _BarPainter(value.clamp(0.0, 1.0))),
     );
   }
@@ -811,20 +681,14 @@ class _BarPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const n = 36;
+    const n = 28;
     final paint = Paint()..strokeCap = StrokeCap.round;
     for (var i = 0; i < n; i++) {
       final x = size.width * (i / (n - 1));
-      final t = i / (n - 1);
-      final orange = t <= value && i % 5 != 0;
-      final white = t <= value && i % 5 == 0;
+      final on = i / (n - 1) <= value;
       paint
-        ..color = orange
-            ? SoundLook.orange
-            : white
-                ? SoundLook.white
-                : const Color(0x44FFFFFF)
-        ..strokeWidth = white ? 2.4 : 1.6;
+        ..color = on ? SoundLook.orange : const Color(0x55FFFFFF)
+        ..strokeWidth = 2;
       canvas.drawLine(Offset(x, 2), Offset(x, size.height - 2), paint);
     }
   }
@@ -844,8 +708,8 @@ class _Legend extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 7,
-          height: 7,
+          width: 8,
+          height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
@@ -855,60 +719,42 @@ class _Legend extends StatelessWidget {
   }
 }
 
-class _GlowBody extends StatelessWidget {
-  const _GlowBody({
-    required this.categories,
-    required this.count,
-    required this.onCategory,
-    required this.onPlay,
+class _GlowPanel extends StatelessWidget {
+  const _GlowPanel({
+    required this.title,
+    required this.body,
+    required this.onTap,
   });
 
-  final List<String> categories;
-  final int count;
-  final ValueChanged<String> onCategory;
-  final VoidCallback onPlay;
+  final String title;
+  final String body;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onPlay,
+      onTap: onTap,
       child: Container(
-        height: 280,
+        height: 180,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(28),
           gradient: const RadialGradient(
-            center: Alignment(0.05, 0.2),
-            radius: 0.95,
-            colors: [Color(0xCCE4572E), Color(0x66C44A28), Color(0x22120C09)],
+            center: Alignment(0, 0.2),
+            radius: 0.9,
+            colors: [Color(0x88E4572E), Color(0xFF1C1410)],
           ),
+          border: Border.all(color: const Color(0x33FFFFFF)),
         ),
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              count == 0
-                  ? 'Sounds will appear here when the library loads.'
-                  : '$count sounds ready to play.',
-              style: soundText(size: 13, color: SoundLook.mute),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: ListView(
-                children: [
-                  for (final c in categories.take(6))
-                    GestureDetector(
-                      onTap: () => onCategory(c),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Text(c, style: soundText(size: 15)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            Text(title, style: soundText(size: 20, weight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Text(body, style: soundText(color: SoundLook.mute)),
+            const Spacer(),
             Text('Play the first sound',
-                style: soundText(size: 13, color: SoundLook.glow)),
+                style: soundText(color: SoundLook.glow)),
           ],
         ),
       ),
@@ -924,19 +770,18 @@ class _SoundRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 10),
       child: SoundGlass(
         onTap: onTap,
-        radius: 16,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.all(10),
         child: Row(
           children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: SoundLook.orange,
-                shape: BoxShape.circle,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: 54,
+                height: 54,
+                child: SoundArt(asset: soundArtFor(word.key)),
               ),
             ),
             const SizedBox(width: 12),
@@ -944,7 +789,8 @@ class _SoundRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(word.word, style: soundText(size: 15)),
+                  Text(word.word,
+                      style: soundText(size: 16, weight: FontWeight.w600)),
                   Text(
                     word.meaning.isEmpty ? 'NowssB sound' : word.meaning,
                     maxLines: 1,
@@ -980,7 +826,7 @@ class _MixPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 160),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -997,10 +843,13 @@ class _MixPane extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Text('Mix pad',
-                  style: soundText(size: 20, weight: FontWeight.w300)),
+                  style: soundText(size: 24, weight: FontWeight.w600)),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
+          Text('Drag the orange dot to choose the blend, then play.',
+              style: soundText(color: SoundLook.mute)),
+          const SizedBox(height: 16),
           Expanded(
             child: LayoutBuilder(
               builder: (context, box) {
@@ -1028,11 +877,12 @@ class _MixPane extends StatelessWidget {
           const SizedBox(height: 12),
           SoundGlass(
             radius: 24,
-            fill: const Color(0x33E4572E),
+            fill: const Color(0x66E4572E),
             onTap: onPlay,
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Center(
-              child: Text('Play this mix', style: soundText(size: 16)),
+              child: Text('Play this mix',
+                  style: soundText(size: 16, weight: FontWeight.w600)),
             ),
           ),
         ],
@@ -1048,69 +898,36 @@ class _PadPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
+    final bg = Paint()..color = const Color(0xFF161210);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(28)),
-      Paint()..color = const Color(0xFF141210),
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(28)),
+      bg,
     );
-    final dot = Paint()..color = const Color(0x55FFFFFF);
-    const step = 16.0;
-    for (var x = 22.0; x < size.width - 16; x += step) {
-      for (var y = 22.0; y < size.height - 16; y += step) {
-        canvas.drawCircle(Offset(x, y), 1.5, dot);
+    final dot = Paint()..color = const Color(0x33FFFFFF);
+    const step = 18.0;
+    for (var x = 16.0; x < size.width - 8; x += step) {
+      for (var y = 16.0; y < size.height - 8; y += step) {
+        canvas.drawCircle(Offset(x, y), 1.4, dot);
       }
     }
-
     final ribbon = Paint()
       ..shader = const LinearGradient(
-        begin: Alignment.bottomLeft,
-        end: Alignment.topRight,
-        colors: [
-          Color(0x003A7BFF),
-          Color(0xF2FFFFFF),
-          Color(0x99A8D4FF),
-          Color(0x00FFFFFF),
-        ],
-      ).createShader(rect)
-      ..strokeWidth = playing ? 26 : 20
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
+        colors: [Color(0x00FD8D40), Color(0xCCFD8D40), Color(0x00FFFFFF)],
+      ).createShader(Offset.zero & size)
+      ..strokeWidth = playing ? 10 : 6
+      ..style = PaintingStyle.stroke;
     final path = Path()
-      ..moveTo(size.width * 0.18, size.height * 0.92)
-      ..cubicTo(
-        size.width * 0.28,
-        size.height * 0.62,
-        size.width * 0.55,
-        size.height * 0.48,
-        size.width * 0.82,
-        size.height * 0.08,
+      ..moveTo(size.width * 0.1, size.height * 0.8)
+      ..quadraticBezierTo(
+        size.width * pad.dx,
+        size.height * pad.dy,
+        size.width * 0.9,
+        size.height * 0.2,
       );
     canvas.drawPath(path, ribbon);
-
     final c = Offset(size.width * pad.dx, size.height * pad.dy);
-    canvas.drawCircle(c, 18, Paint()..color = const Color(0x66E4572E));
-    canvas.drawCircle(c, 9, Paint()..color = SoundLook.orange);
-
-    final label = TextPainter(textDirection: TextDirection.ltr);
-    void drawLabel(String text, Offset at) {
-      label.text = TextSpan(
-        text: text,
-        style: const TextStyle(
-          color: Color(0xCCFFFFFF),
-          fontSize: 12,
-          fontFamily: 'Inter',
-        ),
-      );
-      label.layout();
-      label.paint(canvas, at);
-    }
-
-    drawLabel('X', Offset(size.width / 2 - 4, 8));
-    drawLabel('Y', const Offset(10, 10));
-    drawLabel('Z', Offset(size.width / 2 - 4, size.height - 22));
-    drawLabel('YL', Offset(8, size.height / 2 - 8));
-    drawLabel('YR', Offset(size.width - 24, size.height / 2 - 8));
+    canvas.drawCircle(c, 16, Paint()..color = const Color(0x55E4572E));
+    canvas.drawCircle(c, 8, Paint()..color = SoundLook.orange);
   }
 
   @override
