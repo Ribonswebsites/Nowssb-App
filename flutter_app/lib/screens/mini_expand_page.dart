@@ -59,46 +59,89 @@ class MiniExpandController {
   }
 }
 
-/// Sits above every page, in the same spot as the mini player: just above
-/// the bottom nav, the full width of that row.
-class MiniExpandDock extends StatelessWidget {
+/// Sits above every page, in the mini player's own spot. The word-list
+/// circle stays on the left. The card grows up out of the bar.
+class MiniExpandDock extends StatefulWidget {
   const MiniExpandDock({super.key});
 
   @override
+  State<MiniExpandDock> createState() => _MiniExpandDockState();
+}
+
+class _MiniExpandDockState extends State<MiniExpandDock>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 340),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    miniExpandOpen.addListener(_sync);
+    if (miniExpandOpen.value) _c.value = 1;
+  }
+
+  void _sync() {
+    if (!mounted) return;
+    if (miniExpandOpen.value) {
+      _c.forward();
+    } else {
+      _c.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    miniExpandOpen.removeListener(_sync);
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: miniExpandOpen,
-      builder: (context, open, _) {
-        if (!open) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = CurvedAnimation(
+          parent: _c,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        ).value;
+        if (t == 0) {
           return const IgnorePointer(ignoring: true, child: SizedBox.expand());
         }
         final mq = MediaQuery.of(context);
-        final width = math.max(160.0, mq.size.width - 40);
-        const bar = 66.0;
-        final bottom = 118 + mq.viewPadding.bottom;
-        final maxCard = mq.size.height - bottom - bar - mq.viewPadding.top - 72;
+        final anchor = miniExpandFallbackAnchor(context);
         final geo = MiniExpandGeometry(
-          width: width,
-          barHeight: bar,
-          maxCardHeight: math.max(160, maxCard),
+          width: anchor.width,
+          barHeight: anchor.height,
+          maxCardHeight: math.max(160, anchor.top - mq.viewPadding.top - 72),
         );
+        final grown = geo.barHeight + geo.cardHeight * t;
         return Stack(
           children: [
             Positioned(
-              left: 20,
-              right: 20,
-              bottom: bottom,
-              height: geo.fullHeight,
+              left: anchor.left,
+              width: anchor.width,
+              bottom: mq.size.height - anchor.bottom,
+              height: grown,
               child: GestureDetector(
                 onVerticalDragEnd: (d) {
                   if ((d.primaryVelocity ?? 0) > 200) {
                     MiniExpandController.instance.collapse();
                   }
                 },
-                child: MiniExpandTile(
-                  geometry: geo,
-                  reveal: 1,
-                  onListen: () {},
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SizedBox(
+                    height: grown,
+                    child: MiniExpandTile(
+                      geometry: geo,
+                      reveal: t,
+                      onListen: () {},
+                    ),
+                  ),
                 ),
               ),
             ),

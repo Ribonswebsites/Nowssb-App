@@ -150,8 +150,8 @@ void main() {
   void expectInPlace(WidgetTester t, Rect pillRect) {
     final tile = t.getRect(find.byType(MiniExpandTile));
     expect(tile.bottom, closeTo(pillRect.bottom, 2));
-    expect(tile.left, lessThan(pillRect.left + 1));
-    expect(tile.right, greaterThan(pillRect.right - 2));
+    expect(tile.left, closeTo(pillRect.left, 12));
+    expect(tile.right, closeTo(pillRect.right, 12));
     expect(tile.top, greaterThan(60));
     // Nav labels sit below the tile: no overlap with the bottom nav.
     final navTop = t.getRect(find.text('Home').last).top;
