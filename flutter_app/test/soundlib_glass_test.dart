@@ -371,7 +371,7 @@ void main() {
         }
         expect(find.text('Sound Library'), findsOneWidget);
         expect(find.text('Collections'), findsOneWidget);
-        await t.tap(find.text('All sounds'));
+        await t.tap(find.text('All sounds').first);
         for (var i = 0; i < 4; i++) {
           await t.pump(const Duration(milliseconds: 100));
         }
